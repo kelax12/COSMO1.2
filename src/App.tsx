@@ -34,7 +34,8 @@ import { releasePrerenderHero } from '@/lib/prerender-hero';
 import BootScreen from '@/components/BootScreen';
 import { isOrgPath } from '@/components/organization/deep-link.helpers';
 // CommandPalette ne rend que sur Ctrl/Cmd+K : lazy, fallback null (invisible tant qu'elle n'est pas ouverte).
-const CommandPalette = lazy(() => import('@/components/CommandPalette'));
+// 🔴 `org` et `overlays` attendus avant le montage : `useT` fige son catalogue au premier rendu, et la palette est montée au boot. Sans eux, toute la palette affichait ses clés brutes (`palette.goHome`).
+const CommandPalette = lazyWithRetry(() => import('@/components/CommandPalette'), ['org', 'overlays']);
 
 // Sonner hors du chemin critique : `<Toaster>` ne peint rien sans toast. Import par `loadSonner()`, le MÊME que la façade `@/lib/toast` (un chunk, une instance).
 // ⚠️ Il lui faut son PROPRE `<Suspense>` : suspendre sur la frontière des routes cacherait la page.
