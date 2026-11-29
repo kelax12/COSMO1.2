@@ -5,13 +5,13 @@
 export const article = {
   slug: "objectifs-de-l-annee",
   datePublished: "2026-11-25",
-  dateModified: "2026-11-25",
+  dateModified: "2026-11-29",
   related: ["template-okr-gratuit","tenir-ses-resolutions","bilan-de-l-annee"],
   locales: {
     fr: {
-      title: "Objectifs 2027 : fixer ses objectifs de l'année avec la méthode OKR (modèle rempli)",
-      metaTitle: "Objectifs 2027 : la méthode OKR, avec un modèle rempli",
-      description: "Une liste de résolutions ne tient pas jusqu'en février. Fixez vos objectifs 2027 avec la méthode OKR : 3 objectifs, des résultats mesurables, un exemple rempli.",
+      title: "Objectifs de l'année 2027 : les fixer avec la méthode OKR (exemples et modèle rempli)",
+      metaTitle: "Objectifs de l'année : méthode OKR et exemples (2027)",
+      description: "Fixer ses objectifs de l'année avec la méthode OKR : 3 objectifs, des résultats mesurables, des exemples d'objectifs personnels et un modèle rempli pour 2027.",
       readingMinutes: 8,
       faq: [
         ["Combien d'objectifs se fixer pour l'année ?", "Trois au maximum, avec deux à quatre résultats clés chacun. Au-delà, la revue hebdomadaire dépasse dix minutes et finit par sauter."],

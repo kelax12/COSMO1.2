@@ -1,7 +1,7 @@
 {
   "root": {
-    "title": "Cosmo : tâches, habitudes et OKR dans une seule app gratuite",
-    "description": "Tâches, habitudes, agenda et OKR réunis dans une seule application gratuite. Essayez la démo sans inscription, avec 12 mois de données pré-remplies."
+    "title": "Application to do list gratuite : tâches, habitudes, OKR | Cosmo",
+    "description": "Application to do list gratuite qui réunit tâches, habitudes, agenda et OKR. Essayez la démo sans inscription, avec 12 mois de données pré-remplies."
   },
   "guide": {
     "title": "Guide d'utilisation Cosmo – Tâches, habitudes, OKR et agenda",
@@ -21,8 +21,8 @@
     "description": "Pourquoi Cosmo existe : une application de productivité française, gratuite, qui réunit tâches, habitudes, agenda et OKR dans un seul écosystème."
   },
   "enterprisePresentation": {
-    "title": "Cosmo Entreprise : toute votre entreprise en un seul endroit",
-    "description": "Tâches, projets, OKR et équipes, avec des rôles sur mesure et un périmètre par équipe. Gratuit jusqu'à 5 membres, sans carte bancaire. Chacun garde son Cosmo personnel."
+    "title": "Logiciel OKR et gestion d'équipe gratuit | Cosmo Entreprise",
+    "description": "Logiciel OKR et de gestion de projets pour PME : tâches, projets, OKR et équipes, rôles sur mesure. Gratuit jusqu'à 5 membres, sans carte bancaire."
   },
   "blog": {
     "title": "Blog Cosmo : productivité, OKR, habitudes et time-blocking",
@@ -65,8 +65,8 @@
     "description": "Générateur d'OKR gratuit et sans inscription : choisissez un domaine, formulez votre objectif et obtenez des résultats clés à ajuster. Copiable et imprimable."
   },
   "habitTrackerTool": {
-    "title": "Habit tracker personnalisé à imprimer : outil gratuit | Cosmo",
-    "description": "Créez votre habit tracker personnalisé : choisissez le mois et vos habitudes, puis imprimez une grille prête à cocher. Gratuit, sans inscription."
+    "title": "Habit tracker à imprimer, personnalisé : outil gratuit | Cosmo",
+    "description": "Créez votre habit tracker à imprimer, personnalisé : choisissez le mois et vos habitudes, puis imprimez une grille prête à cocher. Gratuit, sans inscription."
   },
   "weeklyPlannerTool": {
     "title": "Planning de semaine en ligne : time-blocking gratuit | Cosmo",

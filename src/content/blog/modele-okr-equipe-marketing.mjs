@@ -5,13 +5,13 @@ export const article = {
   kind: "modele",
   categorie: "okr",
   datePublished: "2026-11-26",
-  dateModified: "2026-11-26",
+  dateModified: "2026-11-29",
   related: ["methode-okr-exemples","okr-vs-smart-vs-kpi","modele-okr-startup"],
   locales: {
     fr: {
-      title: "Modèle OKR pour une équipe marketing : exemples d'objectifs et de résultats clés",
-      metaTitle: "Modèle OKR marketing : objectifs d'équipe et exemple",
-      description: "Un modèle OKR pour équipe marketing : acquisition, conversion, contenu et marque. Objectifs trimestriels, résultats clés chiffrés, responsables et exemple rempli.",
+      title: "Exemples d'OKR marketing : le modèle pour une équipe marketing",
+      metaTitle: "Exemple OKR marketing : modèle d'équipe rempli",
+      description: "Exemples d'OKR marketing pour une équipe : acquisition, conversion, contenu et marque. Objectifs trimestriels, résultats clés chiffrés et modèle rempli.",
       readingMinutes: 3,
       faq: [["Combien de résultats clés par personne ?","Un à trois au plus, pour qu'ils tiennent dans la semaine à côté du travail courant."],["OKR d'équipe ou individuels ?","D'équipe d'abord : les OKR individuels multiplient le suivi sans améliorer l'alignement."]],
       html: `

@@ -5,17 +5,17 @@ export const article = {
   kind: "modele",
   categorie: "methode",
   datePublished: "2026-11-26",
-  dateModified: "2026-11-26",
+  dateModified: "2026-11-29",
   related: ["planning-semaine-time-blocking","tableau-de-bord-productivite","template-okr-gratuit"],
   locales: {
     fr: {
-      title: "Revue hebdomadaire : le modèle en 30 minutes pour piloter sa semaine",
-      metaTitle: "Revue hebdomadaire : modèle en 30 minutes",
-      description: "Un modèle de revue hebdomadaire en 30 minutes : vider, relire, décider, planifier. Les questions à se poser, un exemple rempli et les erreurs qui la font abandonner.",
+      title: "Weekly review : le modèle de revue hebdomadaire en 30 minutes",
+      metaTitle: "Weekly review : modèle de revue hebdomadaire en 30 min",
+      description: "Un modèle de weekly review (revue ou bilan hebdomadaire) en 30 minutes : vider, relire, décider, planifier. Les questions à se poser et un exemple rempli.",
       readingMinutes: 3,
       faq: [["Vendredi ou lundi ?","Le vendredi ferme la semaine l'esprit libre ; le lundi matin convient si vous l'utilisez vraiment pour décider, pas pour rattraper."],["Et si je rate une revue ?","Faites la suivante normalement, sans rattraper l'ancienne : c'est la régularité qui compte."]],
       html: `
-<p class="lead">La revue hebdomadaire est le rendez-vous qui fait tenir tous les autres systèmes : la liste de tâches, les objectifs, l'agenda. Sans elle, tout se dérègle en trois semaines. Avec elle, trente minutes le vendredi suffisent pour commencer le lundi en sachant quoi faire.</p>
+<p class="lead">La revue hebdomadaire (la <em>weekly review</em>) est le rendez-vous qui fait tenir tous les autres systèmes : la liste de tâches, les objectifs, l'agenda. Sans elle, tout se dérègle en trois semaines. Avec elle, trente minutes le vendredi suffisent pour commencer le lundi en sachant quoi faire.</p>
 
 <h2 id="en-bref">Comment faire une revue hebdomadaire ?</h2>
 <p class="answer">Bloquez trente minutes au même moment chaque semaine, souvent le vendredi après-midi. En quatre temps : videz ce qui traîne (notes, messages, idées) dans votre liste, relisez la semaine écoulée et vos objectifs, décidez des trois priorités de la semaine suivante, puis placez-les dans l'agenda. Terminez par une question : qu'est-ce que je change ?</p>

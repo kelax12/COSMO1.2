@@ -148,13 +148,13 @@ export const USE_CASES = [
   {
     routeId: "managers",
     // `lastmod` du sitemap : à bouger quand la copie de cette page change.
-    dateModified: "2026-08-16",
+    dateModified: "2026-11-29",
     locales: {
       fr: {
         audience: "managers",
-        title: "L'application de productivité pour managers et chefs d'équipe",
-        metaTitle: "App de productivité manager : OKR et priorités",
-        description: "Manager : pilotez vos OKR, protégez votre temps de travail profond entre les réunions et suivez les tâches partagées avec votre équipe. Gratuit.",
+        title: "L'outil de management d'équipe pour managers et chefs d'équipe",
+        metaTitle: "Outil de management d'équipe : OKR et priorités",
+        description: "Outil de management d'équipe : pilotez vos OKR, protégez votre temps de travail profond entre les réunions et suivez les tâches partagées avec votre équipe. Gratuit.",
         lead: "Le paradoxe du manager : plus vous êtes sollicité, moins il reste de temps pour le travail qui justifie votre poste : la stratégie, les décisions, les gens. Reprendre ce temps est un problème d'outillage autant que de discipline.",
         html: `
 <h2>L'agenda d'un manager est un champ de bataille</h2>
@@ -215,12 +215,12 @@ export const USE_CASES = [
   {
     routeId: "teams",
     // `lastmod` du sitemap : à bouger quand la copie de cette page change.
-    dateModified: "2026-08-16",
+    dateModified: "2026-11-29",
     locales: {
       fr: {
         audience: "équipes",
-        title: "L'application de gestion d'équipe pour les PME et les studios",
-        metaTitle: "App de gestion d'équipe : projets, OKR et pilotage",
+        title: "L'outil de gestion d'équipe gratuit pour les PME et les studios",
+        metaTitle: "Outil de gestion d'équipe gratuit : projets et OKR",
         description: "Organigramme automatique, projets d'équipe, OKR pondérés et statistiques de pilotage dans une seule app. Gratuit jusqu'à 5 personnes, démo sans inscription.",
         lead: "Dans la plupart des équipes, le travail vit dans un outil et le pilotage dans un autre : les tâches d'un côté, un tableur d'objectifs et un organigramme oublié de l'autre. Cosmo réunit les deux, sans imposer un déploiement de six mois.",
         html: `

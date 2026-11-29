@@ -13,16 +13,16 @@
 export const article = {
   slug: "gestion-du-temps-efficace",
   datePublished: "2026-08-12",
-  dateModified: "2026-08-12",
+  dateModified: "2026-11-29",
   // Suite de lecture : choisie par proximité de sujet, pas par date. Le tri
   // par récence envoyait les mêmes 3 liens depuis les 11 articles, ce qui
   // laissait 4 d'entre eux sans aucun lien entrant interne.
   related: ["time-blocking-guide","matrice-eisenhower","cosmo-vs-todoist"],
   locales: {
     fr: {
-      title: "Gestion du temps efficace : 7 principes qui tiennent dans la durée",
-      metaTitle: "Gestion du temps efficace : 7 principes qui tiennent",
-      description: "Les 7 principes de gestion du temps qui survivent à une semaine chargée, sans méthode compliquée : arbitrage, créneaux, unité de travail, revue hebdomadaire.",
+      title: "Gestion du temps et des priorités : 7 principes qui tiennent dans la durée",
+      metaTitle: "Gestion du temps et des priorités : 7 principes efficaces",
+      description: "Gestion du temps et des priorités : les 7 principes qui survivent à une semaine chargée, sans méthode compliquée. Arbitrage, créneaux, unité de travail, revue.",
       readingMinutes: 9,
       faq: [
         ["Quelle est la méthode de gestion du temps la plus efficace ?", "Celle que vous tenez trois mois. En pratique, la combinaison qui résiste le mieux est : une liste unique, un arbitrage explicite des priorités, et des créneaux réservés dans l'agenda pour ce qui compte vraiment."],
@@ -30,7 +30,7 @@ export const article = {
         ["Combien de temps faut-il pour voir un résultat ?", "Deux à trois semaines pour sentir la différence sur la charge mentale, six à huit pour que le système tienne sans effort conscient. En dessous, on juge un système sur sa période d'installation."],
       ],
       html: `
-<p class="lead">La gestion du temps souffre d'un malentendu : on la présente comme un problème de technique, alors que c'est d'abord un problème d'arbitrage. Aucune méthode ne fait entrer soixante heures de travail dans une semaine de trente-cinq. Ce qu'une bonne méthode fait, en revanche, c'est rendre visible ce qui ne rentre pas, assez tôt pour décider quoi abandonner. Voici sept principes qui survivent à une semaine chargée, du plus structurant au plus fin.</p>
+<p class="lead">La gestion du temps et des priorités souffre d'un malentendu : on la présente comme un problème de technique, alors que c'est d'abord un problème d'arbitrage. Aucune méthode ne fait entrer soixante heures de travail dans une semaine de trente-cinq. Ce qu'une bonne méthode fait, en revanche, c'est rendre visible ce qui ne rentre pas, assez tôt pour décider quoi abandonner. Voici sept principes qui survivent à une semaine chargée, du plus structurant au plus fin.</p>
 
 <h2 id="en-bref">Qu'est-ce qu'une gestion du temps efficace ?</h2>
 <p class="answer">C'est décider à l'avance de ce qui mérite votre temps, puis le protéger. Concrètement : clarifier vos priorités, donner un créneau dans l'agenda aux tâches importantes plutôt que de les laisser dans une liste, regrouper les tâches courtes, limiter les interruptions et faire une revue chaque semaine pour corriger le tir.</p>

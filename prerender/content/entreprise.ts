@@ -4,7 +4,7 @@ import { PRIX_VISIBLES } from '../flags.ts';
 import type { LocaleContent } from '../types.ts';
 
 export const ENTREPRISE_CONTENT: LocaleContent = {
-  fr: `<h1>Cosmo Entreprise : toute votre entreprise en un seul endroit</h1>
+  fr: `<h1>Cosmo Entreprise : le logiciel OKR et de gestion d'équipe gratuit</h1>
         <p>Cosmo Entreprise réunit les tâches, les projets, les OKR et les équipes de votre organisation. Chaque collaborateur garde le Cosmo personnel qu'il utilise déjà : les tâches qu'on lui assigne y arrivent, ce qui évite d'avoir un outil de plus à faire adopter. La mise en place tient en cinq étapes.</p>
 
         <h2>Étape 1 : invitez votre équipe</h2>

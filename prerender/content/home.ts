@@ -1,7 +1,7 @@
 // Corps indexable de la home (fr, en).
 // Gabarits HTML du prérendu, injectés tels quels dans #seo-fallback.
 
-export const HOME_FR = `<h1>Cosmo – Gestionnaire de tâches, habitudes et OKR</h1>
+export const HOME_FR = `<h1>Cosmo, l'application to do list gratuite pour vos tâches, habitudes et OKR</h1>
         <p>Cosmo est une application de productivité gratuite qui réunit quatre outils habituellement séparés : la gestion de tâches, le suivi d'habitudes, l'agenda avec time-blocking et la méthode OKR (Objectives &amp; Key Results). L'idée de départ est simple : vos tâches du jour, vos routines et vos objectifs de fond décrivent la même vie, ils n'ont aucune raison de vivre dans trois applications qui s'ignorent.</p>
         <p>Tout fonctionne dans le navigateur, sur ordinateur comme sur mobile, sans installation. Vous pouvez <a href="/">essayer la démo sans créer de compte</a> : elle s'ouvre pré-remplie avec 12 mois de données réalistes (100 tâches, 100 habitudes, environ 150 événements d'agenda et 8 OKR) : de quoi juger le produit chargé plutôt que face à un écran vide.</p>
 

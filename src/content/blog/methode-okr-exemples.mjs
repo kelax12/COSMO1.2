@@ -13,16 +13,16 @@
 export const article = {
   slug: "methode-okr-exemples",
   datePublished: "2026-07-18",
-  dateModified: "2026-07-18",
+  dateModified: "2026-11-29",
   // Suite de lecture : choisie par proximité de sujet, pas par date. Le tri
   // par récence envoyait les mêmes 3 liens depuis les 11 articles, ce qui
   // laissait 4 d'entre eux sans aucun lien entrant interne.
   related: ["template-okr-gratuit","okr-vs-smart-vs-kpi","tableau-de-bord-productivite"],
   locales: {
     fr: {
-      title: "La méthode OKR expliquée simplement (+ 15 exemples concrets)",
-      metaTitle: "Méthode OKR : guide simple + 15 exemples concrets (2026)",
-      description: "Qu'est-ce que la méthode OKR ? Définition simple, règles d'écriture et 15 exemples concrets d'OKR personnels et professionnels, prêts à adapter.",
+      title: "La méthode OKR en exemples : 15 OKR concrets, expliqués simplement",
+      metaTitle: "Méthode OKR : 15 exemples concrets et guide simple (2026)",
+      description: "La méthode OKR par l'exemple : 15 exemples concrets d'OKR personnels et professionnels, une définition simple et les règles d'écriture, prêts à adapter.",
       readingMinutes: 9,
       faq: [
         ["Combien d’OKR faut-il définir ?", "2 à 4 objectifs maximum par cycle, avec 2 à 5 résultats clés chacun. Moins vous en avez, plus la méthode fonctionne."],
