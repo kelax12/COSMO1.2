@@ -40,6 +40,9 @@ const RESERVE_HAUT = PAS_Y * 2;
 /** `/screenshots/entreprise/projets.webp` → `cosmo.app/entreprise/projets`. */
 const adresse = (image: string) => `cosmo.app/entreprise/${image.split('/').pop()?.replace('.webp', '') ?? ''}`;
 
+/** `/screenshots/entreprise/apercu.webp` → `/screenshots/entreprise/apercu-800.webp`. */
+const variante800 = (image: string) => image.replace(/\.webp$/, '-800.webp');
+
 interface FenetreProps {
   shot: AppShotRef;
   label: string;
@@ -62,12 +65,19 @@ const Fenetre: React.FC<FenetreProps> = ({ shot, label, alt, devant, eager }) =>
         {adresse(shot.image)}
       </span>
     </div>
+    {/* LCP de `/entreprise-presentation` sur téléphone (2026-11-29) : la source
+        1600 px (54 ko) partait en même temps que quatre polices, LCP PageSpeed
+        mobile 3,8 s. Variante 800 px (≈20 ko, `scripts/optimize-images.mjs`)
+        proposée par `srcset`, et la fenêtre de devant passe en priorité haute. */}
     <img
       src={shot.image}
+      srcSet={`${variante800(shot.image)} 800w, ${shot.image} 1600w`}
+      sizes="(min-width: 1024px) 50vw, min(100vw, 448px)"
       alt={devant ? alt : ''}
       width={2102}
       height={1208}
       loading={eager ? 'eager' : 'lazy'}
+      fetchPriority={eager ? 'high' : 'auto'}
       decoding="async"
       className="block aspect-[2102/1208] w-full object-cover object-top"
     />
