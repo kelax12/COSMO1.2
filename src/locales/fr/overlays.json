@@ -195,6 +195,14 @@
     "removeFriendShort": "Retirer",
     "allClearHint": "Aucune demande, tâche ou liste en attente.",
     "wantsToJoin": "Souhaite rejoindre",
-    "addFriend": "Ajouter un ami"
+    "addFriend": "Ajouter un ami",
+    "mentionsHeading_one": "Mention ({{count}})",
+    "mentionsHeading_many": "Mentions ({{count}})",
+    "mentionsHeading_other": "Mentions ({{count}})",
+    "mentionBody": "Vous avez été mentionné dans un commentaire",
+    "mentionSpace": "Espace d'origine : {{space}}",
+    "mentionUnknownSpace": "Espace d'entreprise",
+    "mentionMarkRead": "Marquer comme lu",
+    "mentionMarkReadAria": "Marquer comme lue la mention dans {{space}}"
   }
 }

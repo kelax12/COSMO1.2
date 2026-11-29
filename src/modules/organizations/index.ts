@@ -134,6 +134,8 @@ export {
 export type { OrgNotification, OrgNotificationKind } from './notifications';
 
 export { useOrgInbox, useOrgBadgeTasks } from './inbox';
+export { useMyUnreadMentions, useMarkMentionRead, selectUnreadMentions } from './mentions';
+export type { OrgMention } from './mentions';
 
 // Dernière activité des membres (mig. 170) — admins et managers seulement.
 export { useOrgMemberLastActivity, lastActivityScope } from './member-activity';

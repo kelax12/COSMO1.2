@@ -13,16 +13,20 @@
 //
 // Extrait (C-09).
 // ═══════════════════════════════════════════════════════════════════
-import { Check, X } from 'lucide-react';
+import { Check, X, AtSign } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { getDateLocale } from '@/i18n/format';
 import { useT } from '@/i18n/useT';
-import type { OrgInvitation, OrgRemovalNotice, OrgJoinRequest } from '@/modules/organizations';
+import type { OrgInvitation, OrgRemovalNotice, OrgJoinRequest, OrgMention } from '@/modules/organizations';
 
 interface InboxOrgSectionsProps {
   removalNotices: OrgRemovalNotice[];
   orgInvitations: OrgInvitation[];
   joinRequests: OrgJoinRequest[];
+  /** Mentions non lues venues des espaces d'entreprise, avec leur espace d'origine. */
+  mentions: OrgMention[];
+  onMarkMentionRead: (mention: OrgMention) => void;
+  isMarkMentionPending: boolean;
   onDismissRemoval: (noticeId: string) => void;
   isDismissPending: boolean;
   onRespondInvitation: (invitationId: string, accept: boolean) => void;
@@ -46,6 +50,9 @@ const InboxOrgSections = ({
   removalNotices,
   orgInvitations,
   joinRequests,
+  mentions,
+  onMarkMentionRead,
+  isMarkMentionPending,
   onDismissRemoval,
   isDismissPending,
   onRespondInvitation,
@@ -59,6 +66,48 @@ const InboxOrgSections = ({
 
   return (
     <>
+      {/* ── Mentions dans un espace d'entreprise (mig. 095) ── */}
+      {mentions.length > 0 && (
+        <div>
+          <p className={HEADING_CLASS}>{ov.t('inbox.mentionsHeading', { count: mentions.length })}</p>
+          <div className="divide-y divide-[rgb(var(--color-border))]">
+            {mentions.map((mention) => {
+              const { notification } = mention;
+              const space = mention.spaceName ?? ov.t('inbox.mentionUnknownSpace');
+              return (
+                <div key={notification.id} className={ROW_CLASS} data-testid="inbox-mention">
+                  <AtSign size={15} aria-hidden="true" className="shrink-0 text-[rgb(var(--color-accent))]" />
+                  <div className="flex-1 min-w-0">
+                    <p className={TITLE_CLASS}>{ov.t('inbox.mentionBody')}</p>
+                    <p className={`${SUBTITLE_CLASS} flex items-center gap-1.5`}>
+                      <span
+                        className="inline-flex max-w-[60%] truncate rounded-md px-1.5 py-0.5 text-[10px] sm:text-[11px] font-semibold bg-[rgb(var(--color-accent)/0.12)] text-[rgb(var(--color-accent))]"
+                        title={ov.t('inbox.mentionSpace', { space })}
+                        data-testid="inbox-mention-space"
+                      >
+                        {space}
+                      </span>
+                      <span className="truncate">{ago(notification.createdAt)}</span>
+                    </p>
+                  </div>
+                  {notification.taskId && (
+                    <button
+                      onClick={() => onMarkMentionRead(mention)}
+                      disabled={isMarkMentionPending}
+                      title={ov.t('inbox.mentionMarkRead')}
+                      className={`${ICON_BUTTON_CLASS} text-[rgb(var(--color-text-muted))]`}
+                      aria-label={ov.t('inbox.mentionMarkReadAria', { space })}
+                    >
+                      <Check size={15} aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* ── Retrait d'une entreprise (mig. 106) ── */}
       {removalNotices.length > 0 && (
         <div>
