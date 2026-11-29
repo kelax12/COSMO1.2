@@ -95,7 +95,7 @@ const ProjectPortfolioView = ({
 
   return (
     <>
-    <div className="rounded-2xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] overflow-x-auto">
+    <div className="relative rounded-2xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] overflow-x-auto">
       <table className="w-full text-sm" aria-label={pf('tableAria')}>
         <thead>
           <tr className="text-left text-caption font-semibold uppercase tracking-wide text-[rgb(var(--color-text-muted))] border-b border-[rgb(var(--color-border))]">
