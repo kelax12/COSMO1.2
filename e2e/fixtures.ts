@@ -331,6 +331,15 @@ async function isReachable(target: Locator): Promise<boolean> {
 }
 
 export async function navTo(page: Page, name: RegExp, urlPattern: RegExp): Promise<void> {
+  // Choisir le chemin AVANT que la nav soit peinte envoie au repli mobile à tort :
+  // après un `setViewportSize` vers 1 280 px, WebKit n'avait pas encore rendu le
+  // panneau de bureau et « Plus d'options » n'existe pas à cette largeur. On
+  // attend donc qu'UNE des trois entrées soit visible (borné : sinon, le reste échoue net).
+  await page.getByRole('link', { name })
+    .or(page.getByRole('button', { name }))
+    .or(page.getByRole('button', { name: /plus d'options/i }))
+    .filter({ visible: true }).first()
+    .waitFor({ state: 'visible', timeout: 20_000 }).catch(() => {});
   // Premier lien de ce nom qui soit réellement ATTEIGNABLE, pas seulement le
   // premier du DOM : un lien injoignable peut précéder un lien valable (la
   // barre d'onglets du bas vient après le reste de la page).
