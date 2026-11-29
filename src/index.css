@@ -2115,3 +2115,20 @@ html:not(.dark) .tasks-table-clair .data-table tbody tr:hover {
   html:not(.dark) .okr-toolbar > div:first-child { margin-bottom: 1rem; }
   html:not(.dark) .okr-toolbar > div:last-child { margin-bottom: 0; }
 }
+
+/* Changement de thème en marée (src/lib/theme-transition.ts). Le navigateur
+   fondrait les deux captures par défaut : on coupe ce fondu, la vague est un
+   clip-path posé en JS sur la nouvelle capture. Le bouton de thème a sa propre
+   capture, affichée vivante tout de suite : son curseur glisse pendant que la
+   marée monte, au lieu d'attendre qu'elle atteigne le haut de la sidebar. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(theme-toggle) {
+  display: none;
+}
+::view-transition-new(theme-toggle) {
+  animation: none;
+}
