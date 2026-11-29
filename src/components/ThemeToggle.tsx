@@ -23,7 +23,9 @@ const THEMES: { id: Theme; labelKey: KeyOf<'common'> }[] = [
 ];
 
 /* Géométrie du curseur de verre : piste 78 × 32 (bordure comprise), curseur
-   36 × 24 posé à 3 px du bord. Les icônes sont centrées sur ses deux arrêts. */
+   36 × 24 posé à 3 px du bord. Les icônes sont centrées sur ses deux arrêts.
+   La piste est sur `--color-hover`, pas `--color-surface` : en Clair la surface
+   est blanc pur et le verre blanc y disparaissait. */
 const GLASS_TRAVEL = { horizontal: 34, vertical: 28 } as const;
 
 const ThemeToggle: React.FC<ThemeToggleProps> = ({ className = '', showLabel = false, vertical = false }) => {
@@ -102,7 +104,7 @@ const ThemeToggle: React.FC<ThemeToggleProps> = ({ className = '', showLabel = f
       title={t('theme.title', { name: t(current.labelKey) })}
       aria-label={t('theme.aria', { name: t(current.labelKey) })}
       style={{ viewTransitionName: 'theme-toggle' }}
-      className={`relative flex items-center justify-between overflow-hidden rounded-full border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]/40 ${
+      className={`relative flex items-center justify-between overflow-hidden rounded-full border border-[rgb(var(--color-border))] bg-[rgb(var(--color-hover))] transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]/40 ${
         vertical ? 'h-[72px] w-8 flex-col py-3.5' : 'h-8 w-[78px] px-3.5'
       } ${className}`}
     >
