@@ -464,7 +464,7 @@ const NavItems = () =>
             {/* Thème seul : la loupe est retirée, la palette reste
                 ouvrable au clavier (Ctrl/Cmd+K). */}
             <div className={`mt-6 flex items-center gap-3 w-full ${isCollapsed ? 'flex-col' : 'flex-row justify-center'}`}>
-              <ThemeToggle vertical={isCollapsed} />
+              <ThemeToggle />
             </div>
         </div>
 

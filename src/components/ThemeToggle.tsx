@@ -10,8 +10,6 @@ interface ThemeToggleProps {
   className?: string;
   /** true → segmented control (un bouton par thème) ; false (défaut) → bouton cyclique */
   showLabel?: boolean;
-  /** Bouton cyclique dressé à la verticale : la sidebar repliée (80 px) n'a pas la largeur. */
-  vertical?: boolean;
 }
 
 const THEMES: { id: Theme; labelKey: KeyOf<'common'> }[] = [
@@ -22,13 +20,14 @@ const THEMES: { id: Theme; labelKey: KeyOf<'common'> }[] = [
   { id: 'noir',  labelKey: 'theme.black' },
 ];
 
-/* Géométrie du curseur de verre : piste 78 × 32 (bordure comprise), curseur
-   36 × 24 posé à 3 px du bord. Les icônes sont centrées sur ses deux arrêts.
+/* Géométrie du curseur de verre : piste 56 × 28 (bordure comprise), pour tenir
+   dans la sidebar repliée (80 px, 64 utiles) ; curseur 24 × 20 posé à 3 px du
+   bord, icônes de 12 px centrées sur ses deux arrêts (16 px de chaque bord).
    La piste est sur `--color-hover`, pas `--color-surface` : en Clair la surface
    est blanc pur et le verre blanc y disparaissait. */
-const GLASS_TRAVEL = { horizontal: 34, vertical: 28 } as const;
+const GLASS_TRAVEL = 24;
 
-const ThemeToggle: React.FC<ThemeToggleProps> = ({ className = '', showLabel = false, vertical = false }) => {
+const ThemeToggle: React.FC<ThemeToggleProps> = ({ className = '', showLabel = false }) => {
   const { t } = useT('common');
   const { theme, setTheme, toggleTheme } = useDarkMode();
   /** Compteur de reflets : chaque clic remonte le reflet, qui balaie le verre une fois. */
@@ -89,7 +88,6 @@ const ThemeToggle: React.FC<ThemeToggleProps> = ({ className = '', showLabel = f
      glisse pendant que la vague monte. */
   const current = THEMES.find((th) => th.id === theme) ?? THEMES[0];
   const onMoonSide = theme !== 'light';
-  const travel = onMoonSide ? (vertical ? GLASS_TRAVEL.vertical : GLASS_TRAVEL.horizontal) : 0;
   const muted = 'text-[rgb(var(--color-text-muted))]';
 
   return (
@@ -104,36 +102,34 @@ const ThemeToggle: React.FC<ThemeToggleProps> = ({ className = '', showLabel = f
       title={t('theme.title', { name: t(current.labelKey) })}
       aria-label={t('theme.aria', { name: t(current.labelKey) })}
       style={{ viewTransitionName: 'theme-toggle' }}
-      className={`relative flex items-center justify-between overflow-hidden rounded-full border border-[rgb(var(--color-border))] bg-[rgb(var(--color-hover))] transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]/40 ${
-        vertical ? 'h-[72px] w-8 flex-col py-3.5' : 'h-8 w-[78px] px-3.5'
-      } ${className}`}
+      className={`relative flex items-center justify-between overflow-hidden rounded-full border border-[rgb(var(--color-border))] bg-[rgb(var(--color-hover))] transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]/40 h-7 w-14 px-[9px] ${className}`}
     >
       <motion.span
         aria-hidden="true"
-        className={`absolute left-[3px] top-[3px] overflow-hidden rounded-full border transition-colors duration-300 ${
-          vertical ? 'h-9 w-6' : 'h-6 w-9'
-        } ${onMoonSide ? 'border-white/20 bg-white/10' : 'border-slate-900/10 bg-white/90'}`}
+        className={`absolute left-[3px] top-[3px] h-5 w-6 overflow-hidden rounded-full border transition-colors duration-300 ${
+          onMoonSide ? 'border-white/20 bg-white/10' : 'border-slate-900/10 bg-white/90'
+        }`}
         initial={false}
-        animate={vertical ? { y: travel } : { x: travel }}
+        animate={{ x: onMoonSide ? GLASS_TRAVEL : 0 }}
         transition={{ type: 'spring', stiffness: 420, damping: 22 }}
       >
         {glint > 0 && (
           <motion.span
             key={glint}
-            className="absolute -bottom-1 -top-1 w-[5px] -skew-x-[20deg] bg-white/80"
-            initial={{ left: -10, opacity: 1 }}
-            animate={{ left: 44, opacity: 0.4 }}
-            transition={{ duration: 0.7, ease: 'easeOut' }}
+            className="absolute -bottom-1 -top-1 w-1 -skew-x-[20deg] bg-white/80"
+            initial={{ left: -8, opacity: 1 }}
+            animate={{ left: 30, opacity: 0.4 }}
+            transition={{ duration: 0.6, ease: 'easeOut' }}
           />
         )}
       </motion.span>
       <Sun
-        size={14}
+        size={12}
         aria-hidden="true"
         className={`relative transition-colors duration-300 ${onMoonSide ? muted : 'text-amber-500'}`}
       />
       <Moon
-        size={14}
+        size={12}
         aria-hidden="true"
         className={`relative transition-colors duration-300 ${onMoonSide ? 'text-[rgb(var(--color-accent))]' : muted}`}
       />
