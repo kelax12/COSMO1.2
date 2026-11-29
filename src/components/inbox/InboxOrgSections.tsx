@@ -17,16 +17,13 @@ import { Check, X, AtSign } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { getDateLocale } from '@/i18n/format';
 import { useT } from '@/i18n/useT';
-import type { OrgInvitation, OrgRemovalNotice, OrgJoinRequest, OrgMention } from '@/modules/organizations';
+import { useMarkMentionRead, useMyUnreadMentions } from '@/modules/organizations';
+import type { OrgInvitation, OrgRemovalNotice, OrgJoinRequest } from '@/modules/organizations';
 
 interface InboxOrgSectionsProps {
   removalNotices: OrgRemovalNotice[];
   orgInvitations: OrgInvitation[];
   joinRequests: OrgJoinRequest[];
-  /** Mentions non lues venues des espaces d'entreprise, avec leur espace d'origine. */
-  mentions: OrgMention[];
-  onMarkMentionRead: (mention: OrgMention) => void;
-  isMarkMentionPending: boolean;
   onDismissRemoval: (noticeId: string) => void;
   isDismissPending: boolean;
   onRespondInvitation: (invitationId: string, accept: boolean) => void;
@@ -50,9 +47,6 @@ const InboxOrgSections = ({
   removalNotices,
   orgInvitations,
   joinRequests,
-  mentions,
-  onMarkMentionRead,
-  isMarkMentionPending,
   onDismissRemoval,
   isDismissPending,
   onRespondInvitation,
@@ -63,6 +57,11 @@ const InboxOrgSections = ({
   const ov = useT('overlays');
   const { t: tTasks } = useT('tasks');
   const { t: tOrg } = useT('org');
+  // Mentions non lues des espaces d'entreprise : un selecteur sur la boite
+  // d'entreprise (aucune requete de plus), et sa seule mutation, qui
+  // n'invalide que cette boite.
+  const mentions = useMyUnreadMentions();
+  const markMentionRead = useMarkMentionRead();
 
   return (
     <>
@@ -81,7 +80,7 @@ const InboxOrgSections = ({
                     <p className={TITLE_CLASS}>{ov.t('inbox.mentionBody')}</p>
                     <p className={`${SUBTITLE_CLASS} flex items-center gap-1.5`}>
                       <span
-                        className="inline-flex max-w-[60%] truncate rounded-md px-1.5 py-0.5 text-[10px] sm:text-[11px] font-semibold bg-[rgb(var(--color-accent)/0.12)] text-[rgb(var(--color-accent))]"
+                        className="inline-flex max-w-[60%] truncate rounded-md px-1.5 py-0.5 text-caption font-semibold bg-[rgb(var(--color-accent)/0.12)] text-[rgb(var(--color-accent))]"
                         title={ov.t('inbox.mentionSpace', { space })}
                         data-testid="inbox-mention-space"
                       >
@@ -92,8 +91,8 @@ const InboxOrgSections = ({
                   </div>
                   {notification.taskId && (
                     <button
-                      onClick={() => onMarkMentionRead(mention)}
-                      disabled={isMarkMentionPending}
+                      onClick={() => markMentionRead.mutate(mention)}
+                      disabled={markMentionRead.isPending}
                       title={ov.t('inbox.mentionMarkRead')}
                       className={`${ICON_BUTTON_CLASS} text-[rgb(var(--color-text-muted))]`}
                       aria-label={ov.t('inbox.mentionMarkReadAria', { space })}

@@ -32,7 +32,6 @@ import {
   useMyOrgRemovalNotices,
   useDismissOrgRemovalNotice,
   useMyUnreadMentions,
-  useMarkMentionRead,
 } from '@/modules/organizations';
 import { useQueryClient } from '@tanstack/react-query';
 import { useIsDemo } from '@/lib/app-mode.store';
@@ -101,11 +100,6 @@ const InboxMenu: React.FC = () => {
   // personnelle est le seul endroit où l'information peut encore l'atteindre.
   const { data: removalNotices = [] } = useMyOrgRemovalNotices();
   const dismissRemovalMutation = useDismissOrgRemovalNotice();
-
-  // Mentions recues dans un espace d'entreprise (non lues seulement) : la
-  // boite perso les remonte avec leur espace d'origine.
-  const mentions = useMyUnreadMentions();
-  const markMentionReadMutation = useMarkMentionRead();
 
   // Acquittements locaux des tâches partagées en mode démo (cf.
   // lib/acknowledged-shares). En Supabase, l'état d'acceptation est porté par
@@ -176,8 +170,7 @@ const InboxMenu: React.FC = () => {
     incomingLists.length +
     pendingJoinRequests.length +
     orgInvitations.length +
-    removalNotices.length +
-    mentions.length;
+    removalNotices.length + useMyUnreadMentions().length; // mentions : InboxOrgSections, meme cache
 
   // Aperçu de l'impact d'une suppression d'ami : tâches dont je suis
   // propriétaire et que j'ai partagées avec lui (il perdra l'accès) + tâches
@@ -470,13 +463,6 @@ const InboxMenu: React.FC = () => {
             removalNotices={removalNotices}
             orgInvitations={orgInvitations}
             joinRequests={pendingJoinRequests}
-            mentions={mentions}
-            onMarkMentionRead={({ notification }) => {
-              if (notification.taskId) {
-                markMentionReadMutation.mutate({ orgId: notification.orgId, taskId: notification.taskId });
-              }
-            }}
-            isMarkMentionPending={markMentionReadMutation.isPending}
             onDismissRemoval={(id) => dismissRemovalMutation.mutate(id)}
             isDismissPending={dismissRemovalMutation.isPending}
             onRespondInvitation={(invitationId, accept) =>

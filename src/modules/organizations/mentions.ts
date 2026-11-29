@@ -48,7 +48,8 @@ export const useMyUnreadMentions = (): OrgMention[] => {
 export const useMarkMentionRead = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ orgId, taskId }: { orgId: string; taskId: string }) => {
+    mutationFn: async ({ notification: { orgId, taskId } }: OrgMention) => {
+      if (!taskId) return;
       if (appModeStore.isDemo) {
         const now = new Date().toISOString();
         const next = readDemoNotifications().map((n) =>
