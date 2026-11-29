@@ -1,0 +1,215 @@
+#!/usr/bin/env node
+// Radar de prospection v1 : collecte quotidienne de signaux d'intention, sources gratuites.
+//
+//   node outils/radar/collecte.mjs            collecte, deduplique, ecrit la liste du jour
+//   node outils/radar/collecte.mjs --sec      n'ecrit rien (essai)
+//
+// Sorties HORS depot (depot PUBLIC, ADR 0008) : <checkout principal>/prive/radar/, ou $RADAR_SORTIE.
+// Etape A : collecte seule, aucun envoi. Le tri et le score (B, C) : radar.mjs --entree signaux-AAAA-MM-JJ.json.
+// Sources : recherche Reddit en RSS (espacee, CGU : pas de compte, pas d'aspiration de pages),
+// API Algolia de Hacker News, flux RSS Maddyness (levees de fonds).
+// Inscrits a mail pro et visiteurs non convertis : non branches, voir LISEZMOI.md.
+
+import { execFileSync } from 'node:child_process'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const ICI = dirname(fileURLToPath(import.meta.url))
+const UA = 'radar-veille/1.0 (lecture RSS publique, une requete toutes les 7 s)'
+const PAUSE_REDDIT_MS = 7000
+const FENETRE_JOURS = 7
+const OUBLI_JOURS = 60
+
+const attendre = (ms) => new Promise((r) => setTimeout(r, ms))
+
+export function dossierSortie() {
+  if (process.env.RADAR_SORTIE) return resolve(process.env.RADAR_SORTIE)
+  const commun = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: ICI })
+    .toString()
+    .trim()
+  return join(dirname(commun), 'prive', 'radar')
+}
+
+export function decoder(s = '') {
+  return s
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+    .replace(/&#0?39;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&amp;/g, '&')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+function balise(bloc, nom) {
+  const m = bloc.match(new RegExp(`<${nom}[^>]*>([\\s\\S]*?)</${nom}>`))
+  return m ? m[1] : ''
+}
+
+/** Lit un flux Atom (Reddit) ou RSS 2 (Maddyness). */
+export function lireFlux(xml) {
+  const atom = xml.includes('<entry')
+  const blocs = xml.split(atom ? '<entry' : '<item').slice(1)
+  return blocs.map((b) => {
+    const lien = atom ? (b.match(/<link[^>]*href="([^"]+)"/) || [])[1] || '' : decoder(balise(b, 'link'))
+    return {
+      titre: decoder(balise(b, 'title')),
+      lien,
+      date: decoder(balise(b, atom ? 'updated' : 'pubDate')),
+      extrait: decoder(balise(b, atom ? 'content' : 'description')).slice(0, 2000),
+      pseudo: decoder(balise(b, atom ? 'name' : 'dc:creator')),
+    }
+  })
+}
+
+export function cle(url) {
+  try {
+    const u = new URL(url)
+    return (u.hostname.replace(/^(www|old)\./, '') + u.pathname.replace(/\/$/, '') + (u.searchParams.has('id') ? `?id=${u.searchParams.get('id')}` : '')).toLowerCase()
+  } catch {
+    return url
+  }
+}
+
+async function obtenir(url, essais = 2) {
+  for (let i = 0; i <= essais; i++) {
+    const r = await fetch(url, { headers: { 'User-Agent': UA } })
+    if (r.status === 429 && i < essais) { await attendre(30000 * (i + 1)); continue }
+    if (!r.ok) throw new Error(`HTTP ${r.status}`)
+    return r.text()
+  }
+  throw new Error('HTTP 429')
+}
+
+async function reddit(phrases, erreurs) {
+  const out = []
+  let echecsSuite = 0
+  for (const p of phrases) {
+    if (echecsSuite >= 3) { erreurs.push(`reddit « ${p.q} » : saute (3 refus de suite, limite de debit)`); continue }
+    const url = `https://www.reddit.com/search.rss?q=${encodeURIComponent(`"${p.q}"`)}&sort=new&t=week`
+    try {
+      for (const e of lireFlux(await obtenir(url))) out.push({ source: 'reddit', phrase: p.q, outil: p.outil, ...e })
+      echecsSuite = 0
+    } catch (err) {
+      echecsSuite++
+      erreurs.push(`reddit « ${p.q} » : ${err.message}`)
+    }
+    await attendre(PAUSE_REDDIT_MS)
+  }
+  return out
+}
+
+async function hackerNews(phrases, erreurs) {
+  const depuis = Math.floor(Date.now() / 1000) - FENETRE_JOURS * 86400
+  const out = []
+  for (const p of phrases) {
+    const url = `https://hn.algolia.com/api/v1/search_by_date?query=${encodeURIComponent(p.q)}&tags=(story,comment)&numericFilters=created_at_i>${depuis}&hitsPerPage=30`
+    try {
+      const { hits = [] } = JSON.parse(await obtenir(url))
+      for (const h of hits) {
+        out.push({
+          source: 'hn',
+          phrase: p.q,
+          outil: p.outil,
+          titre: decoder(h.title || h.story_title || ''),
+          lien: `https://news.ycombinator.com/item?id=${h.objectID}`,
+          date: h.created_at,
+          extrait: decoder(h.comment_text || h.story_text || '').slice(0, 2000),
+          pseudo: h.author,
+        })
+      }
+    } catch (err) {
+      erreurs.push(`hn « ${p.q} » : ${err.message}`)
+    }
+    await attendre(1000)
+  }
+  return out
+}
+
+async function levees(cfg, erreurs) {
+  try {
+    const items = lireFlux(await obtenir(cfg.flux))
+    return items
+      .filter((e) => cfg.motsCles.some((m) => `${e.titre} ${e.extrait}`.toLowerCase().includes(m)))
+      .map((e) => ({ source: 'levees', phrase: '', outil: '', ...e }))
+  } catch (err) {
+    erreurs.push(`levees : ${err.message}`)
+    return []
+  }
+}
+
+/** Retire les doublons du jour et ceux deja vus lors d'un passage precedent. */
+export function dedupliquer(signaux, vus) {
+  const jour = new Map()
+  for (const s of signaux) {
+    const k = cle(s.lien)
+    if (!k || vus[k]) continue
+    const deja = jour.get(k)
+    if (deja) { if (s.phrase && !deja.phrases.includes(s.phrase)) deja.phrases.push(s.phrase); continue }
+    const { phrase, ...reste } = s
+    jour.set(k, { ...reste, cle: k, phrases: phrase ? [phrase] : [] })
+  }
+  return [...jour.values()]
+}
+
+/** Signal au format d'entree du tri (FORMAT.md) ; garde les champs de collecte. Idempotent. */
+export function versFormat(s) {
+  return {
+    ...s,
+    id: s.cle,
+    url: s.lien,
+    texte: [s.titre, s.extrait].filter(Boolean).join('\n'),
+    auteur: s.pseudo ? { pseudo: s.pseudo } : undefined,
+  }
+}
+
+function enMarkdown(date, liste, erreurs) {
+  const groupes = { reddit: 'Reddit', hn: 'Hacker News', levees: 'Levées de fonds (France)' }
+  const l = [`# Radar du ${date}`, '', `${liste.length} signaux nouveaux. Collecte seule : rien n'a été envoyé.`, '']
+  for (const [src, nom] of Object.entries(groupes)) {
+    const g = liste.filter((s) => s.source === src)
+    l.push(`## ${nom} (${g.length})`, '')
+    for (const s of g) {
+      l.push(`- [${s.titre || '(commentaire)'}](${s.lien})${s.outil ? ` · ${s.outil}` : ''}${s.phrases.length ? ` · « ${s.phrases.join(' », « ')} »` : ''}`)
+      if (s.extrait) l.push(`  > ${s.extrait.slice(0, 280)}`)
+    }
+    l.push('')
+  }
+  l.push('## Non branché', '', '- Inscrits à mail pro, visiteurs non convertis : en attente d\'un accès en lecture propre (voir LISEZMOI.md).', '')
+  if (erreurs.length) l.push('## Erreurs de collecte', '', ...erreurs.map((e) => `- ${e}`), '')
+  return l.join('\n')
+}
+
+async function principal() {
+  const sec = process.argv.includes('--sec')
+  const cfg = JSON.parse(readFileSync(join(ICI, 'phrases.json'), 'utf8'))
+  const sortie = dossierSortie()
+  const cheminVus = join(sortie, 'vus.json')
+  let vus = {}
+  try { if (existsSync(cheminVus)) vus = JSON.parse(readFileSync(cheminVus, 'utf8')) } catch { vus = {} }
+
+  const erreurs = []
+  const [hn, lv] = await Promise.all([hackerNews(cfg.phrases, erreurs), levees(cfg.levees, erreurs)])
+  const rd = await reddit(cfg.phrases, erreurs)
+  const liste = dedupliquer([...rd, ...hn, ...lv], vus)
+
+  const date = new Date().toISOString().slice(0, 10)
+  console.log(`${liste.length} signaux nouveaux (reddit ${rd.length}, hn ${hn.length}, levees ${lv.length} bruts), ${erreurs.length} erreurs`)
+  if (sec) return
+  mkdirSync(sortie, { recursive: true })
+  const limite = Date.now() - OUBLI_JOURS * 86400000
+  for (const [k, t] of Object.entries(vus)) if (t < limite) delete vus[k]
+  for (const s of liste) vus[s.cle] = Date.now()
+  // Second passage du jour : on ajoute au fichier du jour au lieu de l'ecraser.
+  const cheminJour = join(sortie, `signaux-${date}.json`)
+  try { if (existsSync(cheminJour)) liste.unshift(...JSON.parse(readFileSync(cheminJour, 'utf8')).signaux) } catch { /* fichier illisible : on repart du passage courant */ }
+  writeFileSync(join(sortie, `signaux-${date}.json`), JSON.stringify({ date, erreurs, signaux: liste.map(versFormat) }, null, 2))
+  writeFileSync(join(sortie, `${date}.md`), enMarkdown(date, liste, erreurs))
+  writeFileSync(cheminVus, JSON.stringify(vus))
+  console.log(`Ecrit : ${join(sortie, `${date}.md`)}`)
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  principal().catch((e) => { console.error(e); process.exit(1) })
+}

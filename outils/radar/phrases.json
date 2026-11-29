@@ -1,0 +1,29 @@
+{
+  "_note": "Radar de prospection v1 : phrases de plainte et de recherche. Versionnable, aucune donnee de prospect ici (depot PUBLIC, ADR 0008).",
+  "phrases": [
+    { "q": "alternative to Notion", "lang": "en", "outil": "Notion" },
+    { "q": "Notion too complicated", "lang": "en", "outil": "Notion" },
+    { "q": "leaving Notion", "lang": "en", "outil": "Notion" },
+    { "q": "alternative to ClickUp", "lang": "en", "outil": "ClickUp" },
+    { "q": "ClickUp too complex", "lang": "en", "outil": "ClickUp" },
+    { "q": "alternative to Asana", "lang": "en", "outil": "Asana" },
+    { "q": "Asana too expensive", "lang": "en", "outil": "Asana" },
+    { "q": "alternative to Monday.com", "lang": "en", "outil": "Monday" },
+    { "q": "Trello too limited", "lang": "en", "outil": "Trello" },
+    { "q": "outgrown Trello", "lang": "en", "outil": "Trello" },
+    { "q": "OKR tool for team", "lang": "en", "outil": "OKR" },
+    { "q": "habit tracker and todo app", "lang": "en", "outil": "Habitudes" },
+    { "q": "all in one productivity app", "lang": "en", "outil": "General" },
+    { "q": "project management tool small team", "lang": "en", "outil": "General" },
+    { "q": "alternative à Notion", "lang": "fr", "outil": "Notion" },
+    { "q": "Notion trop compliqué", "lang": "fr", "outil": "Notion" },
+    { "q": "alternative à ClickUp", "lang": "fr", "outil": "ClickUp" },
+    { "q": "alternative à Trello", "lang": "fr", "outil": "Trello" },
+    { "q": "outil OKR équipe", "lang": "fr", "outil": "OKR" },
+    { "q": "logiciel gestion de projet PME", "lang": "fr", "outil": "General" }
+  ],
+  "levees": {
+    "flux": "https://www.maddyness.com/feed/",
+    "motsCles": ["maddymoney", "lève", "levée", "leve ", "levee", "millions d'euros", "seed", "série a", "serie a"]
+  }
+}
