@@ -11,7 +11,8 @@
 // Inscrits a mail pro et visiteurs non convertis : non branches, voir LISEZMOI.md.
 
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import cfg from './phrases.json' with { type: 'json' }
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -183,11 +184,10 @@ function enMarkdown(date, liste, erreurs) {
 
 async function principal() {
   const sec = process.argv.includes('--sec')
-  const cfg = JSON.parse(readFileSync(join(ICI, 'phrases.json'), 'utf8'))
   const sortie = dossierSortie()
   const cheminVus = join(sortie, 'vus.json')
   let vus = {}
-  try { if (existsSync(cheminVus)) vus = JSON.parse(readFileSync(cheminVus, 'utf8')) } catch { vus = {} }
+  try { vus = JSON.parse(readFileSync(cheminVus, 'utf8')) } catch { vus = {} }
 
   const erreurs = []
   const [hn, lv] = await Promise.all([hackerNews(cfg.phrases, erreurs), levees(cfg.levees, erreurs)])
@@ -203,7 +203,7 @@ async function principal() {
   for (const s of liste) vus[s.cle] = Date.now()
   // Second passage du jour : on ajoute au fichier du jour au lieu de l'ecraser.
   const cheminJour = join(sortie, `signaux-${date}.json`)
-  try { if (existsSync(cheminJour)) liste.unshift(...JSON.parse(readFileSync(cheminJour, 'utf8')).signaux) } catch { /* fichier illisible : on repart du passage courant */ }
+  try { liste.unshift(...JSON.parse(readFileSync(cheminJour, 'utf8')).signaux) } catch { /* fichier illisible : on repart du passage courant */ }
   writeFileSync(join(sortie, `signaux-${date}.json`), JSON.stringify({ date, erreurs, signaux: liste.map(versFormat) }, null, 2))
   writeFileSync(join(sortie, `${date}.md`), enMarkdown(date, liste, erreurs))
   writeFileSync(cheminVus, JSON.stringify(vus))
