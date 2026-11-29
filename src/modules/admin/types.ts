@@ -179,7 +179,7 @@ export interface AdminOnboardingFunnel {
 }
 
 /**
- * Usage d'une fonctionnalité (mig. 266). Les trois compteurs sont `null`
+ * Usage d'une fonctionnalité (mig. 268). Les trois compteurs sont `null`
  * quand moins de `minUsers` comptes sont concernés : seuil d'affichage, pas
  * un zéro.
  */

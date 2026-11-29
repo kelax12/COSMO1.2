@@ -31,6 +31,7 @@ import { LocalStorageTeamListsRepository } from '@/modules/team-lists/local.repo
 import { LocalStorageProjectFollowsRepository } from '@/modules/team-projects/follows.local.repository';
 import { LocalStorageProjectMessagesRepository } from '@/modules/team-projects/messages.local.repository';
 import { LocalStatsRepository } from '@/modules/stats/local.repository';
+import { LocalStorageWeeklyShareRepository } from '@/modules/weekly-share/local.repository';
 
 import type { IProjectFollowsRepository } from '@/modules/team-projects/follows.repository';
 import type { IProjectMessagesRepository } from '@/modules/team-projects/messages.repository';
@@ -52,6 +53,7 @@ import type { IKRCompletionsRepository } from '@/modules/kr-completions/reposito
 import type { ITeamCategoriesRepository } from '@/modules/team-categories/repository';
 import type { ITeamListsRepository } from '@/modules/team-lists/repository';
 import type { IStatsRepository } from '@/modules/stats/repository';
+import type { IWeeklyShareRepository } from '@/modules/weekly-share/repository';
 
 export const createDemoTasksRepository = (): ITasksRepository => new LocalStorageTasksRepository();
 export const createDemoHabitsRepository = (): IHabitsRepository => new LocalStorageHabitsRepository();
@@ -81,6 +83,8 @@ export const createDemoProjectFollowsRepository = (): IProjectFollowsRepository 
   new LocalStorageProjectFollowsRepository();
 export const createDemoProjectMessagesRepository = (): IProjectMessagesRepository =>
   new LocalStorageProjectMessagesRepository();
+export const createDemoWeeklyShareRepository = (): IWeeklyShareRepository =>
+  new LocalStorageWeeklyShareRepository();
 
 /** Les cinq sources du temps investi, injectées par le factory (pas d'import circulaire). */
 export interface DemoStatsSources {

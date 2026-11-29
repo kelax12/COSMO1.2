@@ -329,7 +329,7 @@ interface RawUsageByFeature {
 }
 
 /**
- * Usage par fonctionnalité (mig. 266). Même contrat que `fetchOnboardingFunnel` :
+ * Usage par fonctionnalité (mig. 268). Même contrat que `fetchOnboardingFunnel` :
  * `null` SEULEMENT quand la fonction n'existe pas encore (migration non
  * appliquée), jamais des zéros qui se liraient « personne ne s'en sert ».
  */

@@ -10,7 +10,9 @@
     "subtitle": "Analizirajte svoju produktivnost i učinak",
     "analyse": "Analiziraj:",
     "seeDetail": "Prikaži detalje",
-    "calendar": "Kalendar"
+    "calendar": "Kalendar",
+    "weeklyReport": "Tjedni izvještaj",
+    "weeklyReportHint": "Sažmi i podijeli moj tjedan"
   },
   "sections": {
     "all": "Pregled",

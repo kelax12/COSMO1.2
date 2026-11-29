@@ -360,5 +360,9 @@
     "pause": "Pause the animation",
     "play": "Play the animation",
     "habitsTable": "Sample habit tracker"
+  },
+  "weeklyReminder": {
+    "title": "Your weekly report is ready",
+    "action": "View"
   }
 }

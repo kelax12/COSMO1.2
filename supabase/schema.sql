@@ -4953,6 +4953,26 @@ COMMENT ON FUNCTION public.get_pending_shared_tasks() IS 'Tâches partagées AVE
 
 
 --
+-- Name: get_public_weekly_share(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.get_public_weekly_share(p_token uuid) RETURNS jsonb
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  SELECT jsonb_build_object(
+    'display_name', s.display_name,
+    'week_start',   s.week_start,
+    'snapshot',     s.snapshot,
+    'indexable',    s.indexable AND COALESCE((s.snapshot->>'activity')::int, 0) > 0,
+    'has_image',    s.has_image
+  )
+  FROM public.weekly_shares s
+  WHERE s.token = p_token AND s.enabled
+$$;
+
+
+--
 -- Name: get_subtree(uuid, uuid); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -8196,6 +8216,31 @@ BEGIN
   UPDATE public.team_tasks
      SET deleted_at = NULL, deleted_by = NULL
    WHERE id = p_task;
+END;
+$$;
+
+
+--
+-- Name: revoke_weekly_share(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.revoke_weekly_share() RETURNS uuid
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+DECLARE
+  v_uid UUID := auth.uid();
+  v_old UUID;
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'Not authenticated' USING ERRCODE = '42501';
+  END IF;
+  SELECT token INTO v_old FROM public.weekly_shares WHERE user_id = v_uid;
+  UPDATE public.weekly_shares
+     SET enabled = false, indexable = false, has_image = false,
+         token = gen_random_uuid(), updated_at = NOW()
+   WHERE user_id = v_uid;
+  RETURN v_old;
 END;
 $$;
 
@@ -12034,6 +12079,25 @@ CREATE TABLE public.user_activity_days (
 
 
 --
+-- Name: weekly_shares; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.weekly_shares (
+    user_id uuid NOT NULL,
+    token uuid DEFAULT gen_random_uuid() NOT NULL,
+    enabled boolean DEFAULT false NOT NULL,
+    indexable boolean DEFAULT false NOT NULL,
+    display_name text,
+    week_start date,
+    snapshot jsonb DEFAULT '{}'::jsonb NOT NULL,
+    has_image boolean DEFAULT false NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT weekly_shares_display_name_check CHECK (((display_name IS NULL) OR (char_length(display_name) <= 60))),
+    CONSTRAINT weekly_shares_snapshot_check CHECK ((pg_column_size(snapshot) <= 16384))
+);
+
+
+--
 -- Name: withdrawal_consents; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -13004,6 +13068,22 @@ ALTER TABLE ONLY public.traffic_salts
 
 ALTER TABLE ONLY public.user_activity_days
     ADD CONSTRAINT user_activity_days_pkey PRIMARY KEY (user_id, day);
+
+
+--
+-- Name: weekly_shares weekly_shares_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.weekly_shares
+    ADD CONSTRAINT weekly_shares_pkey PRIMARY KEY (user_id);
+
+
+--
+-- Name: weekly_shares weekly_shares_token_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.weekly_shares
+    ADD CONSTRAINT weekly_shares_token_key UNIQUE (token);
 
 
 --
@@ -16907,6 +16987,14 @@ ALTER TABLE ONLY public.user_activity_days
 
 
 --
+-- Name: weekly_shares weekly_shares_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.weekly_shares
+    ADD CONSTRAINT weekly_shares_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+
+
+--
 -- Name: withdrawal_consents withdrawal_consents_org_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -19029,6 +19117,40 @@ ALTER TABLE public.traffic_salts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.user_activity_days ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: weekly_shares; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.weekly_shares ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: weekly_shares weekly_shares_delete; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY weekly_shares_delete ON public.weekly_shares FOR DELETE TO authenticated USING ((( SELECT auth.uid() AS uid) = user_id));
+
+
+--
+-- Name: weekly_shares weekly_shares_insert; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY weekly_shares_insert ON public.weekly_shares FOR INSERT TO authenticated WITH CHECK ((( SELECT auth.uid() AS uid) = user_id));
+
+
+--
+-- Name: weekly_shares weekly_shares_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY weekly_shares_select ON public.weekly_shares FOR SELECT TO authenticated USING ((( SELECT auth.uid() AS uid) = user_id));
+
+
+--
+-- Name: weekly_shares weekly_shares_update; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY weekly_shares_update ON public.weekly_shares FOR UPDATE TO authenticated USING ((( SELECT auth.uid() AS uid) = user_id)) WITH CHECK ((( SELECT auth.uid() AS uid) = user_id));
+
+
+--
 -- Name: withdrawal_consents; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -19959,6 +20081,16 @@ GRANT ALL ON FUNCTION public.get_pending_shared_tasks() TO service_role;
 
 
 --
+-- Name: FUNCTION get_public_weekly_share(p_token uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.get_public_weekly_share(p_token uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.get_public_weekly_share(p_token uuid) TO anon;
+GRANT ALL ON FUNCTION public.get_public_weekly_share(p_token uuid) TO authenticated;
+GRANT ALL ON FUNCTION public.get_public_weekly_share(p_token uuid) TO service_role;
+
+
+--
 -- Name: FUNCTION get_subtree(p_org uuid, p_root uuid); Type: ACL; Schema: public; Owner: -
 --
 
@@ -20825,6 +20957,15 @@ GRANT ALL ON FUNCTION public.restore_team_okr(p_okr uuid) TO service_role;
 REVOKE ALL ON FUNCTION public.restore_team_task(p_task uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.restore_team_task(p_task uuid) TO authenticated;
 GRANT ALL ON FUNCTION public.restore_team_task(p_task uuid) TO service_role;
+
+
+--
+-- Name: FUNCTION revoke_weekly_share(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.revoke_weekly_share() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.revoke_weekly_share() TO authenticated;
+GRANT ALL ON FUNCTION public.revoke_weekly_share() TO service_role;
 
 
 --
@@ -22053,6 +22194,70 @@ GRANT ALL ON TABLE public.user_activity_days TO service_role;
 
 
 --
+-- Name: TABLE weekly_shares; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.weekly_shares TO service_role;
+GRANT SELECT,DELETE ON TABLE public.weekly_shares TO authenticated;
+
+
+--
+-- Name: COLUMN weekly_shares.user_id; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT INSERT(user_id) ON TABLE public.weekly_shares TO authenticated;
+
+
+--
+-- Name: COLUMN weekly_shares.enabled; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT INSERT(enabled),UPDATE(enabled) ON TABLE public.weekly_shares TO authenticated;
+
+
+--
+-- Name: COLUMN weekly_shares.indexable; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT INSERT(indexable),UPDATE(indexable) ON TABLE public.weekly_shares TO authenticated;
+
+
+--
+-- Name: COLUMN weekly_shares.display_name; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT INSERT(display_name),UPDATE(display_name) ON TABLE public.weekly_shares TO authenticated;
+
+
+--
+-- Name: COLUMN weekly_shares.week_start; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT INSERT(week_start),UPDATE(week_start) ON TABLE public.weekly_shares TO authenticated;
+
+
+--
+-- Name: COLUMN weekly_shares.snapshot; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT INSERT(snapshot),UPDATE(snapshot) ON TABLE public.weekly_shares TO authenticated;
+
+
+--
+-- Name: COLUMN weekly_shares.has_image; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT INSERT(has_image),UPDATE(has_image) ON TABLE public.weekly_shares TO authenticated;
+
+
+--
+-- Name: COLUMN weekly_shares.updated_at; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT INSERT(updated_at),UPDATE(updated_at) ON TABLE public.weekly_shares TO authenticated;
+
+
+--
 -- Name: TABLE withdrawal_consents; Type: ACL; Schema: public; Owner: -
 --
 
@@ -22147,10 +22352,20 @@ CREATE POLICY "avatars_owner_delete" ON "storage"."objects" AS PERMISSIVE FOR DE
 CREATE POLICY "avatars_owner_insert" ON "storage"."objects" AS PERMISSIVE FOR INSERT TO authenticated WITH CHECK (((bucket_id = 'avatars'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text)));
 CREATE POLICY "avatars_owner_read" ON "storage"."objects" AS PERMISSIVE FOR SELECT TO authenticated USING (((bucket_id = 'avatars'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text)));
 CREATE POLICY "avatars_owner_update" ON "storage"."objects" AS PERMISSIVE FOR UPDATE TO authenticated USING (((bucket_id = 'avatars'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))) WITH CHECK (((bucket_id = 'avatars'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text)));
+CREATE POLICY "weekly_share_image_delete" ON "storage"."objects" AS PERMISSIVE FOR DELETE TO authenticated USING (((bucket_id = 'weekly-share'::text) AND (name = ( SELECT ((s.token)::text || '.png'::text)
+   FROM weekly_shares s
+  WHERE (s.user_id = ( SELECT auth.uid() AS uid))))));
+CREATE POLICY "weekly_share_image_insert" ON "storage"."objects" AS PERMISSIVE FOR INSERT TO authenticated WITH CHECK (((bucket_id = 'weekly-share'::text) AND (name = ( SELECT ((s.token)::text || '.png'::text)
+   FROM weekly_shares s
+  WHERE (s.user_id = ( SELECT auth.uid() AS uid))))));
+CREATE POLICY "weekly_share_image_update" ON "storage"."objects" AS PERMISSIVE FOR UPDATE TO authenticated USING (((bucket_id = 'weekly-share'::text) AND (name = ( SELECT ((s.token)::text || '.png'::text)
+   FROM weekly_shares s
+  WHERE (s.user_id = ( SELECT auth.uid() AS uid))))));
 
 -- storage.buckets (id, public, file_size_limit, allowed_mime_types)
 
 -- avatars | public=true | limit=524288 | mime=image/jpeg,image/png,image/webp
+-- weekly-share | public=true | limit=524288 | mime=image/png
 
 -- pg_cron (nom, planning, commande)
 

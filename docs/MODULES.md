@@ -33,6 +33,7 @@ Partir de `index.ts` (exports publics), puis ([`src/modules/CLAUDE.md`](../src/m
 | `events` | `events` | récurrence et fenêtre (`recurrence.ts`, `window.ts`) | `pages/AgendaPage.tsx`, `components/event-modal/` |
 | `today` | aucune | agrège tâches, habitudes, moments (`today.helpers.ts`) | `components/Today*` |
 | `stats` | aucune (RPC) | `get_work_time_stats` côté SQL | `pages/StatisticsPage.tsx` |
+| `weekly-share` | `weekly_shares`, bucket `weekly-share` (mig. `268`) | partage hebdo opt-in « Fait avec Cosmo » : instantané agrégé, lecture publique par la RPC `get_public_weekly_share` (jeton révocable par `revoke_weekly_share`), `noindex` sauf choix de l'auteur ; image PNG en `<canvas>` ; OG serveur par `api/hebdo.ts` | `pages/WeeklyReportPage.tsx`, `pages/PublicWeeklyPage.tsx` |
 | `friends` | `friends`, `friend_requests`, `shared_tasks`, `shared_lists`, `share_links` | partage gratuit, liens de partage, Realtime de la boîte | `components/share/`, `ShareListSheet.tsx` |
 | `user` | `profiles` | profil seul ; `useAuth` vient d'`auth`, jamais d'ici | `pages/SettingsPage.tsx` |
 | `auth` | aucune | `AuthContext.tsx` (session, OAuth, inscription, démo), MFA ; unités abonnées à ses événements : `use-offline-cache`, `use-session-preload`, `use-last-seen`, `use-attribution` (`acquisition-claim.ts`, `affiliate-claim.ts`) | `pages/LoginPage.tsx`, `SignupPage.tsx` |

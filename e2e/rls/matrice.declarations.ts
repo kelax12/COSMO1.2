@@ -117,6 +117,7 @@ export const DECLARATIONS: Record<string, Declaration> = {
   renewal_notices: serveur('preuve L215-1, écrite par le serveur'),
   support_reports: serveur('RLS activée sans policy (mig. 150) : écrite et lue par des fonctions SECURITY DEFINER'),
   user_activity_days: serveur("compteur d'activité pour le tableau admin"),
+  weekly_shares: proprietaire(),
   withdrawal_consents: proprietaire({
     // CHECK withdrawal_consents_complete_ck : seuls des consentements COMPLETS existent.
     valeurs: { immediate_execution: 'true', waives_withdrawal: 'true' },

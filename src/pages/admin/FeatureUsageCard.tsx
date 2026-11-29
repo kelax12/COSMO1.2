@@ -1,4 +1,4 @@
-// Carte « Usage par fonctionnalité » de la console admin (mig. 266).
+// Carte « Usage par fonctionnalité » de la console admin (mig. 268).
 //
 // Comptes distincts et volume, lus depuis les tables métier par la RPC
 // `get_admin_usage_by_feature`. Une valeur sous le seuil (moins de 3 comptes)

@@ -16,19 +16,20 @@ Regenerer : npm run contrat:generer (Docker, supabase start, node scripts/apply-
 
 | Mesure | Nombre |
 |---|---|
-| Fonctions | 254 |
-| Executables par `anon` | 3 |
-| Executables par `authenticated` | 115 |
-| Executables par `service_role` | 247 |
+| Fonctions | 256 |
+| Executables par `anon` | 4 |
+| Executables par `authenticated` | 117 |
+| Executables par `service_role` | 249 |
 | Droit accorde a `PUBLIC` | 0 |
-| SECURITY DEFINER | 159 |
+| SECURITY DEFINER | 161 |
 | SECURITY DEFINER sans `search_path` fige | 0 |
-| SECURITY DEFINER executables par `anon` | 2 |
+| SECURITY DEFINER executables par `anon` | 3 |
 
 ## Executables par `anon` (surface ouverte sans session)
 
 | Fonction (arguments) | Mode | search_path | anon | authenticated | service_role | Appelants |
 |---|---|---|---|---|---|---|
+| `get_public_weekly_share(p_token uuid)` | DEFINER | `""` | oui | oui | oui | `src/modules/weekly-share/supabase.repository.ts`<br>~`api/hebdo.ts`<br>~`src/pages/PublicWeeklyPage.tsx` |
 | `preview_share_link(p_token uuid)` | DEFINER | `""` | oui | oui | oui | `src/modules/friends/share-link.hooks.ts`<br>~`src/pages/InvitePage.tsx` |
 | `record_demo_visit(p_device_id uuid)` | DEFINER | `""` | oui | oui | oui | `src/lib/demo-metrics.ts` |
 | `sanitize_display_name(raw text)` | INVOKER | `""` | oui | oui | oui | - |
@@ -138,6 +139,7 @@ Aucune.
 | `get_org_email_invitations(p_org uuid)` | INVOKER | `""` | - | oui | oui | `src/modules/organizations/governance.supabase.repository.ts` |
 | `get_org_member_last_activity(p_org uuid)` | DEFINER | `""` | - | oui | oui | `src/modules/organizations/member-activity.repository.ts`<br>~`src/modules/organizations/member-activity.ts` |
 | `get_pending_shared_tasks()` | DEFINER | `""` | - | oui | oui | `src/modules/tasks/supabase.repository.ts` |
+| `get_public_weekly_share(p_token uuid)` | DEFINER | `""` | oui | oui | oui | `src/modules/weekly-share/supabase.repository.ts`<br>~`api/hebdo.ts`<br>~`src/pages/PublicWeeklyPage.tsx` |
 | `get_subtree(p_org uuid, p_root uuid)` | DEFINER | `""` | - | - | oui | ~`src/components/organization/pyramid.helpers.ts`<br>~`src/modules/team-projects/supabase.repository.ts` |
 | `get_support_stats()` | DEFINER | `""` | - | oui | oui | `src/modules/admin/supabase.repository.ts`<br>~`src/modules/admin/types.ts` |
 | `get_team_deletion_impact(p_team uuid)` | INVOKER | `""` | - | oui | oui | `src/modules/org-teams/supabase.repository.ts` |
@@ -240,6 +242,7 @@ Aucune.
 | `respond_org_invitation(p_invitation uuid, p_accept boolean)` | DEFINER | `""` | - | oui | oui | `src/modules/organizations/supabase.repository.ts` |
 | `restore_team_okr(p_okr uuid)` | DEFINER | `""` | - | oui | oui | `src/modules/team-okrs/supabase.repository.ts` |
 | `restore_team_task(p_task uuid)` | DEFINER | `""` | - | oui | oui | `src/modules/team-projects/supabase.repository.ts` |
+| `revoke_weekly_share()` | DEFINER | `""` | - | oui | oui | `src/modules/weekly-share/supabase.repository.ts` |
 | `run_overdue_reminders()` | DEFINER | `""` | - | - | oui | - |
 | `run_team_task_automations()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `sanitize_display_name(raw text)` | INVOKER | `""` | oui | oui | oui | - |

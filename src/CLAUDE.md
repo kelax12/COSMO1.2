@@ -16,7 +16,7 @@ QueryClientProvider > AuthProvider > ActiveOrgProvider > BillingProvider
 - ✅ Mutations : `shouldRetryMutation` (jamais sur un refus nommé, AM-4 de `docs/OBSERVABILITE.md`) ; `useOrgSubscriptionAction` met `retry: 0` : on ne rejoue jamais une mutation qui déplace de l'argent.
 - ❌ Identifier une erreur par une sous-chaîne de son message : il vient du catalogue i18n, donc traduit. Le code vit dans `.code`.
 - 🔴 Trois canaux Realtime (`SharedTasksRealtime`, `OrgInboxRealtime`, `FriendsInboxRealtime`), montés **une fois** ici, chacun dans son `AppErrorBoundary fallback={null}`. Un canal est un WebSocket : jamais dans un composant d'écran.
-- ✅ Montés une fois au niveau App : `CookieBanner`, `NewVersionBanner`, `ShareInviteClaimer`, `CommandPalette` (lazy), `ConsentedAnalytics` (rendu si `useCookieConsent() === 'accepted'`).
+- ✅ Montés une fois au niveau App : `CookieBanner`, `NewVersionBanner`, `ShareInviteClaimer`, `WeeklyReportReminder` (rappel du dimanche), `CommandPalette` (lazy), `ConsentedAnalytics` (rendu si `useCookieConsent() === 'accepted'`).
 - ✅ Audience maison : démarrée dans `src/main.tsx` (`startTrafficMeasurement`), pas dans un composant. `src/lib/traffic.ts` revérifie avant chaque envoi consentement, page publique, absence de formulaire d'identifiants et de session, puis poste à `/api/collect`.
 - ❌ Appeler `track_hit` depuis le client : seule la clé secrète du collecteur l'exécute (mig. `223`) → [`api/CLAUDE.md`](../api/CLAUDE.md).
 
@@ -34,7 +34,9 @@ QueryClientProvider > AuthProvider > ActiveOrgProvider > BillingProvider
 | `/guide` `/blog` `/blog/:slug` | contenu SEO | public |
 | slugs localisés (à-propos, freelances, étudiants, managers, équipes, légal) | `routeSlug(key, locale)`, `src/i18n/routes.ts` | public |
 | `/invite/:token` `/org-invite/:token` | claim d'invitation | public |
+| `/hebdo/:token` | `PublicWeeklyPage`, rapport hebdo partagé (mig. `268`) ; OG et `X-Robots-Tag` servis par `api/hebdo.ts` (réécriture `vercel.json`) | public, `noindex` sauf choix de l'auteur |
 | `/dashboard` `/tasks` `/settings` `/agenda` `/habits` `/okr` `/statistics` | socle, toujours visibles | protégé |
+| `/weekly-report` | `WeeklyReportPage`, rapport de la semaine et partage opt-in | protégé |
 | `/entreprise/:section?/:entityId?` `/entreprise/onboarding` | mode entreprise ; `?tab=` redirigé ; onboarding hors Layout | protégé |
 | `/admin` | console admin, URL non référencée, garde **serveur** (`get_admin_stats`) | protégé |
 | `/premium` | redirige `/` tant que `PREMIUM_ENFORCED = false` | protégé |

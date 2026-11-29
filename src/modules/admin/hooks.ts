@@ -69,7 +69,7 @@ export function useOnboardingFunnel() {
 }
 
 /**
- * Usage par fonctionnalité (mig. 266). Requête SÉPARÉE : `null` tant que la
+ * Usage par fonctionnalité (mig. 268). Requête SÉPARÉE : `null` tant que la
  * migration n'est pas appliquée. La console est réservée au mode connecté
  * (redirigée en démo), donc pas de variante locale.
  */

@@ -44,6 +44,7 @@ import { SupabaseTeamCategoriesRepository } from '@/modules/team-categories/supa
 import type { ITeamListsRepository } from '@/modules/team-lists/repository';
 import { SupabaseTeamListsRepository } from '@/modules/team-lists/supabase.repository';
 import type { IStatsRepository } from '@/modules/stats/repository';
+import type { IWeeklyShareRepository } from '@/modules/weekly-share/repository';
 import { SupabaseStatsRepository } from '@/modules/stats/supabase.repository';
 // Écrans rares : interfaces seules ici, les deux implémentations arrivent par `import()`.
 import type { IOrgGovernanceRepository } from '@/modules/organizations/governance.repository';
@@ -152,6 +153,12 @@ export const getStatsRepository = defineRepository<IStatsRepository>(
     ),
   ),
   eager(() => new SupabaseStatsRepository()),
+);
+
+/** Partage hebdo « Fait avec Cosmo » (mig. 268) : écran rare, différé des deux côtés. */
+export const getWeeklyShareRepository = defineRepository<IWeeklyShareRepository>(
+  lazy(() => demoModule().then((m) => m.createDemoWeeklyShareRepository())),
+  lazy(() => import('@/modules/weekly-share/supabase.repository').then((m) => new m.SupabaseWeeklyShareRepository())),
 );
 
 // ── Écrans rares : différés des deux côtés ──────────────────────────

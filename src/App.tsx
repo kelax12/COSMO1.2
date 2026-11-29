@@ -30,6 +30,7 @@ import ProtectedRoute from '@/components/ProtectedRoute';
 import CookieBanner from '@/components/CookieBanner';
 import NewVersionBanner from '@/components/NewVersionBanner';
 import ShareInviteClaimer from '@/components/ShareInviteClaimer';
+import WeeklyReportReminder from '@/components/WeeklyReportReminder';
 import { releasePrerenderHero } from '@/lib/prerender-hero';
 import BootScreen from '@/components/BootScreen';
 import { isOrgPath } from '@/components/organization/deep-link.helpers';
@@ -77,6 +78,8 @@ const PolitiqueConfidentialitePage = lazyWithRetry(() => import('@/pages/Politiq
 const CGUPage = lazyWithRetry(() => import('@/pages/CGUPage'), ['legal', 'legalTerms', 'seo']);
 // `tasks` : même mécanisme que `SettingsPage` (`usePreviewShareLink` importe le barrel `@/modules/lists`).
 const InvitePage = lazyWithRetry(() => import('@/pages/InvitePage'), ['invite', 'overlays', 'tasks']);
+const WeeklyReportPage = lazyWithRetry(() => import('@/pages/WeeklyReportPage'), ['overlays', 'weeklyShare']);
+const PublicWeeklyPage = lazyWithRetry(() => import('@/pages/PublicWeeklyPage'), ['overlays', 'weeklyShare']);
 const AdminPage = lazyWithRetry(() => import('@/pages/AdminPage'), ['admin', 'overlays']);
 const OrganizationOnboardingPage = lazyWithRetry(() => import('@/pages/OrganizationOnboardingPage'), ['onboarding', 'org', 'overlays', 'portfolio']);
 const OrganizationPage = lazyWithRetry(() => import('@/pages/OrganizationPage'), ['csv', 'eventModal', 'okr', 'org', 'orgAdmin', 'orgGuide', 'overlays', 'portfolio', 'tasks']);
@@ -327,6 +330,9 @@ const AppRoutes = () => {
         elle-même l'état connecté/déconnecté + consentement RGPD. */}
     <Route path="org-invite/:token" element={<PublicPageWithSuspense><ClaimOrgInvitePage /></PublicPageWithSuspense>} />
 
+    {/* Rapport hebdo partagé (mig. 268) — public, noindex sauf choix de l'auteur. */}
+    <Route path="hebdo/:token" element={<PublicPageWithSuspense><PublicWeeklyPage /></PublicPageWithSuspense>} />
+
     {/* Protected routes — require authentication */}
     <Route element={<ProtectedRoute />}>
       {/* Onboarding entreprise — plein écran, hors Layout (pas de nav) */}
@@ -339,6 +345,7 @@ const AppRoutes = () => {
         <Route path="okr" element={<PageWithSuspense><OKRPage /></PageWithSuspense>} />
         <Route path="statistics" element={<PageWithSuspense><StatisticsPage /></PageWithSuspense>} />
         <Route path="settings" element={<PageWithSuspense><SettingsPage /></PageWithSuspense>} />
+        <Route path="weekly-report" element={<PageWithSuspense><WeeklyReportPage /></PageWithSuspense>} />
         {/* Espace entreprise — visible pour les membres d'une organisation */}
         {/* Une section = une route (`/entreprise/projects`), segment OPTIONNEL :
             une seule route, donc changer de section ne remonte pas la page.
@@ -426,6 +433,8 @@ const App: React.FC = () => {
               {/* Popup d'invitation de partage — niveau App pour survivre aux
                   changements de route (claim après login OU fin d'inscription). */}
               <ShareInviteClaimer />
+              {/* Rappel du dimanche « ton rapport est prêt » (partage hebdo). */}
+              <WeeklyReportReminder />
             </AppErrorBoundary>
             {/* AppErrorBoundary ici, PAS seulement le Suspense : un chunk périmé
                 (déploiement récent, vieil index.html en cache) fait échouer ce

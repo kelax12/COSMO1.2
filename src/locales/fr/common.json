@@ -366,5 +366,9 @@
     "pause": "Mettre l'animation en pause",
     "play": "Lancer l'animation",
     "habitsTable": "Exemple de suivi d'habitudes"
+  },
+  "weeklyReminder": {
+    "title": "Ton rapport de la semaine est prêt",
+    "action": "Voir"
   }
 }

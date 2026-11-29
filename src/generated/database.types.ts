@@ -1994,6 +1994,20 @@ isOneToOne: false
                   Relationships: [
 
                   ]
+                },"weekly_shares": {
+                  Row: {
+                    "display_name": string | null,"enabled": boolean,"has_image": boolean,"indexable": boolean,"snapshot": NonNullable<Json>,"token": string,"updated_at": string,"user_id": string,"week_start": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "display_name"?: string | null,"enabled"?: boolean,"has_image"?: boolean,"indexable"?: boolean,"snapshot"?: NonNullable<Json>,"token"?: string,"updated_at"?: string,"user_id": string,"week_start"?: string | null
+                  }
+                  Update: {
+                    "display_name"?: string | null,"enabled"?: boolean,"has_image"?: boolean,"indexable"?: boolean,"snapshot"?: NonNullable<Json>,"token"?: string,"updated_at"?: string,"user_id"?: string,"week_start"?: string | null
+                  }
+                  Relationships: [
+
+                  ]
                 },"withdrawal_consents": {
                   Row: {
                     "billing_interval": string,"consented_at": string,"id": number,"immediate_execution": boolean,"org_id": string | null,"tier_key": string,"user_id": string,"waives_withdrawal": boolean
@@ -2478,6 +2492,9 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"get_public_weekly_share":
+{ Args: { "p_token": string }; Returns: Json
+                           },
 "get_subtree":
 { Args: { "p_org": string,"p_root": string }; Returns: string[]
                            },
@@ -2750,6 +2767,9 @@ isOneToOne: false
                            },
 "restore_team_task":
 { Args: { "p_task": string }; Returns: undefined
+                           },
+"revoke_weekly_share":
+{ Args: Record<PropertyKey, never>; Returns: string
                            },
 "run_overdue_reminders":
 { Args: Record<PropertyKey, never>; Returns: number

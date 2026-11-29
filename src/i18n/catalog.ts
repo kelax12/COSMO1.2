@@ -29,6 +29,7 @@ interface FrModules {
   persoGuide: typeof import('@/locales/fr/persoGuide.json');
   agenda: typeof import('@/locales/fr/agenda.json');
   dashboard: typeof import('@/locales/fr/dashboard.json');
+  weeklyShare: typeof import('@/locales/fr/weeklyShare.json');
   bugReport: typeof import('@/locales/fr/bugReport.json');
   csv: typeof import('@/locales/fr/csv.json');
   eventModal: typeof import('@/locales/fr/eventModal.json');
@@ -77,6 +78,8 @@ interface CatalogShapes {
   habits: Shape<'habits'>;
   /** Page publique `/invite/:token` — contexte d'une invitation de partage. */
   invite: Shape<'invite'>;
+  /** Partage hebdo : réglage, rapport, page publique `/hebdo/:token`. */
+  weeklyShare: Shape<'weeklyShare'>;
   /** OKR — page, cartes, catégories, modales, check-in hebdo. */
   okr: Shape<'okr'>;
   /**
@@ -190,6 +193,7 @@ const NAMESPACES: readonly Namespace[] = [
   'onboarding',
   'overlays',
   'settings', 'statistics', 'taskModal', 'tasks', 'tools', 'tutorials',
+  'weeklyShare',
 ];
 
 function isNamespace(value: string): value is Namespace {

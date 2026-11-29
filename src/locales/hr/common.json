@@ -366,5 +366,9 @@
     "pause": "Pauzirajte animaciju",
     "play": "Pokrenite animaciju",
     "habitsTable": "Primjer praćenja navika"
+  },
+  "weeklyReminder": {
+    "title": "Tvoj tjedni izvještaj je spreman",
+    "action": "Pogledaj"
   }
 }
