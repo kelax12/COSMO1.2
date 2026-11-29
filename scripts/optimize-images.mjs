@@ -154,33 +154,6 @@ for (const name of SHOTS) {
   console.log(`  ${(name + '-' + MOBILE_WIDTH).padEnd(16)} ${dims.padStart(9)}  ${KO(Number(a)).padStart(9)}`);
 }
 
-/**
- * Variantes mobiles des captures du hero ENTREPRISE (2026-11-29).
- *
- * Sur téléphone, `HeroStack` affiche la capture `apercu` (largeur max 448 points
- * CSS) : c'est l'élément LCP de `/entreprise-presentation`. La source fait
- * 1600 px et 54 ko, et partait en même temps que quatre polices sur la 4G lente
- * simulée : LCP PageSpeed mobile 3,8 s le 29/11. La variante 800 px est proposée
- * par `srcset`. Source : le WebP versionné (il n'y a pas de PNG pour ces captures).
- */
-const ENTREPRISE_HERO = ['apercu', 'projets', 'okr'];
-
-console.log(`\nVariantes mobiles du hero entreprise (${MOBILE_WIDTH} px de large, proposées par srcset)\n`);
-for (const name of ENTREPRISE_HERO) {
-  const src = join(ROOT, `public/screenshots/entreprise/${name}.webp`);
-  if (!existsSync(src)) {
-    console.error(`  introuvable : entreprise/${name}.webp`);
-    continue;
-  }
-  const [dims, a] = py(PY_SHOT_MOBILE, [
-    src,
-    join(ROOT, `public/screenshots/entreprise/${name}-${MOBILE_WIDTH}.webp`),
-    String(MOBILE_WIDTH),
-    CHECK ? '1' : '0',
-  ]).split('\t');
-  console.log(`  ${(name + '-' + MOBILE_WIDTH).padEnd(16)} ${dims.padStart(9)}  ${KO(Number(a)).padStart(9)}`);
-}
-
 console.log('\nLogo (les variantes, l’original reste intact pour la PWA et le partage)\n');
 const logoSrc = join(ROOT, 'public/logo.png');
 const logoBytes = statSync(logoSrc).size;

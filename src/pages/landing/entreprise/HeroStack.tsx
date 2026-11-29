@@ -65,10 +65,9 @@ const Fenetre: React.FC<FenetreProps> = ({ shot, label, alt, devant, eager }) =>
         {adresse(shot.image)}
       </span>
     </div>
-    {/* LCP de `/entreprise-presentation` sur téléphone (2026-11-29) : la source
-        1600 px (54 ko) partait en même temps que quatre polices, LCP PageSpeed
-        mobile 3,8 s. Variante 800 px (≈20 ko, `scripts/optimize-images.mjs`)
-        proposée par `srcset`, et la fenêtre de devant passe en priorité haute. */}
+    {/* Élément LCP mobile de la page : la source 1600 px partageait la bande
+        passante avec les polices. Variante `-800.webp` (redimensionnée comme
+        les `-800` du blog) et priorité haute pour la fenêtre de devant. */}
     <img
       src={shot.image}
       srcSet={`${variante800(shot.image)} 800w, ${shot.image} 1600w`}
