@@ -484,15 +484,15 @@ export default function TeamOKRModal({ orgId, editingOKR, onClose, onDelete }: T
                         <div className="grid grid-cols-4 gap-2 pt-3 -translate-y-1.5 scale-[0.985] origin-top transition-transform duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:translate-y-0 motion-reduce:scale-100 group-hover:translate-y-0 group-hover:scale-100 group-focus-within:translate-y-0 group-focus-within:scale-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:scale-100">
                           <div className="grid gap-1">
                             <Label className="text-xs font-medium text-[rgb(var(--color-text-secondary))]">{tOrgAdmin('okrModal.current')}</Label>
-                            <Input type="number" min={0} className="h-9 tabular-nums" value={kr.currentValue} onChange={(e) => setKR(idx, { currentValue: Number(e.target.value) })} />
+                            <Input type="number" min={0} aria-label={tOrgAdmin('okrModal.current')} className="h-9 tabular-nums" value={kr.currentValue} onChange={(e) => setKR(idx, { currentValue: Number(e.target.value) })} />
                           </div>
                           <div className="grid gap-1">
                             <Label className="text-xs font-medium text-[rgb(var(--color-text-secondary))]">{tOrgAdmin('okrModal.target')}</Label>
-                            <Input type="number" className="h-9 tabular-nums" value={kr.targetValue} onChange={(e) => setKR(idx, { targetValue: Number(e.target.value) })} />
+                            <Input type="number" aria-label={tOrgAdmin('okrModal.target')} className="h-9 tabular-nums" value={kr.targetValue} onChange={(e) => setKR(idx, { targetValue: Number(e.target.value) })} />
                           </div>
                           <div className="grid gap-1">
                             <Label className="text-xs font-medium text-[rgb(var(--color-text-secondary))]">{tOrgAdmin('okrModal.unit')}</Label>
-                            <Input className="h-9" value={kr.unit} placeholder="%" onChange={(e) => setKR(idx, { unit: e.target.value })} />
+                            <Input aria-label={tOrgAdmin('okrModal.unit')} className="h-9" value={kr.unit} placeholder="%" onChange={(e) => setKR(idx, { unit: e.target.value })} />
                           </div>
                           <div className="grid gap-1">
                             <Label className="text-xs font-medium text-[rgb(var(--color-text-secondary))]" title={tOrgAdmin('okrModal.weightHint')}>{tOrgAdmin('okrModal.weight')}</Label>
@@ -500,7 +500,7 @@ export default function TeamOKRModal({ orgId, editingOKR, onClose, onDelete }: T
                               type="number"
                               min={1}
                               max={10}
-                              step={1}
+                              step={1} aria-label={tOrgAdmin('okrModal.weight')}
                               className="h-9 tabular-nums"
                               value={kr.weight}
                               onChange={(e) => setKR(idx, { weight: Number(e.target.value) })}

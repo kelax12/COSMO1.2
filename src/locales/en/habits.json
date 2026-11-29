@@ -49,6 +49,7 @@
     "editHabit": "Edit habit",
     "details": "Details",
     "nameLabel": "Habit name",
+    "timeLabel": "Time (min)",
     "legend": "Legend",
     "category": "Category",
     "customize": "Customize",

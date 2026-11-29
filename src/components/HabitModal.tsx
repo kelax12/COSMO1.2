@@ -221,7 +221,7 @@ const HabitModal: React.FC<HabitModalProps> = ({ isOpen, onClose, habit }) => {
                       }`}
                     >
                       <input
-                        type="text"
+                        type="text" aria-label={t('modal.nameLabel')}
                         value={formData.name}
                         onChange={(e) => { setFormData({ ...formData, name: e.target.value }); clear('name'); }}
                         placeholder={t('modal.namePlaceholder')}
@@ -345,10 +345,10 @@ const HabitModal: React.FC<HabitModalProps> = ({ isOpen, onClose, habit }) => {
                       </div>
                       <div data-guide-id="perso-habit-form-time">
                         <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: 'rgb(var(--color-text-secondary))' }}>
-                          Temps (min)
+                          {t('modal.timeLabel')}
                         </label>
                         <input
-                          type="number"
+                          type="number" aria-label={t('modal.timeLabel')}
                           value={formData.estimatedTime}
                           onChange={(e) => setFormData({ ...formData, estimatedTime: Number(e.target.value) })}
                           className="w-full px-[0.875425rem] h-[2.648161rem] border rounded-lg focus:outline-none focus:ring-2 focus:ring-[rgb(var(--color-accent))] focus:border-[rgb(var(--color-accent))] transition-colors font-sans text-sm"

@@ -49,6 +49,7 @@
     "editHabit": "Modifier l'habitude",
     "details": "Détails",
     "nameLabel": "Nom de l'habitude",
+    "timeLabel": "Temps (min)",
     "legend": "Légende",
     "category": "Catégorie",
     "customize": "Personnaliser",

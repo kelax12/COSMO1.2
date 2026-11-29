@@ -320,7 +320,7 @@ const NavItems = () =>
       onClick={() => setBugOpen(true)}
       title={t('nav.bugReport')}
       aria-label={t('nav.bugReport')}
-      className="flex items-center justify-center text-[rgb(var(--color-text-muted))] hover:text-red-500 transition-colors"
+      className="relative flex items-center justify-center text-[rgb(var(--color-text-muted))] hover:text-red-500 transition-colors after:absolute after:-inset-[6px] after:content-['']"
     >
       <Bug size={13} aria-hidden="true" />
     </button>

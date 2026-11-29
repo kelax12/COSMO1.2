@@ -78,6 +78,7 @@ export const KrAdvancedMobile = ({ kr, open, onOpenChange, onChange }: {
                 min={1}
                 max={10}
                 step={1}
+                aria-label={t('modal.weight')}
                 className="h-8 w-3/5 !bg-[rgb(var(--color-surface))]"
                 value={kr.weight}
                 onChange={(e) => onChange({ weight: Number(e.target.value) })}

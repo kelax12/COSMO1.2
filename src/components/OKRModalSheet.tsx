@@ -300,7 +300,7 @@ export default function OKRModalSheet({ isOpen, onClose, categories, editingObje
                 {showDescriptionMobile ? (
                   <div className="px-4 py-3">
                     <Textarea
-                      id="okr-desc-mobile"
+                      id="okr-desc-mobile" aria-label={t('modal.descriptionLabel')}
                       rows={2}
                       autoFocus={!description}
                       value={description}
@@ -399,7 +399,7 @@ export default function OKRModalSheet({ isOpen, onClose, categories, editingObje
                   <div className="flex sm:hidden items-end gap-2">
                     <div className="flex-[7] min-w-0 grid gap-1">
                       <Label className="text-muted-foreground text-xs">{t('modal.keyResultName')}</Label>
-                      <Input value={kr.title} placeholder={t('modal.keyResultPlaceholder')} className="h-8 min-w-0 !bg-[rgb(var(--color-surface))]" onChange={(e) => setKR(kr.id, { title: e.target.value })} />
+                      <Input value={kr.title} aria-label={t('modal.keyResultName')} placeholder={t('modal.keyResultPlaceholder')} className="h-8 min-w-0 !bg-[rgb(var(--color-surface))]" onChange={(e) => setKR(kr.id, { title: e.target.value })} />
                     </div>
                     {/* Plus de bordure commune : Cible et Unité reprennent
                         chacun leur propre `Input` bordé au lieu d'un seul

@@ -80,7 +80,7 @@ const EventModalFormDesktop: React.FC<EventModalFormBodyProps> = ({
                 {t('title')}
               </label>
               <input
-                type="text"
+                type="text" aria-label={t('title')}
                 value={title}
                 onChange={(e) =>
                   handleFieldChange("title", setTitle, e.target.value)
@@ -119,11 +119,11 @@ const EventModalFormDesktop: React.FC<EventModalFormBodyProps> = ({
                   className="block text-xs font-semibold uppercase tracking-wider mb-2"
                   style={{ color: "rgb(var(--color-text-secondary))" }}
                 >
-                  Date
+                  {t('date')}
                 </label>
                 {/* Mobile : input natif système (iOS/Android wheel picker) */}
                 <input
-                  type="date"
+                  type="date" aria-label={t('date')}
                   value={startDate}
                   onChange={(e) => {
                     handleFieldChange("startDate", setStartDate, e.target.value);
@@ -209,7 +209,7 @@ const EventModalFormDesktop: React.FC<EventModalFormBodyProps> = ({
                   </label>
                   {/* Mobile : input natif direct (pas de wrapper pour éviter conflits touch iOS) */}
                   <input
-                    type="time"
+                    type="time" aria-label={t('start')}
                     value={startTime}
                     onChange={(e) => handleFieldChange("startTime", setStartTime, e.target.value)}
                     className="md:hidden w-full px-[0.656569rem] h-[2.407419rem] border rounded-lg text-[0.765997rem]"
@@ -226,7 +226,7 @@ const EventModalFormDesktop: React.FC<EventModalFormBodyProps> = ({
                   >
                     <Clock size={14} className="shrink-0" style={{ color: "rgb(var(--color-text-muted))" }} />
                     <input
-                      type="time"
+                      type="time" aria-label={t('start')}
                       value={startTime}
                       onChange={(e) => handleFieldChange("startTime", setStartTime, e.target.value)}
                       className="flex-1 bg-transparent text-[0.765997rem] outline-none focus:outline-none border-0 ring-0 shadow-none"
@@ -240,11 +240,11 @@ const EventModalFormDesktop: React.FC<EventModalFormBodyProps> = ({
                     className="block text-xs font-semibold uppercase tracking-wider mb-2"
                     style={{ color: "rgb(var(--color-text-secondary))" }}
                   >
-                    Fin
+                    {t('end')}
                   </label>
                   {/* Mobile : input natif direct */}
                   <input
-                    type="time"
+                    type="time" aria-label={t('end')}
                     value={endTime}
                     onChange={(e) => handleFieldChange("endTime", setEndTime, e.target.value)}
                     className="md:hidden w-full px-[0.656569rem] h-[2.407419rem] border rounded-lg text-[0.765997rem]"
@@ -261,7 +261,7 @@ const EventModalFormDesktop: React.FC<EventModalFormBodyProps> = ({
                   >
                     <Clock size={14} className="shrink-0" style={{ color: "rgb(var(--color-text-muted))" }} />
                     <input
-                      type="time"
+                      type="time" aria-label={t('end')}
                       value={endTime}
                       onChange={(e) => handleFieldChange("endTime", setEndTime, e.target.value)}
                       className="flex-1 bg-transparent text-[0.765997rem] outline-none focus:outline-none border-0 ring-0 shadow-none"

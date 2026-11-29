@@ -22,6 +22,7 @@ const RecurringEventsManager: React.FC<RecurringEventsManagerProps> = ({
   setSelectedEvent, setSelectedInstanceDate, setShowEditEventModal,
 }) => {
   const { t } = useT('agenda');
+  const { t: tCommon } = useT('common');
   // C-53 — piege de focus, restitution du focus au declencheur, Echap et
   // semantique ARIA. Cette surface n'en portait aucune.
   const { ref: modalA11yRef, dialogProps: modalA11yProps } = useModalA11y<HTMLDivElement>({
@@ -51,7 +52,8 @@ const RecurringEventsManager: React.FC<RecurringEventsManagerProps> = ({
             >
               <div className="flex items-center justify-between px-6 py-4 border-b" style={{ borderColor: 'rgb(var(--color-border))' }}>
                 <h3 className="text-base font-bold" style={{ color: 'rgb(var(--color-text-primary))' }}>{t('recurrence.title')}</h3>
-                <button onClick={() => setShowRecurringManager(false)}
+                <button type="button" onClick={() => setShowRecurringManager(false)}
+                  aria-label={tCommon('actions.close')}
                   className="p-1.5 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                   style={{ color: 'rgb(var(--color-text-secondary))' }}>
                   <CloseIcon size={18} />

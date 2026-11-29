@@ -146,7 +146,7 @@ const HabitsWidget = ({ view, onViewChange }: HabitsWidgetProps) => {
                           onClick={() => { if (!off) toggle.mutate({ id: h.id, date: key }); }}
                           aria-pressed={isDone}
                           aria-label={`${t('habitsWidget.dayCell', { name: h.name, date: formatDate(d, { weekday: 'long', day: 'numeric' }) })} : ${isDone ? t('habitsWidget.done') : t('habitsWidget.notDone')}`}
-                          className={`inline-block h-4 w-4 rounded align-middle transition-colors ${
+                          className={`relative inline-block h-4 w-4 rounded align-middle transition-colors after:absolute after:-inset-1 after:content-[''] ${
                             isDone
                               ? 'bg-[rgb(var(--color-success))]'
                               : off

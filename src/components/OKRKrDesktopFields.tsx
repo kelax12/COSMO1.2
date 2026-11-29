@@ -23,6 +23,7 @@ export default function KrDetails({ kr, isEdit, onChange }: { kr: KrFields; isEd
           <span className="tabular-nums">{kr.currentValue} / {kr.targetValue} {kr.unit}</span>
         </div>
         <Slider
+          aria-label={t('modal.progress')}
           min={0}
           max={Math.max(kr.targetValue, 1)}
           step={1}
@@ -34,16 +35,17 @@ export default function KrDetails({ kr, isEdit, onChange }: { kr: KrFields; isEd
     <div className="hidden sm:grid sm:grid-cols-4 gap-2">
       <div className="grid gap-1">
         <Label className="text-muted-foreground text-xs">{t('modal.target')}</Label>
-        <Input type="number" className="h-8" value={kr.targetValue} onChange={(e) => onChange({ targetValue: Number(e.target.value) })} />
+        <Input type="number" aria-label={t('modal.target')} className="h-8" value={kr.targetValue} onChange={(e) => onChange({ targetValue: Number(e.target.value) })} />
       </div>
       <div className="grid gap-1">
         <Label className="text-muted-foreground text-xs">{t('modal.unit')}</Label>
-        <Input className="h-8" value={kr.unit} placeholder="%" onChange={(e) => onChange({ unit: e.target.value })} />
+        <Input aria-label={t('modal.unit')} className="h-8" value={kr.unit} placeholder="%" onChange={(e) => onChange({ unit: e.target.value })} />
       </div>
       <div className="grid gap-1">
         <Label className="text-muted-foreground text-xs whitespace-nowrap">{t('modal.duration')} <span className="normal-case font-normal opacity-70">{t('modal.optional')}</span></Label>
         <Input
           type="number"
+          aria-label={`${t('modal.duration')} (${t('modal.optional')})`}
           className="h-8"
           placeholder="0"
           value={kr.estimatedTime === 0 ? '' : kr.estimatedTime}
@@ -57,6 +59,7 @@ export default function KrDetails({ kr, isEdit, onChange }: { kr: KrFields; isEd
           min={1}
           max={10}
           step={1}
+          aria-label={t('modal.weight')}
           className="h-8"
           value={kr.weight}
           onChange={(e) => onChange({ weight: Number(e.target.value) })}
