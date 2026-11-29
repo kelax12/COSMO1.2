@@ -1,0 +1,11 @@
+{
+  "signaux": [
+    { "id": "ex-1", "source": "reddit", "url": "https://example.com/r/productivity/1", "date": "2026-11-28T09:00:00Z", "titre": "Alternative à Notion ?", "texte": "Notion est devenu trop cher pour notre équipe de 12 personnes et trop complexe. Je cherche une alternative avant le renouvellement.", "auteur": { "pseudo": "camille_fictive", "bio": "Agence de communication fictive" } },
+    { "id": "ex-2", "source": "hn", "url": "https://example.com/hn/2", "date": "2026-11-28T10:00:00Z", "texte": "ClickUp is so slow and bloated. Looking for a tool to replace it for our team of 8.", "auteur": { "pseudo": "dev_fictif", "site": "https://example-startup.test" } },
+    { "id": "ex-3", "source": "cosmo-inscrit", "url": null, "date": "2026-11-27T15:00:00Z", "texte": "Inscrit après avoir quitté Asana, trop cher par utilisateur. On cherche à migrer.", "auteur": { "nom": "Dominique Exemple", "email": "dominique@cabinet-exemple.test", "entreprise": "Cabinet Exemple conseil" } },
+    { "id": "ex-4", "source": "reddit", "url": "https://example.com/r/trello/4", "date": "2026-11-26T08:00:00Z", "texte": "Trello mobile app keeps crashing, annoying.", "auteur": { "pseudo": "solo_fictif" } },
+    { "id": "ex-5", "source": "reddit", "url": "https://example.com/r/notion/5", "date": "2026-11-28T11:00:00Z", "texte": "I love Notion, best tool ever.", "auteur": { "pseudo": "fan_fictif" } },
+    { "id": "ex-6", "source": "g2", "url": "https://example.com/g2/6", "date": "2026-11-25T12:00:00Z", "texte": "Monday est lent et le support ne répond pas. Freelance, usage perso.", "auteur": { "pseudo": "freelance_fictif", "site": "https://www.linkedin.com/in/fictif" } },
+    { "id": "ex-7", "source": "reddit", "url": "https://example.com/r/productivity/7", "date": "2026-11-28T12:00:00Z", "texte": "Que me conseillez-vous comme outil de tâches pour une équipe ?", "auteur": { "pseudo": "curieux_fictif" } }
+  ]
+}
