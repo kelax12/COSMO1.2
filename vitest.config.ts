@@ -25,6 +25,8 @@ export default defineConfig({
       'src/**/*.{test,spec}.{ts,tsx}',
       'src/**/*.{test,spec}.mjs',
       'scripts/**/*.{test,spec}.mjs',
+      // `outils/**` : outils d'acquisition hors budget de `scripts/` (Radar).
+      'outils/**/*.{test,spec}.mjs',
       // `eslint-rules/**` : le témoin de la règle locale `C-06`. Une règle
       // ESLint qui cesserait de détecter laisserait `npm run lint` vert, donc
       // ne se verrait nulle part — c'est précisément la classe de garde que
