@@ -48,7 +48,8 @@ const TeamTaskCardLiteInner = React.forwardRef<HTMLDivElement, TeamTaskCardLiteP
         // pastille de projet ne dise, et il entrait en conflit avec le fond de
         // sélection du mode « ajouter à une liste ».
         className="relative flex items-stretch gap-3 px-3 py-2.5 cursor-pointer border-b border-[rgb(var(--color-border-muted))]"
-        style={{ minHeight: '60px', backgroundColor: 'rgb(var(--color-background))' }}
+        // Même palier « section » que `TaskCard` (fonds en trois paliers, index.css).
+        style={{ minHeight: '60px', backgroundColor: 'rgb(var(--color-surface))' }}
         onClick={() => onEdit(task)}
       >
 
