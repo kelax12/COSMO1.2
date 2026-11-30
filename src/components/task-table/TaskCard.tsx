@@ -1,6 +1,9 @@
 // task-table/TaskCard : carte tâche mobile mémoïsée. Identité stable au niveau module (pas de `useMotionValue` recréé), pilotée par props, aucune logique métier.
 import React, { useState, useEffect, useRef } from "react";
-import { motion, useMotionValue, useTransform, animate, type MotionValue } from "framer-motion";
+import { motion, useMotionValue, useMotionValueEvent, useTransform, animate, type MotionValue } from "framer-motion";
+import TaskContextMenu from "./TaskContextMenu";
+import { haptic } from "@/components/mobile/mobile-motion";
+import { openWithHero } from "@/lib/view-nav";
 import { Bookmark, MoreHorizontal, AlertTriangle, Hourglass, CheckCircle2 } from "lucide-react";
 import { OverdueQuickActions } from "./OverdueQuickActions";
 import TaskActionsSheet from "./TaskActionsSheet";
@@ -64,6 +67,9 @@ const TaskCardInner = React.forwardRef<HTMLDivElement, TaskCardProps>(({
   const categoryColor = category?.color || NO_CATEGORY_COLOR;
 
   const [actionsVisible, setActionsVisible] = useState(false);
+  // Point 13 : l'appui long ouvre le menu contextuel iOS, ancré sur la ligne.
+  const [contextAnchor, setContextAnchor] = useState<DOMRect | null>(null);
+  const rowRef = useRef<HTMLDivElement>(null);
   // Maquette 16 — « Choisir » : le calendrier COSMO, jamais celui du
   // navigateur (cf. CLAUDE.md, § Saisie de date).
   const [rescheduleOpen, setRescheduleOpen] = useState(false);
@@ -77,8 +83,15 @@ const TaskCardInner = React.forwardRef<HTMLDivElement, TaskCardProps>(({
 
   const gestures = useCardGestures({
     addToListMode,
-    onOpen: () => onSelectTask(task.id),
+    // Point 17 : la ligne s'agrandit jusqu'à devenir la fiche (App Store).
+    onOpen: () => openWithHero(rowRef.current, () => onSelectTask(task.id)),
     onOpenActions: () => setActionsVisible(true),
+    onLongPress: () => {
+      // Le conteneur fixe, pas la ligne glissable : elle peut être décalée
+      // (indice de glissement animé, glissé en cours).
+      const rect = rowRef.current?.parentElement?.getBoundingClientRect() ?? null;
+      setContextAnchor(rect);
+    },
     // Glissé à droite : la carte sort, puis la tâche est validée.
     onSwipeRight: () => {
       setIsValidating(true);
@@ -118,13 +131,14 @@ const TaskCardInner = React.forwardRef<HTMLDivElement, TaskCardProps>(({
     {!addToListMode && <SwipeRevealLayers x={x} isValidating={isValidating} completed={task.completed} />}
     {/* Draggable card — x MotionValue merged into the single style object */}
     <motion.div
+      ref={rowRef}
       drag={addToListMode ? false : 'x'}
       dragConstraints={{ left: 0, right: 0 }}
       dragElastic={0.5}
       dragDirectionLock
       onDragStart={gestures.onDragStart}
       onDragEnd={(_, info) => gestures.onDragEnd(info.offset.x)}
-      whileTap={addToListMode ? undefined : { scale: 0.98 }}
+      whileTap={addToListMode ? undefined : { scale: 0.985 }}
       transition={{ duration: 0.1 }}
       // Ni bordure ni arrondi : la séparation est le filet du parent.
       // ⚠️ Le fond reste OPAQUE : les calques vert et gris du swipe sont dessinés DERRIÈRE cette ligne.
@@ -232,6 +246,25 @@ const TaskCardInner = React.forwardRef<HTMLDivElement, TaskCardProps>(({
     </motion.div>
     </div>
 
+    {/* Monté seulement ouvert : 300 cartes ne paient pas 300 menus. */}
+    {!addToListMode && contextAnchor && (
+      <TaskContextMenu
+        open
+        anchor={contextAnchor}
+        task={task}
+        categoryName={category?.name}
+        categoryColor={categoryColor}
+        onClose={() => setContextAnchor(null)}
+        onEdit={onSelectTask}
+        onToggleComplete={onToggleComplete}
+        onToggleBookmark={onToggleBookmark}
+        onOpenCollaborator={onOpenCollaborator}
+        onScheduleTask={() => onScheduleTask(task)}
+        onAddToList={onAddToList}
+        onDeleteTask={onDeleteTask}
+      />
+    )}
+
     {/* Feuille d'actions — design Spotify (en-tête + liste verticale icône +
         libellé), déclenchée par long-press, swipe gauche ou le bouton « ⋯ ». */}
     <TaskActionsSheet
@@ -288,21 +321,29 @@ function useSwipeHint(x: MotionValue<number>, isFirst: boolean, addToListMode: b
   }, [isFirst, addToListMode]);
 }
 
+/** Course (px) au-delà de laquelle le glissement déclenche son action. */
+const SWIPE_THRESHOLD = 80;
+
 /**
  * Gestes de pointeur et de clavier de la carte : appui long (500 ms) et
  * glissement ouvrent les actions sans ouvrir la tâche ; clic droit, `Menu` et
  * `Shift+F10` ouvrent les actions (C-111, C-118). Rien en mode « ajout à une
  * liste ».
  */
-function useCardGestures({ addToListMode, onOpen, onOpenActions, onSwipeRight }: {
+function useCardGestures({ addToListMode, onOpen, onOpenActions, onLongPress, onSwipeRight }: {
   addToListMode: boolean;
   onOpen: () => void;
   onOpenActions: () => void;
+  /** Appui long au doigt : menu contextuel (point 13). */
+  onLongPress: () => void;
   onSwipeRight: () => void;
 }) {
   const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isLongPress = useRef(false);
   const isDragging = useRef(false);
+  // Android émet `contextmenu` à l'appui long au doigt : sans ce garde, le
+  // menu contextuel (appui long) ET la feuille (`contextmenu`) s'ouvraient.
+  const lastPointerType = useRef<string>('mouse');
 
   const cancelLongPress = () => {
     if (longPressTimer.current) {
@@ -312,12 +353,13 @@ function useCardGestures({ addToListMode, onOpen, onOpenActions, onSwipeRight }:
   };
   const onPointerDown = (e: React.PointerEvent) => {
     if (addToListMode) return;
+    lastPointerType.current = e.pointerType;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     isLongPress.current = false;
     longPressTimer.current = setTimeout(() => {
       isLongPress.current = true;
-      onOpenActions();
-      if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(15);
+      onLongPress();
+      haptic(15);
     }, 500);
   };
   const onClick = () => {
@@ -338,12 +380,12 @@ function useCardGestures({ addToListMode, onOpen, onOpenActions, onSwipeRight }:
   };
   /** Au-delà de 80 px : à droite valide, à gauche ouvre les actions. */
   const onDragEnd = (offsetX: number) => {
-    if (offsetX > 80) {
+    if (offsetX > SWIPE_THRESHOLD) {
       onSwipeRight();
-      if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(15);
-    } else if (offsetX < -80) {
+      haptic(15);
+    } else if (offsetX < -SWIPE_THRESHOLD) {
       onOpenActions();
-      if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(15);
+      haptic(15);
     }
     setTimeout(() => { isDragging.current = false; }, 50);
   };
@@ -353,6 +395,7 @@ function useCardGestures({ addToListMode, onOpen, onOpenActions, onSwipeRight }:
   const onContextMenu = (e: React.MouseEvent) => {
     e.preventDefault();
     if (addToListMode) return;
+    if (lastPointerType.current === 'touch') return;
     cancelLongPress();
     onOpenActions();
   };
@@ -383,10 +426,30 @@ function cardSurface(addToListMode: boolean, completed: boolean, selectedForList
 /** Calques révélés DERRIÈRE la carte au glissement : vert (valider) à droite, gris (options) à gauche. */
 function SwipeRevealLayers({ x, isValidating, completed }: { x: MotionValue<number>; isValidating: boolean; completed: boolean }) {
   const { t } = useT('tasks');
+  // Point 10 : glissement façon Mail iOS. La couleur remplit la ligne, l'icône
+  // SUIT le bord de la carte, et au seuil elle grossit d'un coup avec un tic
+  // haptique : on sait, sans lâcher, que relâcher déclenchera l'action.
+  // ⚠️ Tout dérive de la valeur `x` : ni état React ni contrôleur
+  // d'animation par carte. Une liste de 300 tâches monte 300 cartes, et un
+  // `useState` + deux `animate` par carte doublaient le temps de montage
+  // (tests LONGUE LISTE à 20 s).
+  const armed = useRef<'right' | 'left' | null>(null);
+  useMotionValueEvent(x, 'change', (v) => {
+    const next = v > SWIPE_THRESHOLD ? 'right' : v < -SWIPE_THRESHOLD ? 'left' : null;
+    if (next !== armed.current) {
+      if (next) haptic(8);
+      armed.current = next;
+    }
+  });
+  const greenIconScale = useTransform(x, (v) => (v > SWIPE_THRESHOLD ? 1.12 : 1));
+  const grayIconScale = useTransform(x, (v) => (v < -SWIPE_THRESHOLD ? 1.12 : 1));
   const greenOpacity = useTransform(x, [0, 8, 80], [0, 1, 1]);
   const grayOpacity = useTransform(x, [-80, -8, 0], [1, 1, 0]);
   const greenIconOpacity = useTransform(x, [0, 24, 80], [0, 0.6, 1]);
   const grayIconOpacity = useTransform(x, [-80, -24, 0], [1, 0.6, 0]);
+  // L'icône reste collée au bord qui se découvre, à 20 px de lui.
+  const greenIconX = useTransform(x, (v) => Math.max(0, v - 20 - 110));
+  const grayIconX = useTransform(x, (v) => Math.min(0, v + 20 + 110));
   return (
     <>
       {/* Right swipe → green bg behind */}
@@ -397,8 +460,8 @@ function SwipeRevealLayers({ x, isValidating, completed }: { x: MotionValue<numb
         className="absolute inset-0 bg-green-500 pointer-events-none flex items-center justify-start pl-5"
       >
         <motion.div
-          style={{ opacity: greenIconOpacity }}
-          className="flex items-center gap-2 text-white whitespace-nowrap"
+          style={{ opacity: greenIconOpacity, x: greenIconX, scale: greenIconScale }}
+          className="flex items-center gap-2 text-white whitespace-nowrap origin-left"
         >
           <CheckCircle2 size={22} />
           <span className="text-label font-bold">{completed ? t('card.cancel') : t('card.validate')}</span>
@@ -410,8 +473,8 @@ function SwipeRevealLayers({ x, isValidating, completed }: { x: MotionValue<numb
         className="absolute inset-0 bg-slate-500 dark:bg-slate-600 pointer-events-none flex items-center justify-end pr-5"
       >
         <motion.div
-          style={{ opacity: grayIconOpacity }}
-          className="flex items-center gap-2 text-white whitespace-nowrap"
+          style={{ opacity: grayIconOpacity, x: grayIconX, scale: grayIconScale }}
+          className="flex items-center gap-2 text-white whitespace-nowrap origin-right"
         >
           <MoreHorizontal size={22} />
           <span className="text-label font-bold">{t('card.options')}</span>

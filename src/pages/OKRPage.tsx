@@ -1,6 +1,6 @@
 import React, { Suspense, useState, useEffect, useRef } from 'react';
 import { PageHeading } from '@/components/ui/typography';
-import { MobileHeader } from '@/components/mobile';
+import { MobileHeader, ExtendedFab } from '@/components/mobile';
 import TouchTarget from '@/components/mobile/TouchTarget';
 import { Plus, CheckCircle2 } from 'lucide-react';
 import { OkrIcon } from '@/components/icons/cosmo-icons';
@@ -420,14 +420,10 @@ const OKRPage: React.FC = () => {
       }
 
       {/* FAB Nouvel objectif — mobile only */}
-      <motion.button
-        whileTap={{ scale: 0.95 }}
+      <ExtendedFab
         onClick={() => setShowAddObjective(true)}
-        aria-label="Nouvel objectif"
-        className="md:hidden fixed right-4 bottom-[calc(64px+env(safe-area-inset-bottom)+12px)] z-30 w-14 h-14 rounded-2xl bg-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-accent-solid-foreground))] shadow-lg shadow-black/30 flex items-center justify-center"
-      >
-        <Plus size={26} />
-      </motion.button>
+        label="Nouvel objectif"
+      />
 
       {/* Tutoriel page OKR — variante adaptée au viewport */}
       <PageTutorial
