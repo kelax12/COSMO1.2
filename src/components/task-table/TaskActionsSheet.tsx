@@ -16,7 +16,7 @@ import React from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Pencil, Bookmark, UserPlus, Calendar, ListPlus, Trash2, CheckCircle2 } from 'lucide-react';
-import { useSheetMotion, useSheetDrag } from '@/components/mobile/mobile-motion';
+import { useSheetMotion, useSheetDrag, useRecedeWhileOpen } from '@/components/mobile/mobile-motion';
 import { useModalA11y } from '@/hooks/use-modal-a11y';
 import { useT } from '@/i18n/useT';
 import { formatDate } from './helpers';
@@ -68,6 +68,9 @@ const TaskActionsSheet: React.FC<TaskActionsSheetProps> = ({
     label: task ? t('card.actionsFor', { name: task.name }) : undefined,
   });
 
+  // Point 12 : l'écran recule derrière la feuille (portail déjà en place).
+  useRecedeWhileOpen(isOpen);
+
   if (typeof document === 'undefined') return null;
 
   const run = (fn: (id: string) => void) => {
@@ -95,7 +98,7 @@ const TaskActionsSheet: React.FC<TaskActionsSheetProps> = ({
             onClick={(e) => e.stopPropagation()}
             className="w-full flex flex-col rounded-t-sheet"
             style={{
-              backgroundColor: 'rgb(var(--color-surface))',
+              backgroundColor: 'rgb(var(--color-elevated))',
               paddingBottom: 'env(safe-area-inset-bottom)',
             }}
           >

@@ -16,6 +16,9 @@ import { useTasks } from '@/modules/tasks';
 import { useActiveOrganization } from '@/modules/organizations';
 import { useOrgBadges } from '@/lib/hooks/use-org-notifications';
 import MobileMoreSheet from './MobileMoreSheet';
+import RollingNumber from '@/components/mobile/RollingNumber';
+import { haptic } from '@/components/mobile/mobile-motion';
+import { markViewTransition } from '@/lib/view-nav';
 import { useT } from '@/i18n/useT';
 import type { KeyOf } from '@/i18n/catalog';
 import { isDueToday } from '@/lib/deadline';
@@ -154,7 +157,12 @@ const MobileTabBar: React.FC = () => {
     <>
       <nav
         aria-label={t('nav.mobileNavLabel')}
-        className="fixed bottom-0 inset-x-0 z-40 bg-[rgb(var(--color-surface))] border-t border-[rgb(var(--color-border))] pb-safe"
+        data-mobile-tabbar
+        // Point 1 (lot A) : barre translucide floutée, la matière de la tab bar
+        // d'iOS. Le contenu défile DESSOUS (`<main>` va jusqu'en bas de
+        // l'écran) et se devine à travers ; une bordure d'un demi-pixel suffit
+        // à la détacher, l'ombre portée disparaît.
+        className="fixed bottom-0 inset-x-0 z-40 bg-[rgb(var(--color-surface)/0.72)] backdrop-blur-xl backdrop-saturate-150 border-t-[0.5px] border-[rgb(var(--color-border))] pb-safe"
         // `translateZ(0)` + `will-change` : force son propre calque de
         // composition. Aucun ancêtre à transform n'a été trouvé dans
         // Layout.tsx/index.css (la barre est déjà `position: fixed` correcte
@@ -162,7 +170,6 @@ const MobileTabBar: React.FC = () => {
         // connu où un `position: fixed` "glisse" brièvement pendant le
         // scroll/momentum sur iOS Safari, faute de calque dédié.
         style={{
-          boxShadow: '0 -1px 3px rgba(0,0,0,0.04)',
           transform: 'translateZ(0)',
           willChange: 'transform',
         }}
@@ -181,6 +188,10 @@ const MobileTabBar: React.FC = () => {
                 // fois le chunk arrive, car `useLocation` est mis a jour dans
                 // la transition.
                 onPointerDown={() => prefetchRoute(to!)}
+                // Point 16 : entre onglets, un fondu court (on change de pile,
+                // on ne s'y enfonce pas). Sans API ou hors mobile : rien.
+                viewTransition
+                onClick={() => { markViewTransition('fade'); haptic(8); }}
                 className={({ isActive }) =>
                   cn(
                     tabBaseClasses,
@@ -197,9 +208,18 @@ const MobileTabBar: React.FC = () => {
                 {({ isActive }) => (
                   <>
                     <span className="relative">
+                      {/* Point 2 (lot A) : l'onglet actif change de FORME, pas
+                          seulement de couleur (Apple HIG, variante pleine des
+                          SF Symbols ; Spotify, Instagram). Remplissage teinté
+                          plutôt que plein : la coche et les traits intérieurs
+                          des icônes lucide restent lisibles. */}
                       <Icon
                         size={24}
-                        className={cn('transition-transform', isActive && 'scale-110')}
+                        strokeWidth={isActive ? 2.25 : 1.75}
+                        fill={isActive ? 'currentColor' : 'none'}
+                        fillOpacity={isActive ? 0.22 : 0}
+                        className="transition-[stroke-width] duration-150"
+                        aria-hidden="true"
                       />
                       {/* Accueil — une demande d'ami attend une réponse. */}
                       {end && pendingRequestCount > 0 && (
@@ -225,11 +245,11 @@ const MobileTabBar: React.FC = () => {
                           aria-label={tp('nav.badge.taskDueToday', tasksDueTodayCount)}
                           className="absolute -top-1.5 -right-1.5 bg-[rgb(var(--color-hover))] text-[rgb(var(--color-text-secondary))] border border-[rgb(var(--color-border))] text-caption leading-none rounded-full min-w-4 h-4 px-1 flex items-center justify-center"
                         >
-                          {tasksDueTodayCount}
+                          <RollingNumber value={tasksDueTodayCount} />
                         </span>
                       )}
                     </span>
-                    <span className={tabLabelClasses}>{t(labelKey)}</span>
+                    <span className={cn(tabLabelClasses, isActive ? 'font-semibold' : 'font-medium')}>{t(labelKey)}</span>
                   </>
                 )}
               </NavLink>
@@ -248,7 +268,7 @@ const MobileTabBar: React.FC = () => {
                   : 'text-[rgb(var(--color-text-muted))]'
               )}
             >
-              <MoreHorizontal size={24} />
+              <MoreHorizontal size={24} strokeWidth={moreOpen ? 2.25 : 1.75} aria-hidden="true" />
               <span className={tabLabelClasses}>{t('nav.more')}</span>
             </button>
           </li>

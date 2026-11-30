@@ -3,7 +3,7 @@ import { useLocation } from 'react-router';
 import { Plus, Calendar, Grid3X3, List, TrendingUp, Share2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { PageHeading } from '@/components/ui/typography';
-import { MobileHeader } from '@/components/mobile';
+import { MobileHeader, ExtendedFab } from '@/components/mobile';
 import { Button } from "@/components/ui/button";
 
 // Ordre : Tableau (défaut, plus dense) → Liste → Suivi global
@@ -292,15 +292,11 @@ const HabitsPage: React.FC = () => {
       )}
 
       {/* FAB Nouvelle habitude — mobile only */}
-      <motion.button
-        whileTap={{ scale: 0.95 }}
+      <ExtendedFab
         onClick={() => setShowModal(true)}
         data-tutorial-id="habits-fab"
-        aria-label={t('page.newHabit')}
-        className="md:hidden fixed right-4 bottom-[calc(64px+env(safe-area-inset-bottom)+12px)] z-30 w-14 h-14 rounded-2xl bg-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-accent-solid-foreground))] shadow-lg shadow-black/30 flex items-center justify-center"
-      >
-        <Plus size={26} />
-      </motion.button>
+        label={t('page.newHabit')}
+      />
 
       {/* Tutoriel page Habitudes — variante adaptée au viewport */}
       <PageTutorial

@@ -4,6 +4,7 @@
 // Résultat, deux surfaces qui s'ouvrent différemment dans la même app — ce que
 // l'œil lit immédiatement comme « pas fini ». Une app native n'a qu'une poignée
 // de courbes, réutilisées partout.
+import { useEffect, useState } from 'react';
 import { useReducedMotion, type Transition, type Variants } from 'framer-motion';
 
 /**
@@ -37,16 +38,92 @@ export const CONTROL_TRANSITION: Transition = {
 export const FADE_TRANSITION: Transition = { duration: 0.18, ease: [0.32, 0.72, 0, 1] };
 
 /**
- * Retour haptique léger. Ignoré silencieusement là où l'API n'existe pas
- * (iOS Safari ne l'implémente pas — le geste doit donc rester compréhensible
- * SANS vibration, jamais l'inverse).
+ * Retour haptique léger. Android : `navigator.vibrate`. iPhone : Safari
+ * n'implémente pas l'API ; depuis iOS 18, basculer un `<input switch>`
+ * produit le « tic » du système, d'où l'interrupteur caché ci-dessous.
+ * ⚠️ Il ne vibre que dans un geste de l'utilisateur (tap, fin de glissé) :
+ * appelé depuis un minuteur, il ne fait rien. Le geste doit rester
+ * compréhensible SANS vibration, jamais l'inverse.
  */
+let iosSwitch: HTMLLabelElement | null = null;
+
+function isAppleTouch(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  return /iPad|iPhone|iPod/.test(navigator.userAgent)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
 export function haptic(durationMs = 15): void {
   try {
-    navigator.vibrate?.(durationMs);
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      navigator.vibrate(durationMs);
+      return;
+    }
+    if (!isAppleTouch() || typeof document === 'undefined') return;
+    if (!iosSwitch) {
+      const label = document.createElement('label');
+      label.setAttribute('aria-hidden', 'true');
+      label.style.display = 'none';
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.setAttribute('switch', '');
+      input.tabIndex = -1;
+      label.appendChild(input);
+      document.body.appendChild(label);
+      iosSwitch = label;
+    }
+    iosSwitch.click();
   } catch {
     /* API absente ou bloquée par la politique de permissions */
   }
+}
+
+/**
+ * Fait reculer l'écran de l'app pendant qu'une feuille est ouverte (point 12,
+ * fenêtres en carte d'iOS). Compteur partagé : deux feuilles empilées ne
+ * relâchent l'écran qu'à la fermeture de la dernière. L'effet lui-même est en
+ * CSS (`html[data-sheet-open] [data-mobile-shell]`, index.css), sous 768 px.
+ *
+ * ⚠️ Réservé aux feuilles rendues par PORTAIL dans <body> : une feuille rendue
+ * dans la coque (`data-mobile-shell`) reculerait avec elle.
+ */
+let openSheets = 0;
+export function useRecedeWhileOpen(open: boolean): void {
+  useEffect(() => {
+    if (!open || typeof document === 'undefined') return;
+    openSheets += 1;
+    document.documentElement.setAttribute('data-sheet-open', '');
+    return () => {
+      openSheets = Math.max(0, openSheets - 1);
+      if (openSheets === 0) document.documentElement.removeAttribute('data-sheet-open');
+    };
+  }, [open]);
+}
+
+/**
+ * `true` tant qu'on défile vers le BAS au-delà de `threshold` px, `false` dès
+ * qu'on remonte ou qu'on revient en haut. Écoute en capture sur le document :
+ * l'événement `scroll` d'un conteneur ne remonte pas, mais il traverse la
+ * phase de capture, ce qui couvre `<main>` comme le `.fc-scroller` de l'agenda.
+ */
+export function useScrolledDown(threshold = 24): boolean {
+  const [down, setDown] = useState(false);
+  useEffect(() => {
+    const last = new WeakMap<EventTarget, number>();
+    const onScroll = (e: Event) => {
+      const el = e.target;
+      const top = el instanceof HTMLElement ? el.scrollTop
+        : typeof window !== 'undefined' ? window.scrollY : 0;
+      const prev = last.get(el ?? document) ?? top;
+      last.set(el ?? document, top);
+      if (top <= threshold) setDown(false);
+      else if (top - prev > 2) setDown(true);
+      else if (prev - top > 2) setDown(false);
+    };
+    document.addEventListener('scroll', onScroll, { capture: true, passive: true });
+    return () => document.removeEventListener('scroll', onScroll, { capture: true });
+  }, [threshold]);
+  return down;
 }
 
 /**

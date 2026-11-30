@@ -17,7 +17,9 @@ import {
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { useBottomSheet } from '@/hooks/use-bottom-sheet';
-import { useSheetMotion } from '@/components/mobile/mobile-motion';
+import { useRecedeWhileOpen, useSheetMotion } from '@/components/mobile/mobile-motion';
+import { createPortal } from 'react-dom';
+import { navigateWithTransition } from '@/lib/view-nav';
 import { useT } from '@/i18n/useT';
 import { useModalA11y, mergeRefs } from '@/hooks/use-modal-a11y';
 import type { KeyOf } from '@/i18n/catalog';
@@ -50,6 +52,12 @@ interface MobileMoreSheetProps {
  *
  * ❌ Ne jamais redonner une couleur de fond à ces icônes : elles ne classent
  * rien, et il n'y a pas huit familles à distinguer dans un menu de huit lignes.
+ *
+ * Design mobile : depuis « Plus », on S'ENFONCE dans une page (Statistiques,
+ * Objectifs, Paramètres), d'où la poussée façon navigation iOS (point 16).
+ * La feuille est rendue par PORTAIL : elle vit sous MobileTabBar, DANS la
+ * coque mobile qui recule derrière elle (point 12) ; rendue là, elle
+ * reculerait avec elle.
  */
 interface SheetLink {
   to: string;
@@ -87,7 +95,7 @@ const GroupLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 // organisation la voit déjà en barre du bas, l'y dupliquer ferait doublon.
 const habitsLink: SheetLink = { to: '/habits', labelKey: 'nav.habits', icon: HabitIcon };
 
-const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({ open, onOpenChange }) => {
+const MobileMoreSheetPanel: React.FC<MobileMoreSheetProps> = ({ open, onOpenChange }) => {
   const sheetMotion = useSheetMotion();
   const { t } = useT('common');
   const { t: tOrg } = useT('org');
@@ -129,7 +137,7 @@ const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({ open, onOpenChange })
 
   const handleNav = (to: string) => {
     handleClose();
-    navigate(to);
+    navigateWithTransition(navigate, to, 'push');
   };
 
   const initials = user
@@ -236,7 +244,7 @@ const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({ open, onOpenChange })
 
               {/* — Aller à (maquette 93 : un groupe NOMMÉ, pas un bloc flottant) — */}
               <GroupLabel>{t('nav.sheetGoTo')}</GroupLabel>
-              <div className="bg-[rgb(var(--color-surface))] rounded-2xl shadow-sm overflow-hidden -mt-2">
+              <div className="bg-[rgb(var(--color-surface))] rounded-2xl overflow-hidden -mt-2">
                 {visibleLinks.map(({ to, labelKey, ariaLabelKey, icon: Icon }, idx) => {
                   const row = (
                     <button
@@ -304,7 +312,7 @@ const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({ open, onOpenChange })
                   n'appartient encore à aucune organisation. Les deux fenêtres
                   vivent dans Layout, on les demande par évènement. */}
               <GroupLabel>{t('nav.sheetOther')}</GroupLabel>
-              <div className="bg-[rgb(var(--color-surface))] rounded-2xl shadow-sm overflow-hidden -mt-2">
+              <div className="bg-[rgb(var(--color-surface))] rounded-2xl overflow-hidden -mt-2">
                 <button
                   type="button"
                   onClick={() => {
@@ -360,6 +368,13 @@ const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({ open, onOpenChange })
       )}
     </AnimatePresence>
   );
+};
+
+/** Portail dans <body> et recul de l'écran (cf. le bloc en tête de fichier). */
+const MobileMoreSheet: React.FC<MobileMoreSheetProps> = (props) => {
+  useRecedeWhileOpen(props.open);
+  if (typeof document === 'undefined') return null;
+  return createPortal(<MobileMoreSheetPanel {...props} />, document.body);
 };
 
 export default MobileMoreSheet;

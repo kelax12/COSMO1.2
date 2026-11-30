@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { AlertTriangle, Check } from 'lucide-react';
+import { AlertTriangle, Calendar, Check } from 'lucide-react';
 import { formatOverdueSince } from '@/components/task-table/helpers';
 import { useEventsAroundToday } from '@/modules/events';
 import { useHabits } from '@/modules/habits';
@@ -255,18 +255,17 @@ const TodayMoments = () => {
                     data-past={entry.event && isEventPast(entry.event, now) ? '' : undefined}
                     className="flex-1 min-w-0 min-h-touch flex items-center gap-2.5 text-left data-[past]:opacity-55"
                   >
+                    {/* Point 9 : pastille ronde teintée de la catégorie à
+                        gauche, le titre au centre, la valeur (l'heure) à
+                        droite, comme une ligne de transaction Revolut. */}
+                    <EventPastille color={displayCategoryColor(entry.event?.color, categoryColors)} />
+                    <span className="min-w-0 flex-1 truncate text-body text-[rgb(var(--color-text-primary))]">
+                      {entry.event?.title}
+                    </span>
                     {/* L'heure est la seule donnée temporelle réelle de
                         l'écran : elle n'apparaît que sur les rendez-vous. */}
-                    <span className="w-11 shrink-0 text-label font-semibold tabular-nums text-[rgb(var(--color-text-primary))]">
+                    <span className="shrink-0 text-label font-semibold tabular-nums text-[rgb(var(--color-text-secondary))]">
                       {entry.time}
-                    </span>
-                    <span
-                      className="h-4 w-0.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: displayCategoryColor(entry.event?.color, categoryColors) }}
-                      aria-hidden="true"
-                    />
-                    <span className="min-w-0 flex-1 truncate text-label text-[rgb(var(--color-text-primary))]">
-                      {entry.event?.title}
                     </span>
                   </button>
                 )}
@@ -284,5 +283,25 @@ const TodayMoments = () => {
     </section>
   );
 };
+
+/**
+ * Pastille ronde d'un rendez-vous (point 9 du design mobile).
+ *
+ * Inspiration : les listes de transactions de Revolut, une pastille ronde à
+ * gauche teintée de la catégorie, l'icône dans la couleur pleine. La teinte
+ * passe par `color-mix` : la couleur de catégorie peut être un hex à 3 ou
+ * 6 chiffres, ou un nom, un suffixe alpha ne marcherait pas partout.
+ */
+function EventPastille({ color }: { color: string }) {
+  return (
+    <span
+      className="flex size-9 shrink-0 items-center justify-center rounded-full"
+      style={{ backgroundColor: `color-mix(in srgb, ${color} 18%, transparent)`, color }}
+      aria-hidden="true"
+    >
+      <Calendar size={17} strokeWidth={2} />
+    </span>
+  );
+}
 
 export default TodayMoments;

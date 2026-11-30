@@ -131,7 +131,11 @@ const MobileHeader: React.FC<MobileHeaderProps> = ({
         // frame après l'ancrage de scroll) : mesuré, 10 px de dérive.
         'transition-[background-color,border-color] duration-200',
         compact
-          ? 'py-2 bg-[rgb(var(--color-background))]/85 backdrop-blur-xl border-b border-[rgb(var(--color-border))]'
+          // Point 4 (lot A) : la barre de navigation d'iOS depuis iOS 15,
+          // transparente en haut de page, matière floutée dès que le contenu
+          // passe dessous. Même matière que la tab bar : les deux barres se
+          // répondent. Filet d'un demi-pixel, pas d'ombre.
+          ? 'py-2 bg-[rgb(var(--color-background)/0.72)] backdrop-blur-xl backdrop-saturate-150 border-b-[0.5px] border-[rgb(var(--color-border))]'
           : 'pt-0.5 pb-1 bg-transparent border-b border-transparent',
         className,
       )}

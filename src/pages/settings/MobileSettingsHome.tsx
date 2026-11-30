@@ -34,7 +34,7 @@ interface Props {
 }
 
 const Row: React.FC<{ icon: React.ElementType; label: string; value?: string; onClick: () => void }> = ({ icon: Icon, label, value, onClick }) => (
-  <li className="border-b last:border-b-0 border-[rgb(var(--color-border))]">
+  <li className="relative after:absolute after:bottom-0 after:right-0 after:left-[31px] after:h-px after:bg-[rgb(var(--color-border-muted))] last:after:hidden">
     <button type="button" onClick={onClick} className="w-full flex items-center gap-3 min-h-touch py-2 text-left active:bg-[rgb(var(--color-hover))]">
       <Icon size={19} aria-hidden="true" className="shrink-0 text-[rgb(var(--color-text-muted))]" />
       <span className="flex-1 min-w-0 truncate text-body text-[rgb(var(--color-text-primary))]">{label}</span>
@@ -148,7 +148,7 @@ export const MobileThemeList: React.FC = () => {
   return (
     <ul role="radiogroup" aria-label={t('theme.label')} className="rounded-2xl bg-[rgb(var(--color-surface))] px-4">
       {(Object.keys(THEME_LABEL) as Theme[]).map((id) => (
-        <li key={id} className="border-b last:border-b-0 border-[rgb(var(--color-border))]">
+        <li key={id} className="relative after:absolute after:bottom-0 after:right-0 after:left-8 after:h-px after:bg-[rgb(var(--color-border-muted))] last:after:hidden">
           <button
             type="button"
             role="radio"

@@ -7,6 +7,7 @@ import { Habit, useDeleteHabit, useToggleHabitCompletion, useRestoreHabit } from
 import { useT } from '@/i18n/useT';
 import { useIsMobile } from '@/lib/hooks/use-mobile';
 import { habitStreak } from '@/modules/habits/streak';
+import RollingNumber from '@/components/mobile/RollingNumber';
 import { isHabitScheduledOn } from '@/modules/habits/schedule';
 import { showUndoToast } from '@/lib/undo-toast';
 import { Button } from '@/components/ui/button';
@@ -170,7 +171,7 @@ const HabitCard: React.FC<HabitCardProps> = React.memo(({ habit }) => {
                 </div>
                 <div className="flex items-center gap-1">
                   <Flame size={12} className="md:w-3.5 md:h-3.5 text-orange-500" />
-                  <span>{streak} jours</span>
+                  <span><RollingNumber value={streak} /> jours</span>
                 </div>
                 {paused && pausedUntil && (
                   <div

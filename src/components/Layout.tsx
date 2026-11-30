@@ -34,6 +34,8 @@ import { usePendingRequestCount } from '@/modules/friends';
 import { useActiveOrganization } from '@/modules/organizations';
 import { useOrgNotificationCount } from '@/lib/hooks/use-org-notifications';
 import MobileTabBar from './layout/MobileTabBar';
+import ExtendedFab from './mobile/ExtendedFab';
+import { useMobileMain } from './mobile/usePullToRefresh';
 import DemoConversionBanner from './DemoConversionBanner';
 import OfflineBanner from './OfflineBanner';
 import DemoBridgePrompt from './DemoBridgePrompt';
@@ -221,6 +223,7 @@ const Layout: React.FC = () => {
   }, [location.pathname, setLastVisitedPage]);
   // Maquette 83 — cf. FAB_ROUTES.
   const showGlobalFab = FAB_ROUTES.has(location.pathname);
+  const { mainRef, pullIndicator } = useMobileMain(isMobile);
 
   // Titre d'onglet par page (#15).
   useEffect(() => {
@@ -371,9 +374,11 @@ const NavItems = () =>
   if (isMobile) {
     return (
       <div
+        data-mobile-shell // recule sous une feuille ouverte (point 12, index.css)
         className="flex flex-col h-[100dvh] overflow-hidden"
         style={{ backgroundColor: 'rgb(var(--color-background))' }}
       >
+        {pullIndicator}
         {/* Lien d'évitement (WCAG 2.4.1) — premier arrêt de tabulation. */}
         <SkipLink targetId={MAIN_CONTENT_ID} label={t('nav.skipToContent')} />
         {/* Bannière conversion démo → compte (#9) */}
@@ -386,6 +391,7 @@ const NavItems = () =>
           <SyncStatusIndicator hideWhenSynced />
         </div>
         <main
+          ref={mainRef}
           id={MAIN_CONTENT_ID}
           tabIndex={-1}
           // Agenda : le SEUL scroll voulu est celui interne à FullCalendar
@@ -410,8 +416,7 @@ const NavItems = () =>
         {/* FAB de capture rapide global (#43) — au-dessus de la tab bar.
             Maquette 83 : LISTE BLANCHE, plus liste noire. */}
         {showGlobalFab && (
-          <button
-            type="button"
+          <ExtendedFab
             onClick={() => {
               // Sur /agenda, la création d'évènement ; ailleurs, la capture
               // rapide globale. (`/tasks` a son « + » dans sa barre du bas.)
@@ -420,12 +425,9 @@ const NavItems = () =>
               window.dispatchEvent(new CustomEvent(evt));
             }}
             data-tutorial-id="global-quick-add-fab"
-            aria-label={t('nav.createTask')}
-            className={`fixed bottom-20 right-4 z-40 w-14 h-14 rounded-2xl bg-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-accent-solid-foreground))] shadow-lg shadow-black/30 flex items-center justify-center active:scale-95 transition-transform`}
-            style={{ marginBottom: 'env(safe-area-inset-bottom)' }}
-          >
-            <Plus size={26} aria-hidden="true" />
-          </button>
+            label={t('nav.createTask')}
+            className="z-40"
+          />
         )}
         <MobileTabBar />
         {globalOverlays}

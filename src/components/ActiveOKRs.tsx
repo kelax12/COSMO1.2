@@ -9,6 +9,7 @@ import EmptyState from '@/components/EmptyState';
 import { formatDate } from '@/i18n/format';
 import { useT } from '@/i18n/useT';
 import { useIsMobile } from '@/lib/hooks/use-mobile';
+import RollingNumber from '@/components/mobile/RollingNumber';
 
 interface ActiveOKRsProps {
   /** Widget du tableau de bord : petit = 1 OKR, moyen = 2, grand = 3. */
@@ -103,7 +104,7 @@ const ActiveOKRs = ({ limit = 3 }: ActiveOKRsProps) => {
                       >
                         <div className="flex items-center justify-between gap-3 mb-1.5">
                           <span className="flex-1 min-w-0 truncate text-sm font-medium text-[rgb(var(--color-text-primary))]">{okr.title}</span>
-                          <span className="shrink-0 text-sm text-[rgb(var(--color-text-secondary))] tabular-nums">{progress} %</span>
+                          <span className="shrink-0 text-sm text-[rgb(var(--color-text-secondary))] tabular-nums"><RollingNumber value={progress} /> %</span>
                         </div>
                         <div className="w-full h-1.5 rounded-full bg-[rgb(var(--color-border-muted))] overflow-hidden">
                           <div

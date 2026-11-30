@@ -1,7 +1,7 @@
 import React, { useMemo, useState, Suspense } from 'react';
 import { Link } from 'react-router';
 import { PageHeading } from '@/components/ui/typography';
-import { MobileHeader, SectionDivider } from '@/components/mobile';
+import { MobileHeader } from '@/components/mobile';
 import { useRevealVariants } from '@/components/mobile/mobile-motion';
 import { motion, useReducedMotion } from 'framer-motion';
 import { cn } from '@/lib/utils';
@@ -23,14 +23,12 @@ const InboxMenuSlot = () => (
     <InboxMenu />
   </Suspense>
 );
-import TodayHabits from '@/components/TodayHabits';
 import TodayTasks from '@/components/TodayTasks';
 import TodayUnified from '@/components/TodayUnified';
-import TodayMoments from '@/components/TodayMoments';
+import MobileDashboardFeed from '@/components/dashboard/MobileDashboardFeed';
 import { useActiveOrganization } from '@/modules/organizations';
 import CollaborativeTasks from '@/components/CollaborativeTasks';
 import { selectCollaborativeTasks } from '@/components/collaborative-tasks.helpers';
-import ActiveOKRs from '@/components/ActiveOKRs';
 import MiniBarChart from '@/components/MiniBarChart';
 import TextType from '@/components/TextType';
 import MobileCollapsible from '@/components/MobileCollapsible';
@@ -464,11 +462,7 @@ const DashboardPage: React.FC = () => {
             Habitudes et OKR sans carte. Le mobile n'a pas de widgets. */}
         {isMobile && (
           <motion.div className="flex flex-col gap-6" variants={itemVariants}>
-            <TodayMoments />
-            <SectionDivider />
-            <TodayHabits />
-            <SectionDivider />
-            <ActiveOKRs />
+            <MobileDashboardFeed />
           </motion.div>
         )}
 

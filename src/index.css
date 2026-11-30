@@ -2132,3 +2132,118 @@ html:not(.dark) .tasks-table-clair .data-table tbody tr:hover {
 ::view-transition-new(theme-toggle) {
   animation: none;
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   DESIGN MOBILE « ULTRA PRO » (branche design/ultra-pro)
+   Tout ce bloc vit sous 768 px : le desktop ne lit rien d'ici.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Point 5 : profondeur par paliers de gris ────────────────────────────────
+   Inspiration : Spotify (système Encore), fond #121212 puis des surfaces de
+   plus en plus claires à mesure qu'elles s'élèvent ; même règle dans le dark
+   theme de Material. Trois paliers : fond (--color-background), carte
+   (--color-surface), feuille (--color-elevated). Sur mobile, l'élévation se
+   dit par la teinte, plus par l'ombre. */
+:root { --color-elevated: 255 255 255; }
+.dark { --color-elevated: 41 53 74; }
+.gris { --color-elevated: 44 46 51; }   /* #2c2e33, un palier au-dessus de #222428 */
+.noir { --color-elevated: 30 30 30; }
+
+@media (max-width: 767px) {
+  /* ── Point 15 : retour tactile ───────────────────────────────────────────
+     Inspiration : les appuis d'iOS, un léger enfoncement sous le doigt.
+     Propriété `scale` et pas `transform` : elle se COMPOSE avec les
+     translations déjà posées (fenêtres centrées en -translate-x-1/2, etc.)
+     au lieu de les écraser. Les rangées pleine largeur (`w-full`) gardent
+     leur surbrillance de fond, comme une cellule iOS : une rangée entière qui
+     rétrécit se lit comme un bug. `data-press="none"` retire l'effet. */
+  :where(button, a[href], [role="button"], [role="tab"], summary):not(:disabled):not(.w-full):not([data-press="none"]) {
+    transition: scale 160ms cubic-bezier(0.32, 0.72, 0, 1);
+    -webkit-tap-highlight-color: transparent;
+  }
+  :where(button, a[href], [role="button"], [role="tab"], summary):not(:disabled):not(.w-full):not([data-press="none"]):active {
+    scale: 0.96;
+  }
+  :where([data-press="soft"]):active { scale: 0.97; }
+
+  /* ── Point 12 : la feuille fait reculer l'écran ─────────────────────────
+     Inspiration : les fenêtres en carte d'iOS 13 et suivants : l'écran de
+     dessous rétrécit, s'arrondit et s'assombrit, la feuille monte devant.
+     `data-sheet-open` est posé par `useRecedeWhileOpen` (mobile-motion.ts),
+     uniquement par des feuilles PORTALISÉES dans <body> : une feuille rendue
+     dans la coque serait elle-même réduite. */
+  [data-mobile-shell] {
+    transform-origin: 50% 0;
+    transition:
+      transform 420ms cubic-bezier(0.32, 0.72, 0, 1),
+      border-radius 420ms cubic-bezier(0.32, 0.72, 0, 1),
+      filter 420ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  html[data-sheet-open] body { background-color: #000; }
+  html[data-sheet-open] [data-mobile-shell] {
+    transform: translateY(calc(env(safe-area-inset-top) + 12px)) scale(0.93);
+    border-radius: 14px;
+    overflow: hidden;
+    filter: brightness(0.78);
+  }
+
+  /* La tab bar reste en place pendant une transition de page (point 16) :
+     iOS pousse l'écran, jamais la barre d'onglets. */
+  [data-mobile-tabbar] { view-transition-name: mobile-tabbar; }
+
+  /* ── Point 16 : transitions de page en poussée et retour ─────────────────
+     Inspiration : la navigation d'iOS : l'écran suivant entre par la droite,
+     le précédent glisse d'un tiers vers la gauche en s'assombrissant.
+     `data-vt` est posé par `navigateWithTransition` (src/lib/view-nav.ts) le
+     temps de la transition ; sans lui, les règles de la marée de thème
+     ci-dessus s'appliquent seules. Entre onglets : un fondu court, comme la
+     tab bar d'iOS (on change de pile, on ne s'y enfonce pas). */
+  html[data-vt="push"]::view-transition-old(root) { animation: vt-recede-left 380ms cubic-bezier(0.32, 0.72, 0, 1) both; }
+  html[data-vt="push"]::view-transition-new(root) { animation: vt-enter-right 380ms cubic-bezier(0.32, 0.72, 0, 1) both; }
+  html[data-vt="pop"]::view-transition-old(root) { animation: vt-exit-right 340ms cubic-bezier(0.32, 0.72, 0, 1) both; z-index: 2; }
+  html[data-vt="pop"]::view-transition-new(root) { animation: vt-return-left 340ms cubic-bezier(0.32, 0.72, 0, 1) both; }
+  html[data-vt="fade"]::view-transition-old(root) { animation: vt-fade-out 140ms ease-out both; }
+  html[data-vt="fade"]::view-transition-new(root) { animation: vt-fade-in 180ms ease-out both; }
+
+  /* ── Point 17 : une tâche qui s'ouvre en carte plein écran ──────────────
+     Inspiration : les cartes « Aujourd'hui » de l'App Store (iOS 11) : la
+     carte s'agrandit jusqu'à devenir l'écran. Le nom `task-hero` passe de la
+     ligne tapée (TaskCard) à la fiche ouverte (TaskModal) ; le reste de
+     l'écran se fond. */
+  html[data-vt="task"] [data-task-hero] {
+    view-transition-name: task-hero;
+    /* Sa propre glissade d'entree se battrait avec la morphose. */
+    animation: none !important;
+  }
+  html[data-vt="task"]::view-transition-old(root) { animation: vt-fade-out 220ms ease-out both; }
+  html[data-vt="task"]::view-transition-new(root) { animation: vt-fade-in 260ms ease-out both; }
+  html[data-vt="task"]::view-transition-group(task-hero) {
+    animation-duration: 440ms;
+    animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  html[data-vt="task"]::view-transition-old(task-hero),
+  html[data-vt="task"]::view-transition-new(task-hero) {
+    height: 100%;
+    object-fit: cover;
+    overflow: clip;
+  }
+}
+
+::view-transition-old(mobile-tabbar) { display: none; }
+::view-transition-new(mobile-tabbar) { animation: none; }
+
+@keyframes vt-recede-left { to { transform: translateX(-30%); filter: brightness(0.8); } }
+@keyframes vt-enter-right { from { transform: translateX(100%); } }
+@keyframes vt-exit-right { to { transform: translateX(100%); } }
+@keyframes vt-return-left { from { transform: translateX(-30%); filter: brightness(0.8); } }
+@keyframes vt-fade-out { to { opacity: 0; } }
+@keyframes vt-fade-in { from { opacity: 0; } }
+
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  [data-mobile-shell] { transition: none; }
+  html[data-sheet-open] [data-mobile-shell] { transform: none; border-radius: 0; filter: brightness(0.85); }
+  :where(button, a[href], [role="button"], [role="tab"], summary):active { scale: none; }
+  html[data-vt]::view-transition-old(root),
+  html[data-vt]::view-transition-new(root),
+  html[data-vt]::view-transition-group(task-hero) { animation: none; }
+}

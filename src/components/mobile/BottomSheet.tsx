@@ -1,7 +1,8 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
-import { FADE_TRANSITION, useSheetDrag, useSheetMotion } from './mobile-motion';
+import { createPortal } from 'react-dom';
+import { FADE_TRANSITION, useRecedeWhileOpen, useSheetDrag, useSheetMotion } from './mobile-motion';
 import { useModalA11y } from '@/hooks/use-modal-a11y';
 
 interface BottomSheetProps {
@@ -43,7 +44,17 @@ export default function BottomSheet({ open, onClose, children, ariaLabel, classN
     label: ariaLabel,
   });
 
-  return (
+  // Point 12 : l'écran recule derrière la feuille (mobile, cf. index.css).
+  // Pas en mode `concealed` : la feuille est alors invisible et traversable.
+  useRecedeWhileOpen(open && !concealed);
+
+  if (typeof document === 'undefined') return null;
+
+  // Portail dans <body> : la coque mobile (`data-mobile-shell`) recule et se
+  // transforme quand une feuille est ouverte ; une feuille rendue DEDANS
+  // reculerait avec elle, et son `position: fixed` deviendrait relatif à la
+  // coque transformée.
+  return createPortal(
     <AnimatePresence>
       {open && (
         <motion.div
@@ -66,18 +77,21 @@ export default function BottomSheet({ open, onClose, children, ariaLabel, classN
             {...(concealed ? {} : sheetDrag)}
             onClick={(e) => e.stopPropagation()}
             className={cn(
-              'w-full sm:max-w-md bg-[rgb(var(--color-surface))] sm:rounded-2xl rounded-t-sheet shadow-2xl flex flex-col max-h-[92vh]',
+              // Point 5 : palier « feuille » (--color-elevated) sur mobile, sans
+              // ombre ; le desktop garde sa surface et son ombre de dialogue.
+              'w-full sm:max-w-md bg-[rgb(var(--color-elevated))] sm:bg-[rgb(var(--color-surface))] sm:rounded-2xl rounded-t-sheet sm:shadow-2xl flex flex-col max-h-[92vh]',
               className,
             )}
             style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
           >
             <div className="sm:hidden flex justify-center pt-2 pb-1" aria-hidden="true">
-              <div className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-600" />
+              <div className="w-9 h-[5px] rounded-full bg-[rgb(var(--color-border-strong))]" />
             </div>
             {children}
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }
