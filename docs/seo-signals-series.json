@@ -492,6 +492,114 @@
         "tronque": false
       },
       "rouges": []
+    },
+    {
+      "date": "2026-11-30",
+      "periode": {
+        "debut": "2026-10-31",
+        "fin": "2026-11-27"
+      },
+      "gsc": {
+        "propriete": "sc-domain:thecosmo.app",
+        "toutes": {
+          "clics": 18,
+          "impressions": 405,
+          "ctr": 0.0444,
+          "position": 12.6
+        },
+        "non_marque": {
+          "clics": 0,
+          "impressions": 21,
+          "ctr": 0,
+          "position": 65.9
+        },
+        "requetes_non_marque": [
+          {
+            "requete": "okr template free download",
+            "clics": 0,
+            "impressions": 7,
+            "position": 92.6
+          },
+          {
+            "requete": "okr template excel",
+            "clics": 0,
+            "impressions": 3,
+            "position": 55.7
+          },
+          {
+            "requete": "okr template",
+            "clics": 0,
+            "impressions": 2,
+            "position": 58.5
+          },
+          {
+            "requete": "asana okr",
+            "clics": 0,
+            "impressions": 1,
+            "position": 85
+          },
+          {
+            "requete": "déployer okr",
+            "clics": 0,
+            "impressions": 1,
+            "position": 100
+          },
+          {
+            "requete": "eisenhowerova matrica",
+            "clics": 0,
+            "impressions": 1,
+            "position": 10
+          },
+          {
+            "requete": "how did the voting work",
+            "clics": 0,
+            "impressions": 1,
+            "position": 5
+          },
+          {
+            "requete": "idntt kpop group",
+            "clics": 0,
+            "impressions": 1,
+            "position": 2
+          },
+          {
+            "requete": "okr en pratique",
+            "clics": 0,
+            "impressions": 1,
+            "position": 37
+          },
+          {
+            "requete": "okr template xls",
+            "clics": 0,
+            "impressions": 1,
+            "position": 39
+          },
+          {
+            "requete": "template okr",
+            "clics": 0,
+            "impressions": 1,
+            "position": 81
+          },
+          {
+            "requete": "upravljanje vremenom",
+            "clics": 0,
+            "impressions": 1,
+            "position": 92
+          }
+        ]
+      },
+      "backlinks": {
+        "declares_faits": 0,
+        "verifies": []
+      },
+      "autorite": {
+        "source": "bing-webmaster",
+        "liens_entrants": 0,
+        "domaines_referents": 0,
+        "domaines": [],
+        "tronque": false
+      },
+      "rouges": []
     }
   ]
 }
