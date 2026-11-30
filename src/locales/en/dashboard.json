@@ -45,8 +45,7 @@
     "collaborativeTasks": "Shared tasks",
     "activeOkrs": "Active OKRs",
     "todayHabits": "Today's habits",
-    "today": "Today",
-    "shortcuts": "Shortcuts"
+    "today": "Today"
   },
   "okrs": {
     "activeGoal_one": "{{count}} active objective",

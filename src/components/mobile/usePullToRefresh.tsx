@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocation } from 'react-router';
-import { recordRecentPage } from '@/lib/recent-pages';
 import { ArrowDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { haptic } from './mobile-motion';
@@ -9,14 +8,11 @@ import { haptic } from './mobile-motion';
 /**
  * Le `<main>` mobile du Layout : sa ref, le tirer-pour-rafraîchir (point 11,
  * pas sur l'agenda, dont le seul défilement est celui, interne, de
- * FullCalendar) et la mémoire des pages récentes (point 8, `RecentShortcuts`).
+ * FullCalendar).
  */
 export function useMobileMain(isMobile: boolean) {
   const { pathname } = useLocation();
   const mainRef = useRef<HTMLElement>(null);
-  useEffect(() => {
-    recordRecentPage(pathname);
-  }, [pathname]);
   const pullIndicator = usePullToRefresh(mainRef, isMobile && pathname !== '/agenda');
   return { mainRef, pullIndicator };
 }

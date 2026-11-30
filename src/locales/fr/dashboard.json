@@ -47,8 +47,7 @@
     "collaborativeTasks": "Tâches collaboratives",
     "activeOkrs": "OKR en cours",
     "todayHabits": "Habitudes du jour",
-    "today": "Aujourd'hui",
-    "shortcuts": "Raccourcis"
+    "today": "Aujourd'hui"
   },
   "okrs": {
     "activeGoal_one": "{{count}} objectif actif",
