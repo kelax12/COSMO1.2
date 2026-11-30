@@ -52,7 +52,14 @@ Tout est adossé à des TOKENS (`src/index.css` `:root`, utilitaires dans `tailw
 | `Segmented` | contrôle segmenté (pastille active animée via `layoutId`) |
 | `TouchTarget` | bouton-icône dont la zone tactile fait réellement 44×44 px |
 | `BottomSheet` | feuille bas-d'écran mobile / dialogue centré desktop (`sm:`), drag-to-dismiss ; réutilisée par toute nouvelle feuille à 2 choix ou plus |
-| `mobile-motion.ts` | courbes partagées (`SHEET_SPRING`…), `haptic()`, `prefersReducedMotion()`, `useSheetMotion()`, `useSheetDrag()` |
+| `mobile-motion.ts` | courbes partagées (`SHEET_SPRING`…), `haptic()` (Android `vibrate`, iPhone par `<input switch>` iOS 18, dans un geste seulement), `prefersReducedMotion()`, `useSheetMotion()`, `useSheetDrag()`, `useScrolledDown()`, `useRecedeWhileOpen()` (l'écran recule derrière une feuille PORTALISÉE) |
+| `ExtendedFab` | bouton + avec libellé, réduit à l'icône au défilement vers le bas (Habitudes, OKR, Agenda) |
+| `RollingNumber` | chiffres qui roulent quand la valeur change ; rendu brut sur desktop et sous mouvement réduit |
+| `usePullToRefresh` | tirer pour rafraîchir sur le `<main>` mobile (`useMobileMain`, Layout), relance les requêtes actives ; pas sur l'agenda |
+
+- ✅ Transitions de page mobiles : `navigateWithTransition` / `markViewTransition` / `openWithHero` (`src/lib/view-nav.ts`) posent `html[data-vt]` ; le mouvement est en CSS sous 768 px (`src/index.css`, bloc design mobile). Sans View Transitions API ou en mouvement réduit : navigation simple.
+- ✅ Palier de surface `--color-elevated` pour les feuilles mobiles (fond, carte, feuille), sans ombre.
+- ⚠️ Retour tactile global : `scale` (pas `transform`) à l'appui sous 768 px, sauf rangées `w-full` et `data-press="none"`.
 
 - ✅ Composer ces briques plutôt que redessiner un en-tête, une ligne ou un contrôle segmenté.
 - ⚠️ Le hook `useBottomSheet` (`src/hooks/use-bottom-sheet.ts`, drag-to-dismiss) précède la primitive et sert encore quelques feuilles maison : ❌ fusionner les deux implémentations sans passage dédié.
