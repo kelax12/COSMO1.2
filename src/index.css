@@ -2149,6 +2149,40 @@ html:not(.dark) .tasks-table-clair .data-table tbody tr:hover {
 .gris { --color-elevated: 44 46 51; }   /* #2c2e33, un palier au-dessus de #222428 */
 .noir { --color-elevated: 30 30 30; }
 
+/* ── Fonds en trois paliers, sections en cartes (choix d'Axel) ──
+   Règle commune d'Apple (fonds groupés : page grise, groupes en cartes ; en
+   sombre, base qui recule et surélevé qui avance), de Material 3 (surface puis
+   conteneurs de plus en plus marqués) et de Spotify (#121212 puis cartes plus
+   claires) : la profondeur se dit par le FOND, pas par l'ombre.
+   Palier 1, page : --color-background (assombri ici, mobile seulement).
+   Palier 2, section : --color-surface (cartes .card-plain-mobile, lignes
+   de tâche). Palier 3, feuille : --color-elevated.
+   Avant : page #F8FAFC et carte #FFFFFF, 1,05:1, l'œil n'y voyait qu'un fond.
+   Après : 1,12:1 en Clair (l'écart page/carte d'iOS), 1,22:1 en Gris.
+   Hors @layer : gagne sur les thèmes déclarés dans @layer base, d'où des
+   sélecteurs par thème explicites. Sombre et Noir (masqués) inchangés. */
+@media (max-width: 767px) {
+  html:not(.dark):not(.gris):not(.noir) {
+    --color-background: 242 242 247;   /* #F2F2F7 */
+    --background: 240 24% 96%;
+    /* Le gris muted d'origine tombait à 4,25:1 sur ce fond : un cran plus
+       sombre, 4,63:1 sur la page et 5,16:1 sur une carte (AA). */
+    --color-text-muted: 100 110 125;
+  }
+  html.gris {
+    --color-background: 15 16 18;      /* #0F1012, la base qui recule */
+    --background: 220 9% 6%;
+  }
+
+  /* Palier 2 : les sections deviennent des cartes, sans bordure ni ombre. */
+  .card-plain-mobile:not(.tasks-flat) {
+    background-color: rgb(var(--color-surface));
+    border-color: transparent;
+    box-shadow: none;
+    border-radius: var(--r-card);
+  }
+}
+
 @media (max-width: 767px) {
   /* ── Point 15 : retour tactile ───────────────────────────────────────────
      Inspiration : les appuis d'iOS, un léger enfoncement sous le doigt.

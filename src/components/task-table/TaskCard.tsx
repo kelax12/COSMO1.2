@@ -419,7 +419,9 @@ function useCardGestures({ addToListMode, onOpen, onOpenActions, onLongPress, on
 function cardSurface(addToListMode: boolean, completed: boolean, selectedForList: boolean) {
   return {
     className: `relative flex items-stretch gap-3 px-3 py-2.5 transition-colors ${addToListMode ? 'cursor-default' : 'cursor-pointer'} ${completed && !addToListMode ? 'opacity-50' : ''}`,
-    backgroundColor: addToListMode && selectedForList ? 'rgba(59, 130, 246, 0.1)' : 'rgb(var(--color-background))',
+    // Palier « section » (fonds en trois paliers, index.css) : la liste se
+    // détache du fond de page, qui est plus sombre sur mobile.
+    backgroundColor: addToListMode && selectedForList ? 'rgba(59, 130, 246, 0.1)' : 'rgb(var(--color-surface))',
   };
 }
 
