@@ -137,6 +137,11 @@ const MESUREES: Record<string, string> = {
  *   · NON MESURÉE, SANS OBSTACLE — la dette. Elle est nommée comme telle.
  */
 const NON_MESUREES: Record<string, string> = {
+  'components/task-table/TaskContextMenu.tsx':
+    'inatteignable au clavier par construction (décision d Axel, 2026-11-30) : menu contextuel iOS '
+    + 'de la carte de tâche mobile, ouvert par l APPUI LONG au doigt seulement. Clavier, clic droit '
+    + 'et Shift+F10 ouvrent toujours TaskActionsSheet (C-111, C-118), qui est MESURÉE. Câblé par '
+    + 'useModalA11y (piège de focus, Échap) pour le lecteur d écran tactile.',
   'components/organization/TeamBulkAddToListDialog.tsx':
     'dette de NAVIGATEUR : « Liste » de la barre de sélection multiple d entreprise (2026-10-30), '
     + 'câblée par useModalA11y. mesurée en jsdom (FRO-01, 2026-11-07) par modal-a11y.surfaces.test.tsx, '
