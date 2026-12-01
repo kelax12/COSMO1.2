@@ -13,7 +13,7 @@
 export const article = {
   slug: "template-okr-gratuit",
   datePublished: "2026-07-18",
-  dateModified: "2026-08-19",
+  dateModified: "2026-12-01",
   // Suite de lecture : choisie par proximité de sujet, pas par date. Le tri
   // par récence envoyait les mêmes 3 liens depuis les 11 articles, ce qui
   // laissait 4 d'entre eux sans aucun lien entrant interne.
@@ -153,6 +153,7 @@ export const article = {
 <p>Oui, et c'est même préférable à attendre. Prenez les semaines restantes comme durée de cycle et ajustez les cibles à la baisse en proportion : un cycle de sept semaines bien suivi vaut mieux qu'un cycle de douze semaines qui commence dans un mois.</p>
 <h3>Que faire si je rate deux revues d'affilée ?</h3>
 <p>Reprendre à la suivante, sans rattraper les semaines manquées. Rien dans le template ne dépend de l'historique : seule la valeur actuelle compte. C'est surtout le signal qu'il faut déplacer le créneau de revue, pas augmenter la volonté.</p>
+<p>Votre équipe a dépassé le tableur ? Voir <a href="/blog/logiciel-okr">comment choisir un logiciel OKR pour une PME</a>.</p>
 `,
     },
   },

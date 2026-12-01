@@ -54,6 +54,7 @@ import { article as rapportHebdo } from './rapport-hebdomadaire-equipe.mjs';
 import { article as appOrganisation } from './application-organisation.mjs';
 import { article as vsSunsama } from './cosmo-vs-sunsama.mjs';
 import { article as vsReclaim } from './cosmo-vs-reclaim.mjs';
+import { article as logicielOkr } from './logiciel-okr.mjs';
 
 // Miroir de `DEFAULT_LOCALE` (src/i18n/locale.ts). Recopié et non importé parce
 // que ce module doit rester chargeable par Node brut depuis prerender/, donc
@@ -65,6 +66,7 @@ export const BLOG_AUTHOR = { name: 'Axel Longatte' };
 
 // Ordre = du plus récent au plus ancien (affichage index + sitemap).
 export const ARTICLES = [
+  logicielOkr,
   altTodoist,
   methodeGtd,
   reunionHebdo,

@@ -13,7 +13,7 @@
 export const article = {
   slug: "methode-okr-exemples",
   datePublished: "2026-07-18",
-  dateModified: "2026-11-29",
+  dateModified: "2026-12-01",
   // Suite de lecture : choisie par proximité de sujet, pas par date. Le tri
   // par récence envoyait les mêmes 3 liens depuis les 11 articles, ce qui
   // laissait 4 d'entre eux sans aucun lien entrant interne.
@@ -140,6 +140,7 @@ export const article = {
 <p>Le trimestre est le standard. Pour des objectifs personnels, un cycle de 6 à 12 semaines fonctionne très bien aussi.</p>
 <h3>Un OKR à 60 %, c'est un échec ?</h3>
 <p>Non. La cible saine se situe autour de 70 % : c'est le signe d'objectifs réellement ambitieux. Un OKR systématiquement à 100 % doit vous pousser à viser plus haut au cycle suivant.</p>
+<p>Pour suivre vos OKR à plusieurs : <a href="/blog/logiciel-okr">comment choisir un logiciel OKR pour une PME</a>.</p>
 `,
     },
   },

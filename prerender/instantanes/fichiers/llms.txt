@@ -30,6 +30,7 @@ Cosmo se différencie de Notion (espace de notes flexible mais sans structure de
 
 ## Articles du blog
 
+- [Logiciel OKR : comment choisir pour une PME (Perdoo, Lattice, Weekdone, Cosmo)](https://thecosmo.app/blog/logiciel-okr) : Quel logiciel OKR pour une PME ? Les critères qui comptent, quand un tableur suffit, et un comparatif de Perdoo, Lattice, Weekdone et Cosmo selon la taille et le besoin.
 - [Alternative à Todoist : 6 applications à essayer selon votre besoin](https://thecosmo.app/blog/alternative-todoist) : Todoist ne vous convient plus ? Six alternatives classées par besoin : objectifs, habitudes, gratuité, travail en équipe, simplicité. Points forts et limites de chacune.
 - [Méthode GTD : le guide simple de Getting Things Done en 5 étapes](https://thecosmo.app/blog/methode-gtd) : La méthode GTD (Getting Things Done) de David Allen en 5 étapes : capturer, clarifier, organiser, réfléchir, agir. Les listes à tenir, la règle des 2 minutes, un exemple.
 - [Réunion hebdo d'équipe : modèle d'ordre du jour en 30 minutes](https://thecosmo.app/blog/reunion-hebdo-equipe) : Un modèle d'ordre du jour pour la réunion hebdo d'équipe : 30 minutes, 5 temps, des décisions plutôt qu'un tour de table. Les erreurs à éviter et un exemple rempli.
