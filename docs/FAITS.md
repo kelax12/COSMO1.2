@@ -25,7 +25,7 @@
 | Docs vivantes de `docs/` | **39** | fichiers `.md` de `docs/`, hors `archive/` et `adr/` |
 | Tables du schéma `public` | **94** | `CREATE TABLE public.` dans `supabase/schema.sql` |
 | dont sous RLS | **94** | `ENABLE ROW LEVEL SECURITY` dans `supabase/schema.sql` |
-| Policies RLS | **219** | `CREATE POLICY` dans `supabase/schema.sql` |
+| Policies RLS | **216** | `CREATE POLICY` dans `supabase/schema.sql` |
 | Fonctions SQL de `public` | **256** | `CREATE FUNCTION public.` dans `supabase/schema.sql` |
 
 ## Se mesurent, ne s'écrivent pas

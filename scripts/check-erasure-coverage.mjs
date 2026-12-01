@@ -95,9 +95,7 @@ const DECISIONS = {
   // Jours cochés (mig. 248, décidé le 2026-11-09) et tâche du jour (mig. 265, 2026-11-19) : rien sans
   // leur habitude ni leur compte (cascade vers `auth.users` et `habits`, que `delete-account` purge).
   habit_completions: { decision: 'cascade' },
-  habit_auto_tasks: { decision: 'cascade' },
-  // Partage hebdo (mig. 268) : FK ON DELETE CASCADE vers `auth.users` ; l'image du bucket `weekly-share` est retirée par « Arrêter le partage ».
-  weekly_shares: { decision: 'cascade' },
+  habit_auto_tasks: { decision: 'cascade' }, weekly_shares: { decision: 'cascade' }, // partage hebdo (mig. 268) : image purgée par delete-account
 
   // ── Conservées, par obligation légale ───────────────────────────
   payment_records: {

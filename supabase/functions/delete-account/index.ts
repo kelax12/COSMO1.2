@@ -374,6 +374,26 @@ Deno.serve(withTrace('delete-account', async (req) => {
       }
     }
 
+    // Partage hebdo (mig. 268) : l'image `<jeton>.png` du bucket PUBLIC
+    // `weekly-share` survivrait à la ligne (supprimée en cascade avec le
+    // compte). Le jeton se lit AVANT la suppression de l'utilisateur.
+    {
+      const { data: share, error: readError } = await supabaseAdmin
+        .from('weekly_shares')
+        .select('token')
+        .eq('user_id', userId)
+        .maybeSingle()
+      const { error } = readError
+        ? { error: readError }
+        : share
+          ? await supabaseAdmin.storage.from('weekly-share').remove([`${share.token}.png`])
+          : { error: null }
+      if (error) {
+        console.error('delete-account: failed to remove weekly share image:', error.message)
+        failedTables.push('storage:weekly-share')
+      }
+    }
+
     // M-6 — If any cleanup failed, refuse to drop the auth row. Otherwise we
     // permanently lose the user's identity and orphan data becomes impossible
     // to purge later (RGPD violation). The client can retry; the function is

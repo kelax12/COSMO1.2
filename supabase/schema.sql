@@ -15419,6 +15419,13 @@ CREATE TRIGGER update_okrs_updated_at BEFORE UPDATE ON public.okrs FOR EACH ROW 
 
 
 --
+-- Name: weekly_shares weekly_shares_prevent_user_id_change; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER weekly_shares_prevent_user_id_change BEFORE UPDATE ON public.weekly_shares FOR EACH ROW EXECUTE FUNCTION public.prevent_user_id_change();
+
+
+--
 -- Name: account_inactivity_notices account_inactivity_notices_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -22348,19 +22355,18 @@ CREATE TRIGGER trg_sync_profile_on_update AFTER UPDATE ON auth.users FOR EACH RO
 
 -- Policies hors `public`
 
-CREATE POLICY "avatars_owner_delete" ON "storage"."objects" AS PERMISSIVE FOR DELETE TO authenticated USING (((bucket_id = 'avatars'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text)));
-CREATE POLICY "avatars_owner_insert" ON "storage"."objects" AS PERMISSIVE FOR INSERT TO authenticated WITH CHECK (((bucket_id = 'avatars'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text)));
 CREATE POLICY "avatars_owner_read" ON "storage"."objects" AS PERMISSIVE FOR SELECT TO authenticated USING (((bucket_id = 'avatars'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text)));
-CREATE POLICY "avatars_owner_update" ON "storage"."objects" AS PERMISSIVE FOR UPDATE TO authenticated USING (((bucket_id = 'avatars'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))) WITH CHECK (((bucket_id = 'avatars'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text)));
-CREATE POLICY "weekly_share_image_delete" ON "storage"."objects" AS PERMISSIVE FOR DELETE TO authenticated USING (((bucket_id = 'weekly-share'::text) AND (name = ( SELECT ((s.token)::text || '.png'::text)
+CREATE POLICY "storage_owner_delete" ON "storage"."objects" AS PERMISSIVE FOR DELETE TO authenticated USING ((((bucket_id = 'avatars'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text)) OR ((bucket_id = 'weekly-share'::text) AND (name = ( SELECT ((s.token)::text || '.png'::text)
    FROM weekly_shares s
-  WHERE (s.user_id = ( SELECT auth.uid() AS uid))))));
-CREATE POLICY "weekly_share_image_insert" ON "storage"."objects" AS PERMISSIVE FOR INSERT TO authenticated WITH CHECK (((bucket_id = 'weekly-share'::text) AND (name = ( SELECT ((s.token)::text || '.png'::text)
+  WHERE (s.user_id = ( SELECT auth.uid() AS uid)))))));
+CREATE POLICY "storage_owner_insert" ON "storage"."objects" AS PERMISSIVE FOR INSERT TO authenticated WITH CHECK ((((bucket_id = 'avatars'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text)) OR ((bucket_id = 'weekly-share'::text) AND (name = ( SELECT ((s.token)::text || '.png'::text)
    FROM weekly_shares s
-  WHERE (s.user_id = ( SELECT auth.uid() AS uid))))));
-CREATE POLICY "weekly_share_image_update" ON "storage"."objects" AS PERMISSIVE FOR UPDATE TO authenticated USING (((bucket_id = 'weekly-share'::text) AND (name = ( SELECT ((s.token)::text || '.png'::text)
+  WHERE (s.user_id = ( SELECT auth.uid() AS uid)))))));
+CREATE POLICY "storage_owner_update" ON "storage"."objects" AS PERMISSIVE FOR UPDATE TO authenticated USING ((((bucket_id = 'avatars'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text)) OR ((bucket_id = 'weekly-share'::text) AND (name = ( SELECT ((s.token)::text || '.png'::text)
    FROM weekly_shares s
-  WHERE (s.user_id = ( SELECT auth.uid() AS uid))))));
+  WHERE (s.user_id = ( SELECT auth.uid() AS uid))))))) WITH CHECK ((((bucket_id = 'avatars'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text)) OR ((bucket_id = 'weekly-share'::text) AND (name = ( SELECT ((s.token)::text || '.png'::text)
+   FROM weekly_shares s
+  WHERE (s.user_id = ( SELECT auth.uid() AS uid)))))));
 
 -- storage.buckets (id, public, file_size_limit, allowed_mime_types)
 
