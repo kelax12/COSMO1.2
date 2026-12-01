@@ -195,6 +195,10 @@ export default defineConfig(({ mode }) => ({
             // par les seuls visiteurs `hr`. Sous le nom du namespace, ils
             // s'ajoutaient à la somme fr + en que juge chaque plafond de catalogue.
             { name: hrCatalogChunk, priority: 100 },
+            // Comparatifs « Cosmo vs X » à part du chunk `blog` : le registre
+            // importe tous les articles fr en statique, et leur somme passait
+            // le budget de page (74 ko > 70 ko, 2026-12-01).
+            { name: 'blog-comparatifs', priority: 10, test: (id: string) => /[\\/]src[\\/]content[\\/]blog[\\/]cosmo-vs-[\w-]+\.mjs$/.test(id) },
             ...Object.entries(GROUP_PRIORITY).map(([name, priority]) => ({
               name,
               priority,
