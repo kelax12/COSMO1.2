@@ -113,5 +113,23 @@
     "howTitle": "How to get the most from the Pomodoro method",
     "how1": "One session, one task. If an idea or a request comes up, write it down and get back to the task: you will handle it at the break.",
     "how2": "During the break, step away from the screen. After four sessions, take the long break: it is what keeps you going all day."
+  },
+  "todo": {
+    "title": "Online to-do list",
+    "intro": "Write your tasks, tick them off through the day, print the list if you need to. Free, no sign-up, everything stays in your browser.",
+    "inputLabel": "New task",
+    "placeholder": "E.g. call the accountant",
+    "add": "Add",
+    "listTitle": "Your list",
+    "empty": "Your list is empty: write a first task above.",
+    "remove": "Remove task",
+    "progress": "{{done}} of {{total}} done",
+    "clearDone": "Remove completed tasks",
+    "print": "Print the list",
+    "ctaTitle": "Connect your tasks to your goals",
+    "ctaText": "In Cosmo, your tasks get a date, a priority and a slot in the calendar, next to your habits and your goals.",
+    "howTitle": "How to keep a to-do list that works",
+    "how1": "Write down everything on your mind, then pick three tasks for today. A list of twenty tasks for one day is a list you never finish.",
+    "how2": "Write each task as a concrete action (“send the quote to Paul” rather than “quote”) and review the list in the evening to prepare the next day."
   }
 }

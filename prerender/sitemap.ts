@@ -52,6 +52,7 @@ function generatedUrls(): string {
     sitemapGroup('/matrice-eisenhower-en-ligne', localesOf('/matrice-eisenhower-en-ligne'), '2026-11-26', 'monthly', '0.8') +
     sitemapGroup('/generateur-okr', localesOf('/generateur-okr'), '2026-11-26', 'monthly', '0.8') +
     sitemapGroup('/habit-tracker-personnalise', localesOf('/habit-tracker-personnalise'), '2026-11-26', 'monthly', '0.8') +
+    sitemapGroup('/to-do-list-en-ligne', localesOf('/to-do-list-en-ligne'), '2026-12-01', 'monthly', '0.8') +
     sitemapGroup('/planning-semaine-en-ligne', localesOf('/planning-semaine-en-ligne'), '2026-11-26', 'monthly', '0.8') +
     sitemapGroup('/minuteur-pomodoro', localesOf('/minuteur-pomodoro'), '2026-11-26', 'monthly', '0.8') +
     sitemapGroup('/modeles', localesOf('/modeles'), ARTICLES.filter((a) => a.kind === 'modele').reduce((max: string, a) => (a.dateModified > max ? a.dateModified : max), ''), 'weekly', '0.8') +

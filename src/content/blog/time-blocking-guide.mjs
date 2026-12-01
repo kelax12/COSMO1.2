@@ -13,7 +13,7 @@
 export const article = {
   slug: "time-blocking-guide",
   datePublished: "2026-07-18",
-  dateModified: "2026-07-18",
+  dateModified: "2026-12-01",
   // Suite de lecture : choisie par proximité de sujet, pas par date. Le tri
   // par récence envoyait les mêmes 3 liens depuis les 11 articles, ce qui
   // laissait 4 d'entre eux sans aucun lien entrant interne.
@@ -105,6 +105,7 @@ export const article = {
 <p>Oui, en inversant la logique : bloquez seulement 2-3 heures protégées par jour (le minimum vital de travail profond) et laissez le reste ouvert. Même partiel, le gain est réel.</p>
 <h3>Faut-il time-blocker le week-end ?</h3>
 <p>Rien ne l'impose. Beaucoup n'en tirent bénéfice que pour un ou deux blocs choisis (sport, projet perso), le reste du temps libre reste libre.</p>
+<p>Vous cherchez un outil de planification par blocs ? Voir nos comparatifs <a href="/blog/cosmo-vs-sunsama">Cosmo vs Sunsama</a> et <a href="/blog/cosmo-vs-reclaim">Cosmo vs Reclaim AI</a>.</p>
 `,
     },
   },

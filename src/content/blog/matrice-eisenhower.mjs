@@ -13,7 +13,7 @@
 export const article = {
   slug: "matrice-eisenhower",
   datePublished: "2026-07-18",
-  dateModified: "2026-07-18",
+  dateModified: "2026-12-01",
   // Suite de lecture : choisie par proximité de sujet, pas par date. Le tri
   // par récence envoyait les mêmes 3 liens depuis les 11 articles, ce qui
   // laissait 4 d'entre eux sans aucun lien entrant interne.
@@ -78,6 +78,7 @@ export const article = {
 <p>Les supprimer, ou les assumer comme du loisir choisi. Le piège est de les traiter comme du travail.</p>
 <h3>La matrice suffit-elle pour s'organiser ?</h3>
 <p>Non : elle classe mais ne planifie pas. Combinez-la au time-blocking (Q2 → agenda) et à des objectifs explicites (OKR) qui définissent « important ».</p>
+<p>Pour aller plus loin : la <a href="/blog/methode-gtd">méthode GTD</a> pour tout capturer, et une <a href="/to-do-list-en-ligne">to do list en ligne</a> gratuite pour commencer.</p>
 `,
     },
   },

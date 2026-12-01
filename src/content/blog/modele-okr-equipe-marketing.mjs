@@ -5,7 +5,7 @@ export const article = {
   kind: "modele",
   categorie: "okr",
   datePublished: "2026-11-26",
-  dateModified: "2026-11-29",
+  dateModified: "2026-12-01",
   related: ["methode-okr-exemples","okr-vs-smart-vs-kpi","modele-okr-startup"],
   locales: {
     fr: {
@@ -52,6 +52,7 @@ export const article = {
 <p>Un à trois au plus, pour qu'ils tiennent dans la semaine à côté du travail courant.</p>
 <h3>OKR d'équipe ou individuels ?</h3>
 <p>D'équipe d'abord : les OKR individuels multiplient le suivi sans améliorer l'alignement.</p>
+<p>Pour suivre cet OKR chaque semaine : un <a href="/blog/reunion-hebdo-equipe">ordre du jour de réunion hebdo</a> et un <a href="/blog/rapport-hebdomadaire-equipe">modèle de rapport hebdomadaire</a>.</p>
 `,
     },
   },

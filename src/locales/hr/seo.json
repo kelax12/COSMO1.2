@@ -76,6 +76,10 @@
     "title": "Pomodoro mjerač vremena online: besplatno | Cosmo",
     "description": "Pomodoro mjerač vremena online: sesije usredotočenog rada, kratke pauze i duga pauza nakon svakog ciklusa. Besplatno, bez registracije."
   },
+  "todoListTool": {
+    "title": "Popis zadataka online: besplatno, bez registracije | Cosmo",
+    "description": "Besplatan popis zadataka online: upišite zadatke, označite ih i ispišite svoj popis. Bez registracije, sve ostaje u vašem pregledniku. Jednostavno i brzo."
+  },
   "blogTemplate": {
     "pitch": "Ovaj predložak otvara se već ispunjen u Cosmu, demo bez registracije.",
     "open": "Otvori ovaj predložak u Cosmu"

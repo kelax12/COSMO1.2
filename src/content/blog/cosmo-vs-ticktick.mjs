@@ -5,7 +5,7 @@
 export const article = {
   slug: "cosmo-vs-ticktick",
   datePublished: "2026-11-25",
-  dateModified: "2026-11-25",
+  dateModified: "2026-12-01",
   related: ["cosmo-vs-todoist","suivi-des-habitudes","methode-okr-exemples"],
   locales: {
     fr: {
@@ -60,6 +60,7 @@ export const article = {
 
 <h2 id="conclusion">Conclusion</h2>
 <p>TickTick est un excellent gestionnaire de tâches avec des habitudes. Cosmo est un outil de pilotage où tâches, habitudes, agenda et OKR se répondent. Si vos tâches doivent servir des objectifs, <a href="/signup">essayez Cosmo gratuitement</a> ou ouvrez la démo sans inscription. Vous hésitez aussi avec Todoist ? Voir <a href="/blog/cosmo-vs-todoist">Cosmo vs Todoist</a>.</p>
+<p>Autres pistes : <a href="/blog/alternative-todoist">les alternatives à Todoist</a> et <a href="/blog/cosmo-vs-sunsama">Cosmo vs Sunsama</a>.</p>
 `,
     },
   },

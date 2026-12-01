@@ -5,7 +5,7 @@ export const article = {
   kind: "modele",
   categorie: "okr",
   datePublished: "2026-11-26",
-  dateModified: "2026-11-26",
+  dateModified: "2026-12-01",
   related: ["modele-okr-equipe-marketing","template-okr-gratuit","tableau-de-bord-productivite"],
   locales: {
     fr: {
@@ -52,6 +52,7 @@ export const article = {
 <p>Oui, en version courte : deux objectifs, quelques résultats clés, une revue le lundi.</p>
 <h3>Comment noter un OKR en fin de trimestre ?</h3>
 <p>La moyenne de la progression des résultats clés : 60 à 80 % est un bon score.</p>
+<p>Pour partager l'avancement chaque semaine : notre <a href="/blog/rapport-hebdomadaire-equipe">modèle de rapport hebdomadaire</a> et l'<a href="/blog/reunion-hebdo-equipe">ordre du jour de réunion hebdo</a>.</p>
 `,
     },
   },

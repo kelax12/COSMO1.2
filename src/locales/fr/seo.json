@@ -76,6 +76,10 @@
     "title": "Minuteur Pomodoro en ligne : gratuit et sans inscription | Cosmo",
     "description": "Minuteur Pomodoro en ligne : sessions de travail concentré, pauses courtes et pause longue après chaque cycle. Gratuit, sans inscription, avec la tâche en cours."
   },
+  "todoListTool": {
+    "title": "To do list en ligne : gratuite et sans inscription | Cosmo",
+    "description": "To do list en ligne gratuite : écrivez vos tâches, cochez-les et imprimez votre check-list. Sans inscription, tout reste dans votre navigateur. Simple et rapide."
+  },
   "blogTemplate": {
     "pitch": "Ce modèle s'ouvre déjà rempli dans Cosmo, démo sans inscription.",
     "open": "Ouvrir ce modèle dans Cosmo"

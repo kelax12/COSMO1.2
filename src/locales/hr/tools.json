@@ -113,5 +113,23 @@
     "howTitle": "Kako najbolje iskoristiti Pomodoro metodu",
     "how1": "Jedna sesija, jedan zadatak. Ako se pojavi ideja ili zahtjev, zapišite ga i vratite se zadatku: riješit ćete ga u pauzi.",
     "how2": "Tijekom pauze maknite se od zaslona. Nakon četiri sesije uzmite dugu pauzu: ona vam omogućuje da izdržite cijeli dan."
+  },
+  "todo": {
+    "title": "Popis zadataka online",
+    "intro": "Upišite zadatke, označite ih tijekom dana, ispišite popis ako vam treba. Besplatno, bez registracije, sve ostaje u vašem pregledniku.",
+    "inputLabel": "Novi zadatak",
+    "placeholder": "Npr. nazvati računovođu",
+    "add": "Dodaj",
+    "listTitle": "Vaš popis",
+    "empty": "Popis je prazan: upišite prvi zadatak iznad.",
+    "remove": "Ukloni zadatak",
+    "progress": "Gotovo {{done}} od {{total}}",
+    "clearDone": "Ukloni dovršene zadatke",
+    "print": "Ispiši popis",
+    "ctaTitle": "Povežite zadatke sa svojim ciljevima",
+    "ctaText": "U Cosmu zadaci imaju datum, prioritet i termin u kalendaru, uz vaše navike i ciljeve.",
+    "howTitle": "Kako voditi popis zadataka koji funkcionira",
+    "how1": "Zapišite sve što vam je na umu, a zatim odaberite tri zadatka za danas. Popis od dvadeset zadataka za jedan dan nikad se ne završi.",
+    "how2": "Svaki zadatak napišite kao konkretnu radnju („poslati ponudu Pavlu” umjesto „ponuda”) i navečer pregledajte popis kako biste pripremili sljedeći dan."
   }
 }

@@ -13,7 +13,7 @@
 export const article = {
   slug: "gestion-du-temps-efficace",
   datePublished: "2026-08-12",
-  dateModified: "2026-11-29",
+  dateModified: "2026-12-01",
   // Suite de lecture : choisie par proximité de sujet, pas par date. Le tri
   // par récence envoyait les mêmes 3 liens depuis les 11 articles, ce qui
   // laissait 4 d'entre eux sans aucun lien entrant interne.
@@ -88,6 +88,7 @@ export const article = {
 <p>Non, et c'est contre-productif. Réservez les deux ou trois blocs qui comptent vraiment et laissez le reste ouvert : une journée planifiée à 100 % ne survit pas au premier imprévu, et on abandonne alors le plan entier.</p>
 <h3>Que faire quand la semaine dérape complètement ?</h3>
 <p>Ne pas rattraper. Reprendre à la revue suivante comme si de rien n'était. Les systèmes d'organisation ne meurent pas d'une mauvaise semaine, ils meurent de la tentative de compenser la mauvaise semaine.</p>
+<p>Pour choisir votre outil : <a href="/blog/application-organisation">quelle application d'organisation selon votre profil</a>, et <a href="/blog/cosmo-vs-reclaim">Cosmo vs Reclaim AI</a> si vous hésitez avec la planification automatique.</p>
 `,
     },
   },

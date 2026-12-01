@@ -113,5 +113,23 @@
     "howTitle": "Comment tirer le meilleur de la méthode Pomodoro",
     "how1": "Une session, une tâche. Si une idée ou une demande surgit, notez-la et revenez à la tâche : vous la traiterez à la pause.",
     "how2": "Pendant la pause, quittez l’écran. Après quatre sessions, prenez la pause longue : c’est elle qui permet de tenir sur la journée."
+  },
+  "todo": {
+    "title": "To do list en ligne",
+    "intro": "Écrivez vos tâches, cochez-les au fil de la journée, imprimez la liste si besoin. Gratuit, sans inscription, tout reste dans votre navigateur.",
+    "inputLabel": "Nouvelle tâche",
+    "placeholder": "Ex. : appeler le comptable",
+    "add": "Ajouter",
+    "listTitle": "Votre liste",
+    "empty": "Votre liste est vide : écrivez une première tâche ci-dessus.",
+    "remove": "Retirer la tâche",
+    "progress": "{{done}} sur {{total}} faites",
+    "clearDone": "Retirer les tâches faites",
+    "print": "Imprimer la liste",
+    "ctaTitle": "Reliez vos tâches à vos objectifs",
+    "ctaText": "Dans Cosmo, vos tâches ont une date, une priorité et un créneau dans l’agenda, à côté de vos habitudes et de vos objectifs.",
+    "howTitle": "Comment tenir une to do list qui marche",
+    "how1": "Notez tout ce qui vous passe par la tête, puis choisissez trois tâches pour aujourd’hui. Une liste de vingt tâches pour la journée est une liste qu’on ne finit jamais.",
+    "how2": "Écrivez chaque tâche comme une action concrète (« envoyer le devis à Paul » plutôt que « devis ») et relisez la liste le soir pour préparer le lendemain."
   }
 }

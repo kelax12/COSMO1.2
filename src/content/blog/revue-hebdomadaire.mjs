@@ -5,7 +5,7 @@ export const article = {
   kind: "modele",
   categorie: "methode",
   datePublished: "2026-11-26",
-  dateModified: "2026-11-29",
+  dateModified: "2026-12-01",
   related: ["planning-semaine-time-blocking","tableau-de-bord-productivite","template-okr-gratuit"],
   locales: {
     fr: {
@@ -50,6 +50,7 @@ export const article = {
 <p>Le vendredi ferme la semaine l'esprit libre ; le lundi matin convient si vous l'utilisez vraiment pour décider, pas pour rattraper.</p>
 <h3>Et si je rate une revue ?</h3>
 <p>Faites la suivante normalement, sans rattraper l'ancienne : c'est la régularité qui compte.</p>
+<p>La revue hebdomadaire est l'étape clé de la <a href="/blog/methode-gtd">méthode GTD</a>. En équipe, son équivalent est le <a href="/blog/rapport-hebdomadaire-equipe">rapport hebdomadaire</a>.</p>
 `,
     },
   },

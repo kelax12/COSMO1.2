@@ -13,7 +13,7 @@
 export const article = {
   slug: "cosmo-vs-todoist",
   datePublished: "2026-07-18",
-  dateModified: "2026-10-13",
+  dateModified: "2026-12-01",
   // Suite de lecture : choisie par proximité de sujet, pas par date. Le tri
   // par récence envoyait les mêmes 3 liens depuis les 11 articles, ce qui
   // laissait 4 d'entre eux sans aucun lien entrant interne.
@@ -92,6 +92,7 @@ export const article = {
 
 <h2 id="conclusion">Conclusion</h2>
 <p>Todoist est un excellent outil, et si votre besoin s'arrête aux tâches, gardez-le. Mais si votre organisation ressemble à « une todo-list + une app d'habitudes + un agenda + un tableur d'objectifs », alors le vrai sujet n'est pas de choisir la meilleure todo-list : c'est d'arrêter de payer la friction entre quatre outils. C'est exactement le pari de Cosmo, et vous pouvez le vérifier en deux minutes, <a href="/signup">gratuitement et sans carte bancaire</a>.</p>
+<p>Vous voulez comparer plus largement ? Voir notre <a href="/blog/alternative-todoist">sélection d'alternatives à Todoist</a> et <a href="/blog/application-organisation">comment choisir une application d'organisation</a>.</p>
 `,
     },
   },

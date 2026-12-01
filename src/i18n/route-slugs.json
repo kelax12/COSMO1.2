@@ -88,5 +88,11 @@
     "en": "pomodoro-timer",
     "es": "temporizador-pomodoro",
     "hr": "pomodoro-mjerac-vremena"
+  },
+  "todoListTool": {
+    "fr": "to-do-list-en-ligne",
+    "en": "online-to-do-list",
+    "es": "lista-de-tareas-online",
+    "hr": "popis-zadataka-online"
   }
 }

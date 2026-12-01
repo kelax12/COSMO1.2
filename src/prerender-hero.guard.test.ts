@@ -135,8 +135,8 @@ describe('copie du hero : visible pour le seul visiteur sans session', () => {
     expect(copies).toMatch(/async function injectContentCopy[\s\S]{0,1600}out\.replace\(\/<html\(\?!\[\^>\]\*data-prerendered\)\/, '<html data-prerendered'\)/);
     expect((routes.match(/heroTrack: '/g) ?? []).length).toBe(2);
     // Guide, à-propos, blog, articles, cas d'usage, trois pages légales, galerie
-    // des modèles et cinq outils gratuits (plan SEO C5, C7).
-    expect((routes.match(/\bcopy: (?:'[a-zA-Z]+'|u\.routeId),/g) ?? []).length).toBe(14);
+    // des modèles et six outils gratuits (plan SEO C5, C7, to do list).
+    expect((routes.match(/\bcopy: (?:'[a-zA-Z]+'|u\.routeId),/g) ?? []).length).toBe(15);
     expect(index).toMatch(/html\[data-prerendered\] #lp-hero\[data-track=entreprise\]\{background:#08090C\}/);
   });
 

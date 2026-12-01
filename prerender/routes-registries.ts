@@ -161,6 +161,33 @@ export const HABITTRACKERTOOL_ROUTE: Route = {
 },
 };
 
+export const TODOLISTTOOL_ROUTE: Route = {
+  path: '/to-do-list-en-ligne',
+  copy: 'todoListTool',
+  meta: fromCatalog('todoListTool'),
+  extraLd: (locale) => [
+    { obj: breadcrumb(locale === 'en' ? "Online to-do list" : "To do list en ligne", '/to-do-list-en-ligne', locale), id: 'todoListTool-breadcrumb' },
+    {
+      obj: {
+        '@context': 'https://schema.org',
+        '@type': 'WebApplication',
+        name: locale === 'en' ? "Online to-do list" : "To do list en ligne",
+        url: canonicalUrl('/to-do-list-en-ligne', locale),
+        applicationCategory: 'ProductivityApplication',
+        operatingSystem: 'Web',
+        inLanguage: BCP47_TAG[locale],
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+        publisher: ORGANISATION,
+      },
+      id: 'todoListTool-app',
+    },
+  ],
+  content: {
+  "fr": "<h1>To do list en ligne</h1>\n        <p>Une to do list gratuite, sans inscription : écrivez vos tâches, cochez-les au fil de la journée et imprimez votre check-list si besoin. Tout reste dans votre navigateur.</p>\n        <h2>Comment tenir une to do list qui marche</h2>\n        <p>Notez tout ce qui vous passe par la tête, puis choisissez trois tâches pour aujourd'hui. Écrivez chaque tâche comme une action concrète, et relisez la liste le soir pour préparer le lendemain.</p>\n        <p>Pour aller plus loin : <a href=\"/blog/methode-gtd\">la méthode GTD</a> · <a href=\"/blog/matrice-eisenhower\">la matrice d'Eisenhower</a> · <a href=\"/signup\">créer un compte gratuit</a></p>",
+  "en": "<h1>Online to-do list</h1>\n        <p>A free to-do list, no sign-up: write your tasks, tick them off through the day and print your checklist if you need to. Everything stays in your browser.</p>\n        <h2>How to keep a to-do list that works</h2>\n        <p>Write down everything on your mind, then pick three tasks for today. Write each task as a concrete action, and review the list in the evening to prepare the next day.</p>\n        <p>Go further: <a href=\"/en/blog/matrice-eisenhower\">the Eisenhower matrix</a> · <a href=\"/en/blog/time-blocking-guide\">time blocking</a> · <a href=\"/en/signup\">create a free account</a></p>"
+},
+};
+
 export const WEEKLYPLANNERTOOL_ROUTE: Route = {
   path: '/planning-semaine-en-ligne',
   copy: 'weeklyPlannerTool',

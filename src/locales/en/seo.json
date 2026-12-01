@@ -76,6 +76,10 @@
     "title": "Online Pomodoro timer: free, no sign-up | Cosmo",
     "description": "Online Pomodoro timer: focused work sessions, short breaks and a long break after each cycle. Free, no sign-up, with your current task."
   },
+  "todoListTool": {
+    "title": "Online to-do list: free, no sign-up | Cosmo",
+    "description": "Free online to-do list: write your tasks, tick them off and print your checklist. No sign-up, everything stays in your browser. Simple, fast and private."
+  },
   "blogTemplate": {
     "pitch": "This template opens pre-filled in Cosmo, demo with no sign-up.",
     "open": "Open this template in Cosmo"

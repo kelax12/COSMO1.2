@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router';
 import HabitTrackerToolPage, { joursDuMois, lireEtat as lireHabit } from './HabitTrackerToolPage';
 import WeeklyPlannerToolPage, { lireGrille } from './WeeklyPlannerToolPage';
 import PomodoroToolPage, { DUREES, phaseSuivante, lireEtat as lirePomodoro } from './PomodoroToolPage';
+import TodoListToolPage, { lireEtat as lireTodo } from './TodoListToolPage';
 
 vi.mock('@/lib/useSeoMeta', () => ({ useSeoMeta: () => {} }));
 
@@ -78,5 +79,32 @@ describe('minuteur Pomodoro', () => {
     act(() => { vi.advanceTimersByTime(DUREES.travail * 1000 + 1000); });
     expect(getByRole('timer').textContent).toBe('05:00');
     expect(JSON.parse(window.localStorage.getItem('cosmo_outil_pomodoro')!).sessions).toBe(1);
+  });
+});
+
+describe('to do list en ligne', () => {
+  beforeEach(() => { cleanup(); window.localStorage.clear(); });
+
+  it('borne un stockage abîmé', () => {
+    expect(lireTodo('{pas du json').items).toEqual([]);
+    const e = lireTodo(JSON.stringify({ items: [{ texte: 'a'.repeat(300), fait: 'oui' }, 3, null, { id: 'x', texte: 'b', fait: true }] }));
+    expect(e.items).toHaveLength(2);
+    expect(e.items[0].texte).toHaveLength(120);
+    expect(e.items[0].fait).toBe(false);
+    expect(e.items[1]).toEqual({ id: 'x', texte: 'b', fait: true });
+  });
+
+  it('ajoute, coche et garde la liste au rechargement', async () => {
+    const { container, unmount } = monter(<TodoListToolPage />);
+    const champ = container.querySelector('#todo-saisie') as HTMLInputElement;
+    fireEvent.change(champ, { target: { value: 'Appeler Paul' } });
+    fireEvent.submit(champ.closest('form')!);
+    const case1 = container.querySelector('input[type=checkbox]') as HTMLInputElement;
+    fireEvent.click(case1);
+    expect(case1.checked).toBe(true);
+    unmount();
+    const relu = monter(<TodoListToolPage />).container;
+    await act(async () => {});
+    expect(relu.textContent).toContain('Appeler Paul');
   });
 });

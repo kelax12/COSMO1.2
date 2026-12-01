@@ -32,6 +32,7 @@ import TemplatesIndexPage from '@/pages/TemplatesIndexPage';
 import EisenhowerToolPage from '@/pages/EisenhowerToolPage';
 import OkrGeneratorPage from '@/pages/OkrGeneratorPage';
 import HabitTrackerToolPage from '@/pages/tools/HabitTrackerToolPage';
+import TodoListToolPage from '@/pages/tools/TodoListToolPage';
 import WeeklyPlannerToolPage from '@/pages/tools/WeeklyPlannerToolPage';
 import PomodoroToolPage from '@/pages/tools/PomodoroToolPage';
 import CGUPage from '@/pages/CGUPage';
@@ -49,6 +50,7 @@ const PAGES: Record<string, { namespaces: readonly Namespace[]; element: React.R
   blog: { namespaces: ['landing', 'seo'], element: <BlogIndexPage />, path: () => 'blog' },
   templates: { namespaces: ['landing', 'seo'], element: <TemplatesIndexPage />, path: (l) => routeSlug('templates', l) },
   habitTrackerTool: { namespaces: ['landing', 'seo', 'overlays', 'tools'], element: <HabitTrackerToolPage />, path: (l) => routeSlug('habitTrackerTool', l) },
+  todoListTool: { namespaces: ['landing', 'seo', 'overlays', 'tools'], element: <TodoListToolPage />, path: (l) => routeSlug('todoListTool', l) },
   weeklyPlannerTool: { namespaces: ['landing', 'seo', 'overlays', 'tools'], element: <WeeklyPlannerToolPage />, path: (l) => routeSlug('weeklyPlannerTool', l) },
   pomodoroTool: { namespaces: ['landing', 'seo', 'overlays', 'tools'], element: <PomodoroToolPage />, path: (l) => routeSlug('pomodoroTool', l) },
   okrGeneratorTool: { namespaces: ['landing', 'seo', 'overlays', 'tools'], element: <OkrGeneratorPage />, path: (l) => routeSlug('okrGeneratorTool', l) },
