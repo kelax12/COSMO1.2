@@ -1,4 +1,4 @@
-// Radar, étape B : score d'intention de 1 à 5. ÉCHELLE PROPOSÉE, à fixer par Axel (FORMAT.md § Score).
+// Radar, étape B : score d'intention de 1 à 5. Échelle FIXÉE par Axel : ne la changer que sur sa demande (FORMAT.md § Score).
 //   1  mention neutre, aucune douleur
 //   2  douleur légère, aucun signe de départ
 //   3  plainte nette, ou demande d'avis sans plainte

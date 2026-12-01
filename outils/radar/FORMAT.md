@@ -31,7 +31,7 @@ Une entrée sans `id` ou sans `texte` est écartée.
 
 Top : scores 1 écartés, doublons (même id, ou même auteur et même outil) fusionnés, tri par score puis mail pro, équipe, date ; `--max` borne (20), `sous_le_minimum` signale moins de `--min` (10) retenus.
 
-## Score (proposition, à fixer par Axel)
+## Score (fixé par Axel)
 
 | Score | Sens | Exemple |
 |---|---|---|
