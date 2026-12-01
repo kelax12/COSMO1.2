@@ -4,9 +4,6 @@ import React, { useMemo, useState } from 'react';
 import { Copy, Download, ExternalLink, Instagram, Linkedin, Share2, Twitter } from 'lucide-react';
 import { PageHeading } from '@/components/ui/typography';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from '@/lib/toast';
 import { useT } from '@/i18n/useT';
 import { useLocale } from '@/i18n/store';
@@ -31,6 +28,8 @@ import {
 import WeeklyReportView from './weekly-share/WeeklyReportView';
 
 const IMAGE_NAME = 'cosmo-week.png';
+const CHECK = 'h-4 w-4 accent-[rgb(var(--color-accent-solid))]';
+const FIELD = 'h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground';
 
 function downloadBlob(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);
@@ -149,12 +148,13 @@ const WeeklyReportPage: React.FC = () => {
 
         <div className="space-y-3">
           <label className="flex items-center gap-2 text-sm text-foreground">
-            <Checkbox checked={showNames} onCheckedChange={(v) => setShowNames(v === true)} />
+            <input type="checkbox" className={CHECK} checked={showNames} onChange={(e) => setShowNames(e.target.checked)} />
             {t('optShowNames')}
           </label>
           <div className="space-y-1">
-            <Label htmlFor="weekly-display-name">{t('optDisplayName')}</Label>
-            <Input
+            <label htmlFor="weekly-display-name" className="text-sm font-medium text-foreground">{t('optDisplayName')}</label>
+            <input
+              className={FIELD}
               id="weekly-display-name"
               maxLength={60}
               value={nameValue}
@@ -163,7 +163,7 @@ const WeeklyReportPage: React.FC = () => {
             />
           </div>
           <label className="flex items-start gap-2 text-sm text-foreground">
-            <Checkbox checked={indexValue} onCheckedChange={(v) => setIndexable(v === true)} className="mt-0.5" />
+            <input type="checkbox" className={`${CHECK} mt-0.5`} checked={indexValue} onChange={(e) => setIndexable(e.target.checked)} />
             <span>
               {t('optIndexable')}
               <span className="block text-xs text-muted-foreground">{t('optIndexableHint')}</span>
@@ -188,7 +188,7 @@ const WeeklyReportPage: React.FC = () => {
         {publicUrl && (
           <div className="space-y-3 border-t border-border pt-4">
             <div className="flex gap-2">
-              <Input readOnly value={publicUrl} aria-label={t('copyLink')} data-testid="weekly-public-url" />
+              <input className={FIELD} readOnly value={publicUrl} aria-label={t('copyLink')} data-testid="weekly-public-url" />
               <Button variant="outline" onClick={onCopy} aria-label={t('copyLink')}>
                 <Copy className="h-4 w-4" aria-hidden />
               </Button>

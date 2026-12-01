@@ -146,7 +146,10 @@
     "replayTitle": "Tutoriels",
     "replayHint": "Revoir la visite guidée de Tâches, Agenda, Habitudes et OKR.",
     "replayAction": "Relancer les tutoriels",
-    "replayDone": "Chaque tutoriel se relancera à la prochaine ouverture de sa page."
+    "replayDone": "Chaque tutoriel se relancera à la prochaine ouverture de sa page.",
+    "weeklyReportTitle": "Rapport de la semaine",
+    "weeklyReportHint": "Ta semaine résumée, à partager si tu le veux.",
+    "weeklyReportAction": "Ouvrir"
   },
   "data": {
     "title": "Mes données",

@@ -28,7 +28,6 @@ import { useBilling } from '@/modules/billing/billing.context';
 import { PremiumGateModal, HabitHeatmap } from './statistics/lazy-surfaces';
 import { formatTime, formatTimeShort } from './statistics/format';
 import PeriodSummaryCard from './statistics/PeriodSummaryCard';
-import WeeklyReportLink from './statistics/WeeklyReportLink';
 import StatSectionHeading from './statistics/StatSectionHeading';
 import MobilePeriodTotal from './statistics/MobilePeriodTotal';
 import { rollingPair } from './statistics/period-delta';
@@ -274,8 +273,8 @@ export default function StatisticsPage() {
       {/* Maquette 195 : sur mobile, plus de sous-titre générique. */}
       <MobileHeader title={t('page.title')} />
 
-      <div className="mb-8 md:flex md:items-start md:justify-between">
-        <PageHeading variant="standard" className="mb-2 hidden md:block">{t('page.title')}</PageHeading><WeeklyReportLink />
+      <div className="mb-8 hidden md:block">
+        <PageHeading variant="standard" className="mb-2">{t('page.title')}</PageHeading>
       </div>
 
       {/* Insights en langage naturel (#34) — la conclusion avant les graphes */}

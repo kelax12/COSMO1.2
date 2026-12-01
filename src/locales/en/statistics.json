@@ -10,9 +10,7 @@
     "subtitle": "Analyze your productivity and performance",
     "analyse": "Analyze:",
     "seeDetail": "See details",
-    "calendar": "Calendar",
-    "weeklyReport": "Weekly report",
-    "weeklyReportHint": "Summarize and share my week"
+    "calendar": "Calendar"
   },
   "sections": {
     "all": "Overview",

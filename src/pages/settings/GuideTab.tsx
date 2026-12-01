@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { HelpCircle, ChevronRight, BarChart3 } from 'lucide-react';
 import { useT } from '@/i18n/useT';
 import ReplayTutorialsCard from './ReplayTutorialsCard';
+import WeeklyReportCard from './WeeklyReportCard';
 import { tabMotion } from './tab-motion';
 
 interface GuideTabProps {
@@ -44,6 +45,8 @@ export default function GuideTab({ reduced, isAdmin, onOpenGuide, onOpenAdmin, o
           {t('help.openGuide')} <ChevronRight size={15} />
         </button>
       </div>
+
+      <WeeklyReportCard />
 
       <ReplayTutorialsCard />
 
