@@ -191,12 +191,11 @@
     "allClearHint": "No pending requests, tasks, or lists.",
     "wantsToJoin": "Wants to join",
     "addFriend": "Add a friend",
-    "mentionsHeading_one": "Mention ({{count}})",
-    "mentionsHeading_other": "Mentions ({{count}})",
     "mentionBody": "You were mentioned in a comment",
     "mentionSpace": "From: {{space}}",
     "mentionUnknownSpace": "Company space",
     "mentionMarkRead": "Mark as read",
-    "mentionMarkReadAria": "Mark the mention in {{space}} as read"
+    "mentionMarkReadAria": "Mark the mention in {{space}} as read",
+    "mentionsHeading": "Mentions ({{count}})"
   }
 }

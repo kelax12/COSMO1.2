@@ -195,6 +195,12 @@
     "removeFriendShort": "Ukloni",
     "allClearHint": "Nema zahtjeva, zadataka ni popisa na čekanju.",
     "wantsToJoin": "Želi se pridružiti",
-    "addFriend": "Dodajte prijatelja"
+    "addFriend": "Dodajte prijatelja",
+    "mentionsHeading": "Spominjanja ({{count}})",
+    "mentionBody": "Spomenuti ste u komentaru",
+    "mentionSpace": "Prostor: {{space}}",
+    "mentionUnknownSpace": "Prostor tvrtke",
+    "mentionMarkRead": "Označi kao pročitano",
+    "mentionMarkReadAria": "Označi spominjanje u {{space}} kao pročitano"
   }
 }

@@ -11,7 +11,7 @@
 import { describe, it, expect, vi, beforeAll, beforeEach } from 'vitest';
 import { screen, within, waitFor, fireEvent } from '@testing-library/react';
 import { FRIEND_REQUESTS_STORAGE_KEY, SHARED_LISTS_STORAGE_KEY } from '@/modules/friends/constants';
-import { ORG_JOIN_REQUESTS_STORAGE_KEY } from '@/modules/organizations/constants';
+import { ORG_JOIN_REQUESTS_STORAGE_KEY, ORG_NOTIFICATIONS_STORAGE_KEY } from '@/modules/organizations/constants';
 import {
   renderApp, setViewport, resetOrgWorld, warmDemoCaches, lazyT, session, fakeAuth, demoteDemoUserToMember,
 } from '@/test/org-ui-harness';
@@ -190,6 +190,7 @@ describe('InboxMenu, boîte vide', () => {
     localStorage.setItem(ORG_JOIN_REQUESTS_STORAGE_KEY, '[]');
     localStorage.setItem(SHARED_LISTS_STORAGE_KEY, '[]');
     localStorage.setItem('cosmo_demo_tasks', '[]');
+    localStorage.setItem(ORG_NOTIFICATIONS_STORAGE_KEY, '[]'); // sans la mention seedee
     const dialog = await openInbox();
 
     expect(await within(dialog).findByText(tasks.t('inbox.allClear'))).toBeTruthy();
