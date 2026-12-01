@@ -126,8 +126,8 @@
     "progress": "{{done}} of {{total}} done",
     "clearDone": "Remove completed tasks",
     "print": "Print the list",
-    "ctaTitle": "Connect your tasks to your goals",
-    "ctaText": "In Cosmo, your tasks get a date, a priority and a slot in the calendar, next to your habits and your goals.",
+    "ctaTitle": "Connect your tasks to your objectives",
+    "ctaText": "In Cosmo, your tasks get a date, a priority and a slot in the calendar, next to your habits and your objectives.",
     "howTitle": "How to keep a to-do list that works",
     "how1": "Write down everything on your mind, then pick three tasks for today. A list of twenty tasks for one day is a list you never finish.",
     "how2": "Write each task as a concrete action (“send the quote to Paul” rather than “quote”) and review the list in the evening to prepare the next day."
