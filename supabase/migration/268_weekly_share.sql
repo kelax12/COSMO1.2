@@ -39,6 +39,12 @@ CREATE TABLE IF NOT EXISTS public.weekly_shares (
 
 ALTER TABLE public.weekly_shares ENABLE ROW LEVEL SECURITY;
 
+-- user_id immuable (checklist mass-assignment V1), même si le GRANT UPDATE l'exclut déjà.
+DROP TRIGGER IF EXISTS weekly_shares_prevent_user_id_change ON public.weekly_shares;
+CREATE TRIGGER weekly_shares_prevent_user_id_change
+  BEFORE UPDATE ON public.weekly_shares
+  FOR EACH ROW EXECUTE FUNCTION public.prevent_user_id_change();
+
 REVOKE ALL ON public.weekly_shares FROM anon;
 REVOKE ALL ON public.weekly_shares FROM authenticated;
 GRANT SELECT, DELETE ON public.weekly_shares TO authenticated;
@@ -129,31 +135,69 @@ VALUES ('weekly-share', 'weekly-share', true, 524288, ARRAY['image/png'])
 ON CONFLICT (id) DO UPDATE
   SET public = true, file_size_limit = 524288, allowed_mime_types = ARRAY['image/png'];
 
--- Pas de policy SELECT : aucun listage. Insert / update / delete : l'objet
--- doit porter le jeton ACTUEL de l'appelant.
+-- Pas de policy SELECT sur `weekly-share` : aucun listage. Une seule policy
+-- PERMISSIVE par action sur storage.objects (mig. 049) : les policies
+-- d'écriture des avatars (mig. 084) sont remplacées par une policy commune
+-- dont le `OR` porte les deux buckets, chacun avec son prédicat inchangé.
 DROP POLICY IF EXISTS "weekly_share_image_insert" ON storage.objects;
-CREATE POLICY "weekly_share_image_insert" ON storage.objects
+DROP POLICY IF EXISTS "weekly_share_image_update" ON storage.objects;
+DROP POLICY IF EXISTS "weekly_share_image_delete" ON storage.objects;
+DROP POLICY IF EXISTS "avatars_owner_insert" ON storage.objects;
+DROP POLICY IF EXISTS "avatars_owner_update" ON storage.objects;
+DROP POLICY IF EXISTS "avatars_owner_delete" ON storage.objects;
+
+DROP POLICY IF EXISTS "storage_owner_insert" ON storage.objects;
+CREATE POLICY "storage_owner_insert" ON storage.objects
   FOR INSERT TO authenticated
   WITH CHECK (
-    bucket_id = 'weekly-share'
-    AND name = (SELECT s.token::text || '.png' FROM public.weekly_shares s
-                WHERE s.user_id = (select auth.uid()))
+    (
+      bucket_id = 'avatars'
+      AND (storage.foldername(name))[1] = (SELECT auth.uid())::text
+    )
+    OR (
+      bucket_id = 'weekly-share'
+      AND name = (SELECT s.token::text || '.png' FROM public.weekly_shares s
+                  WHERE s.user_id = (select auth.uid()))
+    )
   );
 
-DROP POLICY IF EXISTS "weekly_share_image_update" ON storage.objects;
-CREATE POLICY "weekly_share_image_update" ON storage.objects
+DROP POLICY IF EXISTS "storage_owner_update" ON storage.objects;
+CREATE POLICY "storage_owner_update" ON storage.objects
   FOR UPDATE TO authenticated
   USING (
-    bucket_id = 'weekly-share'
-    AND name = (SELECT s.token::text || '.png' FROM public.weekly_shares s
-                WHERE s.user_id = (select auth.uid()))
+    (
+      bucket_id = 'avatars'
+      AND (storage.foldername(name))[1] = (SELECT auth.uid())::text
+    )
+    OR (
+      bucket_id = 'weekly-share'
+      AND name = (SELECT s.token::text || '.png' FROM public.weekly_shares s
+                  WHERE s.user_id = (select auth.uid()))
+    )
+  )
+  WITH CHECK (
+    (
+      bucket_id = 'avatars'
+      AND (storage.foldername(name))[1] = (SELECT auth.uid())::text
+    )
+    OR (
+      bucket_id = 'weekly-share'
+      AND name = (SELECT s.token::text || '.png' FROM public.weekly_shares s
+                  WHERE s.user_id = (select auth.uid()))
+    )
   );
 
-DROP POLICY IF EXISTS "weekly_share_image_delete" ON storage.objects;
-CREATE POLICY "weekly_share_image_delete" ON storage.objects
+DROP POLICY IF EXISTS "storage_owner_delete" ON storage.objects;
+CREATE POLICY "storage_owner_delete" ON storage.objects
   FOR DELETE TO authenticated
   USING (
-    bucket_id = 'weekly-share'
-    AND name = (SELECT s.token::text || '.png' FROM public.weekly_shares s
-                WHERE s.user_id = (select auth.uid()))
+    (
+      bucket_id = 'avatars'
+      AND (storage.foldername(name))[1] = (SELECT auth.uid())::text
+    )
+    OR (
+      bucket_id = 'weekly-share'
+      AND name = (SELECT s.token::text || '.png' FROM public.weekly_shares s
+                  WHERE s.user_id = (select auth.uid()))
+    )
   );
