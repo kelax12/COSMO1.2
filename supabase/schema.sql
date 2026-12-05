@@ -22355,11 +22355,13 @@ CREATE TRIGGER trg_sync_profile_on_update AFTER UPDATE ON auth.users FOR EACH RO
 
 -- Policies hors `public`
 
-CREATE POLICY "avatars_owner_read" ON "storage"."objects" AS PERMISSIVE FOR SELECT TO authenticated USING (((bucket_id = 'avatars'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text)));
 CREATE POLICY "storage_owner_delete" ON "storage"."objects" AS PERMISSIVE FOR DELETE TO authenticated USING ((((bucket_id = 'avatars'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text)) OR ((bucket_id = 'weekly-share'::text) AND (name = ( SELECT ((s.token)::text || '.png'::text)
    FROM weekly_shares s
   WHERE (s.user_id = ( SELECT auth.uid() AS uid)))))));
 CREATE POLICY "storage_owner_insert" ON "storage"."objects" AS PERMISSIVE FOR INSERT TO authenticated WITH CHECK ((((bucket_id = 'avatars'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text)) OR ((bucket_id = 'weekly-share'::text) AND (name = ( SELECT ((s.token)::text || '.png'::text)
+   FROM weekly_shares s
+  WHERE (s.user_id = ( SELECT auth.uid() AS uid)))))));
+CREATE POLICY "storage_owner_read" ON "storage"."objects" AS PERMISSIVE FOR SELECT TO authenticated USING ((((bucket_id = 'avatars'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text)) OR ((bucket_id = 'weekly-share'::text) AND (name = ( SELECT ((s.token)::text || '.png'::text)
    FROM weekly_shares s
   WHERE (s.user_id = ( SELECT auth.uid() AS uid)))))));
 CREATE POLICY "storage_owner_update" ON "storage"."objects" AS PERMISSIVE FOR UPDATE TO authenticated USING ((((bucket_id = 'avatars'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text)) OR ((bucket_id = 'weekly-share'::text) AND (name = ( SELECT ((s.token)::text || '.png'::text)
