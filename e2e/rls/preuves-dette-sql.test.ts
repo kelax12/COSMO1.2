@@ -24,9 +24,11 @@ import { connecter } from './catalogue';
 // `dossier` : `supabase/migration-differee` pour une migration écrite mais pas
 // encore rejouée (253, retrait de `tasks.deadline` ; 256, retrait de `habits.completions`).
 // `depassee` : une migration suivante change le TYPE DE RETOUR d'une fonction
-// qu'elle crée ; la rejouer par-dessus lève « cannot change return type ». Son
-// texte reste vérifié, son exécution non : jouée en production avant
-// application (0 ECHEC), et la suivante reprend ses garanties dans SA preuve.
+// qu'elle crée (la rejouer par-dessus lève « cannot change return type »), ou
+// fond sa policy dans une policy commune (la rejouer en recréerait une seconde
+// pour la même action). Son texte reste vérifié, son exécution non : jouée en
+// production avant application (0 ECHEC), et la suivante reprend ses
+// garanties dans SA preuve.
 const PREUVES: { preuve: string; migration: string; dossier?: string; depassee?: string }[] = [
   { preuve: '242.proof.sql', migration: '242_ferme_par_defaut_anon.sql' },
   { preuve: '243.proof.sql', migration: '243_regle_unique_projet_equipe.sql' },
@@ -50,11 +52,15 @@ const PREUVES: { preuve: string; migration: string; dossier?: string; depassee?:
   { preuve: '259.proof.sql', migration: '259_depot_egal_prod.sql' },
   // `org_settings.locale` admet le croate (`hr`).
   { preuve: '263.proof.sql', migration: '263_org_settings_locale_hr.sql' },
-  { preuve: '264.proof.sql', migration: '264_avatars_sans_listage.sql' },
+  { preuve: '264.proof.sql', migration: '264_avatars_sans_listage.sql',
+    depassee: 'mig. 269 : avatars_owner_read est fondue dans storage_owner_read ; '
+      + 'la preuve 269 rejoue les quatre vérifications avatars de la 264.' },
   // Tâche créée par une habitude les jours prévus : réservation du jour, RLS propriétaire.
   { preuve: '265.proof.sql', migration: '265_habit_auto_tasks.sql' },
   // Usage par fonctionnalité (PRD-01) : agrégats admin, seuil de 3, gardes aal2.
   { preuve: '266.proof.sql', migration: '266_admin_usage_by_feature.sql' },
+  // Image du partage hebdo relue par son seul propriétaire (upsert, remove), sans listage.
+  { preuve: '269.proof.sql', migration: '269_partage_hebdo_lecture_image.sql' },
 ];
 
 const lire = (chemin: string) => readFileSync(join(process.cwd(), chemin), 'utf8').replace(/\r\n/g, '\n');
@@ -64,7 +70,7 @@ afterAll(async () => {
   await db.end();
 });
 
-describe('supabase/proofs : preuves 242 à 244, 248 à 251, 253, 254, 256, 259, 263 à 266 rejouées sur la base fraîche', () => {
+describe('supabase/proofs : preuves 242 à 244, 248 à 251, 253, 254, 256, 259, 263 à 266, 269 rejouées sur la base fraîche', () => {
   for (const { preuve, migration, dossier = 'supabase/migration', depassee } of PREUVES) {
     it(`${preuve} embarque le texte exact de ${migration}`, () => {
       const texte = lire(`supabase/proofs/${preuve}`);

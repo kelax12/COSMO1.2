@@ -104,8 +104,12 @@ export class SupabaseWeeklyShareRepository implements IWeeklyShareRepository {
   async revoke(): Promise<void> {
     const mine = await this.getMine();
     if (!mine) return;
-    // L'image d'abord, tant que le jeton actuel l'autorise (policy DELETE).
-    await supabase.storage.from(WEEKLY_SHARE_BUCKET).remove([imagePath(mine.token)]);
+    // L'image d'abord, tant que le jeton actuel l'autorise (policies SELECT et
+    // DELETE, mig. 268 et 269). Un échec ARRÊTE la révocation : après elle, le
+    // nouveau jeton n'autorise plus à effacer l'ancienne image, qui resterait
+    // publique à son URL. Le lien reste actif, l'utilisateur réessaie.
+    const { error: removeError } = await supabase.storage.from(WEEKLY_SHARE_BUCKET).remove([imagePath(mine.token)]);
+    if (removeError) throw normalizeApiError(removeError);
     const { error } = await supabase.rpc('revoke_weekly_share');
     if (error) throw normalizeApiError(error);
   }
