@@ -4,7 +4,7 @@ import { readJson, writeJsonOrThrow } from '@/lib/safe-json';
 import type { IWeeklyShareRepository } from './repository';
 import type { PublicWeeklyShare, PublishWeeklyShareInput, WeeklyShareSettings } from './types';
 import { WEEKLY_SHARE_STORAGE_KEY } from './constants';
-import { sanitizeDisplayName } from './report';
+import { sanitizeDisplayName, sanitizeSnapshot } from './report';
 
 const newToken = (): string => crypto.randomUUID();
 
@@ -54,12 +54,13 @@ export class LocalStorageWeeklyShareRepository implements IWeeklyShareRepository
 
   async getPublic(token: string): Promise<PublicWeeklyShare | null> {
     const row = this.read();
-    if (!row || !row.enabled || row.token !== token || !row.snapshot) return null;
+    const snapshot = sanitizeSnapshot(row?.snapshot);
+    if (!row || !row.enabled || row.token !== token || !snapshot) return null;
     return {
-      displayName: row.displayName,
-      weekStart: row.weekStart,
-      snapshot: row.snapshot,
-      indexable: row.indexable && row.snapshot.activity > 0,
+      displayName: sanitizeDisplayName(row.displayName),
+      weekStart: snapshot.weekStart,
+      snapshot,
+      indexable: row.indexable === true && snapshot.activity > 0,
       imageUrl: row.imageUrl,
     };
   }

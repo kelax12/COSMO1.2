@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Task } from '@/modules/tasks/types';
 import type { Habit } from '@/modules/habits/types';
 import type { OKR } from '@/modules/okrs/types';
-import { buildWeeklySnapshot, habitRate, isValidShareToken, sanitizeDisplayName, weekStartOf } from './report';
+import { buildWeeklySnapshot, habitRate, isValidShareToken, sanitizeDisplayName, sanitizeSnapshot, weekStartOf } from './report';
 
 // Mercredi 25 novembre 2026, midi local : semaine du lundi 23.
 const NOW = new Date(2026, 10, 25, 12, 0, 0);
@@ -81,6 +81,51 @@ describe('aides', () => {
     expect(sanitizeDisplayName('  <b>Axel</b>\n ')).toBe('bAxel/b');
     expect(sanitizeDisplayName('   ')).toBeNull();
     expect(sanitizeDisplayName('a'.repeat(100))?.length).toBe(60);
+  });
+
+  it('sanitizeSnapshot rend à l\'identique un instantané produit par buildWeeklySnapshot', () => {
+    const s = buildWeeklySnapshot({
+      tasks: [task({ completed: true, completedAt: local(24) })],
+      habits: [habit({ completions: { '2026-11-23': true } })],
+      okrs: [okr({})],
+      now: NOW,
+      showNames: true,
+    });
+    expect(sanitizeSnapshot(JSON.parse(JSON.stringify(s)))).toEqual(s);
+  });
+
+  it('sanitizeSnapshot borne un instantané écrit hors de l\'app (API REST)', () => {
+    const forge = {
+      v: 1,
+      weekStart: '2026-11-23',
+      tasksCompleted: -5,
+      tasksCreated: 'beaucoup',
+      habitChecks: 999,
+      habitSlots: 1,
+      activity: 1e9,
+      habits: Array.from({ length: 50 }, () => ({ name: `<a href=x>${'x'.repeat(500)}`, color: 'red;background:url(//x)', days: 'tous' })),
+      okrs: [{ title: 42, progress: 1e6 }, ...Array.from({ length: 20 }, () => ({}))],
+      extra: 'champ inconnu',
+    };
+    const s = sanitizeSnapshot(forge)!;
+    expect(s.habits).toHaveLength(10);
+    expect(s.habits[0]).toEqual({ name: `a href=x${'x'.repeat(32)}`, color: '#6366f1', days: [false, false, false, false, false, false, false] });
+    expect(s.okrs).toHaveLength(4);
+    expect(s.okrs[0]).toEqual({ title: null, progress: 100 });
+    expect(s.tasksCompleted).toBe(0);
+    expect(s.tasksCreated).toBe(0);
+    expect(s.habitChecks).toBe(0);
+    expect(s.activity).toBe(0);
+    expect(habitRate(s)).toBe(0);
+    expect(s).not.toHaveProperty('extra');
+  });
+
+  it('sanitizeSnapshot refuse une version, une semaine ou une forme inconnues', () => {
+    expect(sanitizeSnapshot(null)).toBeNull();
+    expect(sanitizeSnapshot([])).toBeNull();
+    expect(sanitizeSnapshot({ v: 2, weekStart: '2026-11-23' })).toBeNull();
+    expect(sanitizeSnapshot({ v: 1, weekStart: '<script>' })).toBeNull();
+    expect(sanitizeSnapshot({ v: 1, weekStart: '2026-11-23' })?.habits).toEqual([]);
   });
 
   it('isValidShareToken refuse ce qui n\'est pas un uuid', () => {

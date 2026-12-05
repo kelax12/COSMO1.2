@@ -8,7 +8,7 @@ import { asInsert, fromJson, toJson, type DbRow, type Json } from '@/lib/db-cont
 import type { IWeeklyShareRepository } from './repository';
 import type { PublicWeeklyShare, PublishWeeklyShareInput, WeeklyShareSettings, WeeklySnapshot } from './types';
 import { WEEKLY_SHARE_BUCKET } from './constants';
-import { isValidShareToken, sanitizeDisplayName } from './report';
+import { isValidShareToken, sanitizeDisplayName, sanitizeSnapshot } from './report';
 
 type WeeklyShareRow = Pick<
   DbRow<'weekly_shares'>,
@@ -25,9 +25,9 @@ function imageUrl(token: string, hasImage: boolean, version?: string): string | 
   return version ? `${data.publicUrl}?v=${encodeURIComponent(version)}` : data.publicUrl;
 }
 
+// Revalidé à chaque lecture : la base ne borne que la taille (voir sanitizeSnapshot).
 function asSnapshot(value: Json | null | undefined): WeeklySnapshot | null {
-  const s = fromJson<Partial<WeeklySnapshot> | null>(value ?? null);
-  return s && typeof s === 'object' && s.v === 1 ? (s as WeeklySnapshot) : null;
+  return sanitizeSnapshot(fromJson<unknown>(value ?? null));
 }
 
 function toSettings(row: WeeklyShareRow): WeeklyShareSettings {
@@ -122,10 +122,11 @@ export class SupabaseWeeklyShareRepository implements IWeeklyShareRepository {
     const snapshot = r ? asSnapshot(r.snapshot) : null;
     if (!r || !snapshot) return null;
     return {
-      displayName: r.display_name,
+      displayName: sanitizeDisplayName(r.display_name),
       weekStart: r.week_start,
       snapshot,
-      indexable: r.indexable === true,
+      // L'activité de la RPC est lue sur le JSON brut : on retient celle de l'instantané revalidé.
+      indexable: r.indexable === true && snapshot.activity > 0,
       imageUrl: imageUrl(token, r.has_image, r.week_start ?? undefined),
     };
   }

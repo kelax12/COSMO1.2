@@ -86,5 +86,50 @@ export function sanitizeDisplayName(name: string | null | undefined): string | n
   return clean ? clean.slice(0, MAX_DISPLAY_NAME) : null;
 }
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const COLOR_RE = /^#[0-9a-f]{3,8}$/i;
+const count = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(1_000_000, Math.trunc(v))) : 0);
+const label = (v: unknown, max: number) => (typeof v === 'string' ? sanitizeDisplayName(v)?.slice(0, max) ?? null : null);
+const record = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
+
+/**
+ * Instantané relu depuis le stockage → forme publiée, ou `null`. La base ne
+ * borne que la taille du JSON (16 Ko, mig. 268) : un auteur qui écrit sa ligne
+ * par l'API REST, sans `buildWeeklySnapshot`, pourrait publier n'importe quelle
+ * forme sur une page publique et indexable. Toute lecture repasse donc par les
+ * mêmes bornes que l'écriture (comptes, longueurs, couleurs, 7 jours).
+ */
+export function sanitizeSnapshot(value: unknown): WeeklySnapshot | null {
+  const s = record(value);
+  if (s.v !== 1 || typeof s.weekStart !== 'string' || !DATE_RE.test(s.weekStart)) return null;
+  const habits = (Array.isArray(s.habits) ? s.habits : []).slice(0, MAX_HABITS).map((h) => {
+    const r = record(h);
+    const days = Array.isArray(r.days) ? r.days : [];
+    return {
+      name: label(r.name, 40),
+      color: typeof r.color === 'string' && COLOR_RE.test(r.color) ? r.color : '#6366f1',
+      days: Array.from({ length: 7 }, (_, i) => days[i] === true),
+    };
+  });
+  const okrs = (Array.isArray(s.okrs) ? s.okrs : []).slice(0, MAX_OKRS).map((o) => {
+    const r = record(o);
+    return { title: label(r.title, 60), progress: clampPct(typeof r.progress === 'number' ? r.progress : 0) };
+  });
+  const habitChecks = habits.reduce((n, r) => n + r.days.filter(Boolean).length, 0);
+  const tasksCompleted = count(s.tasksCompleted);
+  return {
+    v: 1,
+    weekStart: s.weekStart,
+    tasksCompleted,
+    tasksCreated: count(s.tasksCreated),
+    // Recalculés depuis la grille : un taux publié ne dépasse jamais 100 %.
+    habitChecks,
+    habitSlots: Math.max(habitChecks, Math.min(count(s.habitSlots), habits.length * 7)),
+    habits,
+    okrs,
+    activity: tasksCompleted + habitChecks,
+  };
+}
+
+const UUID_RE =/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isValidShareToken = (t: string | null | undefined): t is string => !!t && UUID_RE.test(t);
