@@ -7,9 +7,9 @@ import { useModalA11y } from '@/hooks/use-modal-a11y';
 import { EMPHASIS_CLASS, withEmphasis } from '../onboarding-text';
 
 export const ORG_WELCOME_VIDEO = {
-  src: '/videos/onboarding-entreprise-v2.mp4',
-  poster: '/videos/onboarding-entreprise-v2-poster.webp',
-  captionsFr: '/videos/onboarding-entreprise-v2.fr.vtt',
+  src: '/videos/onboarding-entreprise-v3.mp4',
+  poster: '/videos/onboarding-entreprise-v3-poster.webp',
+  captionsFr: '/videos/onboarding-entreprise-v3.fr.vtt',
 } as const;
 
 /**
