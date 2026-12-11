@@ -102,6 +102,8 @@ jobs:
       - name: Comparer la base rejouee a la production
         env:
           PROD_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          # La migration sous preuve manque a la prod par construction : seule elle est toleree.
+          PREUVE: ${{ inputs.preuve }}
         run: node scripts/schema-prod.mjs comparer
 
       # La base est identique a la prod (etape precedente verte) : la preuve s'y joue,
