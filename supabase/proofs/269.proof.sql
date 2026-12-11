@@ -19,8 +19,11 @@
 --     par id refusé à l'inconnu ; profil suspendu = NULL pour tous ;
 --   · séries de `_profile_habits` = `get_my_habits` pour le propriétaire ;
 --   · stats 7 jours : tâche terminée, occurrences d'un événement quotidien ;
+--     une visibilité par stat (seule la stat rendue publique est montrée) ;
 --   · demande d'ami par pseudo sans e-mail ; signalement unique ; admin refusé ;
---   · `get_my_activity` : ses événements, jamais ceux d'un autre ;
+--   · catégories : un OKR ou une tâche faite suit sa catégorie (héritée de la
+--     parente), son réglage propre l'emporte ; tâche sans catégorie privée ;
+--     un éditeur d'une tâche partagée n'en change pas la visibilité ;
 --   · droits : tables de modération fermées, fonctions internes non exécutables.
 --
 -- Procédure d'application en production (après accord d'Axel, phase 6) :
@@ -28,7 +31,7 @@
 --   2. jouer CETTE preuve sur la préprod : « PREUVE-ANNULEE 0 ECHEC » ;
 --   3. déplacer le fichier dans `supabase/migration/`, l'appliquer sous son nom ;
 --   4. relire au catalogue : colonnes `profiles.username`, `habits.visibility`,
---      `okrs.visibility`, fonctions `get_profile` et `get_my_activity`.
+--      `okrs.visibility`, `tasks.visibility`, `categories.visibility`, `get_profile`.
 --
 -- Passe témoin, jouée SANS la migration (retirer l'`EXECUTE $mig$`) : chaque
 -- vérification échoue (colonnes et fonctions absentes).
@@ -42,6 +45,7 @@ DECLARE
   W   constant uuid := '00000000-0000-0000-0000-00000000c269';
   X   constant uuid := '00000000-0000-0000-0000-00000000d269';
   hpub  uuid; hfri uuid; hpri uuid;
+  cpar  uuid; cchi uuid; okc uuid; okp uuid; okn uuid; tchi uuid; tfri uuid;
   n   int;
   s   text;
   j   jsonb;
@@ -59,11 +63,15 @@ BEGIN
 --
 --   1. `profiles` : `username` (3 à 20, a-z 0-9 _, unique, mots réservés
 --      refusés), `public_profile` (interrupteur global, OFF par défaut),
---      préférences de visibilité des nouveaux éléments, visibilité des stats.
+--      préférences de visibilité des nouveaux éléments, une visibilité par
+--      stat (tâches, habitudes, KR, agenda : maquette 390), une pour la
+--      grille du temps travaillé (maquette 410).
 --      Nouveau compte : pseudo dérivé du nom à la création du profil
 --      (`user_NNNNN` sans nom). Compte existant : NULL jusqu'au choix.
---   2. `habits.visibility`, `okrs.visibility` : private | friends | public,
---      posée à l'INSERT depuis la préférence du propriétaire.
+--   2. Visibilité private | friends | public : `habits.visibility` (réglage
+--      propre, préférence à l'INSERT) ; `okrs`, `tasks`, `categories` :
+--      NULL = suivre la catégorie (héritée des parentes), sinon réglage propre
+--      qui l'emporte. Tâches montrées : faites sur 7 jours.
 --   3. Lecture d'un profil : RPC `get_profile` seule (anon compris), liste
 --      blanche de champs, niveau calculé (propriétaire, ami, visiteur).
 --      Aucune table ni vue nouvelle n'est lisible par `anon`.
@@ -71,7 +79,8 @@ BEGIN
 --   5. `profile_reports`, `profile_moderation` : aucune policy, aucun GRANT ;
 --      écriture par `report_profile` (compte connecté, 5 par jour), lecture
 --      et suspension par les RPC admin gardées par `is_admin()`.
---   6. `get_my_activity` : chronologie privée (INVOKER, RLS + filtre user_id).
+--   6. « Votre activité » reprend le rapport hebdo existant, calculé côté
+--      client : aucune fonction ici.
 --
 -- ── CE QUI NE CHANGE PAS ───────────────────────────────────────────
 --
@@ -91,7 +100,11 @@ ALTER TABLE public.profiles
   ADD COLUMN IF NOT EXISTS public_profile            boolean NOT NULL DEFAULT false,
   ADD COLUMN IF NOT EXISTS default_visibility_habits text    NOT NULL DEFAULT 'private',
   ADD COLUMN IF NOT EXISTS default_visibility_okrs   text    NOT NULL DEFAULT 'private',
-  ADD COLUMN IF NOT EXISTS weekly_stats_visibility   text    NOT NULL DEFAULT 'private';
+  ADD COLUMN IF NOT EXISTS stats_tasks_visibility    text    NOT NULL DEFAULT 'private',
+  ADD COLUMN IF NOT EXISTS stats_habits_visibility   text    NOT NULL DEFAULT 'private',
+  ADD COLUMN IF NOT EXISTS stats_kr_visibility       text    NOT NULL DEFAULT 'private',
+  ADD COLUMN IF NOT EXISTS stats_agenda_visibility   text    NOT NULL DEFAULT 'private',
+  ADD COLUMN IF NOT EXISTS worktime_visibility       text    NOT NULL DEFAULT 'private';
 
 ALTER TABLE public.profiles DROP CONSTRAINT IF EXISTS profiles_username_format;
 ALTER TABLE public.profiles ADD CONSTRAINT profiles_username_format
@@ -101,14 +114,19 @@ ALTER TABLE public.profiles DROP CONSTRAINT IF EXISTS profiles_visibility_values
 ALTER TABLE public.profiles ADD CONSTRAINT profiles_visibility_values
   CHECK (default_visibility_habits IN ('private', 'friends', 'public')
      AND default_visibility_okrs   IN ('private', 'friends', 'public')
-     AND weekly_stats_visibility   IN ('private', 'friends', 'public'));
+     AND stats_tasks_visibility    IN ('private', 'friends', 'public')
+     AND stats_habits_visibility   IN ('private', 'friends', 'public')
+     AND stats_kr_visibility       IN ('private', 'friends', 'public')
+     AND stats_agenda_visibility   IN ('private', 'friends', 'public')
+     AND worktime_visibility       IN ('private', 'friends', 'public'));
 
 CREATE UNIQUE INDEX IF NOT EXISTS profiles_username_key
   ON public.profiles (username) WHERE username IS NOT NULL;
 
 -- Le propriétaire écrit ces colonnes (policy UPDATE existante : id = auth.uid()).
 GRANT UPDATE (username, public_profile, default_visibility_habits,
-              default_visibility_okrs, weekly_stats_visibility)
+              default_visibility_okrs, stats_tasks_visibility, stats_habits_visibility,
+              stats_kr_visibility, stats_agenda_visibility, worktime_visibility)
   ON public.profiles TO authenticated;
 
 -- ─── 2. Pseudos réservés (routes, marque, insultes fr/en) ──────────
@@ -287,34 +305,49 @@ REVOKE ALL ON FUNCTION public.suggest_my_username() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.suggest_my_username() FROM anon;
 GRANT EXECUTE ON FUNCTION public.suggest_my_username() TO authenticated;
 
--- ─── 4. Visibilité par élément : habitudes et OKR ──────────────────
+-- ─── 4. Visibilité : habitudes, OKR, tâches, catégories ────────────
+-- Niveau effectif d'un élément = son réglage propre s'il en a un, sinon
+-- celui de sa catégorie (hérité de la plus proche catégorie parente réglée),
+-- sinon privé. Les habitudes n'ont pas de catégorie : réglage propre seul.
 
-ALTER TABLE public.habits ADD COLUMN IF NOT EXISTS visibility text NOT NULL DEFAULT 'private';
-ALTER TABLE public.okrs   ADD COLUMN IF NOT EXISTS visibility text NOT NULL DEFAULT 'private';
+ALTER TABLE public.habits     ADD COLUMN IF NOT EXISTS visibility text NOT NULL DEFAULT 'private';
+ALTER TABLE public.okrs       ADD COLUMN IF NOT EXISTS visibility text;
+ALTER TABLE public.tasks      ADD COLUMN IF NOT EXISTS visibility text;
+ALTER TABLE public.categories ADD COLUMN IF NOT EXISTS visibility text;
 
 ALTER TABLE public.habits DROP CONSTRAINT IF EXISTS habits_visibility_check;
 ALTER TABLE public.habits ADD CONSTRAINT habits_visibility_check
   CHECK (visibility IN ('private', 'friends', 'public'));
 ALTER TABLE public.okrs DROP CONSTRAINT IF EXISTS okrs_visibility_check;
 ALTER TABLE public.okrs ADD CONSTRAINT okrs_visibility_check
-  CHECK (visibility IN ('private', 'friends', 'public'));
+  CHECK (visibility IS NULL OR visibility IN ('private', 'friends', 'public'));
+ALTER TABLE public.tasks DROP CONSTRAINT IF EXISTS tasks_visibility_check;
+ALTER TABLE public.tasks ADD CONSTRAINT tasks_visibility_check
+  CHECK (visibility IS NULL OR visibility IN ('private', 'friends', 'public'));
+ALTER TABLE public.categories DROP CONSTRAINT IF EXISTS categories_visibility_check;
+ALTER TABLE public.categories ADD CONSTRAINT categories_visibility_check
+  CHECK (visibility IS NULL OR visibility IN ('private', 'friends', 'public'));
 
--- À la création, la visibilité vient de la préférence du propriétaire, quoi
--- que le client envoie : le réglage se fait sur le profil seulement.
--- INVOKER : lit la ligne `profiles` du propriétaire, que la RLS lui montre.
+-- À la création : une habitude reçoit la préférence du propriétaire ; un OKR
+-- sans catégorie aussi ; un OKR rangé dans une catégorie la suit (NULL) ; une
+-- tâche suit toujours sa catégorie (NULL), son réglage propre se pose ensuite
+-- dans la fiche tâche. INVOKER : lit la ligne `profiles` du propriétaire.
 CREATE OR REPLACE FUNCTION public.set_initial_visibility()
 RETURNS trigger
 LANGUAGE plpgsql
 SET search_path = ''
 AS $$
 BEGIN
-  NEW.visibility := coalesce((
-    SELECT CASE TG_TABLE_NAME
-             WHEN 'habits' THEN p.default_visibility_habits
-             ELSE p.default_visibility_okrs
-           END
-      FROM public.profiles p WHERE p.id = NEW.user_id
-  ), 'private');
+  IF TG_TABLE_NAME = 'habits' THEN
+    NEW.visibility := coalesce((SELECT p.default_visibility_habits FROM public.profiles p
+                                 WHERE p.id = NEW.user_id), 'private');
+  ELSIF TG_TABLE_NAME = 'okrs' THEN
+    NEW.visibility := CASE WHEN NEW.category IS NOT NULL THEN NULL
+                           ELSE coalesce((SELECT p.default_visibility_okrs FROM public.profiles p
+                                           WHERE p.id = NEW.user_id), 'private') END;
+  ELSE
+    NEW.visibility := NULL;
+  END IF;
   RETURN NEW;
 END;
 $$;
@@ -328,6 +361,56 @@ DROP TRIGGER IF EXISTS okrs_initial_visibility ON public.okrs;
 CREATE TRIGGER okrs_initial_visibility
   BEFORE INSERT ON public.okrs
   FOR EACH ROW EXECUTE FUNCTION public.set_initial_visibility();
+
+DROP TRIGGER IF EXISTS tasks_initial_visibility ON public.tasks;
+CREATE TRIGGER tasks_initial_visibility
+  BEFORE INSERT ON public.tasks
+  FOR EACH ROW EXECUTE FUNCTION public.set_initial_visibility();
+
+-- Un collaborateur éditeur peut modifier une tâche partagée (RLS de `tasks`) :
+-- il ne doit pas en changer la visibilité, qui appartient au propriétaire.
+CREATE OR REPLACE FUNCTION public.task_visibility_owner_only()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ''
+AS $$
+BEGIN
+  IF current_user IN ('authenticated', 'anon')
+     AND NEW.visibility IS DISTINCT FROM OLD.visibility
+     AND OLD.user_id IS DISTINCT FROM auth.uid() THEN
+    RAISE EXCEPTION 'visibility_owner_only' USING ERRCODE = 'P0001';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS tasks_visibility_owner_only ON public.tasks;
+CREATE TRIGGER tasks_visibility_owner_only
+  BEFORE UPDATE OF visibility ON public.tasks
+  FOR EACH ROW EXECUTE FUNCTION public.task_visibility_owner_only();
+
+-- Niveau d'une catégorie : le sien, sinon celui de la plus proche parente
+-- réglée (profondeur bornée à 20). NULL si aucune n'est réglée.
+CREATE OR REPLACE FUNCTION public._category_visibility(p_category uuid)
+RETURNS text
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+  WITH RECURSIVE up AS (
+    SELECT c.id, c.parent_id, c.visibility, 0 AS depth
+      FROM public.categories c WHERE c.id = p_category
+    UNION ALL
+    SELECT c.id, c.parent_id, c.visibility, up.depth + 1
+      FROM public.categories c JOIN up ON c.id = up.parent_id
+     WHERE up.visibility IS NULL AND up.depth < 20
+  )
+  SELECT visibility FROM up WHERE visibility IS NOT NULL ORDER BY depth LIMIT 1;
+$$;
+
+REVOKE ALL ON FUNCTION public._category_visibility(uuid) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public._category_visibility(uuid) FROM anon, authenticated;
 
 -- ─── 5. Modération : tables fermées ────────────────────────────────
 
@@ -475,6 +558,7 @@ AS $$
            'id',          o.id,
            'title',       o.title,
            'visibility',  o.visibility,
+           'effective',   coalesce(o.visibility, public._category_visibility(o.category), 'private'),
            'progress',    o.progress,
            'completed',   o.completed,
            'end_date',    o.end_date,
@@ -487,7 +571,29 @@ AS $$
               WHERE k.okr_id = o.id AND k.user_id = p_user), '[]'::jsonb)
          ) ORDER BY o.end_date, o.created_at), '[]'::jsonb)
     FROM public.okrs o
-   WHERE o.user_id = p_user AND o.visibility = ANY (p_levels);
+   WHERE o.user_id = p_user
+     AND coalesce(o.visibility, public._category_visibility(o.category), 'private') = ANY (p_levels);
+$$;
+
+-- Tâches terminées ces 7 derniers jours, au niveau effectif autorisé.
+CREATE OR REPLACE FUNCTION public._profile_tasks(p_user uuid, p_levels text[])
+RETURNS jsonb
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+  SELECT coalesce(jsonb_agg(jsonb_build_object(
+           'id',           t.id,
+           'name',         t.name,
+           'completed_at', t.completed_at,
+           'visibility',   t.visibility,
+           'effective',    coalesce(t.visibility, public._category_visibility(t.category), 'private')
+         ) ORDER BY t.completed_at DESC), '[]'::jsonb)
+    FROM public.tasks t
+   WHERE t.user_id = p_user AND t.completed
+     AND t.completed_at >= now() - interval '7 days'
+     AND coalesce(t.visibility, public._category_visibility(t.category), 'private') = ANY (p_levels);
 $$;
 
 -- Stats des 7 derniers jours glissants (décision d'Axel), en UTC.
@@ -555,12 +661,104 @@ AS $$
   );
 $$;
 
+-- Grille du temps travaillé (maquettes 408 à 410) : minutes par jour sur
+-- 26 semaines (182 jours finissant à p_today), en UTC. Même définition que
+-- `get_work_time_stats` (page Statistiques) : temps estimé des tâches faites,
+-- des habitudes cochées, des KR avancés (table `key_results`, JSONB des OKR
+-- en repli), durée des événements ; ici CHAQUE occurrence d'un événement
+-- récurrent compte (décision d'Axel). Tout compte, privé compris : la grille
+-- ne montre qu'un total par jour, jamais un élément (décision d'Axel).
+-- Ne rend que les jours non nuls : {"total_minutes": n, "days": {"AAAA-MM-JJ": m}}.
+CREATE OR REPLACE FUNCTION public._work_time_days(p_user uuid, p_today date)
+RETURNS jsonb
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+  WITH w AS (
+    SELECT p_today - 181 AS d_from, p_today AS d_to,
+           (p_today - 181)::timestamp AT TIME ZONE 'UTC' AS t_from,
+           (p_today + 1)::timestamp   AT TIME ZONE 'UTC' AS t_to
+  ),
+  kr_minutes_raw AS (
+    SELECT kr.id AS kr_id, kr.estimated_time::numeric AS minutes, 1 AS src
+      FROM public.key_results kr
+     WHERE kr.user_id = p_user
+    UNION ALL
+    SELECT (e.elem->>'id')::uuid,
+           coalesce(nullif(e.elem->>'estimatedTime', '')::numeric, 0),
+           2
+      FROM public.okrs o
+      CROSS JOIN LATERAL jsonb_array_elements(o.key_results) AS e(elem)
+     WHERE o.user_id = p_user
+       AND e.elem->>'id' ~ '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
+       AND (e.elem->>'estimatedTime' IS NULL OR (e.elem->>'estimatedTime') ~ '^\d+(\.\d+)?$')
+  ),
+  kr_minutes AS (
+    SELECT DISTINCT ON (kr_id) kr_id, minutes FROM kr_minutes_raw ORDER BY kr_id, src
+  ),
+  parts AS (
+    SELECT (t.completed_at AT TIME ZONE 'UTC')::date AS d, coalesce(t.estimated_time, 0)::numeric AS m
+      FROM public.tasks t, w
+     WHERE t.user_id = p_user AND t.completed
+       AND t.completed_at >= w.t_from AND t.completed_at < w.t_to
+    UNION ALL
+    SELECT c.day, h.estimated_time::numeric
+      FROM public.habit_completions c
+      JOIN public.habits h ON h.id = c.habit_id AND h.user_id = c.user_id, w
+     WHERE c.user_id = p_user AND c.day BETWEEN w.d_from AND w.d_to
+    UNION ALL
+    SELECT (k.completed_at AT TIME ZONE 'UTC')::date, coalesce(m.minutes, 0)
+      FROM public.kr_completions k
+      LEFT JOIN kr_minutes m ON m.kr_id = k.kr_id, w
+     WHERE k.user_id = p_user
+       AND k.completed_at >= w.t_from AND k.completed_at < w.t_to
+    UNION ALL
+    -- Événement simple
+    SELECT (e.start_time AT TIME ZONE 'UTC')::date,
+           extract(epoch FROM (e.end_time - e.start_time)) / 60
+      FROM public.events e, w
+     WHERE e.user_id = p_user AND e.recurrence = 'none'
+       AND e.start_time >= w.t_from AND e.start_time < w.t_to
+    UNION ALL
+    -- Récurrent : occurrences start + k pas, dépliées comme `_weekly_stats`
+    SELECT (o.s AT TIME ZONE 'UTC')::date,
+           extract(epoch FROM (e.end_time - e.start_time)) / 60
+      FROM public.events e
+      CROSS JOIN w
+      CROSS JOIN LATERAL generate_series(
+        e.start_time + (GREATEST(0, ceil(extract(epoch FROM (w.t_from - e.start_time))
+                                         / (86400 * CASE e.recurrence WHEN 'weekly' THEN 7 ELSE 1 END)))
+                        * CASE e.recurrence WHEN 'weekly' THEN 7 ELSE 1 END) * interval '1 day',
+        w.t_to - interval '1 microsecond',
+        CASE e.recurrence WHEN 'weekly' THEN interval '7 days' ELSE interval '1 day' END
+      ) AS o(s)
+     WHERE e.user_id = p_user
+       AND e.recurrence IN ('daily', 'weekly', 'custom')
+       AND NOT (e.recurrence = 'custom' AND cardinality(e.recurrence_days) = 0)
+       AND (e.recurrence <> 'custom' OR extract(dow FROM o.s)::int = ANY (e.recurrence_days))
+       AND NOT (to_char(o.s AT TIME ZONE 'UTC', 'YYYY-MM-DD') = ANY (e.exceptions))
+  ),
+  per_day AS (
+    SELECT d, round(sum(m))::int AS m FROM parts GROUP BY d HAVING round(sum(m)) > 0
+  )
+  SELECT jsonb_build_object(
+    'total_minutes', coalesce((SELECT sum(m) FROM per_day), 0)::int,
+    'days', coalesce((SELECT jsonb_object_agg(to_char(d, 'YYYY-MM-DD'), m) FROM per_day), '{}'::jsonb)
+  );
+$$;
+
 REVOKE ALL ON FUNCTION public._profile_habits(uuid, text[], date) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public._profile_okrs(uuid, text[])         FROM PUBLIC;
+REVOKE ALL ON FUNCTION public._profile_tasks(uuid, text[])        FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public._profile_tasks(uuid, text[])    FROM anon, authenticated;
 REVOKE ALL ON FUNCTION public._weekly_stats(uuid, timestamptz)    FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public._profile_habits(uuid, text[], date) FROM anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public._profile_okrs(uuid, text[])         FROM anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public._weekly_stats(uuid, timestamptz)    FROM anon, authenticated;
+REVOKE ALL ON FUNCTION public._work_time_days(uuid, date)        FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public._work_time_days(uuid, date)    FROM anon, authenticated;
 
 -- ─── 7. Lecture d'un profil ────────────────────────────────────────
 -- Par pseudo (tout le monde) ou par id (propriétaire ou ami seulement : pas
@@ -584,6 +782,8 @@ DECLARE
   v_owner  boolean;
   v_friend boolean;
   v_levels text[];
+  v_stats  jsonb;
+  v_shown  jsonb := '{}'::jsonb;
 BEGIN
   IF p_username IS NOT NULL THEN
     SELECT * INTO t FROM public.profiles p WHERE p.username = lower(btrim(p_username));
@@ -609,6 +809,24 @@ BEGIN
                 ELSE ARRAY[]::text[]
               END;
 
+  -- Chaque stat a son propre niveau (maquette 390) : on ne garde que les visibles.
+  IF cardinality(v_levels) > 0 THEN
+    v_stats := public._weekly_stats(t.id, now());
+    IF t.stats_tasks_visibility = ANY (v_levels) THEN
+      v_shown := v_shown || jsonb_build_object('tasks_done', v_stats->'tasks_done');
+    END IF;
+    IF t.stats_habits_visibility = ANY (v_levels) THEN
+      v_shown := v_shown || jsonb_build_object('habits_done', v_stats->'habits_done',
+                                               'habits_planned', v_stats->'habits_planned');
+    END IF;
+    IF t.stats_kr_visibility = ANY (v_levels) THEN
+      v_shown := v_shown || jsonb_build_object('kr_advanced', v_stats->'kr_advanced');
+    END IF;
+    IF t.stats_agenda_visibility = ANY (v_levels) THEN
+      v_shown := v_shown || jsonb_build_object('agenda_minutes', v_stats->'agenda_minutes');
+    END IF;
+  END IF;
+
   RETURN jsonb_build_object(
     'id',             CASE WHEN v_owner OR v_friend THEN t.id END,
     'username',       t.username,
@@ -622,13 +840,21 @@ BEGIN
     'preferences',    CASE WHEN v_owner THEN jsonb_build_object(
                         'default_visibility_habits', t.default_visibility_habits,
                         'default_visibility_okrs',   t.default_visibility_okrs,
-                        'weekly_stats_visibility',   t.weekly_stats_visibility) END,
+                        'stats_tasks_visibility',    t.stats_tasks_visibility,
+                        'stats_habits_visibility',   t.stats_habits_visibility,
+                        'stats_kr_visibility',       t.stats_kr_visibility,
+                        'stats_agenda_visibility',   t.stats_agenda_visibility,
+                        'worktime_visibility',       t.worktime_visibility) END,
     'habits',         CASE WHEN cardinality(v_levels) > 0
                            THEN public._profile_habits(t.id, v_levels, v_today) ELSE '[]'::jsonb END,
     'okrs',           CASE WHEN cardinality(v_levels) > 0
                            THEN public._profile_okrs(t.id, v_levels) ELSE '[]'::jsonb END,
-    'weekly_stats',   CASE WHEN t.weekly_stats_visibility = ANY (v_levels)
-                           THEN public._weekly_stats(t.id, now()) END
+    'tasks',          CASE WHEN cardinality(v_levels) > 0
+                           THEN public._profile_tasks(t.id, v_levels) ELSE '[]'::jsonb END,
+    'weekly_stats',   CASE WHEN v_shown <> '{}'::jsonb THEN v_shown END,
+    -- Élément principal du profil (maquette 408) : son propre niveau.
+    'work_time',      CASE WHEN t.worktime_visibility = ANY (v_levels)
+                           THEN public._work_time_days(t.id, v_today) END
   );
 END;
 $$;
@@ -805,66 +1031,6 @@ REVOKE EXECUTE ON FUNCTION public.get_admin_profile_reports() FROM anon;
 REVOKE EXECUTE ON FUNCTION public.admin_set_profile_suspension(uuid, boolean) FROM anon;
 GRANT EXECUTE ON FUNCTION public.get_admin_profile_reports() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.admin_set_profile_suspension(uuid, boolean) TO authenticated;
-
--- ─── 11. « Votre activité » : chronologie privée ───────────────────
--- INVOKER : la RLS s'applique ; le filtre `user_id = auth.uid()` écarte en
--- plus les tâches partagées d'un ami, que la RLS de `tasks` laisse lire.
--- Pagination par curseur (`p_before`), du plus récent au plus ancien.
--- `day` est le jour local du client (`p_tz`, IANA, UTC si inconnu) ; pour
--- une coche d'habitude, c'est le jour coché.
-CREATE OR REPLACE FUNCTION public.get_my_activity(
-  p_limit  integer     DEFAULT 50,
-  p_before timestamptz DEFAULT NULL,
-  p_types  text[]      DEFAULT NULL,
-  p_from   date        DEFAULT NULL,
-  p_to     date        DEFAULT NULL,
-  p_tz     text        DEFAULT 'UTC')
-RETURNS TABLE (kind text, ref_id uuid, title text, detail text, at timestamptz, day date)
-LANGUAGE sql
-STABLE
-SET search_path = ''
-AS $$
-  WITH prm AS (
-    SELECT auth.uid() AS uid,
-           GREATEST(1, LEAST(coalesce(p_limit, 50), 100)) AS lim,
-           CASE WHEN EXISTS (SELECT 1 FROM pg_catalog.pg_timezone_names z WHERE z.name = p_tz)
-                THEN p_tz ELSE 'UTC' END AS tz
-  ),
-  ev AS (
-    SELECT 'task_done'::text AS kind, t.id AS ref_id, t.name AS title, NULL::text AS detail,
-           t.completed_at AS at, (t.completed_at AT TIME ZONE prm.tz)::date AS day
-      FROM public.tasks t, prm
-     WHERE t.user_id = prm.uid AND t.completed AND t.completed_at IS NOT NULL
-    UNION ALL
-    SELECT 'habit_checked', h.id, h.name, NULL,
-           coalesce(c.created_at, c.day::timestamptz), c.day
-      FROM public.habit_completions c
-      JOIN public.habits h ON h.id = c.habit_id, prm
-     WHERE c.user_id = prm.uid
-    UNION ALL
-    SELECT 'kr_advanced', k.kr_id, k.kr_title, k.okr_title,
-           k.completed_at, (k.completed_at AT TIME ZONE prm.tz)::date
-      FROM public.kr_completions k, prm
-     WHERE k.user_id = prm.uid
-    UNION ALL
-    SELECT 'okr_created', o.id, o.title, NULL,
-           o.created_at, (o.created_at AT TIME ZONE prm.tz)::date
-      FROM public.okrs o, prm
-     WHERE o.user_id = prm.uid AND o.created_at IS NOT NULL
-  )
-  SELECT ev.kind, ev.ref_id, ev.title, ev.detail, ev.at, ev.day
-    FROM ev, prm
-   WHERE (p_before IS NULL OR ev.at < p_before)
-     AND (p_types  IS NULL OR ev.kind = ANY (p_types))
-     AND (p_from   IS NULL OR ev.day >= p_from)
-     AND (p_to     IS NULL OR ev.day <= p_to)
-   ORDER BY ev.at DESC, ev.ref_id
-   LIMIT (SELECT lim FROM prm);
-$$;
-
-REVOKE ALL ON FUNCTION public.get_my_activity(integer, timestamptz, text[], date, date, text) FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.get_my_activity(integer, timestamptz, text[], date, date, text) FROM anon;
-GRANT EXECUTE ON FUNCTION public.get_my_activity(integer, timestamptz, text[], date, date, text) TO authenticated;
 $mig$;
 
   -- ── Fixtures (rôle propriétaire) ──────────────────────────────────
@@ -905,11 +1071,37 @@ $mig$;
   INSERT INTO public.habit_completions (habit_id, user_id, day) VALUES
     (hpub, U, CURRENT_DATE - 2), (hpub, U, CURRENT_DATE - 1), (hpub, U, CURRENT_DATE),
     (hpub, U, CURRENT_DATE - 5);
-  INSERT INTO public.tasks (user_id, name, completed, completed_at)
-    VALUES (U, 'T faite', true, now() - interval '1 day'),
-           (W, 'T de W', true, now() - interval '1 day');
+  INSERT INTO public.tasks (user_id, name, completed, completed_at, estimated_time)
+    VALUES (U, 'T faite', true, now() - interval '1 day', 45),
+           (W, 'T de W', true, now() - interval '1 day', 99);
   INSERT INTO public.events (user_id, title, start_time, end_time, recurrence)
     VALUES (U, 'E quotidien', now() - interval '10 days', now() - interval '10 days' + interval '30 minutes', 'daily');
+
+  -- Catégories : parente Public, fille sans réglage (hérite). OKR et tâches rangés.
+  INSERT INTO public.categories (user_id, name, visibility) VALUES (U, 'Sport', 'public') RETURNING id INTO cpar;
+  INSERT INTO public.categories (user_id, name, parent_id) VALUES (U, 'Course', cpar) RETURNING id INTO cchi;
+  INSERT INTO public.okrs (user_id, title, category, start_date, end_date)
+    VALUES (U, 'O categorie', cchi, CURRENT_DATE, CURRENT_DATE + 30) RETURNING id INTO okc;
+  INSERT INTO public.okrs (user_id, title, category, start_date, end_date)
+    VALUES (U, 'O prive force', cpar, CURRENT_DATE, CURRENT_DATE + 30) RETURNING id INTO okp;
+  UPDATE public.okrs SET visibility = 'private' WHERE id = okp;
+  INSERT INTO public.okrs (user_id, title, start_date, end_date)
+    VALUES (U, 'O sans categorie', CURRENT_DATE, CURRENT_DATE + 30) RETURNING id INTO okn;
+  INSERT INTO public.tasks (user_id, name, category, completed, completed_at)
+    VALUES (U, 'T course', cchi, true, now() - interval '1 day') RETURNING id INTO tchi;
+  INSERT INTO public.tasks (user_id, name, category, completed, completed_at)
+    VALUES (U, 'T amis', cpar, true, now() - interval '2 days') RETURNING id INTO tfri;
+  UPDATE public.tasks SET visibility = 'friends' WHERE id = tfri;
+  INSERT INTO public.tasks (user_id, name, category, completed, completed_at)
+    VALUES (U, 'T ancienne', cpar, true, now() - interval '9 days');
+  INSERT INTO public.shared_tasks (task_id, friend_id, role, accepted_at, shared_by)
+    VALUES (tchi, V, 'editor', now(), U);
+
+  -- 26 : visibilité initiale d'un OKR (catégorie = la suivre ; sans = préférence)
+  IF (SELECT visibility FROM public.okrs WHERE id = okc) IS NULL
+     AND (SELECT visibility FROM public.okrs WHERE id = okn) = 'private' THEN
+    r := r || 'ok 26 OKR range suit sa categorie, OKR sans categorie = preference'::text;
+  ELSE ko := ko + 1; r := r || 'ECHEC 26 visibilite initiale des OKR'::text; END IF;
 
   -- 04 : visibilité initiale = préférence
   SELECT visibility INTO s FROM public.habits WHERE id = hfri;
@@ -918,9 +1110,9 @@ $mig$;
 
   -- 05 : stats 7 jours (calcul interne, rôle propriétaire)
   j := public._weekly_stats(U, now());
-  IF (j->>'tasks_done')::int = 1 AND (j->>'agenda_minutes')::int = 240 AND (j->>'habits_done')::int = 4
+  IF (j->>'tasks_done')::int = 3 AND (j->>'agenda_minutes')::int = 240 AND (j->>'habits_done')::int = 4
      AND (j->>'habits_planned')::int = 9 THEN
-    r := r || 'ok 05 stats 7 jours (1 tache, 240 min, 4 coches sur 9 jours prevus)'::text;
+    r := r || 'ok 05 stats 7 jours (3 taches, 240 min, 4 coches sur 9 jours prevus)'::text;
   ELSE ko := ko + 1; r := r || format('ECHEC 05 stats : %s', j); END IF;
 
   -- ── anon, interrupteur OFF ────────────────────────────────────────
@@ -959,6 +1151,70 @@ $mig$;
   EXCEPTION WHEN OTHERS THEN ko := ko + 1; r := r || format('ECHEC 09 (%s %s)', SQLSTATE, SQLERRM);
   END;
 
+  -- 25 : une stat rendue publique apparaît seule
+  EXECUTE 'RESET ROLE';
+  UPDATE public.profiles SET stats_tasks_visibility = 'public' WHERE id = U;
+  EXECUTE 'SET LOCAL ROLE anon';
+  BEGIN
+    j := public.get_profile('elodie_martin');
+    IF (j->'weekly_stats'->>'tasks_done')::int = 3 AND NOT (j->'weekly_stats' ? 'agenda_minutes')
+       AND NOT (j->'weekly_stats' ? 'habits_done') THEN
+      r := r || 'ok 25 stat publique seule (taches), les autres masquees'::text;
+    ELSE ko := ko + 1; r := r || format('ECHEC 25 stats par section : %s', j->'weekly_stats'); END IF;
+  EXCEPTION WHEN OTHERS THEN ko := ko + 1; r := r || format('ECHEC 25 (%s %s)', SQLSTATE, SQLERRM);
+  END;
+
+  -- 27-28 : catégories (anon, interrupteur ON)
+  BEGIN
+    j := public.get_profile('elodie_martin');
+    SELECT string_agg(e->>'title', ',' ORDER BY e->>'title') INTO s FROM jsonb_array_elements(j->'okrs') e;
+    IF s = 'O categorie' THEN r := r || 'ok 27 OKR de sous-categorie publique visible, OKR force prive masque'::text;
+    ELSE ko := ko + 1; r := r || format('ECHEC 27 OKR visibles : %s', s); END IF;
+    SELECT string_agg(e->>'name', ',' ORDER BY e->>'name') INTO s FROM jsonb_array_elements(j->'tasks') e;
+    IF s = 'T course' THEN r := r || 'ok 28 tache faite de sous-categorie publique seule (ni sans categorie, ni amis, ni > 7 j)'::text;
+    ELSE ko := ko + 1; r := r || format('ECHEC 28 taches visibles : %s', s); END IF;
+  EXCEPTION WHEN OTHERS THEN ko := ko + 1; r := r || format('ECHEC 27-28 (%s %s)', SQLSTATE, SQLERRM);
+  END;
+
+  -- 31-33 : grille du temps travaillé (26 semaines), son propre niveau.
+  -- U : tâches 45 + 3 x 30, habitude 4 x 15, événement quotidien 11 x 30 = 525 min ;
+  -- la tâche de W (99) ne compte pas ; tout compte, privé compris.
+  BEGIN
+    j := public.get_profile('elodie_martin');
+    IF j->'work_time' = 'null'::jsonb THEN r := r || 'ok 31 grille privee : absente pour anon'::text;
+    ELSE ko := ko + 1; r := r || format('ECHEC 31 grille privee vue : %s', j->'work_time'); END IF;
+  EXCEPTION WHEN OTHERS THEN ko := ko + 1; r := r || format('ECHEC 31 (%s %s)', SQLSTATE, SQLERRM);
+  END;
+  EXECUTE 'RESET ROLE';
+  UPDATE public.profiles SET worktime_visibility = 'friends' WHERE id = U;
+  EXECUTE 'SET LOCAL ROLE anon';
+  BEGIN
+    j := public.get_profile('elodie_martin');
+    EXECUTE 'SET LOCAL ROLE authenticated';
+    PERFORM set_config('request.jwt.claim.sub', V::text, true);
+    PERFORM set_config('request.jwt.claims', json_build_object('sub', V, 'role', 'authenticated')::text, true);
+    IF j->'work_time' = 'null'::jsonb
+       AND (public.get_profile('elodie_martin')->'work_time'->>'total_minutes')::int = 525 THEN
+      r := r || 'ok 32 grille Amis : vue par l ami (525 min), pas par anon'::text;
+    ELSE ko := ko + 1; r := r || format('ECHEC 32 grille amis : anon %s / ami %s', j->'work_time',
+                                        public.get_profile('elodie_martin')->'work_time'); END IF;
+  EXCEPTION WHEN OTHERS THEN ko := ko + 1; r := r || format('ECHEC 32 (%s %s)', SQLSTATE, SQLERRM);
+  END;
+  EXECUTE 'RESET ROLE';
+  UPDATE public.profiles SET worktime_visibility = 'public' WHERE id = U;
+  EXECUTE 'SET LOCAL ROLE anon';
+  PERFORM set_config('request.jwt.claim.sub', '', true);
+  PERFORM set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
+  BEGIN
+    j := public.get_profile('elodie_martin')->'work_time';
+    IF (j->>'total_minutes')::int = 525
+       AND (j->'days'->>to_char(CURRENT_DATE - 10, 'YYYY-MM-DD'))::int = 30
+       AND (j->'days'->>to_char(CURRENT_DATE - 1, 'YYYY-MM-DD'))::int = 30 + 15 + 45 + 30 THEN
+      r := r || 'ok 33 grille publique : 525 min, chaque occurrence comptee, total par jour'::text;
+    ELSE ko := ko + 1; r := r || format('ECHEC 33 grille publique : %s', j); END IF;
+  EXCEPTION WHEN OTHERS THEN ko := ko + 1; r := r || format('ECHEC 33 (%s %s)', SQLSTATE, SQLERRM);
+  END;
+
   -- ── V, ami ────────────────────────────────────────────────────────
   EXECUTE 'SET LOCAL ROLE authenticated';
   PERFORM set_config('request.jwt.claim.sub', V::text, true);
@@ -969,10 +1225,21 @@ $mig$;
     IF s = 'H amis,H public' AND (j->>'is_friend')::boolean AND (j->>'id')::uuid = U THEN
       r := r || 'ok 10 ami : amis + public, pas le prive'::text;
     ELSE ko := ko + 1; r := r || format('ECHEC 10 ami : %s', s); END IF;
+    SELECT string_agg(e->>'name', ',' ORDER BY e->>'name') INTO s FROM jsonb_array_elements(j->'tasks') e;
+    IF s = 'T amis,T course' THEN r := r || 'ok 29 ami : tache reglee Amis visible'::text;
+    ELSE ko := ko + 1; r := r || format('ECHEC 29 taches vues par l ami : %s', s); END IF;
     j := public.get_profile(p_user := U);
     IF j IS NOT NULL THEN r := r || 'ok 11 ami : lecture par id'::text;
     ELSE ko := ko + 1; r := r || 'ECHEC 11 ami : lecture par id refusee'::text; END IF;
   EXCEPTION WHEN OTHERS THEN ko := ko + 1; r := r || format('ECHEC 10-11 (%s %s)', SQLSTATE, SQLERRM);
+  END;
+
+  BEGIN
+    UPDATE public.tasks SET visibility = 'public' WHERE id = tchi;
+    ko := ko + 1; r := r || 'ECHEC 30 un editeur change la visibilite'::text;
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM = 'visibility_owner_only' THEN r := r || 'ok 30 editeur : visibilite reservee au proprietaire'::text;
+    ELSE ko := ko + 1; r := r || format('ECHEC 30 (%s %s)', SQLSTATE, SQLERRM); END IF;
   END;
 
   -- ── W, inconnu ────────────────────────────────────────────────────
@@ -1014,6 +1281,11 @@ $mig$;
     ko := ko + 1; r := r || 'ECHEC 17 authenticated execute _weekly_stats'::text;
   EXCEPTION WHEN insufficient_privilege THEN r := r || 'ok 17 fonctions internes fermees (42501)'::text;
   END;
+  BEGIN
+    PERFORM public._work_time_days(U, CURRENT_DATE);
+    ko := ko + 1; r := r || 'ECHEC 34 authenticated execute _work_time_days'::text;
+  EXCEPTION WHEN insufficient_privilege THEN r := r || 'ok 34 grille : calcul interne ferme (42501)'::text;
+  END;
 
   -- ── U, propriétaire ───────────────────────────────────────────────
   PERFORM set_config('request.jwt.claim.sub', U::text, true);
@@ -1021,7 +1293,7 @@ $mig$;
   BEGIN
     j := public.get_profile('elodie_martin');
     IF jsonb_array_length(j->'habits') = 3 AND (j->>'is_owner')::boolean AND j->'preferences' IS NOT NULL
-       AND (j->'weekly_stats'->>'tasks_done')::int = 1 THEN
+       AND (j->'weekly_stats'->>'tasks_done')::int = 3 THEN
       r := r || 'ok 18 proprietaire : tout, preferences et stats'::text;
     ELSE ko := ko + 1; r := r || format('ECHEC 18 proprietaire : %s', j); END IF;
     -- Séries : même résultat que get_my_habits
@@ -1044,13 +1316,6 @@ $mig$;
     UPDATE public.profiles SET username = 'Ab' WHERE id = U;
     ko := ko + 1; r := r || 'ECHEC 21 pseudo invalide accepte'::text;
   EXCEPTION WHEN check_violation THEN r := r || 'ok 21 format invalide refuse (23514)'::text;
-  END;
-  BEGIN
-    SELECT string_agg(kind, ',' ORDER BY kind) INTO s FROM (SELECT DISTINCT kind FROM public.get_my_activity(100)) k;
-    SELECT count(*) INTO n FROM public.get_my_activity(100) a WHERE a.title = 'T de W';
-    IF s = 'habit_checked,task_done' AND n = 0 THEN r := r || 'ok 22 activite : la sienne seule'::text;
-    ELSE ko := ko + 1; r := r || format('ECHEC 22 activite : %s, %s ligne(s) de W', s, n); END IF;
-  EXCEPTION WHEN OTHERS THEN ko := ko + 1; r := r || format('ECHEC 22 (%s %s)', SQLSTATE, SQLERRM);
   END;
 
   -- ── Compte existant sans pseudo : proposition ─────────────────────

@@ -6,9 +6,9 @@
 > 🔴 Tout le code de ce chantier vit sur la branche `feat/profil-social`, jamais sur `main` avant la phase 6.
 
 - **Titre** : Menu compte par l'avatar, page Profil (vitrine, Votre activité, Amis), profil `@pseudo`
-- **Auteur** et **date** : Axel avec Claude, 2026-11-29 (phase 1), 2026-12-06 (phase 2)
+- **Auteur** et **date** : Axel avec Claude, 2026-11-29 (phase 1), 2026-12-06 (phases 2 et 3)
 - **Estimation** : 3 semaines (phase 4), d'après le découpage en lots de la phase 2
-- **Statut** : proposée (phases 1 et 2 faites)
+- **Statut** : proposée (phases 1 à 3 faites)
 
 ## Déroulé en six phases
 
@@ -16,7 +16,7 @@
 |---|---|---|---|
 | 1 | Plan : features et idée | Section « Phase 1 » | Fait |
 | 2 | Migrations, UX, manière d'implémenter | Section « Phase 2 », `supabase/migration-differee/269_profil_social.sql`, `supabase/proofs/269.proof.sql` | Fait : rien d'appliqué, preuve verte en local (PGlite), à rejouer en préprod |
-| 3 | UI en maquettes | Maquettes dans la conversation, mobile ET bureau, rubrique 3 remplie | À faire |
+| 3 | UI en maquettes | Maquettes 380 à 410 rendues dans la conversation, rubrique 3 remplie | Fait |
 | 4 | Implémentation | Lots 1 à 7 ci-dessous, sur `feat/profil-social`, double mode | À faire |
 | 5 | Tests | Preuve 269 en préprod, Vitest, specs e2e ciblées, a11y clavier, test 5 utilisateurs | À faire |
 | 6 | Production | Migration appliquée à la main, politique de confidentialité en ligne, `npm run pousser` | À faire, sur feu vert d'Axel |
@@ -27,7 +27,8 @@
 
 Le bas de la barre de navigation devient l'entrée du **compte** : l'avatar remplace l'icône
 Paramètres et ouvre un menu. Derrière, une page **Profil** où chacun décide de ce qu'il montre
-(habitudes, OKR, stats de la semaine) : à personne, à ses amis, ou au public. Un profil se
+(temps travaillé, habitudes, OKR, tâches faites, stats de la semaine) : à personne, à ses amis,
+ou au public. Un profil se
 **consulte**, rien de plus : pas de fil, pas de réaction, pas de commentaire, pas de partage.
 
 ### Menu compte
@@ -36,12 +37,13 @@ Paramètres et ouvre un menu. Derrière, une page **Profil** où chacun décide 
   `Settings`. Sans photo : initiales sur une couleur stable calculée à partir du compte. Barre
   réduite : avatar seul ; barre étendue : avatar et nom.
 - Menu ancré au bouton : en-tête avatar et nom (pas d'e-mail), puis **Profil**, **Paramètres**,
-  **Votre activité** (onglet du profil), **Déconnexion** avec confirmation « Se déconnecter ? ».
-- Démo : les quatre entrées ; « Déconnexion » devient « Quitter la démo ».
+  **Votre activité** (onglet du profil), **Statistiques**, **Déconnexion** avec confirmation.
+- ❌ Jamais d'icône devant le texte, ni dans le menu ni dans la feuille « Plus » mobile.
+- Démo : les mêmes entrées ; « Déconnexion » devient « Quitter la démo ».
 - Même bouton et même menu en mode entreprise.
 - La pastille de demande d'ami quitte l'entrée Tableau de bord pour l'avatar et l'entrée Profil.
-- Mobile : la feuille « Plus » garde son en-tête avatar, qui ouvre le Profil, et gagne « Votre
-  activité » ; déconnexion avec la même confirmation.
+- Mobile : la feuille « Plus » garde son en-tête avatar, qui ouvre le Profil, gagne « Votre
+  activité » et perd ses icônes ; déconnexion avec la même confirmation.
 - Le menu sort avec le reste du profil, pas seul.
 
 ### Identité et amis
@@ -60,17 +62,36 @@ Paramètres et ouvre un menu. Derrière, une page **Profil** où chacun décide 
 
 ### Visibilité et vitrine
 
-- Trois niveaux : **Privé**, **Amis** (tous les amis), **Public**. Éléments : habitudes, OKR,
-  stats de la semaine. Les listes de tâches sont retirées.
-- Réglage sur le profil seulement, en mode « Modifier » : une ligne par élément, plus
-  l'interrupteur global « Profil public », **OFF par défaut**, et une préférence par type pour les
-  éléments nouveaux (Privé tant que rien n'est réglé).
+- Trois niveaux : **Privé**, **Amis** (tous les amis), **Public**. Éléments : grille du temps
+  travaillé, habitudes, OKR, tâches faites, stats de la semaine. Les listes de tâches sont retirées.
+- **Grille du temps travaillé**, élément principal : en tête de toutes les vues du profil (le
+  sien, celui d'un ami, `@pseudo`), pleine largeur sous l'identité. Style GitHub : une case par
+  jour sur **26 semaines**, cinq teintes à **paliers fixes** (0, moins de 1 h, 1 à 3 h, 3 à 6 h,
+  6 h et plus). Au-dessus, le total d'heures de la période ; au survol (au toucher sur mobile), le
+  total du jour seul (« 3 h 20, mardi 4 mars »).
+  - Temps travaillé = même définition que la page Statistiques : temps estimé des tâches faites,
+    des habitudes cochées, des KR avancés, durée des événements ; ici **chaque occurrence** d'un
+    événement récurrent compte (Statistiques garde son calcul).
+  - **Tout compte**, privé compris : la grille ne montre qu'un total par jour, jamais un élément.
+  - Son propre niveau, **Privé par défaut**, réglé dans une section « Temps travaillé » en tête
+    du mode « Modifier ».
+- Réglage sur le profil seulement, en mode « Modifier », rangé en sections **Temps travaillé**,
+  **Habitudes**, **OKR**, **Tâches**, **Événements**, **Catégories** : dans chacune, sa stat, ses
+  éléments et sa préférence « par défaut » pour les éléments nouveaux (Privé tant que rien n'est
+  réglé). Plus l'interrupteur global « Profil public », **OFF par défaut**.
+- **Catégories** : une catégorie se règle Privé / Amis / Public ; ses OKR et ses tâches la suivent
+  (option « Comme la catégorie »), ses sous-catégories en héritent. Le réglage propre d'un élément
+  l'emporte sur sa catégorie. Les habitudes n'ont pas de catégorie. Sans catégorie : une tâche
+  est privée, un OKR prend son réglage propre (préférence à la création).
+- Tâches montrées : **faites sur les 7 derniers jours** seulement. Réglage propre dans la fiche
+  tâche (maquette 407), réservé au propriétaire (un collaborateur éditeur ne le change pas).
 - Repasser en Privé retire l'élément partout, tout de suite.
 - Habitude : nom, icône, couleur, série en cours et record, calendrier des coches (12 semaines),
   taux de réussite sur 30 jours.
 - OKR : titre, résultats clés (valeur et cible), progression, échéance.
-- Stats des 7 derniers jours glissants : tâches terminées, habitudes tenues (coches sur jours
-  prévus), KR avancés, temps planifié à l'agenda (chaque occurrence des récurrents comptée).
+- Stats des 7 derniers jours glissants, **chacune avec son propre niveau** : tâches terminées
+  (section Tâches), habitudes tenues sur jours prévus (Habitudes), KR avancés (OKR), temps
+  planifié à l'agenda, chaque occurrence des récurrents comptée (Événements).
 
 ### Profil `@pseudo`
 
@@ -79,20 +100,19 @@ Paramètres et ouvre un menu. Derrière, une page **Profil** où chacun décide 
   - Visiteur, interrupteur OFF : nom et avatar, « profil privé », `noindex`.
   - Ami connecté : en plus, ce qui est réglé en Amis.
 - Bandeau discret « Fait avec Cosmo » en pied de page, sans bouton d'inscription.
-- Passer un élément en Public affiche « visible sur Google ».
 - Aperçu du lien sur X / LinkedIn : carte fixe (logo, avatar, nom, `@pseudo`), sans activité.
 - « Signaler » : comptes connectés seulement, motif à choisir ; alerte console admin et Discord ;
   Axel masque le profil à la main. Profil masqué : 404 pour tous.
 
 ### Votre activité (privée)
 
-- Onglet du profil, visible du seul propriétaire. Événements : tâche terminée, habitude cochée,
-  KR avancé, OKR créé ; historique depuis toujours.
-- En haut, résumé de la semaine ; dessous, chronologie par jour ; filtres par type et période.
+- Onglet du profil, visible du seul propriétaire : c'est le **rapport de la semaine existant**
+  (`WeeklyReportView` : 4 chiffres, grille des habitudes lundi à dimanche, barres d'OKR), semaine
+  en cours et semaines précédentes par flèches. Pas de chronologie, aucun partage.
 
 ### Onglets du profil
 
-- **Profil** (par défaut) : vitrine, stats, bouton Modifier. **Votre activité**. **Amis** : liste,
+- **Profil** (par défaut) : grille du temps travaillé en tête, vitrine, stats, bouton Modifier. **Votre activité**. **Amis** : liste,
   demandes, champ d'ajout.
 - Profil d'un ami : ce qu'il a rendu visible, tâches partagées entre nous, « Retirer l'ami ». On
   l'ouvre depuis l'onglet Amis, l'avatar d'un collaborateur, ou son adresse `@pseudo`.
@@ -119,27 +139,30 @@ le jour de l'application.
 | Objet | Rôle | Qui y accède |
 |---|---|---|
 | `profiles.username` + index unique, CHECK de format | pseudo | propriétaire en écriture (GRANT par colonne) |
-| `profiles.public_profile`, `default_visibility_habits`, `default_visibility_okrs`, `weekly_stats_visibility` | interrupteur, préférences | propriétaire |
-| `habits.visibility`, `okrs.visibility` | niveau par élément | propriétaire (UPDATE) ; posé à l'INSERT par trigger depuis la préférence |
+| `profiles.public_profile`, `default_visibility_habits`, `default_visibility_okrs`, `stats_tasks_visibility`, `stats_habits_visibility`, `stats_kr_visibility`, `stats_agenda_visibility`, `worktime_visibility` | interrupteur, préférences, une visibilité par stat et une pour la grille | propriétaire |
+| `habits.visibility` (NOT NULL), `okrs.visibility`, `tasks.visibility`, `categories.visibility` (NULL = suivre la catégorie) | niveau par élément | propriétaire (UPDATE) ; posé à l'INSERT par trigger (`set_initial_visibility`) |
+| trigger `tasks_visibility_owner_only` | refuse qu'un collaborateur change la visibilité d'une tâche (`visibility_owner_only`) | INVOKER |
 | triggers `profiles_assign_username`, `profiles_username_rules` | pseudo d'un nouveau compte ; refus des réservés | INVOKER |
 | `available_username`, `suggest_my_username` | premier pseudo libre ; proposition de la fenêtre | authenticated |
 | `get_profile(p_username, p_user, p_today)` | seule lecture d'un profil ; niveau propriétaire / ami / visiteur ; NULL si inconnu ou suspendu | anon, authenticated |
-| `_profile_habits`, `_profile_okrs`, `_weekly_stats` | calculs internes | aucun client |
+| `_profile_habits`, `_profile_okrs`, `_profile_tasks`, `_weekly_stats`, `_work_time_days`, `_category_visibility` | calculs internes (`_work_time_days` : minutes par jour sur 182 jours, jours non nuls seuls) | aucun client |
 | `send_friend_request_by_username` | demande sans révéler l'e-mail (`email = '@pseudo'`) ; 20 par jour | authenticated |
 | `profile_reports`, `profile_moderation` | signalements, suspensions | aucune policy, aucun GRANT |
 | `report_profile` | signalement (5 par jour, un ouvert par cible), alerte Discord par `cosmo_ops_webhook` | authenticated |
 | `get_admin_profile_reports`, `admin_set_profile_suspension` | console admin | gardées par `is_admin()` |
-| `get_my_activity` | chronologie paginée, filtrée par `user_id = auth.uid()` | authenticated (INVOKER) |
 
 - ⚠️ Les séries sont calculées à trois endroits (`streak.ts`, `get_my_habits`, `_profile_habits`) :
   la preuve 269 compare les deux SQL ; toute retouche de l'un se reporte aux autres.
-- ⚠️ Stats et récurrences calculées en UTC côté serveur ; le client déplie en heure locale : écart
-  possible d'une occurrence en bord de fenêtre.
+- ⚠️ Stats, grille et récurrences calculées en UTC côté serveur (un visiteur n'a pas le fuseau du
+  propriétaire) ; le client déplie en heure locale : écart possible d'une occurrence ou d'un jour
+  en bord de fenêtre.
+- ⚠️ Le temps travaillé est défini à deux endroits (`get_work_time_stats`, `_work_time_days`) : une
+  retouche de l'un se reporte à l'autre (sauf le dépliage des récurrents, voulu).
 - ⚠️ Conséquence de « 404 pour tous » : le propriétaire d'un profil suspendu voit aussi un 404.
 
 ### Preuve : `supabase/proofs/269.proof.sql`
 
-- 24 vérifications acteur par acteur (anon, propriétaire, ami, inconnu, non-admin), verte en
+- 33 vérifications acteur par acteur (anon, propriétaire, ami, inconnu, non-admin), verte en
   local sur PGlite (schéma du dépôt rejoué derrière `supabase-shim.sql`) ; passe témoin sans la
   migration : échec. Inscrite dans `e2e/rls/preuves-dette-sql.test.ts` (texte embarqué contrôlé).
 - 🔴 La préprod (`SUPABASE_PREPROD_DB_URL`) est absente de ce poste : `npm run preuve:preprod -- 269`
@@ -151,20 +174,23 @@ le jour de l'application.
   `supabase.repository.ts` (RPC ci-dessus), `local.repository.ts` + `local.seed.ts` (démo),
   `hooks.ts`, `username.ts` (même dérivation que la SQL, pour la démo), `index.ts`, `CLAUDE.md`.
 - Interface : `getProfile({ username } | { userId })`, `updateMyProfile`, `setItemVisibility`,
-  `setPreferences`, `suggestUsername`, `sendFriendRequestByUsername`, `reportProfile`,
-  `getMyActivity` (pagination par curseur, `useInfiniteQuery`).
+  `setPreferences`, `suggestUsername`, `sendFriendRequestByUsername`, `reportProfile`.
+  « Votre activité » réutilise le module `weekly-share` (`buildWeeklySnapshot`), sans RPC.
 - Démo : profil, préférences et visibilités en `localStorage` (`safeParse`) ; amis fictifs avec
   habitudes et OKR visibles ; signalement et console admin absents (pas de second compte).
-- `habits` et `okrs` : champ `visibility` au type et au `mapToDb` (UPDATE seulement : l'INSERT
-  le reçoit du trigger).
-- Erreurs : clés `api.username_reserved`, `api.friend_user_not_found`, `api.already_friends`,
+- `habits`, `okrs`, `tasks`, `categories` : champ `visibility` au type et au `mapToDb` (UPDATE
+  seulement : l'INSERT le reçoit du trigger).
+- Démo : la grille additionne les mêmes sources en `localStorage` (même définition, récurrents
+  dépliés par `src/modules/events/recurrence.ts`).
+- Erreurs : clés `api.username_reserved`, `api.visibility_owner_only`, `api.friend_user_not_found`, `api.already_friends`,
   `api.rate_limited`, `api.admin_required` dans `errors.json` ; doublon de pseudo (`23505` sur
   `profiles_username_key`) → `api.username_taken`.
 
 ### Écrans et composants
 
 - `components/layout/AccountMenu.tsx` (`ui/dropdown-menu`), `UserAvatar` (initiales, couleur
-  stable), confirmation de déconnexion en `ui/alert-dialog`.
+  stable) ; la déconnexion réutilise la confirmation existante (`confirmLogout` de
+  `src/pages/settings/useAccountActions.ts`), sans nouvelle modale.
 - Routes protégées : `/profile` (onglet Profil), `/profile/activity`, `/profile/friends`,
   `/profile/friends/:userId` (ami sans pseudo). Namespace i18n `profile` ajouté à la liste de
   `lazyWithRetry`.
@@ -174,10 +200,11 @@ le jour de l'application.
   `get_profile` avec la clé publique et injecte `<title>`, `robots` (index si interrupteur ON,
   sinon `noindex`), `og:image` ; 404 réel si NULL. `api/profile-og.ts` dessine la carte fixe
   (dépendance `@vercel/og`). Variables au contrat `check:env`.
-- Profil : `ProfileShowcase` (cartes habitude avec calendrier 12 semaines, cartes OKR, 4 tuiles
-  de stats), `ProfileEditPanel` (identité, sélecteur Privé / Amis / Public par ligne,
-  préférences, interrupteur avec l'avertissement Google), `UsernameDialog`, `ActivityTab`
-  (résumé, chronologie par jour, puces de type, période par `DatePicker`), `FriendsTab`
+- Profil : `WorkTimeGrid` (26 semaines, paliers fixes, en tête), `ProfileShowcase` (habitudes
+  avec calendrier 12 semaines, OKR, tâches faites, stats), `ProfileEditPanel` (identité, sélecteur
+  Privé / Amis / Public par ligne, sections dont Temps travaillé et Catégories, préférences,
+  interrupteur), sélecteur de visibilité dans la fiche tâche, `UsernameDialog`, `ActivityTab`
+  (`WeeklyReportView` existant, flèches de semaine, sans partage), `FriendsTab`
   (réutilise les hooks `friends` et `RemoveFriendConfirm`), `ReportProfileDialog`.
 - Admin : carte « Signalements » (liste, Masquer / Rétablir).
 - Paramètres : retrait de `WeeklyReportCard` ; App : retrait de `WeeklyReportReminder`.
@@ -186,9 +213,10 @@ le jour de l'application.
 
 1. Données : module `profile`, champs `visibility`, mappers, démo complète.
 2. Menu compte, avatar, déconnexion confirmée, feuille « Plus », pastille déplacée.
-3. Page Profil : vitrine, mode « Modifier », fenêtre de pseudo, préférences, interrupteur.
+3. Page Profil : grille du temps travaillé, vitrine, mode « Modifier » (catégories comprises),
+   sélecteur de la fiche tâche, fenêtre de pseudo, préférences, interrupteur.
 4. Amis : onglet, ajout par `@pseudo`, profil d'un ami, ouverture depuis un collaborateur.
-5. Votre activité.
+5. Votre activité (rapport de la semaine existant, semaines précédentes).
 6. Profil `@pseudo` public, fonctions Vercel (meta, carte), signalement, carte admin.
 7. Masquage du partage hebdo ; politique de confidentialité et registre RGPD (pseudo, profil
    public, signalements) prêts AVANT la phase 6.
@@ -210,6 +238,37 @@ Aucune demande utilisateur relevée à ce jour pour un profil. Ce qui existe : l
 entre amis (module `friends`). La motivation est l'acquisition, pas une demande.
 
 ## 3. Maquette
+
+Rendues dans la conversation, numérotées comme le catalogue des maquettes (suite de 379). Choix
+d'Axel :
+
+| N° | Écran | Décision |
+|---|---|---|
+| 396 | Menu compte (380 + Statistiques) | Retenue : texte seul, sans icônes ; 381 (icônes) écartée |
+| 382 | Barre étendue : avatar et nom en bas | Retenue |
+| 391 | Feuille « Plus » mobile sans icônes | Retenue (remplace 383) |
+| 384 | Confirmation de déconnexion | Non refaite : la modale existe (`confirmLogout`) |
+| 386 | Vitrine bureau en deux colonnes (identité et stats à gauche) | Retenue ; 385 écartée (tuiles en grille « trop IA ») ; ⚠️ bouton « Modifier » à redessiner |
+| 387 | Vitrine mobile | Retenue |
+| 389 | Fenêtre « Choisis ton pseudo » | Retenue, **sans** sous-texte |
+| 390 | Mode « Modifier » par sections Habitudes, OKR, Tâches, Événements | Retenue (remplace 388) : « par défaut » sur les préférences, sans mention Google |
+| 392, 393 | Votre activité en chronologie | Écartées (« trop fliqué ») ; remplacées par 403, 404 |
+| 403, 404 | Votre activité = rapport de la semaine existant, flèches de semaine, bureau et mobile | Retenues |
+| 405 | Section « Catégories » du mode « Modifier », option « Comme la catégorie » | Retenue |
+| 406 | Vitrine avec les tâches faites de la semaine | Retenue |
+| 407 | Sélecteur de visibilité dans la fiche tâche | Retenue |
+| 408, 409 | Grille du temps travaillé en tête du profil, bureau et mobile | Retenues |
+| 410 | Section « Temps travaillé » en tête du mode « Modifier » | Retenue |
+| 394 | Onglet Amis | Retenue |
+| 395 | Profil d'un ami | Retenue |
+| 397, 398 | Profil public, bureau et mobile | Retenues |
+| 399 | Profil privé (OFF) | Retenue |
+| 400 | Fenêtre « Signaler » | Retenue |
+| 401 | Carte admin « Signalements » | Retenue |
+| 402 | Aperçu du lien (carte fixe) | Retenue |
+
+Ce que les maquettes ne montrent pas : états vides (aucun ami, aucune activité), chargement,
+erreurs (pseudo pris, réservé), thème Gris, clavier et lecteur d'écran.
 
 ## 4. Test auprès de N utilisateurs
 
