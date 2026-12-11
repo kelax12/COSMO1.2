@@ -235,6 +235,10 @@ le jour de l'application.
 
 - Les pages `/hebdo/:token` déjà publiées restent-elles en ligne, ou sont-elles désactivées ?
 - Les profils publics vont-ils dans le sitemap ? (non prévu à ce stade)
+- Barre du bas mobile : l'onglet Accueil garde-t-il sa pastille de demandes d'ami, ou le total
+  de la boîte passe-t-il sur « Plus » ? (lot 2 : inchangé, la proposition ne règle que le desktop)
+- En-tête de la feuille « Plus » : garde-t-il l'e-mail sous le nom ? (lot 2 : gardé ; le menu
+  desktop n'en a pas)
 
 ## 1. Problème
 

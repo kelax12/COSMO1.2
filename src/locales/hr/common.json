@@ -61,7 +61,10 @@
       "orgJoinRequest_one": "{{count}} zahtjev za pridruživanje za pregled",
       "orgJoinRequest_few": "{{count}} zahtjeva za pridruživanje za pregled",
       "orgJoinRequest_other": "{{count}} zahtjeva za pridruživanje za pregled",
-      "orgNews": "Nova aktivnost u prostoru tvrtke"
+      "orgNews": "Nova aktivnost u prostoru tvrtke",
+      "inbox_one": "{{count}} stavka na čekanju",
+      "inbox_few": "{{count}} stavke na čekanju",
+      "inbox_other": "{{count}} stavki na čekanju"
     },
     "descriptions": {
       "okr": "Ciljevi i ključni rezultati",
@@ -75,7 +78,20 @@
     "bugReport": "Prijavite grešku",
     "seePremium": "Pogledajte Premium",
     "sheetGoTo": "Idi na",
-    "sheetOther": "Ostalo"
+    "sheetOther": "Ostalo",
+    "account": {
+      "menuLabel": "Izbornik računa",
+      "profile": "Profil",
+      "inbox": "Pristigla pošta",
+      "activity": "Vaša aktivnost",
+      "quitDemo": "Napusti demo",
+      "logoutTitle": "Odjava?",
+      "logoutBody": "Želite li se zaista odjaviti?",
+      "logoutSuccess": "Uspješno ste se odjavili",
+      "quitDemoTitle": "Napustiti demo?",
+      "quitDemoBody": "Vratit ćete se na početnu stranicu.",
+      "confirm": "Potvrdi"
+    }
   },
   "actions": {
     "all": "Sve",

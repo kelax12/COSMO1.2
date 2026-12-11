@@ -57,7 +57,9 @@
       "orgNotification_other": "{{count}} company notifications",
       "orgJoinRequest_one": "{{count}} join request to review",
       "orgJoinRequest_other": "{{count}} join requests to review",
-      "orgNews": "New activity in the company space"
+      "orgNews": "New activity in the company space",
+      "inbox_one": "{{count}} pending item",
+      "inbox_other": "{{count}} pending items"
     },
     "descriptions": {
       "okr": "Objectives & key results",
@@ -71,7 +73,20 @@
     "bugReport": "Report a bug",
     "seePremium": "See Premium",
     "sheetGoTo": "Go to",
-    "sheetOther": "Other"
+    "sheetOther": "Other",
+    "account": {
+      "menuLabel": "Account menu",
+      "profile": "Profile",
+      "inbox": "Inbox",
+      "activity": "Your activity",
+      "quitDemo": "Leave the demo",
+      "logoutTitle": "Sign out?",
+      "logoutBody": "Do you really want to sign out?",
+      "logoutSuccess": "Signed out",
+      "quitDemoTitle": "Leave the demo?",
+      "quitDemoBody": "You will go back to the home page.",
+      "confirm": "Confirm"
+    }
   },
   "actions": {
     "all": "All",

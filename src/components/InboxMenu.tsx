@@ -1,42 +1,35 @@
-import React, { useState, useEffect, useRef, useLayoutEffect, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useLayoutEffect, useMemo, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useIsMobile } from '@/lib/hooks/use-mobile';
 import { Inbox, UserPlus, Send, Settings, Trash2, ArrowLeft } from 'lucide-react';
 import { toast } from '@/lib/toast';
 import {
-  useFriendRequests,
   useAcceptFriendRequest,
   useRejectFriendRequest,
   useSendFriendRequest,
-  type PendingFriendRequest,
 } from '@/modules/friends';
-import { useTasks, usePendingSharedTasks, type Task, taskKeys } from '@/modules/tasks';
+import { useTasks, type Task, taskKeys } from '@/modules/tasks';
 import {
   useFriends,
   useUnshareTask,
   useAcceptSharedTask,
   useRelatedTaskShares,
   useRemoveFriend,
-  useIncomingSharedLists,
   useAcceptSharedList,
   useRefuseSharedList,
   type SharedListGrant,
 } from '@/modules/friends';
 import {
-  useActiveOrganization,
-  useOrgJoinRequests,
   useRespondJoinRequest,
-  useMyOrgInvitations,
   useRespondOrgInvitation,
-  useMyOrgRemovalNotices,
   useDismissOrgRemovalNotice,
-  useMyUnreadMentions,
 } from '@/modules/organizations';
 import { useQueryClient } from '@tanstack/react-query';
 import { useIsDemo } from '@/lib/app-mode.store';
 import { useAuth } from '@/modules/auth/AuthContext';
-import { getAcknowledgedShares, acknowledgeShare } from '@/lib/acknowledged-shares';
+import { acknowledgeShare } from '@/lib/acknowledged-shares';
+import { useInboxItems } from './inbox/useInboxItems';
 import RemoveFriendConfirm from './RemoveFriendConfirm';
 import InboxOrgSections from './inbox/InboxOrgSections';
 import InboxSocialSections from './inbox/InboxSocialSections';
@@ -56,16 +49,39 @@ import TouchTarget from '@/components/mobile/TouchTarget';
  * Le partage de tâches est gratuit (canal d'acquisition) : accepter une tâche
  * partagée n'est plus gated par le Premium.
  */
-const InboxMenu: React.FC = () => {
+interface InboxMenuProps {
+  /**
+   * Ancre externe (avatar du menu compte, mig. 269 lot 2) : pas de bouton
+   * propre, l'ouverture est pilotée par `open` / `onOpenChange` et la bulle
+   * s'ouvre à droite de l'ancre, alignée sur son bas. Sur mobile, la feuille
+   * du bas reste la même.
+   */
+  anchorRef?: React.RefObject<HTMLElement | null>;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}
+
+type PopoverPos = { top?: number; right?: number; left?: number; bottom?: number };
+
+const InboxMenu: React.FC<InboxMenuProps> = ({ anchorRef, open: openProp, onOpenChange }) => {
   const ov = useT('overlays');
   const { t: tTasks } = useT('tasks');
   const { user } = useAuth();
+  // Comptes et listes en attente : calcul partagé avec la pastille de l'avatar
+  // (`useInboxItems`), un seul chiffre pour les deux.
+  const {
+    incomingRequests,
+    tasksToAccept,
+    incomingLists,
+    pendingJoinRequests,
+    orgInvitations,
+    removalNotices,
+    total,
+  } = useInboxItems();
 
   const queryClient = useQueryClient();
   const isDemo = useIsDemo();
-  const { data: requests = [] } = useFriendRequests();
   const { data: tasks = [] } = useTasks();
-  const { data: pendingShared = [] } = usePendingSharedTasks();
   // C-40 — sans `isLoading`, l'ecran AFFIRME une absence qu'il ne connait pas
   // encore : le premier rendu arrive avant la reponse, et la valeur par defaut
   // `[]` est indistinguable d'un compte reellement vide.
@@ -77,36 +93,25 @@ const InboxMenu: React.FC = () => {
   const unshareTaskMutation = useUnshareTask();
   const acceptSharedTaskMutation = useAcceptSharedTask();
   const removeFriendMutation = useRemoveFriend();
-  const { data: incomingLists = [] } = useIncomingSharedLists();
   const acceptSharedListMutation = useAcceptSharedList();
   const refuseSharedListMutation = useRefuseSharedList();
 
-  // Mode entreprise : demandes d'adhésion à valider (admins uniquement,
-  // sur l'organisation ACTIVE — multi-org v2).
-  const { activeOrg: myOrg } = useActiveOrganization();
-  const isOrgAdmin = myOrg?.myRole === 'admin';
-  const { data: joinRequests = [] } = useOrgJoinRequests(isOrgAdmin ? myOrg?.id : undefined);
   const respondJoinRequestMutation = useRespondJoinRequest();
-
-  // Invitations NOMINATIVES recues d'un ami (mig. 105). A ne pas confondre
-  // avec `joinRequests` juste au-dessus, qui va dans l'autre sens : la que
-  // des inconnus demandent a entrer et qu'un admin tranche. Ici c'est MOI
-  // qu'on invite, et c'est moi qui reponds.
-  const { data: orgInvitations = [] } = useMyOrgInvitations();
   const respondOrgInvitationMutation = useRespondOrgInvitation();
-
-  // Retraits d'entreprise. Un ex-membre n'a plus AUCUNE surface entreprise
-  // (l'onglet disparaît avec l'appartenance) : la boîte de réception
-  // personnelle est le seul endroit où l'information peut encore l'atteindre.
-  const { data: removalNotices = [] } = useMyOrgRemovalNotices();
   const dismissRemovalMutation = useDismissOrgRemovalNotice();
 
-  // Acquittements locaux des tâches partagées en mode démo (cf.
-  // lib/acknowledged-shares). En Supabase, l'état d'acceptation est porté par
-  // shared_tasks.accepted_at. `ackVersion` force un recalcul après accept/reject.
-  const [ackVersion, setAckVersion] = useState(0);
 
-  const [open, setOpen] = useState(false);
+  const controlled = anchorRef !== undefined;
+  const [openState, setOpenState] = useState(false);
+  const open = controlled ? !!openProp : openState;
+  const setOpen = useCallback(
+    (next: boolean | ((v: boolean) => boolean)) => {
+      const value = typeof next === 'function' ? next(open) : next;
+      if (controlled) onOpenChange?.(value);
+      else setOpenState(value);
+    },
+    [controlled, open, onOpenChange],
+  );
   const [showAddFriend, setShowAddFriend] = useState(false);
   const [showManageFriends, setShowManageFriends] = useState(false);
   const [friendToRemove, setFriendToRemove] = useState<{ id: string; name: string } | null>(null);
@@ -115,62 +120,8 @@ const InboxMenu: React.FC = () => {
   const popoverRef = useRef<HTMLDivElement>(null);
   const addInputRef = useRef<HTMLInputElement>(null);
   const isMobile = useIsMobile();
-  const [popoverPos, setPopoverPos] = useState<{ top: number; right: number } | null>(null);
+  const [popoverPos, setPopoverPos] = useState<PopoverPos | null>(null);
 
-  const incomingRequests = useMemo(() => {
-    // Dédoublonnage par expéditeur : friend_requests peut contenir plusieurs
-    // lignes pending pour le même couple (sender, receiver) après des
-    // double-clics / retries. On ne montre qu'une demande par expéditeur.
-    const seen = new Set<string>();
-    return requests.filter((r: PendingFriendRequest) => {
-      if (r.status !== 'pending' || !r.senderEmail) return false;
-      const key = (r.senderId || r.senderEmail).toLowerCase();
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-  }, [requests]);
-
-  // Tâches reçues d'un ami et pas encore acquittées : `sharedBy` renseigné et
-  // différent de l'utilisateur courant. (En mode démo `sharedBy` est stocké ;
-  // en Supabase il est dérivé de la propriété de la tâche → on persiste
-  // l'acquittement localement pour les sortir de la boîte de réception.)
-  const tasksToAccept = useMemo(() => {
-    if (isDemo) {
-      // Démo : `sharedBy` est un vrai champ + acquittement local.
-      const ack = getAcknowledgedShares(user?.id);
-      return tasks.filter(
-        (t) => !!t.sharedBy && t.sharedBy !== user?.name && !t.completed && !ack.has(t.id)
-      );
-    }
-    // Prod : la RPC dediee (mig. 103). `useTasks()` ne contient PLUS les
-    // partages non acceptes — les filtrer depuis cette liste ne renverrait
-    // jamais rien. Le filtre `relatedShares` reste en garde-fou pour une
-    // instance ou la migration n'est pas encore appliquee : la RPC et le
-    // filtre disent alors la meme chose, et l'union ne double aucune ligne.
-    const pendingIds = new Set(
-      relatedShares.filter((s) => s.friendId === user?.id && !s.accepted).map((s) => s.taskId)
-    );
-    const byId = new Map<string, Task>();
-    for (const t of pendingShared) if (!t.completed) byId.set(t.id, t);
-    for (const t of tasks) if (pendingIds.has(t.id) && !t.completed) byId.set(t.id, t);
-    return [...byId.values()];
-    // ackVersion en dep : recalcul apres accept/reject (demo).
-    /* eslint-disable-next-line react-hooks/exhaustive-deps --
-    `ackVersion` est declare EN TROP, pas en moins : c est un compteur
-       d invalidation du mode demo, qu ESLint ne peut pas relier au corps. Les
-       trois sources reelles (`tasks`, `pendingShared`, `relatedShares`) sont
-       toutes dans la liste : aucune valeur lue ne peut y perimer. */
-  }, [tasks, pendingShared, relatedShares, isDemo, user?.name, user?.id, ackVersion]);
-
-  const pendingJoinRequests = isOrgAdmin ? joinRequests : [];
-  const total =
-    incomingRequests.length +
-    tasksToAccept.length +
-    incomingLists.length +
-    pendingJoinRequests.length +
-    orgInvitations.length +
-    removalNotices.length + useMyUnreadMentions().length; // mentions : InboxOrgSections, meme cache
 
   // Aperçu de l'impact d'une suppression d'ami : tâches dont je suis
   // propriétaire et que j'ai partagées avec lui (il perdra l'accès) + tâches
@@ -216,10 +167,17 @@ const InboxMenu: React.FC = () => {
   useLayoutEffect(() => {
     if (!open) { setPopoverPos(null); return; }
     const measure = () => {
-      const el = triggerRef.current;
+      // Mobile : feuille du bas, aucune ancre à mesurer (la feuille « Plus »
+      // ouvre la boîte sans avatar à l'écran).
+      if (isMobile) { setPopoverPos({}); return; }
+      const el = anchorRef?.current ?? triggerRef.current;
       if (!el) return;
       const r = el.getBoundingClientRect();
-      setPopoverPos({ top: r.bottom + 8, right: window.innerWidth - r.right });
+      // Avatar en bas de la barre latérale : la bulle part à sa droite et
+      // monte depuis son bas. Bouton de l'Aperçu : sous le bouton, bord droit.
+      setPopoverPos(anchorRef
+        ? { left: r.right + 8, bottom: Math.max(8, window.innerHeight - r.bottom) }
+        : { top: r.bottom + 8, right: window.innerWidth - r.right });
     };
     measure();
     window.addEventListener('resize', measure);
@@ -228,7 +186,7 @@ const InboxMenu: React.FC = () => {
       window.removeEventListener('resize', measure);
       window.removeEventListener('scroll', measure, true);
     };
-  }, [open]);
+  }, [open, anchorRef, isMobile]);
 
   // Ferme au clic en dehors + ESC.
   useEffect(() => {
@@ -238,7 +196,8 @@ const InboxMenu: React.FC = () => {
       // fermer la boîte de réception tant qu'il est ouvert.
       if (friendToRemove) return;
       const t = e.target as Node;
-      if (!triggerRef.current?.contains(t) && !popoverRef.current?.contains(t)) setOpen(false);
+      const anchor = anchorRef?.current ?? triggerRef.current;
+      if (!anchor?.contains(t) && !popoverRef.current?.contains(t)) setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
@@ -252,7 +211,7 @@ const InboxMenu: React.FC = () => {
       document.removeEventListener('mousedown', onClickOutside);
       document.removeEventListener('keydown', onKey);
     };
-  }, [open, friendToRemove]);
+  }, [open, friendToRemove, anchorRef, setOpen]);
 
   useEffect(() => {
     if (showAddFriend) addInputRef.current?.focus();
@@ -281,7 +240,6 @@ const InboxMenu: React.FC = () => {
     // lieu de « Envoyé ». La tâche reste dans la to-do, sort de la boîte.
     if (isDemo) {
       acknowledgeShare(user?.id, task.id);
-      setAckVersion((v) => v + 1);
       toast.success(tTasks('toast.accepted'));
     } else {
       acceptSharedTaskMutation.mutate(task.id, {
@@ -295,7 +253,6 @@ const InboxMenu: React.FC = () => {
     // la tâche disparaît de sa to-do).
     if (isDemo) {
       acknowledgeShare(user.id, task.id);
-      setAckVersion((v) => v + 1);
     }
     unshareTaskMutation.mutate(
       { taskId: task.id, friendId: user.id },
@@ -534,7 +491,7 @@ const InboxMenu: React.FC = () => {
           // de transform (mouvement réduit : cf. components/CLAUDE.md).
           style={isMobile
             ? { position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 9999, paddingBottom: 'env(safe-area-inset-bottom)' }
-            : { position: 'fixed', top: popoverPos.top, right: popoverPos.right, zIndex: 9999 }}
+            : { position: 'fixed', ...popoverPos, zIndex: 9999 }}
           className={isMobile
             ? 'w-full bg-[rgb(var(--color-background))] rounded-t-3xl shadow-2xl border-t border-[rgb(var(--color-border))] overflow-hidden'
             : 'w-[22rem] max-w-[calc(100vw-24px)] bg-[rgb(var(--color-background))] rounded-2xl shadow-md border border-[rgb(var(--color-border))] overflow-hidden'}
@@ -552,6 +509,7 @@ const InboxMenu: React.FC = () => {
       {/* Sans bordure ni fond — même traitement que son homologue
           `TasksInboxMenu` (variant mobile) : un `TouchTarget` transparent,
           l'icône seule porte le déclencheur. */}
+      {!controlled && (
       <TouchTarget
         ref={triggerRef}
         onClick={() => setOpen((v) => !v)}
@@ -570,6 +528,7 @@ const InboxMenu: React.FC = () => {
           </span>
         )}
       </TouchTarget>
+      )}
       {typeof document !== 'undefined' && createPortal(popoverContent, document.body)}
       {typeof document !== 'undefined' &&
         createPortal(

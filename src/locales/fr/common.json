@@ -61,7 +61,10 @@
       "orgJoinRequest_one": "{{count}} demande d’adhésion à traiter",
       "orgJoinRequest_many": "{{count}} de demandes d’adhésion à traiter",
       "orgJoinRequest_other": "{{count}} demandes d’adhésion à traiter",
-      "orgNews": "Nouveautés dans l’espace entreprise"
+      "orgNews": "Nouveautés dans l’espace entreprise",
+      "inbox_one": "{{count}} élément en attente",
+      "inbox_many": "{{count}} d'éléments en attente",
+      "inbox_other": "{{count}} éléments en attente"
     },
     "descriptions": {
       "okr": "Objectifs & résultats",
@@ -75,7 +78,20 @@
     "bugReport": "Signaler un bug",
     "seePremium": "Voir Premium",
     "sheetGoTo": "Aller à",
-    "sheetOther": "Autre"
+    "sheetOther": "Autre",
+    "account": {
+      "menuLabel": "Menu du compte",
+      "profile": "Profil",
+      "inbox": "Boîte de réception",
+      "activity": "Votre activité",
+      "quitDemo": "Quitter la démo",
+      "logoutTitle": "Déconnexion ?",
+      "logoutBody": "Voulez-vous vraiment vous déconnecter ?",
+      "logoutSuccess": "Déconnexion réussie",
+      "quitDemoTitle": "Quitter la démo ?",
+      "quitDemoBody": "Vous reviendrez à l'accueil du site.",
+      "confirm": "Confirmer"
+    }
   },
   "actions": {
     "all": "Tous",
