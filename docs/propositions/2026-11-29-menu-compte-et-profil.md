@@ -16,7 +16,7 @@
 |---|---|---|---|
 | 1 | Plan : features et idée | Section « Phase 1 » | Fait |
 | 2 | Migrations, UX, manière d'implémenter | Section « Phase 2 », `supabase/migration-differee/269_profil_social.sql`, `supabase/proofs/269.proof.sql` | Fait : rien d'appliqué, preuve verte en local (PGlite), à rejouer en préprod |
-| 3 | UI en maquettes | Maquettes 380 à 410 rendues dans la conversation, rubrique 3 remplie | Fait |
+| 3 | UI en maquettes | Maquettes 380 à 412 rendues dans la conversation, rubrique 3 remplie | Fait |
 | 4 | Implémentation | Lots 1 à 7 ci-dessous, sur `feat/profil-social`, double mode | À faire |
 | 5 | Tests | Preuve 269 en préprod, Vitest, specs e2e ciblées, a11y clavier, test 5 utilisateurs | À faire |
 | 6 | Production | Migration appliquée à la main, politique de confidentialité en ligne, `npm run pousser` | À faire, sur feu vert d'Axel |
@@ -36,14 +36,21 @@ ou au public. Un profil se
 - Bouton du bas de la barre latérale (`Layout.tsx`, `CompanyItems`) : l'avatar remplace l'icône
   `Settings`. Sans photo : initiales sur une couleur stable calculée à partir du compte. Barre
   réduite : avatar seul ; barre étendue : avatar et nom.
-- Menu ancré au bouton : en-tête avatar et nom (pas d'e-mail), puis **Profil**, **Paramètres**,
-  **Votre activité** (onglet du profil), **Statistiques**, **Déconnexion** avec confirmation.
+- Menu ancré au bouton : en-tête avatar et nom (pas d'e-mail), puis **Profil**, **Boîte de
+  réception**, **Paramètres**, **Votre activité** (onglet du profil), **Statistiques**,
+  **Déconnexion** avec confirmation.
+- « Boîte de réception » : le menu se ferme et la **même bulle** que celle de l'Aperçu s'ouvre,
+  ancrée à l'avatar, depuis n'importe quelle page. Le bouton de l'Aperçu reste. L'entrée porte le
+  nombre d'éléments en attente. Pas d'entrée « Amis » (onglet du profil).
 - ❌ Jamais d'icône devant le texte, ni dans le menu ni dans la feuille « Plus » mobile.
 - Démo : les mêmes entrées ; « Déconnexion » devient « Quitter la démo ».
 - Même bouton et même menu en mode entreprise.
-- La pastille de demande d'ami quitte l'entrée Tableau de bord pour l'avatar et l'entrée Profil.
-- Mobile : la feuille « Plus » garde son en-tête avatar, qui ouvre le Profil, gagne « Votre
-  activité » et perd ses icônes ; déconnexion avec la même confirmation.
+- Pastilles : l'avatar compte **toute la boîte** (demandes d'ami, tâches et listes partagées,
+  invitations et demandes d'organisation, avis de retrait, mentions) ; l'entrée Profil garde le
+  nombre de demandes d'ami ; l'entrée Tableau de bord perd la sienne.
+- Mobile : la feuille « Plus » garde son en-tête avatar, qui ouvre le Profil, gagne « Boîte de
+  réception » (après Profil, avec le nombre, ouverte en plein écran comme aujourd'hui) et « Votre
+  activité », perd ses icônes ; déconnexion avec la même confirmation.
 - Le menu sort avec le reste du profil, pas seul.
 
 ### Identité et amis
@@ -189,7 +196,9 @@ le jour de l'application.
 ### Écrans et composants
 
 - `components/layout/AccountMenu.tsx` (`ui/dropdown-menu`), `UserAvatar` (initiales, couleur
-  stable) ; la déconnexion réutilise la confirmation existante (`confirmLogout` de
+  stable) ; le total de `InboxMenu` sort dans un hook `useInboxPendingCount` partagé (avatar,
+  menu, bouton de l'Aperçu), et `InboxMenu` accepte une ancre (bouton de l'Aperçu ou avatar) ;
+  ⚠️ ce hook monte dans `Layout` : ses requêtes partent sur toutes les pages, à mesurer ; la déconnexion réutilise la confirmation existante (`confirmLogout` de
   `src/pages/settings/useAccountActions.ts`), sans nouvelle modale.
 - Routes protégées : `/profile` (onglet Profil), `/profile/activity`, `/profile/friends`,
   `/profile/friends/:userId` (ami sans pseudo). Namespace i18n `profile` ajouté à la liste de
@@ -212,7 +221,8 @@ le jour de l'application.
 ### Lots de la phase 4 (dans l'ordre)
 
 1. Données : module `profile`, champs `visibility`, mappers, démo complète.
-2. Menu compte, avatar, déconnexion confirmée, feuille « Plus », pastille déplacée.
+2. Menu compte, avatar, boîte de réception depuis l'avatar, déconnexion confirmée, feuille
+   « Plus », pastilles.
 3. Page Profil : grille du temps travaillé, vitrine, mode « Modifier » (catégories comprises),
    sélecteur de la fiche tâche, fenêtre de pseudo, préférences, interrupteur.
 4. Amis : onglet, ajout par `@pseudo`, profil d'un ami, ouverture depuis un collaborateur.
@@ -259,6 +269,8 @@ d'Axel :
 | 407 | Sélecteur de visibilité dans la fiche tâche | Retenue |
 | 408, 409 | Grille du temps travaillé en tête du profil, bureau et mobile | Retenues |
 | 410 | Section « Temps travaillé » en tête du mode « Modifier » | Retenue |
+| 411 | Menu de l'avatar avec « Boîte de réception » et la bulle ancrée à l'avatar | À valider |
+| 412 | Feuille « Plus » mobile avec « Boîte de réception » | À valider |
 | 394 | Onglet Amis | Retenue |
 | 395 | Profil d'un ami | Retenue |
 | 397, 398 | Profil public, bureau et mobile | Retenues |
