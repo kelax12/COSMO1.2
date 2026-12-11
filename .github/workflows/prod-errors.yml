@@ -9,7 +9,7 @@
 # échouer aucun job.
 #
 # CE QU'IL FAIT : `scripts/check-prod-errors.mjs` lit les 24 dernières heures
-# des trois sources et les compare à `scripts/prod-errors.reference.json`. Un
+# des trois sources et les compare à `.github/references/prod-errors.reference.json`. Un
 # dépassement fait échouer le job, et `ci-alert.yml` pousse l'échec sur le
 # webhook ops. Lecture seule partout : aucune écriture en base, chez Vercel
 # ou chez Sentry.

@@ -341,7 +341,7 @@ describe('témoin · la comparaison à la référence', () => {
 
 // ═══════════════════════════════════════════════════════════════════
 describe('témoin · la référence commitée', () => {
-  const reference = JSON.parse(readFileSync(join(process.cwd(), 'scripts', 'prod-errors.reference.json'), 'utf8'));
+  const reference = JSON.parse(readFileSync(join(process.cwd(), '.github', 'references', 'prod-errors.reference.json'), 'utf8'));
 
   it('chaque famille a un plafond, et Sentry comme Vercel en ont un', () => {
     for (const f of FAMILLES) expect(typeof reference.supabase.plafonds_famille[f]).toBe('number');

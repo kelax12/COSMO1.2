@@ -284,7 +284,7 @@ export const CONTACTS_PROD = {
 /** Canaux publics autres que les artefacts, depuis un job au contact de la prod. */
 export const CANAUX_PUBLICS = {
   'posture.yml › recaler-reference › Commiter la reference': {
-    raison: '`git push` de scripts/supabase-posture.reference.json : comptes et noms d\'advisors, réglages d\'auth, aucune ligne de table',
+    raison: '`git push` de .github/references/supabase-posture.reference.json : comptes et noms d\'advisors, réglages d\'auth, aucune ligne de table',
   },
   'posture.yml › cout-db › Enregistrer le point dans la serie': {
     raison: '`git push` de docs/db-cost-series.json : un point de coût EXPLAIN par jour, aucune ligne de table',

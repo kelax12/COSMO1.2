@@ -13,8 +13,8 @@
 | Dernière migration | **269** | plus grand préfixe numérique de `supabase/migration/` |
 | Workflows GitHub | **30** | fichiers de `.github/workflows/` |
 | dont planifiés | **22** | workflows portant un `schedule:` |
-| Fichiers de `scripts/` | **156** | fichiers suivis (budget d outillage, `scripts/outillage.reference.json`) |
-| Lignes de `scripts/` | **39765** | lignes des fichiers suivis de `scripts/` |
+| Fichiers de `scripts/` | **154** | fichiers suivis (budget d outillage, `scripts/outillage.reference.json`) |
+| Lignes de `scripts/` | **39670** | lignes des fichiers suivis de `scripts/` |
 | Tests de garde | **113** | fichiers `*.guard.test.*` du dépôt |
 | Modules applicatifs | **24** | dossiers de `src/modules/` |
 | Namespaces i18n | **36** | fichiers de `src/locales/fr/` |

@@ -45,7 +45,7 @@ import { join } from 'node:path';
 import { estLance } from './ops-alert.mjs';
 
 const RACINE = process.cwd();
-const REFERENCE = join(RACINE, 'scripts', 'supabase-posture.reference.json');
+const REFERENCE = join(RACINE, '.github', 'references', 'supabase-posture.reference.json');
 const PROJET_DEFAUT = 'ykeugqfgklejcdbrmawy';
 
 /**

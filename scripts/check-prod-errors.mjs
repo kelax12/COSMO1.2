@@ -1,5 +1,5 @@
 // check-prod-errors.mjs : AM-1 · AM-2 · AM-3, les erreurs de PRODUCTION lues
-// chaque jour et comparees a `scripts/prod-errors.reference.json`
+// chaque jour et comparees a `.github/references/prod-errors.reference.json`
 //
 // Sur 24 h : 1) Sentry : issues NOUVELLES (`firstSeen` dans la fenetre) ou en
 // REGRESSION (`is:regressed`), non resolues ; 2) Vercel : requetes de production
@@ -23,7 +23,7 @@ import { join } from 'node:path';
 import { estLance } from './ops-alert.mjs';
 
 const RACINE = process.cwd();
-const REFERENCE = join(RACINE, 'scripts', 'prod-errors.reference.json');
+const REFERENCE = join(RACINE, '.github', 'references', 'prod-errors.reference.json');
 
 export const PROJET_SUPABASE_DEFAUT = 'ykeugqfgklejcdbrmawy';
 export const PROJET_VERCEL_DEFAUT = 'prj_n3erde0uRnc6S27BHS3gWxhYAoFU';
