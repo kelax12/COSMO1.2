@@ -269,8 +269,8 @@ d'Axel :
 | 407 | Sélecteur de visibilité dans la fiche tâche | Retenue |
 | 408, 409 | Grille du temps travaillé en tête du profil, bureau et mobile | Retenues |
 | 410 | Section « Temps travaillé » en tête du mode « Modifier » | Retenue |
-| 411 | Menu de l'avatar avec « Boîte de réception » et la bulle ancrée à l'avatar | À valider |
-| 412 | Feuille « Plus » mobile avec « Boîte de réception » | À valider |
+| 411 | Menu de l'avatar avec « Boîte de réception » et la bulle ancrée à l'avatar | Retenue |
+| 412 | Feuille « Plus » mobile avec « Boîte de réception » | Retenue |
 | 394 | Onglet Amis | Retenue |
 | 395 | Profil d'un ami | Retenue |
 | 397, 398 | Profil public, bureau et mobile | Retenues |
