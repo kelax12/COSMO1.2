@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import type { ComponentType } from 'react';
 import { ensureNamespaces, type Namespace } from '@/i18n/catalog';
 import { localeStore } from '@/i18n/store';
+import { isLeavingPage } from '@/lib/leave-page';
 
 /**
  * Import paresseux + rechargement si le chunk est obsolète.
@@ -72,6 +73,8 @@ export const lazyWithRetry = <P extends object>(
         message.includes('Importing a module script failed') ||
         message.includes('error loading dynamically imported module');
 
+      // Page quittée par `leavePage()` : l'import a été interrompu, pas périmé.
+      if (isChunkError && isLeavingPage()) return new Promise<{ default: ComponentType<P> }>(() => {});
       if (isChunkError && !readFlag()) {
         writeFlag();
         window.location.reload();

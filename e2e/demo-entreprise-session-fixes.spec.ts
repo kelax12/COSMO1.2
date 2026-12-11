@@ -46,7 +46,7 @@ test.describe('Entreprise — correctifs de session (démo)', () => {
     await expect(page.getByRole('columnheader', { name: 'PROJET', exact: true })).toBeVisible({ timeout: 15_000 });
 
     // Ouvre la première tâche (clic sur la ligne, hors cases à stopPropagation).
-    await page.locator('tbody tr td:nth-child(3)').first().click();
+    await page.locator('tbody tr td:nth-child(3)').filter({ visible: true }).first().click();
     const dialog = page.getByRole('dialog', { name: /modifier la tâche/i });
     await expect(dialog).toBeVisible({ timeout: 5_000 });
 

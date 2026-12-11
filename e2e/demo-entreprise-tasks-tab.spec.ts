@@ -79,7 +79,7 @@ test.describe('Entreprise — onglet Tâches (démo)', () => {
     await page.getByPlaceholder(/rechercher/i).fill('budget');
 
     await expect(async () => {
-      const names = await page.locator('tbody tr td:nth-child(3)').allInnerTexts();
+      const names = await page.locator('tbody tr td:nth-child(3)').filter({ visible: true }).allInnerTexts();
       expect(names.length).toBeGreaterThan(0);
       for (const name of names) expect(name.toLowerCase()).toContain('budget');
     }).toPass({ timeout: 5_000 });
@@ -101,7 +101,7 @@ test.describe('Entreprise — onglet Tâches (démo)', () => {
     // fenêtre sont dans le DOM, donc l'ensemble lu change avec le sens. Mesuré :
     // la lecture descendante n'avait pas les mêmes noms que l'ascendante. On
     // vérifie l'ORDRE de chaque lecture, et que le sens a bien basculé.
-    const names = () => page.locator('tbody tr td:nth-child(3)').allInnerTexts();
+    const names = () => page.locator('tbody tr td:nth-child(3)').filter({ visible: true }).allInnerTexts();
     const byName = (a: string, b: string) => a.localeCompare(b, 'fr');
     let firstAsc = '';
     await nameHeader.click();

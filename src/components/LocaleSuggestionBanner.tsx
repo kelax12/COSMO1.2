@@ -4,6 +4,7 @@ import { useT } from '@/i18n/useT';
 import { detectLocale, persistLocale, readStoredLocale, type Locale } from '@/i18n/locale';
 import { localeSwitchTarget, suggestedLocale } from '@/i18n/bootstrap';
 import { LOCALE_SUGGESTION } from '@/content/locale-suggestion.mjs';
+import { leavePage } from '@/lib/leave-page';
 
 // Propose la langue du navigateur au lieu d'y rediriger (cf. src/i18n/bootstrap.ts) :
 // la page reste celle de son URL, pour les visiteurs comme pour Googlebot.
@@ -36,7 +37,7 @@ const LocaleSuggestionBanner: React.FC = () => {
   };
   const basculer = () => {
     persistLocale(cible);
-    window.location.assign(localeSwitchTarget(cible));
+    leavePage(localeSwitchTarget(cible));
   };
 
   return (

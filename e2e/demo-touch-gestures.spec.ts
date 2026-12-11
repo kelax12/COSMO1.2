@@ -172,20 +172,23 @@ test('mobile : le bottom-sheet « Plus » s\'ouvre et se ferme au tap backdrop',
     }, { timeout: 10_000, intervals: [250] })
     .toBe(true);
   if (!sheetBox) throw new Error('sheet sans bounding box');
-  const toastBottom = await page.evaluate(() =>
-    [...document.querySelectorAll('li[data-sonner-toast]')]
-      .reduce((max, t) => Math.max(max, t.getBoundingClientRect().bottom), 0)
-  );
-  const y = (toastBottom + sheetBox.y) / 2;
-  expect(y, 'aucune bande libre entre les toasts et le sheet').toBeGreaterThan(toastBottom);
+  // Le point se CHERCHE, il ne se déduit pas de la boîte des toasts : deux toasts empilés (le rappel
+  // de retard et, le dimanche, « Ton rapport de la semaine est prêt ») débordent leur boîte, et le
+  // milieu de la bande tombait sur la pile (run 47584644934). On remonte depuis le haut du sheet
+  // jusqu'au premier point qui touche le fond, au milieu de la largeur.
   const x = vw!.width / 2;
-  const surLeFond = await page.evaluate(
-    ([px, py]) => !!document.elementFromPoint(px, py)?.closest('[data-mobile-more-sheet-backdrop]'),
-    [x, y] as const,
+  const y = await page.evaluate(
+    ([px, top]) => {
+      for (let py = top - 8; py > 0; py -= 4) {
+        if (document.elementFromPoint(px, py)?.closest('[data-mobile-more-sheet-backdrop]')) return py;
+      }
+      return null;
+    },
+    [x, sheetBox.y] as const,
   );
-  expect(surLeFond, `le tap (${x}, ${y}) ne tombe pas sur le fond du sheet`).toBe(true);
+  expect(y, 'aucun point du fond libre au-dessus du sheet').not.toBeNull();
 
-  await page.mouse.click(x, y);
+  await page.mouse.click(x, y!);
   await expect(logout).toBeHidden({ timeout: 5_000 });
 });
 

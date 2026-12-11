@@ -3,6 +3,7 @@ import { localeSwitchTarget } from '@/i18n/bootstrap';
 import { LOCALE_LABEL, SUPPORTED_LOCALES, persistLocale, type Locale } from '@/i18n/locale';
 import { useLocale } from '@/i18n/store';
 import { useT } from '@/i18n/useT';
+import { leavePage } from '@/lib/leave-page';
 
 interface LocaleToggleProps {
   className?: string;
@@ -33,7 +34,7 @@ const LocaleToggle: React.FC<LocaleToggleProps> = ({ className = '' }) => {
     // Persisté AVANT le rechargement : la nouvelle page lira cette préférence
     // pour toutes les visites ultérieures à la racine.
     persistLocale(locale);
-    window.location.assign(localeSwitchTarget(locale));
+    leavePage(localeSwitchTarget(locale));
   };
 
   return (
