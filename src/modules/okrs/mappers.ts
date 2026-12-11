@@ -7,6 +7,7 @@ import { OKR, KeyResult } from './types';
 import { krWeight } from './progress';
 import { toJson } from '@/lib/db-contract';
 import type { ColumnsExist, DbPatch, DbRow, Json, Verified } from '@/lib/db-contract';
+import { asInheritableVisibility } from '@/lib/visibility';
 
 // ─── DB row types ────────────────────────────────────────────────────────────
 
@@ -24,6 +25,8 @@ export interface OKRRow {
   end_date: string;
   user_id?: string;
   created_at?: string | null;
+  /** Mig. 269 : absente d'une ligne servie avant la migration. */
+  visibility?: string | null;
 }
 
 export interface KRRow {
@@ -81,6 +84,7 @@ export const mapOkrFromDb = (row: OKRRow, keyResults: KeyResult[]): OKR => ({
   keyResults,
   startDate: row.start_date,
   endDate: row.end_date,
+  visibility: asInheritableVisibility(row.visibility),
 });
 
 // ⚠️ Ne JAMAIS émettre user_id ici (mass-assignment V1) — il est ajouté
@@ -102,6 +106,7 @@ export const mapOkrToDb = (input: Partial<OKR>): OKRDbInput => {
   if (input.keyResults !== undefined) result.key_results = toJson(input.keyResults);
   if (input.startDate !== undefined) result.start_date = input.startDate;
   if (input.endDate !== undefined) result.end_date = input.endDate;
+  if (input.visibility !== undefined) result.visibility = input.visibility;
   return result;
 };
 

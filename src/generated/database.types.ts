@@ -202,14 +202,14 @@ isOneToOne: false
                   ]
                 },"categories": {
                   Row: {
-                    "color": string,"created_at": string | null,"id": string,"name": string,"parent_id": string | null,"position": number,"user_id": string
+                    "color": string,"created_at": string | null,"id": string,"name": string,"parent_id": string | null,"position": number,"user_id": string,"visibility": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "color"?: string,"created_at"?: string | null,"id"?: string,"name": string,"parent_id"?: string | null,"position"?: number,"user_id": string
+                    "color"?: string,"created_at"?: string | null,"id"?: string,"name": string,"parent_id"?: string | null,"position"?: number,"user_id": string,"visibility"?: string | null
                   }
                   Update: {
-                    "color"?: string,"created_at"?: string | null,"id"?: string,"name"?: string,"parent_id"?: string | null,"position"?: number,"user_id"?: string
+                    "color"?: string,"created_at"?: string | null,"id"?: string,"name"?: string,"parent_id"?: string | null,"position"?: number,"user_id"?: string,"visibility"?: string | null
                   }
                   Relationships: [
                     {
@@ -386,14 +386,14 @@ isOneToOne: false
                   ]
                 },"habits": {
                   Row: {
-                    "color": string,"completions": NonNullable<Json>,"created_at": string | null,"description": string | null,"estimated_time": number,"frequency": string,"icon": string,"id": string,"name": string,"schedule_history": NonNullable<Json>,"scheduled_days": (number)[] | null,"updated_at": string | null,"user_id": string
+                    "color": string,"completions": NonNullable<Json>,"created_at": string | null,"description": string | null,"estimated_time": number,"frequency": string,"icon": string,"id": string,"name": string,"schedule_history": NonNullable<Json>,"scheduled_days": (number)[] | null,"updated_at": string | null,"user_id": string,"visibility": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "color"?: string,"completions"?: NonNullable<Json>,"created_at"?: string | null,"description"?: string | null,"estimated_time"?: number,"frequency"?: string,"icon"?: string,"id"?: string,"name": string,"schedule_history"?: NonNullable<Json>,"scheduled_days"?: (number)[] | null,"updated_at"?: string | null,"user_id": string
+                    "color"?: string,"completions"?: NonNullable<Json>,"created_at"?: string | null,"description"?: string | null,"estimated_time"?: number,"frequency"?: string,"icon"?: string,"id"?: string,"name": string,"schedule_history"?: NonNullable<Json>,"scheduled_days"?: (number)[] | null,"updated_at"?: string | null,"user_id": string,"visibility"?: string
                   }
                   Update: {
-                    "color"?: string,"completions"?: NonNullable<Json>,"created_at"?: string | null,"description"?: string | null,"estimated_time"?: number,"frequency"?: string,"icon"?: string,"id"?: string,"name"?: string,"schedule_history"?: NonNullable<Json>,"scheduled_days"?: (number)[] | null,"updated_at"?: string | null,"user_id"?: string
+                    "color"?: string,"completions"?: NonNullable<Json>,"created_at"?: string | null,"description"?: string | null,"estimated_time"?: number,"frequency"?: string,"icon"?: string,"id"?: string,"name"?: string,"schedule_history"?: NonNullable<Json>,"scheduled_days"?: (number)[] | null,"updated_at"?: string | null,"user_id"?: string,"visibility"?: string
                   }
                   Relationships: [
 
@@ -460,14 +460,14 @@ isOneToOne: false
                   ]
                 },"okrs": {
                   Row: {
-                    "category": string | null,"completed": boolean,"created_at": string | null,"description": string,"end_date": string,"id": string,"key_results": NonNullable<Json>,"progress": number,"start_date": string,"title": string,"updated_at": string | null,"user_id": string
+                    "category": string | null,"completed": boolean,"created_at": string | null,"description": string,"end_date": string,"id": string,"key_results": NonNullable<Json>,"progress": number,"start_date": string,"title": string,"updated_at": string | null,"user_id": string,"visibility": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "category"?: string | null,"completed"?: boolean,"created_at"?: string | null,"description"?: string,"end_date": string,"id"?: string,"key_results"?: NonNullable<Json>,"progress"?: number,"start_date": string,"title": string,"updated_at"?: string | null,"user_id": string
+                    "category"?: string | null,"completed"?: boolean,"created_at"?: string | null,"description"?: string,"end_date": string,"id"?: string,"key_results"?: NonNullable<Json>,"progress"?: number,"start_date": string,"title": string,"updated_at"?: string | null,"user_id": string,"visibility"?: string | null
                   }
                   Update: {
-                    "category"?: string | null,"completed"?: boolean,"created_at"?: string | null,"description"?: string,"end_date"?: string,"id"?: string,"key_results"?: NonNullable<Json>,"progress"?: number,"start_date"?: string,"title"?: string,"updated_at"?: string | null,"user_id"?: string
+                    "category"?: string | null,"completed"?: boolean,"created_at"?: string | null,"description"?: string,"end_date"?: string,"id"?: string,"key_results"?: NonNullable<Json>,"progress"?: number,"start_date"?: string,"title"?: string,"updated_at"?: string | null,"user_id"?: string,"visibility"?: string | null
                   }
                   Relationships: [
                     {
@@ -1054,16 +1054,44 @@ isOneToOne: false
                   Relationships: [
 
                   ]
-                },"profiles": {
+                },"profile_moderation": {
                   Row: {
-                    "account_type": string,"acquisition_campaign": string | null,"acquisition_source": string | null,"affiliate_id": string | null,"affiliate_slug": string | null,"affiliated_at": string | null,"avatar_url": string | null,"display_name": string | null,"email": string | null,"id": string,"last_seen_at": string | null,"updated_at": string | null
+                    "suspended_at": string,"suspended_by": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "account_type"?: string,"acquisition_campaign"?: string | null,"acquisition_source"?: string | null,"affiliate_id"?: string | null,"affiliate_slug"?: string | null,"affiliated_at"?: string | null,"avatar_url"?: string | null,"display_name"?: string | null,"email"?: string | null,"id": string,"last_seen_at"?: string | null,"updated_at"?: string | null
+                    "suspended_at"?: string,"suspended_by"?: string | null,"user_id": string
                   }
                   Update: {
-                    "account_type"?: string,"acquisition_campaign"?: string | null,"acquisition_source"?: string | null,"affiliate_id"?: string | null,"affiliate_slug"?: string | null,"affiliated_at"?: string | null,"avatar_url"?: string | null,"display_name"?: string | null,"email"?: string | null,"id"?: string,"last_seen_at"?: string | null,"updated_at"?: string | null
+                    "suspended_at"?: string,"suspended_by"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+
+                  ]
+                },"profile_reports": {
+                  Row: {
+                    "created_at": string,"handled_at": string | null,"id": string,"reason": string,"reporter_id": string,"target_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"handled_at"?: string | null,"id"?: string,"reason": string,"reporter_id": string,"target_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"handled_at"?: string | null,"id"?: string,"reason"?: string,"reporter_id"?: string,"target_id"?: string
+                  }
+                  Relationships: [
+
+                  ]
+                },"profiles": {
+                  Row: {
+                    "account_type": string,"acquisition_campaign": string | null,"acquisition_source": string | null,"affiliate_id": string | null,"affiliate_slug": string | null,"affiliated_at": string | null,"avatar_url": string | null,"default_visibility_habits": string,"default_visibility_okrs": string,"display_name": string | null,"email": string | null,"id": string,"last_seen_at": string | null,"public_profile": boolean,"stats_agenda_visibility": string,"stats_habits_visibility": string,"stats_kr_visibility": string,"stats_tasks_visibility": string,"updated_at": string | null,"username": string | null,"worktime_visibility": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_type"?: string,"acquisition_campaign"?: string | null,"acquisition_source"?: string | null,"affiliate_id"?: string | null,"affiliate_slug"?: string | null,"affiliated_at"?: string | null,"avatar_url"?: string | null,"default_visibility_habits"?: string,"default_visibility_okrs"?: string,"display_name"?: string | null,"email"?: string | null,"id": string,"last_seen_at"?: string | null,"public_profile"?: boolean,"stats_agenda_visibility"?: string,"stats_habits_visibility"?: string,"stats_kr_visibility"?: string,"stats_tasks_visibility"?: string,"updated_at"?: string | null,"username"?: string | null,"worktime_visibility"?: string
+                  }
+                  Update: {
+                    "account_type"?: string,"acquisition_campaign"?: string | null,"acquisition_source"?: string | null,"affiliate_id"?: string | null,"affiliate_slug"?: string | null,"affiliated_at"?: string | null,"avatar_url"?: string | null,"default_visibility_habits"?: string,"default_visibility_okrs"?: string,"display_name"?: string | null,"email"?: string | null,"id"?: string,"last_seen_at"?: string | null,"public_profile"?: boolean,"stats_agenda_visibility"?: string,"stats_habits_visibility"?: string,"stats_kr_visibility"?: string,"stats_tasks_visibility"?: string,"updated_at"?: string | null,"username"?: string | null,"worktime_visibility"?: string
                   }
                   Relationships: [
                     {
@@ -1242,14 +1270,14 @@ isOneToOne: false
                   ]
                 },"tasks": {
                   Row: {
-                    "bookmarked": boolean,"category": string | null,"collaborator_validations": Json | null,"completed": boolean,"completed_at": string | null,"created_at": string | null,"deadline": string | null,"description": string | null,"due_date": string | null,"estimated_time": number,"health": string | null,"id": string,"is_collaborative": boolean,"kr_id": string | null,"name": string,"pending_invites": (string)[] | null,"priority": number,"recurrence": string,"recurrence_parent_id": string | null,"status": string,"subtasks": NonNullable<Json>,"updated_at": string,"user_id": string
+                    "bookmarked": boolean,"category": string | null,"collaborator_validations": Json | null,"completed": boolean,"completed_at": string | null,"created_at": string | null,"deadline": string | null,"description": string | null,"due_date": string | null,"estimated_time": number,"health": string | null,"id": string,"is_collaborative": boolean,"kr_id": string | null,"name": string,"pending_invites": (string)[] | null,"priority": number,"recurrence": string,"recurrence_parent_id": string | null,"status": string,"subtasks": NonNullable<Json>,"updated_at": string,"user_id": string,"visibility": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "bookmarked"?: boolean,"category"?: string | null,"collaborator_validations"?: Json | null,"completed"?: boolean,"completed_at"?: string | null,"created_at"?: string | null,"deadline"?: string | null,"description"?: string | null,"due_date"?: string | null,"estimated_time"?: number,"health"?: string | null,"id"?: string,"is_collaborative"?: boolean,"kr_id"?: string | null,"name": string,"pending_invites"?: (string)[] | null,"priority"?: number,"recurrence"?: string,"recurrence_parent_id"?: string | null,"status"?: string,"subtasks"?: NonNullable<Json>,"updated_at"?: string,"user_id": string
+                    "bookmarked"?: boolean,"category"?: string | null,"collaborator_validations"?: Json | null,"completed"?: boolean,"completed_at"?: string | null,"created_at"?: string | null,"deadline"?: string | null,"description"?: string | null,"due_date"?: string | null,"estimated_time"?: number,"health"?: string | null,"id"?: string,"is_collaborative"?: boolean,"kr_id"?: string | null,"name": string,"pending_invites"?: (string)[] | null,"priority"?: number,"recurrence"?: string,"recurrence_parent_id"?: string | null,"status"?: string,"subtasks"?: NonNullable<Json>,"updated_at"?: string,"user_id": string,"visibility"?: string | null
                   }
                   Update: {
-                    "bookmarked"?: boolean,"category"?: string | null,"collaborator_validations"?: Json | null,"completed"?: boolean,"completed_at"?: string | null,"created_at"?: string | null,"deadline"?: string | null,"description"?: string | null,"due_date"?: string | null,"estimated_time"?: number,"health"?: string | null,"id"?: string,"is_collaborative"?: boolean,"kr_id"?: string | null,"name"?: string,"pending_invites"?: (string)[] | null,"priority"?: number,"recurrence"?: string,"recurrence_parent_id"?: string | null,"status"?: string,"subtasks"?: NonNullable<Json>,"updated_at"?: string,"user_id"?: string
+                    "bookmarked"?: boolean,"category"?: string | null,"collaborator_validations"?: Json | null,"completed"?: boolean,"completed_at"?: string | null,"created_at"?: string | null,"deadline"?: string | null,"description"?: string | null,"due_date"?: string | null,"estimated_time"?: number,"health"?: string | null,"id"?: string,"is_collaborative"?: boolean,"kr_id"?: string | null,"name"?: string,"pending_invites"?: (string)[] | null,"priority"?: number,"recurrence"?: string,"recurrence_parent_id"?: string | null,"status"?: string,"subtasks"?: NonNullable<Json>,"updated_at"?: string,"user_id"?: string,"visibility"?: string | null
                   }
                   Relationships: [
                     {
@@ -2072,6 +2100,24 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"_category_visibility":
+{ Args: { "p_category": string }; Returns: string
+                           },
+"_profile_habits":
+{ Args: { "p_levels": string[],"p_today": string,"p_user": string }; Returns: Json
+                           },
+"_profile_okrs":
+{ Args: { "p_levels": string[],"p_user": string }; Returns: Json
+                           },
+"_profile_tasks":
+{ Args: { "p_levels": string[],"p_user": string }; Returns: Json
+                           },
+"_weekly_stats":
+{ Args: { "p_now": string,"p_user": string }; Returns: Json
+                           },
+"_work_time_days":
+{ Args: { "p_today": string,"p_user": string }; Returns: Json
+                           },
 "accept_shared_task":
 { Args: { "p_task_id": string }; Returns: undefined
                            },
@@ -2119,6 +2165,9 @@ isOneToOne: false
 "admin_allowlisted":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"admin_set_profile_suspension":
+{ Args: { "p_suspend": boolean,"p_user": string }; Returns: undefined
+                           },
 "admin_stats_excluded_uids":
 { Args: Record<PropertyKey, never>; Returns: (string)[]
                            },
@@ -2133,6 +2182,9 @@ isOneToOne: false
                            },
 "affiliate_process":
 { Args: { "p_rec": Omit<Database["public"]['Tables']["payment_records"]['Row'], Database["public"]['Tables']["payment_records"]['ComputedFields']> }; Returns: boolean
+                           },
+"available_username":
+{ Args: { "p_base": string }; Returns: string
                            },
 "build_org_activity_report":
 { Args: { "p_day": string,"p_org": string,"p_team": string,"p_tz": string }; Returns: Json
@@ -2264,6 +2316,9 @@ isOneToOne: false
                            },
 "get_admin_onboarding_funnel":
 { Args: { "p_days"?: number }; Returns: Json
+                           },
+"get_admin_profile_reports":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "get_admin_revenue":
 { Args: { "p_days"?: number }; Returns: Json
@@ -2492,6 +2547,9 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"get_profile":
+{ Args: { "p_today"?: string,"p_user"?: string,"p_username"?: string }; Returns: Json
+                           },
 "get_public_weekly_share":
 { Args: { "p_token": string }; Returns: Json
                            },
@@ -2568,6 +2626,9 @@ isOneToOne: false
 "is_org_member":
 { Args: { "p_org": string }; Returns: boolean
                            },
+"is_reserved_username":
+{ Args: { "p": string }; Returns: boolean
+                           },
 "leave_organization":
 { Args: { "p_org": string }; Returns: undefined
                            },
@@ -2608,6 +2669,9 @@ isOneToOne: false
                            },
 "my_team_project_ids":
 { Args: { "p_org": string }; Returns: string[]
+                           },
+"name_for_username":
+{ Args: { "p_display_name": string,"p_email": string }; Returns: string
                            },
 "notify_kr_due":
 { Args: Record<PropertyKey, never>; Returns: number
@@ -2738,6 +2802,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"report_profile":
+{ Args: { "p_reason": string,"p_username": string }; Returns: undefined
+                           },
 "request_join_organization":
 { Args: { "p_code": string }; Returns: {
               "org_name": string
@@ -2801,6 +2868,9 @@ isOneToOne: false
               "detail": string,"id": string,"kind": string,"label": string,"parent_id": string
             }[]
                            },
+"send_friend_request_by_username":
+{ Args: { "p_username": string }; Returns: string
+                           },
 "set_member_access":
 { Args: { "p_expires_at"?: string,"p_org": string,"p_suspended": boolean,"p_user": string }; Returns: undefined
                            },
@@ -2815,6 +2885,9 @@ isOneToOne: false
                            },
 "shares_org_with":
 { Args: { "p_target": string }; Returns: boolean
+                           },
+"suggest_my_username":
+{ Args: Record<PropertyKey, never>; Returns: string
                            },
 "task_dependency_would_cycle":
 { Args: { "p_depends_on_id": string,"p_task_id": string }; Returns: boolean
@@ -2930,6 +3003,9 @@ isOneToOne: false
                            },
 "trash_team_task":
 { Args: { "p_task": string }; Returns: undefined
+                           },
+"username_from_name":
+{ Args: { "p_name": string }; Returns: string
                            },
 "verify_payment_chain":
 { Args: Record<PropertyKey, never>; Returns: {

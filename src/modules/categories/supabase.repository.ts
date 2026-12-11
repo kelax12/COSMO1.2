@@ -10,6 +10,7 @@ import { Category, CreateCategoryInput, UpdateCategoryInput } from './types';
 import { warnIfTruncated } from '@/lib/pagination.warning';
 import type { CreateOptions } from '@/lib/restore-id';
 import { asInsert, type DbPatch } from '@/lib/db-contract';
+import { asInheritableVisibility } from '@/lib/visibility';
 
 // ═══════════════════════════════════════════════════════════════════
 // DB ROW TYPES (snake_case - matches Supabase table schema)
@@ -26,6 +27,8 @@ interface CategoryRow {
   position: number;
   user_id?: string;
   created_at?: string | null;
+  /** Mig. 269 : absente d'une ligne servie avant la migration. */
+  visibility?: string | null;
 }
 
 /** Ce que `mapToDb` émet : sans `id` ni `user_id` (whitelist, faille V1). */
@@ -120,6 +123,7 @@ export class SupabaseCategoriesRepository implements ICategoriesRepository {
       color: row.color,
       parentId: row.parent_id ?? null,
       position: row.position ?? 0,
+      visibility: asInheritableVisibility(row.visibility),
     };
   }
 
@@ -137,6 +141,7 @@ export class SupabaseCategoriesRepository implements ICategoriesRepository {
     if (input.color !== undefined) result.color = input.color;
     if (input.parentId !== undefined) result.parent_id = input.parentId;
     if (input.position !== undefined) result.position = input.position;
+    if (input.visibility !== undefined) result.visibility = input.visibility;
     return result;
   }
 }

@@ -1,3 +1,5 @@
+import type { Visibility } from '@/lib/visibility';
+
 
 // ═══════════════════════════════════════════════════════════════════
 // OKRS MODULE - Type Definitions
@@ -36,6 +38,8 @@ export interface OKR {
   keyResults: KeyResult[];
   startDate: string;
   endDate: string;
+  /** Visibilité sur le profil (mig. 269) : `null` = comme la catégorie. */
+  visibility?: Visibility | null;
 }
 
 /**

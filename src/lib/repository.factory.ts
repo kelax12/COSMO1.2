@@ -45,6 +45,7 @@ import type { ITeamListsRepository } from '@/modules/team-lists/repository';
 import { SupabaseTeamListsRepository } from '@/modules/team-lists/supabase.repository';
 import type { IStatsRepository } from '@/modules/stats/repository';
 import type { IWeeklyShareRepository } from '@/modules/weekly-share/repository';
+import type { IProfileRepository } from '@/modules/profile/repository';
 import { SupabaseStatsRepository } from '@/modules/stats/supabase.repository';
 // Écrans rares : interfaces seules ici, les deux implémentations arrivent par `import()`.
 import type { IOrgGovernanceRepository } from '@/modules/organizations/governance.repository';
@@ -271,3 +272,25 @@ export function clearDemoStorage(): void {
     }
   }
 }
+
+/**
+ * Profil social (mig. 269). En démo, le profil du compte démo se construit à
+ * partir des dépôts des autres modules, injectés ici comme pour les stats.
+ * Production `lazy` : écran rare, hors du chunk d'entrée.
+ */
+export const getProfileRepository = defineRepository<IProfileRepository>(
+  lazy(() =>
+    demoModule().then((m) =>
+      m.createDemoProfileRepository({
+        tasks: getTasksRepository(),
+        events: getEventsRepository(),
+        habits: getHabitsRepository(),
+        okrs: getOKRsRepository(),
+        krCompletions: getKRCompletionsRepository(),
+        categories: getCategoriesRepository(),
+        friends: getFriendsRepository(),
+      }),
+    ),
+  ),
+  lazy(() => import('@/modules/profile/supabase.repository').then((m) => new m.SupabaseProfileRepository())),
+);

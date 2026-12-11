@@ -1,3 +1,5 @@
+import type { Visibility } from '@/lib/visibility';
+
 /** Récurrence d'une tâche (#26) : à la complétion, l'occurrence suivante est générée. */
 export type TaskRecurrence = 'none' | 'daily' | 'weekly' | 'monthly';
 
@@ -22,6 +24,9 @@ export interface Task {
   bookmarked: boolean;
   completed: boolean;
   completedAt?: string;
+  /** Visibilité sur le profil (mig. 269) : `null` = comme la catégorie. Absent
+   *  d'une ligne servie avant la migration. Réglée par le seul propriétaire. */
+  visibility?: Visibility | null;
   subtasks?: Subtask[];
   /** Id du Key Result OKR auquel la tâche contribue (#28). */
   krId?: string;

@@ -62,7 +62,14 @@
     "domain_taken": "Ovu je domenu već potvrdila druga tvrtka.",
     "email_domain_not_allowed": "Ova tvrtka poziva samo adrese sa svojih potvrđenih domena.",
     "open_link_not_allowed": "Ova tvrtka prihvaća samo imenske pozivnice na svoje potvrđene domene: ova otvorena poveznica ne može se upotrijebiti.",
-    "empty_message": "Poruka je prazna: napišite nešto prije slanja."
+    "empty_message": "Poruka je prazna: napišite nešto prije slanja.",
+    "username_reserved": "Ovo korisničko ime je rezervirano. Odaberi drugo.",
+    "username_taken": "Ovo korisničko ime je već zauzeto. Odaberi drugo.",
+    "friend_user_not_found": "Nijedan račun ne odgovara ovom korisničkom imenu.",
+    "already_friends": "Već ste prijatelji.",
+    "rate_limited": "Previše zahtjeva danas. Pokušaj ponovno sutra.",
+    "admin_required": "Ovo mogu učiniti samo administratori Cosma.",
+    "visibility_owner_only": "Samo vlasnik ovog zadatka može promijeniti njegovu vidljivost."
   },
   "validation": {
     "fallback": "Nevaljani podaci",

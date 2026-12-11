@@ -62,7 +62,14 @@
     "domain_taken": "Ce domaine est déjà vérifié par une autre entreprise.",
     "email_domain_not_allowed": "Cette entreprise n'invite que des adresses de ses domaines vérifiés.",
     "open_link_not_allowed": "Cette entreprise n'accepte que des invitations nominatives à ses domaines vérifiés : ce lien ouvert ne peut pas être utilisé.",
-    "empty_message": "Le message est vide : écrivez quelque chose avant d'envoyer."
+    "empty_message": "Le message est vide : écrivez quelque chose avant d'envoyer.",
+    "username_reserved": "Ce pseudo est réservé. Choisis-en un autre.",
+    "username_taken": "Ce pseudo est déjà pris. Choisis-en un autre.",
+    "friend_user_not_found": "Aucun compte ne correspond à ce pseudo.",
+    "already_friends": "Vous êtes déjà amis.",
+    "rate_limited": "Trop de demandes aujourd'hui. Réessaie demain.",
+    "admin_required": "Cette action est réservée à l'administration de Cosmo.",
+    "visibility_owner_only": "Seul le propriétaire de cette tâche peut changer sa visibilité."
   },
   "validation": {
     "fallback": "Données invalides",

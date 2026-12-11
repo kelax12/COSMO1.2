@@ -37,6 +37,9 @@ export const createTaskSchema = z.object({
   collaboratorValidations: z.record(z.string(), z.boolean()).optional(),
   sharedBy: z.string().optional(),
   userId: z.string().optional(),
+  // Visibilité sur le profil (mig. 269) : null = comme la catégorie. Sans cette
+  // ligne, zod retirerait le champ et le réglage ne partirait jamais en base.
+  visibility: z.enum(['private', 'friends', 'public']).nullable().optional(),
 });
 
 // Mise à jour : tous les champs facultatifs (partial).
