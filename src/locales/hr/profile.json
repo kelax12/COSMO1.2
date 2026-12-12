@@ -102,5 +102,25 @@
     "week": "Tjedan od {{from}} do {{to}}",
     "previous": "Prethodni tjedan",
     "next": "Sljedeći tjedan"
+  },
+  "public": {
+    "private": "Ovaj profil je privatan.",
+    "madeWith": "Izrađeno s Cosmom",
+    "report": "Prijavi",
+    "editOwn": "Uredi moj profil"
+  },
+  "report": {
+    "title": "Prijavi @{{username}}",
+    "body": "Odaberite razlog. Prijave se pregledavaju ručno; osoba ne dobiva obavijest.",
+    "reasonLabel": "Razlog",
+    "reason": {
+      "offensive": "Uvredljiv sadržaj",
+      "impersonation": "Lažno predstavljanje",
+      "spam": "Neželjeni sadržaj",
+      "other": "Ostalo"
+    },
+    "cancel": "Odustani",
+    "submit": "Prijavi",
+    "sent": "Prijava je poslana. Hvala."
   }
 }

@@ -7,6 +7,8 @@
 
 `hebdo.ts` : page publique du partage hebdo (`/hebdo/:token`, réécriture `vercel.json`, mig. `268`), runtime `edge`. Sert `app.html` avec titre, OG et `X-Robots-Tag` du rapport, lus par la RPC publique `get_public_weekly_share` avec la clé PUBLIQUE (jamais la secrète) ; `noindex` sauf si la RPC rend `indexable`.
 
+`profile-page.ts` : page publique `/@pseudo` (réécriture `vercel.json`, mig. `269`), runtime `edge`, même gabarit (`injectMeta` de `hebdo.ts`). Lit `get_profile` avec la clé PUBLIQUE ; `index` si l'interrupteur public est ON, sinon `noindex` ; RPC NULL (inconnu, masqué) : 404 réel ; base injoignable : 200 `noindex`, jamais un faux 404.
+
 ## Ne pas casser
 
 - 🔴 Seul chemin d'écriture de `traffic_hits` : `track_hit` n'est exécutable que par `service_role` (mig. `223`). ❌ Jamais rendre `EXECUTE` à `anon` ou `authenticated` (ses filtres origine, taille, robots se contourneraient).

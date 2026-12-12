@@ -102,5 +102,25 @@
     "week": "Week of {{from}} to {{to}}",
     "previous": "Previous week",
     "next": "Next week"
+  },
+  "public": {
+    "private": "This profile is private.",
+    "madeWith": "Made with Cosmo",
+    "report": "Report",
+    "editOwn": "Edit my profile"
+  },
+  "report": {
+    "title": "Report @{{username}}",
+    "body": "Choose a reason. Reports are reviewed by hand; the person is not notified.",
+    "reasonLabel": "Reason",
+    "reason": {
+      "offensive": "Offensive content",
+      "impersonation": "Impersonation",
+      "spam": "Spam",
+      "other": "Other"
+    },
+    "cancel": "Cancel",
+    "submit": "Report",
+    "sent": "Report sent. Thank you."
   }
 }

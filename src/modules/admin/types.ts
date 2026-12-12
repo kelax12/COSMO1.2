@@ -194,3 +194,16 @@ export interface AdminUsageByFeature {
   minUsers: number;
   features: AdminFeatureUsage[];
 }
+
+/** Profil signalé (mig. 269, `get_admin_profile_reports`), un par cible. */
+export interface AdminProfileReport {
+  targetId: string;
+  username: string | null;
+  displayName: string | null;
+  /** Signalements non traités. */
+  openReports: number;
+  reasons: string[];
+  lastAt: string;
+  /** Profil masqué : 404 pour tous. */
+  suspended: boolean;
+}

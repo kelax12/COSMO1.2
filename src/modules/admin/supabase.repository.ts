@@ -12,6 +12,7 @@ import type {
   DailyPoint,
   AdminOnboardingFunnel,
   AdminUsageByFeature,
+  AdminProfileReport,
 } from './types';
 
 /** Signal de routing (compte non admin) — jamais toasté ni affiché. */
@@ -350,4 +351,45 @@ export async function fetchUsageByFeature(): Promise<AdminUsageByFeature | null>
       actions30d: f.actions_30d ?? null,
     })),
   };
+}
+
+interface RawProfileReport {
+  target_id: string;
+  username: string | null;
+  display_name: string | null;
+  open_reports: number | null;
+  reasons: string[] | null;
+  last_at: string;
+  suspended: boolean | null;
+}
+
+/**
+ * Profils signalés (mig. 269). `null` = migration non appliquée, comme
+ * `fetchUsageByFeature` : la carte le dit, le reste de la console s'affiche.
+ */
+export async function fetchProfileReports(): Promise<AdminProfileReport[] | null> {
+  const { data, error } = await supabase.rpc('get_admin_profile_reports');
+  if (error) {
+    if (error.code === '42501') throw new AdminForbiddenError();
+    if (error.code === '42883' || error.code === 'PGRST202') return null;
+    throw normalizeApiError(error);
+  }
+  return ((data ?? []) as unknown as RawProfileReport[]).map((r) => ({
+    targetId: r.target_id,
+    username: r.username,
+    displayName: r.display_name,
+    openReports: r.open_reports ?? 0,
+    reasons: r.reasons ?? [],
+    lastAt: r.last_at,
+    suspended: r.suspended === true,
+  }));
+}
+
+/** Masque (`true`) ou rétablit un profil ; la RPC exige `is_admin()`. */
+export async function setProfileSuspension(userId: string, suspend: boolean): Promise<void> {
+  const { error } = await supabase.rpc('admin_set_profile_suspension', { p_user: userId, p_suspend: suspend });
+  if (error) {
+    if (error.code === '42501') throw new AdminForbiddenError();
+    throw normalizeApiError(error);
+  }
 }

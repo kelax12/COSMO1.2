@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { useAuth } from '@/modules/auth/AuthContext';
 import { isSupabaseConfigured } from '@/lib/supabase';
@@ -11,8 +11,16 @@ import {
   type AssuranceLevel,
 } from '@/modules/auth/mfa';
 import { adminKeys } from './constants';
-import { fetchAdminStats, fetchIsAdmin, fetchOnboardingFunnel, fetchSupportStats, fetchUsageByFeature } from './supabase.repository';
-import type { AdminOnboardingFunnel, AdminStats, AdminSupport, AdminUsageByFeature } from './types';
+import {
+  fetchAdminStats,
+  fetchIsAdmin,
+  fetchOnboardingFunnel,
+  fetchProfileReports,
+  fetchSupportStats,
+  fetchUsageByFeature,
+  setProfileSuspension,
+} from './supabase.repository';
+import type { AdminOnboardingFunnel, AdminProfileReport, AdminStats, AdminSupport, AdminUsageByFeature } from './types';
 
 /**
  * Stats globales du dashboard admin. La RPC rejette (42501 →
@@ -81,6 +89,27 @@ export function useUsageByFeature() {
     enabled: isAuthenticated && !isDemo && isSupabaseConfigured,
     staleTime: 5 * 60 * 1000,
     retry: false,
+  });
+}
+
+/** Profils signalés (mig. 269) ; `null` = migration non appliquée. */
+export function useProfileReports() {
+  const { isAuthenticated, isDemo } = useAuth();
+  return useQuery<AdminProfileReport[] | null, Error>({
+    queryKey: adminKeys.profileReports(),
+    queryFn: fetchProfileReports,
+    enabled: isAuthenticated && !isDemo && isSupabaseConfigured,
+    staleTime: 60 * 1000,
+    retry: false,
+  });
+}
+
+/** Masquer / Rétablir un profil signalé. */
+export function useSetProfileSuspension() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ userId, suspend }: { userId: string; suspend: boolean }) => setProfileSuspension(userId, suspend),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: adminKeys.profileReports() }),
   });
 }
 

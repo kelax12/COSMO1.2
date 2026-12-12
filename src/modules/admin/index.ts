@@ -1,4 +1,4 @@
-export { useAdminStats, useIsAdmin, useAdminGate, useSupportStats, useOnboardingFunnel, useUsageByFeature } from './hooks';
+export { useAdminStats, useIsAdmin, useAdminGate, useSupportStats, useOnboardingFunnel, useUsageByFeature, useProfileReports, useSetProfileSuspension } from './hooks';
 export { adminKeys, ACQUISITION_GOALS } from './constants';
 export { AdminForbiddenError } from './supabase.repository';
 export {
@@ -33,4 +33,5 @@ export type {
   AdminFeatureUsage,
   AdminUsageByFeature,
   AdminSupport,
+  AdminProfileReport,
 } from './types';

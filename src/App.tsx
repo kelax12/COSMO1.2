@@ -87,6 +87,8 @@ const OrganizationOnboardingPage = lazyWithRetry(() => import('@/pages/Organizat
 const OrganizationPage = lazyWithRetry(() => import('@/pages/OrganizationPage'), ['csv', 'eventModal', 'okr', 'org', 'orgAdmin', 'orgGuide', 'overlays', 'portfolio', 'tasks']);
 const ClaimOrgInvitePage = lazyWithRetry(() => import('@/pages/ClaimOrgInvitePage'), ['org', 'overlays']);
 const NotFoundPage = lazyWithRetry(() => import('@/pages/NotFoundPage'), ['seo']);
+// Profil `@pseudo` public (mig. 269) : `seo` pour la page introuvable qu'il rend hors `@…`.
+const PublicProfilePage = lazyWithRetry(() => import('@/pages/PublicProfilePage'), ['overlays', 'profile', 'seo']);
 /** Page éditoriale : attend aussi le contenu de la langue chargé à part (croate). */
 const withContentLocale = <T,>(page: Promise<T>): Promise<T> =>
   Promise.all([page, loadContentLocale(localeStore.locale)]).then(([m]) => m);
@@ -373,6 +375,8 @@ const AppRoutes = () => {
     </Route>
 
     {/* Fallback */}
+    {/* Profil public `/@pseudo` (mig. 269) : segment dynamique, la page rend l'introuvable hors `@…`. */}
+    <Route path=":handle" element={<PublicPageWithSuspense><PublicProfilePage /></PublicPageWithSuspense>} />
     <Route path="*" element={<PublicPageWithSuspense><NotFoundPage /></PublicPageWithSuspense>} />
   </Routes>
   );

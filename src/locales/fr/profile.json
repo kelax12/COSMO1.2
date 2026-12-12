@@ -102,5 +102,25 @@
     "week": "Semaine du {{from}} au {{to}}",
     "previous": "Semaine précédente",
     "next": "Semaine suivante"
+  },
+  "public": {
+    "private": "Ce profil est privé.",
+    "madeWith": "Fait avec Cosmo",
+    "report": "Signaler",
+    "editOwn": "Modifier mon profil"
+  },
+  "report": {
+    "title": "Signaler @{{username}}",
+    "body": "Choisissez un motif. Le signalement est examiné à la main ; la personne n'est pas prévenue.",
+    "reasonLabel": "Motif",
+    "reason": {
+      "offensive": "Contenu choquant",
+      "impersonation": "Usurpation d'identité",
+      "spam": "Spam",
+      "other": "Autre"
+    },
+    "cancel": "Annuler",
+    "submit": "Signaler",
+    "sent": "Signalement envoyé. Merci."
   }
 }

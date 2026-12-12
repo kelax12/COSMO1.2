@@ -133,5 +133,21 @@
   "usageFeature_org_active": "Entreprises actives",
   "usageFeature_team_tasks": "Tâches d'équipe",
   "usageFeature_team_projects": "Projets d'équipe",
-  "featureUsageNotInstalled": "Mesure non installée : la migration 266 n'est pas appliquée."
+  "featureUsageNotInstalled": "Mesure non installée : la migration 266 n'est pas appliquée.",
+  "reportsTitle": "Signalements",
+  "reportsNote": "Profils @pseudo signalés. Masquer rend le profil introuvable pour tous.",
+  "reportsNotInstalled": "Migration 269 non appliquée.",
+  "reportsEmpty": "Aucun signalement.",
+  "reportsSuspended": "masqué",
+  "reportsLine_one": "{{count}} signalement ouvert · {{reasons}} · {{date}}",
+  "reportsLine_many": "{{count}} signalements ouverts · {{reasons}} · {{date}}",
+  "reportsLine_other": "{{count}} signalements ouverts · {{reasons}} · {{date}}",
+  "reportsHide": "Masquer",
+  "reportsRestore": "Rétablir",
+  "reportsHidden": "Profil masqué",
+  "reportsRestored": "Profil rétabli",
+  "reportReason_offensive": "choquant",
+  "reportReason_impersonation": "usurpation",
+  "reportReason_spam": "spam",
+  "reportReason_other": "autre"
 }

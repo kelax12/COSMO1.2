@@ -133,5 +133,21 @@
   "usageFeature_org_active": "Aktivne tvrtke",
   "usageFeature_team_tasks": "Timski zadaci",
   "usageFeature_team_projects": "Timski projekti",
-  "featureUsageNotInstalled": "Mjerenje nije instalirano: migracija 266 nije primijenjena."
+  "featureUsageNotInstalled": "Mjerenje nije instalirano: migracija 266 nije primijenjena.",
+  "reportsTitle": "Prijave",
+  "reportsNote": "Prijavljeni @profili. Skrivanje čini profil nedostupnim svima.",
+  "reportsNotInstalled": "Migracija 269 nije primijenjena.",
+  "reportsEmpty": "Nema prijava.",
+  "reportsSuspended": "skriven",
+  "reportsLine_one": "{{count}} otvorena prijava · {{reasons}} · {{date}}",
+  "reportsLine_few": "{{count}} otvorene prijave · {{reasons}} · {{date}}",
+  "reportsLine_other": "{{count}} otvorenih prijava · {{reasons}} · {{date}}",
+  "reportsHide": "Sakrij",
+  "reportsRestore": "Vrati",
+  "reportsHidden": "Profil je skriven",
+  "reportsRestored": "Profil je vraćen",
+  "reportReason_offensive": "uvredljivo",
+  "reportReason_impersonation": "lažno predstavljanje",
+  "reportReason_spam": "neželjeno",
+  "reportReason_other": "ostalo"
 }

@@ -133,5 +133,20 @@
   "usageFeature_org_active": "Active companies",
   "usageFeature_team_tasks": "Team tasks",
   "usageFeature_team_projects": "Team projects",
-  "featureUsageNotInstalled": "Measure not installed: migration 266 is not applied."
+  "featureUsageNotInstalled": "Measure not installed: migration 266 is not applied.",
+  "reportsTitle": "Reports",
+  "reportsNote": "Reported @username profiles. Hiding makes the profile unavailable to everyone.",
+  "reportsNotInstalled": "Migration 269 not applied.",
+  "reportsEmpty": "No reports.",
+  "reportsSuspended": "hidden",
+  "reportsLine_one": "{{count}} open report · {{reasons}} · {{date}}",
+  "reportsLine_other": "{{count}} open reports · {{reasons}} · {{date}}",
+  "reportsHide": "Hide",
+  "reportsRestore": "Restore",
+  "reportsHidden": "Profile hidden",
+  "reportsRestored": "Profile restored",
+  "reportReason_offensive": "offensive",
+  "reportReason_impersonation": "impersonation",
+  "reportReason_spam": "spam",
+  "reportReason_other": "other"
 }
