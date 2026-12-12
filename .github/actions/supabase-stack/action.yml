@@ -22,8 +22,13 @@ runs:
         restants() { docker ps -aq --filter "label=com.supabase.cli.project=${PROJET}"; }
         case "$ACTION" in
           start)
+            # Les ports de la stack (54320-54329) sont dans la plage ephemere de Linux :
+            # une connexion sortante du runner (pull d image) pouvait tenir 54322 et faire
+            # echouer les deux essais en « address already in use ». On les reserve.
+            sudo sysctl -q -w net.ipv4.ip_local_reserved_ports=54320-54329 || echo "::warning title=supabase-start::reservation des ports 54320-54329 impossible"
             if supabase start; then exit 0; fi
             echo "::warning title=supabase-start::premier demarrage en echec (infrastructure du runner), nettoyage puis un second essai"
+            echo "Sockets sur les ports de la stack :"; sudo ss -tanp '( sport >= :54320 and sport <= :54329 )' || true
             supabase stop --no-backup || true
             restants | xargs -r docker rm -f || true
             sleep 10
