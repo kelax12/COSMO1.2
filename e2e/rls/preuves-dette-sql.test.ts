@@ -22,7 +22,7 @@ import { describe, it, expect, afterAll } from 'vitest';
 import { connecter } from './catalogue';
 
 // `dossier` : `supabase/migration-differee` pour une migration écrite mais pas
-// encore rejouée (253, retrait de `tasks.deadline` ; 256, retrait de `habits.completions`).
+// encore rejouée (aucune à ce jour).
 // `depassee` : une migration suivante change le TYPE DE RETOUR d'une fonction
 // qu'elle crée (la rejouer par-dessus lève « cannot change return type »), ou
 // fond sa policy dans une policy commune (la rejouer en recréerait une seconde
@@ -39,17 +39,17 @@ const PREUVES: { preuve: string; migration: string; dossier?: string; depassee?:
     depassee: 'mig. 254 : get_my_habits et toggle_habit_completion_v2 rendent deux colonnes de plus ; '
       + 'la preuve 254 compare chaque habitude sans jours prévus au calcul de la 248, avant et après.' },
   // Échéance et priorité facultatives (PAR-01, PAR-02), décision du 2026-11-09.
-  { preuve: '249.proof.sql', migration: '249_taches_echeance_priorite_facultatives.sql' },
+  { preuve: '249.proof.sql', depassee: 'mig. 253 : tasks.deadline est retirée ; verte sur base rejouée jusqu’à ce retrait', migration: '249_taches_echeance_priorite_facultatives.sql' },
   // `friend_requests` à la forme de la production (divergence FRIENDS-USER-ID).
   { preuve: '250.proof.sql', migration: '250_friend_requests_forme_prod.sql' },
-  { preuve: '251.proof.sql', migration: '251_taches_due_date.sql' },
-  { preuve: '253.proof.sql', migration: '253_taches_retrait_deadline.sql', dossier: 'supabase/migration-differee' },
+  { preuve: '251.proof.sql', depassee: 'mig. 253 : tasks.deadline est retirée ; verte sur base rejouée jusqu’à ce retrait', migration: '251_taches_due_date.sql' },
+  { preuve: '253.proof.sql', depassee: 'elle-même : la base rejouée n’a plus tasks.deadline ; jouée en préproduction éphémère (0 ECHEC) avant application', migration: '253_taches_retrait_deadline.sql' },
   // Jours prévus des habitudes : séries sur les seuls jours prévus, rien ne bouge sans réglage.
-  { preuve: '254.proof.sql', migration: '254_habit_scheduled_days.sql' },
+  { preuve: '254.proof.sql', depassee: 'mig. 256 : habits.completions est retirée ; verte sur base rejouée jusqu’à ce retrait', migration: '254_habit_scheduled_days.sql' },
   // DAT-02, phase « contract » : retrait de `habits.completions`, après bascule du front et du CLI.
-  { preuve: '256.proof.sql', migration: '256_habits_retrait_completions_json.sql', dossier: 'supabase/migration-differee' },
+  { preuve: '256.proof.sql', depassee: 'elle-même : la base rejouée n’a plus habits.completions ; jouée en préproduction éphémère (0 ECHEC) avant application', migration: '256_habits_retrait_completions_json.sql' },
   // TST-06 : le dépôt rejoué et la production convergent (NOT NULL, horodatages, index).
-  { preuve: '259.proof.sql', migration: '259_depot_egal_prod.sql' },
+  { preuve: '259.proof.sql', depassee: 'mig. 256 : habits.completions et la v1 du toggle sont retirées ; verte sur base rejouée jusqu’à ce retrait', migration: '259_depot_egal_prod.sql' },
   // `org_settings.locale` admet le croate (`hr`).
   { preuve: '263.proof.sql', migration: '263_org_settings_locale_hr.sql' },
   { preuve: '264.proof.sql', migration: '264_avatars_sans_listage.sql',

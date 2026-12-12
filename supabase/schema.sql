@@ -4404,7 +4404,6 @@ CREATE TABLE public.tasks (
     description text,
     priority integer DEFAULT 3 NOT NULL,
     category uuid,
-    deadline timestamp with time zone,
     estimated_time integer DEFAULT 30 NOT NULL,
     bookmarked boolean DEFAULT false NOT NULL,
     completed boolean DEFAULT false NOT NULL,
@@ -4440,13 +4439,6 @@ COMMENT ON COLUMN public.tasks.priority IS 'Priorité FACULTATIVE (mig. 249) : 1
 --
 
 COMMENT ON COLUMN public.tasks.category IS 'Catégorie de la tâche. NULL = aucune. FK vers categories(id), ON DELETE SET NULL : supprimer une catégorie détache, ne supprime jamais la tâche.';
-
-
---
--- Name: COLUMN tasks.deadline; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON COLUMN public.tasks.deadline IS 'ANCIENNE échéance (timestamptz), tenue d''accord avec due_date par trg_tasks_sync_echeance. Retirée par la mig. 253.';
 
 
 --
@@ -4502,7 +4494,7 @@ COMMENT ON COLUMN public.tasks.health IS 'État déclaré (mig. 214) : on_track,
 -- Name: COLUMN tasks.due_date; Type: COMMENT; Schema: public; Owner: -
 --
 
-COMMENT ON COLUMN public.tasks.due_date IS 'Échéance FACULTATIVE, un jour (mig. 251). NULL = aucune échéance. Remplace deadline (retirée par la mig. 253).';
+COMMENT ON COLUMN public.tasks.due_date IS 'Échéance FACULTATIVE, un jour (mig. 251). NULL = aucune échéance. Seule colonne d''échéance depuis la mig. 253.';
 
 
 --
@@ -5272,52 +5264,6 @@ COMMENT ON FUNCTION public.get_work_time_stats(p_ranges jsonb, p_tz text) IS 'Te
 
 
 --
--- Name: habit_completions_mirror(); Type: FUNCTION; Schema: public; Owner: -
---
-
-CREATE FUNCTION public.habit_completions_mirror() RETURNS trigger
-    LANGUAGE plpgsql
-    SET search_path TO ''
-    AS $$
-DECLARE
-  v_old jsonb := '{}'::jsonb;
-  v_on  date[];
-  v_off date[];
-BEGIN
-  IF TG_OP = 'UPDATE' THEN
-    v_old := COALESCE(OLD.completions, '{}'::jsonb);
-  END IF;
-
-  SELECT array_agg(d.day) FILTER (WHERE d.nv = 'true'::jsonb),
-         array_agg(d.day) FILTER (WHERE d.nv IS DISTINCT FROM 'true'::jsonb)
-    INTO v_on, v_off
-    FROM (
-      SELECT public.habit_day_from_key(COALESCE(n.key, o.key)) AS day, n.value AS nv
-        FROM jsonb_each(COALESCE(NEW.completions, '{}'::jsonb)) n
-        FULL JOIN jsonb_each(v_old) o ON o.key = n.key
-       WHERE n.value IS DISTINCT FROM o.value
-    ) d
-   WHERE d.day IS NOT NULL;
-
-  IF v_off IS NOT NULL THEN
-    DELETE FROM public.habit_completions c
-     WHERE c.habit_id = NEW.id
-       AND c.user_id = NEW.user_id
-       AND c.day = ANY (v_off);
-  END IF;
-
-  IF v_on IS NOT NULL THEN
-    INSERT INTO public.habit_completions (habit_id, user_id, day)
-    SELECT NEW.id, NEW.user_id, x.day FROM unnest(v_on) AS x(day)
-    ON CONFLICT (habit_id, user_id, day) DO NOTHING;
-  END IF;
-
-  RETURN NULL;
-END;
-$$;
-
-
---
 -- Name: habit_day_from_key(text); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -5342,7 +5288,7 @@ $_$;
 -- Name: FUNCTION habit_day_from_key(p_key text); Type: COMMENT; Schema: public; Owner: -
 --
 
-COMMENT ON FUNCTION public.habit_day_from_key(p_key text) IS 'Cle YYYY-MM-DD de habits.completions vers une date, ou NULL si ce n est pas une date reelle. Ne leve jamais (mig. 248).';
+COMMENT ON FUNCTION public.habit_day_from_key(p_key text) IS 'Cle YYYY-MM-DD vers une date, ou NULL si ce n est pas une date reelle. Ne leve jamais (mig. 248).';
 
 
 --
@@ -8988,33 +8934,6 @@ COMMENT ON FUNCTION public.task_dependency_would_cycle(p_task_id uuid, p_depends
 
 
 --
--- Name: tasks_sync_echeance(); Type: FUNCTION; Schema: public; Owner: -
---
-
-CREATE FUNCTION public.tasks_sync_echeance() RETURNS trigger
-    LANGUAGE plpgsql
-    SET search_path TO ''
-    AS $$
-BEGIN
-  IF TG_OP = 'INSERT' THEN
-    IF NEW.due_date IS NULL AND NEW.deadline IS NOT NULL THEN
-      NEW.due_date := public.echeance_jour(NEW.deadline);
-    ELSIF NEW.due_date IS NOT NULL AND NEW.deadline IS NULL THEN
-      NEW.deadline := NEW.due_date::timestamp AT TIME ZONE 'Europe/Paris';
-    END IF;
-  ELSIF NEW.due_date IS DISTINCT FROM OLD.due_date
-        AND NEW.deadline IS NOT DISTINCT FROM OLD.deadline THEN
-    NEW.deadline := NEW.due_date::timestamp AT TIME ZONE 'Europe/Paris';
-  ELSIF NEW.deadline IS DISTINCT FROM OLD.deadline
-        AND NEW.due_date IS NOT DISTINCT FROM OLD.due_date THEN
-    NEW.due_date := public.echeance_jour(NEW.deadline);
-  END IF;
-  RETURN NEW;
-END;
-$$;
-
-
---
 -- Name: team_automation_before_write(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -9336,83 +9255,6 @@ $$;
 
 
 --
--- Name: habits; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.habits (
-    id uuid DEFAULT gen_random_uuid() NOT NULL,
-    user_id uuid NOT NULL,
-    name text NOT NULL,
-    description text,
-    frequency text DEFAULT 'daily'::text NOT NULL,
-    estimated_time integer DEFAULT 15 NOT NULL,
-    color text DEFAULT '#10B981'::text NOT NULL,
-    icon text DEFAULT '⭐'::text NOT NULL,
-    completions jsonb DEFAULT '{}'::jsonb NOT NULL,
-    created_at timestamp with time zone DEFAULT now(),
-    updated_at timestamp with time zone DEFAULT now(),
-    scheduled_days smallint[],
-    schedule_history jsonb DEFAULT '[]'::jsonb NOT NULL,
-    CONSTRAINT habits_frequency_check CHECK ((frequency = ANY (ARRAY['daily'::text, 'weekly'::text, 'monthly'::text]))),
-    CONSTRAINT habits_schedule_history_check CHECK (public.habit_schedule_history_valid(schedule_history)),
-    CONSTRAINT habits_scheduled_days_check CHECK (((scheduled_days IS NULL) OR (((cardinality(scheduled_days) >= 1) AND (cardinality(scheduled_days) <= 7)) AND (scheduled_days <@ ARRAY[(0)::smallint, (1)::smallint, (2)::smallint, (3)::smallint, (4)::smallint, (5)::smallint, (6)::smallint]) AND (array_position(scheduled_days, NULL::smallint) IS NULL))))
-);
-
-
---
--- Name: COLUMN habits.scheduled_days; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON COLUMN public.habits.scheduled_days IS 'Jours prevus en vigueur, 0 = dimanche (EXTRACT(DOW)). NULL = tous les jours (mig. 254).';
-
-
---
--- Name: COLUMN habits.schedule_history; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON COLUMN public.habits.schedule_history IS 'Changements dates des jours prevus [{from, days}] : un jour se juge avec le reglage en vigueur ce jour-la, le passe n est jamais rejuge (mig. 254).';
-
-
---
--- Name: toggle_habit_completion(uuid, text); Type: FUNCTION; Schema: public; Owner: -
---
-
-CREATE FUNCTION public.toggle_habit_completion(p_habit_id uuid, p_date text) RETURNS public.habits
-    LANGUAGE plpgsql
-    SET search_path TO 'public', 'pg_temp'
-    AS $_$
-DECLARE
-  v_row public.habits;
-BEGIN
-  IF auth.uid() IS NULL THEN
-    RAISE EXCEPTION 'Not authenticated';
-  END IF;
-
-  IF p_date !~ '^\d{4}-\d{2}-\d{2}$' THEN
-    RAISE EXCEPTION 'Invalid date format (expected YYYY-MM-DD)';
-  END IF;
-
-  UPDATE public.habits
-  SET completions = jsonb_set(
-    COALESCE(completions, '{}'::jsonb),
-    ARRAY[p_date],
-    to_jsonb(NOT COALESCE((completions->>p_date)::boolean, false)),
-    true
-  )
-  WHERE id = p_habit_id
-    AND user_id = auth.uid()
-  RETURNING * INTO v_row;
-
-  IF v_row.id IS NULL THEN
-    RAISE EXCEPTION 'Habit not found';
-  END IF;
-
-  RETURN v_row;
-END;
-$_$;
-
-
---
 -- Name: toggle_habit_completion_v2(uuid, text, integer, date); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -9463,13 +9305,6 @@ BEGIN
     INSERT INTO public.habit_completions (habit_id, user_id, day)
     VALUES (v_id, v_uid, v_day);
   END IF;
-
-  -- Miroir de transition (mig. 248) : la colonne reste exacte pour ses
-  -- lecteurs (CLI, export, onglets anciens). Le trigger n'y trouve rien à refaire.
-  UPDATE public.habits h
-     SET completions = jsonb_set(COALESCE(h.completions, '{}'::jsonb),
-                                 ARRAY[p_date], to_jsonb(v_on), true)
-   WHERE h.id = v_id;
 
   RETURN QUERY
   WITH days AS (
@@ -9565,7 +9400,7 @@ $$;
 -- Name: FUNCTION toggle_habit_completion_v2(p_habit_id uuid, p_date text, p_days integer, p_today date); Type: COMMENT; Schema: public; Owner: -
 --
 
-COMMENT ON FUNCTION public.toggle_habit_completion_v2(p_habit_id uuid, p_date text, p_days integer, p_today date) IS 'Bascule d un jour dans habit_completions, sous verrou de la ligne d habitude, recopiee dans habits.completions le temps de la transition (mig. 248). Series sur les seuls jours PREVUS (mig. 254). `p_today` : date LOCALE du client (mig. 122).';
+COMMENT ON FUNCTION public.toggle_habit_completion_v2(p_habit_id uuid, p_date text, p_days integer, p_today date) IS 'Bascule d un jour dans habit_completions, sous verrou de la ligne d habitude (mig. 248). Series sur les seuls jours PREVUS (mig. 254). La colonne habits.completions n existe plus (mig. 256). `p_today` : date LOCALE du client (mig. 122).';
 
 
 --
@@ -10776,7 +10611,44 @@ CREATE TABLE public.habit_completions (
 -- Name: TABLE habit_completions; Type: COMMENT; Schema: public; Owner: -
 --
 
-COMMENT ON TABLE public.habit_completions IS 'DAT-02 : un jour coche par ligne (date LOCALE du client, fuseaux geles C-03). Absence = non coche. Lue par get_my_habits, toggle_habit_completion_v2 et get_work_time_stats (mig. 248). habits.completions en est le miroir le temps de la transition.';
+COMMENT ON TABLE public.habit_completions IS 'DAT-02 : un jour coche par ligne (date LOCALE du client, fuseaux geles C-03). Absence = non coche. Seule source de l historique des habitudes depuis la mig. 256 (habits.completions retiree).';
+
+
+--
+-- Name: habits; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.habits (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    user_id uuid NOT NULL,
+    name text NOT NULL,
+    description text,
+    frequency text DEFAULT 'daily'::text NOT NULL,
+    estimated_time integer DEFAULT 15 NOT NULL,
+    color text DEFAULT '#10B981'::text NOT NULL,
+    icon text DEFAULT '⭐'::text NOT NULL,
+    created_at timestamp with time zone DEFAULT now(),
+    updated_at timestamp with time zone DEFAULT now(),
+    scheduled_days smallint[],
+    schedule_history jsonb DEFAULT '[]'::jsonb NOT NULL,
+    CONSTRAINT habits_frequency_check CHECK ((frequency = ANY (ARRAY['daily'::text, 'weekly'::text, 'monthly'::text]))),
+    CONSTRAINT habits_schedule_history_check CHECK (public.habit_schedule_history_valid(schedule_history)),
+    CONSTRAINT habits_scheduled_days_check CHECK (((scheduled_days IS NULL) OR (((cardinality(scheduled_days) >= 1) AND (cardinality(scheduled_days) <= 7)) AND (scheduled_days <@ ARRAY[(0)::smallint, (1)::smallint, (2)::smallint, (3)::smallint, (4)::smallint, (5)::smallint, (6)::smallint]) AND (array_position(scheduled_days, NULL::smallint) IS NULL))))
+);
+
+
+--
+-- Name: COLUMN habits.scheduled_days; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.habits.scheduled_days IS 'Jours prevus en vigueur, 0 = dimanche (EXTRACT(DOW)). NULL = tous les jours (mig. 254).';
+
+
+--
+-- Name: COLUMN habits.schedule_history; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.habits.schedule_history IS 'Changements dates des jours prevus [{from, days}] : un jour se juge avec le reglage en vigueur ce jour-la, le passe n est jamais rejuge (mig. 254).';
 
 
 --
@@ -13914,13 +13786,6 @@ CREATE INDEX idx_tasks_created_at ON public.tasks USING btree (created_at DESC);
 
 
 --
--- Name: idx_tasks_deadline; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_tasks_deadline ON public.tasks USING btree (deadline);
-
-
---
 -- Name: idx_tasks_due_date; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -14936,13 +14801,6 @@ CREATE TRIGGER trg_habit_auto_tasks_user_id_immutable BEFORE UPDATE ON public.ha
 
 
 --
--- Name: habits trg_habit_completions_mirror; Type: TRIGGER; Schema: public; Owner: -
---
-
-CREATE TRIGGER trg_habit_completions_mirror AFTER INSERT OR UPDATE OF completions ON public.habits FOR EACH ROW EXECUTE FUNCTION public.habit_completions_mirror();
-
-
---
 -- Name: habit_completions trg_habit_completions_user_id_immutable; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -15227,13 +15085,6 @@ CREATE TRIGGER trg_sync_team_task_status BEFORE UPDATE ON public.team_tasks FOR 
 --
 
 CREATE TRIGGER trg_tasks_status_sync BEFORE INSERT OR UPDATE OF completed, status ON public.tasks FOR EACH ROW EXECUTE FUNCTION public.sync_task_status();
-
-
---
--- Name: tasks trg_tasks_sync_echeance; Type: TRIGGER; Schema: public; Owner: -
---
-
-CREATE TRIGGER trg_tasks_sync_echeance BEFORE INSERT OR UPDATE OF deadline, due_date ON public.tasks FOR EACH ROW EXECUTE FUNCTION public.tasks_sync_echeance();
 
 
 --
@@ -20169,14 +20020,6 @@ GRANT ALL ON FUNCTION public.get_work_time_stats(p_ranges jsonb, p_tz text) TO s
 
 
 --
--- Name: FUNCTION habit_completions_mirror(); Type: ACL; Schema: public; Owner: -
---
-
-REVOKE ALL ON FUNCTION public.habit_completions_mirror() FROM PUBLIC;
-GRANT ALL ON FUNCTION public.habit_completions_mirror() TO service_role;
-
-
---
 -- Name: FUNCTION habit_day_from_key(p_key text); Type: ACL; Schema: public; Owner: -
 --
 
@@ -21152,14 +20995,6 @@ GRANT ALL ON FUNCTION public.task_dependency_would_cycle(p_task_id uuid, p_depen
 
 
 --
--- Name: FUNCTION tasks_sync_echeance(); Type: ACL; Schema: public; Owner: -
---
-
-REVOKE ALL ON FUNCTION public.tasks_sync_echeance() FROM PUBLIC;
-GRANT ALL ON FUNCTION public.tasks_sync_echeance() TO service_role;
-
-
---
 -- Name: FUNCTION team_automation_before_write(); Type: ACL; Schema: public; Owner: -
 --
 
@@ -21238,24 +21073,6 @@ GRANT ALL ON FUNCTION public.team_task_validation_gate() TO service_role;
 
 REVOKE ALL ON FUNCTION public.team_task_webhook_events() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.team_task_webhook_events() TO service_role;
-
-
---
--- Name: TABLE habits; Type: ACL; Schema: public; Owner: -
---
-
-GRANT ALL ON TABLE public.habits TO anon;
-GRANT ALL ON TABLE public.habits TO authenticated;
-GRANT ALL ON TABLE public.habits TO service_role;
-
-
---
--- Name: FUNCTION toggle_habit_completion(p_habit_id uuid, p_date text); Type: ACL; Schema: public; Owner: -
---
-
-REVOKE ALL ON FUNCTION public.toggle_habit_completion(p_habit_id uuid, p_date text) FROM PUBLIC;
-GRANT ALL ON FUNCTION public.toggle_habit_completion(p_habit_id uuid, p_date text) TO authenticated;
-GRANT ALL ON FUNCTION public.toggle_habit_completion(p_habit_id uuid, p_date text) TO service_role;
 
 
 --
@@ -21631,6 +21448,15 @@ GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.habit_auto_tasks TO authentica
 
 GRANT ALL ON TABLE public.habit_completions TO service_role;
 GRANT SELECT,INSERT,DELETE ON TABLE public.habit_completions TO authenticated;
+
+
+--
+-- Name: TABLE habits; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.habits TO anon;
+GRANT ALL ON TABLE public.habits TO authenticated;
+GRANT ALL ON TABLE public.habits TO service_role;
 
 
 --

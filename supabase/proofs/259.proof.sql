@@ -105,6 +105,11 @@ BEGIN
 --     production ; `remove_friendship` passe en plus en `search_path = ''`
 --     (SECURITY DEFINER, noms déjà qualifiés), des deux côtés.
 --
+-- ⚠️ Mig. 256 (appliquée APRÈS celle-ci en production, rejouée AVANT elle sur une
+-- base vierge) : `habits.completions` et `toggle_habit_completion` n'existent plus.
+-- Ce fichier n'y touche donc plus ; en production il a posé le NOT NULL de la
+-- colonne et le corps de la v1, retirés depuis par la 256.
+--
 -- Rejouable : chaque instruction est idempotente. Appliquée d'un bloc
 -- (SQL editor ou `apply_migration`, une transaction). Une valeur NULL
 -- inattendue arrête tout AVANT la première modification.
@@ -120,7 +125,7 @@ BEGIN
     + (SELECT count(*) FROM public.events WHERE user_id IS NULL)
     + (SELECT count(*) FROM public.friends WHERE user_id IS NULL)
     + (SELECT count(*) FROM public.habits
-        WHERE user_id IS NULL OR color IS NULL OR completions IS NULL OR estimated_time IS NULL OR icon IS NULL)
+        WHERE user_id IS NULL OR color IS NULL OR estimated_time IS NULL OR icon IS NULL)
     + (SELECT count(*) FROM public.lists WHERE user_id IS NULL OR color IS NULL OR task_ids IS NULL)
     + (SELECT count(*) FROM public.okrs
         WHERE user_id IS NULL OR progress IS NULL OR completed IS NULL OR key_results IS NULL
@@ -145,7 +150,6 @@ ALTER TABLE public.friends    ALTER COLUMN user_id SET NOT NULL;
 ALTER TABLE public.habits
   ALTER COLUMN user_id SET NOT NULL,
   ALTER COLUMN color SET NOT NULL,
-  ALTER COLUMN completions SET NOT NULL,
   ALTER COLUMN estimated_time SET NOT NULL,
   ALTER COLUMN icon SET NOT NULL;
 
@@ -326,39 +330,7 @@ BEGIN
 END;
 $$;
 
-CREATE OR REPLACE FUNCTION public.toggle_habit_completion(p_habit_id uuid, p_date text) RETURNS public.habits
-    LANGUAGE plpgsql
-    SET search_path TO 'public', 'pg_temp'
-    AS $_$
-DECLARE
-  v_row public.habits;
-BEGIN
-  IF auth.uid() IS NULL THEN
-    RAISE EXCEPTION 'Not authenticated';
-  END IF;
-
-  IF p_date !~ '^\d{4}-\d{2}-\d{2}$' THEN
-    RAISE EXCEPTION 'Invalid date format (expected YYYY-MM-DD)';
-  END IF;
-
-  UPDATE public.habits
-  SET completions = jsonb_set(
-    COALESCE(completions, '{}'::jsonb),
-    ARRAY[p_date],
-    to_jsonb(NOT COALESCE((completions->>p_date)::boolean, false)),
-    true
-  )
-  WHERE id = p_habit_id
-    AND user_id = auth.uid()
-  RETURNING * INTO v_row;
-
-  IF v_row.id IS NULL THEN
-    RAISE EXCEPTION 'Habit not found';
-  END IF;
-
-  RETURN v_row;
-END;
-$_$;
+-- `toggle_habit_completion` (v1) : retirée par la 256, plus recréée ici.
 $mig$;
 
   -- ── 01 NOT NULL ───────────────────────────────────────────────────

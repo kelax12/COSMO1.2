@@ -63,8 +63,7 @@ const EXPORTS = {
       description: 'description',
       category: 'category',
       priority: 'priority',
-      deadline: 'deadline',
-      // Mig. 251 : le jour d'échéance, même donnée que `deadline` (retirée par la 253).
+      // Mig. 251 : le jour d'échéance ; seule colonne d'échéance depuis la 253.
       due_date: 'deadline',
       estimated_time: 'durationMin',
       recurrence: 'recurrence',
@@ -116,7 +115,6 @@ const EXPORTS = {
       estimated_time: 'durationMin',
       color: 'color',
       icon: 'icon',
-      completions: 'completions',
       created_at: 'createdAt', scheduled_days: 'scheduledDays', schedule_history: 'scheduleHistory',
     },
     exclu: {
@@ -124,6 +122,10 @@ const EXPORTS = {
       updated_at: 'Métadonnée technique.',
     },
   },
+  // Mig. 256 : seule source des jours cochés, en-tête `completions` de l'export des habitudes.
+  habit_completions: { fonction: 'exportHabitsCSV', exporte: { day: 'completions' }, exclu: {
+    habit_id: "Chaque jour sort sur la ligne de son habitude.", user_id: 'Identifiant interne du compte.',
+    created_at: "Métadonnée technique (heure d'écriture de la coche), pas une donnée fournie." } },
   events: {
     fonction: 'exportEventsCSV',
     exporte: {
@@ -275,8 +277,6 @@ const TABLES_NON_EXPORTEES = {
   account_inactivity_notices: "Date d'un avertissement de suppression pour inactivité (mig. 226, C-121), produite par le système. Un compte qui peut demander son export est, par définition, revenu : la ligne n'ouvre alors plus rien.",
   admin_users: "Allowlist d'administration, pas une donnée de compte.",
   habit_auto_tasks: "Option d'automatisation cochée sur une habitude (mig. 265), pas un contenu : les tâches qu'elle crée sortent par l'export des tâches.", weekly_shares: "Instantané agrégé de la semaine publié par l'auteur (mig. 268), calculé depuis ses tâches, habitudes et OKR, qui sortent déjà par leurs exports ; le réglage de partage (jeton, nom affiché) n'est pas un contenu.",
-  // ⚠️ Pas une exclusion de fond : la même donnée sort par `habits.completions`.
-  habit_completions: "Mêmes jours cochés que `habits.completions` (mig. 248), dont elle est la copie pendant la transition : ils sortent par `exportHabitsCSV` (en-tête `completions`). À faire entrer dans EXPORTS le jour où la colonne est retirée.",
   affiliate_contacts: "Fiche saisie par les affiliateurs (mig. 236), pas fournie par la personne (art. 20 : données fournies). Effacée avec le compte.",
   email_lookup_quota: 'Compteur anti-abus, technique.',
   org_member_permissions: "Droits accordés PAR l'organisation, pas fournis par la personne.",

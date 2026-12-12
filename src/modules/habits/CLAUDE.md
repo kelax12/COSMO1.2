@@ -27,7 +27,7 @@ Table en production (ledger 248 et 254). Une ligne par habitude et par jour COCH
 - 🔴 La carte `completions` ne porte que les jours cochés : décocher RETIRE la clé (`toggleCompletionDay`, `streak.ts`), en démo comme en cache optimiste. Jamais `false`. Règle commune des deux repositories : `completion-days.ts` (`checkedDays`, `isRealDayKey`).
 - ✅ Démo : `cosmo_demo_habit_completions` (`{ [habitId]: ['YYYY-MM-DD'] }`) est le pendant local de la table ; `cosmo_demo_habits` ne porte plus de carte. Une démo existante (ancien format) est reprise à la première lecture, sans perte (lecture seule si le stockage est plein). Supprimer une habitude supprime ses lignes.
 - ✅ Fuseau : la clé d'un jour est gelée à l'écriture ; seul `p_today` suit le fuseau courant. Tests : `local.completions.test.ts`, `supabase.repository.test.ts` § fuseau.
-- ⚠️ Transition : la colonne reste exacte côté base (la v2 la recopie, le trigger `habit_completions_mirror` recopie toute écriture de colonne), sauf pour un « Annuler » qui n'écrit plus que la table. Son retrait est la `256` (`supabase/migration-differee/`, preuve `256.proof.sql`) : ❌ l'appliquer avant sept jours de front livré et avant d'avoir relu la garde de sa tête. Reste à faire ce jour-là : `habit_completions` dans `EXPORTS` de `check-portability-export.mjs`.
+- ✅ `habit_completions` est la seule source de l'historique : la colonne `habits.completions`, son trigger miroir et la v1 du toggle sont retirés (mig. `256`). L'export RGPD lit la table (`EXPORTS` de `check-portability-export.mjs`).
 
 ## Jours prévus (mig. 254)
 

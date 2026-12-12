@@ -16,10 +16,10 @@ Regenerer : npm run contrat:generer (Docker, supabase start, node scripts/apply-
 
 | Mesure | Nombre |
 |---|---|
-| Fonctions | 256 |
+| Fonctions | 253 |
 | Executables par `anon` | 4 |
-| Executables par `authenticated` | 117 |
-| Executables par `service_role` | 249 |
+| Executables par `authenticated` | 116 |
+| Executables par `service_role` | 246 |
 | Droit accorde a `PUBLIC` | 0 |
 | SECURITY DEFINER | 161 |
 | SECURITY DEFINER sans `search_path` fige | 0 |
@@ -148,7 +148,6 @@ Aucune.
 | `get_team_project_task_stats(p_org uuid, p_today date)` | INVOKER | `""` | - | oui | oui | `src/modules/team-projects/supabase.access.ts`<br>~`src/components/organization/okr-execution.helpers.ts`<br>~`src/modules/team-projects/local.access.ts` |
 | `get_team_trash(p_org uuid)` | DEFINER | `""` | - | oui | oui | `src/modules/team-projects/supabase.repository.ts`<br>~`src/components/organization/TeamTrashDialog.tsx`<br>~`src/modules/team-projects/types.ts` |
 | `get_work_time_stats(p_ranges jsonb, p_tz text)` | INVOKER | `public` | - | oui | oui | `src/modules/stats/supabase.repository.ts`<br>~`src/modules/stats/repository.ts` |
-| `habit_completions_mirror()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `habit_day_from_key(p_key text)` | INVOKER | `""` | - | oui | oui | ~`src/modules/habits/completion-days.ts` |
 | `habit_day_scheduled(p_days smallint[], p_history jsonb, p_d date)` | INVOKER | `""` | - | oui | oui | - |
 | `habit_schedule_history_valid(p_history jsonb)` | INVOKER | `""` | - | oui | oui | - |
@@ -263,7 +262,6 @@ Aucune.
 | `sync_task_status()` (trigger) | INVOKER | `""` | - | - | oui | ~`src/modules/tasks/status-sync.ts`<br>~`src/modules/tasks/types.ts` |
 | `sync_team_task_status()` (trigger) | INVOKER | `""` | - | - | oui | ~`src/modules/team-projects/local.repository.ts` |
 | `task_dependency_would_cycle(p_task_id uuid, p_depends_on_id uuid)` | DEFINER | `""` | - | oui | oui | - |
-| `tasks_sync_echeance()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `team_automation_before_write()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `team_okr_trash_guard()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `team_project_dependency_before_insert()` (trigger) | INVOKER | `""` | - | - | oui | - |
@@ -274,7 +272,6 @@ Aucune.
 | `team_task_before_update()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `team_task_validation_gate()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `team_task_webhook_events()` (trigger) | INVOKER | `""` | - | - | oui | - |
-| `toggle_habit_completion(p_habit_id uuid, p_date text)` | INVOKER | `public, pg_temp` | - | oui | oui | - |
 | `toggle_habit_completion_v2(p_habit_id uuid, p_date text, p_days integer, p_today date)` | INVOKER | `""` | - | oui | oui | `src/modules/habits/supabase.repository.ts`<br>~`src/modules/habits/mappers.ts` |
 | `toggle_task_bookmark(p_task_id uuid)` | INVOKER | `public, pg_temp` | - | oui | oui | `src/modules/tasks/supabase.repository.ts` |
 | `toggle_task_complete(p_task_id uuid)` | INVOKER | `public, pg_temp` | - | oui | oui | - |

@@ -9,7 +9,7 @@
 | Fait | Valeur | Source |
 |---|---|---|
 | Edge Functions déployables | **17** | dossiers de `supabase/functions/` portant un `index.ts` (hors `_shared`) |
-| Migrations SQL | **241** | fichiers `NNN_*.sql` de `supabase/migration/` |
+| Migrations SQL | **243** | fichiers `NNN_*.sql` de `supabase/migration/` |
 | Dernière migration | **269** | plus grand préfixe numérique de `supabase/migration/` |
 | Workflows GitHub | **30** | fichiers de `.github/workflows/` |
 | dont planifiés | **22** | workflows portant un `schedule:` |
@@ -26,7 +26,7 @@
 | Tables du schéma `public` | **94** | `CREATE TABLE public.` dans `supabase/schema.sql` |
 | dont sous RLS | **94** | `ENABLE ROW LEVEL SECURITY` dans `supabase/schema.sql` |
 | Policies RLS | **216** | `CREATE POLICY` dans `supabase/schema.sql` |
-| Fonctions SQL de `public` | **256** | `CREATE FUNCTION public.` dans `supabase/schema.sql` |
+| Fonctions SQL de `public` | **253** | `CREATE FUNCTION public.` dans `supabase/schema.sql` |
 
 ## Se mesurent, ne s'écrivent pas
 
