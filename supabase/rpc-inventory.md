@@ -16,10 +16,10 @@ Regenerer : npm run contrat:generer (Docker, supabase start, node scripts/apply-
 
 | Mesure | Nombre |
 |---|---|
-| Fonctions | 277 |
+| Fonctions | 278 |
 | Executables par `anon` | 8 |
 | Executables par `authenticated` | 127 |
-| Executables par `service_role` | 270 |
+| Executables par `service_role` | 271 |
 | Droit accorde a `PUBLIC` | 3 |
 | SECURITY DEFINER | 175 |
 | SECURITY DEFINER sans `search_path` fige | 0 |
@@ -185,6 +185,7 @@ Aucune.
 | `log_team_task_activity()` (trigger) | DEFINER | `""` | - | - | oui | ~`src/modules/team-projects/local.repository.ts`<br>~`src/modules/team-projects/local.seed.ts`<br>~`src/modules/team-projects/types.ts` |
 | `log_team_task_creation()` (trigger) | DEFINER | `""` | - | - | oui | ~`src/modules/team-projects/types.ts` |
 | `manages_user(p_user uuid)` | DEFINER | `""` | - | oui | oui | - |
+| `mark_display_name_auto()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `member_departure_impact(p_org uuid, p_user uuid)` | DEFINER | `""` | - | oui | oui | `src/modules/organizations/governance.supabase.repository.ts`<br>~`src/components/organization/OffboardMemberDialog.tsx` |
 | `my_assign_targets(p_org uuid)` | DEFINER | `""` | - | oui | oui | ~`src/modules/organizations/permissions.ts` |
 | `my_managed_user_ids()` | DEFINER | `""` | - | oui | oui | - |

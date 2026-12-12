@@ -5467,7 +5467,10 @@ BEGIN
   RETURN jsonb_build_object(
     'id',             CASE WHEN v_owner OR v_friend THEN t.id END,
     'username',       t.username,
-    'display_name',   coalesce(t.display_name, t.username),
+    -- Hors propriétaire : jamais un nom posé depuis le début de l'e-mail
+    -- (`display_name_auto`), il le révélerait à qui énumère les pseudos `user_NNNNN`.
+    'display_name',   coalesce(CASE WHEN v_owner OR NOT t.display_name_auto THEN t.display_name END,
+                               t.username),
     'avatar_url',     t.avatar_url,
     'is_owner',       v_owner,
     'is_friend',      v_friend,
@@ -6358,6 +6361,27 @@ CREATE FUNCTION public.manages_user(p_user uuid) RETURNS boolean
   SELECT p_user IS NOT NULL
      AND p_user <> auth.uid()
      AND p_user = ANY (public.my_managed_user_ids());
+$$;
+
+
+--
+-- Name: mark_display_name_auto(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.mark_display_name_auto() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO ''
+    AS $$
+BEGIN
+  -- Un drapeau posé explicitement (service, migration) est respecté.
+  IF TG_OP = 'INSERT'
+     OR (NEW.display_name IS DISTINCT FROM OLD.display_name
+         AND NEW.display_name_auto IS NOT DISTINCT FROM OLD.display_name_auto) THEN
+    NEW.display_name_auto := NEW.display_name IS NOT NULL
+      AND public.name_for_username(NEW.display_name, NEW.email) IS NULL;
+  END IF;
+  RETURN NEW;
+END;
 $$;
 
 
@@ -12229,6 +12253,7 @@ CREATE TABLE public.profiles (
     stats_kr_visibility text DEFAULT 'private'::text NOT NULL,
     stats_agenda_visibility text DEFAULT 'private'::text NOT NULL,
     worktime_visibility text DEFAULT 'private'::text NOT NULL,
+    display_name_auto boolean DEFAULT false NOT NULL,
     CONSTRAINT profiles_account_type_check CHECK ((account_type = ANY (ARRAY['personal'::text, 'business'::text]))),
     CONSTRAINT profiles_acquisition_campaign_len CHECK (((acquisition_campaign IS NULL) OR (char_length(acquisition_campaign) <= 40))),
     CONSTRAINT profiles_acquisition_source_len CHECK (((acquisition_source IS NULL) OR (char_length(acquisition_source) <= 40))),
@@ -15575,6 +15600,13 @@ CREATE TRIGGER profile_moderation_prevent_user_id_change BEFORE UPDATE ON public
 --
 
 CREATE TRIGGER profiles_assign_username BEFORE INSERT ON public.profiles FOR EACH ROW EXECUTE FUNCTION public.assign_username_on_insert();
+
+
+--
+-- Name: profiles profiles_display_name_auto; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER profiles_display_name_auto BEFORE INSERT OR UPDATE OF display_name ON public.profiles FOR EACH ROW EXECUTE FUNCTION public.mark_display_name_auto();
 
 
 --
@@ -21417,6 +21449,14 @@ GRANT ALL ON FUNCTION public.log_team_task_creation() TO service_role;
 REVOKE ALL ON FUNCTION public.manages_user(p_user uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.manages_user(p_user uuid) TO authenticated;
 GRANT ALL ON FUNCTION public.manages_user(p_user uuid) TO service_role;
+
+
+--
+-- Name: FUNCTION mark_display_name_auto(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.mark_display_name_auto() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.mark_display_name_auto() TO service_role;
 
 
 --
