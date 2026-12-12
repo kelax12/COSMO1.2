@@ -32,8 +32,9 @@
 // ⚠️ Ce qu'il ne verra jamais : une phrase construite par concaténation, ou un
 // texte hors de `src/`. Le total est un PLANCHER, pas une preuve.
 // ═══════════════════════════════════════════════════════════════════
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { parcourirFichiers } from './ops-alert.mjs';
 
 const SKIP = /(__test__|showcase|\.test\.|\.spec\.)/;
 
@@ -46,16 +47,10 @@ const isSeedFile = (source) => /localizeSeed|seedOverlay|seedText|SEED_I18N|loca
 // Meme logique, pour la syntaxe quick-add (`quick-add-examples.ts`).
 const isLockedSyntaxFile = (source) => /QUICK_ADD_FR_ONLY_SYNTAX/.test(source);
 
-function walk(d, out = []) {
-  for (const e of readdirSync(d, { withFileTypes: true })) {
-    const p = join(d, e.name);
-    if (e.isDirectory()) {
-      if (e.name === 'locales') continue;
-      walk(p, out);
-    } else if (/\.tsx?$/.test(e.name) && !SKIP.test(p)) out.push(p);
-  }
-  return out;
-}
+const walk = (d) => parcourirFichiers(d, {
+  ignorerDossier: (n) => n === 'locales' || SKIP.test(n),
+  garder: (n) => /\.tsx?$/.test(n) && !SKIP.test(n),
+});
 
 // Toutes les voyelles accentuées (`â` omis jadis : « tâches » était invisible).
 const ACC = '[éèêëàâäçùûüôöîïœÉÈÊËÀÂÄÇÙÛÔÖÎÏŒ]';

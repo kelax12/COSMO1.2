@@ -40,7 +40,8 @@
 //    alors prouver qu'aucun code de ce dépôt ne l'appelle, et le dire.
 // ═══════════════════════════════════════════════════════════════════
 
-import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
+import { parcourirFichiers } from './ops-alert.mjs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -81,16 +82,10 @@ const SDK_SUSPECTS = /^(@?(datadog|posthog|segment|mixpanel|amplitude|intercom|h
 
 const IGNORES = new Set(['node_modules', 'dist', '.git', '.claude', '.worktrees', 'coverage', '__tests__']);
 
-function fichiers(dossier, exts, out = []) {
-  if (!existsSync(dossier)) return out;
-  for (const nom of readdirSync(dossier)) {
-    if (IGNORES.has(nom)) continue;
-    const p = join(dossier, nom);
-    if (statSync(p).isDirectory()) fichiers(p, exts, out);
-    else if (exts.some((e) => nom.endsWith(e)) && !/\.(test|spec|guard\.test)\./.test(nom)) out.push(p);
-  }
-  return out;
-}
+const fichiers = (dossier, exts) => (existsSync(dossier) ? parcourirFichiers(dossier, {
+  ignorerDossier: (n) => IGNORES.has(n),
+  garder: (n) => exts.some((e) => n.endsWith(e)) && !/\.(test|spec|guard\.test)\./.test(n),
+}) : []);
 
 function lire(p) {
   return readFileSync(p, 'utf8');

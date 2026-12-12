@@ -12,6 +12,7 @@
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from 'node:fs'
 import { join, sep } from 'node:path'
 import { execFileSync } from 'node:child_process'
+import { parcourirFichiers } from './ops-alert.mjs'
 
 const lireTexte = (chemin) => readFileSync(chemin, 'utf8').replace(/\r\n/g, '\n')
 const sousDossiers = (rep) =>
@@ -20,15 +21,7 @@ const fichiers = (rep, re) => (existsSync(rep) ? readdirSync(rep).filter((e) => 
 const compter = (texte, re) => (texte.match(re) ?? []).length
 
 const IGNORES = new Set(['node_modules', '.git', 'dist', 'coverage'])
-const marcher = (rep, sortie = []) => {
-  for (const e of existsSync(rep) ? readdirSync(rep) : []) {
-    if (IGNORES.has(e)) continue
-    const p = join(rep, e)
-    if (statSync(p).isDirectory()) marcher(p, sortie)
-    else sortie.push(p)
-  }
-  return sortie
-}
+const marcher = (rep) => (existsSync(rep) ? parcourirFichiers(rep, { ignorerDossier: (e) => IGNORES.has(e) }) : [])
 
 /** Fichiers suivis par git (le même ensemble en local et en CI), sinon parcours du disque. */
 function suivis(racine, dossier) {
@@ -67,16 +60,8 @@ export function juger(faits, plafonds) {
 const IGNORES_CLAUDE = new Set(['node_modules', '.git', 'dist', 'coverage', '.claude', '.worktrees', 'prive'])
 
 /** Les `CLAUDE.md` du dépôt (racine et dossiers), hors copies et dépendances. */
-function compterClaudeMd(rep) {
-  let n = 0
-  for (const e of existsSync(rep) ? readdirSync(rep) : []) {
-    if (IGNORES_CLAUDE.has(e)) continue
-    const p = join(rep, e)
-    if (statSync(p).isDirectory()) n += compterClaudeMd(p)
-    else if (e === 'CLAUDE.md') n += 1
-  }
-  return n
-}
+const compterClaudeMd = (rep) =>
+  existsSync(rep) ? parcourirFichiers(rep, { ignorerDossier: (e) => IGNORES_CLAUDE.has(e), garder: (e) => e === 'CLAUDE.md' }).length : 0
 
 /** Les faits, calculés depuis les fichiers du dépôt à `racine`. */
 export function calculerFaits(racine = process.cwd()) {
