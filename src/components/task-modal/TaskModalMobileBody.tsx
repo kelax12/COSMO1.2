@@ -423,7 +423,7 @@ const TaskModalMobileBody: React.FC<MobileBodyProps> = ({
           </div>
 
           {/* Statut et État (mig. 214) — édition : enregistrés à chaque choix. */}
-          {/* Statut et état, puis visibilité sur le profil (maquette 407, mig. 269, propriétaire seul). */}
+          {/* Statut et état, puis visibilité sur le profil (maquette 407, mig. 270, propriétaire seul). */}
           {!isCreating && taskId && <TaskStateCards taskId={taskId} />}
           <div className="h-4" />
 

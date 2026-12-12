@@ -1,5 +1,5 @@
 -- ═══════════════════════════════════════════════════════════════════
--- 269 · Profil social : pseudo, visibilité par élément, profil @pseudo,
+-- 270 · Profil social : pseudo, visibilité par élément, profil @pseudo,
 --       ajout d'ami par pseudo, signalement et suspension, « Votre activité »
 --
 -- Proposition : docs/propositions/2026-11-29-menu-compte-et-profil.md

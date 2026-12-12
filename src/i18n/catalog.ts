@@ -81,7 +81,7 @@ interface CatalogShapes {
   invite: Shape<'invite'>;
   /** Partage hebdo : réglage, rapport, page publique `/hebdo/:token`. */
   weeklyShare: Shape<'weeklyShare'>;
-  /** Profil social (mig. 269) : page Profil, grille du temps travaillé, mode « Modifier », pseudo. */
+  /** Profil social (mig. 270) : page Profil, grille du temps travaillé, mode « Modifier », pseudo. */
   profile: Shape<'profile'>;
   /** OKR — page, cartes, catégories, modales, check-in hebdo. */
   okr: Shape<'okr'>;

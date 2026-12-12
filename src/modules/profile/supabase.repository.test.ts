@@ -1,4 +1,4 @@
-// Repository profil (mig. 269) : la lecture passe par `get_profile` seule, les
+// Repository profil (mig. 270) : la lecture passe par `get_profile` seule, les
 // écritures par la ligne `profiles` du propriétaire ou la colonne `visibility`.
 // Ce que ces tests verrouillent : les arguments envoyés, la whitelist, et la
 // traduction des erreurs (pseudo pris, habitude sans niveau propre).

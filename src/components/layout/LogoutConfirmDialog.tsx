@@ -1,6 +1,6 @@
 // ═══════════════════════════════════════════════════════════════════
 // Confirmation de déconnexion du menu compte et de la feuille « Plus »
-// (mig. 269, lot 2). Même boîte et mêmes textes que celle des Paramètres
+// (mig. 270, lot 2). Même boîte et mêmes textes que celle des Paramètres
 // (`useAccountActions.confirmLogout`), en `common` : la page Paramètres et
 // son catalogue ne se chargent pas pour une déconnexion. En démo, « Quitter
 // la démo ».

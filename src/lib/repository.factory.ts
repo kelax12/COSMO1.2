@@ -274,7 +274,7 @@ export function clearDemoStorage(): void {
 }
 
 /**
- * Profil social (mig. 269). En démo, le profil du compte démo se construit à
+ * Profil social (mig. 270). En démo, le profil du compte démo se construit à
  * partir des dépôts des autres modules, injectés ici comme pour les stats.
  * Production `lazy` : écran rare, hors du chunk d'entrée.
  */

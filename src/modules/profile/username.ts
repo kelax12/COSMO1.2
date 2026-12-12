@@ -1,11 +1,11 @@
 // ═══════════════════════════════════════════════════════════════════
 // PROFILE MODULE - Pseudo : format, mots réservés, dérivation du nom
 //
-// ⚠️ Copie de la SQL de la mig. 269 (`is_reserved_username`,
+// ⚠️ Copie de la SQL de la mig. 270 (`is_reserved_username`,
 // `username_from_name`, `available_username`) : la démo et l'aide à la saisie
 // s'en servent, la base reste la frontière (CHECK, trigger, index unique).
 // Toute retouche d'un côté se reporte à l'autre ; `username.test.ts` fige les
-// cas de la preuve 269.
+// cas de la preuve 270.
 // ═══════════════════════════════════════════════════════════════════
 
 export const USERNAME_RE = /^[a-z0-9_]{3,20}$/;

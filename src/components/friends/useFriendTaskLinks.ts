@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════════════════════════════
 // Tâches liées à un ami : celles que je lui ai partagées, celles qu'il m'a
 // partagées. Sorti de `InboxMenu` (aperçu du retrait d'un ami) pour le profil
-// d'un ami (mig. 269, lot 4, « tâches partagées entre nous ») : un seul
+// d'un ami (mig. 270, lot 4, « tâches partagées entre nous ») : un seul
 // calcul pour les deux écrans.
 // ═══════════════════════════════════════════════════════════════════
 import { useMemo } from 'react';

@@ -51,7 +51,7 @@ import TouchTarget from '@/components/mobile/TouchTarget';
  */
 interface InboxMenuProps {
   /**
-   * Ancre externe (avatar du menu compte, mig. 269 lot 2) : pas de bouton
+   * Ancre externe (avatar du menu compte, mig. 270 lot 2) : pas de bouton
    * propre, l'ouverture est pilotée par `open` / `onOpenChange` et la bulle
    * s'ouvre à droite de l'ancre, alignée sur son bas. Sur mobile, la feuille
    * du bas reste la même.

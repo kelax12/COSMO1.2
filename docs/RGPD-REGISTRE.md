@@ -159,12 +159,12 @@ T1 à T10 et T12 vivent sur les tables applicatives de COSMO (nombre : [`FAITS.m
 - **Finalité** : montrer à ses amis, ou au public, ce que l'utilisateur choisit de son travail (habitudes, OKR, tâches, statistiques de la semaine, grille du temps travaillé) ; permettre de signaler un profil public abusif.
 - **Base légale** : exécution du contrat pour le profil (l'utilisateur règle lui-même chaque élément) ; intérêt légitime pour les signalements et la modération (protéger les utilisateurs et le service).
 - **Données** : pseudo (`profiles.username`), interrupteur « Profil public » (OFF par défaut), réglage de visibilité par élément (Privé, Amis, Public ; Privé par défaut), nom et avatar affichés ; pour un signalement : auteur, profil visé, motif choisi dans une liste, dates d'envoi et de traitement ; pour une modération : profil masqué, administrateur, date.
-- **Tables** : `profiles` (colonnes de la mig. `269`), colonne `visibility` de `habits`, `okrs`, `tasks`, `categories`, `profile_reports`, `profile_moderation`. Lecture par la seule RPC `get_profile`, qui ne rend que ce que le lecteur a le droit de voir ; les deux tables de modération n'ont aucune policy ni aucun GRANT.
+- **Tables** : `profiles` (colonnes de la mig. `270`), colonne `visibility` de `habits`, `okrs`, `tasks`, `categories`, `profile_reports`, `profile_moderation`. Lecture par la seule RPC `get_profile`, qui ne rend que ce que le lecteur a le droit de voir ; les deux tables de modération n'ont aucune policy ni aucun GRANT.
 - **Personnes concernées** : un profil public est lisible par toute personne, connectée ou non, et indexable par les moteurs de recherche ; la page d'un profil privé ne montre que le nom et l'avatar et n'est pas indexée. L'aperçu d'un lien (X, LinkedIn) ne montre que le logo, l'avatar, le nom et le pseudo.
 - **Destinataires** : Supabase ; Vercel (pages `/@pseudo` et carte d'aperçu servies par `api/profile-page.ts` et `api/profile-og.ts`) ; Discord, pour un signalement seulement : le pseudo visé et le motif, jamais l'auteur (alerte d'administration par le secret `cosmo_ops_webhook`).
-- **Conservation** : profil et réglages, durée de vie du compte. Signalement ouvert : jusqu'à son traitement ; signalement traité : 1 an après le traitement (décision d'Axel, assez pour repérer une récidive), purge quotidienne `pg_cron` `cosmo-prune-profile-reports` (mig. `269`). Masquage : jusqu'à ce qu'un administrateur le lève. Tout tombe avec le compte de l'auteur ou de la cible (`ON DELETE CASCADE`).
+- **Conservation** : profil et réglages, durée de vie du compte. Signalement ouvert : jusqu'à son traitement ; signalement traité : 1 an après le traitement (décision d'Axel, assez pour repérer une récidive), purge quotidienne `pg_cron` `cosmo-prune-profile-reports` (mig. `270`). Masquage : jusqu'à ce qu'un administrateur le lève. Tout tombe avec le compte de l'auteur ou de la cible (`ON DELETE CASCADE`).
 - **Droits** : l'utilisateur rend son profil privé à tout moment (interrupteur, réglage par élément) ; la personne signalée n'est pas prévenue du signalement, mais peut demander l'accès aux signalements la concernant (art. 15), sans l'identité de leur auteur.
-- ⚠️ Mig. `269` non appliquée (phase 6) : tant que `select * from cron.job where jobname = 'cosmo-prune-profile-reports'` ne renvoie rien, la durée n'est pas appliquée.
+- ⚠️ Mig. `270` non appliquée (phase 6) : tant que `select * from cron.job where jobname = 'cosmo-prune-profile-reports'` ne renvoie rien, la durée n'est pas appliquée.
 
 ## Transferts hors Union européenne
 
@@ -181,7 +181,7 @@ T1 à T10 et T12 vivent sur les tables applicatives de COSMO (nombre : [`FAITS.m
 | Supabase Inc. | société non européenne | Données en Irlande ; accès possible des équipes pour maintenance et support, encadré par le DPA (clauses types acceptées avec les conditions) |
 | Anthropic | États-Unis | T11 seulement : texte des réponses de prospects, pour les classer. Clauses contractuelles types via le DPA du prestataire, non archivé |
 | IONOS | Allemagne | T11 : boîtes d'envoi de la prospection. Aucun transfert |
-| Discord | États-Unis | Alertes d'exploitation par webhook (secret `cosmo_ops_webhook`, mig. `261`, `269`) : messages techniques, et pour T12 le pseudo d'un profil signalé avec le motif. Pas de DPA archivé |
+| Discord | États-Unis | Alertes d'exploitation par webhook (secret `cosmo_ops_webhook`, mig. `261`, `270`) : messages techniques, et pour T12 le pseudo d'un profil signalé avec le motif. Pas de DPA archivé |
 
 - ❌ Ligne A5 de [`LEGAL.md`](./LEGAL.md) : les DPA ne sont pas collectés et archivés.
 - ⚠️ « Les DPA se signent en tant qu'entreprise » est faux pour Sentry : le propriétaire du compte l'accepte en ligne, dès maintenant. C'est la pièce manquante de ce registre.

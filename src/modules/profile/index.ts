@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════
-// PROFILE MODULE - Public API (profil social, mig. 269)
+// PROFILE MODULE - Public API (profil social, mig. 270)
 // ═══════════════════════════════════════════════════════════════════
 // `LocalStorageProfileRepository` n'est PAS ré-exporté : il n'arrive que par
 // `import()`, depuis le factory (src/modules/CLAUDE.md § Forme d'un module).

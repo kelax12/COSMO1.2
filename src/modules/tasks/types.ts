@@ -24,7 +24,7 @@ export interface Task {
   bookmarked: boolean;
   completed: boolean;
   completedAt?: string;
-  /** Visibilité sur le profil (mig. 269) : `null` = comme la catégorie. Absent
+  /** Visibilité sur le profil (mig. 270) : `null` = comme la catégorie. Absent
    *  d'une ligne servie avant la migration. Réglée par le seul propriétaire. */
   visibility?: Visibility | null;
   subtasks?: Subtask[];

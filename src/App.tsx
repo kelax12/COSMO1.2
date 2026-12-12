@@ -71,7 +71,7 @@ const OKRPage = lazyWithRetry(() => import('@/pages/OKRPage'), ['eventModal', 'o
 const StatisticsPage = lazyWithRetry(() => import('@/pages/StatisticsPage'), ['dashboard', 'overlays', 'premium', 'statistics']);
 // `tasks` : DataTab et `csv-export.ts` importent le BARREL `@/modules/lists` (`listKeys`), qui charge `delete-flow.hooks.ts` et `translator('tasks')` (`npm run i18n:namespaces -- --pages`).
 const SettingsPage = lazyWithRetry(() => import('@/pages/SettingsPage'), ['csv', 'org', 'overlays', 'settings', 'tasks']);
-// Profil social (mig. 269) : onglets Profil, Votre activité, Amis.
+// Profil social (mig. 270) : onglets Profil, Votre activité, Amis.
 const ProfilePage = lazyWithRetry(() => import('@/pages/ProfilePage'), ['overlays', 'profile', 'weeklyShare', 'org', 'tasks']);
 const GuidePage = lazyWithRetry(() => import('@/pages/GuidePage'), ['guide', 'seo']);
 const MentionsLegalesPage = lazyWithRetry(() => import('@/pages/MentionsLegalesPage'), ['legal', 'seo']);
@@ -86,7 +86,7 @@ const OrganizationOnboardingPage = lazyWithRetry(() => import('@/pages/Organizat
 const OrganizationPage = lazyWithRetry(() => import('@/pages/OrganizationPage'), ['csv', 'eventModal', 'okr', 'org', 'orgAdmin', 'orgGuide', 'overlays', 'portfolio', 'tasks']);
 const ClaimOrgInvitePage = lazyWithRetry(() => import('@/pages/ClaimOrgInvitePage'), ['org', 'overlays']);
 const NotFoundPage = lazyWithRetry(() => import('@/pages/NotFoundPage'), ['seo']);
-// Profil `@pseudo` public (mig. 269) : `seo` pour la page introuvable qu'il rend hors `@…`.
+// Profil `@pseudo` public (mig. 270) : `seo` pour la page introuvable qu'il rend hors `@…`.
 const PublicProfilePage = lazyWithRetry(() => import('@/pages/PublicProfilePage'), ['overlays', 'profile', 'seo']);
 /** Page éditoriale : attend aussi le contenu de la langue chargé à part (croate). */
 const withContentLocale = <T,>(page: Promise<T>): Promise<T> =>
@@ -374,7 +374,7 @@ const AppRoutes = () => {
     </Route>
 
     {/* Fallback */}
-    {/* Profil public `/@pseudo` (mig. 269) : segment dynamique, la page rend l'introuvable hors `@…`. */}
+    {/* Profil public `/@pseudo` (mig. 270) : segment dynamique, la page rend l'introuvable hors `@…`. */}
     <Route path=":handle" element={<PublicPageWithSuspense><PublicProfilePage /></PublicPageWithSuspense>} />
     <Route path="*" element={<PublicPageWithSuspense><NotFoundPage /></PublicPageWithSuspense>} />
   </Routes>
@@ -445,7 +445,7 @@ const App: React.FC = () => {
                   changements de route (claim après login OU fin d'inscription). */}
               <ShareInviteClaimer />
               {/* Rappel du dimanche du partage hebdo (`WeeklyReportReminder`) masqué
-                  par décision d'Axel (profil social, mig. 269) : le code reste. */}
+                  par décision d'Axel (profil social, mig. 270) : le code reste. */}
             </AppErrorBoundary>
             {/* AppErrorBoundary ici, PAS seulement le Suspense : un chunk périmé
                 (déploiement récent, vieil index.html en cache) fait échouer ce

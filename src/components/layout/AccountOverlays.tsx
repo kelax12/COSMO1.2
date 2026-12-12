@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════
-// Menu compte (mig. 269, lot 2) : la bulle de la boîte, ancrée à l'avatar sur
+// Menu compte (mig. 270, lot 2) : la bulle de la boîte, ancrée à l'avatar sur
 // desktop, et la confirmation de déconnexion. La feuille « Plus » du mobile
 // les demande par évènement (`open-inbox`, `open-logout-confirm`), comme le
 // « + » et le signalement de bug. Sorti de `Layout` pour sa complexité ;

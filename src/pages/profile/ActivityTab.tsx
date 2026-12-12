@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════
-// Votre activité (mig. 269, lot 5, maquettes 403 et 404).
+// Votre activité (mig. 270, lot 5, maquettes 403 et 404).
 //
 // Onglet privé du profil : le rapport de la semaine EXISTANT
 // (`WeeklyReportView`, mig. 268), semaine en cours et semaines précédentes

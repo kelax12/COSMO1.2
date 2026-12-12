@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════
-// Onglet Amis du profil (mig. 269, lot 4, maquette 394).
+// Onglet Amis du profil (mig. 270, lot 4, maquette 394).
 //
 // Champ d'ajout (e-mail OU `@pseudo`), demandes reçues, demandes envoyées,
 // liste des amis ; un ami ouvre son profil. Amitié réciproque seule, pas de

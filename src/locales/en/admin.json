@@ -136,7 +136,7 @@
   "featureUsageNotInstalled": "Measure not installed: migration 266 is not applied.",
   "reportsTitle": "Reports",
   "reportsNote": "Reported @username profiles. Hiding makes the profile unavailable to everyone.",
-  "reportsNotInstalled": "Migration 269 not applied.",
+  "reportsNotInstalled": "Migration 270 not applied.",
   "reportsEmpty": "No reports.",
   "reportsSuspended": "hidden",
   "reportsLine_one": "{{count}} open report · {{reasons}} · {{date}}",

@@ -16,7 +16,7 @@ export interface Category {
   color: string;
   parentId: string | null;
   position: number;
-  /** Visibilité sur le profil (mig. 269) de ses OKR et tâches : `null` = comme la
+  /** Visibilité sur le profil (mig. 270) de ses OKR et tâches : `null` = comme la
    *  catégorie parente. */
   visibility?: Visibility | null;
 }

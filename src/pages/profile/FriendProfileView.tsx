@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════
-// Profil d'un ami (mig. 269, lot 4, maquette 395).
+// Profil d'un ami (mig. 270, lot 4, maquette 395).
 //
 // Ce qu'il a rendu visible à ses amis (`get_profile` décide), les tâches
 // partagées entre nous, « Retirer l'ami ». Consultation seule.

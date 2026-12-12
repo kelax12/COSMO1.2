@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════════════════════════════
 // Éléments en attente de la boîte de réception, et leur total.
 //
-// Sorti de `InboxMenu` pour le menu compte (mig. 269, lot 2) : la bulle, la
+// Sorti de `InboxMenu` pour le menu compte (mig. 270, lot 2) : la bulle, la
 // pastille de l'avatar et l'entrée « Boîte de réception » lisent le MÊME
 // calcul, donc le même chiffre. Les requêtes sont celles de la bulle (cache
 // React Query partagé), mais montées dans `Layout` elles partent sur toutes

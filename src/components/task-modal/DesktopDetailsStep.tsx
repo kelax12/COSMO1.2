@@ -171,7 +171,7 @@ function AdvancedTab({
       {!isCreating && task
         ? <TaskStateFields taskId={task.id} />
         : <CreateStateFields form={formData} setForm={setFormData} setHasChanges={setHasChanges} />}
-      {/* Maquette 407 (mig. 269) : visibilité sur le profil, propriétaire seul. */}
+      {/* Maquette 407 (mig. 270) : visibilité sur le profil, propriétaire seul. */}
       {!isCreating && task && <TaskVisibilityField taskId={task.id} />}
       <div>
         <p className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: 'rgb(var(--color-text-secondary))' }}>

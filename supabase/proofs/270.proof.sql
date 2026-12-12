@@ -1,8 +1,8 @@
--- Preuve de la mig. 269 (profil social), acteur par acteur.
+-- Preuve de la mig. 270 (profil social), acteur par acteur.
 --
 -- Forme de `208-210.proof.sql` : un SEUL bloc `DO` qui se termine TOUJOURS
 -- par `RAISE EXCEPTION`. La migration est EMBARQUÉE (texte identique à
--- `supabase/migration-differee/269_profil_social.sql`) : la preuve se joue
+-- `supabase/migration/270_profil_social.sql`) : la preuve se joue
 -- AVANT application et s'annule avec elle.
 --   → « PREUVE-ANNULEE 0 ECHEC | ok 01 … »
 --
@@ -28,7 +28,7 @@
 --   · signalements traités purgés après 1 an, ouverts et récents gardés.
 --
 -- Procédure d'application en production (après accord d'Axel, phase 6) :
---   1. relire le ledger et `ls supabase/migration` : renuméroter si 269 est pris ;
+--   1. relire le ledger et `ls supabase/migration` : renuméroter si 270 est pris ;
 --   2. jouer CETTE preuve sur la préprod : « PREUVE-ANNULEE 0 ECHEC » ;
 --   3. déplacer le fichier dans `supabase/migration/`, l'appliquer sous son nom ;
 --   4. relire au catalogue : colonnes `profiles.username`, `habits.visibility`,
@@ -53,7 +53,7 @@ DECLARE
 BEGIN
   EXECUTE $mig$
 -- ═══════════════════════════════════════════════════════════════════
--- 269 · Profil social : pseudo, visibilité par élément, profil @pseudo,
+-- 270 · Profil social : pseudo, visibilité par élément, profil @pseudo,
 --       ajout d'ami par pseudo, signalement et suspension, « Votre activité »
 --
 -- Proposition : docs/propositions/2026-11-29-menu-compte-et-profil.md

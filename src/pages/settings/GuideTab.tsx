@@ -45,7 +45,7 @@ export default function GuideTab({ reduced, isAdmin, onOpenGuide, onOpenAdmin, o
         </button>
       </div>
 
-      {/* Partage hebdo (mig. 268) masqué par décision d'Axel (profil social, mig. 269) : `WeeklyReportCard` reste dans le code, sans point d'entrée. */}
+      {/* Partage hebdo (mig. 268) masqué par décision d'Axel (profil social, mig. 270) : `WeeklyReportCard` reste dans le code, sans point d'entrée. */}
 
       <ReplayTutorialsCard />
 

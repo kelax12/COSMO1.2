@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════
-// Mode « Modifier » du profil (mig. 269, maquettes 390, 405, 410).
+// Mode « Modifier » du profil (mig. 270, maquettes 390, 405, 410).
 //
 // Sections dans l'ordre décidé : Identité, Temps travaillé, Habitudes, OKR,
 // Tâches, Événements, Catégories. Chaque section porte sa stat, ses éléments

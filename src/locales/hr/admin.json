@@ -136,7 +136,7 @@
   "featureUsageNotInstalled": "Mjerenje nije instalirano: migracija 266 nije primijenjena.",
   "reportsTitle": "Prijave",
   "reportsNote": "Prijavljeni @profili. Skrivanje čini profil nedostupnim svima.",
-  "reportsNotInstalled": "Migracija 269 nije primijenjena.",
+  "reportsNotInstalled": "Migracija 270 nije primijenjena.",
   "reportsEmpty": "Nema prijava.",
   "reportsSuspended": "skriven",
   "reportsLine_one": "{{count}} otvorena prijava · {{reasons}} · {{date}}",

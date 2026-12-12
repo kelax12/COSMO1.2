@@ -38,7 +38,7 @@ export interface OKR {
   keyResults: KeyResult[];
   startDate: string;
   endDate: string;
-  /** Visibilité sur le profil (mig. 269) : `null` = comme la catégorie. */
+  /** Visibilité sur le profil (mig. 270) : `null` = comme la catégorie. */
   visibility?: Visibility | null;
 }
 

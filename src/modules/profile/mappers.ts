@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════
-// PROFILE MODULE - Lecture du JSON de `get_profile` (mig. 269)
+// PROFILE MODULE - Lecture du JSON de `get_profile` (mig. 270)
 //
 // La RPC rend un `jsonb` : chaque champ est relu ici, rien n'est pris tel
 // quel. Un champ absent ou mal formé retombe sur la valeur la plus fermée
@@ -137,7 +137,7 @@ export function mapProfileFromRpc(v: unknown): Profile | null {
   };
 }
 
-/** Whitelist d'écriture des préférences (GRANT par colonne, mig. 269). */
+/** Whitelist d'écriture des préférences (GRANT par colonne, mig. 270). */
 export function mapPreferencesToDb(patch: Partial<ProfilePreferences>): DbPatch<'profiles'> {
   const out: DbPatch<'profiles'> = {};
   if (patch.defaultVisibilityHabits !== undefined) out.default_visibility_habits = patch.defaultVisibilityHabits;

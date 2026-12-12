@@ -1,9 +1,9 @@
 // ═══════════════════════════════════════════════════════════════════
-// PROFILE MODULE - Types (profil social, mig. 269)
+// PROFILE MODULE - Types (profil social, mig. 270)
 // ═══════════════════════════════════════════════════════════════════
 //
 // Un profil se CONSULTE : aucun type d'interaction ici (décision d'Axel).
-// Décisions : la proposition « menu compte et profil » (docs/propositions/), mig. 269.
+// Décisions : la proposition « menu compte et profil » (docs/propositions/), mig. 270.
 
 import type { Visibility } from '@/lib/visibility';
 

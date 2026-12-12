@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════
-// Page publique `thecosmo.app/@pseudo` (mig. 269, lot 6, maquettes 397, 398).
+// Page publique `thecosmo.app/@pseudo` (mig. 270, lot 6, maquettes 397, 398).
 //
 // Consultation seule, connecté ou non. `get_profile` décide de tout :
 // - visiteur, interrupteur ON : ce qui est Public, page indexée même vide ;

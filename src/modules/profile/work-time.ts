@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════════════════════════════
 // PROFILE MODULE - Grille du temps travaillé, calcul de démo
 //
-// Même définition que `_work_time_days` (mig. 269) : temps estimé des tâches
+// Même définition que `_work_time_days` (mig. 270) : temps estimé des tâches
 // faites, des habitudes cochées, des KR avancés, durée des événements, CHAQUE
 // occurrence d'un récurrent comptée. En démo tout est local : jours en heure
 // locale (la SQL compte en UTC, un visiteur n'ayant pas le fuseau du

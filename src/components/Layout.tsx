@@ -308,7 +308,7 @@ const NavItems = () =>
           hoverColor={CHART_COLORS.habits} collapsed={isCollapsed} showLabel={showLabels} />
       )}
 
-      {/* Maquettes 382, 396, 411 : l'avatar remplace Paramètres et ouvre le menu compte (mig. 269). */}
+      {/* Maquettes 382, 396, 411 : l'avatar remplace Paramètres et ouvre le menu compte (mig. 270). */}
       <AccountMenu showLabel={showLabels} />
     </>;
 

@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════
-// Sélecteur Privé / Amis / Public (mig. 269, maquettes 390, 405, 407).
+// Sélecteur Privé / Amis / Public (mig. 270, maquettes 390, 405, 407).
 // `inheritLabel` ajoute l'option « Comme la catégorie » (valeur `null`) :
 // OKR, tâche, catégorie ; jamais une habitude.
 // ═══════════════════════════════════════════════════════════════════

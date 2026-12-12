@@ -39,7 +39,7 @@ export interface TaskRow {
   // Mig. 214 : absents d'une ligne servie avant la migration.
   status?: string | null;
   health?: string | null;
-  /** Mig. 269 : absente d'une ligne servie avant la migration. */
+  /** Mig. 270 : absente d'une ligne servie avant la migration. */
   visibility?: string | null;
 }
 
@@ -85,7 +85,7 @@ export function mapTaskFromDb(row: TaskRow): Task {
     // n'existe pas, donc l'écriture échouerait. Lire par `effectiveStatus()`.
     status: (row.status as TaskStatus | null | undefined) ?? undefined,
     health: (row.health as TaskHealth | null | undefined) ?? undefined,
-    // Mig. 269 : `undefined` avant la migration, jamais émis en retour.
+    // Mig. 270 : `undefined` avant la migration, jamais émis en retour.
     visibility: asInheritableVisibility(row.visibility),
   };
 }
@@ -104,13 +104,13 @@ export function nextOccurrenceInstant(dayKey: string): string {
   return `${deadlineDayKey(dayKey)}T00:00:00.000Z`;
 }
 
-/** Statut, état (mig. 214) et visibilité (mig. 269) : sortis de `mapTaskToDb` pour sa complexité. */
+/** Statut, état (mig. 214) et visibilité (mig. 270) : sortis de `mapTaskToDb` pour sa complexité. */
 function mapTaskStateToDb(input: Partial<Task>, result: TaskDbInput): void {
   // Un état effacé (`null`) part en NULL : c'est « aucun état déclaré », pas
   // « ne touche pas à la colonne ».
   if (input.status !== undefined) result.status = input.status;
   if (input.health !== undefined) result.health = input.health ?? null;
-  // Mig. 269. Réécrire la même valeur est sans effet : le trigger
+  // Mig. 270. Réécrire la même valeur est sans effet : le trigger
   // `tasks_visibility_owner_only` ne refuse qu'un CHANGEMENT par un non-propriétaire.
   if (input.visibility !== undefined) result.visibility = input.visibility;
 }

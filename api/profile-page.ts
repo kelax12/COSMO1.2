@@ -1,4 +1,4 @@
-// Page publique `/@pseudo` (mig. 269, lot 6), côté serveur.
+// Page publique `/@pseudo` (mig. 270, lot 6), côté serveur.
 //
 // Les robots des réseaux (X, LinkedIn) et des moteurs n'exécutent pas
 // toujours le JavaScript : cette fonction sert `app.html` en y remplaçant

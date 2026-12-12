@@ -12,14 +12,14 @@ interface CollaboratorAvatarsProps {
   size?: 'sm' | 'md' | 'lg';
   maxVisible?: number;
   /**
-   * Un clic sur l'avatar d'un ami ouvre son profil (mig. 269, lot 4). Le clic
+   * Un clic sur l'avatar d'un ami ouvre son profil (mig. 270, lot 4). Le clic
    * ne remonte pas à la carte qui porte les avatars (elle ouvrirait la tâche).
    */
   openProfile?: boolean;
 }
 
 /**
- * Avatar cliquable vers le profil de l'ami (mig. 269, lot 4). Composant à part :
+ * Avatar cliquable vers le profil de l'ami (mig. 270, lot 4). Composant à part :
  * `useNavigate` n'est appelé que si `openProfile` est demandé, l'avatar seul
  * reste utilisable hors routeur. Le clic ne remonte pas à la carte (elle
  * ouvrirait la tâche), ni le pointeur (glisser-déposer).

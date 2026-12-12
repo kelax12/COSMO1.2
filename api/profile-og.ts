@@ -1,4 +1,4 @@
-// Carte d'aperçu d'un profil `@pseudo` (mig. 269, lot 6), 1200 x 630.
+// Carte d'aperçu d'un profil `@pseudo` (mig. 270, lot 6), 1200 x 630.
 //
 // Carte FIXE : logo Cosmo, avatar, nom, `@pseudo`. Aucune activité, aucune
 // statistique : l'aperçu d'un lien ne révèle rien de plus que l'identité

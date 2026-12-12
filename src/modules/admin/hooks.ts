@@ -92,7 +92,7 @@ export function useUsageByFeature() {
   });
 }
 
-/** Profils signalés (mig. 269) ; `null` = migration non appliquée. */
+/** Profils signalés (mig. 270) ; `null` = migration non appliquée. */
 export function useProfileReports() {
   const { isAuthenticated, isDemo } = useAuth();
   return useQuery<AdminProfileReport[] | null, Error>({

@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════
-// PROFILE MODULE - Implémentation Supabase (mig. 269)
+// PROFILE MODULE - Implémentation Supabase (mig. 270)
 //
 // Lecture d'un profil : RPC `get_profile` SEULE (anon compris). Elle décide qui
 // voit quoi ; ce fichier ne filtre rien. Écritures : la ligne `profiles` du

@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════
-// Visibilité d'un élément sur le profil (mig. 269, profil social)
+// Visibilité d'un élément sur le profil (mig. 270, profil social)
 //
 // Trois niveaux décidés par Axel : Privé, Amis (tous les amis), Public.
 // Habitudes : niveau propre seul. OKR, tâches, catégories : `null` = « Comme la

@@ -49,7 +49,7 @@ interface MobileMoreSheetProps {
  * groupes NOMMÉS, et les sous-titres partent (« Créer une entreprise ou en
  * rejoindre une av… » était tronqué de toute façon).
  *
- * Maquettes 391 et 412 (mig. 269, lot 2) : les icônes devant le texte sont
+ * Maquettes 391 et 412 (mig. 270, lot 2) : les icônes devant le texte sont
  * parties à leur tour, comme dans le menu compte du desktop.
  * ❌ Jamais d'icône devant le texte (décision d'Axel) ; le chevron de fin reste.
  */
@@ -64,7 +64,7 @@ interface SheetLink {
 const links: SheetLink[] = [
   // Maquette 224 : « Objectifs », le nom de la page (le nom accessible garde
   // « OKR », cf. `ariaLabelKey`).
-  // Maquette 412 (mig. 269, lot 2) : « Votre activité » rejoint le groupe ;
+  // Maquette 412 (mig. 270, lot 2) : « Votre activité » rejoint le groupe ;
   // « Boîte de réception » le précède (rangée à part : elle ouvre la bulle).
   { to: '/profile/activity', labelKey: 'nav.account.activity' },
   { to: '/okr',        labelKey: 'nav.objectives', ariaLabelKey: 'nav.objectivesAria' },
@@ -91,7 +91,7 @@ const GroupLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 // organisation la voit déjà en barre du bas, l'y dupliquer ferait doublon.
 const habitsLink: SheetLink = { to: '/habits', labelKey: 'nav.habits' };
 
-/** Ligne « Boîte de réception » (mig. 269, lot 2) avec son compteur. */
+/** Ligne « Boîte de réception » (mig. 270, lot 2) avec son compteur. */
 const InboxRow: React.FC<{ count: number; onClick: () => void }> = ({ count, onClick }) => {
   const { t, tp } = useT('common');
   return (

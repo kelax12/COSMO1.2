@@ -1,4 +1,4 @@
-// Visibilité de la tâche sur le profil (mig. 269, maquette 407).
+// Visibilité de la tâche sur le profil (mig. 270, maquette 407).
 //
 // Même schéma que `TaskStateFields` : enregistrée à CHAQUE choix, hors du
 // formulaire de la fiche. Réservée au propriétaire : un collaborateur

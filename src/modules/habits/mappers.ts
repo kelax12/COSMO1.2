@@ -76,7 +76,7 @@ export function mapHabitToDb(input: Partial<Habit>): HabitDbInput {
   if (input.estimatedTime !== undefined) result.estimated_time = input.estimatedTime;
   if (input.color !== undefined) result.color = input.color;
   if (input.icon !== undefined) result.icon = input.icon;
-  // Mig. 269 : réglée sur le profil, jamais à la création (le trigger pose la préférence).
+  // Mig. 270 : réglée sur le profil, jamais à la création (le trigger pose la préférence).
   if (input.visibility !== undefined) result.visibility = input.visibility;
   // Jours prévus (mig. 254). Vide ou 7 jours = « tous les jours » = NULL en
   // base. Émis seulement s'ils sont fournis : une création par défaut n'écrit

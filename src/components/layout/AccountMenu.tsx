@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════
-// Menu compte : le bas de la barre latérale (mig. 269, lot 2, maquettes
+// Menu compte : le bas de la barre latérale (mig. 270, lot 2, maquettes
 // 382, 396 et 411).
 //
 // L'avatar remplace l'icône Paramètres. Menu : en-tête avatar et nom (pas

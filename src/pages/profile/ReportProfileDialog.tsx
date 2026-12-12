@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════
-// Fenêtre « Signaler » d'un profil `@pseudo` (mig. 269, maquette 400).
+// Fenêtre « Signaler » d'un profil `@pseudo` (mig. 270, maquette 400).
 //
 // Comptes connectés seulement (la page ne montre le bouton qu'à eux). Un
 // motif à choisir, rien à écrire. Le serveur limite (5 par jour, un ouvert

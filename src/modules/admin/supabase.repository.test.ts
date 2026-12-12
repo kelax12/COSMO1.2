@@ -361,7 +361,7 @@ describe('fetchIsAdmin', () => {
   });
 });
 
-describe('fetchProfileReports (mig. 269)', () => {
+describe('fetchProfileReports (mig. 270)', () => {
   it('mappe chaque ligne, valeurs neutres si absentes', async () => {
     supabaseMock.queueRpc('get_admin_profile_reports', {
       data: [
@@ -387,7 +387,7 @@ describe('fetchProfileReports (mig. 269)', () => {
   });
 });
 
-describe('setProfileSuspension (mig. 269)', () => {
+describe('setProfileSuspension (mig. 270)', () => {
   it('envoie l\'id et le sens, traduit les erreurs', async () => {
     await setProfileSuspension('u1', true);
     expect(supabaseMock.rpcCalls).toEqual([{ fn: 'admin_set_profile_suspension', args: { p_user: 'u1', p_suspend: true } }]);

@@ -15,10 +15,10 @@
 | Phase | Objet | Livrable | État |
 |---|---|---|---|
 | 1 | Plan : features et idée | Section « Phase 1 » | Fait |
-| 2 | Migrations, UX, manière d'implémenter | Section « Phase 2 », `supabase/migration-differee/269_profil_social.sql`, `supabase/proofs/269.proof.sql` | Fait : rien d'appliqué, preuve verte en local (PGlite), à rejouer en préprod |
+| 2 | Migrations, UX, manière d'implémenter | Section « Phase 2 », `supabase/migration/270_profil_social.sql`, `supabase/proofs/270.proof.sql` | Fait : rien d'appliqué, preuve verte en local (PGlite), à rejouer en préprod |
 | 3 | UI en maquettes | Maquettes 380 à 412 rendues dans la conversation, rubrique 3 remplie | Fait |
 | 4 | Implémentation | Lots 1 à 7 ci-dessous, sur `feat/profil-social`, double mode | À faire |
-| 5 | Tests | Preuve 269 en préprod, Vitest, specs e2e ciblées, a11y clavier, test 5 utilisateurs | À faire |
+| 5 | Tests | Preuve 270 en préprod, Vitest, specs e2e ciblées, a11y clavier, test 5 utilisateurs | À faire |
 | 6 | Production | Migration appliquée à la main, politique de confidentialité en ligne, `npm run pousser` | À faire, sur feu vert d'Axel |
 
 ## Phase 1 · Les features et l'idée
@@ -138,11 +138,11 @@ ou au public. Un profil se
 
 ## Phase 2 · Migrations, UX, manière d'implémenter
 
-### Données : `269_profil_social.sql` (non appliquée)
+### Données : `270_profil_social.sql` (non appliquée)
 
-Rangée dans `supabase/migration-differee/` : hors de toute base rejouée, elle ne bloque ni
-`contrat-donnees` ni `ci-vert`. Numéro provisoire (266 à 268 pris sur `main`) : relire le ledger
-le jour de l'application.
+Rangée dans `supabase/migration/` en phase 5 (décision d'Axel) : les types se régénèrent du dépôt
+et `contrat-donnees` la rejoue. Numéro 270 : la 269 est prise sur `main` (partage hebdo) ; relire le
+ledger le jour de l'application.
 
 | Objet | Rôle | Qui y accède |
 |---|---|---|
@@ -160,7 +160,7 @@ le jour de l'application.
 | `get_admin_profile_reports`, `admin_set_profile_suspension` | console admin | gardées par `is_admin()` |
 
 - ⚠️ Les séries sont calculées à trois endroits (`streak.ts`, `get_my_habits`, `_profile_habits`) :
-  la preuve 269 compare les deux SQL ; toute retouche de l'un se reporte aux autres.
+  la preuve 270 compare les deux SQL ; toute retouche de l'un se reporte aux autres.
 - ⚠️ Stats, grille et récurrences calculées en UTC côté serveur (un visiteur n'a pas le fuseau du
   propriétaire) ; le client déplie en heure locale : écart possible d'une occurrence ou d'un jour
   en bord de fenêtre.
@@ -168,12 +168,12 @@ le jour de l'application.
   retouche de l'un se reporte à l'autre (sauf le dépliage des récurrents, voulu).
 - ⚠️ Conséquence de « 404 pour tous » : le propriétaire d'un profil suspendu voit aussi un 404.
 
-### Preuve : `supabase/proofs/269.proof.sql`
+### Preuve : `supabase/proofs/270.proof.sql`
 
 - 33 vérifications acteur par acteur (anon, propriétaire, ami, inconnu, non-admin), verte en
   local sur PGlite (schéma du dépôt rejoué derrière `supabase-shim.sql`) ; passe témoin sans la
   migration : échec. Inscrite dans `e2e/rls/preuves-dette-sql.test.ts` (texte embarqué contrôlé).
-- 🔴 La préprod (`SUPABASE_PREPROD_DB_URL`) est absente de ce poste : `npm run preuve:preprod -- 269`
+- 🔴 La préprod (`SUPABASE_PREPROD_DB_URL`) est absente de ce poste : `npm run preuve:preprod -- 270`
   se joue en phase 5 (décision d'Axel). Sans « PREUVE-ANNULEE 0 ECHEC » en préprod, on n'applique pas.
 
 ### Module `src/modules/profile/`
@@ -231,11 +231,11 @@ le jour de l'application.
 6. Profil `@pseudo` public, fonctions Vercel (meta, carte), signalement, carte admin.
 7. Masquage du partage hebdo ; politique de confidentialité et registre RGPD (pseudo, profil
    public, signalements) prêts AVANT la phase 6. Décisions d'Axel : signalement traité gardé
-   1 an (purge `cosmo-prune-profile-reports`, mig. `269`) ; Discord inscrit comme destinataire ;
+   1 an (purge `cosmo-prune-profile-reports`, mig. `270`) ; Discord inscrit comme destinataire ;
    pages `/hebdo/:token` déjà publiées laissées en ligne.
-   - ⚠️ Phase 6, en déplaçant la 269 dans `supabase/migration/` : inscrire `profile_moderation`
-     dans `check-erasure-coverage.mjs` (cascade) et `check-portability-export.mjs` (non exportée,
-     décision d'administration) ; ces gardes ne lisent que les migrations appliquées.
+   - Fait en phase 5 avec le rangement de la 270 : `profile_moderation` inscrite dans
+     `check-erasure-coverage.mjs` (cascade) et `check-portability-export.mjs` (non exportée,
+     décision d'administration).
 
 ### Questions restantes pour Axel
 

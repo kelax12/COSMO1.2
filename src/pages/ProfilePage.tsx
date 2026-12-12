@@ -1,10 +1,10 @@
 // ═══════════════════════════════════════════════════════════════════
-// Page Profil (mig. 269) : onglets Profil, Votre activité, Amis.
+// Page Profil (mig. 270) : onglets Profil, Votre activité, Amis.
 //
 // Onglet Profil (lot 3) : lecture (grille du temps travaillé en tête,
 // vitrine) et mode « Modifier ». Amis et profil d'un ami (lot 4). Votre
 // activité, le rapport de la semaine sans partage (lot 5).
-// Décisions : la proposition « menu compte et profil » (docs/propositions/), mig. 269.
+// Décisions : la proposition « menu compte et profil » (docs/propositions/), mig. 270.
 // ═══════════════════════════════════════════════════════════════════
 import React, { useState } from 'react';
 import { NavLink, useParams } from 'react-router';

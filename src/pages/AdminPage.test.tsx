@@ -23,7 +23,7 @@ vi.mock('@/modules/admin', async (importOriginal) => ({
   useSupportStats: () => h.support,
   useOnboardingFunnel: () => h.funnel,
   useUsageByFeature: () => h.usage,
-  // Carte « Signalements » (mig. 269) : hors de ces scénarios, migration non appliquée.
+  // Carte « Signalements » (mig. 270) : hors de ces scénarios, migration non appliquée.
   useProfileReports: () => ({ data: null }),
   useSetProfileSuspension: () => ({ mutate: () => undefined, isPending: false }),
 }));

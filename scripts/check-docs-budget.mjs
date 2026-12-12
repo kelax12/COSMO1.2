@@ -4,6 +4,7 @@
 // ❌ Ne JAMAIS relever un plafond ni ajouter une exception pour faire passer : un contenu doit descendre d'un cran.
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs'
 import { join, dirname, resolve, relative, sep } from 'node:path'
+import { parcourirFichiers } from './ops-alert.mjs'
 
 export const ROOT_MAX_BYTES = 24_500
 export const NESTED_MAX_BYTES = 14_000
@@ -24,11 +25,7 @@ const posix = (p) => p.split(sep).join('/')
 const lire = (root, rel) => readFileSync(join(root, rel), 'utf8')
 
 /** Les fichiers de `dir` (hors `IGNORED`) dont le nom passe `garde`, chemins absolus. */
-function parcourir(dir, garde) {
-  try {
-    return readdirSync(dir, { withFileTypes: true }).flatMap((e) => IGNORED.has(e.name) ? [] : e.isDirectory() ? parcourir(join(dir, e.name), garde) : garde(e.name) ? [join(dir, e.name)] : [])
-  } catch { return [] }
-}
+const parcourir = (dir, garde) => (existsSync(dir) ? parcourirFichiers(dir, { ignorerDossier: (n) => IGNORED.has(n), garder: garde }) : [])
 
 /** Tous les CLAUDE.md du depot, chemins POSIX relatifs a `root`. */
 export const findClaudeFiles = (root) => parcourir(root, (n) => n === 'CLAUDE.md').map((p) => posix(relative(root, p))).sort()

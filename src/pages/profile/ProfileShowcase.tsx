@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════
-// Vitrine du profil (mig. 269, maquettes 386, 387, 406).
+// Vitrine du profil (mig. 270, maquettes 386, 387, 406).
 //
 // Ce que `get_profile` a laissé passer pour ce lecteur, rien d'autre : la RPC
 // filtre, ce composant ne fait qu'afficher. Bureau : stats à gauche,

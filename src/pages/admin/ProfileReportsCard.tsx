@@ -1,4 +1,4 @@
-// Carte « Signalements » de la console admin (mig. 269, maquette 401).
+// Carte « Signalements » de la console admin (mig. 270, maquette 401).
 //
 // Un profil signalé par ligne : pseudo, nombre de signalements ouverts,
 // motifs, date du dernier. « Masquer » rend le profil introuvable pour tous

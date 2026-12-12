@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════
-// « Choisis ton pseudo » (mig. 269, maquette 389, sans sous-texte).
+// « Choisis ton pseudo » (mig. 270, maquette 389, sans sous-texte).
 //
 // Compte existant sans pseudo, à la première ouverture de son profil ;
 // préremplie par `suggest_my_username`. Un nouveau compte a déjà le sien

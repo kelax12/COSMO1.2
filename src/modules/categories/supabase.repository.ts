@@ -27,7 +27,7 @@ interface CategoryRow {
   position: number;
   user_id?: string;
   created_at?: string | null;
-  /** Mig. 269 : absente d'une ligne servie avant la migration. */
+  /** Mig. 270 : absente d'une ligne servie avant la migration. */
   visibility?: string | null;
 }
 

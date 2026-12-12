@@ -1,4 +1,4 @@
-# Module `profile` · profil social (mig. 269)
+# Module `profile` · profil social (mig. 270)
 
 **Quand lire** : en touchant `src/modules/profile/**`, la visibilité d'un élément, le pseudo. Décisions : [`docs/propositions/2026-11-29-menu-compte-et-profil.md`](../../../docs/propositions/2026-11-29-menu-compte-et-profil.md). **Fait foi** : le code et `get_profile`.
 
@@ -9,4 +9,4 @@
 - ⚠️ `username.ts` copie la SQL (mots réservés, dérivation du nom) : une retouche se reporte des deux côtés.
 - ⚠️ `get_my_habits` ne rend pas `visibility` : la visibilité d'une habitude se lit dans le profil du propriétaire.
 - Démo : profil du compte démo construit depuis les dépôts démo injectés (`DemoProfileSources`), réglages sous `cosmo_profile`, amis fictifs dans `local.seed.ts` (ids de `DEMO_FRIENDS`). Signalement : `demo_unavailable`.
-- ⚠️ `src/generated/database.types.ts` porte les objets de la 269 ajoutés à la main (décision d'Axel) tant que la migration est dans `supabase/migration-differee/` : la CI les remplace en le régénérant.
+- ⚠️ La 270 est rangée dans `supabase/migration/` (décision d'Axel) mais pas encore appliquée en production : `src/generated/database.types.ts` est celui que la CI régénère du dépôt.

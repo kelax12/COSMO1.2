@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════
-// Grille du temps travaillé (mig. 269, maquettes 408 et 409).
+// Grille du temps travaillé (mig. 270, maquettes 408 et 409).
 //
 // Élément principal du profil, en tête de toutes les vues. Une case par jour
 // sur 26 semaines (colonnes = semaines, lignes = lundi → dimanche), cinq

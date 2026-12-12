@@ -27,7 +27,7 @@ export interface Habit {
    * pré-calculés ci-dessous, qui, eux, portent sur l'historique entier.
    */
   completions: Record<string, boolean>;
-  /** Visibilité sur le profil (mig. 269). Écrite seulement : `get_my_habits` ne la
+  /** Visibilité sur le profil (mig. 270). Écrite seulement : `get_my_habits` ne la
    *  rend pas, elle se lit par `get_profile` (module `profile`). */
   visibility?: Visibility;
   createdAt?: string;

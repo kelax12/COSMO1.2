@@ -64,6 +64,7 @@ const DECISIONS = {
   organization_members: { decision: 'cascade' },
   task_dependencies: { decision: 'cascade' },
   user_activity_days: { decision: 'cascade' },
+  profile_moderation: { decision: 'cascade' }, // mig. 270 : profil masqué par un admin.
   // Audit entreprise 2026-09-23 (mig. 162) : suivis et préférences de
   // notification. Aucune valeur une fois le compte parti.
   team_task_followers: { decision: 'cascade' },

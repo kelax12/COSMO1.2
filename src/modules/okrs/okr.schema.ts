@@ -27,7 +27,7 @@ export const createOKRSchema = z.object({
   keyResults: z.array(keyResultSchema),
   startDate: z.string(),
   endDate: z.string(),
-  // Visibilité sur le profil (mig. 269) : null = comme la catégorie. Sans cette
+  // Visibilité sur le profil (mig. 270) : null = comme la catégorie. Sans cette
   // ligne, zod retirerait le champ et le réglage ne partirait jamais en base.
   visibility: z.enum(['private', 'friends', 'public']).nullable().optional(),
 });

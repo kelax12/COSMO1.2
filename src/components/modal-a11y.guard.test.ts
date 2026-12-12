@@ -221,7 +221,7 @@ describe('FRO-01 : inventaire des surfaces Radix et BottomSheet', () => {
   it('aucune surface ne desactive Echap (critere c) : exception a justifier ici, par ecrit', () => {
     // `closeOnEscape: false` et `onEscapeKeyDown` qui empeche la fermeture sont les deux
     // facons de la desactiver. Une exception, ecrite :
-    //   · `pages/profile/UsernameDialog.tsx` (mig. 269) : le pseudo est OBLIGATOIRE pour tous
+    //   · `pages/profile/UsernameDialog.tsx` (mig. 270) : le pseudo est OBLIGATOIRE pour tous
     //     (proposition 2026-11-29, « Pseudo obligatoire ») et la fenetre ne s'ouvre que sur
     //     son propre profil, prerempli. Le focus reste dans la fenetre, le champ et le bouton
     //     restent au clavier ; la quitter laisserait un profil sans adresse.

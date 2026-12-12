@@ -364,7 +364,7 @@ interface RawProfileReport {
 }
 
 /**
- * Profils signalés (mig. 269). `null` = migration non appliquée, comme
+ * Profils signalés (mig. 270). `null` = migration non appliquée, comme
  * `fetchUsageByFeature` : la carte le dit, le reste de la console s'affiche.
  */
 export async function fetchProfileReports(): Promise<AdminProfileReport[] | null> {

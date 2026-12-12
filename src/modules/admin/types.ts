@@ -195,7 +195,7 @@ export interface AdminUsageByFeature {
   features: AdminFeatureUsage[];
 }
 
-/** Profil signalé (mig. 269, `get_admin_profile_reports`), un par cible. */
+/** Profil signalé (mig. 270, `get_admin_profile_reports`), un par cible. */
 export interface AdminProfileReport {
   targetId: string;
   username: string | null;

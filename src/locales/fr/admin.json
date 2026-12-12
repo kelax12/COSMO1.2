@@ -136,7 +136,7 @@
   "featureUsageNotInstalled": "Mesure non installée : la migration 266 n'est pas appliquée.",
   "reportsTitle": "Signalements",
   "reportsNote": "Profils @pseudo signalés. Masquer rend le profil introuvable pour tous.",
-  "reportsNotInstalled": "Migration 269 non appliquée.",
+  "reportsNotInstalled": "Migration 270 non appliquée.",
   "reportsEmpty": "Aucun signalement.",
   "reportsSuspended": "masqué",
   "reportsLine_one": "{{count}} signalement ouvert · {{reasons}} · {{date}}",
