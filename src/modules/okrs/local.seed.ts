@@ -59,7 +59,7 @@ export function createDemoOkrs(): OKR[] {
     title: 'Santé et bien-être 2026',
     description: 'Adopter et maintenir un mode de vie sain',
     category: 'cat-3',
-    progress: 78,
+    progress: 88,
     completed: false,
     keyResults: [
       { id: 'kr-7', title: 'Sport 4x par semaine',        currentValue: 52, targetValue: 52, unit: 'séances', completed: true,  estimatedTime: 60, completedAt: completedAt(-1) },
