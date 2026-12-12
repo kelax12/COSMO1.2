@@ -3,7 +3,7 @@
 // 382, 396 et 411).
 //
 // L'avatar remplace l'icône Paramètres. Menu : en-tête avatar et nom (pas
-// d'e-mail), Profil, Boîte de réception, Paramètres, Votre activité,
+// d'e-mail), Profil, Boîte de réception, Paramètres,
 // Statistiques, Déconnexion (« Quitter la démo » en démo).
 // ❌ Jamais d'icône devant le texte (décision d'Axel).
 // La bulle de la boîte et la confirmation de déconnexion vivent dans
@@ -97,9 +97,6 @@ const AccountMenu: React.FC<AccountMenuProps> = ({ showLabel }) => {
         <DropdownMenuItem onSelect={() => go('/profile')} onMouseEnter={() => prefetchRoute('/profile')}>
           {t('nav.account.profile')}
           <Count value={friendRequestCount} label={tp('nav.badge.pendingRequest', friendRequestCount)} />
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => go('/profile/activity')}>
-          {t('nav.account.activity')}
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => go('/statistics')} onMouseEnter={() => prefetchRoute('/statistics')}>
           {t('nav.statistics')}
