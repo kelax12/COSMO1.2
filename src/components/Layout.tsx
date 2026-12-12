@@ -226,7 +226,7 @@ const Layout: React.FC = () => {
 
   // Titre d'onglet par page (#15).
   useEffect(() => {
-    const key = PAGE_TITLE_KEYS[location.pathname];
+    const key = PAGE_TITLE_KEYS[location.pathname.startsWith('/profile/friends/') ? '/profile/friends' : location.pathname];
     const orgKey = ORG_SECTION_TITLE_KEYS[location.pathname];
     if (orgKey) {
       document.title = t('nav.documentTitle', { page: `${tOrg(orgKey)} – ${t('nav.enterprise')}` });
