@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router';
 import { Friend } from '@/modules/friends';
 import { Avatar, AvatarFallback, AvatarImage, AvatarGroup, AvatarGroupCount } from './ui/avatar';
 import { cn } from '@/lib/utils';
@@ -10,6 +11,11 @@ interface CollaboratorAvatarsProps {
   className?: string;
   size?: 'sm' | 'md' | 'lg';
   maxVisible?: number;
+  /**
+   * Un clic sur l'avatar d'un ami ouvre son profil (mig. 269, lot 4). Le clic
+   * ne remonte pas à la carte qui porte les avatars (elle ouvrirait la tâche).
+   */
+  openProfile?: boolean;
 }
 
 const CollaboratorAvatars: React.FC<CollaboratorAvatarsProps> = ({
@@ -18,7 +24,9 @@ const CollaboratorAvatars: React.FC<CollaboratorAvatarsProps> = ({
   className,
   size = 'sm',
   maxVisible = 3,
+  openProfile = false,
 }) => {
+  const navigate = useNavigate();
   if (!collaboratorIds || collaboratorIds.length === 0) return null;
 
   // Masque les collaborateurs supprimés (id non résolu en ami) au lieu
@@ -40,11 +48,11 @@ const CollaboratorAvatars: React.FC<CollaboratorAvatarsProps> = ({
         const friend = friends.find(f => f.userId === name || f.id === name || f.name === name);
         const initials = name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
 
-        return (
+        const avatar = (
           <Avatar
             key={index}
             className={cn(sizeClasses)}
-            title={name}
+            title={friend?.name ?? name}
           >
             {isImageAvatar(friend?.avatar) ? (
               <AvatarImage src={friend?.avatar} alt={name} />
@@ -57,6 +65,22 @@ const CollaboratorAvatars: React.FC<CollaboratorAvatarsProps> = ({
               )}
             </AvatarFallback>
           </Avatar>
+        );
+        if (!openProfile || !friend) return avatar;
+        return (
+          <button
+            key={index}
+            type="button"
+            aria-label={friend.name}
+            className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              navigate(`/profile/friends/${encodeURIComponent(friend.userId ?? friend.id)}`);
+            }}
+          >
+            {avatar}
+          </button>
         );
       })}
       {overflow > 0 && (

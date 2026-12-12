@@ -75,5 +75,26 @@
     "confirm": "Confirm",
     "format": "3 to 20 characters: lowercase letters, digits, _.",
     "reserved": "This username is not available."
+  },
+  "friends": {
+    "addTitle": "Add a friend",
+    "addLabel": "Friend's email or @username",
+    "addPlaceholder": "email@example.com or @username",
+    "add": "Send",
+    "sent": "Friend request sent",
+    "incoming": "Requests received",
+    "accept": "Accept",
+    "refuse": "Decline",
+    "listTitle": "Your friends",
+    "empty": "No friends yet.",
+    "sentTitle": "Requests sent",
+    "cancel": "Cancel"
+  },
+  "friend": {
+    "notFound": "This profile is not available.",
+    "remove": "Remove friend",
+    "shared": "Tasks shared between you",
+    "sharedByMe": "shared by you",
+    "sharedWithMe": "shared with you"
   }
 }

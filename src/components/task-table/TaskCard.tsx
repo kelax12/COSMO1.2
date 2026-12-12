@@ -605,6 +605,7 @@ function TaskCardTrailing({ task, collaboratorIds, pendingInvite, friends }: {
             friends={friends}
             size="lg"
             maxVisible={3}
+            openProfile
           />
           {pendingInvite && (
             <span title={t('card.pendingInvite')} className="inline-flex shrink-0">

@@ -75,5 +75,26 @@
     "confirm": "Valider",
     "format": "3 à 20 caractères : lettres minuscules, chiffres, _.",
     "reserved": "Ce pseudo n'est pas disponible."
+  },
+  "friends": {
+    "addTitle": "Ajouter un ami",
+    "addLabel": "E-mail ou @pseudo de l'ami",
+    "addPlaceholder": "email@exemple.com ou @pseudo",
+    "add": "Envoyer",
+    "sent": "Demande d'ami envoyée",
+    "incoming": "Demandes reçues",
+    "accept": "Accepter",
+    "refuse": "Refuser",
+    "listTitle": "Vos amis",
+    "empty": "Aucun ami pour l'instant.",
+    "sentTitle": "Demandes envoyées",
+    "cancel": "Annuler"
+  },
+  "friend": {
+    "notFound": "Ce profil n'est pas disponible.",
+    "remove": "Retirer l'ami",
+    "shared": "Tâches partagées entre vous",
+    "sharedByMe": "partagée par vous",
+    "sharedWithMe": "partagée avec vous"
   }
 }

@@ -75,5 +75,26 @@
     "confirm": "Potvrdi",
     "format": "3 do 20 znakova: mala slova, znamenke, _.",
     "reserved": "Ovo korisničko ime nije dostupno."
+  },
+  "friends": {
+    "addTitle": "Dodaj prijatelja",
+    "addLabel": "E-pošta ili @korisničko ime prijatelja",
+    "addPlaceholder": "email@primjer.com ili @korisničko_ime",
+    "add": "Pošalji",
+    "sent": "Zahtjev za prijateljstvo je poslan",
+    "incoming": "Primljeni zahtjevi",
+    "accept": "Prihvati",
+    "refuse": "Odbij",
+    "listTitle": "Vaši prijatelji",
+    "empty": "Zasad nemate prijatelja.",
+    "sentTitle": "Poslani zahtjevi",
+    "cancel": "Odustani"
+  },
+  "friend": {
+    "notFound": "Ovaj profil nije dostupan.",
+    "remove": "Ukloni prijatelja",
+    "shared": "Zadaci koje dijelite",
+    "sharedByMe": "podijelili ste vi",
+    "sharedWithMe": "podijeljeno s vama"
   }
 }

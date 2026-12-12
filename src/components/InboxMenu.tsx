@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useLayoutEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useLayoutEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useIsMobile } from '@/lib/hooks/use-mobile';
@@ -9,12 +9,11 @@ import {
   useRejectFriendRequest,
   useSendFriendRequest,
 } from '@/modules/friends';
-import { useTasks, type Task, taskKeys } from '@/modules/tasks';
+import { type Task, taskKeys } from '@/modules/tasks';
 import {
   useFriends,
   useUnshareTask,
   useAcceptSharedTask,
-  useRelatedTaskShares,
   useRemoveFriend,
   useAcceptSharedList,
   useRefuseSharedList,
@@ -30,6 +29,7 @@ import { useIsDemo } from '@/lib/app-mode.store';
 import { useAuth } from '@/modules/auth/AuthContext';
 import { acknowledgeShare } from '@/lib/acknowledged-shares';
 import { useInboxItems } from './inbox/useInboxItems';
+import { useFriendTaskLinks } from './friends/useFriendTaskLinks';
 import RemoveFriendConfirm from './RemoveFriendConfirm';
 import InboxOrgSections from './inbox/InboxOrgSections';
 import InboxSocialSections from './inbox/InboxSocialSections';
@@ -81,12 +81,10 @@ const InboxMenu: React.FC<InboxMenuProps> = ({ anchorRef, open: openProp, onOpen
 
   const queryClient = useQueryClient();
   const isDemo = useIsDemo();
-  const { data: tasks = [] } = useTasks();
   // C-40 — sans `isLoading`, l'ecran AFFIRME une absence qu'il ne connait pas
   // encore : le premier rendu arrive avant la reponse, et la valeur par defaut
   // `[]` est indistinguable d'un compte reellement vide.
   const { data: friends = [], isLoading: loadingFriends } = useFriends();
-  const { data: relatedShares = [] } = useRelatedTaskShares();
   const acceptFriendMutation = useAcceptFriendRequest();
   const rejectFriendMutation = useRejectFriendRequest();
   const sendFriendMutation = useSendFriendRequest();
@@ -123,33 +121,13 @@ const InboxMenu: React.FC<InboxMenuProps> = ({ anchorRef, open: openProp, onOpen
   const [popoverPos, setPopoverPos] = useState<PopoverPos | null>(null);
 
 
-  // Aperçu de l'impact d'une suppression d'ami : tâches dont je suis
-  // propriétaire et que j'ai partagées avec lui (il perdra l'accès) + tâches
-  // qu'il m'a partagées (je perdrai l'accès). Alimente le dialog de confirmation.
-  const removalPreview = useMemo(() => {
-    if (!friendToRemove) return { ownedShared: [] as string[], received: [] as string[] };
-    const friend = friends.find((f) => f.id === friendToRemove.id);
-    const friendIds = new Set<string>([friendToRemove.id]);
-    if (friend?.userId) friendIds.add(friend.userId);
-    if (friend?.id) friendIds.add(friend.id);
-    const me = user?.id;
-    const nameOf = (taskId: string) => tasks.find((t) => t.id === taskId)?.name;
-
-    const ownedIds = new Set<string>();
-    const receivedIds = new Set<string>();
-    relatedShares.forEach((s) => {
-      if (s.sharedBy === me && friendIds.has(s.friendId)) ownedIds.add(s.taskId);
-      if (friendIds.has(s.sharedBy) && s.friendId === me) receivedIds.add(s.taskId);
-    });
-    // Démo : la tâche reçue porte le nom du partageur dans `sharedBy`.
-    tasks.forEach((t) => {
-      if (t.sharedBy && friend && t.sharedBy === friend.name) receivedIds.add(t.id);
-    });
-
-    const ownedShared = [...ownedIds].map(nameOf).filter((n): n is string => !!n);
-    const received = [...receivedIds].map(nameOf).filter((n): n is string => !!n);
-    return { ownedShared, received };
-  }, [friendToRemove, friends, relatedShares, tasks, user?.id]);
+  // Aperçu de l'impact d'une suppression d'ami (calcul partagé avec le profil
+  // d'un ami, `useFriendTaskLinks`) : il perdra l'accès aux unes, moi aux autres.
+  const friendLinks = useFriendTaskLinks(friendToRemove?.id ?? null);
+  const removalPreview = {
+    ownedShared: friendLinks.ownedShared.map((t) => t.name),
+    received: friendLinks.received.map((t) => t.name),
+  };
 
   // Résout l'ami partageur d'une tâche reçue (pour son avatar/nom).
   // Prod : la tâche appartient au partageur → `task.userId` = son auth.uid.

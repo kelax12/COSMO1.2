@@ -351,6 +351,7 @@ const AppRoutes = () => {
         <Route path="profile" element={<PageWithSuspense><ProfilePage tab="profile" /></PageWithSuspense>} />
         <Route path="profile/activity" element={<PageWithSuspense><ProfilePage tab="activity" /></PageWithSuspense>} />
         <Route path="profile/friends" element={<PageWithSuspense><ProfilePage tab="friends" /></PageWithSuspense>} />
+        <Route path="profile/friends/:userId" element={<PageWithSuspense><ProfilePage tab="friends" /></PageWithSuspense>} />
         <Route path="settings" element={<PageWithSuspense><SettingsPage /></PageWithSuspense>} />
         <Route path="weekly-report" element={<PageWithSuspense><WeeklyReportPage /></PageWithSuspense>} />
         {/* Espace entreprise — visible pour les membres d'une organisation */}

@@ -1,13 +1,13 @@
 // ═══════════════════════════════════════════════════════════════════
 // Page Profil (mig. 269) : onglets Profil, Votre activité, Amis.
 //
-// Lot 3 : l'onglet Profil, en lecture (grille du temps travaillé en tête,
-// vitrine) et en mode « Modifier ». Votre activité (lot 5) et Amis (lot 4)
-// ont leur route et leur onglet, leur contenu arrive avec leur lot.
+// Onglet Profil (lot 3) : lecture (grille du temps travaillé en tête,
+// vitrine) et mode « Modifier ». Amis et profil d'un ami (lot 4). Votre
+// activité (lot 5) a sa route et son onglet, son contenu arrive avec son lot.
 // Proposition : docs/propositions/2026-11-29-menu-compte-et-profil.md.
 // ═══════════════════════════════════════════════════════════════════
 import React, { useState } from 'react';
-import { NavLink } from 'react-router';
+import { NavLink, useParams } from 'react-router';
 import { MobileHeader } from '@/components/mobile';
 import { Button } from '@/components/ui/button';
 import { PageHeading } from '@/components/ui/typography';
@@ -15,6 +15,8 @@ import UserAvatar from '@/components/UserAvatar';
 import { useT } from '@/i18n/useT';
 import { useAuth } from '@/modules/auth/AuthContext';
 import { useProfile } from '@/modules/profile';
+import FriendProfileView from './profile/FriendProfileView';
+import FriendsTab from './profile/FriendsTab';
 import ProfileEditPanel from './profile/ProfileEditPanel';
 import ProfileShowcase from './profile/ProfileShowcase';
 import UsernameDialog from './profile/UsernameDialog';
@@ -33,6 +35,8 @@ const ProfilePage: React.FC<{ tab: ProfileTab }> = ({ tab }) => {
   const { user } = useAuth();
   const { data: profile, isLoading, isError } = useProfile(user ? { userId: user.id } : null);
   const [editing, setEditing] = useState(false);
+  // `/profile/friends/:userId` : profil d'un ami, à la place de son propre en-tête.
+  const { userId: friendId } = useParams<{ userId?: string }>();
 
   return (
     <div className="p-4 md:p-8 max-w-5xl mx-auto pb-[calc(64px+env(safe-area-inset-bottom))] md:pb-8">
@@ -41,6 +45,7 @@ const ProfilePage: React.FC<{ tab: ProfileTab }> = ({ tab }) => {
         <PageHeading variant="standard">{t('page.title')}</PageHeading>
       </div>
 
+      {friendId ? <FriendProfileView userId={friendId} /> : (<>
       {/* Identité : avatar, nom, @pseudo ; « Modifier » sur l'onglet Profil. */}
       <header className="flex items-center gap-4 mb-5">
         <UserAvatar size={64} />
@@ -94,6 +99,8 @@ const ProfilePage: React.FC<{ tab: ProfileTab }> = ({ tab }) => {
           <UsernameDialog open={!!profile?.isOwner && !profile.username} onDone={() => undefined} />
         </>
       )}
+      {tab === 'friends' && <FriendsTab />}
+      </>)}
     </div>
   );
 };
