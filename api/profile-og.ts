@@ -12,7 +12,10 @@
 //   pas de JSX dans `api/` (`tsconfig.api.json`).
 import { ImageResponse } from '@vercel/og';
 
-export const config = { runtime: 'edge' };
+// Runtime Node, seul de `api/` : le build edge de `@vercel/og` 1.0.2 et 1.0.3
+// importe le module Node `module` (fflate), refusé par Vercel Edge ; la 1.0.1
+// embarque satori 0.29.0 (GHSA-wx4j-mvgx-mqwp). Signature Web : `{ fetch }`.
+export const config = { runtime: 'nodejs' };
 
 /** Copie de `USERNAME_RE` (`src/modules/profile/username.ts`). */
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
@@ -66,7 +69,7 @@ export function cardTree(name: string, username: string, avatar: string | null):
   ]);
 }
 
-export default async function handler(req: Request): Promise<Response> {
+async function handler(req: Request): Promise<Response> {
   if (req.method !== 'GET' && req.method !== 'HEAD') return new Response(null, { status: 405 });
   const username = (new URL(req.url).searchParams.get('u') ?? '').toLowerCase();
   if (!USERNAME_RE.test(username)) return new Response(null, { status: 404 });
@@ -99,3 +102,5 @@ export default async function handler(req: Request): Promise<Response> {
     headers: { 'cache-control': 'public, max-age=0, s-maxage=3600' },
   });
 }
+
+export default { fetch: handler };
