@@ -96,5 +96,11 @@
     "shared": "Tasks shared between you",
     "sharedByMe": "shared by you",
     "sharedWithMe": "shared with you"
+  },
+  "activity": {
+    "thisWeek": "This week",
+    "week": "Week of {{from}} to {{to}}",
+    "previous": "Previous week",
+    "next": "Next week"
   }
 }

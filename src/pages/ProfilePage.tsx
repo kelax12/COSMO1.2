@@ -3,7 +3,7 @@
 //
 // Onglet Profil (lot 3) : lecture (grille du temps travaillé en tête,
 // vitrine) et mode « Modifier ». Amis et profil d'un ami (lot 4). Votre
-// activité (lot 5) a sa route et son onglet, son contenu arrive avec son lot.
+// activité, le rapport de la semaine sans partage (lot 5).
 // Proposition : docs/propositions/2026-11-29-menu-compte-et-profil.md.
 // ═══════════════════════════════════════════════════════════════════
 import React, { useState } from 'react';
@@ -15,6 +15,7 @@ import UserAvatar from '@/components/UserAvatar';
 import { useT } from '@/i18n/useT';
 import { useAuth } from '@/modules/auth/AuthContext';
 import { useProfile } from '@/modules/profile';
+import ActivityTab from './profile/ActivityTab';
 import FriendProfileView from './profile/FriendProfileView';
 import FriendsTab from './profile/FriendsTab';
 import ProfileEditPanel from './profile/ProfileEditPanel';
@@ -99,6 +100,7 @@ const ProfilePage: React.FC<{ tab: ProfileTab }> = ({ tab }) => {
           <UsernameDialog open={!!profile?.isOwner && !profile.username} onDone={() => undefined} />
         </>
       )}
+      {tab === 'activity' && <ActivityTab />}
       {tab === 'friends' && <FriendsTab />}
       </>)}
     </div>

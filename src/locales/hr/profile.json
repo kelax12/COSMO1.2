@@ -96,5 +96,11 @@
     "shared": "Zadaci koje dijelite",
     "sharedByMe": "podijelili ste vi",
     "sharedWithMe": "podijeljeno s vama"
+  },
+  "activity": {
+    "thisWeek": "Ovaj tjedan",
+    "week": "Tjedan od {{from}} do {{to}}",
+    "previous": "Prethodni tjedan",
+    "next": "Sljedeći tjedan"
   }
 }
