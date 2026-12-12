@@ -146,8 +146,10 @@
   "reportsRestore": "Vrati",
   "reportsHidden": "Profil je skriven",
   "reportsRestored": "Profil je vraćen",
-  "reportReason_offensive": "uvredljivo",
-  "reportReason_impersonation": "lažno predstavljanje",
-  "reportReason_spam": "neželjeno",
-  "reportReason_other": "ostalo"
+  "reportReasons": {
+    "offensive": "uvredljivo",
+    "impersonation": "lažno predstavljanje",
+    "spam": "neželjeno",
+    "other": "ostalo"
+  }
 }

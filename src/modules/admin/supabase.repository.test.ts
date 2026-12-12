@@ -19,6 +19,8 @@ import {
   fetchOnboardingFunnel,
   fetchUsageByFeature,
   fetchSupportStats,
+  fetchProfileReports,
+  setProfileSuspension,
 } from './supabase.repository';
 
 beforeEach(() => supabaseMock.reset());
@@ -356,5 +358,42 @@ describe('fetchIsAdmin', () => {
       throw new Error('network');
     });
     await expect(fetchIsAdmin()).resolves.toBe(false);
+  });
+});
+
+describe('fetchProfileReports (mig. 269)', () => {
+  it('mappe chaque ligne, valeurs neutres si absentes', async () => {
+    supabaseMock.queueRpc('get_admin_profile_reports', {
+      data: [
+        { target_id: 'u1', username: 'spam_bot', display_name: 'Bot', open_reports: 3, reasons: ['spam'], last_at: '2026-12-10T10:00:00Z', suspended: true },
+        { target_id: 'u2', username: null, display_name: null, open_reports: null, reasons: null, last_at: '2026-12-09T10:00:00Z', suspended: null },
+      ],
+    });
+    expect(await fetchProfileReports()).toEqual([
+      { targetId: 'u1', username: 'spam_bot', displayName: 'Bot', openReports: 3, reasons: ['spam'], lastAt: '2026-12-10T10:00:00Z', suspended: true },
+      { targetId: 'u2', username: null, displayName: null, openReports: 0, reasons: [], lastAt: '2026-12-09T10:00:00Z', suspended: false },
+    ]);
+    supabaseMock.queueRpc('get_admin_profile_reports', { data: null });
+    expect(await fetchProfileReports()).toEqual([]);
+  });
+
+  it('42501 interdit, RPC absente : null, autre erreur relevée', async () => {
+    supabaseMock.queueRpc('get_admin_profile_reports', { error: { code: '42501', message: 'x' } });
+    await expect(fetchProfileReports()).rejects.toBeInstanceOf(AdminForbiddenError);
+    supabaseMock.queueRpc('get_admin_profile_reports', { error: { code: 'PGRST202', message: 'x' } });
+    expect(await fetchProfileReports()).toBeNull();
+    supabaseMock.queueRpc('get_admin_profile_reports', { error: { code: 'XX000', message: 'x' } });
+    await expect(fetchProfileReports()).rejects.not.toBeInstanceOf(AdminForbiddenError);
+  });
+});
+
+describe('setProfileSuspension (mig. 269)', () => {
+  it('envoie l\'id et le sens, traduit les erreurs', async () => {
+    await setProfileSuspension('u1', true);
+    expect(supabaseMock.rpcCalls).toEqual([{ fn: 'admin_set_profile_suspension', args: { p_user: 'u1', p_suspend: true } }]);
+    supabaseMock.queueRpc('admin_set_profile_suspension', { error: { code: '42501', message: 'x' } });
+    await expect(setProfileSuspension('u1', false)).rejects.toBeInstanceOf(AdminForbiddenError);
+    supabaseMock.queueRpc('admin_set_profile_suspension', { error: { code: 'XX000', message: 'x' } });
+    await expect(setProfileSuspension('u1', false)).rejects.not.toBeInstanceOf(AdminForbiddenError);
   });
 });

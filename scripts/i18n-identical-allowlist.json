@@ -11,7 +11,7 @@
   "locales": {
     "en": {
       "common.visibility.public": {"categorie": "mot-identique", "valeur": "Public"},
-      "admin.reportReason_spam": {"categorie": "anglicisme-fr", "valeur": "spam"},
+      "admin.reportReasons.spam": {"categorie": "anglicisme-fr", "valeur": "spam"},
       "profile.workTime.day": {"categorie": "symbole-ou-format", "valeur": "{{duration}}, {{date}}"},
       "profile.report.reason.spam": {"categorie": "anglicisme-fr", "valeur": "Spam"},
       "admin.acquisition": {"categorie": "mot-identique", "valeur": "Acquisition"},

@@ -4,7 +4,7 @@
 // Onglet Profil (lot 3) : lecture (grille du temps travaillé en tête,
 // vitrine) et mode « Modifier ». Amis et profil d'un ami (lot 4). Votre
 // activité, le rapport de la semaine sans partage (lot 5).
-// Proposition : docs/propositions/2026-11-29-menu-compte-et-profil.md.
+// Décisions : la proposition « menu compte et profil » (docs/propositions/), mig. 269.
 // ═══════════════════════════════════════════════════════════════════
 import React, { useState } from 'react';
 import { NavLink, useParams } from 'react-router';

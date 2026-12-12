@@ -146,8 +146,10 @@
   "reportsRestore": "Rétablir",
   "reportsHidden": "Profil masqué",
   "reportsRestored": "Profil rétabli",
-  "reportReason_offensive": "choquant",
-  "reportReason_impersonation": "usurpation",
-  "reportReason_spam": "spam",
-  "reportReason_other": "autre"
+  "reportReasons": {
+    "offensive": "choquant",
+    "impersonation": "usurpation",
+    "spam": "spam",
+    "other": "autre"
+  }
 }

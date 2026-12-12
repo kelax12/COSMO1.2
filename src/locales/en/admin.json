@@ -145,8 +145,10 @@
   "reportsRestore": "Restore",
   "reportsHidden": "Profile hidden",
   "reportsRestored": "Profile restored",
-  "reportReason_offensive": "offensive",
-  "reportReason_impersonation": "impersonation",
-  "reportReason_spam": "spam",
-  "reportReason_other": "other"
+  "reportReasons": {
+    "offensive": "offensive",
+    "impersonation": "impersonation",
+    "spam": "spam",
+    "other": "other"
+  }
 }

@@ -3,7 +3,7 @@
 // ═══════════════════════════════════════════════════════════════════
 //
 // Un profil se CONSULTE : aucun type d'interaction ici (décision d'Axel).
-// Proposition : docs/propositions/2026-11-29-menu-compte-et-profil.md.
+// Décisions : la proposition « menu compte et profil » (docs/propositions/), mig. 269.
 
 import type { Visibility } from '@/lib/visibility';
 

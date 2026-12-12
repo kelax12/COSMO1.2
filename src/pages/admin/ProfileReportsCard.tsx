@@ -50,7 +50,7 @@ export const ProfileReportsCard: React.FC = () => {
                 </p>
                 <p className="text-xs truncate" style={muted}>
                   {tp('reportsLine', r.openReports, {
-                    reasons: r.reasons.map((x) => t(`reportReason_${x}` as Parameters<typeof t>[0])).join(', '),
+                    reasons: r.reasons.map((x) => t(`reportReasons.${x}` as Parameters<typeof t>[0])).join(', '),
                     date: format(new Date(r.lastAt), 'd MMM yyyy', { locale: getDateLocale() }),
                   })}
                 </p>

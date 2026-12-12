@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════════════════════════════
 // PROFILE MODULE - Pseudo : format, mots réservés, dérivation du nom
 //
-// 🔴 Copie de la SQL de la mig. 269 (`is_reserved_username`,
+// ⚠️ Copie de la SQL de la mig. 269 (`is_reserved_username`,
 // `username_from_name`, `available_username`) : la démo et l'aide à la saisie
 // s'en servent, la base reste la frontière (CHECK, trigger, index unique).
 // Toute retouche d'un côté se reporte à l'autre ; `username.test.ts` fige les
@@ -64,11 +64,14 @@ export function usernameFromName(name: string | null | undefined): string | null
   return base.length >= 3 ? base : null;
 }
 
+/** Aléa du suffixe `user_` : `crypto`, pas `Math.random` (pseudo non devinable, CodeQL js/insecure-randomness). */
+const cryptoRandom = (): number => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
+
 /** Premier pseudo libre : base, base2… ; sinon `user_` + 5 chiffres. `random` injecté pour les tests. */
 export function availableUsername(
   base: string | null,
   taken: ReadonlySet<string>,
-  random: () => number = Math.random,
+  random: () => number = cryptoRandom,
 ): string {
   if (base && /^[a-z0-9_]{3,17}$/.test(base)) {
     for (let i = 1; i <= 999; i++) {
