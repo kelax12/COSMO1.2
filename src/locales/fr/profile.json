@@ -34,8 +34,7 @@
   },
   "okr": {
     "title": "OKR",
-    "progress": "{{progress}} %",
-    "due": "échéance {{date}}"
+    "progress": "{{progress}} %"
   },
   "task": {
     "title": "Tâches faites cette semaine"
@@ -61,7 +60,6 @@
     "defaultHint": "Pour les nouvelles habitudes.",
     "defaultOkrHint": "Pour les nouveaux OKR sans catégorie.",
     "defaultAria": "Visibilité par défaut, {{section}}",
-    "inheritCategory": "Comme la catégorie",
     "inheritParent": "Comme la catégorie parente",
     "noTask": "Aucune tâche terminée ces 7 derniers jours.",
     "events": "Événements",

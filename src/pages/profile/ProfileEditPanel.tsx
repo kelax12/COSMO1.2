@@ -210,7 +210,7 @@ const ProfileEditPanel: React.FC<ProfileEditPanelProps> = ({ profile }) => {
         </Row>
         {profile.okrs.map((o) => (
           <Row key={o.id} label={o.title}>
-            <VisibilitySelect value={o.visibility} onChange={item('okr', o.id)} inheritLabel={t('edit.inheritCategory')} ariaLabel={t('edit.itemAria', { name: o.title })} />
+            <VisibilitySelect value={o.effective} onChange={item('okr', o.id)} ariaLabel={t('edit.itemAria', { name: o.title })} />
           </Row>
         ))}
         <Row label={t('edit.default')} hint={t('edit.defaultOkrHint')}>
@@ -224,7 +224,7 @@ const ProfileEditPanel: React.FC<ProfileEditPanelProps> = ({ profile }) => {
         </Row>
         {profile.tasks.map((tk) => (
           <Row key={tk.id} label={tk.name}>
-            <VisibilitySelect value={tk.visibility} onChange={item('task', tk.id)} inheritLabel={t('edit.inheritCategory')} ariaLabel={t('edit.itemAria', { name: tk.name })} />
+            <VisibilitySelect value={tk.effective} onChange={item('task', tk.id)} ariaLabel={t('edit.itemAria', { name: tk.name })} />
           </Row>
         ))}
         {profile.tasks.length === 0 && <p className="py-2.5 text-xs text-[rgb(var(--color-text-muted))]">{t('edit.noTask')}</p>}

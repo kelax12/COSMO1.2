@@ -34,8 +34,7 @@
   },
   "okr": {
     "title": "OKR-ovi",
-    "progress": "{{progress}} %",
-    "due": "rok {{date}}"
+    "progress": "{{progress}} %"
   },
   "task": {
     "title": "Zadaci obavljeni ovaj tjedan"
@@ -61,7 +60,6 @@
     "defaultHint": "Za nove navike.",
     "defaultOkrHint": "Za nove OKR-ove bez kategorije.",
     "defaultAria": "Zadana vidljivost, {{section}}",
-    "inheritCategory": "Kao kategorija",
     "inheritParent": "Kao nadređena kategorija",
     "noTask": "Nijedan zadatak nije dovršen u zadnjih 7 dana.",
     "events": "Događaji",

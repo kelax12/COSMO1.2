@@ -40,7 +40,6 @@ const LevelControl: React.FC<{ kind: 'habit' | 'okr'; id: string; name: string; 
     <VisibilitySelect
       value={value}
       onChange={(visibility) => setItem.mutate({ kind, id, visibility }, { onError: (e) => toast.error(normalizeApiError(e).message) })}
-      inheritLabel={kind === 'okr' ? t('edit.inheritCategory') : undefined}
       ariaLabel={t('edit.itemAria', { name })}
       className="ml-auto h-7 w-auto gap-1.5 border-transparent bg-[rgb(var(--color-hover))] px-2 text-[11px] font-medium text-[rgb(var(--color-text-secondary))]"
     />
@@ -85,7 +84,7 @@ const HabitCalendar: React.FC<{ habit: ProfileHabit; today: Date }> = ({ habit, 
 const HabitRow: React.FC<{ habit: ProfileHabit; isOwner: boolean; today: Date }> = ({ habit, isOwner, today }) => {
   const { t } = useT('profile');
   return (
-    <li className="py-3 first:pt-0 last:pb-0 flex flex-col gap-2">
+    <li className="flex flex-col gap-2 min-w-0">
       <div className="flex items-center gap-2 min-w-0">
         <span className="font-medium text-[rgb(var(--color-text-primary))] truncate">{habit.name}</span>
         {habit.successRate30 !== null && (
@@ -107,10 +106,10 @@ const OkrRow: React.FC<{ okr: ProfileOKR; isOwner: boolean }> = ({ okr, isOwner 
         <span className="font-medium text-[rgb(var(--color-text-primary))] truncate">{okr.title}</span>
         {okr.endDate && (
           <span className="shrink-0 text-xs text-[rgb(var(--color-text-secondary))]">
-            {t('okr.due', { date: formatDate(new Date(`${okr.endDate.slice(0, 10)}T12:00:00`), { day: 'numeric', month: 'short', year: 'numeric' }) })}
+            {formatDate(new Date(`${okr.endDate.slice(0, 10)}T12:00:00`), { day: 'numeric', month: 'long', year: 'numeric' })}
           </span>
         )}
-        {isOwner && <LevelControl kind="okr" id={okr.id} name={okr.title} value={okr.visibility} />}
+        {isOwner && <LevelControl kind="okr" id={okr.id} name={okr.title} value={okr.effective} />}
       </div>
       <div className="mt-2 flex items-center gap-3">
         <div className="h-1.5 flex-1 rounded-full bg-[rgb(var(--color-hover))] overflow-hidden" aria-hidden="true">
@@ -165,7 +164,7 @@ const ProfileShowcase: React.FC<ProfileShowcaseProps> = ({ profile, now }) => {
     <div className="space-y-4 min-w-0">
       {profile.habits.length > 0 && (
         <Card title={t('habit.title')}>
-          <ul className="divide-y divide-[rgb(var(--color-border-muted))]">
+          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
             {profile.habits.map((h) => <HabitRow key={h.id} habit={h} isOwner={profile.isOwner} today={today} />)}
           </ul>
         </Card>
