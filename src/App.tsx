@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { loadSonner } from '@/lib/toast';
 import { MotionConfig } from 'framer-motion';
 import { installMobileFocusRecovery } from '@/lib/mobileFocus';
+import { installExpiredSessionRecovery } from '@/lib/expired-session';
 import { shouldRetryMutation, shouldRetryQuery } from '@/lib/query-retry';
 import { localeStore, useLocale } from '@/i18n/store';
 import { loadContentLocale } from '@/content/load-locale.mjs';
@@ -127,6 +128,8 @@ const queryClient = new QueryClient({
 });
 
 installMobileFocusRecovery(queryClient);
+// Jeton expiré (`PGRST303`) : relire la session une fois au lieu de sonder à vide (`@/lib/expired-session`).
+installExpiredSessionRecovery(queryClient);
 
 // Pendant le boot (auth en cours, chunks en vol), on n'affiche rien :
 // le body garde son fond thémé, pas d'écran « Chargement... » plein écran.
