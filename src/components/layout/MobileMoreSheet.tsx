@@ -64,9 +64,6 @@ interface SheetLink {
 const links: SheetLink[] = [
   // Maquette 224 : « Objectifs », le nom de la page (le nom accessible garde
   // « OKR », cf. `ariaLabelKey`).
-  // Maquette 412 (mig. 270, lot 2) : « Votre activité » rejoint le groupe ;
-  // « Boîte de réception » le précède (rangée à part : elle ouvre la bulle).
-  { to: '/profile/activity', labelKey: 'nav.account.activity' },
   { to: '/okr',        labelKey: 'nav.objectives', ariaLabelKey: 'nav.objectivesAria' },
   { to: '/statistics', labelKey: 'nav.statistics' },
   { to: '/premium',    labelKey: 'nav.premium' },
