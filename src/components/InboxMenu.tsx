@@ -2,12 +2,11 @@ import React, { useState, useEffect, useRef, useLayoutEffect, useCallback } from
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useIsMobile } from '@/lib/hooks/use-mobile';
-import { Inbox, UserPlus, Send, Settings, Trash2, ArrowLeft } from 'lucide-react';
+import { Inbox, Users, Trash2, ArrowLeft } from 'lucide-react';
 import { toast } from '@/lib/toast';
 import {
   useAcceptFriendRequest,
   useRejectFriendRequest,
-  useSendFriendRequest,
 } from '@/modules/friends';
 import { type Task, taskKeys } from '@/modules/tasks';
 import {
@@ -87,7 +86,6 @@ const InboxMenu: React.FC<InboxMenuProps> = ({ anchorRef, open: openProp, onOpen
   const { data: friends = [], isLoading: loadingFriends } = useFriends();
   const acceptFriendMutation = useAcceptFriendRequest();
   const rejectFriendMutation = useRejectFriendRequest();
-  const sendFriendMutation = useSendFriendRequest();
   const unshareTaskMutation = useUnshareTask();
   const acceptSharedTaskMutation = useAcceptSharedTask();
   const removeFriendMutation = useRemoveFriend();
@@ -110,13 +108,10 @@ const InboxMenu: React.FC<InboxMenuProps> = ({ anchorRef, open: openProp, onOpen
     },
     [controlled, open, onOpenChange],
   );
-  const [showAddFriend, setShowAddFriend] = useState(false);
   const [showManageFriends, setShowManageFriends] = useState(false);
   const [friendToRemove, setFriendToRemove] = useState<{ id: string; name: string } | null>(null);
-  const [friendEmail, setFriendEmail] = useState('');
   const triggerRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
-  const addInputRef = useRef<HTMLInputElement>(null);
   const isMobile = useIsMobile();
   const [popoverPos, setPopoverPos] = useState<PopoverPos | null>(null);
 
@@ -191,14 +186,9 @@ const InboxMenu: React.FC<InboxMenuProps> = ({ anchorRef, open: openProp, onOpen
     };
   }, [open, friendToRemove, anchorRef, setOpen]);
 
-  useEffect(() => {
-    if (showAddFriend) addInputRef.current?.focus();
-  }, [showAddFriend]);
-
   // Réinitialise les sous-vues à la fermeture du popover.
   useEffect(() => {
     if (!open) {
-      setShowAddFriend(false);
       setShowManageFriends(false);
       setFriendToRemove(null);
     }
@@ -270,18 +260,6 @@ const InboxMenu: React.FC<InboxMenuProps> = ({ anchorRef, open: openProp, onOpen
     setFriendToRemove(null);
   };
 
-  const handleSendFriendRequest = () => {
-    const email = friendEmail.trim();
-    if (!email) return;
-    sendFriendMutation.mutate({ email }, {
-      onSuccess: () => {
-        toast.success(ov.t('inbox.friendRequestSent'));
-        setFriendEmail('');
-        setShowAddFriend(false);
-      },
-    });
-  };
-
   // ── Popover ────────────────────────────────────────────────────────────
   const popoverInner = (
     <>
@@ -318,7 +296,7 @@ const InboxMenu: React.FC<InboxMenuProps> = ({ anchorRef, open: openProp, onOpen
                 aria-label={ov.t('inbox.manageFriends')}
                 title={ov.t('inbox.manageFriends')}
               >
-                <Settings size={15} aria-hidden="true" />
+                <Users size={15} aria-hidden="true" />
               </button>
             </div>
           </>
@@ -410,48 +388,15 @@ const InboxMenu: React.FC<InboxMenuProps> = ({ anchorRef, open: openProp, onOpen
         )}
       </div>
 
-      {/* ── Footer : ajouter un ami ── */}
-      <div className="px-3 py-2.5 border-t border-[rgb(var(--color-border))]">
-        {showAddFriend ? (
-          <div className="flex gap-2">
-            <input
-              ref={addInputRef}
-              type="email"
-              value={friendEmail}
-              onChange={(e) => setFriendEmail(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleSendFriendRequest()}
-              placeholder="email@exemple.com"
-              aria-label={ov.t('inbox.friendEmailAria')}
-              className="flex-1 h-9 px-3 rounded-lg border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] text-label sm:text-sm text-[rgb(var(--color-text-primary))] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-[rgb(var(--color-accent-solid))] transition-all"
-            />
-            <button
-              onClick={handleSendFriendRequest}
-              disabled={!friendEmail.trim() || sendFriendMutation.isPending}
-              className="h-11 md:h-9 px-3 rounded-lg bg-[rgb(var(--color-accent-solid))] hover:bg-[rgb(var(--color-accent-solid-hover))] disabled:opacity-40 text-[rgb(var(--color-accent-solid-foreground))] text-label sm:text-sm font-semibold flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-            >
-              <Send size={13} aria-hidden="true" /> Envoyer
-            </button>
-          </div>
-        ) : (
-          <>
-          {/* Maquettes 351 et 352 : sur mobile, deux liens discrets en pied. */}
-          <div className="md:hidden flex items-center justify-between text-label">
-            <button type="button" onClick={() => setShowManageFriends(true)} className="min-h-touch px-1 text-[rgb(var(--color-text-secondary))]">
-              {ov.t('inbox.manageFriends')}
-            </button>
-            <button type="button" onClick={() => setShowAddFriend(true)} className="min-h-touch px-1 font-medium text-[rgb(var(--color-accent))]">
-              {ov.t('inbox.addFriend')}
-            </button>
-          </div>
-          <button
-            onClick={() => setShowAddFriend(true)}
-            className="max-md:hidden w-full h-11 md:h-9 rounded-lg border border-dashed border-[rgb(var(--color-chip-border))] text-slate-600 dark:text-slate-300 hover:border-[rgb(var(--color-accent-solid-hover))] hover:text-blue-600 dark:hover:text-blue-400 text-label sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-          >
-            <UserPlus size={14} aria-hidden="true" /> {ov.t('inbox.addFriend')}
+      {/* Mobile (maquette 351) : la gestion des amis en pied ; l'ajout d'un ami
+          vit dans Profil > Amis (revue d'Axel, 2026-12-12). */}
+      {!showManageFriends && (
+        <div className="md:hidden px-3 py-2.5 border-t border-[rgb(var(--color-border))] text-label">
+          <button type="button" onClick={() => setShowManageFriends(true)} className="min-h-touch px-1 text-[rgb(var(--color-text-secondary))]">
+            {ov.t('inbox.manageFriends')}
           </button>
-          </>
-        )}
-      </div>
+        </div>
+      )}
     </>
   );
 

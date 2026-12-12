@@ -23,7 +23,6 @@
     "emptyOwner": "Nothing to show yet. Choose what you show with “Edit”."
   },
   "stats": {
-    "title": "Last 7 days",
     "tasks": "Tasks completed",
     "habits": "Habits kept",
     "kr": "Key results advanced",
@@ -31,7 +30,6 @@
   },
   "habit": {
     "title": "Habits",
-    "streak": "Streak: {{current}} d · best: {{best}} d",
     "rate": "{{rate}}% over 30 days"
   },
   "okr": {
@@ -98,6 +96,9 @@
     "sharedWithMe": "shared with you"
   },
   "activity": {
+    "okrBefore": "Reached by the start of the week",
+    "okrGained": "Gained this week",
+    "okrAria": "Progress {{total}}%, +{{gained}}% this week.",
     "thisWeek": "This week",
     "week": "Week of {{from}} to {{to}}",
     "previous": "Previous week",

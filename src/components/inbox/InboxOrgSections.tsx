@@ -13,7 +13,7 @@
 //
 // Extrait (C-09).
 // ═══════════════════════════════════════════════════════════════════
-import { Check, X, AtSign } from 'lucide-react';
+import { CircleCheck, X, AtSign } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { getDateLocale } from '@/i18n/format';
 import { useT } from '@/i18n/useT';
@@ -97,7 +97,7 @@ const InboxOrgSections = ({
                       className={`${ICON_BUTTON_CLASS} text-[rgb(var(--color-text-muted))]`}
                       aria-label={ov.t('inbox.mentionMarkReadAria', { space })}
                     >
-                      <Check size={15} aria-hidden="true" />
+                      <CircleCheck size={18} fill="currentColor" stroke="rgb(var(--color-surface))" aria-hidden="true" />
                     </button>
                   )}
                 </div>
@@ -160,7 +160,7 @@ const InboxOrgSections = ({
                       className={`${ICON_BUTTON_CLASS} text-[rgb(var(--color-accent))]`}
                       aria-label={tOrg('inviteJoin.inboxAccept', { org: invitation.orgName })}
                     >
-                      <Check size={15} aria-hidden="true" />
+                      <CircleCheck size={18} fill="currentColor" stroke="rgb(var(--color-surface))" aria-hidden="true" />
                     </button>
                     <button
                       onClick={() => onRespondInvitation(invitation.id, false)}
@@ -203,7 +203,7 @@ const InboxOrgSections = ({
                       className={`${ICON_BUTTON_CLASS} text-[rgb(var(--color-accent))]`}
                       aria-label={ov.t('inbox.acceptJoin', { name })}
                     >
-                      <Check size={15} aria-hidden="true" />
+                      <CircleCheck size={18} fill="currentColor" stroke="rgb(var(--color-surface))" aria-hidden="true" />
                     </button>
                     <button
                       onClick={() => onRespondJoin(req.id, false)}

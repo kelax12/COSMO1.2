@@ -23,7 +23,6 @@
     "emptyOwner": "Rien à montrer pour l'instant. Choisissez ce que vous montrez avec « Modifier »."
   },
   "stats": {
-    "title": "7 derniers jours",
     "tasks": "Tâches terminées",
     "habits": "Habitudes tenues",
     "kr": "Résultats clés avancés",
@@ -31,7 +30,6 @@
   },
   "habit": {
     "title": "Habitudes",
-    "streak": "Série : {{current}} j · record : {{best}} j",
     "rate": "{{rate}} % sur 30 jours"
   },
   "okr": {
@@ -98,6 +96,9 @@
     "sharedWithMe": "partagée avec vous"
   },
   "activity": {
+    "okrBefore": "Acquis au début de la semaine",
+    "okrGained": "Gagné cette semaine",
+    "okrAria": "Avancement {{total}} %, +{{gained}} % cette semaine.",
     "thisWeek": "Cette semaine",
     "week": "Semaine du {{from}} au {{to}}",
     "previous": "Semaine précédente",

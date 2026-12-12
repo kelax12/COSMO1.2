@@ -6,9 +6,9 @@
 // par flèches. Aucun partage, aucune chronologie (décisions d'Axel).
 //
 // Une semaine passée se calcule comme la semaine en cours, avec son dimanche
-// pour « maintenant » (toutes ses cases sont écoulées). Limites connues :
-// la progression des OKR est celle d'aujourd'hui (pas d'historique), et
-// « tâches créées » ne compte que les tâches encore présentes.
+// pour « maintenant » (toutes ses cases sont écoulées). OKR : acquis au début
+// de la semaine et gagné pendant, reconstruits depuis `kr_completions`
+// (`okrProgressSplit`) ; la liste suit l'état terminé d'aujourd'hui.
 // ═══════════════════════════════════════════════════════════════════
 import React, { useMemo, useState } from 'react';
 import { addDays, addWeeks } from 'date-fns';
@@ -16,10 +16,16 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { formatDate } from '@/i18n/format';
 import { useT } from '@/i18n/useT';
 import { useHabits } from '@/modules/habits';
+import { useKRCompletions } from '@/modules/kr-completions';
 import { useOkrs } from '@/modules/okrs';
 import { useTasks, useTaskSubset } from '@/modules/tasks';
 import { buildWeeklySnapshot, weekStartOf } from '@/modules/weekly-share';
-import WeeklyReportView from '@/pages/weekly-share/WeeklyReportView';
+import { okrProgressSplit } from '@/pages/statistics/okr-progress';
+import ActivityReport, { type ActivityOkr } from './ActivityReport';
+
+/** OKR montrés, comme le rapport hebdo. */
+const MAX_OKRS = 8;
+const NO_TIME = new Map<string, number>();
 
 /** Profondeur des flèches : au-delà, l'historique des habitudes n'est plus garanti (fenêtre de 400 jours, mig. 119). */
 const MAX_WEEKS_BACK = 52;
@@ -43,12 +49,29 @@ const ActivityTab: React.FC = () => {
   });
   const { data: habits = [] } = useHabits();
   const { data: okrs = [] } = useOkrs();
+  const { data: krCompletions = [] } = useKRCompletions();
 
   const snapshot = useMemo(() => {
     const byId = new Map(workingSet.map((task) => [task.id, task]));
     for (const task of completedInWeek) byId.set(task.id, task);
     return buildWeeklySnapshot({ tasks: [...byId.values()], habits, okrs, now: reference, showNames: true });
   }, [workingSet, completedInWeek, habits, okrs, reference]);
+
+  // Avancement à la fin de la semaine et au début : chacun = aujourd'hui moins
+  // les reps journalisées depuis ce moment-là.
+  const okrRows = useMemo<ActivityOkr[]>(() => {
+    const now = new Date();
+    const atEnd = okrProgressSplit(reference, now, krCompletions, okrs, NO_TIME);
+    const atStart = okrProgressSplit(weekStart, now, krCompletions, okrs, NO_TIME);
+    return okrs
+      .map((o, i) => {
+        const progress = offset === 0 ? atEnd[i].progress : atEnd[i].progressBefore;
+        return { id: o.id, title: o.title, progress, before: Math.min(atStart[i].progressBefore, progress), completed: o.completed };
+      })
+      .filter((o) => !o.completed || o.progress > o.before)
+      .slice(0, MAX_OKRS)
+      .map(({ completed: _completed, ...row }) => row);
+  }, [okrs, krCompletions, reference, weekStart, offset]);
 
   const fmt = (d: Date) => formatDate(d, { day: 'numeric', month: 'long' });
   const label = offset === 0
@@ -80,7 +103,7 @@ const ActivityTab: React.FC = () => {
           <ChevronRight size={18} aria-hidden="true" />
         </button>
       </div>
-      <WeeklyReportView snapshot={snapshot} />
+      <ActivityReport snapshot={snapshot} okrs={okrRows} />
     </div>
   );
 };

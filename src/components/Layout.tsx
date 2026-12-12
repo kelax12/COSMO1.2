@@ -8,7 +8,6 @@ import {
   LayoutDashboard,
   CheckSquare,
   Calendar,
-  BarChart2,
   Crown,
   Eye,
   EyeOff,
@@ -255,9 +254,6 @@ const NavItems = () =>
 
       <NavItemLink to="/habits" guideId="perso-nav-habits" label={t('nav.habits')} icon={<HabitIcon size={20} aria-hidden="true" />}
           hoverColor={CHART_COLORS.habits} collapsed={isCollapsed} showLabel={showLabels} />
-
-      <NavItemLink to="/statistics" label={t('nav.statistics')} icon={<BarChart2 size={20} aria-hidden="true" />}
-          hoverColor="#8b5cf6" collapsed={isCollapsed} showLabel={showLabels} />
 
       {showOrgEntry && (
         <NavItemLink to="/entreprise" label={t('nav.enterprise')} icon={<Building2 size={20} aria-hidden="true" />}

@@ -195,7 +195,7 @@ const ProfileEditPanel: React.FC<ProfileEditPanelProps> = ({ profile }) => {
           <VisibilitySelect value={prefs.statsHabitsVisibility} onChange={pref('statsHabitsVisibility')} ariaLabel={t('stats.habits')} />
         </Row>
         {profile.habits.map((h) => (
-          <Row key={h.id} label={<><span aria-hidden="true">{h.icon} </span>{h.name}</>}>
+          <Row key={h.id} label={h.name}>
             <VisibilitySelect value={h.visibility} onChange={item('habit', h.id)} ariaLabel={t('edit.itemAria', { name: h.name })} />
           </Row>
         ))}

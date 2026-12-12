@@ -6,8 +6,9 @@
 // activité, le rapport de la semaine sans partage (lot 5).
 // Décisions : la proposition « menu compte et profil » (docs/propositions/), mig. 270.
 // ═══════════════════════════════════════════════════════════════════
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { NavLink, useParams } from 'react-router';
+import { Camera } from 'lucide-react';
 import { MobileHeader } from '@/components/mobile';
 import { Button } from '@/components/ui/button';
 import { PageHeading } from '@/components/ui/typography';
@@ -22,6 +23,7 @@ import ProfileEditPanel from './profile/ProfileEditPanel';
 import ProfileShowcase from './profile/ProfileShowcase';
 import UsernameDialog from './profile/UsernameDialog';
 import WorkTimeGrid from './profile/WorkTimeGrid';
+import { useAvatarActions } from './settings/useAvatarUpload';
 
 export type ProfileTab = 'profile' | 'activity' | 'friends';
 
@@ -33,6 +35,28 @@ const TABS: { tab: ProfileTab; to: string; key: 'tabs.profile' | 'tabs.activity'
 
 type OwnProfile = ReturnType<typeof useProfile>['data'];
 
+/** Avatar du propriétaire : au survol, on change la photo (même chemin que les Paramètres). */
+const EditableAvatar: React.FC = () => {
+  const { t } = useT('settings');
+  const { isDemo, updateDemoProfile } = useAuth();
+  const { handleAvatarUpload } = useAvatarActions({ isDemo, updateDemoProfile, t });
+  const input = useRef<HTMLInputElement>(null);
+  return (
+    <button
+      type="button"
+      onClick={() => input.current?.click()}
+      aria-label={t('profile.changePhotoAria')}
+      className="group/av relative shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]"
+    >
+      <UserAvatar size={64} />
+      <span className="absolute inset-0 rounded-full bg-black/40 opacity-0 group-hover/av:opacity-100 group-focus-visible/av:opacity-100 transition-opacity flex items-center justify-center">
+        <Camera size={18} className="text-white" aria-hidden="true" />
+      </span>
+      <input ref={input} type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} tabIndex={-1} />
+    </button>
+  );
+};
+
 /** Identité : avatar, nom, @pseudo ; « Modifier » sur l'onglet Profil. */
 const ProfileHeader: React.FC<{ profile: OwnProfile; canEdit: boolean; editing: boolean; onToggle: () => void }> = ({
   profile, canEdit, editing, onToggle,
@@ -41,7 +65,7 @@ const ProfileHeader: React.FC<{ profile: OwnProfile; canEdit: boolean; editing: 
   const { user } = useAuth();
   return (
     <header className="flex items-center gap-4 mb-5">
-      <UserAvatar size={64} />
+      {profile?.isOwner ? <EditableAvatar /> : <UserAvatar size={64} />}
       <div className="min-w-0 flex-1">
         <p className="text-lg font-semibold text-[rgb(var(--color-text-primary))] truncate">
           {user?.name ?? profile?.displayName ?? ''}

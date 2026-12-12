@@ -23,7 +23,6 @@
     "emptyOwner": "Zasad nema ničega za prikaz. Odaberite što prikazujete putem „Uredi”."
   },
   "stats": {
-    "title": "Zadnjih 7 dana",
     "tasks": "Dovršeni zadaci",
     "habits": "Održane navike",
     "kr": "Napredovali ključni rezultati",
@@ -31,7 +30,6 @@
   },
   "habit": {
     "title": "Navike",
-    "streak": "Niz: {{current}} d · rekord: {{best}} d",
     "rate": "{{rate}} % u 30 dana"
   },
   "okr": {
@@ -98,6 +96,9 @@
     "sharedWithMe": "podijeljeno s vama"
   },
   "activity": {
+    "okrBefore": "Postignuto do početka tjedna",
+    "okrGained": "Ostvareno ovaj tjedan",
+    "okrAria": "Napredak {{total}} %, +{{gained}} % ovaj tjedan.",
     "thisWeek": "Ovaj tjedan",
     "week": "Tjedan od {{from}} do {{to}}",
     "previous": "Prethodni tjedan",

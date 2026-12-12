@@ -90,22 +90,22 @@ const AccountMenu: React.FC<AccountMenuProps> = ({ showLabel }) => {
           <span className="truncate font-semibold">{name}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={() => go('/profile')} onMouseEnter={() => prefetchRoute('/profile')}>
-          {t('nav.account.profile')}
-          <Count value={friendRequestCount} label={tp('nav.badge.pendingRequest', friendRequestCount)} />
-        </DropdownMenuItem>
         <DropdownMenuItem onSelect={request('open-inbox')}>
           {t('nav.account.inbox')}
           <Count value={inboxCount} label={tp('nav.badge.inbox', inboxCount)} />
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => go('/settings')} onMouseEnter={() => prefetchRoute('/settings')}>
-          {t('nav.settings')}
+        <DropdownMenuItem onSelect={() => go('/profile')} onMouseEnter={() => prefetchRoute('/profile')}>
+          {t('nav.account.profile')}
+          <Count value={friendRequestCount} label={tp('nav.badge.pendingRequest', friendRequestCount)} />
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => go('/profile/activity')}>
           {t('nav.account.activity')}
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => go('/statistics')} onMouseEnter={() => prefetchRoute('/statistics')}>
           {t('nav.statistics')}
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => go('/settings')} onMouseEnter={() => prefetchRoute('/settings')}>
+          {t('nav.settings')}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={request('open-logout-confirm')} className="text-[rgb(var(--color-error))] focus:text-[rgb(var(--color-error))]">
