@@ -235,11 +235,16 @@ CREATE TRIGGER profiles_assign_username
 ALTER TABLE public.profiles
   ADD COLUMN IF NOT EXISTS display_name_auto boolean NOT NULL DEFAULT false;
 
-UPDATE public.profiles
+-- Rattrapage : l'e-mail courant, ET ceux des identités (une adresse changée depuis
+-- la création garde son ancienne forme dans `auth.identities`).
+UPDATE public.profiles p
    SET display_name_auto = true
- WHERE NOT display_name_auto
-   AND display_name IS NOT NULL
-   AND public.name_for_username(display_name, email) IS NULL;
+ WHERE NOT p.display_name_auto
+   AND p.display_name IS NOT NULL
+   AND (public.name_for_username(p.display_name, p.email) IS NULL
+        OR EXISTS (SELECT 1 FROM auth.identities i
+                    WHERE i.user_id = p.id
+                      AND public.name_for_username(p.display_name, i.identity_data->>'email') IS NULL));
 
 CREATE OR REPLACE FUNCTION public.mark_display_name_auto()
 RETURNS trigger
