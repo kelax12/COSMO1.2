@@ -33,7 +33,7 @@ const Card: React.FC<{ title: string; children: React.ReactNode }> = ({ title, c
 );
 
 /** `@nom` ou un mot sans `@` = pseudo ; sinon une adresse e-mail. */
-export function parseFriendTarget(raw: string): { email: string } | { username: string } | null {
+function parseFriendTarget(raw: string): { email: string } | { username: string } | null {
   const v = raw.trim();
   if (!v) return null;
   if (v.startsWith('@')) return v.length > 1 ? { username: v.slice(1) } : null;

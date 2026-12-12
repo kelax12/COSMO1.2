@@ -16,7 +16,7 @@ import { useProfileReports, useSetProfileSuspension } from '@/modules/admin';
 const muted = { color: 'rgb(var(--color-text-muted))' } as const;
 
 export const ProfileReportsCard: React.FC = () => {
-  const { t } = useT('admin');
+  const { t, tp } = useT('admin');
   const { data: reports } = useProfileReports();
   const suspension = useSetProfileSuspension();
 
@@ -49,8 +49,7 @@ export const ProfileReportsCard: React.FC = () => {
                   {r.suspended && <span className="ml-2 text-xs font-normal" style={muted}>{t('reportsSuspended')}</span>}
                 </p>
                 <p className="text-xs truncate" style={muted}>
-                  {t('reportsLine', {
-                    count: r.openReports,
+                  {tp('reportsLine', r.openReports, {
                     reasons: r.reasons.map((x) => t(`reportReason_${x}` as Parameters<typeof t>[0])).join(', '),
                     date: format(new Date(r.lastAt), 'd MMM yyyy', { locale: getDateLocale() }),
                   })}

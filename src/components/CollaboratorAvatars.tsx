@@ -18,6 +18,30 @@ interface CollaboratorAvatarsProps {
   openProfile?: boolean;
 }
 
+/**
+ * Avatar cliquable vers le profil de l'ami (mig. 269, lot 4). Composant à part :
+ * `useNavigate` n'est appelé que si `openProfile` est demandé, l'avatar seul
+ * reste utilisable hors routeur. Le clic ne remonte pas à la carte (elle
+ * ouvrirait la tâche), ni le pointeur (glisser-déposer).
+ */
+const ProfileAvatarButton: React.FC<{ friend: Friend; children: React.ReactNode }> = ({ friend, children }) => {
+  const navigate = useNavigate();
+  return (
+    <button
+      type="button"
+      aria-label={friend.name}
+      className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]"
+      onPointerDown={(e) => e.stopPropagation()}
+      onClick={(e) => {
+        e.stopPropagation();
+        navigate(`/profile/friends/${encodeURIComponent(friend.userId ?? friend.id)}`);
+      }}
+    >
+      {children}
+    </button>
+  );
+};
+
 const CollaboratorAvatars: React.FC<CollaboratorAvatarsProps> = ({
   collaboratorIds,
   friends,
@@ -26,7 +50,6 @@ const CollaboratorAvatars: React.FC<CollaboratorAvatarsProps> = ({
   maxVisible = 3,
   openProfile = false,
 }) => {
-  const navigate = useNavigate();
   if (!collaboratorIds || collaboratorIds.length === 0) return null;
 
   // Masque les collaborateurs supprimés (id non résolu en ami) au lieu
@@ -67,21 +90,7 @@ const CollaboratorAvatars: React.FC<CollaboratorAvatarsProps> = ({
           </Avatar>
         );
         if (!openProfile || !friend) return avatar;
-        return (
-          <button
-            key={index}
-            type="button"
-            aria-label={friend.name}
-            className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]"
-            onPointerDown={(e) => e.stopPropagation()}
-            onClick={(e) => {
-              e.stopPropagation();
-              navigate(`/profile/friends/${encodeURIComponent(friend.userId ?? friend.id)}`);
-            }}
-          >
-            {avatar}
-          </button>
-        );
+        return <ProfileAvatarButton key={index} friend={friend}>{avatar}</ProfileAvatarButton>;
       })}
       {overflow > 0 && (
         <AvatarGroupCount className={cn(sizeClasses)}>

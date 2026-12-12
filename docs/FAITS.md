@@ -14,14 +14,14 @@
 | Workflows GitHub | **30** | fichiers de `.github/workflows/` |
 | dont planifiés | **22** | workflows portant un `schedule:` |
 | Fichiers de `scripts/` | **156** | fichiers suivis (budget d outillage, `scripts/outillage.reference.json`) |
-| Lignes de `scripts/` | **39765** | lignes des fichiers suivis de `scripts/` |
+| Lignes de `scripts/` | **39786** | lignes des fichiers suivis de `scripts/` |
 | Tests de garde | **113** | fichiers `*.guard.test.*` du dépôt |
-| Modules applicatifs | **24** | dossiers de `src/modules/` |
-| Namespaces i18n | **36** | fichiers de `src/locales/fr/` |
+| Modules applicatifs | **25** | dossiers de `src/modules/` |
+| Namespaces i18n | **37** | fichiers de `src/locales/fr/` |
 | Gardes `check:` / `i18n:` / `validate:` | **45** | scripts de `package.json` |
 | ADR | **22** | fichiers `NNNN-*.md` de `docs/adr/` |
-| Fonctions Vercel | **2** | fichiers `.ts` de `api/` (hors tests et `_*`) |
-| `CLAUDE.md` | **20** | racine et dossiers, hors `node_modules`, `.claude`, `.worktrees` |
+| Fonctions Vercel | **4** | fichiers `.ts` de `api/` (hors tests et `_*`) |
+| `CLAUDE.md` | **21** | racine et dossiers, hors `node_modules`, `.claude`, `.worktrees` |
 | Docs vivantes de `docs/` | **39** | fichiers `.md` de `docs/`, hors `archive/` et `adr/` |
 | Tables du schéma `public` | **94** | `CREATE TABLE public.` dans `supabase/schema.sql` |
 | dont sous RLS | **94** | `ENABLE ROW LEVEL SECURITY` dans `supabase/schema.sql` |

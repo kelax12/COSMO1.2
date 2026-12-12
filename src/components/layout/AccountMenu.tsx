@@ -7,7 +7,8 @@
 // Statistiques, Déconnexion (« Quitter la démo » en démo).
 // ❌ Jamais d'icône devant le texte (décision d'Axel).
 // La bulle de la boîte et la confirmation de déconnexion vivent dans
-// `Layout` (partagées avec la feuille « Plus » mobile) : ce menu les demande.
+// `AccountOverlays` (partagées avec la feuille « Plus » mobile) : ce menu les
+// demande par les mêmes évènements (`open-inbox`, `open-logout-confirm`).
 // ═══════════════════════════════════════════════════════════════════
 import React from 'react';
 import { useNavigate } from 'react-router';
@@ -23,17 +24,16 @@ import UserAvatar from '@/components/UserAvatar';
 import { useT } from '@/i18n/useT';
 import { prefetchRoute } from '@/lib/route-prefetch';
 import { useAuth } from '@/modules/auth/AuthContext';
+import { usePendingRequestCount } from '@/modules/friends';
+import { useInboxPendingCount } from '../inbox/useInboxItems';
+import { accountAnchorRef } from './account-anchor';
 
 interface AccountMenuProps {
-  /** Ancre de la bulle de la boîte de réception. */
-  triggerRef: React.RefObject<HTMLDivElement | null>;
   /** Œil ouvert : le nom sous l'avatar (maquette 382). */
   showLabel: boolean;
-  inboxCount: number;
-  friendRequestCount: number;
-  onOpenInbox: () => void;
-  onLogout: () => void;
 }
+
+const request = (name: 'open-inbox' | 'open-logout-confirm') => () => window.dispatchEvent(new CustomEvent(name));
 
 /** Compteur d'une entrée : chiffre sobre à droite du libellé, jamais une icône. */
 const Count: React.FC<{ value: number; label: string }> = ({ value, label }) =>
@@ -46,15 +46,10 @@ const Count: React.FC<{ value: number; label: string }> = ({ value, label }) =>
     </span>
   ) : null;
 
-const AccountMenu: React.FC<AccountMenuProps> = ({
-  triggerRef,
-  showLabel,
-  inboxCount,
-  friendRequestCount,
-  onOpenInbox,
-  onLogout,
-}) => {
+const AccountMenu: React.FC<AccountMenuProps> = ({ showLabel }) => {
   const { t, tp } = useT('common');
+  const inboxCount = useInboxPendingCount();
+  const friendRequestCount = usePendingRequestCount();
   const { user, isDemo } = useAuth();
   const navigate = useNavigate();
   const name = user?.name ?? t('nav.userFallback');
@@ -67,7 +62,7 @@ const AccountMenu: React.FC<AccountMenuProps> = ({
         {/* `asChild` et un div, comme `NavItemLink` : un <button> natif
             grossissait l'item par rapport aux liens voisins. */}
         <div
-          ref={triggerRef}
+          ref={accountAnchorRef}
           role="button"
           tabIndex={0}
           aria-label={t('nav.account.menuLabel')}
@@ -99,7 +94,7 @@ const AccountMenu: React.FC<AccountMenuProps> = ({
           {t('nav.account.profile')}
           <Count value={friendRequestCount} label={tp('nav.badge.pendingRequest', friendRequestCount)} />
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={onOpenInbox}>
+        <DropdownMenuItem onSelect={request('open-inbox')}>
           {t('nav.account.inbox')}
           <Count value={inboxCount} label={tp('nav.badge.inbox', inboxCount)} />
         </DropdownMenuItem>
@@ -113,7 +108,7 @@ const AccountMenu: React.FC<AccountMenuProps> = ({
           {t('nav.statistics')}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={onLogout} className="text-[rgb(var(--color-error))] focus:text-[rgb(var(--color-error))]">
+        <DropdownMenuItem onSelect={request('open-logout-confirm')} className="text-[rgb(var(--color-error))] focus:text-[rgb(var(--color-error))]">
           {isDemo ? t('nav.account.quitDemo') : t('nav.logout')}
         </DropdownMenuItem>
       </DropdownMenuContent>

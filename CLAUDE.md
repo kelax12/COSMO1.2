@@ -25,6 +25,7 @@
 | Habitudes, `completions`, fuseaux gelés | [`src/modules/habits/CLAUDE.md`](./src/modules/habits/CLAUDE.md) |
 | OKR, journal `kr_completions` | [`src/modules/okrs/CLAUDE.md`](./src/modules/okrs/CLAUDE.md) |
 | Catégories, arbre, impact de suppression | [`src/modules/categories/CLAUDE.md`](./src/modules/categories/CLAUDE.md) |
+| Profil social, pseudo, visibilité, signalements (mig. `269`) | [`src/modules/profile/CLAUDE.md`](./src/modules/profile/CLAUDE.md) |
 | Catégories d'entreprise (table unique, mig. `148`) | [`src/modules/team-categories/CLAUDE.md`](./src/modules/team-categories/CLAUDE.md) |
 | Mode entreprise, permissions, boîte de réception | [`src/modules/organizations/CLAUDE.md`](./src/modules/organizations/CLAUDE.md) |
 | Projets et tâches d'entreprise, corbeille, lecture par RPC | [`src/modules/team-projects/CLAUDE.md`](./src/modules/team-projects/CLAUDE.md) |

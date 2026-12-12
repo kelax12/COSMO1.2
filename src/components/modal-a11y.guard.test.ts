@@ -137,6 +137,7 @@ const RADIX_SURFACES = [
   'components/DescriptionField.tsx',
   'components/OKRModalSheet.tsx',
   'components/TaskModal.tsx',
+  'components/layout/LogoutConfirmDialog.tsx',
   'components/org-guide/OrgGuideDrawer.tsx',
   'components/organization/AssignMembersDialog.tsx',
   'components/organization/ConfirmProjectAudienceDialog.tsx',
@@ -153,6 +154,8 @@ const RADIX_SURFACES = [
   'components/perso-guide/PersoGuideDrawer.tsx',
   'components/task-modal/TaskDependencyPicker.tsx',
   'pages/SettingsPage.tsx',
+  'pages/profile/ReportProfileDialog.tsx',
+  'pages/profile/UsernameDialog.tsx',
 ];
 
 /** Fichiers qui montent la primitive `BottomSheet` (hors `components/mobile/`). */
@@ -216,12 +219,17 @@ describe('FRO-01 : inventaire des surfaces Radix et BottomSheet', () => {
   });
 
   it('aucune surface ne desactive Echap (critere c) : exception a justifier ici, par ecrit', () => {
-    // Aucune exception n'existe a ce jour. `closeOnEscape: false` et `onEscapeKeyDown` qui
-    // empeche la fermeture sont les deux facons de la desactiver.
+    // `closeOnEscape: false` et `onEscapeKeyDown` qui empeche la fermeture sont les deux
+    // facons de la desactiver. Une exception, ecrite :
+    //   · `pages/profile/UsernameDialog.tsx` (mig. 269) : le pseudo est OBLIGATOIRE pour tous
+    //     (proposition 2026-11-29, « Pseudo obligatoire ») et la fenetre ne s'ouvre que sur
+    //     son propre profil, prerempli. Le focus reste dans la fenetre, le champ et le bouton
+    //     restent au clavier ; la quitter laisserait un profil sans adresse.
+    const EXCEPTIONS = new Set(['hooks/use-modal-a11y.ts', 'pages/profile/UsernameDialog.tsx']);
     const muettes = files
       .filter((f) => /closeOnEscape\s*[:=]\s*\{?\s*false/.test(f.source) || /onEscapeKeyDown=\{[^}]*preventDefault/.test(f.source))
       .map((f) => f.path)
-      .filter((p) => p !== 'hooks/use-modal-a11y.ts');
+      .filter((p) => !EXCEPTIONS.has(p));
     expect(muettes, `Echap desactive sans justification :\n  ${muettes.join('\n  ')}`).toEqual([]);
   });
 

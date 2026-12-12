@@ -25,8 +25,8 @@ import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { isImageAvatar, isEmojiAvatar } from '@/lib/avatar';
 import { buildDatePresets } from '@/lib/date-presets';
 import SubtaskChecklist from './SubtaskChecklist';
-import TaskVisibilityField from './TaskVisibilityField';
 import TaskStateFields from './TaskStateFields';
+import TaskVisibilityField from './TaskVisibilityField';
 import TaskDependenciesSection from './TaskDependenciesSection';
 import DescriptionField from '@/components/DescriptionField';
 import { RECURRENCE_OPTIONS } from './constants';
@@ -104,6 +104,14 @@ const MiniAvatar: React.FC<{ name: string; avatar?: string }> = ({ name, avatar 
 
 /** Valeur d'une ligne : gris, pas bleu (maquette 151). Le bleu reste aux actions. */
 const valueClass = 'text-[rgb(var(--color-text-secondary))]';
+
+/** Cartes Statut / État et Visibilité de la fiche mobile, sorties du corps pour sa longueur. */
+const TaskStateCards: React.FC<{ taskId: string }> = ({ taskId }) => (
+  <>
+    <SectionCard className="mt-4"><div className="px-4 py-3"><TaskStateFields taskId={taskId} /></div></SectionCard>
+    <TaskVisibilityField taskId={taskId} card />
+  </>
+);
 
 const TaskModalMobileBody: React.FC<MobileBodyProps> = ({
   formData, handleInputChange, onSubtasksChange,
@@ -415,13 +423,8 @@ const TaskModalMobileBody: React.FC<MobileBodyProps> = ({
           </div>
 
           {/* Statut et État (mig. 214) — édition : enregistrés à chaque choix. */}
-          {!isCreating && taskId && (
-            <SectionCard className="mt-4"><div className="px-4 py-3"><TaskStateFields taskId={taskId} /></div></SectionCard>
-          )}
-          {/* Maquette 407 (mig. 269) : visibilité sur le profil, propriétaire seul. */}
-          {!isCreating && taskId && isTaskOwner && (
-            <SectionCard className="mt-4"><div className="px-4 py-3"><TaskVisibilityField taskId={taskId} /></div></SectionCard>
-          )}
+          {/* Statut et état, puis visibilité sur le profil (maquette 407, mig. 269, propriétaire seul). */}
+          {!isCreating && taskId && <TaskStateCards taskId={taskId} />}
           <div className="h-4" />
 
           {/* ── Associer ── sous-tâches (maquette 159 : une ligne, plus un

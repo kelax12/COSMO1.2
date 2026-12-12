@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { KeepAliveOutlet } from '@/components/layout/KeepAliveOutlet';
 import { useLastVisitedPage } from '@/modules/ui-states';
@@ -29,7 +29,6 @@ import {
 import { useIsMobile } from '@/lib/hooks/use-mobile';
 import { useT } from '@/i18n/useT';
 import type { KeyOf } from '@/i18n/catalog';
-import { usePendingRequestCount } from '@/modules/friends';
 import { useActiveOrganization } from '@/modules/organizations';
 import { useOrgNotificationCount } from '@/lib/hooks/use-org-notifications';
 import MobileTabBar from './layout/MobileTabBar';
@@ -60,10 +59,6 @@ const FirstRunSetup = lazyWithRetry(() => import('./onboarding/FirstRunSetup'), 
 // Formulaire « Signaler un bug » — lazy : la très grande majorité des
 // sessions ne l'ouvre jamais, son chunk n'a pas à peser sur le Layout.
 const BugReportModal = lazy(() => import('./BugReportModal'));
-// Boîte de réception ouverte depuis l'avatar ou la feuille « Plus » (mig. 269,
-// lot 2) : la même bulle que celle de l'Aperçu, chargée au premier clic, avec
-// les catalogues qu'elle lit.
-const InboxMenu = lazyWithRetry(() => import('./InboxMenu'), ['overlays', 'tasks', 'org']);
 
 // Couleurs du graphique "Répartition du temps"
 const CHART_COLORS = {
@@ -75,8 +70,7 @@ const CHART_COLORS = {
 
 import NavItemLink from './layout/NavItemLink';
 import AccountMenu from './layout/AccountMenu';
-import LogoutConfirmDialog from './layout/LogoutConfirmDialog';
-import { useInboxPendingCount } from './inbox/useInboxItems';
+import { AccountOverlays } from './layout/AccountOverlays';
 import { PAGE_RIGHT_RAIL_ID } from './layout/page-right-rail';
 // Titres d'onglet par route (#15) — « Tâches – Cosmo » plutôt qu'un titre
 // statique : retrouvable parmi les onglets du navigateur.
@@ -145,7 +139,6 @@ const Layout: React.FC = () => {
   const { t, tp } = useT('common');
   const { t: tOrg } = useT('org');
   const isMobile = useIsMobile();
-  const pendingRequestCount = usePendingRequestCount();
   const orgNotificationCount = useOrgNotificationCount();
   // Entrée « Entreprise » visible uniquement pour les membres d'une organisation.
   const { activeOrg: myOrg, organizations, setActiveOrgId, isLoading: orgLoading, wasOrgMember } =
@@ -188,23 +181,6 @@ const Layout: React.FC = () => {
   // « Signaler un bug » — même schéma que le « + » ci-dessus : l'état vit ici,
   // la feuille « Plus » du mobile l'ouvre par événement custom.
   const [bugOpen, setBugOpen] = useState(false);
-  // Menu compte (mig. 269, lot 2) : la bulle de la boîte, ancrée à l'avatar sur
-  // desktop, et la confirmation de déconnexion. La feuille « Plus » du mobile
-  // les demande par évènement, comme le « + » et le signalement de bug.
-  const inboxCount = useInboxPendingCount();
-  const avatarRef = useRef<HTMLDivElement>(null);
-  const [inboxOpen, setInboxOpen] = useState(false);
-  const [logoutOpen, setLogoutOpen] = useState(false);
-  useEffect(() => {
-    const openInbox = () => setInboxOpen(true);
-    const openLogout = () => setLogoutOpen(true);
-    window.addEventListener('open-inbox', openInbox);
-    window.addEventListener('open-logout-confirm', openLogout);
-    return () => {
-      window.removeEventListener('open-inbox', openInbox);
-      window.removeEventListener('open-logout-confirm', openLogout);
-    };
-  }, []);
 
   // La feuille « Plus » du mobile vit sous MobileTabBar, plusieurs niveaux
   // sous cet etat. Meme convention que la palette de commandes : un evenement
@@ -332,16 +308,8 @@ const NavItems = () =>
           hoverColor={CHART_COLORS.habits} collapsed={isCollapsed} showLabel={showLabels} />
       )}
 
-      {/* Maquettes 382, 396, 411 : l'avatar remplace l'icône Paramètres et
-          ouvre le menu compte ; sa pastille compte toute la boîte. */}
-      <AccountMenu
-        triggerRef={avatarRef}
-        showLabel={showLabels}
-        inboxCount={inboxCount}
-        friendRequestCount={pendingRequestCount}
-        onOpenInbox={() => setInboxOpen(true)}
-        onLogout={() => setLogoutOpen(true)}
-      />
+      {/* Maquettes 382, 396, 411 : l'avatar remplace Paramètres et ouvre le menu compte (mig. 269). */}
+      <AccountMenu showLabel={showLabels} />
     </>;
 
   // « Signaler un bug » — plus une entrée de nav pleine largeur : une simple
@@ -398,12 +366,7 @@ const NavItems = () =>
           <BugReportModal open onOpenChange={setBugOpen} />
         </Suspense>
       )}
-      {inboxOpen && (
-        <Suspense fallback={null}>
-          <InboxMenu anchorRef={avatarRef} open onOpenChange={setInboxOpen} />
-        </Suspense>
-      )}
-      <LogoutConfirmDialog open={logoutOpen} onOpenChange={setLogoutOpen} />
+      <AccountOverlays />
     </>
   );
 

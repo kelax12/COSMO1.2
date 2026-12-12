@@ -91,9 +91,34 @@ const GroupLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 // organisation la voit déjà en barre du bas, l'y dupliquer ferait doublon.
 const habitsLink: SheetLink = { to: '/habits', labelKey: 'nav.habits' };
 
+/** Ligne « Boîte de réception » (mig. 269, lot 2) avec son compteur. */
+const InboxRow: React.FC<{ count: number; onClick: () => void }> = ({ count, onClick }) => {
+  const { t, tp } = useT('common');
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="w-full flex items-center gap-3 px-4 min-h-touch py-2.5 text-left transition-colors active:bg-[rgb(var(--color-hover))]"
+    >
+      <span className="flex-1 min-w-0 text-body font-medium text-[rgb(var(--color-text-primary))] leading-snug">
+        {t('nav.account.inbox')}
+      </span>
+      {count > 0 && (
+        <span
+          aria-label={tp('nav.badge.inbox', count)}
+          className="min-w-5 h-5 px-1.5 rounded-full bg-red-500 text-white text-[11px] font-semibold flex items-center justify-center tabular-nums shrink-0"
+        >
+          {count > 99 ? '99+' : count}
+        </span>
+      )}
+      <ChevronRight size={16} className="text-[rgb(var(--color-text-muted))] shrink-0" />
+    </button>
+  );
+};
+
 const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({ open, onOpenChange }) => {
   const sheetMotion = useSheetMotion();
-  const { t, tp } = useT('common');
+  const { t } = useT('common');
   const { t: tOrg } = useT('org');
   const { user, isDemo } = useAuth();
   const inboxCount = useInboxPendingCount();
@@ -237,24 +262,7 @@ const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({ open, onOpenChange })
               {/* — Aller à (maquette 93 : un groupe NOMMÉ, pas un bloc flottant) — */}
               <GroupLabel>{t('nav.sheetGoTo')}</GroupLabel>
               <div className="bg-[rgb(var(--color-surface))] rounded-2xl shadow-sm overflow-hidden -mt-2">
-                <button
-                  type="button"
-                  onClick={handleInbox}
-                  className="w-full flex items-center gap-3 px-4 min-h-touch py-2.5 text-left transition-colors active:bg-[rgb(var(--color-hover))]"
-                >
-                  <span className="flex-1 min-w-0 text-body font-medium text-[rgb(var(--color-text-primary))] leading-snug">
-                    {t('nav.account.inbox')}
-                  </span>
-                  {inboxCount > 0 && (
-                    <span
-                      aria-label={tp('nav.badge.inbox', inboxCount)}
-                      className="min-w-5 h-5 px-1.5 rounded-full bg-red-500 text-white text-[11px] font-semibold flex items-center justify-center tabular-nums shrink-0"
-                    >
-                      {inboxCount > 99 ? '99+' : inboxCount}
-                    </span>
-                  )}
-                  <ChevronRight size={16} className="text-[rgb(var(--color-text-muted))] shrink-0" />
-                </button>
+                <InboxRow count={inboxCount} onClick={handleInbox} />
                 {visibleLinks.map(({ to, labelKey, ariaLabelKey }) => {
                   const row = (
                     <button

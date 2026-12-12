@@ -72,7 +72,7 @@ const StatisticsPage = lazyWithRetry(() => import('@/pages/StatisticsPage'), ['d
 // `tasks` : DataTab et `csv-export.ts` importent le BARREL `@/modules/lists` (`listKeys`), qui charge `delete-flow.hooks.ts` et `translator('tasks')` (`npm run i18n:namespaces -- --pages`).
 const SettingsPage = lazyWithRetry(() => import('@/pages/SettingsPage'), ['csv', 'org', 'overlays', 'settings', 'tasks']);
 // Profil social (mig. 269) : onglets Profil, Votre activité, Amis.
-const ProfilePage = lazyWithRetry(() => import('@/pages/ProfilePage'), ['overlays', 'profile', 'weeklyShare']);
+const ProfilePage = lazyWithRetry(() => import('@/pages/ProfilePage'), ['overlays', 'profile', 'weeklyShare', 'org', 'tasks']);
 const GuidePage = lazyWithRetry(() => import('@/pages/GuidePage'), ['guide', 'seo']);
 const MentionsLegalesPage = lazyWithRetry(() => import('@/pages/MentionsLegalesPage'), ['legal', 'seo']);
 const PolitiqueConfidentialitePage = lazyWithRetry(() => import('@/pages/PolitiqueConfidentialitePage'), ['legal', 'legalPrivacy', 'seo']);

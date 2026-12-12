@@ -14,9 +14,7 @@
 //   3. les SDK de `package.json` et les imports `npm:` des Edge Functions ;
 //   4. `actions/upload-artifact` dans les workflows (GitHub reçoit alors un
 //      fichier : la sauvegarde chiffrée) ;
-//   5. un secret du coffre Vault lu par une migration SQL (`sql` du
-//      catalogue) : l'hôte n'est pas en littéral, le NOM du secret l'est
-//      (`cosmo_ops_webhook` → Discord, mig. `261`, `269`).
+//   5. le NOM d'un secret Vault lu en SQL (`cosmo_ops_webhook` → Discord).
 // Chaque signal est rattaché à un tiers du CATALOGUE. Un signal qu'aucune
 // entrée ne reconnaît fait ÉCHOUER la garde (tiers inconnu) : le catalogue ne
 // peut pas rester muet sur un nouveau venu.
@@ -178,12 +176,8 @@ export function deriver(racine) {
   }
 
   // 5. Secrets Vault lus par les migrations (appliquées ou différées).
-  for (const dossier of ['supabase/migration', 'supabase/migration-differee']) {
-    for (const f of fichiers(join(racine, dossier), ['.sql'])) {
-      const texte = lire(f);
-      for (const t of CATALOGUE) if (t.sql?.test(texte)) noter(t, `secret Vault dans ${relative(racine, f).split(sep).join('/')}`);
-    }
-  }
+  const sql = [...fichiers(join(racine, 'supabase/migration'), ['.sql']), ...fichiers(join(racine, 'supabase/migration-differee'), ['.sql'])];
+  for (const f of sql) for (const t of CATALOGUE) if (t.sql?.test(lire(f))) noter(t, `secret Vault dans ${relative(racine, f).split(sep).join('/')}`);
 
   return { tiers, inconnus };
 }

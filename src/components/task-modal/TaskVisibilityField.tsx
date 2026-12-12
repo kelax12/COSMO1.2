@@ -12,8 +12,13 @@ import VisibilitySelect from '@/components/profile/VisibilitySelect';
 import { useAuth } from '@/modules/auth/AuthContext';
 import { useSetItemVisibility } from '@/modules/profile';
 import { useKnownTask } from '@/modules/tasks';
+import { SectionCard } from './primitives';
 
-const TaskVisibilityField = ({ taskId }: { taskId: string }) => {
+/**
+ * `card` : enveloppé dans une `SectionCard` (fiche mobile), qui n'apparaît
+ * donc pas du tout pour un non-propriétaire.
+ */
+const TaskVisibilityField = ({ taskId, card = false }: { taskId: string; card?: boolean }) => {
   const { t } = useT('taskModal');
   const { user } = useAuth();
   const isDemo = useIsDemo();
@@ -24,7 +29,7 @@ const TaskVisibilityField = ({ taskId }: { taskId: string }) => {
   const isOwner = isDemo ? !task.sharedBy : task.userId === user?.id;
   if (!isOwner) return null;
 
-  return (
+  const field = (
     <div className="flex items-center justify-between gap-3">
       <span className="text-xs font-semibold uppercase tracking-wider text-[rgb(var(--color-text-secondary))]">
         {t('fields.visibility')}
@@ -42,6 +47,7 @@ const TaskVisibilityField = ({ taskId }: { taskId: string }) => {
       />
     </div>
   );
+  return card ? <SectionCard className="mt-4"><div className="px-4 py-3">{field}</div></SectionCard> : field;
 };
 
 export default TaskVisibilityField;

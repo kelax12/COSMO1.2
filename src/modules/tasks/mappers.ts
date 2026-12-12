@@ -104,6 +104,17 @@ export function nextOccurrenceInstant(dayKey: string): string {
   return `${deadlineDayKey(dayKey)}T00:00:00.000Z`;
 }
 
+/** Statut, état (mig. 214) et visibilité (mig. 269) : sortis de `mapTaskToDb` pour sa complexité. */
+function mapTaskStateToDb(input: Partial<Task>, result: TaskDbInput): void {
+  // Un état effacé (`null`) part en NULL : c'est « aucun état déclaré », pas
+  // « ne touche pas à la colonne ».
+  if (input.status !== undefined) result.status = input.status;
+  if (input.health !== undefined) result.health = input.health ?? null;
+  // Mig. 269. Réécrire la même valeur est sans effet : le trigger
+  // `tasks_visibility_owner_only` ne refuse qu'un CHANGEMENT par un non-propriétaire.
+  if (input.visibility !== undefined) result.visibility = input.visibility;
+}
+
 export function mapTaskToDb(input: Partial<Task>): TaskDbInput {
   const result: TaskDbInput = {};
   if (input.name !== undefined) result.name = input.name;
@@ -130,13 +141,7 @@ export function mapTaskToDb(input: Partial<Task>): TaskDbInput {
   if (input.isCollaborative !== undefined) result.is_collaborative = input.isCollaborative;
   if (input.pendingInvites !== undefined) result.pending_invites = input.pendingInvites;
   if (input.collaboratorValidations !== undefined) result.collaborator_validations = toJson(input.collaboratorValidations);
-  // Statut et État (mig. 214). Un état effacé (`null`) part en NULL : c'est
-  // « aucun état déclaré », pas « ne touche pas à la colonne ».
-  if (input.status !== undefined) result.status = input.status;
-  if (input.health !== undefined) result.health = input.health ?? null;
-  // Mig. 269. Réécrire la même valeur est sans effet : le trigger
-  // `tasks_visibility_owner_only` ne refuse qu'un CHANGEMENT par un non-propriétaire.
-  if (input.visibility !== undefined) result.visibility = input.visibility;
+  mapTaskStateToDb(input, result);
   return result;
 }
 

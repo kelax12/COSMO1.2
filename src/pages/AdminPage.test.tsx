@@ -23,6 +23,9 @@ vi.mock('@/modules/admin', async (importOriginal) => ({
   useSupportStats: () => h.support,
   useOnboardingFunnel: () => h.funnel,
   useUsageByFeature: () => h.usage,
+  // Carte « Signalements » (mig. 269) : hors de ces scénarios, migration non appliquée.
+  useProfileReports: () => ({ data: null }),
+  useSetProfileSuspension: () => ({ mutate: () => undefined, isPending: false }),
 }));
 vi.mock('./admin/AdminCharts', () => {
   const stub = (name: string) => () => <div data-testid={`chart-${name}`} />;

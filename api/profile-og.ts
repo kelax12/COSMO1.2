@@ -75,7 +75,7 @@ export default async function handler(req: Request): Promise<Response> {
   const anonKey = process.env.VITE_SUPABASE_ANON_KEY;
   if (!supabaseUrl || !anonKey) return new Response(null, { status: 503 });
 
-  let profile: RpcProfile | null = null;
+  let profile: RpcProfile | null;
   try {
     const r = await fetch(`${supabaseUrl}/rest/v1/rpc/get_profile`, {
       method: 'POST',

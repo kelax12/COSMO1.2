@@ -10,6 +10,10 @@
   },
   "locales": {
     "en": {
+      "common.visibility.public": {"categorie": "mot-identique", "valeur": "Public"},
+      "admin.reportReason_spam": {"categorie": "anglicisme-fr", "valeur": "spam"},
+      "profile.workTime.day": {"categorie": "symbole-ou-format", "valeur": "{{duration}}, {{date}}"},
+      "profile.report.reason.spam": {"categorie": "anglicisme-fr", "valeur": "Spam"},
       "admin.acquisition": {"categorie": "mot-identique", "valeur": "Acquisition"},
       "admin.engagement": {"categorie": "mot-identique", "valeur": "Engagement"},
       "admin.okrsAtLeastOne": {"categorie": "symbole-ou-format", "valeur": "≥1 OKR"},
@@ -116,6 +120,11 @@
       "tutorials.habitsMobile.step5Title": {"categorie": "anglicisme-fr", "valeur": "Mini heatmap"}
     },
     "hr": {
+      "common.nav.account.profile": {"categorie": "mot-identique", "valeur": "Profil"},
+      "profile.page.title": {"categorie": "mot-identique", "valeur": "Profil"},
+      "profile.tabs.profile": {"categorie": "mot-identique", "valeur": "Profil"},
+      "profile.workTime.day": {"categorie": "symbole-ou-format", "valeur": "{{duration}}, {{date}}"},
+      "profile.okr.progress": {"categorie": "symbole-ou-format", "valeur": "{{progress}} %"},
       "admin.okrsAtLeastOne": {"categorie": "symbole-ou-format", "valeur": "≥1 OKR"},
       "common.nav.okr": {"categorie": "sigle", "valeur": "OKR"},
       "common.nav.premium": {"categorie": "mot-identique", "valeur": "Premium"},
