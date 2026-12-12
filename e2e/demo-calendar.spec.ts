@@ -116,7 +116,7 @@ async function assertBulkSnoozeFloor(page: Page): Promise<void> {
  * d'une ligne de tâche (3e colonne ; l'en-tête de groupe n'en a qu'une).
  */
 async function openFirstTeamTask(page: Page) {
-  await page.locator('tbody tr td:nth-child(3)').first().click({ timeout: 15_000 });
+  await page.locator('tbody tr td:nth-child(3)').filter({ visible: true }).first().click({ timeout: 15_000 });
   const dialog = page.getByRole('dialog', { name: /modifier la tâche/i });
   await expect(dialog).toBeVisible({ timeout: 10_000 });
   return dialog;

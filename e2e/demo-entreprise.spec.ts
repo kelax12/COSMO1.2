@@ -25,7 +25,7 @@ test.describe('Espace entreprise (démo)', () => {
     // une `section` nommée par son titre (WidgetShell). On vérifie le bouton
     // d'édition et deux widgets du modèle : l'activité et les événements.
     // ⚠️ Apostrophe TYPOGRAPHIQUE possible dans le catalogue : classe [’'].
-    await expect(page.getByTestId('apercu-edit')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId('apercu-edit').filter({ visible: true })).toBeVisible({ timeout: 15_000 });
     await expect(page.getByRole('region', { name: /activité de l[’']équipe/i })).toBeVisible();
     await expect(page.getByRole('region', { name: /événements de l[’']entreprise/i })).toBeVisible();
 

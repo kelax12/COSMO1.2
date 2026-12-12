@@ -9,12 +9,12 @@
 | Fait | Valeur | Source |
 |---|---|---|
 | Edge Functions déployables | **17** | dossiers de `supabase/functions/` portant un `index.ts` (hors `_shared`) |
-| Migrations SQL | **241** | fichiers `NNN_*.sql` de `supabase/migration/` |
+| Migrations SQL | **242** | fichiers `NNN_*.sql` de `supabase/migration/` |
 | Dernière migration | **270** | plus grand préfixe numérique de `supabase/migration/` |
 | Workflows GitHub | **30** | fichiers de `.github/workflows/` |
 | dont planifiés | **22** | workflows portant un `schedule:` |
-| Fichiers de `scripts/` | **156** | fichiers suivis (budget d outillage, `scripts/outillage.reference.json`) |
-| Lignes de `scripts/` | **39761** | lignes des fichiers suivis de `scripts/` |
+| Fichiers de `scripts/` | **154** | fichiers suivis (budget d outillage, `scripts/outillage.reference.json`) |
+| Lignes de `scripts/` | **39666** | lignes des fichiers suivis de `scripts/` |
 | Tests de garde | **113** | fichiers `*.guard.test.*` du dépôt |
 | Modules applicatifs | **25** | dossiers de `src/modules/` |
 | Namespaces i18n | **37** | fichiers de `src/locales/fr/` |

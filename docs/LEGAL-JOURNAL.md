@@ -202,7 +202,7 @@ Commit `8033f2f1` (`fr` et `en`), poussé sans entrée : précision ajoutée apr
 
 | Document | Empreinte |
 |---|---|
-| `src/locales/fr/{legal,legalTerms,legalPrivacy}.json` | `565d39014994943a` |
-| `src/locales/en/{legal,legalTerms,legalPrivacy}.json` | `e57171cf472ba7a6` |
+| `src/locales/fr/{legal,legalTerms,legalPrivacy}.json` | `342349cd60b85700` |
+| `src/locales/en/{legal,legalTerms,legalPrivacy}.json` | `8235d58ba98e3641` |
 
-Branche `feat/profil-social` (mig. `270`, lot 7), `fr`, `en` et `hr`, `legalPrivacy.json` seul : § 2 (`li9`, profil social : pseudo, profil public indexable, visibilité par élément, données d'un signalement), § 4 (`li8`, finalité et intérêt légitime de la modération, personne signalée non prévenue), § 6 (`li10`, signalements gardés 1 an après traitement), § 7 (`li11`) et § 7 bis (Discord, alertes d'exploitation, États-Unis). CGU et mentions légales inchangées : le préavis de l'article 11 des CGU ne s'applique pas. Fond : un traitement nouveau est décrit (art. 13), à mettre en ligne AVEC la fonctionnalité, pas avant. ⚠️ `privacy.updatedAt` reste au 21 octobre 2026 : à dater le jour de la mise en ligne (phase 6). ⚠️ Qualification à confirmer par Axel, non rédigée par un juriste.
+Branche `feat/profil-social` (mig. `270`, lot 7), `fr`, `en` et `hr`, `legalPrivacy.json` seul : § 2 (`li9`, profil social : pseudo, profil public indexable, visibilité par élément, données d'un signalement), § 4 (`li8`, finalité et intérêt légitime de la modération, personne signalée non prévenue), § 6 (`li10`, signalements gardés 1 an après traitement), § 7 (`li11`) et § 7 bis (Discord, alertes d'exploitation, États-Unis). CGU et mentions légales inchangées : le préavis de l'article 11 des CGU ne s'applique pas. Fond : un traitement nouveau est décrit (art. 13), à mettre en ligne AVEC la fonctionnalité, pas avant. `privacy.updatedAt` daté du 12 décembre 2026, jour de la mise en ligne (phase 6) ; empreintes ci-dessus après datation. ⚠️ Qualification à confirmer par Axel, non rédigée par un juriste.

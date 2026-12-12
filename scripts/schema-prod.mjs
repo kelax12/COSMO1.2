@@ -177,6 +177,17 @@ export function ecarts(fraiche, prod, enAttente = []) {
   return { seulementProd, seulementDepot, differents, enAttente, a, b, total: a.size };
 }
 
+/**
+ * Preprod ephemere (`preuve: <NNN>`) : la migration SOUS PREUVE est, par construction, absente de
+ * la prod ; la compter en ecart empechait la preuve de se jouer avant l'application, son seul
+ * moment utile. Seule elle est toleree (numero exact) ; toute autre migration en attente reste un ecart.
+ */
+export function sousPreuve(attente, preuve) {
+  if (!/^\d{3}$/.test(preuve ?? '')) return { restantes: attente, tolerees: [] };
+  const estSousPreuve = (f) => f.startsWith(`${preuve}_`);
+  return { restantes: attente.filter((f) => !estSousPreuve(f)), tolerees: attente.filter(estSousPreuve) };
+}
+
 /** Lignes propres a chaque cote (multiensemble), dans l'ordre : un diff d'objet lisible. */
 export function diffLignes(depot, prod) {
   const propres = (mes, autres, signe) => {
@@ -271,7 +282,9 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
       const fraiche = await instantane(local, conteneur, localDansConteneur);
       const prod = await instantane(urlProd(env), conteneur);
       if (!existsSync(fichierEnAttente(env))) throw new Error('liste des migrations en attente absente : lancer `en-attente` avant `comparer`, sans quoi elles resteraient invisibles.');
-      const e = ecarts(fraiche, prod, JSON.parse(readFileSync(fichierEnAttente(env), 'utf8')));
+      const { restantes, tolerees } = sousPreuve(JSON.parse(readFileSync(fichierEnAttente(env), 'utf8')), env.PREUVE);
+      for (const f of tolerees) console.log(`Sous preuve, toleree hors de la base fraiche : ${f}`);
+      const e = ecarts(fraiche, prod, restantes);
       const texte = rapport(e);
       const n = e.seulementProd.length + e.seulementDepot.length + e.differents.length + e.enAttente.length;
       console.log(rapport(e, { complet: true }));

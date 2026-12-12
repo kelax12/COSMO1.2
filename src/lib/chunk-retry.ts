@@ -11,6 +11,8 @@
 // `lazyWithRetry` garde SA propre copie de cette logique (couplée à
 // `Suspense`/i18n) : ne pas fusionner les deux sans relire ses garanties.
 
+import { isLeavingPage } from '@/lib/leave-page';
+
 const STORAGE_KEY = 'cosmo:chunk-reload-attempt';
 
 function isChunkLoadError(err: unknown): boolean {
@@ -46,6 +48,8 @@ export async function withChunkRetry<T>(loader: () => Promise<T>): Promise<T> {
     clearFlag();
     return result;
   } catch (err) {
+    // Page quittée par `leavePage()` : l'import a été interrompu, pas périmé.
+    if (isChunkLoadError(err) && isLeavingPage()) return new Promise<T>(() => {});
     if (isChunkLoadError(err) && !readFlag()) {
       writeFlag();
       window.location.reload();

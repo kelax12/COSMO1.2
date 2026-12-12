@@ -176,7 +176,7 @@ describe('témoin — posture Supabase (C-88)', () => {
   });
 
   it('AM-5 · la référence commitée porte les advisors de performance', () => {
-    const ref = JSON.parse(readFileSync(join(process.cwd(), 'scripts', 'supabase-posture.reference.json'), 'utf8'));
+    const ref = JSON.parse(readFileSync(join(process.cwd(), '.github', 'references', 'supabase-posture.reference.json'), 'utf8'));
     expect(ref.performance).toBeTruthy();
     // Depuis la mig. 227 (2026-10-26) l'advisor était absent de la référence : absent = 0.
     // 🔴 Seule exception admise (V9.4, 2026-11-07) : la DETTE DATÉE des trois FK
@@ -196,7 +196,7 @@ describe('témoin — posture Supabase (C-88)', () => {
     // 84 → 87, FK sans index 0 → 3). Ce témoin joue la VRAIE référence, pas une
     // référence fabriquée : un objet de plus sur chaque advisor de sécurité, et
     // une FK de plus, doivent rougir ; la mesure égale à la référence, non.
-    const ref = JSON.parse(readFileSync(join(process.cwd(), 'scripts', 'supabase-posture.reference.json'), 'utf8'));
+    const ref = JSON.parse(readFileSync(join(process.cwd(), '.github', 'references', 'supabase-posture.reference.json'), 'utf8'));
     const nus = (bloc) => Object.fromEntries(
       Object.entries(bloc).filter(([k]) => !k.startsWith('_')).map(([k, v]) => [k, { niveau: v.niveau, compte: v.compte }]),
     );

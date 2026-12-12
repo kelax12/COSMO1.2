@@ -10,7 +10,7 @@
 |---|---|---|---|
 | AM-1 | Issues Sentry nouvelles ou en régression, 24 h | `npm run check:prod-errors` (job `Erreurs de prod`, `ci-alert.yml`), plafond 0, échec fermé sans `SENTRY_AUTH_TOKEN` ; le job reste rouge tant que l'issue n'est pas résolue dans Sentry | qu'un utilisateur n'a pas vu d'erreur hors du SDK |
 | AM-2 | Erreurs d'exécution Vercel (`api/collect.ts`) | même job : requêtes `error` / `fatal` ou 5xx, plafond 0 (le collecteur répond 204 même quand son écriture échoue : le journal compte, pas le statut) ; `VERCEL_TOKEN` doit avoir la portée de l'équipe | |
-| AM-3 | Journaux Supabase (`edge_logs` ET `function_edge_logs`) | même job, six familles et couples chemin/statut contre `scripts/prod-errors.reference.json` | ⚠️ `edge_logs` ne porte aucune requête `/functions/v1/*` |
+| AM-3 | Journaux Supabase (`edge_logs` ET `function_edge_logs`) | même job, six familles et couples chemin/statut contre `.github/references/prod-errors.reference.json` | ⚠️ `edge_logs` ne porte aucune requête `/functions/v1/*` |
 | AM-4 | Réponses 409 sur `events` | diagnostiqué : rejeu client d'un refus nommé ; `shouldRetryMutation` (`src/lib/query-retry.ts`) ne rejoue ni un refus nommé ni un délai dépassé | |
 | AM-5 | Détection d'une violation de données (délai de 72 h) | `detection-violation.yml`, quotidien ; § Détection | un export qui passerait sous le plancher |
 | AM-6 | Traitements planifiés | `cron-journal.yml` (`Journal des crons`) lit `cron_runs_verdict()`, rouge sur `absent` ou `echec` ; témoin `scripts/check-cron-runs.guard.test.mjs`. Bascule : [`MISES-EN-SERVICE.md`](./MISES-EN-SERVICE.md) § 2sexies | qu'un envoi réel a eu lieu (`ok` = réponse 2xx) |

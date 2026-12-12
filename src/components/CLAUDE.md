@@ -17,7 +17,7 @@ Règles transversales : [`CLAUDE.md`](../../CLAUDE.md).
 - ⚠️ Sous mouvement réduit, aucun SMIL monté (il ignore le réglage) : le dessin final tient seul.
 - ✅ Entreprise : `/entreprise/onboarding` = `OrgChoice` (créer | rejoindre). Une création passe par `OrgSizeStep` (facturation active, hors démo) : palier payant → `/entreprise/billing?tier=` (récapitulatif, jamais Stripe en direct), gratuit ou « plus tard » → `/entreprise`.
 - ❌ Recréer l'assistant de mise en place entreprise (équipe, invitations, projet, cap, constellation) : supprimé.
-- ✅ `OrgWelcomeVideo` (`public/videos/onboarding-entreprise-v2.mp4`, sous-titres `.fr.vtt`) : une fois par entreprise et par appareil, SEULEMENT à une arrivée sans paramètre (`arrivedBare`, décidé à l'arrivée). Relue à chaque rendu, elle s'ouvrait après coup sur `?tab=` / `?task=` et rougissait des e2e. Elle suit le thème choisi (jetons `--color-*`).
+- ✅ `OrgWelcomeVideo` (`public/videos/onboarding-entreprise-v3.mp4`, sous-titres `.fr.vtt`) : une fois par entreprise et par appareil, SEULEMENT à une arrivée sans paramètre (`arrivedBare`, décidé à l'arrivée). Relue à chaque rendu, elle s'ouvrait après coup sur `?tab=` / `?task=` et rougissait des e2e. Elle suit le thème choisi (jetons `--color-*`).
 - ❌ Renommer ou déplacer un `data-guide-id` sans relancer `src/components/org-guide/guide-scenarios.guard.test.ts` (couvre guides entreprise ET perso). Le guide perso (`perso-guide/`) partage le moteur `use-guide-demo.tsx` ; pendant une démo `useTutorial` n'ouvre aucun tutoriel de page (`src/lib/guide-demo-active.ts`).
 
 ## Aperçu entreprise en widgets

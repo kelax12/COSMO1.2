@@ -36,7 +36,7 @@ on:
   workflow_dispatch:
     inputs:
       regenerer:
-        description: 'Recaler scripts/supabase-posture.reference.json (--update) et le committer. Objets relus AVANT (AM-7).'
+        description: 'Recaler .github/references/supabase-posture.reference.json (--update) et le committer. Objets relus AVANT (AM-7).'
         type: boolean
         required: false
         default: false
@@ -346,7 +346,7 @@ jobs:
   # Posture restait rouge pour des objets déjà relus.
   # ❌ Ne JAMAIS le lancer avant d'avoir relu au catalogue chaque objet apparu
   # et écrit sa raison dans la `_note` : le job CONSERVE les `_note`, il ne les
-  # écrit pas. Il n'écrit QUE `scripts/supabase-posture.reference.json`.
+  # écrit pas. Il n'écrit QUE `.github/references/supabase-posture.reference.json`.
   recaler-reference:
     if: ${{ inputs.regenerer }}
     runs-on: ubuntu-latest
@@ -380,13 +380,13 @@ jobs:
       - name: Commiter la reference
         run: |
           set -euo pipefail
-          if [ -z "$(git status --porcelain -- scripts/supabase-posture.reference.json)" ]; then
+          if [ -z "$(git status --porcelain -- .github/references/supabase-posture.reference.json)" ]; then
             echo "Reference inchangee."
             exit 0
           fi
           git config user.name  'github-actions[bot]'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
-          git add scripts/supabase-posture.reference.json
+          git add .github/references/supabase-posture.reference.json
           git commit -m 'chore(posture): reference de posture Supabase recalee (AM-7)'
           git pull --rebase --autostash
           git push

@@ -67,10 +67,15 @@ test.describe('préfixe de locale', () => {
     expect(new URL(page.url()).pathname).toBe('/');
     // Le bandeau se monte APRÈS le premier rendu ; sur WebKit mobile, un clic pendant le remontage des
     // sections différées de la landing tombait sur un nœud remplacé. Un bouton mort échoue toujours.
+    // Le clic déclenche un rechargement complet (`location.assign`) : s'il a porté mais que la page
+    // charge encore, recliquer chercherait un bouton déjà démonté. On ne reclique que s'il est encore là.
     await expect(async () => {
-      await page.getByRole('button', { name: 'Switch to English' }).click({ timeout: 2_000 });
-      await expect(page).toHaveURL(/\/en\/$/, { timeout: 2_000 });
-    }).toPass({ timeout: 15_000 });
+      if (!/\/en\/$/.test(page.url())) {
+        const bouton = page.getByRole('button', { name: 'Switch to English' });
+        if (await bouton.isVisible()) await bouton.click({ timeout: 5_000 });
+      }
+      await expect(page).toHaveURL(/\/en\/$/, { timeout: 10_000 });
+    }).toPass({ timeout: 45_000 });
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   });
 

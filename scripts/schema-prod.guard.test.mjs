@@ -7,7 +7,20 @@ import { X509Certificate } from 'node:crypto';
 import { describe, it, expect } from 'vitest';
 
 import { tmpdir } from 'node:os';
-import { fichierEnAttente, objets, ecarts, rapport, enAttente, masquer, optionsClient, SUPABASE_ROOT_CA, expliquerErreurTls } from './schema-prod.mjs';
+import { fichierEnAttente, objets, ecarts, rapport, enAttente, masquer, optionsClient, SUPABASE_ROOT_CA, expliquerErreurTls, sousPreuve } from './schema-prod.mjs';
+
+describe('schema-prod : migration sous preuve (preprod ephemere)', () => {
+  const attente = ['269_partage_hebdo_lecture_image.sql', '270_autre.sql'];
+  it('seule la migration du numero exact est toleree', () => {
+    expect(sousPreuve(attente, '269')).toEqual({ restantes: ['270_autre.sql'], tolerees: ['269_partage_hebdo_lecture_image.sql'] });
+  });
+  it('TÉMOIN : sans preuve, ou preuve mal formee, rien n est tolere', () => {
+    for (const p of [undefined, '', '26', '2690', 'abc']) expect(sousPreuve(attente, p)).toEqual({ restantes: attente, tolerees: [] });
+  });
+  it('TÉMOIN : un prefixe ne suffit pas (26 ne tolere pas 269)', () => {
+    expect(sousPreuve(['269_x.sql'], '026').tolerees).toEqual([]);
+  });
+});
 
 const bloc = (nom, type, corps) => `--\n-- Name: ${nom}; Type: ${type}; Schema: public; Owner: -\n--\n\n${corps}\n\n`;
 const DUMP = [
