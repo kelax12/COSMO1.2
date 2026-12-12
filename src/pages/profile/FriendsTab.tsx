@@ -74,7 +74,7 @@ const AddFriend: React.FC = () => {
         spellCheck={false}
         className="flex-1 min-w-0 h-10 px-3 rounded-lg border border-[rgb(var(--color-border))] bg-[rgb(var(--color-background))] text-sm text-[rgb(var(--color-text-primary))] outline-none focus:ring-2 focus:ring-[rgb(var(--color-accent))]"
       />
-      <Button type="submit" disabled={!parseFriendTarget(value) || pending}>{t('friends.add')}</Button>
+      <Button type="submit" className="bg-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-accent-solid-foreground))] hover:bg-[rgb(var(--color-accent-solid-hover))]" disabled={!parseFriendTarget(value) || pending}>{t('friends.add')}</Button>
     </form>
   );
 };
@@ -108,7 +108,7 @@ const FriendsTab: React.FC = () => {
                 <Button size="sm" variant="outline" onClick={() => reject.mutate(r.id)} disabled={reject.isPending}>
                   {t('friends.refuse')}
                 </Button>
-                <Button size="sm" onClick={() => accept.mutate(r.id)} disabled={accept.isPending}>
+                <Button size="sm" className="bg-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-accent-solid-foreground))] hover:bg-[rgb(var(--color-accent-solid-hover))]" onClick={() => accept.mutate(r.id)} disabled={accept.isPending}>
                   {t('friends.accept')}
                 </Button>
               </li>
