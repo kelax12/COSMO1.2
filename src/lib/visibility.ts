@@ -8,16 +8,5 @@
 // fichier ne fait que nommer les valeurs.
 // ═══════════════════════════════════════════════════════════════════
 
-export type Visibility = 'private' | 'friends' | 'public';
-
-export const VISIBILITY_LEVELS: readonly Visibility[] = ['private', 'friends', 'public'];
-
-/** Lit une valeur venue de la base : toute chaîne inconnue vaut « absente ». */
-export function asVisibility(value: unknown): Visibility | undefined {
-  return value === 'private' || value === 'friends' || value === 'public' ? value : undefined;
-}
-
-/** Comme `asVisibility`, en gardant `null` (« Comme la catégorie »). */
-export function asInheritableVisibility(value: unknown): Visibility | null | undefined {
-  return value === null ? null : asVisibility(value);
-}
+// Les valeurs et leur lecture vivent dans `db-contract` (chunk déjà partagé).
+export { VISIBILITY_LEVELS, asInheritableVisibility, asVisibility, type Visibility } from './db-contract';
