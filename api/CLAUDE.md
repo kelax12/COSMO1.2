@@ -9,6 +9,8 @@
 
 `profile-page.ts` : page publique `/@pseudo` (réécriture `vercel.json`, mig. `269`), runtime `edge`, même gabarit (`injectMeta` de `hebdo.ts`). Lit `get_profile` avec la clé PUBLIQUE ; `index` si l'interrupteur public est ON, sinon `noindex` ; RPC NULL (inconnu, masqué) : 404 réel ; base injoignable : 200 `noindex`, jamais un faux 404.
 
+`profile-og.ts` : carte d'aperçu 1200 x 630 du `og:image` de `profile-page.ts` (`@vercel/og`), runtime `edge`. Carte FIXE (logo, avatar https sinon initiales, nom, `@pseudo`), ❌ jamais une activité ni une statistique ; RPC NULL : 404.
+
 ## Ne pas casser
 
 - 🔴 Seul chemin d'écriture de `traffic_hits` : `track_hit` n'est exécutable que par `service_role` (mig. `223`). ❌ Jamais rendre `EXECUTE` à `anon` ou `authenticated` (ses filtres origine, taille, robots se contourneraient).

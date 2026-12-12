@@ -12,7 +12,7 @@
 // - Pseudo inconnu ou profil masqué (la RPC rend NULL) : 404 réel, `noindex`,
 //   la SPA affiche sa page introuvable.
 // - Aperçu du lien : carte fixe (logo, avatar, nom, `@pseudo`), sans activité.
-//   Tant que `api/profile-og.ts` n'existe pas, l'image générique de l'app.
+//   Dessinée par `api/profile-og.ts` ; profil absent : l'image générique de l'app.
 // - Toute erreur rend `app.html` en `noindex` : jamais une page cassée.
 import { injectMeta, type PublicShareMeta } from './hebdo.js';
 
@@ -37,7 +37,8 @@ export function profileMetaFor(p: RpcProfile | null, username: string, lang: 'fr
   const description = p.private
     ? (lang === 'en' ? `${name}'s profile on Cosmo is private.` : `Le profil de ${name} sur Cosmo est privé.`)
     : (lang === 'en' ? `${name}'s profile on Cosmo.` : `Le profil de ${name} sur Cosmo.`);
-  return { title, description, url, image: null, indexable: p.indexable === true };
+  const image = `${SITE}/api/profile-og?u=${encodeURIComponent(username)}`;
+  return { title, description, url, image, indexable: p.indexable === true };
 }
 
 const htmlResponse = (body: string, indexable: boolean, status: number) =>
