@@ -15564,6 +15564,13 @@ CREATE TRIGGER okrs_initial_visibility BEFORE INSERT ON public.okrs FOR EACH ROW
 
 
 --
+-- Name: profile_moderation profile_moderation_prevent_user_id_change; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER profile_moderation_prevent_user_id_change BEFORE UPDATE ON public.profile_moderation FOR EACH ROW EXECUTE FUNCTION public.prevent_user_id_change();
+
+
+--
 -- Name: profiles profiles_assign_username; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -20362,8 +20369,7 @@ GRANT ALL ON FUNCTION public.assign_default_org_role() TO service_role;
 -- Name: FUNCTION assign_username_on_insert(); Type: ACL; Schema: public; Owner: -
 --
 
-GRANT ALL ON FUNCTION public.assign_username_on_insert() TO anon;
-GRANT ALL ON FUNCTION public.assign_username_on_insert() TO authenticated;
+REVOKE ALL ON FUNCTION public.assign_username_on_insert() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.assign_username_on_insert() TO service_role;
 
 
@@ -20808,8 +20814,7 @@ GRANT ALL ON FUNCTION public.enforce_team_task_project_role() TO service_role;
 -- Name: FUNCTION enforce_username_rules(); Type: ACL; Schema: public; Owner: -
 --
 
-GRANT ALL ON FUNCTION public.enforce_username_rules() TO anon;
-GRANT ALL ON FUNCTION public.enforce_username_rules() TO authenticated;
+REVOKE ALL ON FUNCTION public.enforce_username_rules() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.enforce_username_rules() TO service_role;
 
 
@@ -22167,8 +22172,7 @@ GRANT ALL ON FUNCTION public.set_friend_request_sender_email() TO service_role;
 -- Name: FUNCTION set_initial_visibility(); Type: ACL; Schema: public; Owner: -
 --
 
-GRANT ALL ON FUNCTION public.set_initial_visibility() TO anon;
-GRANT ALL ON FUNCTION public.set_initial_visibility() TO authenticated;
+REVOKE ALL ON FUNCTION public.set_initial_visibility() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.set_initial_visibility() TO service_role;
 
 
@@ -22279,8 +22283,7 @@ GRANT ALL ON FUNCTION public.task_dependency_would_cycle(p_task_id uuid, p_depen
 -- Name: FUNCTION task_visibility_owner_only(); Type: ACL; Schema: public; Owner: -
 --
 
-GRANT ALL ON FUNCTION public.task_visibility_owner_only() TO anon;
-GRANT ALL ON FUNCTION public.task_visibility_owner_only() TO authenticated;
+REVOKE ALL ON FUNCTION public.task_visibility_owner_only() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.task_visibility_owner_only() TO service_role;
 
 
