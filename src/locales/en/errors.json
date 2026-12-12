@@ -62,7 +62,14 @@
     "domain_taken": "This domain is already verified by another company.",
     "email_domain_not_allowed": "This company only invites addresses from its verified domains.",
     "open_link_not_allowed": "This company only accepts named invitations to its verified domains: this open link cannot be used.",
-    "empty_message": "The message is empty: write something before sending."
+    "empty_message": "The message is empty: write something before sending.",
+    "username_reserved": "This username is reserved. Pick another one.",
+    "username_taken": "This username is already taken. Pick another one.",
+    "friend_user_not_found": "No account matches this username.",
+    "already_friends": "You're already friends.",
+    "rate_limited": "Too many requests today. Try again tomorrow.",
+    "admin_required": "Only Cosmo administrators can do this.",
+    "visibility_owner_only": "Only the owner of this task can change its visibility."
   },
   "validation": {
     "fallback": "Invalid data",

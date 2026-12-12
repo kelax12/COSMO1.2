@@ -135,7 +135,7 @@ export function exportTasksCSV(tasks: Task[]): void {
   const headers = cols(
     'id', 'name', 'description', 'category', 'priority', 'deadline',
     'durationMin', 'recurrence', 'subtasks', 'linkedKr',
-    'completed', 'completedAt', 'status', 'health', 'bookmarked', 'createdAt',
+    'completed', 'completedAt', 'status', 'health', 'bookmarked', 'createdAt', 'visibility',
   );
   const rows = tasks.map(t => [
     t.id,
@@ -157,6 +157,8 @@ export function exportTasksCSV(tasks: Task[]): void {
     t.health ?? '',
     bool(t.bookmarked),
     t.createdAt,
+    // Visibilité sur le profil (mig. 270), choisie par la personne ; vide = comme la catégorie.
+    t.visibility ?? '',
   ]);
   download(fileName('tasks'), rowsToCSV(headers, rows));
 }
@@ -188,7 +190,7 @@ export function exportTaskDependenciesCSV(dependencies: TaskDependency[], tasks:
 export function exportHabitsCSV(habits: Habit[]): void {
   // `icon` est un choix de la personne (`Habit.icon`, écrit par `mapToDb`), donc
   // portable au sens de l'article 20 : `npm run check:portability` le vérifie.
-  const headers = cols('id', 'name', 'description', 'frequency', 'durationMin', 'color', 'icon', 'completions', 'createdAt', 'scheduledDays', 'scheduleHistory');
+  const headers = cols('id', 'name', 'description', 'frequency', 'durationMin', 'color', 'icon', 'completions', 'createdAt', 'scheduledDays', 'scheduleHistory', 'visibility');
   const rows = habits.map(h => {
     // ⚠️ `completionsTotal` d'abord : depuis la mig. 119, `h.completions` est
     // borné à une fenêtre glissante en mode Supabase. Compter dessus donnerait
@@ -218,6 +220,7 @@ export function exportHabitsCSV(habits: Habit[]): void {
       // Jours prévus (mig. 254), choisis par la personne : 0 = dimanche, vide = tous les jours.
       (h.scheduledDays ?? []).join(' '),
       h.scheduleHistory?.length ? JSON.stringify(h.scheduleHistory) : '',
+      h.visibility ?? '',
     ];
   });
   download(fileName('habits'), rowsToCSV(headers, rows));
@@ -264,6 +267,7 @@ export function exportOKRsCSV(okrs: OKR[]): void {
     'okrProgress',
     'okrStart',
     'okrEnd',
+    'okrVisibility',
     'krTitle',
     'krCurrent',
     'krTarget',
@@ -278,7 +282,7 @@ export function exportOKRsCSV(okrs: OKR[]): void {
   const rows: unknown[][] = [];
   okrs.forEach(okr => {
     if (okr.keyResults.length === 0) {
-      rows.push([okr.id, okr.title, okr.description, okr.category, okr.progress, okr.startDate, okr.endDate, '', '', '', '', '', '', '']);
+      rows.push([okr.id, okr.title, okr.description, okr.category, okr.progress, okr.startDate, okr.endDate, okr.visibility ?? '', '', '', '', '', '', '', '']);
     } else {
       okr.keyResults.forEach(kr => {
         rows.push([
@@ -289,6 +293,7 @@ export function exportOKRsCSV(okrs: OKR[]): void {
           okr.progress,
           okr.startDate,
           okr.endDate,
+          okr.visibility ?? '',
           kr.title,
           kr.currentValue,
           kr.targetValue,
@@ -377,8 +382,8 @@ export function exportCategoriesCSV(categories: Category[]): void {
   // `parent` : l'ARBRE des catégories est construit par la personne (mig. 143,
   // `parentId`) ; l'exporter sans lui rend une liste plate, donc une organisation
   // perdue.
-  const headers = cols('id', 'name', 'color', 'parent');
-  const rows = categories.map((c) => [c.id, c.name, c.color, c.parentId ?? '']);
+  const headers = cols('id', 'name', 'color', 'parent', 'visibility');
+  const rows = categories.map((c) => [c.id, c.name, c.color, c.parentId ?? '', c.visibility ?? '']);
   download(fileName('categories'), rowsToCSV(headers, rows));
 }
 

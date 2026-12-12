@@ -52,7 +52,9 @@
     "description": "Description",
     "descriptionPlaceholder": "Task details…",
     "addToList": "Add to a list",
-    "createList": "Create a list"
+    "createList": "Create a list",
+    "visibility": "Visibility on profile",
+    "visibilityInherit": "Same as category"
   },
   "sections": {
     "detailsHint": "optional fields"

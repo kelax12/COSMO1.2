@@ -8,6 +8,7 @@ import { Task, Subtask, TaskRecurrence, TaskStatus, TaskHealth } from './types';
 import { fromJson, toJson } from '@/lib/db-contract';
 import type { ColumnsExist, DbPatch, DbRow, Json, Verified } from '@/lib/db-contract';
 import { deadlineDayKey } from '@/lib/deadline';
+import { asInheritableVisibility } from '@/lib/visibility';
 
 /** Supabase DB row type for the `tasks` table (snake_case). */
 export interface TaskRow {
@@ -38,6 +39,8 @@ export interface TaskRow {
   // Mig. 214 : absents d'une ligne servie avant la migration.
   status?: string | null;
   health?: string | null;
+  /** Mig. 270 : absente d'une ligne servie avant la migration. */
+  visibility?: string | null;
 }
 
 /**
@@ -82,6 +85,8 @@ export function mapTaskFromDb(row: TaskRow): Task {
     // n'existe pas, donc l'écriture échouerait. Lire par `effectiveStatus()`.
     status: (row.status as TaskStatus | null | undefined) ?? undefined,
     health: (row.health as TaskHealth | null | undefined) ?? undefined,
+    // Mig. 270 : `undefined` avant la migration, jamais émis en retour.
+    visibility: asInheritableVisibility(row.visibility),
   };
 }
 
@@ -97,6 +102,17 @@ function deadlineToDb(deadline: string): string | null {
  */
 export function nextOccurrenceInstant(dayKey: string): string {
   return `${deadlineDayKey(dayKey)}T00:00:00.000Z`;
+}
+
+/** Statut, état (mig. 214) et visibilité (mig. 270) : sortis de `mapTaskToDb` pour sa complexité. */
+function mapTaskStateToDb(input: Partial<Task>, result: TaskDbInput): void {
+  // Un état effacé (`null`) part en NULL : c'est « aucun état déclaré », pas
+  // « ne touche pas à la colonne ».
+  if (input.status !== undefined) result.status = input.status;
+  if (input.health !== undefined) result.health = input.health ?? null;
+  // Mig. 270. Réécrire la même valeur est sans effet : le trigger
+  // `tasks_visibility_owner_only` ne refuse qu'un CHANGEMENT par un non-propriétaire.
+  if (input.visibility !== undefined) result.visibility = input.visibility;
 }
 
 export function mapTaskToDb(input: Partial<Task>): TaskDbInput {
@@ -125,10 +141,7 @@ export function mapTaskToDb(input: Partial<Task>): TaskDbInput {
   if (input.isCollaborative !== undefined) result.is_collaborative = input.isCollaborative;
   if (input.pendingInvites !== undefined) result.pending_invites = input.pendingInvites;
   if (input.collaboratorValidations !== undefined) result.collaborator_validations = toJson(input.collaboratorValidations);
-  // Statut et État (mig. 214). Un état effacé (`null`) part en NULL : c'est
-  // « aucun état déclaré », pas « ne touche pas à la colonne ».
-  if (input.status !== undefined) result.status = input.status;
-  if (input.health !== undefined) result.health = input.health ?? null;
+  mapTaskStateToDb(input, result);
   return result;
 }
 

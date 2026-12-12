@@ -13,6 +13,8 @@
 // on l'ajoute aussi pour éviter un flash le temps du refetch.
 // ═══════════════════════════════════════════════════════════════════
 
+export const ACK_SHARES_EVENT = 'cosmo-ack-shares';
+
 const keyFor = (userId?: string) => `cosmo_ack_shares_${userId ?? 'anon'}`;
 
 export function getAcknowledgedShares(userId?: string): Set<string> {
@@ -32,4 +34,7 @@ export function acknowledgeShare(userId: string | undefined, taskId: string): vo
   } catch {
     /* quota / mode privé — best effort */
   }
+  // Le compteur de la boîte vit à deux endroits (bulle et avatar, hook
+  // `useInboxItems`) : chacun relit l'ensemble à ce signal.
+  window.dispatchEvent(new Event(ACK_SHARES_EVENT));
 }

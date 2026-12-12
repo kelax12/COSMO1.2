@@ -7,6 +7,7 @@ export const adminKeys = {
   support: () => [...adminKeys.all, 'support'] as const,
   onboarding: () => [...adminKeys.all, 'onboarding'] as const,
   usage: () => [...adminKeys.all, 'usage'] as const,
+  profileReports: () => [...adminKeys.all, 'profile-reports'] as const,
 };
 
 /**

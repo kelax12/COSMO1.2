@@ -96,7 +96,7 @@ const PLAFONDS_PAR_CHUNK = {
   'vendor-query': 12_700, // 12 066 o (2026-10-03 : la virtualisation sort dans `vendor-virtual`, 18 500 avant)
   'vendor-virtual': 7_600, // 7 206 o — @tanstack/react-virtual + virtual-core, lazy (/tasks, Tâches entreprise)
   AgendaPage: 18_300, // 17 310 o le 2026-10-22 (18 278 avant) : tutoriel, panneau et pastille de revue chargés à part ; 18 500 jusque-là
-  OrganizationPage: 18_000, // 16 686 o
+  OrganizationPage: 18_100, // arbitrage d'Axel (profil social) : 18 008 o, main 17 964 à 18 007 selon les empreintes ; 18 000 avant
   TeamProjectsTab: 17_000, // 15 992 o
   UseCasePage: 16_500, // 15 591 o
   // ⚖️ RELEVÉ SUR ARBITRAGE D'AXEL le 2026-10-22, comme le 2026-10-13 : identification de l'éditeur
@@ -111,7 +111,7 @@ const PLAFONDS_PAR_CHUNK = {
   // catalogues ne sont chargés que par leur page légale, jamais sur le chemin critique.
   // Relevé de nouveau sur arbitrage d'Axel le 2026-10-22 : section 7 ter « Prospection » (RGPD art. 14,
   // `899f707f`) et identification du responsable (art. 13.1.a, `e2e7679f`).
-  legalPrivacy: 13_000, // ≈ 12 760 o sur 2 chunks le 2026-10-22 ; 12 200 du 2026-10-13 au 10-22, 9 900 avant
+  legalPrivacy: 13_800, // arbitrage d'Axel (mig. 270, profil social, signalements, Discord) : 13 526 o ; 13 000 du 2026-10-22, 12 200 du 10-13, 9 900 avant
   // 14 000 depuis le 2026-11-02, décision d'Axel : les CGV de vente réécrites le 2026-11-01
   // (`d765d9c5`, art. 5, 5 bis, 5 ter, 9, 10, 11 : rétractation L221-18 à L221-28, résiliation,
   // garantie de conformité L224-25-12) portent le catalogue à 13,4 ko sur 2 chunks. TEXTE LÉGAL

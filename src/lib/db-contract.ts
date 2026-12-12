@@ -115,3 +115,22 @@ export function fromJson<T>(value: Json | null | undefined): T {
 export function asInsert<T extends TableName>(row: DbUpdate<T>): DbInsert<T> {
   return row as DbInsert<T>;
 }
+
+// ── Visibilité sur le profil (mig. 270) ──────────────────────────────
+// Valeurs du CHECK `*_visibility_check`. Ici et non dans `@/lib/visibility`
+// (qui les réexporte) : ce fichier est déjà un chunk partagé par les mappers ;
+// un module à part ajoutait un chunk de 174 o au préchargement des pages.
+
+export type Visibility = 'private' | 'friends' | 'public';
+
+export const VISIBILITY_LEVELS: readonly Visibility[] = ['private', 'friends', 'public'];
+
+/** Lit une valeur venue de la base : toute chaîne inconnue vaut « absente ». */
+export function asVisibility(value: unknown): Visibility | undefined {
+  return value === 'private' || value === 'friends' || value === 'public' ? value : undefined;
+}
+
+/** Comme `asVisibility`, en gardant `null` (« Comme la catégorie »). */
+export function asInheritableVisibility(value: unknown): Visibility | null | undefined {
+  return value === null ? null : asVisibility(value);
+}

@@ -76,6 +76,7 @@ const EXPORTS = {
       health: 'health',
       bookmarked: 'bookmarked',
       created_at: 'createdAt',
+      visibility: 'visibility',
     },
     exclu: {
       user_id: "Identifiant interne du compte, pas une donnée fournie. Le fichier `profil` porte l'identité.",
@@ -117,7 +118,7 @@ const EXPORTS = {
       color: 'color',
       icon: 'icon',
       completions: 'completions',
-      created_at: 'createdAt', scheduled_days: 'scheduledDays', schedule_history: 'scheduleHistory',
+      created_at: 'createdAt', scheduled_days: 'scheduledDays', schedule_history: 'scheduleHistory', visibility: 'visibility',
     },
     exclu: {
       user_id: 'Identifiant interne du compte.',
@@ -157,7 +158,7 @@ const EXPORTS = {
       category: 'okrCategory',
       progress: 'okrProgress',
       start_date: 'okrStart',
-      end_date: 'okrEnd',
+      end_date: 'okrEnd', visibility: 'okrVisibility',
     },
     exclu: {
       user_id: 'Identifiant interne du compte.',
@@ -226,7 +227,7 @@ const EXPORTS = {
   },
   categories: {
     fonction: 'exportCategoriesCSV',
-    exporte: { id: 'id', name: 'name', color: 'color', parent_id: 'parent' },
+    exporte: { id: 'id', name: 'name', color: 'color', parent_id: 'parent', visibility: 'visibility' },
     exclu: {
       user_id: 'Identifiant interne du compte.',
       created_at: 'Métadonnée technique.',
@@ -272,6 +273,7 @@ const TABLES_NON_EXPORTEES = {
   billing_acceptances: "Preuve de l'acceptation des CGV et de la demande d'accès immédiat (Conso. L221-25, mig. 237). Produite en litige, pas exportée en vrac.",
   org_withdrawals: "Dossier de rétractation tenu par COSMO pour le remboursement (Conso. L221-24, mig. 237), produit par le système et non fourni par la personne.",
   user_activity_days: 'Compteur de présence agrégé, dérivé, jamais saisi.',
+  profile_moderation: "Profil masqué par un administrateur (mig. 270) : décision d'administration, pas une donnée fournie par la personne.",
   account_inactivity_notices: "Date d'un avertissement de suppression pour inactivité (mig. 226, C-121), produite par le système. Un compte qui peut demander son export est, par définition, revenu : la ligne n'ouvre alors plus rien.",
   admin_users: "Allowlist d'administration, pas une donnée de compte.",
   habit_auto_tasks: "Option d'automatisation cochée sur une habitude (mig. 265), pas un contenu : les tâches qu'elle crée sortent par l'export des tâches.", weekly_shares: "Instantané agrégé de la semaine publié par l'auteur (mig. 268), calculé depuis ses tâches, habitudes et OKR, qui sortent déjà par leurs exports ; le réglage de partage (jeton, nom affiché) n'est pas un contenu.",

@@ -40,12 +40,12 @@
       "max-lines-per-function": [347]
     },
     "src/components/InboxMenu.tsx": {
-      "complexity": [42],
-      "max-lines-per-function": [432]
+      "complexity": [31],
+      "max-lines-per-function": [395]
     },
     "src/components/Layout.tsx": {
       "complexity": [22],
-      "max-lines-per-function": [285]
+      "max-lines-per-function": [284]
     },
     "src/components/OKRDeadlineReviewModal.tsx": {
       "max-lines-per-function": [236]
@@ -87,7 +87,7 @@
       "max-lines-per-function": [369]
     },
     "src/components/layout/MobileMoreSheet.tsx": {
-      "max-lines-per-function": [229]
+      "max-lines-per-function": [217]
     },
     "src/components/layout/NavItemLink.tsx": {
       "complexity": [25]
@@ -291,7 +291,7 @@
     },
     "src/components/task-modal/TaskModalMobileBody.tsx": {
       "complexity": [35],
-      "max-lines-per-function": [388]
+      "max-lines-per-function": [387]
     },
     "src/components/task-modal/useTaskModal.ts": {
       "complexity": [47],
@@ -325,9 +325,6 @@
     },
     "src/modules/organizations/governance.local.repository.ts": {
       "complexity": [46]
-    },
-    "src/modules/tasks/mappers.ts": {
-      "complexity": [21]
     },
     "src/modules/team-okrs/supabase.repository.ts": {
       "complexity": [25, 23]

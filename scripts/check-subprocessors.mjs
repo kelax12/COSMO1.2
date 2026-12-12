@@ -13,7 +13,8 @@
 //      (hors tests) ;
 //   3. les SDK de `package.json` et les imports `npm:` des Edge Functions ;
 //   4. `actions/upload-artifact` dans les workflows (GitHub reçoit alors un
-//      fichier : la sauvegarde chiffrée).
+//      fichier : la sauvegarde chiffrée) ;
+//   5. le NOM d'un secret Vault lu en SQL (`cosmo_ops_webhook` → Discord).
 // Chaque signal est rattaché à un tiers du CATALOGUE. Un signal qu'aucune
 // entrée ne reconnaît fait ÉCHOUER la garde (tiers inconnu) : le catalogue ne
 // peut pas rester muet sur un nouveau venu.
@@ -39,7 +40,8 @@
 //    alors prouver qu'aucun code de ce dépôt ne l'appelle, et le dire.
 // ═══════════════════════════════════════════════════════════════════
 
-import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
+import { parcourirFichiers } from './ops-alert.mjs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -57,6 +59,7 @@ export const CATALOGUE = [
   { id: 'google', nom: /Google/, hotes: [/(^|\.)google\.(com|fr)$/, /googleusercontent\.com$/, /googleapis\.com$/], deps: [] },
   { id: 'github', nom: /GitHub/, hotes: [], deps: [], workflow: /actions\/upload-artifact/, workflowFichier: /backup/ },
   { id: 'slack', nom: /Slack/, hotes: [/(^|\.)slack\.com$/], deps: [], tableauTransferts: false },
+  { id: 'discord', nom: /Discord/, hotes: [/(^|\.)discord(app)?\.com$/], deps: [], sql: /'cosmo_ops_webhook'/ },
 ];
 
 /**
@@ -79,16 +82,10 @@ const SDK_SUSPECTS = /^(@?(datadog|posthog|segment|mixpanel|amplitude|intercom|h
 
 const IGNORES = new Set(['node_modules', 'dist', '.git', '.claude', '.worktrees', 'coverage', '__tests__']);
 
-function fichiers(dossier, exts, out = []) {
-  if (!existsSync(dossier)) return out;
-  for (const nom of readdirSync(dossier)) {
-    if (IGNORES.has(nom)) continue;
-    const p = join(dossier, nom);
-    if (statSync(p).isDirectory()) fichiers(p, exts, out);
-    else if (exts.some((e) => nom.endsWith(e)) && !/\.(test|spec|guard\.test)\./.test(nom)) out.push(p);
-  }
-  return out;
-}
+const fichiers = (dossier, exts) => (existsSync(dossier) ? parcourirFichiers(dossier, {
+  ignorerDossier: (n) => IGNORES.has(n),
+  garder: (n) => exts.some((e) => n.endsWith(e)) && !/\.(test|spec|guard\.test)\./.test(n),
+}) : []);
 
 function lire(p) {
   return readFileSync(p, 'utf8');
@@ -172,6 +169,10 @@ export function deriver(racine) {
     const texte = lire(f);
     for (const t of CATALOGUE) if (t.workflow?.test(texte) && (t.workflowFichier?.test(f) ?? true)) noter(t, `workflow ${relative(racine, f).split(sep).join('/')}`);
   }
+
+  // 5. Secrets Vault lus par les migrations (appliquées ou différées).
+  const sql = [...fichiers(join(racine, 'supabase/migration'), ['.sql']), ...fichiers(join(racine, 'supabase/migration-differee'), ['.sql'])];
+  for (const f of sql) for (const t of CATALOGUE) if (t.sql?.test(lire(f))) noter(t, `secret Vault dans ${relative(racine, f).split(sep).join('/')}`);
 
   return { tiers, inconnus };
 }

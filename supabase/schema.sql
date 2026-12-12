@@ -35,6 +35,325 @@ CREATE SCHEMA public;
 COMMENT ON SCHEMA public IS 'standard public schema';
 
 
+--
+-- Name: _category_visibility(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public._category_visibility(p_category uuid) RETURNS text
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  WITH RECURSIVE up AS (
+    SELECT c.id, c.parent_id, c.visibility, 0 AS depth
+      FROM public.categories c WHERE c.id = p_category
+    UNION ALL
+    SELECT c.id, c.parent_id, c.visibility, up.depth + 1
+      FROM public.categories c JOIN up ON c.id = up.parent_id
+     WHERE up.visibility IS NULL AND up.depth < 20
+  )
+  SELECT visibility FROM up WHERE visibility IS NOT NULL ORDER BY depth LIMIT 1;
+$$;
+
+
+--
+-- Name: _profile_habits(uuid, text[], date); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public._profile_habits(p_user uuid, p_levels text[], p_today date) RETURNS jsonb
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  WITH hab AS (
+    SELECT h.id, h.name, h.icon, h.color, h.visibility, h.created_at,
+           h.scheduled_days, h.schedule_history,
+           (h.scheduled_days IS NOT NULL OR jsonb_array_length(h.schedule_history) > 0) AS planned
+      FROM public.habits h
+     WHERE h.user_id = p_user AND h.visibility = ANY (p_levels)
+  ),
+  days AS (
+    SELECT c.habit_id, c.day AS d
+      FROM public.habit_completions c
+      JOIN hab ON hab.id = c.habit_id
+     WHERE c.user_id = p_user AND c.day <= p_today
+  ),
+  totals AS (
+    SELECT habit_id, MIN(d) AS first_day FROM days GROUP BY habit_id
+  ),
+  grouped AS (
+    SELECT dy.habit_id, dy.d,
+           dy.d - (row_number() OVER (PARTITION BY dy.habit_id ORDER BY dy.d))::int AS island
+      FROM days dy JOIN hab ON hab.id = dy.habit_id AND NOT hab.planned
+  ),
+  runs AS (
+    SELECT habit_id, island, COUNT(*)::int AS len, MAX(d) AS last_day
+      FROM grouped GROUP BY habit_id, island
+  ),
+  agg_plain AS (
+    SELECT r.habit_id, MAX(r.len) AS best,
+           COALESCE(MAX(r.len) FILTER (WHERE r.last_day >= p_today - 1), 0) AS current
+      FROM runs r GROUP BY r.habit_id
+  ),
+  sched AS (
+    SELECT hab.id AS habit_id, g.d::date AS d, (dy.d IS NOT NULL) AS is_done,
+           row_number() OVER (PARTITION BY hab.id ORDER BY g.d) AS rn
+      FROM hab
+      JOIN totals t ON t.habit_id = hab.id
+      CROSS JOIN LATERAL generate_series(GREATEST(t.first_day, p_today - 3650), p_today, interval '1 day') AS g(d)
+      LEFT JOIN days dy ON dy.habit_id = hab.id AND dy.d = g.d::date
+     WHERE hab.planned
+       AND public.habit_day_scheduled(hab.scheduled_days, hab.schedule_history, g.d::date)
+  ),
+  last_sched AS (
+    SELECT DISTINCT ON (habit_id) habit_id, rn AS last_rn, d AS last_d, is_done AS last_done
+      FROM sched ORDER BY habit_id, rn DESC
+  ),
+  islands AS (
+    SELECT habit_id, rn, rn - row_number() OVER (PARTITION BY habit_id ORDER BY rn) AS island
+      FROM sched WHERE is_done
+  ),
+  sruns AS (
+    SELECT habit_id, island, COUNT(*)::int AS len, MAX(rn) AS end_rn
+      FROM islands GROUP BY habit_id, island
+  ),
+  agg_planned AS (
+    SELECT r.habit_id, MAX(r.len) AS best,
+           COALESCE(MAX(r.len) FILTER (
+             WHERE r.end_rn >= ls.last_rn
+                   - CASE WHEN ls.last_d = p_today AND NOT ls.last_done THEN 1 ELSE 0 END
+           ), 0) AS current
+      FROM sruns r JOIN last_sched ls ON ls.habit_id = r.habit_id
+     GROUP BY r.habit_id
+  ),
+  agg AS (
+    SELECT habit_id, best, current FROM agg_plain
+    UNION ALL
+    SELECT habit_id, best, current FROM agg_planned
+  ),
+  -- Taux sur 30 jours : jours cochés parmi les jours prévus depuis la création.
+  rate AS (
+    SELECT hab.id AS habit_id,
+           COUNT(*) FILTER (WHERE public.habit_day_scheduled(hab.scheduled_days, hab.schedule_history, g.d::date)) AS planned_n,
+           COUNT(dy.d) FILTER (WHERE public.habit_day_scheduled(hab.scheduled_days, hab.schedule_history, g.d::date)) AS done_n
+      FROM hab
+      CROSS JOIN LATERAL generate_series(GREATEST(hab.created_at::date, p_today - 29), p_today, interval '1 day') AS g(d)
+      LEFT JOIN days dy ON dy.habit_id = hab.id AND dy.d = g.d::date
+     GROUP BY hab.id
+  )
+  SELECT coalesce(jsonb_agg(jsonb_build_object(
+           'id',             hab.id,
+           'name',           hab.name,
+           'icon',           hab.icon,
+           'color',          hab.color,
+           'visibility',     hab.visibility,
+           'streak_current', coalesce(a.current, 0),
+           'streak_best',    coalesce(a.best, 0),
+           'success_rate_30', CASE WHEN coalesce(rt.planned_n, 0) = 0 THEN NULL
+                                   ELSE round(100.0 * rt.done_n / rt.planned_n)::int END,
+           -- Calendrier des coches : 12 semaines.
+           'calendar', coalesce((SELECT jsonb_agg(dy.d ORDER BY dy.d)
+                                   FROM days dy
+                                  WHERE dy.habit_id = hab.id AND dy.d > p_today - 84), '[]'::jsonb)
+         ) ORDER BY hab.created_at), '[]'::jsonb)
+    FROM hab
+    LEFT JOIN agg a  ON a.habit_id = hab.id
+    LEFT JOIN rate rt ON rt.habit_id = hab.id;
+$$;
+
+
+--
+-- Name: _profile_okrs(uuid, text[]); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public._profile_okrs(p_user uuid, p_levels text[]) RETURNS jsonb
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  SELECT coalesce(jsonb_agg(jsonb_build_object(
+           'id',          o.id,
+           'title',       o.title,
+           'visibility',  o.visibility,
+           'effective',   coalesce(o.visibility, public._category_visibility(o.category), 'private'),
+           'progress',    o.progress,
+           'completed',   o.completed,
+           'end_date',    o.end_date,
+           'key_results', coalesce((
+             SELECT jsonb_agg(jsonb_build_object(
+                      'title', k.title, 'unit', k.unit,
+                      'current_value', k.current_value, 'target_value', k.target_value,
+                      'completed', k.completed) ORDER BY k.created_at)
+               FROM public.key_results k
+              WHERE k.okr_id = o.id AND k.user_id = p_user), '[]'::jsonb)
+         ) ORDER BY o.end_date, o.created_at), '[]'::jsonb)
+    FROM public.okrs o
+   WHERE o.user_id = p_user
+     AND coalesce(o.visibility, public._category_visibility(o.category), 'private') = ANY (p_levels);
+$$;
+
+
+--
+-- Name: _profile_tasks(uuid, text[]); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public._profile_tasks(p_user uuid, p_levels text[]) RETURNS jsonb
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  SELECT coalesce(jsonb_agg(jsonb_build_object(
+           'id',           t.id,
+           'name',         t.name,
+           'completed_at', t.completed_at,
+           'visibility',   t.visibility,
+           'effective',    coalesce(t.visibility, public._category_visibility(t.category), 'private')
+         ) ORDER BY t.completed_at DESC), '[]'::jsonb)
+    FROM public.tasks t
+   WHERE t.user_id = p_user AND t.completed
+     AND t.completed_at >= now() - interval '7 days'
+     AND coalesce(t.visibility, public._category_visibility(t.category), 'private') = ANY (p_levels);
+$$;
+
+
+--
+-- Name: _weekly_stats(uuid, timestamp with time zone); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public._weekly_stats(p_user uuid, p_now timestamp with time zone) RETURNS jsonb
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  WITH w AS (
+    SELECT p_now - interval '7 days' AS w_from, p_now AS w_to,
+           (p_now - interval '6 days')::date AS d_from, p_now::date AS d_to
+  ),
+  hab_days AS (
+    SELECT h.id, g.d::date AS d,
+           EXISTS (SELECT 1 FROM public.habit_completions c
+                    WHERE c.habit_id = h.id AND c.day = g.d::date) AS done
+      FROM public.habits h
+      CROSS JOIN w
+      CROSS JOIN LATERAL generate_series(GREATEST(w.d_from, h.created_at::date), w.d_to, interval '1 day') AS g(d)
+     WHERE h.user_id = p_user
+       AND public.habit_day_scheduled(h.scheduled_days, h.schedule_history, g.d::date)
+  ),
+  occ AS (
+    -- Événement simple
+    SELECT e.end_time - e.start_time AS dur
+      FROM public.events e, w
+     WHERE e.user_id = p_user AND e.recurrence = 'none'
+       AND e.start_time >= w.w_from AND e.start_time <= w.w_to
+    UNION ALL
+    -- Récurrent : occurrences start + k pas, dans la fenêtre
+    SELECT e.end_time - e.start_time
+      FROM public.events e
+      CROSS JOIN w
+      CROSS JOIN LATERAL generate_series(
+        e.start_time + (GREATEST(0, ceil(extract(epoch FROM (w.w_from - e.start_time))
+                                         / (86400 * CASE e.recurrence WHEN 'weekly' THEN 7 ELSE 1 END)))
+                        * CASE e.recurrence WHEN 'weekly' THEN 7 ELSE 1 END) * interval '1 day',
+        w.w_to,
+        CASE e.recurrence WHEN 'weekly' THEN interval '7 days' ELSE interval '1 day' END
+      ) AS o(s)
+     WHERE e.user_id = p_user
+       AND e.recurrence IN ('daily', 'weekly', 'custom')
+       AND NOT (e.recurrence = 'custom' AND cardinality(e.recurrence_days) = 0)
+       AND (e.recurrence <> 'custom' OR extract(dow FROM o.s)::int = ANY (e.recurrence_days))
+       AND NOT (to_char(o.s AT TIME ZONE 'UTC', 'YYYY-MM-DD') = ANY (e.exceptions))
+  )
+  SELECT jsonb_build_object(
+    'tasks_done', (SELECT COUNT(*) FROM public.tasks t, w
+                    WHERE t.user_id = p_user AND t.completed
+                      AND t.completed_at >= w.w_from AND t.completed_at <= w.w_to),
+    'habits_done',    (SELECT COUNT(*) FILTER (WHERE done) FROM hab_days),
+    'habits_planned', (SELECT COUNT(*) FROM hab_days),
+    'kr_advanced', (SELECT COUNT(DISTINCT k.kr_id) FROM public.kr_completions k, w
+                     WHERE k.user_id = p_user
+                       AND k.completed_at >= w.w_from AND k.completed_at <= w.w_to),
+    'agenda_minutes', (SELECT coalesce(round(extract(epoch FROM sum(dur)) / 60), 0)::int FROM occ)
+  );
+$$;
+
+
+--
+-- Name: _work_time_days(uuid, date); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public._work_time_days(p_user uuid, p_today date) RETURNS jsonb
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $_$
+  WITH w AS (
+    SELECT p_today - 181 AS d_from, p_today AS d_to,
+           (p_today - 181)::timestamp AT TIME ZONE 'UTC' AS t_from,
+           (p_today + 1)::timestamp   AT TIME ZONE 'UTC' AS t_to
+  ),
+  kr_minutes_raw AS (
+    SELECT kr.id AS kr_id, kr.estimated_time::numeric AS minutes, 1 AS src
+      FROM public.key_results kr
+     WHERE kr.user_id = p_user
+    UNION ALL
+    SELECT (e.elem->>'id')::uuid,
+           coalesce(nullif(e.elem->>'estimatedTime', '')::numeric, 0),
+           2
+      FROM public.okrs o
+      CROSS JOIN LATERAL jsonb_array_elements(o.key_results) AS e(elem)
+     WHERE o.user_id = p_user
+       AND e.elem->>'id' ~ '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
+       AND (e.elem->>'estimatedTime' IS NULL OR (e.elem->>'estimatedTime') ~ '^\d+(\.\d+)?$')
+  ),
+  kr_minutes AS (
+    SELECT DISTINCT ON (kr_id) kr_id, minutes FROM kr_minutes_raw ORDER BY kr_id, src
+  ),
+  parts AS (
+    SELECT (t.completed_at AT TIME ZONE 'UTC')::date AS d, coalesce(t.estimated_time, 0)::numeric AS m
+      FROM public.tasks t, w
+     WHERE t.user_id = p_user AND t.completed
+       AND t.completed_at >= w.t_from AND t.completed_at < w.t_to
+    UNION ALL
+    SELECT c.day, h.estimated_time::numeric
+      FROM public.habit_completions c
+      JOIN public.habits h ON h.id = c.habit_id AND h.user_id = c.user_id, w
+     WHERE c.user_id = p_user AND c.day BETWEEN w.d_from AND w.d_to
+    UNION ALL
+    SELECT (k.completed_at AT TIME ZONE 'UTC')::date, coalesce(m.minutes, 0)
+      FROM public.kr_completions k
+      LEFT JOIN kr_minutes m ON m.kr_id = k.kr_id, w
+     WHERE k.user_id = p_user
+       AND k.completed_at >= w.t_from AND k.completed_at < w.t_to
+    UNION ALL
+    -- Événement simple
+    SELECT (e.start_time AT TIME ZONE 'UTC')::date,
+           extract(epoch FROM (e.end_time - e.start_time)) / 60
+      FROM public.events e, w
+     WHERE e.user_id = p_user AND e.recurrence = 'none'
+       AND e.start_time >= w.t_from AND e.start_time < w.t_to
+    UNION ALL
+    -- Récurrent : occurrences start + k pas, dépliées comme `_weekly_stats`
+    SELECT (o.s AT TIME ZONE 'UTC')::date,
+           extract(epoch FROM (e.end_time - e.start_time)) / 60
+      FROM public.events e
+      CROSS JOIN w
+      CROSS JOIN LATERAL generate_series(
+        e.start_time + (GREATEST(0, ceil(extract(epoch FROM (w.t_from - e.start_time))
+                                         / (86400 * CASE e.recurrence WHEN 'weekly' THEN 7 ELSE 1 END)))
+                        * CASE e.recurrence WHEN 'weekly' THEN 7 ELSE 1 END) * interval '1 day',
+        w.t_to - interval '1 microsecond',
+        CASE e.recurrence WHEN 'weekly' THEN interval '7 days' ELSE interval '1 day' END
+      ) AS o(s)
+     WHERE e.user_id = p_user
+       AND e.recurrence IN ('daily', 'weekly', 'custom')
+       AND NOT (e.recurrence = 'custom' AND cardinality(e.recurrence_days) = 0)
+       AND (e.recurrence <> 'custom' OR extract(dow FROM o.s)::int = ANY (e.recurrence_days))
+       AND NOT (to_char(o.s AT TIME ZONE 'UTC', 'YYYY-MM-DD') = ANY (e.exceptions))
+  ),
+  per_day AS (
+    SELECT d, round(sum(m))::int AS m FROM parts GROUP BY d HAVING round(sum(m)) > 0
+  )
+  SELECT jsonb_build_object(
+    'total_minutes', coalesce((SELECT sum(m) FROM per_day), 0)::int,
+    'days', coalesce((SELECT jsonb_object_agg(to_char(d, 'YYYY-MM-DD'), m) FROM per_day), '{}'::jsonb)
+  );
+$_$;
+
+
 SET default_table_access_method = heap;
 
 --
@@ -330,6 +649,31 @@ COMMENT ON FUNCTION public.admin_allowlisted() IS 'Ce compte est-il dans admin_u
 
 
 --
+-- Name: admin_set_profile_suspension(uuid, boolean); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.admin_set_profile_suspension(p_user uuid, p_suspend boolean) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+BEGIN
+  IF NOT public.is_admin() THEN
+    RAISE EXCEPTION 'admin_required' USING ERRCODE = 'P0001';
+  END IF;
+  IF p_suspend THEN
+    INSERT INTO public.profile_moderation (user_id, suspended_by)
+    VALUES (p_user, auth.uid())
+    ON CONFLICT (user_id) DO NOTHING;
+  ELSE
+    DELETE FROM public.profile_moderation WHERE user_id = p_user;
+  END IF;
+  UPDATE public.profile_reports SET handled_at = now()
+   WHERE target_id = p_user AND handled_at IS NULL;
+END;
+$$;
+
+
+--
 -- Name: admin_stats_excluded_uids(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -621,6 +965,24 @@ $$;
 
 
 --
+-- Name: assign_username_on_insert(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.assign_username_on_insert() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO ''
+    AS $$
+BEGIN
+  IF NEW.username IS NULL THEN
+    NEW.username := public.available_username(
+      public.username_from_name(public.name_for_username(NEW.display_name, NEW.email)));
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+
+--
 -- Name: audit_org_change(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -849,6 +1211,37 @@ BEGIN
   RETURN COALESCE(NEW, OLD);
 END;
 $$;
+
+
+--
+-- Name: available_username(text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.available_username(p_base text) RETURNS text
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $_$
+DECLARE
+  v_try text;
+  i     int;
+BEGIN
+  IF p_base IS NOT NULL AND p_base ~ '^[a-z0-9_]{3,17}$' THEN
+    FOR i IN 1..999 LOOP
+      v_try := CASE WHEN i = 1 THEN p_base ELSE p_base || i::text END;
+      IF NOT public.is_reserved_username(v_try)
+         AND NOT EXISTS (SELECT 1 FROM public.profiles p WHERE p.username = v_try) THEN
+        RETURN v_try;
+      END IF;
+    END LOOP;
+  END IF;
+  LOOP
+    v_try := 'user_' || lpad((floor(random() * 100000))::int::text, 5, '0');
+    IF NOT EXISTS (SELECT 1 FROM public.profiles p WHERE p.username = v_try) THEN
+      RETURN v_try;
+    END IF;
+  END LOOP;
+END;
+$_$;
 
 
 --
@@ -3045,6 +3438,27 @@ $$;
 
 
 --
+-- Name: enforce_username_rules(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.enforce_username_rules() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO ''
+    AS $$
+BEGIN
+  IF NEW.username IS NOT NULL THEN
+    NEW.username := lower(btrim(NEW.username));
+    IF (TG_OP = 'INSERT' OR NEW.username IS DISTINCT FROM OLD.username)
+       AND public.is_reserved_username(NEW.username) THEN
+      RAISE EXCEPTION 'username_reserved' USING ERRCODE = 'P0001';
+    END IF;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+
+--
 -- Name: enqueue_team_task_webhook(uuid, text); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -3412,6 +3826,42 @@ $$;
 --
 
 COMMENT ON FUNCTION public.get_admin_onboarding_funnel(p_days integer) IS 'Entonnoir des accueils perso et entreprise, par cohorte d''inscription (mig. 213). Totaux seulement, garde is_admin().';
+
+
+--
+-- Name: get_admin_profile_reports(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.get_admin_profile_reports() RETURNS jsonb
+    LANGUAGE plpgsql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+BEGIN
+  IF NOT public.is_admin() THEN
+    RAISE EXCEPTION 'admin_required' USING ERRCODE = 'P0001';
+  END IF;
+  RETURN coalesce((
+    SELECT jsonb_agg(jsonb_build_object(
+             'target_id',    r.target_id,
+             'username',     p.username,
+             'display_name', p.display_name,
+             'open_reports', r.n_open,
+             'reasons',      r.reasons,
+             'last_at',      r.last_at,
+             'suspended',    EXISTS (SELECT 1 FROM public.profile_moderation m WHERE m.user_id = r.target_id)
+           ) ORDER BY r.last_at DESC)
+      FROM (
+        SELECT target_id,
+               COUNT(*) FILTER (WHERE handled_at IS NULL) AS n_open,
+               jsonb_agg(DISTINCT reason) AS reasons,
+               MAX(created_at) AS last_at
+          FROM public.profile_reports
+         GROUP BY target_id
+      ) r
+      LEFT JOIN public.profiles p ON p.id = r.target_id
+  ), '[]'::jsonb);
+END;
+$$;
 
 
 --
@@ -4421,10 +4871,12 @@ CREATE TABLE public.tasks (
     status text DEFAULT 'todo'::text NOT NULL,
     health text,
     due_date date,
+    visibility text,
     CONSTRAINT tasks_health_check CHECK (((health IS NULL) OR (health = ANY (ARRAY['on_track'::text, 'at_risk'::text, 'off_track'::text])))),
     CONSTRAINT tasks_priority_check CHECK (((priority >= 0) AND (priority <= 5))),
     CONSTRAINT tasks_recurrence_check CHECK ((recurrence = ANY (ARRAY['none'::text, 'daily'::text, 'weekly'::text, 'monthly'::text]))),
-    CONSTRAINT tasks_status_check CHECK ((status = ANY (ARRAY['todo'::text, 'in_progress'::text, 'blocked'::text, 'done'::text])))
+    CONSTRAINT tasks_status_check CHECK ((status = ANY (ARRAY['todo'::text, 'in_progress'::text, 'blocked'::text, 'done'::text]))),
+    CONSTRAINT tasks_visibility_check CHECK (((visibility IS NULL) OR (visibility = ANY (ARRAY['private'::text, 'friends'::text, 'public'::text]))))
 );
 
 
@@ -4950,6 +5402,99 @@ $$;
 --
 
 COMMENT ON FUNCTION public.get_pending_shared_tasks() IS 'Tâches partagées AVEC moi et pas encore acceptées (accepted_at NULL). Alimente la boîte de réception : sans elle, la mig. 103 rendrait la tâche invisible avant même de pouvoir être acceptée.';
+
+
+--
+-- Name: get_profile(text, uuid, date); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.get_profile(p_username text DEFAULT NULL::text, p_user uuid DEFAULT NULL::uuid, p_today date DEFAULT NULL::date) RETURNS jsonb
+    LANGUAGE plpgsql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+DECLARE
+  v_viewer uuid := auth.uid();
+  v_today  date := GREATEST(CURRENT_DATE - 1, LEAST(coalesce(p_today, CURRENT_DATE), CURRENT_DATE + 1));
+  t        public.profiles%ROWTYPE;
+  v_owner  boolean;
+  v_friend boolean;
+  v_levels text[];
+  v_stats  jsonb;
+  v_shown  jsonb := '{}'::jsonb;
+BEGIN
+  IF p_username IS NOT NULL THEN
+    SELECT * INTO t FROM public.profiles p WHERE p.username = lower(btrim(p_username));
+  ELSIF p_user IS NOT NULL AND v_viewer IS NOT NULL THEN
+    IF p_user = v_viewer OR EXISTS (SELECT 1 FROM public.friends f
+                                     WHERE f.user_id = v_viewer AND f.friend_user_id = p_user) THEN
+      SELECT * INTO t FROM public.profiles p WHERE p.id = p_user;
+    END IF;
+  END IF;
+
+  IF t.id IS NULL OR EXISTS (SELECT 1 FROM public.profile_moderation m WHERE m.user_id = t.id) THEN
+    RETURN NULL;
+  END IF;
+
+  v_owner  := v_viewer IS NOT NULL AND t.id = v_viewer;
+  v_friend := v_viewer IS NOT NULL AND NOT v_owner AND EXISTS (
+                SELECT 1 FROM public.friends f
+                 WHERE f.user_id = v_viewer AND f.friend_user_id = t.id);
+  v_levels := CASE
+                WHEN v_owner  THEN ARRAY['private', 'friends', 'public']
+                WHEN v_friend THEN ARRAY['friends', 'public']
+                WHEN t.public_profile THEN ARRAY['public']
+                ELSE ARRAY[]::text[]
+              END;
+
+  -- Chaque stat a son propre niveau (maquette 390) : on ne garde que les visibles.
+  IF cardinality(v_levels) > 0 THEN
+    v_stats := public._weekly_stats(t.id, now());
+    IF t.stats_tasks_visibility = ANY (v_levels) THEN
+      v_shown := v_shown || jsonb_build_object('tasks_done', v_stats->'tasks_done');
+    END IF;
+    IF t.stats_habits_visibility = ANY (v_levels) THEN
+      v_shown := v_shown || jsonb_build_object('habits_done', v_stats->'habits_done',
+                                               'habits_planned', v_stats->'habits_planned');
+    END IF;
+    IF t.stats_kr_visibility = ANY (v_levels) THEN
+      v_shown := v_shown || jsonb_build_object('kr_advanced', v_stats->'kr_advanced');
+    END IF;
+    IF t.stats_agenda_visibility = ANY (v_levels) THEN
+      v_shown := v_shown || jsonb_build_object('agenda_minutes', v_stats->'agenda_minutes');
+    END IF;
+  END IF;
+
+  RETURN jsonb_build_object(
+    'id',             CASE WHEN v_owner OR v_friend THEN t.id END,
+    'username',       t.username,
+    'display_name',   coalesce(t.display_name, t.username),
+    'avatar_url',     t.avatar_url,
+    'is_owner',       v_owner,
+    'is_friend',      v_friend,
+    'public_profile', t.public_profile,
+    'indexable',      t.public_profile,
+    'private',        cardinality(v_levels) = 0,
+    'preferences',    CASE WHEN v_owner THEN jsonb_build_object(
+                        'default_visibility_habits', t.default_visibility_habits,
+                        'default_visibility_okrs',   t.default_visibility_okrs,
+                        'stats_tasks_visibility',    t.stats_tasks_visibility,
+                        'stats_habits_visibility',   t.stats_habits_visibility,
+                        'stats_kr_visibility',       t.stats_kr_visibility,
+                        'stats_agenda_visibility',   t.stats_agenda_visibility,
+                        'worktime_visibility',       t.worktime_visibility) END,
+    'habits',         CASE WHEN cardinality(v_levels) > 0
+                           THEN public._profile_habits(t.id, v_levels, v_today) ELSE '[]'::jsonb END,
+    'okrs',           CASE WHEN cardinality(v_levels) > 0
+                           THEN public._profile_okrs(t.id, v_levels) ELSE '[]'::jsonb END,
+    'tasks',          CASE WHEN cardinality(v_levels) > 0
+                           THEN public._profile_tasks(t.id, v_levels) ELSE '[]'::jsonb END,
+    'weekly_stats',   CASE WHEN v_shown <> '{}'::jsonb THEN v_shown END,
+    -- Élément principal du profil (maquette 408) : son propre niveau.
+    'work_time',      CASE WHEN t.worktime_visibility = ANY (v_levels)
+                           THEN public._work_time_days(t.id, v_today) END
+  );
+END;
+$$;
 
 
 --
@@ -5651,6 +6196,34 @@ $$;
 
 
 --
+-- Name: is_reserved_username(text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.is_reserved_username(p text) RETURNS boolean
+    LANGUAGE sql IMMUTABLE
+    SET search_path TO ''
+    AS $$
+  SELECT lower(p) = ANY (ARRAY[
+      -- routes et pages
+      'admin','api','app','assets','auth','blog','guide','login','logout','signup',
+      'register','settings','parametres','dashboard','tasks','taches','agenda',
+      'habits','habitudes','okr','okrs','statistics','statistiques','entreprise',
+      'enterprise','organization','organisation','premium','invite','hebdo',
+      'profil','profile','u','user','users','me','moi','help','aide','support',
+      'contact','legal','cgu','privacy','about','a_propos','status','www','mail',
+      'email','billing','stripe','webhook','security','securite',
+      -- marque et autorité
+      'cosmo','thecosmo','cosmo_app','team','equipe','root','system','staff',
+      'official','officiel','moderator','moderateur','null','undefined','anonymous',
+      -- insultes, mots exacts
+      'con','conne','pute','putain','merde','batard','nique','fdp','pd','shit',
+      'cunt','dick','slut','nazi'
+    ])
+    OR lower(p) ~ '(fuck|salope|connard|connasse|encul|nigger|nigga|faggot|hitler|whore|bitch|asshole)';
+$$;
+
+
+--
 -- Name: leave_organization(uuid); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -6145,6 +6718,23 @@ $$;
 --
 
 COMMENT ON FUNCTION public.my_team_project_ids(p_org uuid) IS 'Projets de p_org visibles par auth.uid(), en trois branches indexables. Equivaut a can_access_team_project mais evalue le sous-arbre managerial UNE fois par organisation au lieu d une fois par ligne. Helper interne : NON expose en RPC, appele uniquement depuis get_my_team_projects / get_my_team_tasks (SECURITY DEFINER, role effectif = proprietaire).';
+
+
+--
+-- Name: name_for_username(text, text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.name_for_username(p_display_name text, p_email text) RETURNS text
+    LANGUAGE sql IMMUTABLE
+    SET search_path TO ''
+    AS $$
+  SELECT CASE
+    WHEN p_display_name IS NULL THEN NULL
+    WHEN p_email IS NOT NULL
+         AND lower(btrim(p_display_name)) = lower(split_part(p_email, '@', 1)) THEN NULL
+    ELSE p_display_name
+  END;
+$$;
 
 
 --
@@ -7315,6 +7905,26 @@ COMMENT ON FUNCTION public.prune_declined_org_invitations() IS 'RGPD (mig. 112) 
 
 
 --
+-- Name: prune_handled_profile_reports(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.prune_handled_profile_reports() RETURNS integer
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+DECLARE
+  v_deleted integer;
+BEGIN
+  DELETE FROM public.profile_reports
+   WHERE handled_at IS NOT NULL
+     AND handled_at < now() - INTERVAL '1 year';
+  GET DIAGNOSTICS v_deleted = ROW_COUNT;
+  RETURN v_deleted;
+END;
+$$;
+
+
+--
 -- Name: prune_processed_stripe_events(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -7829,6 +8439,61 @@ BEGIN
   END IF;
 
   RETURN v_row;
+END;
+$$;
+
+
+--
+-- Name: report_profile(text, text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.report_profile(p_username text, p_reason text) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+DECLARE
+  v_uid    uuid := auth.uid();
+  v_target uuid;
+  v_name   text;
+  v_hook   text;
+  v_row    uuid;
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = 'P0001';
+  END IF;
+  IF p_reason IS NULL OR p_reason NOT IN ('offensive', 'impersonation', 'spam', 'other') THEN
+    RAISE EXCEPTION 'invalid_input' USING ERRCODE = 'P0001';
+  END IF;
+  SELECT p.id, p.username INTO v_target, v_name FROM public.profiles p
+   WHERE p.username = lower(btrim(p_username));
+  IF v_target IS NULL OR v_target = v_uid THEN
+    RAISE EXCEPTION 'friend_user_not_found' USING ERRCODE = 'P0001';
+  END IF;
+  IF NOT public.consume_rate_limit('profile_report:' || v_uid::text, 5, interval '1 day') THEN
+    RAISE EXCEPTION 'rate_limited' USING ERRCODE = 'P0001';
+  END IF;
+
+  INSERT INTO public.profile_reports (reporter_id, target_id, reason)
+  VALUES (v_uid, v_target, p_reason)
+  ON CONFLICT (reporter_id, target_id) WHERE handled_at IS NULL DO NOTHING
+  RETURNING id INTO v_row;
+
+  -- Alerte seulement pour un signalement nouveau. Sans secret Vault, le
+  -- signalement reste enregistré : la console admin fait foi, Discord prévient.
+  IF v_row IS NOT NULL THEN
+    SELECT d.decrypted_secret INTO v_hook
+      FROM vault.decrypted_secrets d WHERE d.name = 'cosmo_ops_webhook';
+    IF coalesce(v_hook, '') <> '' THEN
+      PERFORM net.http_post(
+        url := v_hook,
+        body := jsonb_build_object('content',
+                  format(E'🚩 [cosmo/profil] Signalement de @%s (motif : %s). Console admin, section Signalements.',
+                         v_name, p_reason)),
+        headers := jsonb_build_object('Content-Type', 'application/json', 'User-Agent', 'cosmo-profil'),
+        timeout_milliseconds := 10000
+      );
+    END IF;
+  END IF;
 END;
 $$;
 
@@ -8579,6 +9244,50 @@ $$;
 
 
 --
+-- Name: send_friend_request_by_username(text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.send_friend_request_by_username(p_username text) RETURNS uuid
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+DECLARE
+  v_uid    uuid := auth.uid();
+  v_target public.profiles%ROWTYPE;
+  v_id     uuid;
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = 'P0001';
+  END IF;
+  SELECT * INTO v_target FROM public.profiles p
+   WHERE p.username = lower(btrim(p_username))
+     AND NOT EXISTS (SELECT 1 FROM public.profile_moderation m WHERE m.user_id = p.id);
+  IF v_target.id IS NULL OR v_target.id = v_uid THEN
+    RAISE EXCEPTION 'friend_user_not_found' USING ERRCODE = 'P0001';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.friends f WHERE f.user_id = v_uid AND f.friend_user_id = v_target.id) THEN
+    RAISE EXCEPTION 'already_friends' USING ERRCODE = 'P0001';
+  END IF;
+  SELECT r.id INTO v_id FROM public.friend_requests r
+   WHERE r.status = 'pending'
+     AND ((r.sender_id = v_uid AND r.receiver_id = v_target.id)
+       OR (r.sender_id = v_target.id AND r.receiver_id = v_uid))
+   LIMIT 1;
+  IF v_id IS NOT NULL THEN
+    RETURN v_id;
+  END IF;
+  IF NOT public.consume_rate_limit('friend_request:' || v_uid::text, 20, interval '1 day') THEN
+    RAISE EXCEPTION 'rate_limited' USING ERRCODE = 'P0001';
+  END IF;
+  INSERT INTO public.friend_requests (email, sender_id, receiver_id)
+  VALUES ('@' || v_target.username, v_uid, v_target.id)
+  RETURNING id INTO v_id;
+  RETURN v_id;
+END;
+$$;
+
+
+--
 -- Name: set_friend_request_receiver_id(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -8606,6 +9315,30 @@ CREATE FUNCTION public.set_friend_request_sender_email() RETURNS trigger
 BEGIN
   IF NEW.sender_email IS NULL AND NEW.sender_id IS NOT NULL THEN
     SELECT email INTO NEW.sender_email FROM auth.users WHERE id = NEW.sender_id;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+
+--
+-- Name: set_initial_visibility(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.set_initial_visibility() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO ''
+    AS $$
+BEGIN
+  IF TG_TABLE_NAME = 'habits' THEN
+    NEW.visibility := coalesce((SELECT p.default_visibility_habits FROM public.profiles p
+                                 WHERE p.id = NEW.user_id), 'private');
+  ELSIF TG_TABLE_NAME = 'okrs' THEN
+    NEW.visibility := CASE WHEN NEW.category IS NOT NULL THEN NULL
+                           ELSE coalesce((SELECT p.default_visibility_okrs FROM public.profiles p
+                                           WHERE p.id = NEW.user_id), 'private') END;
+  ELSE
+    NEW.visibility := NULL;
   END IF;
   RETURN NEW;
 END;
@@ -8824,6 +9557,28 @@ $$;
 
 
 --
+-- Name: suggest_my_username(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.suggest_my_username() RETURNS text
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+DECLARE
+  v_uid  uuid := auth.uid();
+  v_name text;
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = 'P0001';
+  END IF;
+  SELECT public.name_for_username(p.display_name, p.email) INTO v_name
+    FROM public.profiles p WHERE p.id = v_uid;
+  RETURN public.available_username(public.username_from_name(v_name));
+END;
+$$;
+
+
+--
 -- Name: sync_profile_email(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -8985,6 +9740,25 @@ $$;
 --
 
 COMMENT ON FUNCTION public.task_dependency_would_cycle(p_task_id uuid, p_depends_on_id uuid) IS 'Anti-cycle des dependances perso (mig. 262). DEFINER pour voir les aretes du proprietaire hors RLS ; ne repond que si l''appelant voit les deux taches. Appelee par le trigger INVOKER prevent_task_dependency_cycle.';
+
+
+--
+-- Name: task_visibility_owner_only(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.task_visibility_owner_only() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO ''
+    AS $$
+BEGIN
+  IF current_user IN ('authenticated', 'anon')
+     AND NEW.visibility IS DISTINCT FROM OLD.visibility
+     AND OLD.user_id IS DISTINCT FROM auth.uid() THEN
+    RAISE EXCEPTION 'visibility_owner_only' USING ERRCODE = 'P0001';
+  END IF;
+  RETURN NEW;
+END;
+$$;
 
 
 --
@@ -9353,9 +10127,11 @@ CREATE TABLE public.habits (
     updated_at timestamp with time zone DEFAULT now(),
     scheduled_days smallint[],
     schedule_history jsonb DEFAULT '[]'::jsonb NOT NULL,
+    visibility text DEFAULT 'private'::text NOT NULL,
     CONSTRAINT habits_frequency_check CHECK ((frequency = ANY (ARRAY['daily'::text, 'weekly'::text, 'monthly'::text]))),
     CONSTRAINT habits_schedule_history_check CHECK (public.habit_schedule_history_valid(schedule_history)),
-    CONSTRAINT habits_scheduled_days_check CHECK (((scheduled_days IS NULL) OR (((cardinality(scheduled_days) >= 1) AND (cardinality(scheduled_days) <= 7)) AND (scheduled_days <@ ARRAY[(0)::smallint, (1)::smallint, (2)::smallint, (3)::smallint, (4)::smallint, (5)::smallint, (6)::smallint]) AND (array_position(scheduled_days, NULL::smallint) IS NULL))))
+    CONSTRAINT habits_scheduled_days_check CHECK (((scheduled_days IS NULL) OR (((cardinality(scheduled_days) >= 1) AND (cardinality(scheduled_days) <= 7)) AND (scheduled_days <@ ARRAY[(0)::smallint, (1)::smallint, (2)::smallint, (3)::smallint, (4)::smallint, (5)::smallint, (6)::smallint]) AND (array_position(scheduled_days, NULL::smallint) IS NULL)))),
+    CONSTRAINT habits_visibility_check CHECK ((visibility = ANY (ARRAY['private'::text, 'friends'::text, 'public'::text])))
 );
 
 
@@ -9980,6 +10756,25 @@ $$;
 
 
 --
+-- Name: username_from_name(text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.username_from_name(p_name text) RETURNS text
+    LANGUAGE sql IMMUTABLE
+    SET search_path TO ''
+    AS $$
+  SELECT CASE WHEN length(s) >= 3 THEN s END
+    FROM (
+      SELECT btrim(left(btrim(regexp_replace(
+               translate(lower(coalesce(p_name, '')),
+                         'àâäáãåçéèêëíìîïñóòôöõúùûüýÿ',
+                         'aaaaaaceeeeiiiinooooouuuuyy'),
+               '[^a-z0-9]+', '_', 'g'), '_'), 17), '_') AS s
+    ) x;
+$$;
+
+
+--
 -- Name: validate_org_manager(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -10564,7 +11359,9 @@ CREATE TABLE public.categories (
     color text DEFAULT '#3B82F6'::text NOT NULL,
     created_at timestamp with time zone DEFAULT now(),
     parent_id uuid,
-    "position" integer DEFAULT 0 NOT NULL
+    "position" integer DEFAULT 0 NOT NULL,
+    visibility text,
+    CONSTRAINT categories_visibility_check CHECK (((visibility IS NULL) OR (visibility = ANY (ARRAY['private'::text, 'friends'::text, 'public'::text]))))
 );
 
 
@@ -10834,7 +11631,9 @@ CREATE TABLE public.okrs (
     end_date date NOT NULL,
     created_at timestamp with time zone DEFAULT now(),
     updated_at timestamp with time zone DEFAULT now(),
-    CONSTRAINT okrs_progress_check CHECK (((progress >= 0) AND (progress <= 100)))
+    visibility text,
+    CONSTRAINT okrs_progress_check CHECK (((progress >= 0) AND (progress <= 100))),
+    CONSTRAINT okrs_visibility_check CHECK (((visibility IS NULL) OR (visibility = ANY (ARRAY['private'::text, 'friends'::text, 'public'::text]))))
 );
 
 
@@ -11379,6 +12178,32 @@ CREATE TABLE public.processed_stripe_events (
 
 
 --
+-- Name: profile_moderation; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.profile_moderation (
+    user_id uuid NOT NULL,
+    suspended_at timestamp with time zone DEFAULT now() NOT NULL,
+    suspended_by uuid
+);
+
+
+--
+-- Name: profile_reports; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.profile_reports (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    reporter_id uuid NOT NULL,
+    target_id uuid NOT NULL,
+    reason text NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    handled_at timestamp with time zone,
+    CONSTRAINT profile_reports_reason_check CHECK ((reason = ANY (ARRAY['offensive'::text, 'impersonation'::text, 'spam'::text, 'other'::text])))
+);
+
+
+--
 -- Name: profiles; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -11395,10 +12220,21 @@ CREATE TABLE public.profiles (
     affiliate_id uuid,
     affiliate_slug text,
     affiliated_at timestamp with time zone,
+    username text,
+    public_profile boolean DEFAULT false NOT NULL,
+    default_visibility_habits text DEFAULT 'private'::text NOT NULL,
+    default_visibility_okrs text DEFAULT 'private'::text NOT NULL,
+    stats_tasks_visibility text DEFAULT 'private'::text NOT NULL,
+    stats_habits_visibility text DEFAULT 'private'::text NOT NULL,
+    stats_kr_visibility text DEFAULT 'private'::text NOT NULL,
+    stats_agenda_visibility text DEFAULT 'private'::text NOT NULL,
+    worktime_visibility text DEFAULT 'private'::text NOT NULL,
     CONSTRAINT profiles_account_type_check CHECK ((account_type = ANY (ARRAY['personal'::text, 'business'::text]))),
     CONSTRAINT profiles_acquisition_campaign_len CHECK (((acquisition_campaign IS NULL) OR (char_length(acquisition_campaign) <= 40))),
     CONSTRAINT profiles_acquisition_source_len CHECK (((acquisition_source IS NULL) OR (char_length(acquisition_source) <= 40))),
-    CONSTRAINT profiles_avatar_url_valid CHECK (((avatar_url IS NULL) OR ((length(avatar_url) <= 60000) AND public.is_allowed_avatar_url(avatar_url))))
+    CONSTRAINT profiles_avatar_url_valid CHECK (((avatar_url IS NULL) OR ((length(avatar_url) <= 60000) AND public.is_allowed_avatar_url(avatar_url)))),
+    CONSTRAINT profiles_username_format CHECK (((username IS NULL) OR (username ~ '^[a-z0-9_]{3,20}$'::text))),
+    CONSTRAINT profiles_visibility_values CHECK (((default_visibility_habits = ANY (ARRAY['private'::text, 'friends'::text, 'public'::text])) AND (default_visibility_okrs = ANY (ARRAY['private'::text, 'friends'::text, 'public'::text])) AND (stats_tasks_visibility = ANY (ARRAY['private'::text, 'friends'::text, 'public'::text])) AND (stats_habits_visibility = ANY (ARRAY['private'::text, 'friends'::text, 'public'::text])) AND (stats_kr_visibility = ANY (ARRAY['private'::text, 'friends'::text, 'public'::text])) AND (stats_agenda_visibility = ANY (ARRAY['private'::text, 'friends'::text, 'public'::text])) AND (worktime_visibility = ANY (ARRAY['private'::text, 'friends'::text, 'public'::text]))))
 );
 
 
@@ -12732,6 +13568,22 @@ ALTER TABLE ONLY public.payment_records
 
 ALTER TABLE ONLY public.processed_stripe_events
     ADD CONSTRAINT processed_stripe_events_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: profile_moderation profile_moderation_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.profile_moderation
+    ADD CONSTRAINT profile_moderation_pkey PRIMARY KEY (user_id);
+
+
+--
+-- Name: profile_reports profile_reports_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.profile_reports
+    ADD CONSTRAINT profile_reports_pkey PRIMARY KEY (id);
 
 
 --
@@ -14572,10 +15424,31 @@ CREATE INDEX org_withdrawals_pending_idx ON public.org_withdrawals USING btree (
 
 
 --
+-- Name: profile_reports_open_once; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX profile_reports_open_once ON public.profile_reports USING btree (reporter_id, target_id) WHERE (handled_at IS NULL);
+
+
+--
+-- Name: profile_reports_target; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX profile_reports_target ON public.profile_reports USING btree (target_id);
+
+
+--
 -- Name: profiles_email_lower_key; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE UNIQUE INDEX profiles_email_lower_key ON public.profiles USING btree (lower(email));
+
+
+--
+-- Name: profiles_username_key; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX profiles_username_key ON public.profiles USING btree (username) WHERE (username IS NOT NULL);
 
 
 --
@@ -14674,6 +15547,55 @@ CREATE UNIQUE INDEX ux_team_labels_org_name ON public.team_labels USING btree (o
 --
 
 CREATE UNIQUE INDEX ux_team_project_statuses_name ON public.team_project_statuses USING btree (project_id, lower(btrim(name)));
+
+
+--
+-- Name: habits habits_initial_visibility; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER habits_initial_visibility BEFORE INSERT ON public.habits FOR EACH ROW EXECUTE FUNCTION public.set_initial_visibility();
+
+
+--
+-- Name: okrs okrs_initial_visibility; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER okrs_initial_visibility BEFORE INSERT ON public.okrs FOR EACH ROW EXECUTE FUNCTION public.set_initial_visibility();
+
+
+--
+-- Name: profile_moderation profile_moderation_prevent_user_id_change; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER profile_moderation_prevent_user_id_change BEFORE UPDATE ON public.profile_moderation FOR EACH ROW EXECUTE FUNCTION public.prevent_user_id_change();
+
+
+--
+-- Name: profiles profiles_assign_username; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER profiles_assign_username BEFORE INSERT ON public.profiles FOR EACH ROW EXECUTE FUNCTION public.assign_username_on_insert();
+
+
+--
+-- Name: profiles profiles_username_rules; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER profiles_username_rules BEFORE INSERT OR UPDATE OF username ON public.profiles FOR EACH ROW EXECUTE FUNCTION public.enforce_username_rules();
+
+
+--
+-- Name: tasks tasks_initial_visibility; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER tasks_initial_visibility BEFORE INSERT ON public.tasks FOR EACH ROW EXECUTE FUNCTION public.set_initial_visibility();
+
+
+--
+-- Name: tasks tasks_visibility_owner_only; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER tasks_visibility_owner_only BEFORE UPDATE OF visibility ON public.tasks FOR EACH ROW EXECUTE FUNCTION public.task_visibility_owner_only();
 
 
 --
@@ -16183,6 +17105,38 @@ ALTER TABLE ONLY public.organizations
 
 ALTER TABLE ONLY public.payment_records
     ADD CONSTRAINT payment_records_org_id_fkey FOREIGN KEY (org_id) REFERENCES public.organizations(id) ON DELETE SET NULL;
+
+
+--
+-- Name: profile_moderation profile_moderation_suspended_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.profile_moderation
+    ADD CONSTRAINT profile_moderation_suspended_by_fkey FOREIGN KEY (suspended_by) REFERENCES auth.users(id) ON DELETE SET NULL;
+
+
+--
+-- Name: profile_moderation profile_moderation_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.profile_moderation
+    ADD CONSTRAINT profile_moderation_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+
+
+--
+-- Name: profile_reports profile_reports_reporter_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.profile_reports
+    ADD CONSTRAINT profile_reports_reporter_id_fkey FOREIGN KEY (reporter_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+
+
+--
+-- Name: profile_reports profile_reports_target_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.profile_reports
+    ADD CONSTRAINT profile_reports_target_id_fkey FOREIGN KEY (target_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 
 
 --
@@ -18129,6 +19083,18 @@ ALTER TABLE public.payment_records ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.processed_stripe_events ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: profile_moderation; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.profile_moderation ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: profile_reports; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.profile_reports ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: profiles; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -19183,6 +20149,54 @@ GRANT USAGE ON SCHEMA public TO service_role;
 
 
 --
+-- Name: FUNCTION _category_visibility(p_category uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public._category_visibility(p_category uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public._category_visibility(p_category uuid) TO service_role;
+
+
+--
+-- Name: FUNCTION _profile_habits(p_user uuid, p_levels text[], p_today date); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public._profile_habits(p_user uuid, p_levels text[], p_today date) FROM PUBLIC;
+GRANT ALL ON FUNCTION public._profile_habits(p_user uuid, p_levels text[], p_today date) TO service_role;
+
+
+--
+-- Name: FUNCTION _profile_okrs(p_user uuid, p_levels text[]); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public._profile_okrs(p_user uuid, p_levels text[]) FROM PUBLIC;
+GRANT ALL ON FUNCTION public._profile_okrs(p_user uuid, p_levels text[]) TO service_role;
+
+
+--
+-- Name: FUNCTION _profile_tasks(p_user uuid, p_levels text[]); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public._profile_tasks(p_user uuid, p_levels text[]) FROM PUBLIC;
+GRANT ALL ON FUNCTION public._profile_tasks(p_user uuid, p_levels text[]) TO service_role;
+
+
+--
+-- Name: FUNCTION _weekly_stats(p_user uuid, p_now timestamp with time zone); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public._weekly_stats(p_user uuid, p_now timestamp with time zone) FROM PUBLIC;
+GRANT ALL ON FUNCTION public._weekly_stats(p_user uuid, p_now timestamp with time zone) TO service_role;
+
+
+--
+-- Name: FUNCTION _work_time_days(p_user uuid, p_today date); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public._work_time_days(p_user uuid, p_today date) FROM PUBLIC;
+GRANT ALL ON FUNCTION public._work_time_days(p_user uuid, p_today date) TO service_role;
+
+
+--
 -- Name: TABLE friends; Type: ACL; Schema: public; Owner: -
 --
 
@@ -19277,6 +20291,15 @@ GRANT ALL ON FUNCTION public.admin_allowlisted() TO service_role;
 
 
 --
+-- Name: FUNCTION admin_set_profile_suspension(p_user uuid, p_suspend boolean); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.admin_set_profile_suspension(p_user uuid, p_suspend boolean) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.admin_set_profile_suspension(p_user uuid, p_suspend boolean) TO authenticated;
+GRANT ALL ON FUNCTION public.admin_set_profile_suspension(p_user uuid, p_suspend boolean) TO service_role;
+
+
+--
 -- Name: FUNCTION admin_stats_excluded_uids(); Type: ACL; Schema: public; Owner: -
 --
 
@@ -19343,6 +20366,14 @@ GRANT ALL ON FUNCTION public.assign_default_org_role() TO service_role;
 
 
 --
+-- Name: FUNCTION assign_username_on_insert(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.assign_username_on_insert() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.assign_username_on_insert() TO service_role;
+
+
+--
 -- Name: FUNCTION audit_org_change(); Type: ACL; Schema: public; Owner: -
 --
 
@@ -19380,6 +20411,15 @@ GRANT ALL ON FUNCTION public.audit_team_project_members() TO service_role;
 
 REVOKE ALL ON FUNCTION public.audit_team_task_trash() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.audit_team_task_trash() TO service_role;
+
+
+--
+-- Name: FUNCTION available_username(p_base text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.available_username(p_base text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.available_username(p_base text) TO authenticated;
+GRANT ALL ON FUNCTION public.available_username(p_base text) TO service_role;
 
 
 --
@@ -19771,6 +20811,14 @@ GRANT ALL ON FUNCTION public.enforce_team_task_project_role() TO service_role;
 
 
 --
+-- Name: FUNCTION enforce_username_rules(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.enforce_username_rules() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.enforce_username_rules() TO service_role;
+
+
+--
 -- Name: FUNCTION enqueue_team_task_webhook(p_task uuid, p_event text); Type: ACL; Schema: public; Owner: -
 --
 
@@ -19842,6 +20890,15 @@ GRANT ALL ON FUNCTION public.generate_join_code() TO service_role;
 REVOKE ALL ON FUNCTION public.get_admin_onboarding_funnel(p_days integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.get_admin_onboarding_funnel(p_days integer) TO authenticated;
 GRANT ALL ON FUNCTION public.get_admin_onboarding_funnel(p_days integer) TO service_role;
+
+
+--
+-- Name: FUNCTION get_admin_profile_reports(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.get_admin_profile_reports() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.get_admin_profile_reports() TO authenticated;
+GRANT ALL ON FUNCTION public.get_admin_profile_reports() TO service_role;
 
 
 --
@@ -20088,6 +21145,16 @@ GRANT ALL ON FUNCTION public.get_pending_shared_tasks() TO service_role;
 
 
 --
+-- Name: FUNCTION get_profile(p_username text, p_user uuid, p_today date); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.get_profile(p_username text, p_user uuid, p_today date) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.get_profile(p_username text, p_user uuid, p_today date) TO anon;
+GRANT ALL ON FUNCTION public.get_profile(p_username text, p_user uuid, p_today date) TO authenticated;
+GRANT ALL ON FUNCTION public.get_profile(p_username text, p_user uuid, p_today date) TO service_role;
+
+
+--
 -- Name: FUNCTION get_public_weekly_share(p_token uuid); Type: ACL; Schema: public; Owner: -
 --
 
@@ -20310,6 +21377,15 @@ GRANT ALL ON FUNCTION public.is_org_member(p_org uuid) TO service_role;
 
 
 --
+-- Name: FUNCTION is_reserved_username(p text); Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON FUNCTION public.is_reserved_username(p text) TO anon;
+GRANT ALL ON FUNCTION public.is_reserved_username(p text) TO authenticated;
+GRANT ALL ON FUNCTION public.is_reserved_username(p text) TO service_role;
+
+
+--
 -- Name: FUNCTION leave_organization(p_org uuid); Type: ACL; Schema: public; Owner: -
 --
 
@@ -20437,6 +21513,15 @@ GRANT ALL ON FUNCTION public.my_role_perm(p_org uuid, p_key text) TO service_rol
 
 REVOKE ALL ON FUNCTION public.my_team_project_ids(p_org uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.my_team_project_ids(p_org uuid) TO service_role;
+
+
+--
+-- Name: FUNCTION name_for_username(p_display_name text, p_email text); Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON FUNCTION public.name_for_username(p_display_name text, p_email text) TO anon;
+GRANT ALL ON FUNCTION public.name_for_username(p_display_name text, p_email text) TO authenticated;
+GRANT ALL ON FUNCTION public.name_for_username(p_display_name text, p_email text) TO service_role;
 
 
 --
@@ -20726,6 +21811,14 @@ GRANT ALL ON FUNCTION public.prune_declined_org_invitations() TO service_role;
 
 
 --
+-- Name: FUNCTION prune_handled_profile_reports(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.prune_handled_profile_reports() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.prune_handled_profile_reports() TO service_role;
+
+
+--
 -- Name: FUNCTION prune_processed_stripe_events(); Type: ACL; Schema: public; Owner: -
 --
 
@@ -20896,6 +21989,15 @@ GRANT ALL ON FUNCTION public.remove_task_from_list(p_task_id uuid, p_list_id uui
 
 
 --
+-- Name: FUNCTION report_profile(p_username text, p_reason text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.report_profile(p_username text, p_reason text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.report_profile(p_username text, p_reason text) TO authenticated;
+GRANT ALL ON FUNCTION public.report_profile(p_username text, p_reason text) TO service_role;
+
+
+--
 -- Name: FUNCTION request_join_organization(p_code text); Type: ACL; Schema: public; Owner: -
 --
 
@@ -21042,6 +22144,15 @@ GRANT ALL ON FUNCTION public.seed_default_categories() TO service_role;
 
 
 --
+-- Name: FUNCTION send_friend_request_by_username(p_username text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.send_friend_request_by_username(p_username text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.send_friend_request_by_username(p_username text) TO authenticated;
+GRANT ALL ON FUNCTION public.send_friend_request_by_username(p_username text) TO service_role;
+
+
+--
 -- Name: FUNCTION set_friend_request_receiver_id(); Type: ACL; Schema: public; Owner: -
 --
 
@@ -21055,6 +22166,14 @@ GRANT ALL ON FUNCTION public.set_friend_request_receiver_id() TO service_role;
 
 REVOKE ALL ON FUNCTION public.set_friend_request_sender_email() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.set_friend_request_sender_email() TO service_role;
+
+
+--
+-- Name: FUNCTION set_initial_visibility(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.set_initial_visibility() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.set_initial_visibility() TO service_role;
 
 
 --
@@ -21119,6 +22238,15 @@ GRANT ALL ON FUNCTION public.shares_org_with(p_target uuid) TO service_role;
 
 
 --
+-- Name: FUNCTION suggest_my_username(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.suggest_my_username() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.suggest_my_username() TO authenticated;
+GRANT ALL ON FUNCTION public.suggest_my_username() TO service_role;
+
+
+--
 -- Name: FUNCTION sync_profile_email(); Type: ACL; Schema: public; Owner: -
 --
 
@@ -21149,6 +22277,14 @@ GRANT ALL ON FUNCTION public.sync_team_task_status() TO service_role;
 REVOKE ALL ON FUNCTION public.task_dependency_would_cycle(p_task_id uuid, p_depends_on_id uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.task_dependency_would_cycle(p_task_id uuid, p_depends_on_id uuid) TO authenticated;
 GRANT ALL ON FUNCTION public.task_dependency_would_cycle(p_task_id uuid, p_depends_on_id uuid) TO service_role;
+
+
+--
+-- Name: FUNCTION task_visibility_owner_only(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.task_visibility_owner_only() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.task_visibility_owner_only() TO service_role;
 
 
 --
@@ -21344,6 +22480,15 @@ GRANT ALL ON FUNCTION public.trash_team_task(p_task uuid) TO service_role;
 
 REVOKE ALL ON FUNCTION public.update_updated_at_column() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.update_updated_at_column() TO service_role;
+
+
+--
+-- Name: FUNCTION username_from_name(p_name text); Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON FUNCTION public.username_from_name(p_name text) TO anon;
+GRANT ALL ON FUNCTION public.username_from_name(p_name text) TO authenticated;
+GRANT ALL ON FUNCTION public.username_from_name(p_name text) TO service_role;
 
 
 --
@@ -21885,6 +23030,20 @@ GRANT ALL ON TABLE public.processed_stripe_events TO service_role;
 
 
 --
+-- Name: TABLE profile_moderation; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.profile_moderation TO service_role;
+
+
+--
+-- Name: TABLE profile_reports; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.profile_reports TO service_role;
+
+
+--
 -- Name: TABLE profiles; Type: ACL; Schema: public; Owner: -
 --
 
@@ -21905,6 +23064,69 @@ GRANT UPDATE(display_name) ON TABLE public.profiles TO authenticated;
 --
 
 GRANT UPDATE(avatar_url) ON TABLE public.profiles TO authenticated;
+
+
+--
+-- Name: COLUMN profiles.username; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT UPDATE(username) ON TABLE public.profiles TO authenticated;
+
+
+--
+-- Name: COLUMN profiles.public_profile; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT UPDATE(public_profile) ON TABLE public.profiles TO authenticated;
+
+
+--
+-- Name: COLUMN profiles.default_visibility_habits; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT UPDATE(default_visibility_habits) ON TABLE public.profiles TO authenticated;
+
+
+--
+-- Name: COLUMN profiles.default_visibility_okrs; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT UPDATE(default_visibility_okrs) ON TABLE public.profiles TO authenticated;
+
+
+--
+-- Name: COLUMN profiles.stats_tasks_visibility; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT UPDATE(stats_tasks_visibility) ON TABLE public.profiles TO authenticated;
+
+
+--
+-- Name: COLUMN profiles.stats_habits_visibility; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT UPDATE(stats_habits_visibility) ON TABLE public.profiles TO authenticated;
+
+
+--
+-- Name: COLUMN profiles.stats_kr_visibility; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT UPDATE(stats_kr_visibility) ON TABLE public.profiles TO authenticated;
+
+
+--
+-- Name: COLUMN profiles.stats_agenda_visibility; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT UPDATE(stats_agenda_visibility) ON TABLE public.profiles TO authenticated;
+
+
+--
+-- Name: COLUMN profiles.worktime_visibility; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT UPDATE(worktime_visibility) ON TABLE public.profiles TO authenticated;
 
 
 --
@@ -22387,6 +23609,7 @@ SELECT cron.schedule('cosmo-org-digest-hourly', '23 * * * *', 'SELECT public.cro
 SELECT cron.schedule('cosmo-org-webhook-dispatch', '7-59/10 * * * *', 'SELECT public.cron_invoke(''org-webhook-dispatch'');');
 SELECT cron.schedule('cosmo-overdue-reminders', '0 7 * * *', 'SELECT public.run_overdue_reminders();');
 SELECT cron.schedule('cosmo-prune-declined-invitations', '30 3 * * *', 'SELECT public.prune_declined_org_invitations();');
+SELECT cron.schedule('cosmo-prune-profile-reports', '52 3 * * *', 'SELECT public.prune_handled_profile_reports();');
 SELECT cron.schedule('cosmo-purge-email-invitations', '50 3 * * *', 'SELECT public.purge_expired_email_invitations();');
 SELECT cron.schedule('cosmo-purge-org-audit-log', '55 3 * * *', 'SELECT public.purge_org_audit_log();');
 SELECT cron.schedule('cosmo-purge-team-okr-trash', '47 3 * * *', 'SELECT public.purge_team_okr_trash();');

@@ -95,7 +95,7 @@ const PersonalTaskCard: React.FC<PersonalTaskCardProps> = ({
           )}
         </div>
         {collaboratorIds.length > 0 && (
-          <CollaboratorAvatars collaboratorIds={collaboratorIds} friends={friends} size="sm" />
+          <CollaboratorAvatars collaboratorIds={collaboratorIds} friends={friends} size="sm" openProfile />
         )}
       </div>
 

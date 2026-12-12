@@ -16,6 +16,7 @@ vi.mock('./SubtaskChecklist', () => ({
   default: (p: { taskId?: string }) => <div data-testid={p.taskId ? 'subtasks-persisted' : 'subtasks-draft'} />,
 }));
 vi.mock('./TaskStateFields', () => ({ default: () => <div data-testid="state-persisted" /> }));
+vi.mock('./TaskVisibilityField', () => ({ default: () => <div data-testid="visibility-persisted" /> }));
 vi.mock('./TaskDependenciesSection', () => ({ default: () => <div data-testid="deps-persisted" /> }));
 vi.mock('./CreateTaskPendingFields', () => ({
   CreateStateFields: () => <div data-testid="state-draft" />,
