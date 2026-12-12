@@ -49,6 +49,8 @@ DECLARE
   cpar  uuid; cchi uuid; okc uuid; okp uuid; okn uuid; tchi uuid; tfri uuid;
   n   int;
   s   text;
+  sx  text;
+  b   boolean;
   j   jsonb;
 BEGIN
   EXECUTE $mig$
@@ -281,6 +283,44 @@ DROP TRIGGER IF EXISTS profiles_assign_username ON public.profiles;
 CREATE TRIGGER profiles_assign_username
   BEFORE INSERT ON public.profiles
   FOR EACH ROW EXECUTE FUNCTION public.assign_username_on_insert();
+
+-- Nom posé depuis le début de l'e-mail (compte sans nom, ou synchronisation OAuth
+-- sans nom) : marqué au moment où il est ÉCRIT, avec l'e-mail de ce moment ; un
+-- changement d'adresse ultérieur ne le démasque donc pas. `get_profile` ne le
+-- montre qu'au propriétaire. Pas de GRANT : la personne ne pose pas ce drapeau.
+ALTER TABLE public.profiles
+  ADD COLUMN IF NOT EXISTS display_name_auto boolean NOT NULL DEFAULT false;
+
+UPDATE public.profiles
+   SET display_name_auto = true
+ WHERE NOT display_name_auto
+   AND display_name IS NOT NULL
+   AND public.name_for_username(display_name, email) IS NULL;
+
+CREATE OR REPLACE FUNCTION public.mark_display_name_auto()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ''
+AS $
+BEGIN
+  -- Un drapeau posé explicitement (service, migration) est respecté.
+  IF TG_OP = 'INSERT'
+     OR (NEW.display_name IS DISTINCT FROM OLD.display_name
+         AND NEW.display_name_auto IS NOT DISTINCT FROM OLD.display_name_auto) THEN
+    NEW.display_name_auto := NEW.display_name IS NOT NULL
+      AND public.name_for_username(NEW.display_name, NEW.email) IS NULL;
+  END IF;
+  RETURN NEW;
+END;
+$;
+
+DROP TRIGGER IF EXISTS profiles_display_name_auto ON public.profiles;
+CREATE TRIGGER profiles_display_name_auto
+  BEFORE INSERT OR UPDATE OF display_name ON public.profiles
+  FOR EACH ROW EXECUTE FUNCTION public.mark_display_name_auto();
+
+REVOKE ALL ON FUNCTION public.mark_display_name_auto() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.mark_display_name_auto() FROM anon, authenticated;
 
 -- Proposition préremplie de la fenêtre « Choisis ton pseudo » (comptes existants).
 CREATE OR REPLACE FUNCTION public.suggest_my_username()
@@ -847,7 +887,10 @@ BEGIN
   RETURN jsonb_build_object(
     'id',             CASE WHEN v_owner OR v_friend THEN t.id END,
     'username',       t.username,
-    'display_name',   coalesce(t.display_name, t.username),
+    -- Hors propriétaire : jamais un nom posé depuis le début de l'e-mail
+    -- (`display_name_auto`), il le révélerait à qui énumère les pseudos `user_NNNNN`.
+    'display_name',   coalesce(CASE WHEN v_owner OR NOT t.display_name_auto THEN t.display_name END,
+                               t.username),
     'avatar_url',     t.avatar_url,
     'is_owner',       v_owner,
     'is_friend',      v_friend,
@@ -1172,6 +1215,15 @@ $mig$;
     r := r || 'ok 05 stats 7 jours (3 taches, 240 min, 4 coches sur 9 jours prevus)'::text;
   ELSE ko := ko + 1; r := r || format('ECHEC 05 stats : %s', j); END IF;
 
+  -- Compte sans nom : la création de profil (ou la synchro OAuth) y met le début de l'e-mail.
+  UPDATE public.profiles SET display_name = 'x269' WHERE id = X;
+  SELECT username INTO sx FROM public.profiles WHERE id = X;
+  SELECT display_name_auto INTO b FROM public.profiles WHERE id = X;
+  IF b THEN r := r || 'ok 06a nom egal au debut de l e-mail : marque automatique'::text;
+  ELSE ko := ko + 1; r := r || 'ECHEC 06a display_name_auto non pose'::text; END IF;
+  -- L'adresse change ensuite : le nom reste masqué (marqué à l'écriture).
+  UPDATE public.profiles SET email = 'autre269@proof.invalid' WHERE id = X;
+
   -- ── anon, interrupteur OFF ────────────────────────────────────────
   EXECUTE 'SET LOCAL ROLE anon';
   PERFORM set_config('request.jwt.claim.sub', '', true);
@@ -1183,6 +1235,13 @@ $mig$;
       r := r || 'ok 06 anon, OFF : identite seule, noindex'::text;
     ELSE ko := ko + 1; r := r || format('ECHEC 06 anon OFF : %s', j); END IF;
   EXCEPTION WHEN OTHERS THEN ko := ko + 1; r := r || format('ECHEC 06 (%s %s)', SQLSTATE, SQLERRM);
+  END;
+  BEGIN
+    j := public.get_profile(sx);
+    IF j->>'display_name' = sx THEN
+      r := r || 'ok 06b anon : le debut de l e-mail n est jamais rendu comme nom, meme apres changement d adresse'::text;
+    ELSE ko := ko + 1; r := r || format('ECHEC 06b fuite du nom par l e-mail : %s', j->>'display_name'); END IF;
+  EXCEPTION WHEN OTHERS THEN ko := ko + 1; r := r || format('ECHEC 06b (%s %s)', SQLSTATE, SQLERRM);
   END;
   BEGIN
     SELECT count(*) INTO n FROM public.profile_reports;
@@ -1197,6 +1256,10 @@ $mig$;
 
   -- ── anon, interrupteur ON ─────────────────────────────────────────
   EXECUTE 'RESET ROLE';
+  UPDATE public.profiles SET display_name = 'Xavier' WHERE id = X;
+  SELECT display_name_auto INTO b FROM public.profiles WHERE id = X;
+  IF NOT b THEN r := r || 'ok 06c nom choisi : plus marque automatique'::text;
+  ELSE ko := ko + 1; r := r || 'ECHEC 06c display_name_auto reste vrai apres un nom choisi'::text; END IF;
   UPDATE public.profiles SET public_profile = true WHERE id = U;
   EXECUTE 'SET LOCAL ROLE anon';
   BEGIN

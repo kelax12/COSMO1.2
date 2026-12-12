@@ -228,6 +228,44 @@ CREATE TRIGGER profiles_assign_username
   BEFORE INSERT ON public.profiles
   FOR EACH ROW EXECUTE FUNCTION public.assign_username_on_insert();
 
+-- Nom posé depuis le début de l'e-mail (compte sans nom, ou synchronisation OAuth
+-- sans nom) : marqué au moment où il est ÉCRIT, avec l'e-mail de ce moment ; un
+-- changement d'adresse ultérieur ne le démasque donc pas. `get_profile` ne le
+-- montre qu'au propriétaire. Pas de GRANT : la personne ne pose pas ce drapeau.
+ALTER TABLE public.profiles
+  ADD COLUMN IF NOT EXISTS display_name_auto boolean NOT NULL DEFAULT false;
+
+UPDATE public.profiles
+   SET display_name_auto = true
+ WHERE NOT display_name_auto
+   AND display_name IS NOT NULL
+   AND public.name_for_username(display_name, email) IS NULL;
+
+CREATE OR REPLACE FUNCTION public.mark_display_name_auto()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ''
+AS $
+BEGIN
+  -- Un drapeau posé explicitement (service, migration) est respecté.
+  IF TG_OP = 'INSERT'
+     OR (NEW.display_name IS DISTINCT FROM OLD.display_name
+         AND NEW.display_name_auto IS NOT DISTINCT FROM OLD.display_name_auto) THEN
+    NEW.display_name_auto := NEW.display_name IS NOT NULL
+      AND public.name_for_username(NEW.display_name, NEW.email) IS NULL;
+  END IF;
+  RETURN NEW;
+END;
+$;
+
+DROP TRIGGER IF EXISTS profiles_display_name_auto ON public.profiles;
+CREATE TRIGGER profiles_display_name_auto
+  BEFORE INSERT OR UPDATE OF display_name ON public.profiles
+  FOR EACH ROW EXECUTE FUNCTION public.mark_display_name_auto();
+
+REVOKE ALL ON FUNCTION public.mark_display_name_auto() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.mark_display_name_auto() FROM anon, authenticated;
+
 -- Proposition préremplie de la fenêtre « Choisis ton pseudo » (comptes existants).
 CREATE OR REPLACE FUNCTION public.suggest_my_username()
 RETURNS text
@@ -793,7 +831,10 @@ BEGIN
   RETURN jsonb_build_object(
     'id',             CASE WHEN v_owner OR v_friend THEN t.id END,
     'username',       t.username,
-    'display_name',   coalesce(t.display_name, t.username),
+    -- Hors propriétaire : jamais un nom posé depuis le début de l'e-mail
+    -- (`display_name_auto`), il le révélerait à qui énumère les pseudos `user_NNNNN`.
+    'display_name',   coalesce(CASE WHEN v_owner OR NOT t.display_name_auto THEN t.display_name END,
+                               t.username),
     'avatar_url',     t.avatar_url,
     'is_owner',       v_owner,
     'is_friend',      v_friend,
