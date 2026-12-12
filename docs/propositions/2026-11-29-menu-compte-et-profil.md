@@ -106,6 +106,7 @@ ou au public. Un profil se
   - Visiteur, interrupteur ON : ce qui est Public ; page indexée, même vide.
   - Visiteur, interrupteur OFF : nom et avatar, « profil privé », `noindex`.
   - Ami connecté : en plus, ce qui est réglé en Amis.
+  - Propriétaire connecté : tout, chaque élément privé marqué « Privé » (décision d'Axel, 2026-12-12) ; aucun visiteur ne le voit.
 - Bandeau discret « Fait avec Cosmo » en pied de page, sans bouton d'inscription.
 - Aperçu du lien sur X / LinkedIn : carte fixe (logo, avatar, nom, `@pseudo`), sans activité.
 - « Signaler » : comptes connectés seulement, motif à choisir ; alerte console admin et Discord ;
