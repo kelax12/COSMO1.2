@@ -306,7 +306,7 @@ CREATE OR REPLACE FUNCTION public.mark_display_name_auto()
 RETURNS trigger
 LANGUAGE plpgsql
 SET search_path = ''
-AS $
+AS $$
 BEGIN
   -- Un drapeau posé explicitement (service, migration) est respecté.
   IF TG_OP = 'INSERT'
@@ -317,7 +317,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$;
+$$;
 
 DROP TRIGGER IF EXISTS profiles_display_name_auto ON public.profiles;
 CREATE TRIGGER profiles_display_name_auto
