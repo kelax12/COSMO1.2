@@ -386,5 +386,10 @@
   "weeklyReminder": {
     "title": "Ton rapport de la semaine est prêt",
     "action": "Voir"
+  },
+  "visibility": {
+    "private": "Privé",
+    "friends": "Amis",
+    "public": "Public"
   }
 }

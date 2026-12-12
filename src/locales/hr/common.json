@@ -386,5 +386,10 @@
   "weeklyReminder": {
     "title": "Tvoj tjedni izvještaj je spreman",
     "action": "Pogledaj"
+  },
+  "visibility": {
+    "private": "Privatno",
+    "friends": "Prijatelji",
+    "public": "Javno"
   }
 }

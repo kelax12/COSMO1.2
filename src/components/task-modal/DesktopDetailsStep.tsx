@@ -8,6 +8,7 @@
 import React, { useEffect, useState } from 'react';
 import { X, Check, ChevronDown, Plus } from 'lucide-react';
 import CategoryField from './CategoryField';
+import TaskVisibilityField from './TaskVisibilityField';
 import SubtaskChecklist from './SubtaskChecklist';
 import TaskStateFields from './TaskStateFields';
 import TaskDependenciesSection from './TaskDependenciesSection';
@@ -170,6 +171,8 @@ function AdvancedTab({
       {!isCreating && task
         ? <TaskStateFields taskId={task.id} />
         : <CreateStateFields form={formData} setForm={setFormData} setHasChanges={setHasChanges} />}
+      {/* Maquette 407 (mig. 269) : visibilité sur le profil, propriétaire seul. */}
+      {!isCreating && task && <TaskVisibilityField taskId={task.id} />}
       <div>
         <p className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: 'rgb(var(--color-text-secondary))' }}>
           {t('fields.addToList')}

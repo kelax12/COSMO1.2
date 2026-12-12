@@ -1,0 +1,79 @@
+{
+  "page": {
+    "title": "Profil",
+    "loading": "Chargement du profil…",
+    "error": "Le profil n'a pas pu être chargé."
+  },
+  "tabs": {
+    "label": "Sections du profil",
+    "profile": "Profil",
+    "activity": "Votre activité",
+    "friends": "Amis"
+  },
+  "workTime": {
+    "title": "{{duration}} de temps travaillé",
+    "day": "{{duration}}, {{date}}",
+    "period": "{{weeks}} dernières semaines",
+    "gridLabel": "Temps travaillé par jour",
+    "less": "Moins",
+    "more": "Plus"
+  },
+  "showcase": {
+    "empty": "Rien n'est visible sur ce profil pour l'instant.",
+    "emptyOwner": "Rien à montrer pour l'instant. Choisissez ce que vous montrez avec « Modifier »."
+  },
+  "stats": {
+    "title": "7 derniers jours",
+    "tasks": "Tâches terminées",
+    "habits": "Habitudes tenues",
+    "kr": "Résultats clés avancés",
+    "agenda": "Temps planifié à l'agenda"
+  },
+  "habit": {
+    "title": "Habitudes",
+    "streak": "Série : {{current}} j · record : {{best}} j",
+    "rate": "{{rate}} % sur 30 jours"
+  },
+  "okr": {
+    "title": "OKR",
+    "progress": "{{progress}} %",
+    "due": "échéance {{date}}"
+  },
+  "task": {
+    "title": "Tâches faites cette semaine"
+  },
+  "edit": {
+    "start": "Modifier",
+    "done": "Terminer",
+    "identity": "Identité",
+    "changePhoto": "Changer la photo",
+    "name": "Nom affiché",
+    "username": "Pseudo",
+    "save": "Enregistrer",
+    "saved": "Profil enregistré",
+    "nameEmpty": "Le nom ne peut pas être vide.",
+    "publicTitle": "Profil public",
+    "publicLabel": "Profil public",
+    "publicHint": "Votre page @pseudo montre ce qui est réglé sur Public.",
+    "workTime": "Temps travaillé",
+    "workTimeLabel": "Grille du temps travaillé",
+    "workTimeHint": "Un total par jour, jamais le détail.",
+    "itemAria": "Visibilité de {{name}}",
+    "default": "Par défaut",
+    "defaultHint": "Pour les nouvelles habitudes.",
+    "defaultOkrHint": "Pour les nouveaux OKR sans catégorie.",
+    "defaultAria": "Visibilité par défaut, {{section}}",
+    "inheritCategory": "Comme la catégorie",
+    "inheritParent": "Comme la catégorie parente",
+    "noTask": "Aucune tâche terminée ces 7 derniers jours.",
+    "events": "Événements",
+    "categories": "Catégories",
+    "categoriesHint": "Les OKR et les tâches d'une catégorie la suivent, sauf réglage propre."
+  },
+  "username": {
+    "title": "Choisis ton pseudo",
+    "confirm": "Valider",
+    "format": "3 à 20 caractères : lettres minuscules, chiffres, _.",
+    "reserved": "Ce pseudo n'est pas disponible."
+  }
+}

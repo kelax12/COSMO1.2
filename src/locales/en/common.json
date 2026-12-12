@@ -379,5 +379,10 @@
   "weeklyReminder": {
     "title": "Your weekly report is ready",
     "action": "View"
+  },
+  "visibility": {
+    "private": "Private",
+    "friends": "Friends",
+    "public": "Public"
   }
 }

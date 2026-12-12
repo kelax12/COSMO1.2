@@ -1,0 +1,79 @@
+{
+  "page": {
+    "title": "Profile",
+    "loading": "Loading profile…",
+    "error": "The profile could not be loaded."
+  },
+  "tabs": {
+    "label": "Profile sections",
+    "profile": "Profile",
+    "activity": "Your activity",
+    "friends": "Friends"
+  },
+  "workTime": {
+    "title": "{{duration}} of work time",
+    "day": "{{duration}}, {{date}}",
+    "period": "Last {{weeks}} weeks",
+    "gridLabel": "Work time per day",
+    "less": "Less",
+    "more": "More"
+  },
+  "showcase": {
+    "empty": "Nothing is visible on this profile yet.",
+    "emptyOwner": "Nothing to show yet. Choose what you show with “Edit”."
+  },
+  "stats": {
+    "title": "Last 7 days",
+    "tasks": "Tasks completed",
+    "habits": "Habits kept",
+    "kr": "Key results advanced",
+    "agenda": "Time planned in the calendar"
+  },
+  "habit": {
+    "title": "Habits",
+    "streak": "Streak: {{current}} d · best: {{best}} d",
+    "rate": "{{rate}}% over 30 days"
+  },
+  "okr": {
+    "title": "OKRs",
+    "progress": "{{progress}}%",
+    "due": "due {{date}}"
+  },
+  "task": {
+    "title": "Tasks done this week"
+  },
+  "edit": {
+    "start": "Edit",
+    "done": "Done",
+    "identity": "Identity",
+    "changePhoto": "Change photo",
+    "name": "Display name",
+    "username": "Username",
+    "save": "Save",
+    "saved": "Profile saved",
+    "nameEmpty": "The name cannot be empty.",
+    "publicTitle": "Public profile",
+    "publicLabel": "Public profile",
+    "publicHint": "Your @username page shows what is set to Public.",
+    "workTime": "Work time",
+    "workTimeLabel": "Work time grid",
+    "workTimeHint": "One total per day, never the details.",
+    "itemAria": "Visibility of {{name}}",
+    "default": "Default",
+    "defaultHint": "For new habits.",
+    "defaultOkrHint": "For new OKRs without a category.",
+    "defaultAria": "Default visibility, {{section}}",
+    "inheritCategory": "Same as category",
+    "inheritParent": "Same as parent category",
+    "noTask": "No task completed in the last 7 days.",
+    "events": "Events",
+    "categories": "Categories",
+    "categoriesHint": "OKRs and tasks in a category follow it, unless set on their own."
+  },
+  "username": {
+    "title": "Choose your username",
+    "confirm": "Confirm",
+    "format": "3 to 20 characters: lowercase letters, digits, _.",
+    "reserved": "This username is not available."
+  }
+}

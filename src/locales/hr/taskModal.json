@@ -52,7 +52,9 @@
     "description": "Opis",
     "descriptionPlaceholder": "Detalji zadatka…",
     "addToList": "Dodaj na popis",
-    "createList": "Izradi popis"
+    "createList": "Izradi popis",
+    "visibility": "Vidljivost na profilu",
+    "visibilityInherit": "Kao kategorija"
   },
   "sections": {
     "detailsHint": "neobavezna polja"

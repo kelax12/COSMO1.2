@@ -108,6 +108,11 @@ export interface Profile {
 export interface UpdateMyProfileInput {
   username?: string;
   publicProfile?: boolean;
+  /**
+   * Nom affiché (production) : métadonnée du compte ET `profiles.display_name`.
+   * En démo, le nom passe par `updateDemoProfile` (AuthContext), pas par ici.
+   */
+  displayName?: string;
 }
 
 export type ProfileItemKind = 'habit' | 'okr' | 'task' | 'category';

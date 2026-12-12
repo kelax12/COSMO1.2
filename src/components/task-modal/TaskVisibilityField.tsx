@@ -1,0 +1,47 @@
+// Visibilité de la tâche sur le profil (mig. 269, maquette 407).
+//
+// Même schéma que `TaskStateFields` : enregistrée à CHAQUE choix, hors du
+// formulaire de la fiche. Réservée au propriétaire : un collaborateur
+// éditeur ne la change pas (trigger `visibility_owner_only`), il ne la voit
+// donc pas. `null` = « Comme la catégorie ».
+import { useT } from '@/i18n/useT';
+import { normalizeApiError } from '@/lib/normalizeApiError';
+import { toast } from '@/lib/toast';
+import { useIsDemo } from '@/lib/app-mode.store';
+import VisibilitySelect from '@/components/profile/VisibilitySelect';
+import { useAuth } from '@/modules/auth/AuthContext';
+import { useSetItemVisibility } from '@/modules/profile';
+import { useKnownTask } from '@/modules/tasks';
+
+const TaskVisibilityField = ({ taskId }: { taskId: string }) => {
+  const { t } = useT('taskModal');
+  const { user } = useAuth();
+  const isDemo = useIsDemo();
+  const task = useKnownTask(taskId);
+  const setVisibility = useSetItemVisibility();
+  if (!task) return null;
+  // Démo : une tâche reçue porte `sharedBy` ; production : le propriétaire est `userId`.
+  const isOwner = isDemo ? !task.sharedBy : task.userId === user?.id;
+  if (!isOwner) return null;
+
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <span className="text-xs font-semibold uppercase tracking-wider text-[rgb(var(--color-text-secondary))]">
+        {t('fields.visibility')}
+      </span>
+      <VisibilitySelect
+        value={task.visibility ?? null}
+        onChange={(visibility) =>
+          setVisibility.mutate(
+            { kind: 'task', id: task.id, visibility },
+            { onError: (e) => toast.error(normalizeApiError(e).message) },
+          )
+        }
+        inheritLabel={t('fields.visibilityInherit')}
+        ariaLabel={t('fields.visibility')}
+      />
+    </div>
+  );
+};
+
+export default TaskVisibilityField;

@@ -43,9 +43,19 @@ export class SupabaseProfileRepository implements IProfileRepository {
   }
 
   async updateMyProfile(input: UpdateMyProfileInput): Promise<void> {
-    const patch: { username?: string; public_profile?: boolean } = {};
+    const patch: { username?: string; public_profile?: boolean; display_name?: string } = {};
     if (input.username !== undefined) patch.username = normalizeUsername(input.username);
     if (input.publicProfile !== undefined) patch.public_profile = input.publicProfile;
+    if (input.displayName !== undefined) {
+      // Même chemin que les Paramètres (métadonnée du compte, lue par
+      // `useAuth`), plus la colonne du profil : le trigger de la mig. 032 ne
+      // comble que les trous et n'écraserait pas un nom déjà posé.
+      const name = input.displayName.trim();
+      if (!name) throw makeApiError('invalid_input');
+      const { error: authError } = await supabase.auth.updateUser({ data: { name } });
+      if (authError) throw normalizeApiError(authError);
+      patch.display_name = name;
+    }
     if (Object.keys(patch).length === 0) return;
     const userId = await requireCurrentUserId();
     const { error } = await supabase.from('profiles').update(patch).eq('id', userId);

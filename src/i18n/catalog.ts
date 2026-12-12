@@ -30,6 +30,7 @@ interface FrModules {
   agenda: typeof import('@/locales/fr/agenda.json');
   dashboard: typeof import('@/locales/fr/dashboard.json');
   weeklyShare: typeof import('@/locales/fr/weeklyShare.json');
+  profile: typeof import('@/locales/fr/profile.json');
   bugReport: typeof import('@/locales/fr/bugReport.json');
   csv: typeof import('@/locales/fr/csv.json');
   eventModal: typeof import('@/locales/fr/eventModal.json');
@@ -80,6 +81,8 @@ interface CatalogShapes {
   invite: Shape<'invite'>;
   /** Partage hebdo : réglage, rapport, page publique `/hebdo/:token`. */
   weeklyShare: Shape<'weeklyShare'>;
+  /** Profil social (mig. 269) : page Profil, grille du temps travaillé, mode « Modifier », pseudo. */
+  profile: Shape<'profile'>;
   /** OKR — page, cartes, catégories, modales, check-in hebdo. */
   okr: Shape<'okr'>;
   /**
@@ -189,7 +192,7 @@ registry[DEFAULT_LOCALE] = {
 const NAMESPACES: readonly Namespace[] = [
   'admin', 'agenda', 'bugReport', 'common', 'csv', 'dashboard', 'errors', 'eventModal',
   'guide',
-  'habits', 'invite', 'landing', 'landingEnterprise', 'legal', 'legalPrivacy', 'legalTerms', 'okr', 'org', 'orgAccount', 'orgAdmin', 'orgConfig', 'orgGuide', 'persoGuide', 'portfolio', 'premium', 'seo',
+  'habits', 'invite', 'landing', 'landingEnterprise', 'legal', 'legalPrivacy', 'legalTerms', 'okr', 'org', 'orgAccount', 'orgAdmin', 'orgConfig', 'orgGuide', 'persoGuide', 'portfolio', 'premium', 'profile', 'seo',
   'onboarding',
   'overlays',
   'settings', 'statistics', 'taskModal', 'tasks', 'tools', 'tutorials',

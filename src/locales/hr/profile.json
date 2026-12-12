@@ -1,0 +1,79 @@
+{
+  "page": {
+    "title": "Profil",
+    "loading": "Učitavanje profila…",
+    "error": "Profil se nije mogao učitati."
+  },
+  "tabs": {
+    "label": "Dijelovi profila",
+    "profile": "Profil",
+    "activity": "Vaša aktivnost",
+    "friends": "Prijatelji"
+  },
+  "workTime": {
+    "title": "{{duration}} radnog vremena",
+    "day": "{{duration}}, {{date}}",
+    "period": "Zadnjih {{weeks}} tjedana",
+    "gridLabel": "Radno vrijeme po danu",
+    "less": "Manje",
+    "more": "Više"
+  },
+  "showcase": {
+    "empty": "Na ovom profilu zasad ništa nije vidljivo.",
+    "emptyOwner": "Zasad nema ničega za prikaz. Odaberite što prikazujete putem „Uredi”."
+  },
+  "stats": {
+    "title": "Zadnjih 7 dana",
+    "tasks": "Dovršeni zadaci",
+    "habits": "Održane navike",
+    "kr": "Napredovali ključni rezultati",
+    "agenda": "Planirano vrijeme u kalendaru"
+  },
+  "habit": {
+    "title": "Navike",
+    "streak": "Niz: {{current}} d · rekord: {{best}} d",
+    "rate": "{{rate}} % u 30 dana"
+  },
+  "okr": {
+    "title": "OKR-ovi",
+    "progress": "{{progress}} %",
+    "due": "rok {{date}}"
+  },
+  "task": {
+    "title": "Zadaci obavljeni ovaj tjedan"
+  },
+  "edit": {
+    "start": "Uredi",
+    "done": "Gotovo",
+    "identity": "Identitet",
+    "changePhoto": "Promijeni fotografiju",
+    "name": "Prikazano ime",
+    "username": "Korisničko ime",
+    "save": "Spremi",
+    "saved": "Profil je spremljen",
+    "nameEmpty": "Ime ne može biti prazno.",
+    "publicTitle": "Javni profil",
+    "publicLabel": "Javni profil",
+    "publicHint": "Vaša stranica @korisničko_ime prikazuje ono što je postavljeno na Javno.",
+    "workTime": "Radno vrijeme",
+    "workTimeLabel": "Mreža radnog vremena",
+    "workTimeHint": "Jedan zbroj po danu, nikad pojedinosti.",
+    "itemAria": "Vidljivost: {{name}}",
+    "default": "Zadano",
+    "defaultHint": "Za nove navike.",
+    "defaultOkrHint": "Za nove OKR-ove bez kategorije.",
+    "defaultAria": "Zadana vidljivost, {{section}}",
+    "inheritCategory": "Kao kategorija",
+    "inheritParent": "Kao nadređena kategorija",
+    "noTask": "Nijedan zadatak nije dovršen u zadnjih 7 dana.",
+    "events": "Događaji",
+    "categories": "Kategorije",
+    "categoriesHint": "OKR-ovi i zadaci u kategoriji slijede je, osim ako imaju vlastitu postavku."
+  },
+  "username": {
+    "title": "Odaberi korisničko ime",
+    "confirm": "Potvrdi",
+    "format": "3 do 20 znakova: mala slova, znamenke, _.",
+    "reserved": "Ovo korisničko ime nije dostupno."
+  }
+}

@@ -72,6 +72,8 @@ const OKRPage = lazyWithRetry(() => import('@/pages/OKRPage'), ['eventModal', 'o
 const StatisticsPage = lazyWithRetry(() => import('@/pages/StatisticsPage'), ['dashboard', 'overlays', 'premium', 'statistics']);
 // `tasks` : DataTab et `csv-export.ts` importent le BARREL `@/modules/lists` (`listKeys`), qui charge `delete-flow.hooks.ts` et `translator('tasks')` (`npm run i18n:namespaces -- --pages`).
 const SettingsPage = lazyWithRetry(() => import('@/pages/SettingsPage'), ['csv', 'org', 'overlays', 'settings', 'tasks']);
+// Profil social (mig. 269) : onglets Profil, Votre activité, Amis.
+const ProfilePage = lazyWithRetry(() => import('@/pages/ProfilePage'), ['overlays', 'profile']);
 const GuidePage = lazyWithRetry(() => import('@/pages/GuidePage'), ['guide', 'seo']);
 const MentionsLegalesPage = lazyWithRetry(() => import('@/pages/MentionsLegalesPage'), ['legal', 'seo']);
 const PolitiqueConfidentialitePage = lazyWithRetry(() => import('@/pages/PolitiqueConfidentialitePage'), ['legal', 'legalPrivacy', 'seo']);
@@ -346,6 +348,9 @@ const AppRoutes = () => {
         <Route path="habits" element={<PageWithSuspense><HabitsPage /></PageWithSuspense>} />
         <Route path="okr" element={<PageWithSuspense><OKRPage /></PageWithSuspense>} />
         <Route path="statistics" element={<PageWithSuspense><StatisticsPage /></PageWithSuspense>} />
+        <Route path="profile" element={<PageWithSuspense><ProfilePage tab="profile" /></PageWithSuspense>} />
+        <Route path="profile/activity" element={<PageWithSuspense><ProfilePage tab="activity" /></PageWithSuspense>} />
+        <Route path="profile/friends" element={<PageWithSuspense><ProfilePage tab="friends" /></PageWithSuspense>} />
         <Route path="settings" element={<PageWithSuspense><SettingsPage /></PageWithSuspense>} />
         <Route path="weekly-report" element={<PageWithSuspense><WeeklyReportPage /></PageWithSuspense>} />
         {/* Espace entreprise — visible pour les membres d'une organisation */}

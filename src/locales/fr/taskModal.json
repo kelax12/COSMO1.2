@@ -52,7 +52,9 @@
     "description": "Description",
     "descriptionPlaceholder": "Détails de la tâche…",
     "addToList": "Ajouter à une liste",
-    "createList": "Créer une liste"
+    "createList": "Créer une liste",
+    "visibility": "Visibilité sur le profil",
+    "visibilityInherit": "Comme la catégorie"
   },
   "sections": {
     "detailsHint": "champs facultatifs"

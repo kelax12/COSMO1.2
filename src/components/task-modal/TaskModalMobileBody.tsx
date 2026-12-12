@@ -25,6 +25,7 @@ import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { isImageAvatar, isEmojiAvatar } from '@/lib/avatar';
 import { buildDatePresets } from '@/lib/date-presets';
 import SubtaskChecklist from './SubtaskChecklist';
+import TaskVisibilityField from './TaskVisibilityField';
 import TaskStateFields from './TaskStateFields';
 import TaskDependenciesSection from './TaskDependenciesSection';
 import DescriptionField from '@/components/DescriptionField';
@@ -416,6 +417,10 @@ const TaskModalMobileBody: React.FC<MobileBodyProps> = ({
           {/* Statut et État (mig. 214) — édition : enregistrés à chaque choix. */}
           {!isCreating && taskId && (
             <SectionCard className="mt-4"><div className="px-4 py-3"><TaskStateFields taskId={taskId} /></div></SectionCard>
+          )}
+          {/* Maquette 407 (mig. 269) : visibilité sur le profil, propriétaire seul. */}
+          {!isCreating && taskId && isTaskOwner && (
+            <SectionCard className="mt-4"><div className="px-4 py-3"><TaskVisibilityField taskId={taskId} /></div></SectionCard>
           )}
           <div className="h-4" />
 
