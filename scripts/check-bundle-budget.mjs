@@ -96,7 +96,9 @@ const PLAFONDS_PAR_CHUNK = {
   'vendor-query': 12_700, // 12 066 o (2026-10-03 : la virtualisation sort dans `vendor-virtual`, 18 500 avant)
   'vendor-virtual': 7_600, // 7 206 o — @tanstack/react-virtual + virtual-core, lazy (/tasks, Tâches entreprise)
   AgendaPage: 18_300, // 17 310 o le 2026-10-22 (18 278 avant) : tutoriel, panneau et pastille de revue chargés à part ; 18 500 jusque-là
-  OrganizationPage: 18_000, // 16 686 o
+  // 18 100 sur arbitrage d'Axel (branche feat/profil-social) : main mesurait déjà 17 964 à 18 007 o
+  // selon les empreintes de la liste de préchargement ; la branche réorganise quelques chunks partagés.
+  OrganizationPage: 18_100, // 18 008 o ; 18 000 avant (16 686 o à la pose)
   TeamProjectsTab: 17_000, // 15 992 o
   UseCasePage: 16_500, // 15 591 o
   // ⚖️ RELEVÉ SUR ARBITRAGE D'AXEL le 2026-10-22, comme le 2026-10-13 : identification de l'éditeur
