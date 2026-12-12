@@ -27,7 +27,7 @@ const SECTIONS: LegalSection<KeyOf<'legalPrivacy'>>[] = [
         items: [
           'privacy.s2.li1', 'privacy.s2.li2', 'privacy.s2.li3',
           'privacy.s2.li4', 'privacy.s2.li5', 'privacy.s2.li6', 'privacy.s2.li7',
-          'privacy.s2.li8',
+          'privacy.s2.li8', 'privacy.s2.li9',
         ],
       },
       { kind: 'p', key: 'privacy.s2.p1' },
@@ -53,7 +53,7 @@ const SECTIONS: LegalSection<KeyOf<'legalPrivacy'>>[] = [
         kind: 'ul',
         items: [
           'privacy.s4.li1', 'privacy.s4.li2', 'privacy.s4.li3',
-          'privacy.s4.li4', 'privacy.s4.li5', 'privacy.s4.li6', 'privacy.s4.li7',
+          'privacy.s4.li4', 'privacy.s4.li5', 'privacy.s4.li6', 'privacy.s4.li7', 'privacy.s4.li8',
         ],
       },
     ],
@@ -74,7 +74,7 @@ const SECTIONS: LegalSection<KeyOf<'legalPrivacy'>>[] = [
         items: [
           'privacy.s6.li1', 'privacy.s6.li2', 'privacy.s6.li3',
           'privacy.s6.li4', 'privacy.s6.li5', 'privacy.s6.li6',
-          'privacy.s6.li7', 'privacy.s6.li8', 'privacy.s6.li9',
+          'privacy.s6.li7', 'privacy.s6.li8', 'privacy.s6.li9', 'privacy.s6.li10',
         ],
       },
       { kind: 'note', key: 'privacy.s6.note' },
@@ -89,7 +89,7 @@ const SECTIONS: LegalSection<KeyOf<'legalPrivacy'>>[] = [
         items: [
           'privacy.s7.li1', 'privacy.s7.li2', 'privacy.s7.li3', 'privacy.s7.li4',
           'privacy.s7.li5', 'privacy.s7.li6', 'privacy.s7.li8',
-          'privacy.s7.li9', 'privacy.s7.li10',
+          'privacy.s7.li9', 'privacy.s7.li10', 'privacy.s7.li11',
         ],
       },
       { kind: 'p', key: 'privacy.s7.outro' },

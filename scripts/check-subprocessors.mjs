@@ -13,7 +13,10 @@
 //      (hors tests) ;
 //   3. les SDK de `package.json` et les imports `npm:` des Edge Functions ;
 //   4. `actions/upload-artifact` dans les workflows (GitHub reçoit alors un
-//      fichier : la sauvegarde chiffrée).
+//      fichier : la sauvegarde chiffrée) ;
+//   5. un secret du coffre Vault lu par une migration SQL (`sql` du
+//      catalogue) : l'hôte n'est pas en littéral, le NOM du secret l'est
+//      (`cosmo_ops_webhook` → Discord, mig. `261`, `269`).
 // Chaque signal est rattaché à un tiers du CATALOGUE. Un signal qu'aucune
 // entrée ne reconnaît fait ÉCHOUER la garde (tiers inconnu) : le catalogue ne
 // peut pas rester muet sur un nouveau venu.
@@ -57,6 +60,7 @@ export const CATALOGUE = [
   { id: 'google', nom: /Google/, hotes: [/(^|\.)google\.(com|fr)$/, /googleusercontent\.com$/, /googleapis\.com$/], deps: [] },
   { id: 'github', nom: /GitHub/, hotes: [], deps: [], workflow: /actions\/upload-artifact/, workflowFichier: /backup/ },
   { id: 'slack', nom: /Slack/, hotes: [/(^|\.)slack\.com$/], deps: [], tableauTransferts: false },
+  { id: 'discord', nom: /Discord/, hotes: [/(^|\.)discord(app)?\.com$/], deps: [], sql: /'cosmo_ops_webhook'/ },
 ];
 
 /**
@@ -171,6 +175,14 @@ export function deriver(racine) {
   for (const f of fichiers(join(racine, '.github/workflows'), ['.yml', '.yaml'])) {
     const texte = lire(f);
     for (const t of CATALOGUE) if (t.workflow?.test(texte) && (t.workflowFichier?.test(f) ?? true)) noter(t, `workflow ${relative(racine, f).split(sep).join('/')}`);
+  }
+
+  // 5. Secrets Vault lus par les migrations (appliquées ou différées).
+  for (const dossier of ['supabase/migration', 'supabase/migration-differee']) {
+    for (const f of fichiers(join(racine, dossier), ['.sql'])) {
+      const texte = lire(f);
+      for (const t of CATALOGUE) if (t.sql?.test(texte)) noter(t, `secret Vault dans ${relative(racine, f).split(sep).join('/')}`);
+    }
   }
 
   return { tiers, inconnus };

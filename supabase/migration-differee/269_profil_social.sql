@@ -978,3 +978,43 @@ REVOKE EXECUTE ON FUNCTION public.get_admin_profile_reports() FROM anon;
 REVOKE EXECUTE ON FUNCTION public.admin_set_profile_suspension(uuid, boolean) FROM anon;
 GRANT EXECUTE ON FUNCTION public.get_admin_profile_reports() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.admin_set_profile_suspension(uuid, boolean) TO authenticated;
+
+-- ─── 11. Péremption des signalements traités (art. 5.1.e) ─────────
+-- Décision d'Axel (lot 7) : un signalement traité (Masquer ou Rétablir pose
+-- `handled_at`) se garde 1 an, assez pour repérer un récidiviste, puis
+-- disparaît. Un signalement ouvert reste (action en cours) ; tous tombent
+-- avec le compte de l'auteur ou de la cible (`ON DELETE CASCADE`).
+-- SECURITY DEFINER : tourne sous pg_cron, sans utilisateur ; le périmètre ne
+-- tient qu'au WHERE. Renvoie le nombre de lignes, visible dans
+-- `cron.job_run_details`. Réversible : `cron.unschedule('cosmo-prune-profile-reports')`.
+CREATE OR REPLACE FUNCTION public.prune_handled_profile_reports()
+RETURNS integer
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $fn$
+DECLARE
+  v_deleted integer;
+BEGIN
+  DELETE FROM public.profile_reports
+   WHERE handled_at IS NOT NULL
+     AND handled_at < now() - INTERVAL '1 year';
+  GET DIAGNOSTICS v_deleted = ROW_COUNT;
+  RETURN v_deleted;
+END;
+$fn$;
+
+-- Aucun client ne l'appelle ; `authenticated` nommé (REVOKE PUBLIC ne le retire pas).
+REVOKE ALL ON FUNCTION public.prune_handled_profile_reports() FROM PUBLIC, anon, authenticated;
+
+CREATE EXTENSION IF NOT EXISTS pg_cron;
+
+-- 03:52 UTC : creux d'usage, entre les purges de 03:50 et 03:55.
+SELECT cron.unschedule('cosmo-prune-profile-reports')
+WHERE EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'cosmo-prune-profile-reports');
+
+SELECT cron.schedule(
+  'cosmo-prune-profile-reports',
+  '52 3 * * *',
+  $cron$SELECT public.prune_handled_profile_reports();$cron$
+);

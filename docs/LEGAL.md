@@ -235,6 +235,7 @@ Médiateur : Société Médiation Professionnelle, membre de la CPMN. Texte four
 | Cloudflare (Turnstile) | anti-robot des formulaires de connexion et d'inscription | société américaine | ⚠️ Reçoit l'adresse IP et des signaux du navigateur, seulement si la clé Turnstile est posée. DPA non archivé. |
 | Google | connexion OAuth (choix de l'utilisateur), avatars | Irlande et États-Unis | Uniquement si l'utilisateur choisit la connexion Google. |
 | GitHub | sauvegardes chiffrées de la base (artefact de `db-backup.yml`, 30 jours) | États-Unis | Dump chiffré, clé hors de GitHub. |
+| Discord | alertes d'exploitation (webhook `cosmo_ops_webhook`) | États-Unis | ⚠️ Reçoit des messages techniques et, pour un signalement de profil, le pseudo visé et le motif. DPA non archivé (A5). |
 | Analytics | mesure d'audience | Vercel Analytics et mesure maison, sous consentement | Aucun script tiers de mesure ; voir A4 et le registre T8. |
 
 - ✅ `npm run check:subprocessors` compare ce tableau et celui du registre aux tiers appelés par le code, dans les deux sens : ne pas renommer le titre « Sous-traitants et transferts » ni la colonne « Prestataire » ; ajouter une ligne ici ET au registre quand un tiers apparaît.

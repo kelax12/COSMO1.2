@@ -140,6 +140,15 @@ describe('témoin · sous-traitants dérivés du code (AM-3)', () => {
     expect(sans.d.tiers.has('github')).toBe(false);
   });
 
+  it('une migration qui lit le secret cosmo_ops_webhook désigne Discord, absent du registre rougit', () => {
+    const sql = "SELECT d.decrypted_secret FROM vault.decrypted_secrets d WHERE d.name = 'cosmo_ops_webhook';";
+    const { d, erreurs } = jouer({ 'supabase/migration/261_x.sql': sql });
+    expect(d.tiers.has('discord')).toBe(true);
+    expect(erreurs.join('\n')).toMatch(/`discord` est appelé par le code/);
+    const sans = jouer({ 'supabase/migration/100_x.sql': 'SELECT 1;' });
+    expect(sans.d.tiers.has('discord')).toBe(false);
+  });
+
   it('un dépôt vide dérive moins que le plancher (la garde réelle échouerait)', () => {
     const { d } = jouer({ 'vercel.json': '{}', 'package.json': '{}', 'supabase/functions/a/index.ts': '' });
     expect(d.tiers.size).toBeLessThan(PLANCHER_TIERS);

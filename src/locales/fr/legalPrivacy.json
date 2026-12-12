@@ -24,7 +24,8 @@
       "li7": "**Signalements de bug :** le message et les captures que vous joignez, l'adresse e-mail de votre compte si vous êtes connecté, et le contexte technique de la page, transmis par e-mail à l'équipe",
       "li8": "**Invitations par e-mail :** lorsqu'un membre d'une organisation vous invite, votre adresse e-mail sert à vous envoyer le lien d'invitation, pour le compte de cette organisation. Un lien non accepté expire après 7 jours et est effacé 30 jours plus tard",
       "p4": "**Origine de votre inscription :** si vous l'acceptez dans le bandeau, Cosmo retient pendant 30 jours, dans le stockage local de votre navigateur, le canal qui vous a amené (le paramètre « ref » ou « utm » d'un lien de campagne, ou « démo »), puis l'enregistre sur votre compte si vous en créez un. Il sert uniquement à savoir quels canaux amènent des inscriptions. Sans votre accord, rien n'est déposé ni enregistré.",
-      "p5": "**Essai de la démonstration :** si vous l'acceptez, un identifiant aléatoire d'appareil est déposé quand vous lancez la démonstration, et la visite est comptée. Si vous créez ensuite un compte depuis ce même appareil, la visite est rattachée à votre compte, pour mesurer combien d'essais aboutissent à une inscription. Sans votre accord, la démonstration fonctionne à l'identique et rien n'est compté."
+      "p5": "**Essai de la démonstration :** si vous l'acceptez, un identifiant aléatoire d'appareil est déposé quand vous lancez la démonstration, et la visite est comptée. Si vous créez ensuite un compte depuis ce même appareil, la visite est rattachée à votre compte, pour mesurer combien d'essais aboutissent à une inscription. Sans votre accord, la démonstration fonctionne à l'identique et rien n'est compté.",
+      "li9": "**Profil social :** pseudo (`@pseudo`), interrupteur « Profil public » (désactivé par défaut) et réglage de visibilité de chaque élément (Privé, Amis ou Public, Privé par défaut). Si vous rendez votre profil public, ce que vous réglez en Public (habitudes, objectifs, tâches, statistiques de la semaine, temps travaillé) est lisible par toute personne à l'adresse `thecosmo.app/@pseudo` et peut être indexé par les moteurs de recherche ; l'aperçu d'un lien vers votre profil ne montre que votre nom, votre avatar et votre pseudo. Si vous signalez un profil, nous conservons le motif choisi, le profil visé et votre compte"
     },
     "s3": {
       "title": "3. Méthodes d'authentification",
@@ -41,7 +42,8 @@
       "li4": "Traiter les paiements et gérer l'abonnement de l'espace entreprise",
       "li5": "Assurer la sécurité et le bon fonctionnement de l'application",
       "li6": "Produire des statistiques internes d'usage (jours de connexion) et, avec votre accord, mesurer la fréquentation et l'origine des inscriptions",
-      "li7": "Vous envoyer les e-mails liés au service : invitations, avis avant la reconduction d'un abonnement, notifications d'organisation que vous avez choisi de recevoir, réponses à vos messages"
+      "li7": "Vous envoyer les e-mails liés au service : invitations, avis avant la reconduction d'un abonnement, notifications d'organisation que vous avez choisi de recevoir, réponses à vos messages",
+      "li8": "Afficher votre profil à vos amis, ou au public si vous l'avez choisi, et examiner les signalements de profils abusifs (intérêt légitime : protéger les utilisateurs et le service). La personne signalée n'est pas prévenue et ne connaît pas l'auteur du signalement"
     },
     "s5": {
       "title": "5. Base légale",
@@ -62,7 +64,8 @@
       "note": "Ces durées sont appliquées automatiquement par la base de données, sans intervention manuelle. Le journal d'encaissement fait exception : la loi fiscale impose sa conservation **et son inaltérabilité**, il ne peut donc être ni effacé ni modifié, pas même à la suite d'une demande de suppression de compte. Ses lignes ne contiennent ni votre nom ni votre adresse e-mail : elles ne portent qu'un identifiant technique, qui cesse de désigner qui que ce soit dès que votre compte est supprimé.",
       "li7": "**Origine de l'inscription** (seulement si vous avez accepté) : conservée sur votre profil tant que le compte existe",
       "li8": "**Signalements de bug** : les e-mails reçus sont conservés au plus 12 mois après leur traitement",
-      "li9": "**Sauvegardes de la base** : chiffrées, conservées 30 jours, puis remplacées automatiquement"
+      "li9": "**Sauvegardes de la base** : chiffrées, conservées 30 jours, puis remplacées automatiquement",
+      "li10": "**Signalements de profil** : conservés jusqu'à leur traitement, puis **1 an** après, et supprimés avec le compte de leur auteur ou du profil visé"
     },
     "s7": {
       "title": "7. Partage des données",
@@ -76,12 +79,13 @@
       "outro": "Aucune donnée n'est vendue à des tiers. Aucun partage à des fins publicitaires ou marketing.",
       "li8": "**Resend** : envoi des e-mails de service (signalements de bug, avis avant la reconduction d'un abonnement)",
       "li9": "**Cloudflare Turnstile** : protection anti-robot des formulaires de connexion et d'inscription, lorsqu'elle est activée. Traite votre adresse IP et des signaux techniques du navigateur, sans finalité publicitaire",
-      "li10": "**GitHub** : conservation des sauvegardes quotidiennes de la base, chiffrées avant leur dépôt. GitHub ne détient pas la clé de déchiffrement"
+      "li10": "**GitHub** : conservation des sauvegardes quotidiennes de la base, chiffrées avant leur dépôt. GitHub ne détient pas la clé de déchiffrement",
+      "li11": "**Discord** : réception des alertes d'exploitation de l'équipe. Pour un signalement de profil, seuls le pseudo visé et le motif y sont envoyés, jamais l'auteur du signalement"
     },
     "s7bis": {
       "title": "7 bis. Transferts hors de l'Union européenne",
       "p1": "Votre base de données est hébergée en Irlande, au sein de l'Union européenne.",
-      "p2": "En revanche, plusieurs prestataires sont des sociétés établies hors de l'Union ou peuvent accéder aux données depuis l'extérieur : **Vercel**, **Sentry**, **Resend**, **Cloudflare**, **Stripe**, **Google** (connexion Google), **GitHub** (sauvegardes chiffrées), ainsi que **Supabase Inc.**, dont les équipes peuvent accéder à l'infrastructure pour la maintenance et le support. Les données qu'ils traitent pour notre compte peuvent donc faire l'objet d'un transfert hors de l'Union. Ces transferts sont encadrés par la décision d'adéquation de la Commission européenne relative au cadre de protection des données UE-États-Unis, lorsque le prestataire y adhère, ou à défaut par les clauses contractuelles types de la Commission (articles 45 et 46 du RGPD).",
+      "p2": "En revanche, plusieurs prestataires sont des sociétés établies hors de l'Union ou peuvent accéder aux données depuis l'extérieur : **Vercel**, **Sentry**, **Resend**, **Cloudflare**, **Stripe**, **Google** (connexion Google), **GitHub** (sauvegardes chiffrées), **Discord** (alertes d'exploitation), ainsi que **Supabase Inc.**, dont les équipes peuvent accéder à l'infrastructure pour la maintenance et le support. Les données qu'ils traitent pour notre compte peuvent donc faire l'objet d'un transfert hors de l'Union. Ces transferts sont encadrés par la décision d'adéquation de la Commission européenne relative au cadre de protection des données UE-États-Unis, lorsque le prestataire y adhère, ou à défaut par les clauses contractuelles types de la Commission (articles 45 et 46 du RGPD).",
       "p3": "Vous pouvez nous demander une copie des garanties applicables à l'adresse indiquée ci-dessous."
     },
     "s7ter": {

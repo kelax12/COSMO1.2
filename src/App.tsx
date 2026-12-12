@@ -30,7 +30,6 @@ import ProtectedRoute from '@/components/ProtectedRoute';
 import CookieBanner from '@/components/CookieBanner';
 import NewVersionBanner from '@/components/NewVersionBanner';
 import ShareInviteClaimer from '@/components/ShareInviteClaimer';
-import WeeklyReportReminder from '@/components/WeeklyReportReminder';
 import { releasePrerenderHero } from '@/lib/prerender-hero';
 import BootScreen from '@/components/BootScreen';
 import { isOrgPath } from '@/components/organization/deep-link.helpers';
@@ -445,8 +444,8 @@ const App: React.FC = () => {
               {/* Popup d'invitation de partage — niveau App pour survivre aux
                   changements de route (claim après login OU fin d'inscription). */}
               <ShareInviteClaimer />
-              {/* Rappel du dimanche « ton rapport est prêt » (partage hebdo). */}
-              <WeeklyReportReminder />
+              {/* Rappel du dimanche du partage hebdo (`WeeklyReportReminder`) masqué
+                  par décision d'Axel (profil social, mig. 269) : le code reste. */}
             </AppErrorBoundary>
             {/* AppErrorBoundary ici, PAS seulement le Suspense : un chunk périmé
                 (déploiement récent, vieil index.html en cache) fait échouer ce

@@ -229,11 +229,15 @@ le jour de l'application.
 5. Votre activité (rapport de la semaine existant, semaines précédentes).
 6. Profil `@pseudo` public, fonctions Vercel (meta, carte), signalement, carte admin.
 7. Masquage du partage hebdo ; politique de confidentialité et registre RGPD (pseudo, profil
-   public, signalements) prêts AVANT la phase 6.
+   public, signalements) prêts AVANT la phase 6. Décisions d'Axel : signalement traité gardé
+   1 an (purge `cosmo-prune-profile-reports`, mig. `269`) ; Discord inscrit comme destinataire ;
+   pages `/hebdo/:token` déjà publiées laissées en ligne.
+   - ⚠️ Phase 6, en déplaçant la 269 dans `supabase/migration/` : inscrire `profile_moderation`
+     dans `check-erasure-coverage.mjs` (cascade) et `check-portability-export.mjs` (non exportée,
+     décision d'administration) ; ces gardes ne lisent que les migrations appliquées.
 
 ### Questions restantes pour Axel
 
-- Les pages `/hebdo/:token` déjà publiées restent-elles en ligne, ou sont-elles désactivées ?
 - Les profils publics vont-ils dans le sitemap ? (non prévu à ce stade)
 - Barre du bas mobile : l'onglet Accueil garde-t-il sa pastille de demandes d'ami, ou le total
   de la boîte passe-t-il sur « Plus » ? (lot 2 : inchangé, la proposition ne règle que le desktop)

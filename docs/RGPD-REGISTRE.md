@@ -23,7 +23,7 @@
 
 ## Vue d'ensemble
 
-T1 à T10 vivent sur les tables applicatives de COSMO (nombre : [`FAITS.md`](./FAITS.md)), toutes protégées par Row Level Security ; T11 vit dans un projet Supabase séparé.
+T1 à T10 et T12 vivent sur les tables applicatives de COSMO (nombre : [`FAITS.md`](./FAITS.md)), toutes protégées par Row Level Security ; T11 vit dans un projet Supabase séparé.
 
 | # | Traitement | Base légale | Personnes concernées |
 |---|---|---|---|
@@ -38,6 +38,7 @@ T1 à T10 vivent sur les tables applicatives de COSMO (nombre : [`FAITS.md`](./F
 | T9 | Supervision technique | Intérêt légitime | Utilisateurs rencontrant une erreur |
 | T10 | Administration de la plateforme | Intérêt légitime | Tous, sous forme agrégée |
 | T11 | Prospection commerciale B2B par email | Intérêt légitime | Professionnels prospectés |
+| T12 | Profil social, profil `@pseudo` et signalements | Contrat + intérêt légitime (signalements) | Utilisateurs inscrits, visiteurs d'un profil public |
 
 ## T1 · Comptes et authentification
 
@@ -135,7 +136,7 @@ T1 à T10 vivent sur les tables applicatives de COSMO (nombre : [`FAITS.md`](./F
 - **Finalité** : suivre l'activité globale du service.
 - **Base légale** : intérêt légitime.
 - **Données** : agrégats. La console `/admin` passe par la RPC `get_admin_stats`, qui rejette les non-administrateurs côté serveur : la protection est le contrôle en base, pas l'URL.
-- **Tables** : `admin_users`, `user_activity_days`.
+- **Tables** : `admin_users`, `user_activity_days`. Modération des profils `@pseudo` : voir T12 (carte « Signalements », RPC gardées par `is_admin()`).
 - **Sauvegardes** : dump quotidien de la base, chiffré avant dépôt (AES-256), conservé 30 jours en artefact GitHub (`db-backup.yml`). Sous-traitant : GitHub (États-Unis), qui ne détient pas la clé. 🔴 Des dumps sont déjà partis en clair dans un dépôt public : violation consignée au registre des violations (hors dépôt) ; ❌ aucun dump ne doit jamais être écrit en clair.
 
 ## T11 · Prospection commerciale B2B par email
@@ -153,6 +154,18 @@ T1 à T10 vivent sur les tables applicatives de COSMO (nombre : [`FAITS.md`](./F
 - **Sauvegardes** : export quotidien (04:41 UTC) par `.github/workflows/prospection-backup.yml` du dépôt `analytics` (privé). Le dump est chiffré dans le même flux (`pg_dump | gpg`, AES-256) : aucun octet en clair n'est écrit sur le disque du runner ni déposé en artefact. Seul `prospection-AAAA-MM-JJ.dump.gpg` est conservé, en artefact GitHub du dépôt `analytics`, 30 jours : une fiche effacée peut survivre au plus 30 jours dans une sauvegarde chiffrée. Phrase de chiffrement propre à ce projet (secret `PROSPECTION_BACKUP_PASSPHRASE`), copie hors dépôt chez Axel ; sans elle le job échoue, jamais de repli en clair.
 - ⚠️ Aucune sauvegarde n'existe tant que les secrets `PROSPECTION_DB_URL` et `PROSPECTION_BACKUP_PASSPHRASE` ne sont pas posés et qu'un premier passage n'a pas été déchiffré pour vérification.
 
+## T12 · Profil social, profil `@pseudo` et signalements
+
+- **Finalité** : montrer à ses amis, ou au public, ce que l'utilisateur choisit de son travail (habitudes, OKR, tâches, statistiques de la semaine, grille du temps travaillé) ; permettre de signaler un profil public abusif.
+- **Base légale** : exécution du contrat pour le profil (l'utilisateur règle lui-même chaque élément) ; intérêt légitime pour les signalements et la modération (protéger les utilisateurs et le service).
+- **Données** : pseudo (`profiles.username`), interrupteur « Profil public » (OFF par défaut), réglage de visibilité par élément (Privé, Amis, Public ; Privé par défaut), nom et avatar affichés ; pour un signalement : auteur, profil visé, motif choisi dans une liste, dates d'envoi et de traitement ; pour une modération : profil masqué, administrateur, date.
+- **Tables** : `profiles` (colonnes de la mig. `269`), colonne `visibility` de `habits`, `okrs`, `tasks`, `categories`, `profile_reports`, `profile_moderation`. Lecture par la seule RPC `get_profile`, qui ne rend que ce que le lecteur a le droit de voir ; les deux tables de modération n'ont aucune policy ni aucun GRANT.
+- **Personnes concernées** : un profil public est lisible par toute personne, connectée ou non, et indexable par les moteurs de recherche ; la page d'un profil privé ne montre que le nom et l'avatar et n'est pas indexée. L'aperçu d'un lien (X, LinkedIn) ne montre que le logo, l'avatar, le nom et le pseudo.
+- **Destinataires** : Supabase ; Vercel (pages `/@pseudo` et carte d'aperçu servies par `api/profile-page.ts` et `api/profile-og.ts`) ; Discord, pour un signalement seulement : le pseudo visé et le motif, jamais l'auteur (alerte d'administration par le secret `cosmo_ops_webhook`).
+- **Conservation** : profil et réglages, durée de vie du compte. Signalement ouvert : jusqu'à son traitement ; signalement traité : 1 an après le traitement (décision d'Axel, assez pour repérer une récidive), purge quotidienne `pg_cron` `cosmo-prune-profile-reports` (mig. `269`). Masquage : jusqu'à ce qu'un administrateur le lève. Tout tombe avec le compte de l'auteur ou de la cible (`ON DELETE CASCADE`).
+- **Droits** : l'utilisateur rend son profil privé à tout moment (interrupteur, réglage par élément) ; la personne signalée n'est pas prévenue du signalement, mais peut demander l'accès aux signalements la concernant (art. 15), sans l'identité de leur auteur.
+- ⚠️ Mig. `269` non appliquée (phase 6) : tant que `select * from cron.job where jobname = 'cosmo-prune-profile-reports'` ne renvoie rien, la durée n'est pas appliquée.
+
 ## Transferts hors Union européenne
 
 | Sous-traitant | Localisation | Encadrement |
@@ -168,6 +181,7 @@ T1 à T10 vivent sur les tables applicatives de COSMO (nombre : [`FAITS.md`](./F
 | Supabase Inc. | société non européenne | Données en Irlande ; accès possible des équipes pour maintenance et support, encadré par le DPA (clauses types acceptées avec les conditions) |
 | Anthropic | États-Unis | T11 seulement : texte des réponses de prospects, pour les classer. Clauses contractuelles types via le DPA du prestataire, non archivé |
 | IONOS | Allemagne | T11 : boîtes d'envoi de la prospection. Aucun transfert |
+| Discord | États-Unis | Alertes d'exploitation par webhook (secret `cosmo_ops_webhook`, mig. `261`, `269`) : messages techniques, et pour T12 le pseudo d'un profil signalé avec le motif. Pas de DPA archivé |
 
 - ❌ Ligne A5 de [`LEGAL.md`](./LEGAL.md) : les DPA ne sont pas collectés et archivés.
 - ⚠️ « Les DPA se signent en tant qu'entreprise » est faux pour Sentry : le propriétaire du compte l'accepte en ligne, dès maintenant. C'est la pièce manquante de ce registre.

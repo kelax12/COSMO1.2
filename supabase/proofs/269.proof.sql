@@ -24,7 +24,8 @@
 --   · catégories : un OKR ou une tâche faite suit sa catégorie (héritée de la
 --     parente), son réglage propre l'emporte ; tâche sans catégorie privée ;
 --     un éditeur d'une tâche partagée n'en change pas la visibilité ;
---   · droits : tables de modération fermées, fonctions internes non exécutables.
+--   · droits : tables de modération fermées, fonctions internes non exécutables ;
+--   · signalements traités purgés après 1 an, ouverts et récents gardés.
 --
 -- Procédure d'application en production (après accord d'Axel, phase 6) :
 --   1. relire le ledger et `ls supabase/migration` : renuméroter si 269 est pris ;
@@ -1031,6 +1032,46 @@ REVOKE EXECUTE ON FUNCTION public.get_admin_profile_reports() FROM anon;
 REVOKE EXECUTE ON FUNCTION public.admin_set_profile_suspension(uuid, boolean) FROM anon;
 GRANT EXECUTE ON FUNCTION public.get_admin_profile_reports() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.admin_set_profile_suspension(uuid, boolean) TO authenticated;
+
+-- ─── 11. Péremption des signalements traités (art. 5.1.e) ─────────
+-- Décision d'Axel (lot 7) : un signalement traité (Masquer ou Rétablir pose
+-- `handled_at`) se garde 1 an, assez pour repérer un récidiviste, puis
+-- disparaît. Un signalement ouvert reste (action en cours) ; tous tombent
+-- avec le compte de l'auteur ou de la cible (`ON DELETE CASCADE`).
+-- SECURITY DEFINER : tourne sous pg_cron, sans utilisateur ; le périmètre ne
+-- tient qu'au WHERE. Renvoie le nombre de lignes, visible dans
+-- `cron.job_run_details`. Réversible : `cron.unschedule('cosmo-prune-profile-reports')`.
+CREATE OR REPLACE FUNCTION public.prune_handled_profile_reports()
+RETURNS integer
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $fn$
+DECLARE
+  v_deleted integer;
+BEGIN
+  DELETE FROM public.profile_reports
+   WHERE handled_at IS NOT NULL
+     AND handled_at < now() - INTERVAL '1 year';
+  GET DIAGNOSTICS v_deleted = ROW_COUNT;
+  RETURN v_deleted;
+END;
+$fn$;
+
+-- Aucun client ne l'appelle ; `authenticated` nommé (REVOKE PUBLIC ne le retire pas).
+REVOKE ALL ON FUNCTION public.prune_handled_profile_reports() FROM PUBLIC, anon, authenticated;
+
+CREATE EXTENSION IF NOT EXISTS pg_cron;
+
+-- 03:52 UTC : creux d'usage, entre les purges de 03:50 et 03:55.
+SELECT cron.unschedule('cosmo-prune-profile-reports')
+WHERE EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'cosmo-prune-profile-reports');
+
+SELECT cron.schedule(
+  'cosmo-prune-profile-reports',
+  '52 3 * * *',
+  $cron$SELECT public.prune_handled_profile_reports();$cron$
+);
 $mig$;
 
   -- ── Fixtures (rôle propriétaire) ──────────────────────────────────
@@ -1342,6 +1383,26 @@ $mig$;
     ELSE ko := ko + 1; r := r || 'ECHEC 24 profil suspendu lisible'::text; END IF;
   EXCEPTION WHEN OTHERS THEN ko := ko + 1; r := r || format('ECHEC 24 (%s %s)', SQLSTATE, SQLERRM);
   END;
+
+  -- ── Péremption des signalements traités (1 an) ───────────────────
+  EXECUTE 'RESET ROLE';
+  DELETE FROM public.profile_moderation WHERE user_id = U;
+  DELETE FROM public.profile_reports;
+  INSERT INTO public.profile_reports (reporter_id, target_id, reason, created_at, handled_at) VALUES
+    (V, U, 'spam',  now() - INTERVAL '400 days', now() - INTERVAL '370 days'),
+    (W, U, 'spam',  now() - INTERVAL '40 days',  now() - INTERVAL '30 days'),
+    (X, U, 'other', now() - INTERVAL '500 days', NULL);
+  BEGIN
+    n := public.prune_handled_profile_reports();
+    IF n = 1 AND (SELECT count(*) FROM public.profile_reports) = 2
+       AND NOT EXISTS (SELECT 1 FROM public.profile_reports WHERE reporter_id = V) THEN
+      r := r || 'ok 25 purge : traite depuis plus d''un an seulement'::text;
+    ELSE ko := ko + 1; r := r || format('ECHEC 25 purge : %s supprime(s)', n); END IF;
+  EXCEPTION WHEN OTHERS THEN ko := ko + 1; r := r || format('ECHEC 25 (%s %s)', SQLSTATE, SQLERRM);
+  END;
+  IF has_function_privilege('authenticated', 'public.prune_handled_profile_reports()', 'EXECUTE') THEN
+    ko := ko + 1; r := r || 'ECHEC 26 purge executable par authenticated'::text;
+  ELSE r := r || 'ok 26 purge fermee aux clients'::text; END IF;
 
   EXECUTE 'RESET ROLE';
   RAISE EXCEPTION '%', format('PREUVE-ANNULEE %s ECHEC | %s', ko, array_to_string(r, ' | '));

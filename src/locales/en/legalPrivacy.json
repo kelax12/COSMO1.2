@@ -24,7 +24,8 @@
       "li7": "**Bug reports:** the message and any screenshots you attach, your account email address if you are signed in, and the technical context of the page, sent by email to the team",
       "li8": "**Email invitations:** when a member of an organisation invites you, your email address is used to send you the invitation link, on behalf of that organisation. A link that is not accepted expires after 7 days and is erased 30 days later",
       "p4": "**Where your sign-up came from:** if you accept it in the banner, Cosmo keeps for 30 days, in your browser's local storage, the channel that brought you here (the “ref” or “utm” parameter of a campaign link, or “demo”), then records it on your account if you create one. It is used only to know which channels bring sign-ups. Without your consent, nothing is stored or recorded.",
-      "p5": "**Trying the demo:** if you accept, a random device identifier is stored when you start the demo, and the visit is counted. If you then create an account from the same device, the visit is attached to your account, to measure how many trials lead to a sign-up. Without your consent, the demo works exactly the same and nothing is counted."
+      "p5": "**Trying the demo:** if you accept, a random device identifier is stored when you start the demo, and the visit is counted. If you then create an account from the same device, the visit is attached to your account, to measure how many trials lead to a sign-up. Without your consent, the demo works exactly the same and nothing is counted.",
+      "li9": "**Social profile:** username (`@username`), the \"Public profile\" switch (off by default) and a visibility setting for each item (Private, Friends or Public, Private by default). If you make your profile public, what you set to Public (habits, goals, tasks, weekly statistics, time worked) can be read by anyone at `thecosmo.app/@username` and may be indexed by search engines; a link preview of your profile only shows your name, avatar and username. If you report a profile, we keep the reason you chose, the profile reported and your account"
     },
     "s3": {
       "title": "3. Authentication methods",
@@ -41,7 +42,8 @@
       "li4": "Process payments and manage the business workspace subscription",
       "li5": "Keep the application secure and working properly",
       "li6": "Produce internal usage statistics (sign-in days) and, with your consent, measure traffic and where sign-ups come from",
-      "li7": "Send you service emails: invitations, notices before a subscription renews, organisation notifications you chose to receive, replies to your messages"
+      "li7": "Send you service emails: invitations, notices before a subscription renews, organisation notifications you chose to receive, replies to your messages",
+      "li8": "Showing your profile to your friends, or to the public if you chose to, and reviewing reports of abusive profiles (legitimate interest: protecting users and the service). The person reported is not notified and does not learn who reported them"
     },
     "s5": {
       "title": "5. Legal basis",
@@ -62,7 +64,8 @@
       "note": "These periods are applied automatically by the database, with no manual step. The payment journal is the exception: tax law requires it to be kept **and to remain unalterable**, so it can be neither erased nor modified, not even following a request to delete an account. Its rows contain neither your name nor your email address: they carry only a technical identifier, which stops designating anyone once your account is deleted.",
       "li7": "**Where your sign-up came from** (only if you accepted): kept on your profile for as long as the account exists",
       "li8": "**Bug reports**: the emails received are kept for at most 12 months after they have been handled",
-      "li9": "**Database backups**: encrypted, kept for 30 days, then replaced automatically"
+      "li9": "**Database backups**: encrypted, kept for 30 days, then replaced automatically",
+      "li10": "**Profile reports**: kept until they are handled, then for **1 year**, and deleted with the account of their author or of the profile reported"
     },
     "s7": {
       "title": "7. Data sharing",
@@ -76,12 +79,13 @@
       "outro": "No data is sold to third parties. Nothing is shared for advertising or marketing purposes.",
       "li8": "**Resend**: sending service emails (bug reports, notices before a subscription renews)",
       "li9": "**Cloudflare Turnstile**: bot protection on the sign-in and sign-up forms, when enabled. Processes your IP address and technical browser signals, with no advertising purpose",
-      "li10": "**GitHub**: storage of the daily database backups, encrypted before they are uploaded. GitHub does not hold the decryption key"
+      "li10": "**GitHub**: storage of the daily database backups, encrypted before they are uploaded. GitHub does not hold the decryption key",
+      "li11": "**Discord**: receives the team's operational alerts. For a profile report, only the username reported and the reason are sent, never the author of the report"
     },
     "s7bis": {
       "title": "7 bis. Transfers outside the European Union",
       "p1": "Your database is hosted in Ireland, within the European Union.",
-      "p2": "However, several providers are companies established outside the Union or may access data from outside it: **Vercel**, **Sentry**, **Resend**, **Cloudflare**, **Stripe**, **Google** (Google sign-in), **GitHub** (encrypted backups), and **Supabase Inc.**, whose teams may access the infrastructure for maintenance and support. The data they process on our behalf may therefore be transferred outside the Union. These transfers are covered by the European Commission's adequacy decision on the EU-US Data Privacy Framework, where the provider is certified under it, or otherwise by the Commission's standard contractual clauses (Articles 45 and 46 GDPR).",
+      "p2": "However, several providers are companies established outside the Union or may access data from outside it: **Vercel**, **Sentry**, **Resend**, **Cloudflare**, **Stripe**, **Google** (Google sign-in), **GitHub** (encrypted backups), **Discord** (operational alerts), and **Supabase Inc.**, whose teams may access the infrastructure for maintenance and support. The data they process on our behalf may therefore be transferred outside the Union. These transfers are covered by the European Commission's adequacy decision on the EU-US Data Privacy Framework, where the provider is certified under it, or otherwise by the Commission's standard contractual clauses (Articles 45 and 46 GDPR).",
       "p3": "You can ask us for a copy of the applicable safeguards at the address given below."
     },
     "s7ter": {

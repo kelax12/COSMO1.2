@@ -2,7 +2,6 @@ import { motion } from 'framer-motion';
 import { HelpCircle, ChevronRight, BarChart3 } from 'lucide-react';
 import { useT } from '@/i18n/useT';
 import ReplayTutorialsCard from './ReplayTutorialsCard';
-import WeeklyReportCard from './WeeklyReportCard';
 import { tabMotion } from './tab-motion';
 
 interface GuideTabProps {
@@ -46,7 +45,7 @@ export default function GuideTab({ reduced, isAdmin, onOpenGuide, onOpenAdmin, o
         </button>
       </div>
 
-      <WeeklyReportCard />
+      {/* Partage hebdo (mig. 268) masqué par décision d'Axel (profil social, mig. 269) : `WeeklyReportCard` reste dans le code, sans point d'entrée. */}
 
       <ReplayTutorialsCard />
 

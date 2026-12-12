@@ -7,7 +7,7 @@
 - 🔴 Toute donnée personnelle conservée a une durée de péremption écrite (art. 5.1.e) ; toute table qui en porte entre dans le registre ET dans l'inventaire ci-dessous.
 - 🔴 Borner la durée de vie d'une donnée et borner son public sont deux gestes distincts : un seul ne clôt pas le sujet (art. 5.1.c).
 - ❌ Un `author_id` / `actor_id` en `ON DELETE SET NULL` laisse survivre le contenu de son auteur, anonyme : régime voulu pour du travail d'équipe, défendable seulement s'il est écrit ici et au registre.
-- ✅ Hébergement : Supabase, région `eu-west-1` (Irlande), dans l'UE. Sous-traitants : Supabase (hébergement), Vercel (diffusion), Sentry (erreurs), Stripe (paiement entreprise). Liste faisant foi : registre et `npm run check:subprocessors`.
+- ✅ Hébergement : Supabase, région `eu-west-1` (Irlande), dans l'UE. Sous-traitants : Supabase (hébergement), Vercel (diffusion), Sentry (erreurs), Stripe (paiement entreprise), Discord (alertes d'exploitation). Liste faisant foi : registre et `npm run check:subprocessors`.
 - ✅ Sentry : `beforeSend` retire emails et UUID avant envoi.
 
 ## Inventaire des données personnelles
@@ -15,7 +15,7 @@
 | Table | Données personnelles | Origine |
 |---|---|---|
 | `auth.users` | email, horodatages de connexion | Supabase Auth |
-| `profiles` | email, `display_name`, `avatar_url` | copie applicative |
+| `profiles` | email, `display_name`, `avatar_url`, `username`, interrupteur public et préférences de visibilité (mig. `269`) | copie applicative, saisie utilisateur |
 | `friends` | email, nom, avatar d'un TIERS, copiés dans la ligne d'un autre utilisateur | saisie utilisateur |
 | `friend_requests` | email du destinataire et de l'expéditeur | saisie utilisateur |
 | `subscriptions` | `stripe_customer_id`, `stripe_subscription_id` | Stripe |
@@ -28,6 +28,8 @@
 | `team_task_comments` | contenu libre + `author_id` | saisie utilisateur |
 | `team_task_activity` | `actor_id`, nature de l'action, horodatage | trace applicative |
 | `org_notifications` | `user_id`, `actor_id`, libellé de l'événement | trace applicative |
+| `profile_reports` | auteur et cible d'un signalement, motif, dates (mig. `269`) | saisie utilisateur |
+| `profile_moderation` | profil masqué, administrateur, date (mig. `269`) | action d'un admin |
 
 ## Effacement (art. 17)
 
@@ -45,6 +47,7 @@
 | `demo_devices` converti | 400 j | mig. `114` |
 | `user_activity_days` | 400 j | mig. `114`, portée par `touch_last_seen`, bornée à l'appelant (coût constant) |
 | `org_invitations` refusées | 30 j | pg_cron quotidien `cosmo-prune-declined-invitations` (mig. `112`) |
+| `profile_reports` traités | 1 an après traitement | pg_cron quotidien `cosmo-prune-profile-reports` (mig. `269`, non appliquée) |
 
 - 🔴 400 j est le plus petit seuil qui préserve la comparaison d'une année sur l'autre de `get_admin_stats`.
 - ❌ Ne pas purger les invitations acceptées (historique de composition de l'organisation, tombent avec le membre par `ON DELETE CASCADE`) ni en attente (action en cours).
