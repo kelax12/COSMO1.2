@@ -135,7 +135,7 @@ export class LocalStorageProfileRepository implements IProfileRepository {
     const username =
       typeof stored?.username === 'string' && usernameProblem(stored.username) === null
         ? stored.username
-        : availableUsername(usernameFromName(buildDemoUser().name), new Set(), () => 0.42);
+        : availableUsername(usernameFromName(buildDemoUser().name), new Set(), () => 42000);
     return { username, publicProfile: stored?.publicProfile === true, preferences: prefs };
   }
 

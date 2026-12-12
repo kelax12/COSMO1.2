@@ -2084,7 +2084,25 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "accept_friend_request_v2":
+            "_category_visibility":
+{ Args: { "p_category": string }; Returns: string
+                           },
+"_profile_habits":
+{ Args: { "p_levels": (string)[],"p_today": string,"p_user": string }; Returns: Json
+                           },
+"_profile_okrs":
+{ Args: { "p_levels": (string)[],"p_user": string }; Returns: Json
+                           },
+"_profile_tasks":
+{ Args: { "p_levels": (string)[],"p_user": string }; Returns: Json
+                           },
+"_weekly_stats":
+{ Args: { "p_now": string,"p_user": string }; Returns: Json
+                           },
+"_work_time_days":
+{ Args: { "p_today": string,"p_user": string }; Returns: Json
+                           },
+"accept_friend_request_v2":
 { Args: { "request_id": string }; Returns: {
               "avatar": string | null,
 "created_at": string | null,
@@ -2100,24 +2118,6 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
-"_category_visibility":
-{ Args: { "p_category": string }; Returns: string
-                           },
-"_profile_habits":
-{ Args: { "p_levels": string[],"p_today": string,"p_user": string }; Returns: Json
-                           },
-"_profile_okrs":
-{ Args: { "p_levels": string[],"p_user": string }; Returns: Json
-                           },
-"_profile_tasks":
-{ Args: { "p_levels": string[],"p_user": string }; Returns: Json
-                           },
-"_weekly_stats":
-{ Args: { "p_now": string,"p_user": string }; Returns: Json
-                           },
-"_work_time_days":
-{ Args: { "p_today": string,"p_user": string }; Returns: Json
-                           },
 "accept_shared_task":
 { Args: { "p_task_id": string }; Returns: undefined
                            },
@@ -2379,7 +2379,8 @@ isOneToOne: false
 "status": string,
 "subtasks": NonNullable<Json>,
 "updated_at": string,
-"user_id": string
+"user_id": string,
+"visibility": string | null
             }[]
                           SetofOptions: {
         from: "*"
@@ -2539,7 +2540,8 @@ isOneToOne: false
 "status": string,
 "subtasks": NonNullable<Json>,
 "updated_at": string,
-"user_id": string
+"user_id": string,
+"visibility": string | null
             }[]
                           SetofOptions: {
         from: "*"
@@ -2728,6 +2730,9 @@ isOneToOne: false
 "prune_declined_org_invitations":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
+"prune_handled_profile_reports":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "prune_processed_stripe_events":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
@@ -2909,7 +2914,8 @@ isOneToOne: false
 "schedule_history": NonNullable<Json>,
 "scheduled_days": (number)[] | null,
 "updated_at": string | null,
-"user_id": string
+"user_id": string,
+"visibility": string
             }
                           SetofOptions: {
         from: "*"
@@ -2946,7 +2952,8 @@ isOneToOne: false
 "status": string,
 "subtasks": NonNullable<Json>,
 "updated_at": string,
-"user_id": string
+"user_id": string,
+"visibility": string | null
             }
                           SetofOptions: {
         from: "*"
@@ -2978,7 +2985,8 @@ isOneToOne: false
 "status": string,
 "subtasks": NonNullable<Json>,
 "updated_at": string,
-"user_id": string
+"user_id": string,
+"visibility": string | null
             }
                           SetofOptions: {
         from: "*"

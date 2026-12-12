@@ -64,14 +64,24 @@ export function usernameFromName(name: string | null | undefined): string | null
   return base.length >= 3 ? base : null;
 }
 
-/** Aléa du suffixe `user_` : `crypto`, pas `Math.random` (pseudo non devinable, CodeQL js/insecure-randomness). */
-const cryptoRandom = (): number => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
+/**
+ * Suffixe `user_` : entier uniforme de 0 à 99 999 tiré par `crypto` (CodeQL
+ * js/insecure-randomness), par rejet au-delà du dernier multiple de 100 000
+ * (sans biais, CodeQL js/biased-cryptographic-random).
+ */
+function cryptoSuffix(): number {
+  const limit = 2 ** 32 - (2 ** 32 % 100000);
+  for (;;) {
+    const x = crypto.getRandomValues(new Uint32Array(1))[0];
+    if (x < limit) return x % 100000;
+  }
+}
 
-/** Premier pseudo libre : base, base2… ; sinon `user_` + 5 chiffres. `random` injecté pour les tests. */
+/** Premier pseudo libre : base, base2… ; sinon `user_` + 5 chiffres. `suffix` injecté pour les tests. */
 export function availableUsername(
   base: string | null,
   taken: ReadonlySet<string>,
-  random: () => number = cryptoRandom,
+  suffix: () => number = cryptoSuffix,
 ): string {
   if (base && /^[a-z0-9_]{3,17}$/.test(base)) {
     for (let i = 1; i <= 999; i++) {
@@ -80,7 +90,7 @@ export function availableUsername(
     }
   }
   for (;;) {
-    const tryName = `user_${String(Math.floor(random() * 100000)).padStart(5, '0')}`;
+    const tryName = `user_${String(suffix()).padStart(5, '0')}`;
     if (!taken.has(tryName)) return tryName;
   }
 }

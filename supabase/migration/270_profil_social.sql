@@ -336,6 +336,16 @@ CREATE TRIGGER tasks_visibility_owner_only
   BEFORE UPDATE OF visibility ON public.tasks
   FOR EACH ROW EXECUTE FUNCTION public.task_visibility_owner_only();
 
+-- Fonctions de trigger : jamais appelables en direct (mig. 064b, 094b).
+REVOKE ALL ON FUNCTION public.enforce_username_rules()     FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.assign_username_on_insert()  FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.set_initial_visibility()     FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.task_visibility_owner_only() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.enforce_username_rules()     FROM anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.assign_username_on_insert()  FROM anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.set_initial_visibility()     FROM anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.task_visibility_owner_only() FROM anon, authenticated;
+
 -- Niveau d'une catégorie : le sien, sinon celui de la plus proche parente
 -- réglée (profondeur bornée à 20). NULL si aucune n'est réglée.
 CREATE OR REPLACE FUNCTION public._category_visibility(p_category uuid)
@@ -385,6 +395,12 @@ ALTER TABLE public.profile_moderation ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.profile_reports    ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.profile_moderation FROM anon, authenticated;
 REVOKE ALL ON public.profile_reports    FROM anon, authenticated;
+
+-- Une suspension ne change jamais de compte (checklist mass-assignment V1).
+DROP TRIGGER IF EXISTS profile_moderation_prevent_user_id_change ON public.profile_moderation;
+CREATE TRIGGER profile_moderation_prevent_user_id_change
+  BEFORE UPDATE ON public.profile_moderation
+  FOR EACH ROW EXECUTE FUNCTION public.prevent_user_id_change();
 
 -- ─── 6. Calculs internes (DEFINER, aucun client ne les appelle) ────
 
