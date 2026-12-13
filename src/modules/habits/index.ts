@@ -31,6 +31,7 @@ export { SupabaseHabitsRepository } from './supabase.repository';
 // React Query hooks
 export {
   useHabits,
+  useLoadAllHabits,
   useCreateHabit,
   useUpdateHabit,
   useDeleteHabit,

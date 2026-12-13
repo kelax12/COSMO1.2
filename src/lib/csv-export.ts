@@ -188,7 +188,7 @@ export function exportTaskDependenciesCSV(dependencies: TaskDependency[], tasks:
 export function exportHabitsCSV(habits: Habit[]): void {
   // `icon` est un choix de la personne (`Habit.icon`, écrit par `mapToDb`), donc
   // portable au sens de l'article 20 : `npm run check:portability` le vérifie.
-  const headers = cols('id', 'name', 'description', 'frequency', 'durationMin', 'color', 'icon', 'completions', 'createdAt', 'scheduledDays', 'scheduleHistory');
+  const headers = cols('id', 'name', 'description', 'frequency', 'durationMin', 'color', 'icon', 'completions', 'completedDays', 'createdAt', 'scheduledDays', 'scheduleHistory');
   const rows = habits.map(h => {
     // ⚠️ `completionsTotal` d'abord : depuis la mig. 119, `h.completions` est
     // borné à une fenêtre glissante en mode Supabase. Compter dessus donnerait
@@ -201,10 +201,11 @@ export function exportHabitsCSV(habits: Habit[]): void {
     // deux totaux différents entre la démo et la production, dans un export
     // censé faire foi.
     const today = new Date().toLocaleDateString('en-CA');
-    const localCount = Object.entries(h.completions).filter(
-      ([day, done]) => done && /^\d{4}-\d{2}-\d{2}$/.test(day) && day <= today,
-    ).length;
-    const completionsCount = h.completionsTotal ?? localCount;
+    const days = Object.entries(h.completions)
+      .filter(([day, done]) => done && /^\d{4}-\d{2}-\d{2}$/.test(day) && day <= today)
+      .map(([day]) => day)
+      .sort();
+    const completionsCount = h.completionsTotal ?? days.length;
     return [
       h.id,
       h.name,
@@ -214,6 +215,9 @@ export function exportHabitsCSV(habits: Habit[]): void {
       h.color,
       h.icon,
       completionsCount,
+      // Les jours cochés eux-mêmes, pas seulement leur nombre : l'appelant passe
+      // l'historique complet (`fetchAllForExport`), jamais la fenêtre d'affichage.
+      days.join(' '),
       h.createdAt || '',
       // Jours prévus (mig. 254), choisis par la personne : 0 = dimanche, vide = tous les jours.
       (h.scheduledDays ?? []).join(' '),
@@ -411,8 +415,8 @@ export function exportListsCSV(lists: TaskList[]): void {
  * fonction, sinon l'export cesse silencieusement d'être complet.
  */
 /**
- * ✅ Tâches, événements et journal des KR : relus SANS plafond (pages de clé
- * enchaînées, `fetchAllByCursor`), tâches et événements au clic.
+ * ✅ Tâches, événements, jours cochés des habitudes et journal des KR : relus
+ * SANS plafond (pages de clé enchaînées, `fetchAllByCursor`), au clic sauf le journal.
  * ⚠️ PLAFOND restant : habitudes et OKR passent encore par `fetchAllPages`,
  * borné à `MAX_ROWS = 5000` ; au-delà, un toast et Sentry le signalent (cf.
  * `pagination.warning.ts`). Une ligne par habitude ou par objectif : la borne

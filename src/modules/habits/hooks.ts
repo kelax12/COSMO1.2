@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from '@/lib/toast';
 import { getHabitsRepository } from '@/lib/repository.factory';
@@ -30,6 +31,12 @@ export const useHabits = () => {
     queryFn: () => withTimeout(repository.fetchHabits(), 10_000),
     staleTime: 1000 * 60 * 2, // 2 minutes — les habitudes se cochent souvent
   });
+};
+
+/** Lecture complète au clic pour l'export de portabilité (historique sans fenêtre). */
+export const useLoadAllHabits = () => {
+  const repository = useHabitsRepository();
+  return useCallback(() => repository.fetchAllForExport(), [repository]);
 };
 
 /**

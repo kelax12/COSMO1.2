@@ -6,7 +6,7 @@ import React, { Suspense, lazy, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Download, FileSpreadsheet, FileUp } from 'lucide-react';
 import { useTaskCount, useLoadAllTasks, useTaskDependencies } from '@/modules/tasks';
-import { useHabits } from '@/modules/habits';
+import { useHabits, useLoadAllHabits } from '@/modules/habits';
 import { useEventsCount, useLoadAllEvents } from '@/modules/events';
 import { useOkrs } from '@/modules/okrs';
 import { useCategories } from '@/modules/categories';
@@ -47,7 +47,10 @@ export function DataTab() {
   // Le graphe « bloquée par » (mig. 132) est saisi par la personne : il est dû
   // au titre de l'article 20 au même titre que les tâches qu'il ordonne.
   const { data: taskDependencies = [] } = useTaskDependencies();
+  // Le compteur lit la liste affichée ; l'export relit tout l'historique au clic
+  // (`get_my_habits` ne rend que les 400 derniers jours cochés).
   const { data: habits = [] } = useHabits();
+  const loadAllHabits = useLoadAllHabits();
   // PER-01 : le compteur lit `countAll` (aucune ligne rapatriée) ; l'export relit tout au clic.
   const { data: eventsCount = 0 } = useEventsCount();
   const loadAllEvents = useLoadAllEvents();
@@ -78,7 +81,7 @@ export function DataTab() {
   const exports: { label: string; icon: React.ElementType; count: number; run: () => void | Promise<void> }[] = [
     { label: t('data.tasks'), icon: FileSpreadsheet, count: taskCount, run: async () => { const tasks = await loadAllTasks(); exportTasksCSV(tasks); toast.success(t('data.tasksExported', { count: tasks.length })); } },
     { label: t('data.taskDependencies'), icon: FileSpreadsheet, count: taskDependencies.length, run: async () => { exportTaskDependenciesCSV(taskDependencies, await loadAllTasks()); toast.success(t('data.taskDependenciesExported', { count: taskDependencies.length })); } },
-    { label: t('data.habits'), icon: FileSpreadsheet, count: habits.length, run: () => { exportHabitsCSV(habits); toast.success(t('data.habitsExported', { count: habits.length })); } },
+    { label: t('data.habits'), icon: FileSpreadsheet, count: habits.length, run: async () => { const all = await loadAllHabits(); exportHabitsCSV(all); toast.success(t('data.habitsExported', { count: all.length })); } },
     { label: t('data.events'), icon: FileSpreadsheet, count: eventsCount, run: async () => { const all = await loadAllEvents(); exportEventsCSV(all); toast.success(t('data.eventsExported', { count: all.length })); } },
     { label: t('data.okrs'), icon: FileSpreadsheet, count: okrs.length, run: () => { exportOKRsCSV(okrs); toast.success(t('data.okrsExported', { count: okrs.length })); } },
     { label: t('data.categories'), icon: FileSpreadsheet, count: categories.length, run: () => { exportCategoriesCSV(categories); toast.success(t('data.categoriesExported', { count: categories.length })); } },
@@ -89,12 +92,12 @@ export function DataTab() {
   ];
 
   const handleExportAll = async () => {
-    const [tasks, allEvents] = await Promise.all([loadAllTasks(), loadAllEvents()]);
-    exportAllCSV({ tasks, taskDependencies, habits, events: allEvents, okrs, categories, lists, krCompletions, orgRoles, profile });
+    const [tasks, allEvents, allHabits] = await Promise.all([loadAllTasks(), loadAllEvents(), loadAllHabits()]);
+    exportAllCSV({ tasks, taskDependencies, habits: allHabits, events: allEvents, okrs, categories, lists, krCompletions, orgRoles, profile });
     toast.success(t('data.exportingAll'), {
       description: t('data.exportingAllHint', {
         count:
-          tasks.length + taskDependencies.length + habits.length + allEvents.length + okrs.length
+          tasks.length + taskDependencies.length + allHabits.length + allEvents.length + okrs.length
           + categories.length + lists.length + krCompletions.length + orgRoles.length,
       }),
     });

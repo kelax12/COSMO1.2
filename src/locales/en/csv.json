@@ -37,6 +37,7 @@
     "frequency": "Frequency",
     "color": "Color",
     "completions": "Completions",
+    "completedDays": "Checked days",
     "title": "Title",
     "start": "Start",
     "end": "End",

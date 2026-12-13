@@ -56,7 +56,7 @@
 ## Accès et portabilité (art. 15 et 20)
 
 - ✅ Export CSV : `src/lib/csv-export.ts`, onglet Données des Paramètres ; les tables exportées et les tables déclarées hors export sont mesurées par `npm run check:portability`. L'export couvre notamment les dépendances entre tâches personnelles (`task_dependencies`), le journal des résultats clés (`kr_completions`, lu en entier par `getAllForExport`, paginé, jamais borné aux 500 lignes du tableau de bord) et les rôles reçus dans une organisation (`org_member_roles`).
-- 🔴 Une optimisation de lecture énumère ses consommateurs AVANT d'être appliquée, et tout export de données personnelles est un consommateur critique : un chiffre faux dans un export est une réponse inexacte à l'exercice d'un droit. Exemple : `habits.completions` est borné à 400 jours à la lecture (mig. `119`), l'export utilise `completionsTotal`, agrégat serveur sur l'historique entier.
+- 🔴 Une optimisation de lecture énumère ses consommateurs AVANT d'être appliquée, et tout export de données personnelles est un consommateur critique : un chiffre faux dans un export est une réponse inexacte à l'exercice d'un droit. Exemple : `habits.completions` est borné à 400 jours à la lecture (mig. `119`), l'export relit donc tout `habit_completions` au clic (`fetchAllForExport`) et sort chaque jour coché.
 - 🔴 La RLS ne suffit pas pour `org_member_roles` : la policy SELECT (`is_org_member(org_id)`) rend les attributions de TOUS les membres ; le filtre vit dans `getMyAssignments` (`.eq('user_id', moi)`), verrouillé par `src/lib/csv-export.kr-roles.test.ts`. ❌ Ne jamais exporter `getAssignments(orgId)`. `granted_by` ne sort pas (il désigne un tiers).
 
 ## Autres garanties en place

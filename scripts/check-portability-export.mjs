@@ -122,8 +122,8 @@ const EXPORTS = {
       updated_at: 'Métadonnée technique.',
     },
   },
-  // Mig. 256 : seule source des jours cochés, en-tête `completions` de l'export des habitudes.
-  habit_completions: { fonction: 'exportHabitsCSV', exporte: { day: 'completions' }, exclu: {
+  // Mig. 256 : seule source des jours cochés, en-tête `completedDays` (chaque jour, historique complet).
+  habit_completions: { fonction: 'exportHabitsCSV', exporte: { day: 'completedDays' }, exclu: {
     habit_id: "Chaque jour sort sur la ligne de son habitude.", user_id: 'Identifiant interne du compte.',
     created_at: "Métadonnée technique (heure d'écriture de la coche), pas une donnée fournie." } },
   events: {

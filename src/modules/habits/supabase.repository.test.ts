@@ -309,3 +309,45 @@ describe('SupabaseHabitsRepository — fuseau (clés gelées, p_today du client)
     expect(seen).toEqual(['2026-11-16', '2026-11-15']);
   });
 });
+
+// Export de portabilité (RGPD art. 20) : `get_my_habits` ne rend que la fenêtre
+// d'affichage, l'export relit TOUT `habit_completions`, page de clé par page de clé.
+describe('SupabaseHabitsRepository.fetchAllForExport', () => {
+  const uid = '11111111-1111-4111-8111-111111111111';
+  const page = (n: number, from: number) =>
+    Array.from({ length: n }, (_, i) => ({ habit_id: 'h1', day: `2020-${String(Math.floor((from + i) / 28) % 12 + 1).padStart(2, '0')}-${String((from + i) % 28 + 1).padStart(2, '0')}` }));
+
+  it('rend tout l historique, au-dela de la fenetre et sur plusieurs pages', async () => {
+    supabaseMock.queueRpc('get_my_habits', { data: [row, { ...row, id: 'h2' }] });
+    const first = page(1000, 0);
+    supabaseMock.queueTable('habit_completions', { data: first });
+    supabaseMock.queueTable('habit_completions', { data: [{ habit_id: 'h1', day: '2026-12-01' }, { habit_id: 'h2', day: '2019-01-01' }] });
+
+    const habits = await repo.fetchAllForExport();
+
+    const h1 = habits.find((h) => h.id === 'h1')!;
+    expect(Object.keys(h1.completions)).toHaveLength(new Set([...first.map((r) => r.day), '2026-12-01']).size);
+    expect(habits.find((h) => h.id === 'h2')!.completions).toEqual({ '2019-01-01': true });
+    // Lecture personnelle explicite, ordre de clé stable, page suivante après la dernière clé lue.
+    expect(supabaseMock.argsOf('habit_completions', 'eq')).toEqual(['user_id', uid]);
+    expect(supabaseMock.argsOf('habit_completions', 'limit')).toEqual([1000]);
+    expect(supabaseMock.argsOf('habit_completions', 'or')).toBeUndefined();
+    const last = first[first.length - 1];
+    expect(supabaseMock.argsOf('habit_completions', 'or', 1)).toEqual([
+      `habit_id.gt.h1,and(habit_id.eq.h1,day.gt.${last.day})`,
+    ]);
+  });
+
+  it('une habitude sans jour coche sort avec une carte vide', async () => {
+    supabaseMock.queueRpc('get_my_habits', { data: [row] });
+    supabaseMock.queueTable('habit_completions', { data: [] });
+    const [habit] = await repo.fetchAllForExport();
+    expect(habit.completions).toEqual({});
+  });
+
+  it('sans session : refus, aucune lecture', async () => {
+    supabaseMock.user = null;
+    await expect(repo.fetchAllForExport()).rejects.toMatchObject({ code: 'not_authenticated' });
+    expect(supabaseMock.queries.filter((q) => q.table === 'habit_completions')).toHaveLength(0);
+  });
+});

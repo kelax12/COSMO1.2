@@ -116,6 +116,11 @@ export class LocalStorageHabitsRepository implements IHabitsRepository {
     return this.getHabits();
   }
 
+  /** La démo garde tout l'historique : même lecture que `fetchHabits`. */
+  async fetchAllForExport(): Promise<Habit[]> {
+    return this.getHabits();
+  }
+
   async createHabit(input: CreateHabitInput, options?: CreateOptions): Promise<Habit> {
     assertFrequency(input.frequency);
     const habits = this.getHabits();

@@ -14,4 +14,9 @@ export interface IHabitsRepository {
   deleteHabit(id: string): Promise<void>;
   toggleCompletion(id: string, date: string): Promise<Habit>;
   getPage(params?: PaginationParams): Promise<PaginatedResult<Habit>>;
+  /**
+   * Les habitudes avec TOUT leur historique de jours cochés, pour l'export de
+   * portabilité (RGPD art. 20). `fetchHabits` ne rend que la fenêtre d'affichage.
+   */
+  fetchAllForExport(): Promise<Habit[]>;
 }

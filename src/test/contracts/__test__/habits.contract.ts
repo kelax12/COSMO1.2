@@ -149,6 +149,13 @@ export function habitsContract(side: string, make: () => Promise<HabitsContractC
       expect(read.completionsTotal ?? Object.values(read.completions).filter(Boolean).length).toBe(450);
     });
 
+    contractCase(opts, 'l’export de portabilité rend chaque jour coché, au-delà de la fenêtre de 400 jours', async () => {
+      const completions = serie(450);
+      const created = await repo.createHabit(input({ completions }));
+      const exported = (await repo.fetchAllForExport()).find((h) => h.id === created.id)!;
+      expect(Object.keys(exported.completions).filter((d) => exported.completions[d]).sort()).toEqual(Object.keys(completions).sort());
+    });
+
     contractCase(opts, 'des jours ajoutés autour d’une série la prolongent ou la coupent, des deux côtés', async () => {
       const created = await repo.createHabit(input({ completions: serie(5, 2) }));
       // Hier manque : la série en cours est nulle (elle finit avant-hier).

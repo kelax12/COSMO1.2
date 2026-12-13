@@ -8,7 +8,7 @@ import { HabitRow, mapHabitFromDb, mapHabitToDb } from './mappers';
 import { checkedDays } from './completion-days';
 import { PaginationParams, PaginatedResult, DEFAULT_PAGE_SIZE, assertValidCursor } from '@/lib/pagination.types';
 import { warnIfTruncated } from '@/lib/pagination.warning';
-import { fetchAllPages, MAX_ROWS } from '@/lib/fetch-all-pages';
+import { fetchAllByCursor, fetchAllPages, MAX_ROWS, PAGE_SIZE } from '@/lib/fetch-all-pages';
 import { asInsert } from '@/lib/db-contract';
 
 /**
@@ -22,6 +22,12 @@ import { asInsert } from '@/lib/db-contract';
  * jour ajouté, par habitude. La RPC plafonne de toute façon à 3 650.
  */
 const HABIT_WINDOW_DAYS = 400;
+
+/** Une ligne de `habit_completions`, et la clé de page de sa relecture complète. */
+interface CompletionKey {
+  habit_id: string;
+  day: string;
+}
 
 /**
  * « Aujourd'hui » du point de vue de l'UTILISATEUR, au format `YYYY-MM-DD`.
@@ -123,6 +129,36 @@ export class SupabaseHabitsRepository implements IHabitsRepository {
       nextCursor: hasMore && lastItem ? lastItem.id : null,
       nextCursorDate: hasMore && lastItem ? lastItem.created_at ?? null : null,
     };
+  }
+
+  /**
+   * Habitudes + historique COMPLET relu dans `habit_completions` (pages de clé
+   * `(habit_id, day)`, sans plafond) : `get_my_habits` ne rend que les
+   * `HABIT_WINDOW_DAYS` derniers jours, l'export de portabilité les doit tous.
+   */
+  async fetchAllForExport(): Promise<Habit[]> {
+    if (!supabase) throw new Error('Supabase not configured');
+    const db = supabase;
+    const user = await getCurrentUser();
+    if (!user) throw makeApiError('not_authenticated');
+    const [habits, rows] = await Promise.all([
+      this.fetchHabits(),
+      fetchAllByCursor<CompletionKey, CompletionKey>(async (cursor) => {
+        let query = db.from('habit_completions').select('habit_id, day').eq('user_id', user.id);
+        if (cursor) query = query.or(`habit_id.gt.${cursor.habit_id},and(habit_id.eq.${cursor.habit_id},day.gt.${cursor.day})`);
+        const { data, error } = await query.order('habit_id').order('day').limit(PAGE_SIZE);
+        if (error) throw normalizeApiError(error);
+        const page = (data ?? []) as CompletionKey[];
+        return { rows: page, next: page.length < PAGE_SIZE ? null : page[page.length - 1] };
+      }, (a, b) => a.habit_id === b.habit_id && a.day === b.day),
+    ]);
+    const days = new Map<string, Record<string, boolean>>();
+    for (const { habit_id, day } of rows) {
+      const map = days.get(habit_id) ?? {};
+      map[day] = true;
+      days.set(habit_id, map);
+    }
+    return habits.map((habit) => ({ ...habit, completions: days.get(habit.id) ?? {} }));
   }
 
   async createHabit(input: CreateHabitInput, options?: CreateOptions): Promise<Habit> {
