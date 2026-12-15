@@ -554,7 +554,8 @@
   },
   "switcher": {
     "myOrgs": "My companies",
-    "createOrJoin": "Create or join"
+    "createOrJoin": "Create or join",
+    "change": "{{name}}, switch company"
   },
   "settingsCard": {
     "loading": "Loading…",

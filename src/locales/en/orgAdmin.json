@@ -978,7 +978,6 @@
     "dangerZone": "Danger zone",
     "dangerHint": "Permanently deletes the company, its projects, OKRs and teams.",
     "transferOwnership": "Transfer ownership",
-    "editProfile": "Edit the company profile",
     "memberCount_one": "{{count}} member",
     "memberCount_other": "{{count}} members",
     "memberCountDot_one": "{{count}} member.",

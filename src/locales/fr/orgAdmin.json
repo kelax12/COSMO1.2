@@ -1047,7 +1047,6 @@
     "dangerZone": "Zone de danger",
     "dangerHint": "Supprime définitivement l'entreprise, ses projets, OKR et équipes.",
     "transferOwnership": "Transférer la propriété",
-    "editProfile": "Modifier le profil de l'entreprise",
     "memberCount_one": "{{count}} membre",
     "memberCount_many": "{{count}} de membres",
     "memberCount_other": "{{count}} membres",

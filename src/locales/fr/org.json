@@ -585,7 +585,8 @@
   },
   "switcher": {
     "myOrgs": "Mes entreprises",
-    "createOrJoin": "Créer ou rejoindre"
+    "createOrJoin": "Créer ou rejoindre",
+    "change": "{{name}}, changer d'entreprise"
   },
   "settingsCard": {
     "loading": "Chargement…",

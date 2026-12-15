@@ -1,7 +1,6 @@
 import { Suspense, useEffect, useState } from 'react';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import { markOrgSeen, useOrgBadges } from '@/lib/hooks/use-org-notifications';
-import { Building2, Pencil } from 'lucide-react';
 import { useOrgShortcuts } from '@/components/organization/org-page.hooks';
 import { useAuth, type User } from '@/modules/auth/AuthContext';
 import {
@@ -17,7 +16,7 @@ import {
 import { ENTERPRISE_BILLING_ENFORCED } from '@/modules/billing/premium-config';
 import { useOrgSubscription } from '@/modules/billing/org-billing.hooks';
 import { isQuotaReached, effectiveQuota, needsPaymentAttention, isOverQuota, membersOverQuota, sectionOpenWhileOverQuota } from '@/modules/billing/org-billing.logic';
-import { PageHeading } from '@/components/ui/typography';
+import OrgPageHeader from '@/components/organization/OrgPageHeader';
 import { MobileHeader } from '@/components/mobile';
 import OrgNotificationsBell from '@/components/organization/OrgNotificationsBell';
 import OrgTabBadge from '@/components/organization/OrgTabBadge';
@@ -160,50 +159,23 @@ function useOrgNavItems(
   });
 }
 
-/** En-tête desktop (rendu historique, inchangé). */
-function OrgDesktopHeader({ org, members, isAdmin, onEdit }: {
-  org: MyOrganization;
-  members: OrgMember[];
-  isAdmin: boolean;
-  onEdit: () => void;
-}) {
-  const { t: tOrgAdmin, tp: tpOrgAdmin } = useT('orgAdmin');
+/**
+ * En-tête desktop : l'organisation en fil d'Ariane (sélecteur si plusieurs),
+ * la section ouverte en titre. Le profil se modifie dans Paramètres, qui est
+ * une section. La cloche lit `org_notifications`, alimentée côté serveur.
+ */
+function OrgDesktopHeader({ org, members, tab }: { org: MyOrganization; members: OrgMember[]; tab: OrgTab }) {
+  const { t } = useT('org');
+  const { tp: tpOrgAdmin } = useT('orgAdmin');
+  const title = tab === 'billing'
+    ? t('settingsCard.billing')
+    : t(ORG_SECTIONS.find((s) => s.id === tab)?.labelKey ?? 'tabs.overview');
   return (
-    <header className="hidden md:flex flex-wrap items-center gap-3 mb-6">
-      <div className="w-12 h-12 rounded-2xl bg-[rgb(var(--color-hover))] border border-[rgb(var(--color-border))] flex items-center justify-center text-[rgb(var(--color-text-primary))] shrink-0 overflow-hidden">
-        {org.avatarUrl ? (
-          <img src={org.avatarUrl} alt="" className="w-full h-full object-cover" />
-        ) : (
-          <Building2 size={24} aria-hidden="true" />
-        )}
-      </div>
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          <PageHeading variant="compact" className="truncate">{org.name}</PageHeading>
-          {isAdmin && (
-            <button
-              type="button"
-              onClick={onEdit}
-              aria-label={tOrgAdmin('page.editProfile')}
-              className="w-7 h-7 rounded-lg flex items-center justify-center text-[rgb(var(--color-text-muted))] hover:text-[rgb(var(--color-accent))] hover:bg-[rgb(var(--color-hover))] transition-colors shrink-0"
-            >
-              <Pencil size={14} aria-hidden="true" />
-            </button>
-          )}
-        </div>
-        <p className="text-sm text-[rgb(var(--color-text-muted))] truncate">
-          {tpOrgAdmin('page.memberCount', members.length)}
-          {org.industry ? ` · ${org.industry}` : ''}
-        </p>
-        {org.description && (
-          <p className="text-xs text-[rgb(var(--color-text-secondary))] mt-0.5 line-clamp-1">{org.description}</p>
-        )}
-      </div>
-      {/* Le forfait n'est pas dans l'en-tête : le propriétaire le trouve dans
-          Paramètres (`OrgSettingsSection`, « Forfait et facturation »). */}
-      {/* La cloche lit `org_notifications`, alimentée côté serveur. */}
-      <OrgNotificationsBell orgId={org.id} members={members} />
-    </header>
+    <OrgPageHeader
+      title={title}
+      meta={`${tpOrgAdmin('page.memberCount', members.length)}${org.industry ? ` · ${org.industry}` : ''}`}
+      actions={<OrgNotificationsBell orgId={org.id} members={members} />}
+    />
   );
 }
 
@@ -496,7 +468,7 @@ function OrgWorkspace({ org: myOrg, user, urlTab, teamId, setTab, isDemo, arrive
         actions={<OrgNotificationsBell orgId={myOrg.id} members={members} />}
       />
 
-      <OrgDesktopHeader org={myOrg} members={members} isAdmin={isAdmin} onEdit={() => setTab('settings')} />
+      <OrgDesktopHeader org={myOrg} members={members} tab={tab} />
 
       <OrgSubscriptionBanners
         orgId={myOrg.id}

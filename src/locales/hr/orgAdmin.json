@@ -1047,7 +1047,6 @@
     "dangerZone": "Opasna zona",
     "dangerHint": "Trajno briše tvrtku, njezine projekte, OKR-ove i timove.",
     "transferOwnership": "Prenesi vlasništvo",
-    "editProfile": "Uredi profil tvrtke",
     "memberCount_one": "{{count}} član",
     "memberCount_few": "{{count}} člana",
     "memberCount_other": "{{count}} članova",

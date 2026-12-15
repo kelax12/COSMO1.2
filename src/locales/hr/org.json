@@ -585,7 +585,8 @@
   },
   "switcher": {
     "myOrgs": "Moje tvrtke",
-    "createOrJoin": "Izradite ili se pridružite"
+    "createOrJoin": "Izradite ili se pridružite",
+    "change": "{{name}}, promijeni tvrtku"
   },
   "settingsCard": {
     "loading": "Učitavanje…",
