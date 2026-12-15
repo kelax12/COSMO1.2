@@ -39,6 +39,7 @@ import { formatDate, formatTime } from '@/i18n/format';
 import { useStatCards } from './dashboard/useStatCards';
 import { deadlineDayKey } from '@/lib/deadline';
 import { useT } from '@/i18n/useT';
+import { useIsDemo } from '@/lib/app-mode.store';
 import { VIEW_MODES, type ViewMode } from '@/lib/view-mode';
 import ApercuWidgetGrid from '@/components/organization/ApercuWidgetGrid';
 import { baseWidgetId, type WidgetSize } from '@/components/organization/apercu-widgets';
@@ -52,9 +53,11 @@ const ReviewWidget = React.lazy(() => import('@/components/dashboard-widgets/Tea
 import type { WidgetCatalog } from '@/components/organization/widget-catalog';
 import {
   DASHBOARD_WIDGET_DEFS,
+  DEMO_DASHBOARD_LAYOUT,
+  dashboardUserKey,
+  isDashboardWidgetOffered,
   loadDashboardLayout,
   loadOkrChoices,
-  ORG_ONLY_WIDGETS,
   loadHabitsView,
   saveHabitsView,
   defaultHabitsView,
@@ -138,16 +141,14 @@ const DashboardPage: React.FC = () => {
   const { container: containerVariants, item: itemVariants } = useRevealVariants(20);
   const reduceMotion = useReducedMotion();
 
-
-  const userKey = authUser?.id ?? 'demo';
-  const [layout, setLayout] = useState<DashboardPlaced[]>(() => loadDashboardLayout(userKey));
+  const isDemo = useIsDemo(), userKey = dashboardUserKey(authUser?.id, isDemo);
+  const [layout, setLayout] = useState<DashboardPlaced[]>(() => loadDashboardLayout(userKey, isDemo ? DEMO_DASHBOARD_LAYOUT : undefined));
   const onLayoutChange = (next: DashboardPlaced[]) => {
     setLayout(next);
     saveDashboardLayout(userKey, next);
   };
   const catalog = useMemo<WidgetCatalog<DashboardWidgetId>>(() => ({
-    // « Aujourd'hui » unifié n'a de sens qu'avec une deuxième source de tâches.
-    defs: DASHBOARD_WIDGET_DEFS.filter((d) => !ORG_ONLY_WIDGETS.has(d.id as BaseDashboardWidgetId) || !!activeOrg),
+    defs: DASHBOARD_WIDGET_DEFS.filter((d) => isDashboardWidgetOffered(d.id as BaseDashboardWidgetId, !!activeOrg, isDemo)),
     name: (id) => t(`widgets.names.${baseWidgetId(id) as BaseDashboardWidgetId}`),
     desc: (id) => t(`widgets.desc.${baseWidgetId(id) as BaseDashboardWidgetId}`),
     // Personnels d'abord, professionnels ensuite (membres d'une entreprise seulement).
@@ -155,7 +156,7 @@ const DashboardPage: React.FC = () => {
       { id: 'perso', label: t('widgets.groups.perso') },
       ...(activeOrg ? [{ id: 'pro', label: t('widgets.groups.pro') }] : []),
     ],
-  }), [activeOrg, t]);
+  }), [activeOrg, isDemo, t]);
 
   const [okrChoices, setOkrChoices] = useState<Record<string, string>>(() => loadOkrChoices(userKey));
   const onOkrSelect = (instanceId: string, okrId: string) => {

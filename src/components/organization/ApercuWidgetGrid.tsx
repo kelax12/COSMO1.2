@@ -263,7 +263,7 @@ const ApercuWidgetGrid = <Id extends string>({ layout: saved, onChange: save, re
                 data-testid="apercu-edit"
                 // Bouton discret, dashboard perso ET Aperçu entreprise (maquette 3,
                 // ; même fonctionnalité, même bouton).
-                className={`${toolbarButton} px-3 font-medium text-[rgb(var(--color-text-secondary))] hover:text-[rgb(var(--color-text-primary))] hover:bg-[rgb(var(--color-hover))]`}
+                className={`${toolbarButton} px-3 font-medium border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] text-[rgb(var(--color-text-secondary))] hover:text-[rgb(var(--color-text-primary))] hover:bg-[rgb(var(--color-hover))]`}
                 aria-label={t('apercu.widgets.edit')}
               >
                 <Pencil size={15} aria-hidden="true" />

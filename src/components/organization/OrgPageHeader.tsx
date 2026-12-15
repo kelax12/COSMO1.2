@@ -22,8 +22,8 @@ interface OrgPageHeaderProps {
 }
 
 /**
- * En-tête desktop de l'espace entreprise : l'organisation en fil d'Ariane
- * (sélecteur), la section ouverte en titre.
+ * En-tête desktop de l'espace entreprise, sur une ligne : la section ouverte
+ * en titre, l'organisation (sélecteur), son effectif et les actions.
  */
 const OrgPageHeader: React.FC<OrgPageHeaderProps> = ({ title, meta, actions }) => {
   const { activeOrg } = useActiveOrganization();
@@ -39,24 +39,24 @@ const OrgPageHeader: React.FC<OrgPageHeaderProps> = ({ title, meta, actions }) =
     </>
   );
 
+  // Une seule ligne : la section en titre, puis l'organisation (sélecteur),
+  // son effectif et la cloche, regroupés à droite.
   return (
-    <header className="hidden md:flex items-end gap-3 mt-3 mb-7">
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2 text-sm text-[rgb(var(--color-text-muted))] mb-2.5 min-w-0">
-          <Suspense fallback={<span className={TRIGGER}>{orgLabel}</span>}>
-            <OrgSwitcherMenu triggerClassName={TRIGGER}>{orgLabel}</OrgSwitcherMenu>
-          </Suspense>
-          <span aria-hidden="true">·</span>
-          <span className="truncate">{meta}</span>
-        </div>
-        {/* Nom accessible « Aperçu, Nova Studio » : le fil d'Ariane est visuel,
-            le titre garde l'organisation pour qui n'en lit que le titre. */}
-        <PageHeading variant="compact" className="truncate tracking-tight">
-          {title}
-          <span className="sr-only">, {activeOrg.name}</span>
-        </PageHeading>
+    <header className="hidden md:flex items-center gap-4 mt-3 mb-2">
+      {/* Nom accessible « Aperçu, Nova Studio » : le titre garde
+          l'organisation pour qui n'en lit que le titre. */}
+      <PageHeading variant="compact" className="truncate tracking-tight">
+        {title}
+        <span className="sr-only">, {activeOrg.name}</span>
+      </PageHeading>
+      <div className="ml-auto flex items-center gap-2 text-sm text-[rgb(var(--color-text-muted))] min-w-0">
+        <Suspense fallback={<span className={TRIGGER}>{orgLabel}</span>}>
+          <OrgSwitcherMenu triggerClassName={TRIGGER}>{orgLabel}</OrgSwitcherMenu>
+        </Suspense>
+        <span aria-hidden="true">·</span>
+        <span className="truncate">{meta}</span>
+        {actions && <span className="ml-1 shrink-0">{actions}</span>}
       </div>
-      {actions}
     </header>
   );
 };

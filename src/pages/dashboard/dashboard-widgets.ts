@@ -50,12 +50,29 @@ export const DEFAULT_DASHBOARD_LAYOUT: readonly DashboardPlaced[] = [
   { id: 'okrs', size: 'medium' },
 ];
 
+/** Mode démo (décision d'Axel) : pas de graphique Statistiques, quatre widgets moyens. */
+export const DEMO_HIDDEN_DASHBOARD_WIDGETS: ReadonlySet<BaseDashboardWidgetId> = new Set(['stats']);
+export const DEMO_DASHBOARD_LAYOUT: readonly DashboardPlaced[] = [
+  { id: 'today', size: 'medium' },
+  { id: 'habits', size: 'medium' },
+  { id: 'priorityTasks', size: 'medium' },
+  { id: 'okrs', size: 'medium' },
+];
+
+/** Proposé au catalogue : « Aujourd'hui » unifié n'a de sens qu'avec une organisation ; la démo masque les siens. */
+export const isDashboardWidgetOffered = (id: BaseDashboardWidgetId, hasOrg: boolean, isDemo: boolean): boolean =>
+  (!ORG_ONLY_WIDGETS.has(id) || hasOrg) && !(isDemo && DEMO_HIDDEN_DASHBOARD_WIDGETS.has(id));
+
+/** En démo, clé à part : une disposition gardée d'avant ne masque pas celle de la démo. */
+export const dashboardUserKey = (userId: string | undefined, isDemo: boolean): string =>
+  isDemo ? `${userId ?? 'demo'}:demo-v2` : userId ?? 'demo';
+
 const storageKey = (userId: string) => `cosmo_dashboard_layout_v1:${userId}`;
 
-export function loadDashboardLayout(userId: string): DashboardPlaced[] {
+export function loadDashboardLayout(userId: string, fallback: readonly DashboardPlaced[] = DEFAULT_DASHBOARD_LAYOUT): DashboardPlaced[] {
   const raw = safeGetItem(storageKey(userId));
   const parsed = raw ? sanitizeLayoutIn(DASHBOARD_WIDGET_DEFS, safeParse<unknown>(raw)) : null;
-  return parsed ?? [...DEFAULT_DASHBOARD_LAYOUT];
+  return parsed ?? [...fallback];
 }
 
 export function saveDashboardLayout(userId: string, layout: readonly DashboardPlaced[]): void {
