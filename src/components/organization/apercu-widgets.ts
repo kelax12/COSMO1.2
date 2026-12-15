@@ -74,7 +74,7 @@ export const WIDGET_DEFS: readonly WidgetDef[] = [
 ];
 
 /**
- * Widgets retirés en mode démo (décision d'Axel, 2026-12-15) : absents de la
+ * Widgets retirés en mode démo (décision d'Axel) : absents de la
  * page d'ajout, des modèles et de la disposition affichée.
  */
 export const DEMO_HIDDEN_WIDGETS: ReadonlySet<WidgetId> = new Set<WidgetId>(['invitations', 'unassigned', 'orgEvents', 'orgHealth']);

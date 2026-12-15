@@ -150,7 +150,7 @@
     },
     "src/components/organization/MyWorkSections.tsx": {
       "complexity": [26],
-      "max-lines-per-function": [229]
+      "max-lines-per-function": [222]
     },
     "src/components/organization/MyWorkTab.tsx": {
       "complexity": [27]
