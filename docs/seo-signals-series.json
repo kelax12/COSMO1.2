@@ -786,6 +786,192 @@
         "tronque": false
       },
       "rouges": []
+    },
+    {
+      "date": "2026-12-15",
+      "periode": {
+        "debut": "2026-11-15",
+        "fin": "2026-12-12"
+      },
+      "gsc": {
+        "propriete": "sc-domain:thecosmo.app",
+        "toutes": {
+          "clics": 30,
+          "impressions": 1707,
+          "ctr": 0.0176,
+          "position": 25.9
+        },
+        "non_marque": {
+          "clics": 0,
+          "impressions": 606,
+          "ctr": 0,
+          "position": 46.8
+        },
+        "requetes_non_marque": [
+          {
+            "requete": "kpi smart",
+            "clics": 0,
+            "impressions": 31,
+            "position": 44.9
+          },
+          {
+            "requete": "eisenhower mátrix",
+            "clics": 0,
+            "impressions": 25,
+            "position": 84.8
+          },
+          {
+            "requete": "to do liste en ligne",
+            "clics": 0,
+            "impressions": 22,
+            "position": 19.2
+          },
+          {
+            "requete": "modèle rapport hebdomadaire",
+            "clics": 0,
+            "impressions": 21,
+            "position": 34.6
+          },
+          {
+            "requete": "routine du matin",
+            "clics": 0,
+            "impressions": 21,
+            "position": 69.1
+          },
+          {
+            "requete": "marketing okr template",
+            "clics": 0,
+            "impressions": 19,
+            "position": 21.7
+          },
+          {
+            "requete": "okr template free download",
+            "clics": 0,
+            "impressions": 19,
+            "position": 90.6
+          },
+          {
+            "requete": "weekly review template",
+            "clics": 0,
+            "impressions": 17,
+            "position": 44.4
+          },
+          {
+            "requete": "eisenhower matrix",
+            "clics": 0,
+            "impressions": 14,
+            "position": 68.4
+          },
+          {
+            "requete": "okr in practice",
+            "clics": 0,
+            "impressions": 14,
+            "position": 81
+          },
+          {
+            "requete": "okrs for marketing team examples",
+            "clics": 0,
+            "impressions": 14,
+            "position": 18.6
+          },
+          {
+            "requete": "time block planner",
+            "clics": 0,
+            "impressions": 14,
+            "position": 14.5
+          },
+          {
+            "requete": "marketing okr examples",
+            "clics": 0,
+            "impressions": 13,
+            "position": 15.7
+          },
+          {
+            "requete": "to do list en ligne",
+            "clics": 0,
+            "impressions": 12,
+            "position": 12.2
+          },
+          {
+            "requete": "to do list en ligne sans inscription",
+            "clics": 0,
+            "impressions": 12,
+            "position": 8.5
+          },
+          {
+            "requete": "okr vs kpi",
+            "clics": 0,
+            "impressions": 9,
+            "position": 57.2
+          },
+          {
+            "requete": "weekly time blocking",
+            "clics": 0,
+            "impressions": 9,
+            "position": 61.9
+          },
+          {
+            "requete": "\"application organisation\"",
+            "clics": 0,
+            "impressions": 8,
+            "position": 55.8
+          },
+          {
+            "requete": "liste de tâches sans inscription",
+            "clics": 0,
+            "impressions": 8,
+            "position": 16.5
+          },
+          {
+            "requete": "time blocking calendar",
+            "clics": 0,
+            "impressions": 8,
+            "position": 54.9
+          },
+          {
+            "requete": "week planner online",
+            "clics": 0,
+            "impressions": 8,
+            "position": 29.1
+          },
+          {
+            "requete": "marketing okrs examples",
+            "clics": 0,
+            "impressions": 7,
+            "position": 21.4
+          },
+          {
+            "requete": "okr marketing example",
+            "clics": 0,
+            "impressions": 7,
+            "position": 23.1
+          },
+          {
+            "requete": "weekly time blocking template",
+            "clics": 0,
+            "impressions": 7,
+            "position": 23.7
+          },
+          {
+            "requete": "block time schedule",
+            "clics": 0,
+            "impressions": 6,
+            "position": 54.7
+          }
+        ]
+      },
+      "backlinks": {
+        "declares_faits": 0,
+        "verifies": []
+      },
+      "autorite": {
+        "source": "bing-webmaster",
+        "liens_entrants": 0,
+        "domaines_referents": 0,
+        "domaines": [],
+        "tronque": false
+      },
+      "rouges": []
     }
   ]
 }
