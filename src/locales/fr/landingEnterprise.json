@@ -19,12 +19,14 @@
       "projectsPortfolio": "Projets · vue Portefeuille",
       "projectsPortfolioAlt": "Onglet Projets en vue Portefeuille : chaque projet avec son responsable, son statut, sa période, son avancement et ce qui le bloque.",
       "reports": "Rapports d'activité",
-      "reportsAlt": "Rapports d'activité : tâches terminées, projets et OKR qui ont avancé, et qui a fait quoi, par jour, semaine ou mois."
+      "reportsAlt": "Rapports d'activité : tâches terminées, projets et OKR qui ont avancé, et qui a fait quoi, par jour, semaine ou mois.",
+      "members": "Équipes",
+      "membersAlt": "Onglet Membres de l'espace entreprise : l'annuaire, les filtres par équipe, rôle et arrivée, et le rôle de chaque membre."
     },
     "hero": {
-      "line1": "Toute votre entreprise",
-      "line2": "en un seul endroit.",
-      "subtitle": "Gérez toutes vos tâches, projets, OKR et équipes.",
+      "line1": "Vos projets, vos OKR, vos équipes.",
+      "line2": "Un seul outil.",
+      "subtitle": "Les tâches, les échéances et l'avancement de toute l'organisation, au même endroit.",
       "stackLabel": "Trois écrans du mode entreprise",
       "showView": "Afficher l'écran {{name}}",
       "cta": "Ouvrir la démo entreprise",

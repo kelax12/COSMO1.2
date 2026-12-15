@@ -19,12 +19,14 @@
       "projectsPortfolio": "Projects · Portfolio view",
       "projectsPortfolioAlt": "Projects tab in Portfolio view: each project with its lead, status, period, progress and what is blocking it.",
       "reports": "Activity reports",
-      "reportsAlt": "Activity reports: completed tasks, projects and OKRs that moved forward, and who did what, by day, week or month."
+      "reportsAlt": "Activity reports: completed tasks, projects and OKRs that moved forward, and who did what, by day, week or month.",
+      "members": "Teams",
+      "membersAlt": "Members tab of the company workspace: the directory, filters by team, role and join date, and each member's role."
     },
     "hero": {
-      "line1": "Your whole company",
-      "line2": "in one place.",
-      "subtitle": "Manage all your tasks, projects, OKRs and teams.",
+      "line1": "Your projects, your OKRs, your teams.",
+      "line2": "One tool.",
+      "subtitle": "Tasks, deadlines and progress for the whole organization, in one place.",
       "stackLabel": "Three screens of the company mode",
       "showView": "Show the {{name}} screen",
       "cta": "Open the company demo",

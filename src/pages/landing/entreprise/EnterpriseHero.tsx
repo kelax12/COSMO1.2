@@ -147,9 +147,11 @@ const EnterpriseHero: React.FC<EnterpriseHeroProps> = ({ onDemo, onCtaRef }) => 
 
       {/* ── La promesse, centrée sous l'origine du faisceau ── */}
       <div className="mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
-        <h1 className="font-display text-[3.15rem] font-normal leading-[0.98] tracking-[-0.012em] text-ent-lune sm:text-7xl lg:text-[5.75rem]">
+        {/* Piste B : le titre NOMME les modules que montrent les pastilles de la
+            pile, en sans droit ; plus de sérif italique. */}
+        <h1 className="font-sans text-[2.4rem] font-semibold leading-[1.06] tracking-[-0.03em] text-ent-lune sm:text-5xl lg:text-[3.6rem]">
           <span className="ent-hero-line block">{t('enterprise.hero.line1')}</span>
-          <span className="ent-hero-line block italic">{t('enterprise.hero.line2')}</span>
+          <span className="ent-hero-line block text-ent-brume">{t('enterprise.hero.line2')}</span>
         </h1>
 
         <p data-ent-hero-fade className="mx-auto mt-6 max-w-[38rem] text-base leading-relaxed text-ent-brume lg:text-lg">

@@ -36,6 +36,7 @@ export const SHOTS: Record<string, AppShotRef> = {
   projects: { id: 'projects', labelKey: 'enterprise.shot.projects', image: shot('projets'), altKey: 'enterprise.shot.projectsAlt' },
   projectsPlanning: { id: 'projectsPlanning', labelKey: 'enterprise.shot.projectsPlanning', image: shot('projets-planning'), altKey: 'enterprise.shot.projectsPlanningAlt' },
   projectsPortfolio: { id: 'projectsPortfolio', labelKey: 'enterprise.shot.projectsPortfolio', image: shot('projets-portefeuille'), altKey: 'enterprise.shot.projectsPortfolioAlt' },
+  members: { id: 'members', labelKey: 'enterprise.shot.members', image: shot('membres'), altKey: 'enterprise.shot.membersAlt' },
   okr: { id: 'okr', labelKey: 'enterprise.shot.okr', image: shot('okr'), altKey: 'enterprise.shot.okrAlt' },
   // L'onglet Statistiques est masqué de la navigation :
   // l'étape « Suivi » montre les rapports d'activité, qu'on atteint vraiment.
@@ -45,8 +46,8 @@ export const SHOTS: Record<string, AppShotRef> = {
   tasksBoard: { id: 'tasksBoard', labelKey: 'enterprise.shot.tasksBoard', image: shot('taches-tableau'), altKey: 'enterprise.shot.tasksBoardAlt' },
 };
 
-/** Les trois écrans qui défilent dans le hero. */
-export const HERO_SHOTS = [SHOTS.overview, SHOTS.projects, SHOTS.okr];
+/** Les trois écrans qui défilent dans le hero, dans l'ordre où le titre les nomme. */
+export const HERO_SHOTS = [SHOTS.projects, SHOTS.okr, SHOTS.members];
 
 /**
  * Les treize fonctionnalités de la section « Plus », par moment d'usage.

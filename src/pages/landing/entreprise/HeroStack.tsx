@@ -162,6 +162,53 @@ const HeroStack: React.FC<HeroStackProps> = ({ shots, simple = false }) => {
       onFocusCapture={() => setSuspendu(true)}
       onBlurCapture={() => setSuspendu(false)}
     >
+      {/* ── Pastilles AU-DESSUS de la pile (piste B) : elles prolongent le titre,
+          qui nomme les mêmes modules ; la vue affichée, la suivante, la pause. ── */}
+      <div className="mb-6 flex items-center justify-center gap-2" role="group" aria-label={t('enterprise.hero.stackLabel')}>
+        {shots.map((shot, i) => {
+          const actif = i === devant;
+          const nom = t(shot.labelKey);
+          return (
+            <button
+              key={shot.id}
+              type="button"
+              onClick={() => montrer(i)}
+              aria-pressed={actif}
+              aria-label={t('enterprise.hero.showView', { name: nom })}
+              className={`relative inline-flex min-h-11 items-center overflow-hidden rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ent-faisceau/70 ${
+                actif ? 'border-ent-faisceau/60 bg-ent-faisceau/15 text-ent-lune' : 'border-white/[0.12] text-ent-brume hover:text-ent-lune'
+              }`}
+            >
+              {nom}
+              <span className="absolute inset-x-4 bottom-1 h-0.5 overflow-hidden rounded-full bg-ent-brume/20" aria-hidden="true">
+                {actif && (
+                  <span
+                    key={`${devant}-${enMarche}`}
+                    className="ent-jauge block h-full origin-left bg-ent-faisceau"
+                    style={{
+                      animationDuration: `${ROTATION_MS}ms`,
+                      // Figée tant que la pile ne tourne pas ; pleine si elle est
+                      // arrêtée par choix, pour ne pas mimer un compte à rebours.
+                      animationPlayState: enMarche ? 'running' : 'paused',
+                      transform: demandee ? undefined : 'scaleX(1)',
+                      animationName: demandee ? undefined : 'none',
+                    }}
+                  />
+                )}
+              </span>
+            </button>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => setEtat((e) => etatApresAppui(e, mouvementReduit))}
+          aria-pressed={!demandee}
+          aria-label={demandee ? tCommon('showcase.pause') : tCommon('showcase.play')}
+          className="ml-1 inline-flex h-11 w-11 items-center justify-center rounded-full text-ent-brume transition-colors hover:bg-white/[0.06] hover:text-ent-lune focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ent-faisceau/70"
+        >
+          {demandee ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
+        </button>
+      </div>
       <div className="relative" style={{ paddingTop: RESERVE_HAUT }}>
         {/* Gabarit invisible : il donne sa hauteur à la pile, quelle que soit la
             fenêtre au premier plan (toutes les fenêtres absolues). */}
@@ -209,52 +256,6 @@ const HeroStack: React.FC<HeroStackProps> = ({ shots, simple = false }) => {
         })}
       </div>
 
-      {/* ── Légende : la vue affichée, la suivante, et la pause ── */}
-      <div className="mt-5 flex items-center justify-center gap-2 sm:gap-6" role="group" aria-label={t('enterprise.hero.stackLabel')}>
-        {shots.map((shot, i) => {
-          const actif = i === devant;
-          const nom = t(shot.labelKey);
-          return (
-            <button
-              key={shot.id}
-              type="button"
-              onClick={() => montrer(i)}
-              aria-pressed={actif}
-              aria-label={t('enterprise.hero.showView', { name: nom })}
-              className={`relative inline-flex min-h-11 items-center px-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ent-faisceau/70 rounded-md ${
-                actif ? 'text-ent-lune' : 'text-ent-brume hover:text-ent-lune'
-              }`}
-            >
-              {nom}
-              <span className="absolute inset-x-2 bottom-1.5 h-0.5 overflow-hidden rounded-full bg-ent-brume/20" aria-hidden="true">
-                {actif && (
-                  <span
-                    key={`${devant}-${enMarche}`}
-                    className="ent-jauge block h-full origin-left bg-ent-faisceau"
-                    style={{
-                      animationDuration: `${ROTATION_MS}ms`,
-                      // Figée tant que la pile ne tourne pas ; pleine si elle est
-                      // arrêtée par choix, pour ne pas mimer un compte à rebours.
-                      animationPlayState: enMarche ? 'running' : 'paused',
-                      transform: demandee ? undefined : 'scaleX(1)',
-                      animationName: demandee ? undefined : 'none',
-                    }}
-                  />
-                )}
-              </span>
-            </button>
-          );
-        })}
-        <button
-          type="button"
-          onClick={() => setEtat((e) => etatApresAppui(e, mouvementReduit))}
-          aria-pressed={!demandee}
-          aria-label={demandee ? tCommon('showcase.pause') : tCommon('showcase.play')}
-          className="ml-1 inline-flex h-11 w-11 items-center justify-center rounded-full text-ent-brume transition-colors hover:bg-white/[0.06] hover:text-ent-lune focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ent-faisceau/70"
-        >
-          {demandee ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
-        </button>
-      </div>
     </div>
   );
 };

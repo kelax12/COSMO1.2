@@ -19,12 +19,14 @@
       "projectsPortfolio": "Projekti · Prikaz portfelja",
       "projectsPortfolioAlt": "Kartica Projekti u prikazu Portfelj: svaki projekt s voditeljem, statusom, razdobljem, napretkom i onim što ga blokira.",
       "reports": "Izvješća o aktivnosti",
-      "reportsAlt": "Izvješća o aktivnosti: obavljeni zadaci, projekti i OKR-ovi koji su napredovali te tko je što napravio, po danu, tjednu ili mjesecu."
+      "reportsAlt": "Izvješća o aktivnosti: obavljeni zadaci, projekti i OKR-ovi koji su napredovali te tko je što napravio, po danu, tjednu ili mjesecu.",
+      "members": "Timovi",
+      "membersAlt": "Kartica Članovi u prostoru tvrtke: imenik, filtri po timu, ulozi i dolasku te uloga svakog člana."
     },
     "hero": {
-      "line1": "Cijela vaša tvrtka",
-      "line2": "na jednom mjestu.",
-      "subtitle": "Upravljajte svim zadacima, projektima, OKR-ovima i timovima.",
+      "line1": "Vaši projekti, vaši OKR-ovi, vaši timovi.",
+      "line2": "Jedan alat.",
+      "subtitle": "Zadaci, rokovi i napredak cijele organizacije na jednom mjestu.",
       "stackLabel": "Tri zaslona načina rada za tvrtke",
       "showView": "Prikaži zaslon {{name}}",
       "cta": "Otvori demo za tvrtke",
