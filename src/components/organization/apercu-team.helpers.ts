@@ -130,6 +130,20 @@ export function riskyProjects(projects: readonly TeamProject[], open: readonly T
     .sort((a, b) => (b.health === 'off_track' ? 1 : 0) - (a.health === 'off_track' ? 1 : 0) || b.overdue - a.overdue);
 }
 
+/**
+ * Widget « Projets » : TOUS les projets actifs, ceux qui ont le plus de tâches
+ * en retard d'abord, puis le plus de tâches ouvertes, puis par nom.
+ */
+export function projectsByOverdue(projects: readonly TeamProject[], open: readonly TeamTask[], now: Date = new Date()): RiskyProject[] {
+  return projects
+    .filter((p) => !p.archivedAt && !p.isTemplate)
+    .map((project) => {
+      const tasks = open.filter((t) => t.projectId === project.id && !t.completed);
+      return { project, open: tasks.length, overdue: tasks.filter((t) => isTaskOverdue(t, now)).length, health: project.health ?? null };
+    })
+    .sort((a, b) => b.overdue - a.overdue || b.open - a.open || a.project.name.localeCompare(b.project.name));
+}
+
 export const unassignedTasks = (open: readonly TeamTask[], activeProjectIds: ReadonlySet<string>): TeamTask[] =>
   open
     .filter((t) => !t.completed && t.assigneeIds.length === 0 && activeProjectIds.has(t.projectId))

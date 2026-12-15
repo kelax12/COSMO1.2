@@ -1,5 +1,8 @@
-import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
-import { useT } from '@/i18n/useT';
+import { Suspense } from 'react';
+import { lazyWithRetry } from '@/lib/lazy-with-retry';
+
+// L'aperçu (tooltip Radix) vit dans son chunk : la pastille s'affiche sans lui.
+const OrgTabBadgePreview = lazyWithRetry(() => import('./OrgTabBadgePreview'));
 
 interface OrgTabBadgeProps {
   /** Compteur affiché. Le composant n'est jamais monté à 0 par l'appelant. */
@@ -33,7 +36,6 @@ interface OrgTabBadgeProps {
  * compteur pour les lecteurs d'écran, qui n'ont pas besoin du survol.
  */
 const OrgTabBadge = ({ count, items, title, ariaLabel, side = 'bottom', onAccent = false }: OrgTabBadgeProps) => {
-  const { tp: tpOrgAdmin } = useT('orgAdmin');
   // Les notifications serveur donnent le compte sans les libellés : dans ce
   // cas on n'affiche aucun aperçu plutôt qu'un « et 3 autres » sans rien avant.
   const hidden = Math.max(0, count - items.length);
@@ -50,20 +52,9 @@ const OrgTabBadge = ({ count, items, title, ariaLabel, side = 'bottom', onAccent
   if (items.length === 0) return badge;
 
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>{badge}</TooltipTrigger>
-      <TooltipContent side={side} className="max-w-[260px]">
-        <p className="font-semibold mb-1">{title}</p>
-        <ul className="space-y-0.5">
-          {items.map((label) => (
-            <li key={label} className="truncate">· {label}</li>
-          ))}
-        </ul>
-        {hidden > 0 && (
-          <p className="mt-1 opacity-70">{tpOrgAdmin('page.badgePreviewMore', hidden)}</p>
-        )}
-      </TooltipContent>
-    </Tooltip>
+    <Suspense fallback={badge}>
+      <OrgTabBadgePreview badge={badge} items={items} title={title} hidden={hidden} side={side} />
+    </Suspense>
   );
 };
 

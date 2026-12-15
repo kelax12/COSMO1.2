@@ -93,7 +93,7 @@ describe('onglets entreprise — aucune affirmation pendant le chargement', () =
     await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
     // Aperçu en widgets (2026-10-19) : un admin arrive sur le modèle
     // administrateur, dont les états vides sont ceux de SES widgets.
-    expect(screen.getAllByText(/Rien ne coince|Aucun projet à risque|Aucune invitation/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Rien ne coince|Aucun projet pour l.instant|Aucune invitation/i).length).toBeGreaterThan(0);
   });
 
   it('Statistiques : aucun chiffre affiché tant que les requêtes chargent', () => {

@@ -4,7 +4,7 @@
 // voit pas d'un coup d'œil :
 //   • le titre garde l'organisation dans son nom accessible (les e2e et les
 //     lecteurs d'écran le cherchent par `heading /nova studio/`) ;
-//   • le sélecteur n'existe que si l'on a plusieurs organisations.
+//   • le nom est toujours un sélecteur (même seul, il propose « Créer ou rejoindre »).
 import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
@@ -40,15 +40,15 @@ describe('OrgPageHeader', () => {
     expect(screen.getByRole('heading', { name: /nova studio/i })).toBeTruthy();
   });
 
-  it('une seule organisation : pas de sélecteur', () => {
+  it('une seule organisation : le sélecteur est là quand même', async () => {
     renderHeader();
-    expect(screen.queryByRole('button', { name: /changer d'entreprise/i })).toBeNull();
+    expect(await screen.findByRole('button', { name: "Nova Studio, changer d'entreprise" }, { timeout: 5000 })).toBeTruthy();
     expect(screen.getByText('NS')).toBeTruthy();
   });
 
-  it('plusieurs organisations : le nom devient un sélecteur', () => {
+  it('plusieurs organisations : le sélecteur reste là', async () => {
     organizations = [nova, atelier];
     renderHeader();
-    expect(screen.getByRole('button', { name: "Nova Studio, changer d'entreprise" })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: "Nova Studio, changer d'entreprise" }, { timeout: 5000 })).toBeTruthy();
   });
 });

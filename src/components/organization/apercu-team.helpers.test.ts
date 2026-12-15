@@ -5,7 +5,7 @@ import type { OrgMember } from '@/modules/organizations';
 import { TEMPLATES, TEMPLATE_IDS, templateForRole } from './apercu-templates';
 import { sanitizeLayout } from './apercu-widgets';
 import {
-  isOkrBehind, myTeam, okrProgress, okrRows, riskyProjects, teamLoad, teamOverdue, unassignedTasks,
+  isOkrBehind, myTeam, okrProgress, okrRows, projectsByOverdue, riskyProjects, teamLoad, teamOverdue, unassignedTasks,
 } from './apercu-team.helpers';
 
 const NOW = new Date(2026, 9, 19, 10);
@@ -74,6 +74,15 @@ describe('administration', () => {
   it('projets à risque : santé déclarée ou retards, hors archivés', () => {
     const open = [task('t1', { projectId: 'p1', deadline: '2026-10-01' })];
     expect(riskyProjects(projects, open, NOW).map((r) => r.project.id)).toEqual(['p2', 'p1']);
+  });
+  it('projets : tous les actifs, le plus de retards d’abord', () => {
+    const open = [
+      task('t1', { projectId: 'p3', deadline: '2026-10-01' }),
+      task('t2', { projectId: 'p3', deadline: '2026-10-02' }),
+      task('t3', { projectId: 'p1', deadline: '2026-10-01' }),
+      task('t4', { projectId: 'p2' }),
+    ];
+    expect(projectsByOverdue(projects, open, NOW).map((r) => [r.project.id, r.overdue])).toEqual([['p3', 2], ['p1', 1], ['p2', 0]]);
   });
   it('sans responsable : projets actifs seulement, échéance la plus proche d’abord', () => {
     const open = [task('a', { deadline: '2026-11-01' }), task('b', { deadline: '2026-10-20' }), task('c', { assigneeIds: ['x'] }), task('d', { projectId: 'p4' })];

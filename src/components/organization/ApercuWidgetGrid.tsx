@@ -87,6 +87,8 @@ const INSTANT_DRAG_SNAP = { type: false } as unknown as InertiaOptions;
  *
  * ⚠️ Un geste n'est jamais le seul chemin (WCAG 2.1.1) : flèches et choix de
  * format restent au clavier. En édition, le contenu des widgets est `inert`.
+ * Un widget absent du catalogue (retiré en démo) ne se pose ni par un modèle
+ * ni par la disposition.
  */
 const ApercuWidgetGrid = <Id extends string>({ layout: saved, onChange: save, renderWidget, roleTemplate, catalog, toolbarSlot }: ApercuWidgetGridProps<Id>) => {
   const { t } = useT('orgAdmin');
@@ -98,7 +100,7 @@ const ApercuWidgetGrid = <Id extends string>({ layout: saved, onChange: save, re
     name: (id: WidgetId) => t(`apercu.widgets.names.${id}`),
     desc: (id: WidgetId) => t(`apercu.widgets.desc.${id}`),
   } as unknown as WidgetCatalog<Id>);
-  const templateOf = (id: TemplateId) => TEMPLATES[id] as unknown as readonly Placed[];
+  const templateOf = (id: TemplateId) => (TEMPLATES[id] as unknown as readonly Placed[]).filter((w) => !!findDef(cat.defs, w.id));
   /**
    * Modèle en APERÇU : choisi mais pas encore validé. Tant qu'il n'est pas
    * validé, rien n'est enregistré, et la personne peut déjà le retoucher
@@ -107,7 +109,7 @@ const ApercuWidgetGrid = <Id extends string>({ layout: saved, onChange: save, re
    */
   const [draft, setDraft] = useState<{ template: TemplateId; layout: Placed[] } | null>(null);
   const [choosingTemplate, setChoosingTemplate] = useState(false);
-  const layout = draft?.layout ?? saved;
+  const layout = (draft?.layout ?? saved).filter((w) => !!findDef(cat.defs, w.id));
   const onChange = (next: Placed[]) => {
     if (draft) setDraft({ ...draft, layout: next });
     else save(next);

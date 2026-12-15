@@ -1542,7 +1542,7 @@
         "teamLoad": "Opterećenje tima",
         "teamOverdue": "Zadaci tima koji kasne",
         "orgHealth": "Zdravlje tvrtke",
-        "riskProjects": "Rizični projekti",
+        "riskProjects": "Projekti",
         "companyOkrs": "OKR-ovi",
         "unassigned": "Nedodijeljeni zadaci",
         "invitations": "Pozivnice na čekanju"
@@ -1565,7 +1565,7 @@
         "teamLoad": "Tko je preopterećen, a tko slobodan ovaj tjedan.",
         "teamOverdue": "Zadaci vašeg tima koji kasne, osobu po osobu.",
         "orgHealth": "Rizični projekti, OKR-ovi koji kasne, zadaci bez vlasnika: sve što je zapelo.",
-        "riskProjects": "Projekti označeni kao rizični ili koji zaostaju.",
+        "riskProjects": "Svi projekti, prvo oni s najviše zakašnjelih zadataka.",
         "companyOkrs": "Napredak ciljeva, za cijelu tvrtku ili po timu: vi birate zadani prikaz.",
         "unassigned": "Zadaci bez vlasnika.",
         "invitations": "Poslane i još neprihvaćene pozivnice."
@@ -1682,7 +1682,7 @@
         "allGood": "Ništa nije zapelo u tvrtki.",
         "offTrack": "Izvan plana",
         "atRisk": "U riziku",
-        "noRisk": "Nema rizičnih projekata.",
+        "noRisk": "Još nema projekata.",
         "noUnassigned": "Svaki zadatak ima vlasnika.",
         "assign": "Dodijeli",
         "noInvitations": "Nema pozivnica na čekanju.",

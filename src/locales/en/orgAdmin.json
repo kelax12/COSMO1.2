@@ -1447,7 +1447,7 @@
         "teamLoad": "Team workload",
         "teamOverdue": "Team overdue tasks",
         "orgHealth": "Company health",
-        "riskProjects": "Projects at risk",
+        "riskProjects": "Projects",
         "companyOkrs": "OKRs",
         "unassigned": "Unassigned tasks",
         "invitations": "Pending invitations"
@@ -1470,7 +1470,7 @@
         "teamLoad": "Who's overloaded and who's free this week.",
         "teamOverdue": "Your team's overdue tasks, person by person.",
         "orgHealth": "Projects at risk, late OKRs, orphan tasks: everything that is stuck.",
-        "riskProjects": "Projects flagged at risk or falling behind.",
+        "riskProjects": "All projects, the ones with the most overdue tasks first.",
         "companyOkrs": "Progress on objectives, company-wide or by team: you pick the default view.",
         "unassigned": "Tasks nobody owns.",
         "invitations": "Invitations sent and not yet accepted."
@@ -1587,7 +1587,7 @@
         "allGood": "Nothing is stuck in the company.",
         "offTrack": "Off track",
         "atRisk": "At risk",
-        "noRisk": "No projects at risk.",
+        "noRisk": "No projects yet.",
         "noUnassigned": "Every task has an owner.",
         "assign": "Assign",
         "noInvitations": "No pending invitations.",

@@ -1542,7 +1542,7 @@
         "teamLoad": "Charge de l'équipe",
         "teamOverdue": "Retards de l'équipe",
         "orgHealth": "Santé de l'entreprise",
-        "riskProjects": "Projets à risque",
+        "riskProjects": "Projets",
         "companyOkrs": "OKR",
         "unassigned": "Tâches sans responsable",
         "invitations": "Invitations en attente"
@@ -1565,7 +1565,7 @@
         "teamLoad": "Qui est surchargé, qui est libre cette semaine.",
         "teamOverdue": "Les retards de ton équipe, personne par personne.",
         "orgHealth": "Projets à risque, OKR en retard, tâches orphelines : tout ce qui coince.",
-        "riskProjects": "Les projets déclarés à risque ou qui prennent du retard.",
+        "riskProjects": "Tous les projets, ceux qui ont le plus de tâches en retard en tête.",
         "companyOkrs": "L'avancement des objectifs, de l'entreprise ou des équipes : tu choisis la vue par défaut.",
         "unassigned": "Les tâches que personne ne porte.",
         "invitations": "Les invitations envoyées et pas encore acceptées."
@@ -1682,7 +1682,7 @@
         "allGood": "Rien ne coince dans l'entreprise.",
         "offTrack": "Hors piste",
         "atRisk": "À risque",
-        "noRisk": "Aucun projet à risque.",
+        "noRisk": "Aucun projet pour l'instant.",
         "noUnassigned": "Toutes les tâches ont un responsable.",
         "assign": "Assigner",
         "noInvitations": "Aucune invitation en attente.",

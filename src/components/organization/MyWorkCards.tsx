@@ -13,6 +13,7 @@ import { projectColor, PRIORITY_META, priorityLabelOf, formatDuration } from './
 import { projectElapsed, type BlockingEntry, type Horizon, type MyKeyResult, type MyProjectSummary } from './my-work.helpers';
 import { useOrgPins } from './org-pins';
 import TaskSelectCheckbox from './TaskSelectCheckbox';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 // Cartes de l'Aperçu entreprise (audit). Les dérivations sont
 // dans `my-work.helpers.ts` ; ce fichier ne fait que peindre.
@@ -61,7 +62,30 @@ interface WaitingProps {
   onApprove: (task: TeamTask) => void;
   /** La renvoyer à son assigné : elle repasse « en cours ». */
   onSendBack: (task: TeamTask) => void;
+  /** Petit et moyen formats : Valider et Renvoyer en icônes, libellé au survol. */
+  compact?: boolean;
 }
+
+/** Bouton icône seul : le libellé passe en infobulle (survol, focus) et en nom accessible. */
+const IconAction = ({ icon: Icon, hint, label, onClick, tone }: {
+  icon: typeof Check; hint: string; label: string; onClick: () => void; tone: 'approve' | 'neutral';
+}) => (
+  <Tooltip>
+    <TooltipTrigger asChild>
+      <button
+        type="button"
+        onClick={onClick}
+        aria-label={label}
+        className={`w-8 h-8 inline-flex items-center justify-center rounded-lg transition-colors ${TAP_AREA_44_Y} ${tone === 'approve'
+          ? 'text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/15'
+          : 'text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))]'}`}
+      >
+        <Icon size={16} aria-hidden="true" />
+      </button>
+    </TooltipTrigger>
+    <TooltipContent>{hint}</TooltipContent>
+  </Tooltip>
+);
 
 /**
  * « En attente de moi » : la première question d'un membre. Trois sources,
@@ -71,7 +95,7 @@ interface WaitingProps {
  * Maquette 2 B : une validation se tranche SUR PLACE. Ouvrir la
  * tâche reste possible en cliquant son nom, pour qui veut relire avant.
  */
-export const WaitingForMeCard = ({ reviews, mentions, blocking, members, onOpenTask, onApprove, onSendBack }: WaitingProps) => {
+export const WaitingForMeCard = ({ reviews, mentions, blocking, members, onOpenTask, onApprove, onSendBack, compact = false }: WaitingProps) => {
   const { t: tOrgAdmin, tp: tpOrgAdmin } = useT('orgAdmin');
   const fullName = (id: string) =>
     members.find((x) => x.userId === id)?.displayName ?? tOrgAdmin('activity.someMember');
@@ -114,24 +138,31 @@ export const WaitingForMeCard = ({ reviews, mentions, blocking, members, onOpenT
                         </span>
                       </TaskLink>
                     </div>
-                    <div className="flex gap-2 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => onApprove(task)}
-                        aria-label={tOrgAdmin('apercu.review.approveTask', { name: task.name })}
-                        className={`min-h-9 inline-flex items-center gap-1 px-3 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25 transition-colors ${TAP_AREA_44_Y}`}
-                      >
-                        <Check size={13} aria-hidden="true" /> {tOrgAdmin('apercu.review.approve')}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onSendBack(task)}
-                        aria-label={tOrgAdmin('apercu.review.sendBackTask', { name: task.name })}
-                        className={`min-h-9 inline-flex items-center gap-1 px-3 rounded-lg text-xs font-semibold border border-[rgb(var(--color-border))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))] transition-colors ${TAP_AREA_44_Y}`}
-                      >
-                        <Undo2 size={13} aria-hidden="true" /> {tOrgAdmin('apercu.review.sendBack')}
-                      </button>
-                    </div>
+                    {compact ? (
+                      <div className="flex gap-0.5 shrink-0">
+                        <IconAction icon={Check} tone="approve" hint={tOrgAdmin('apercu.review.approve')} label={tOrgAdmin('apercu.review.approveTask', { name: task.name })} onClick={() => onApprove(task)} />
+                        <IconAction icon={Undo2} tone="neutral" hint={tOrgAdmin('apercu.review.sendBack')} label={tOrgAdmin('apercu.review.sendBackTask', { name: task.name })} onClick={() => onSendBack(task)} />
+                      </div>
+                    ) : (
+                      <div className="flex gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => onApprove(task)}
+                          aria-label={tOrgAdmin('apercu.review.approveTask', { name: task.name })}
+                          className={`min-h-9 inline-flex items-center gap-1 px-3 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25 transition-colors ${TAP_AREA_44_Y}`}
+                        >
+                          <Check size={13} aria-hidden="true" /> {tOrgAdmin('apercu.review.approve')}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onSendBack(task)}
+                          aria-label={tOrgAdmin('apercu.review.sendBackTask', { name: task.name })}
+                          className={`min-h-9 inline-flex items-center gap-1 px-3 rounded-lg text-xs font-semibold border border-[rgb(var(--color-border))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))] transition-colors ${TAP_AREA_44_Y}`}
+                        >
+                          <Undo2 size={13} aria-hidden="true" /> {tOrgAdmin('apercu.review.sendBack')}
+                        </button>
+                      </div>
+                    )}
                   </li>
                 ))}
               </ul>

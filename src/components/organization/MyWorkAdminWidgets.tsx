@@ -70,7 +70,7 @@ export const OrgHealthWidget = ({ size, atRiskProjects, struggling, overdue, blo
   );
 };
 
-/* ─────────────────────────── Projets à risque ──────────────────────── */
+/* ─────────────────────────── Projets (tous, retards d'abord) ──────── */
 
 export const RiskProjectsWidget = ({ size, rows, onOpen }: { size: WidgetSize; rows: RiskyProject[]; onOpen: (projectId: string) => void }) => {
   const { t } = useT('orgAdmin');
@@ -78,7 +78,7 @@ export const RiskProjectsWidget = ({ size, rows, onOpen }: { size: WidgetSize; r
   const healthLabel = (h: RiskyProject['health']) =>
     h === 'off_track' ? t('apercu.widgets.a.offTrack') : h === 'at_risk' ? t('apercu.widgets.a.atRisk') : null;
   return (
-    <WidgetShell icon={FolderKanban} title={t('apercu.widgets.names.riskProjects')} count={rows.length} countTone={rows.length > 0 ? 'danger' : 'neutral'} pager={pager}>
+    <WidgetShell icon={FolderKanban} title={t('apercu.widgets.names.riskProjects')} count={rows.length} countTone={rows.some((r) => r.overdue > 0) ? 'danger' : 'neutral'} pager={pager}>
       {rows.length === 0 ? <WidgetEmpty>{t('apercu.widgets.a.noRisk')}</WidgetEmpty> : (
         <ul className="divide-y divide-[rgb(var(--color-border))]">
           {pager.slice.map(({ project, overdue, open, health }) => (

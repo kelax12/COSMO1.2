@@ -73,6 +73,12 @@ export const WIDGET_DEFS: readonly WidgetDef[] = [
   { id: 'invitations', sizes: ['small', 'medium', 'large'] },
 ];
 
+/**
+ * Widgets retirés en mode démo (décision d'Axel, 2026-12-15) : absents de la
+ * page d'ajout, des modèles et de la disposition affichée.
+ */
+export const DEMO_HIDDEN_WIDGETS: ReadonlySet<WidgetId> = new Set<WidgetId>(['invitations', 'unassigned', 'orgEvents', 'orgHealth']);
+
 const DEF_BY_ID = new Map(WIDGET_DEFS.map((d) => [d.id, d]));
 
 export interface PlacedWidget {

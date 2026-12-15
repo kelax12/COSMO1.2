@@ -16,6 +16,7 @@ import type { CalendarEvent } from '@/modules/events';
 import ApercuWidgetGrid from './ApercuWidgetGrid';
 import type { TemplateId } from './apercu-templates';
 import type { PlacedWidget, WidgetId, WidgetSize } from './apercu-widgets';
+import { useApercuCatalog } from './use-apercu-catalog';
 import { AgendaCompact, KpiCompact, KpiTiles, TasksCompact } from './MyWorkCompactAction';
 import { KrsCompact, OrgEventsCompact, ProjectsCompact, WaitingOnCompact } from './MyWorkCompactContext';
 import { buildOrgLink } from './deep-link.helpers';
@@ -25,7 +26,7 @@ import { recentItems } from './apercu-activity.helpers';
 import { MentionsWidget, NoteWidget } from './MyWorkSocialWidgets';
 import { OkrsWidget, TeamLoadWidget, TeamOverdueWidget } from './MyWorkTeamWidgets';
 import { InvitationsWidget, OrgHealthWidget, RiskProjectsWidget, UnassignedWidget } from './MyWorkAdminWidgets';
-import { isTaskOverdue, myTeam, okrRows, riskyProjects as riskyProjectsOf, teamLoad as teamLoadOf, teamOverdue as teamOverdueOf, unassignedTasks } from './apercu-team.helpers';
+import { isTaskOverdue, myTeam, okrRows, projectsByOverdue, riskyProjects as riskyProjectsOf, teamLoad as teamLoadOf, teamOverdue as teamOverdueOf, unassignedTasks } from './apercu-team.helpers';
 import { KpiStrip } from './MyWorkKpiStrip';
 import { AgendaEventsCard } from './MyWorkAgendaCard';
 import { useTeamTasksBulk } from './use-team-tasks-bulk';
@@ -104,6 +105,7 @@ const MyWorkSections = ({
   layout, onLayoutChange, agendaEvents, onPostpone, teamOpen, roleTemplate,
 }: MyWorkSectionsProps) => {
   const me = currentUserId ?? '';
+  const catalog = useApercuCatalog();
   const activeProjectIds = useMemo(
     () => new Set(projects.filter((p) => !p.archivedAt).map((p) => p.id)),
     [projects],
@@ -183,6 +185,7 @@ const MyWorkSections = ({
   const teamLate = useMemo(() => teamOverdueOf(team, teamOpen), [team, teamOpen]);
   const companyOkrRows = useMemo(() => okrRows(okrs, false), [okrs]);
   const risky = useMemo(() => riskyProjectsOf(projects, teamOpen), [projects, teamOpen]);
+  const allProjects = useMemo(() => projectsByOverdue(projects, teamOpen), [projects, teamOpen]);
   const orphans = useMemo(() => unassignedTasks(teamOpen, activeProjectIds), [teamOpen, activeProjectIds]);
   const orgOverdue = useMemo(() => teamOpen.filter((t) => isTaskOverdue(t)).length, [teamOpen]);
   const activeProjects = useMemo(() => projects.filter((p) => !p.archivedAt && !p.isTemplate), [projects]);
@@ -195,6 +198,7 @@ const MyWorkSections = ({
    * le reste se parcourt avec ‹ 1/N ›. `undefined` = ce widget n'a pas de
    * rendu compact propre, on retombe sur la carte complète.
    */
+  const waitingProps = { reviews, mentions: mentionRows, blocking, members, onOpenTask, onApprove, onSendBack };
   const renderCompact = (id: WidgetId, size: 'small' | 'medium'): ReactNode | undefined => {
     switch (id) {
       case 'kpi':
@@ -208,9 +212,10 @@ const MyWorkSections = ({
             onOpenTask={onOpenTask}
           />
         );
-      // « En attente de moi » : petit et moyen reprennent la carte complète.
+      // « En attente de moi » : petit et moyen reprennent la carte, Valider et
+      // Renvoyer en icônes (libellé au survol). Le grand garde les boutons.
       case 'waiting':
-        return undefined;
+        return <WaitingForMeCard compact {...waitingProps} />;
       case 'tasks':
         return <TasksCompact size={size} open={open} projectById={projectById} onToggle={onToggle} onOpenTask={onOpenTask} onSeeAll={seeTasks} />;
       case 'agenda':
@@ -296,7 +301,7 @@ const MyWorkSections = ({
           />
         );
       case 'riskProjects':
-        return <RiskProjectsWidget size={size} rows={risky} onOpen={(projectId) => navigate(buildOrgLink('projects', { project: projectId }))} />;
+        return <RiskProjectsWidget size={size} rows={allProjects} onOpen={(projectId) => navigate(buildOrgLink('projects', { project: projectId }))} />;
       case 'unassigned':
         return <UnassignedWidget size={size} tasks={orphans} projectName={(id) => projectById.get(id)?.name} onOpenTask={onOpenTask} />;
       case 'invitations':
@@ -317,17 +322,7 @@ const MyWorkSections = ({
           </KpiStrip>
         );
       case 'waiting':
-        return (
-          <WaitingForMeCard
-            reviews={reviews}
-            mentions={mentionRows}
-            blocking={blocking}
-            members={members}
-            onOpenTask={onOpenTask}
-            onApprove={onApprove}
-            onSendBack={onSendBack}
-          />
-        );
+        return <WaitingForMeCard {...waitingProps} />;
       case 'load':
         return <WeekLoadCard load={load} />;
       case 'agenda':
@@ -347,7 +342,7 @@ const MyWorkSections = ({
 
   return (
     <>
-      <ApercuWidgetGrid layout={layout} onChange={onLayoutChange} renderWidget={renderWidget} roleTemplate={roleTemplate} />
+      <ApercuWidgetGrid layout={layout} onChange={onLayoutChange} renderWidget={renderWidget} roleTemplate={roleTemplate} catalog={catalog} />
 
       {bulk.selectMode && (
         <Suspense fallback={null}>
