@@ -6,7 +6,6 @@ import { HERO_SHOTS } from './data';
 import { ENTERPRISE_FREE_OFFER, ENTERPRISE_PRICES_SHOWN } from './free-offer';
 import { useT } from '@/i18n/useT';
 import { useIsMobile } from '@/lib/hooks/use-mobile';
-import { useMagnetic } from '@/lib/hooks/use-magnetic';
 import { usePrerenderHeroTakeover } from '../use-prerender-hero-takeover';
 
 // `LightRays` embarque `ogl` (chunk `vendor-ogl`, cf. vite.config.ts). Il est
@@ -55,7 +54,6 @@ const EnterpriseHero: React.FC<EnterpriseHeroProps> = ({ onDemo, onCtaRef }) => 
   // pile comprise, était déjà à l'écran, rien ne rejoue son entrée.
   const reprise = usePrerenderHeroTakeover();
   const heroRef = useRef<HTMLElement>(null);
-  const magneticDemo = useMagnetic<HTMLButtonElement>(0.16);
 
   useGSAP(
     () => {
@@ -164,11 +162,10 @@ const EnterpriseHero: React.FC<EnterpriseHeroProps> = ({ onDemo, onCtaRef }) => 
           className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-7"
         >
           <button
-            ref={magneticDemo}
             data-cta="entreprise-demo-hero"
             onClick={onDemo}
             aria-label={t('enterprise.hero.ctaAria')}
-            className="group flex w-full items-center justify-center gap-2.5 rounded-[11px] bg-ent-faisceau px-6 py-4 text-base font-semibold text-white transition-colors duration-300 hover:bg-[#388BFD] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#58A6FF] focus-visible:ring-offset-2 focus-visible:ring-offset-ent-nuit sm:w-auto"
+            className="group flex w-full items-center justify-center gap-2 rounded-lg bg-ent-faisceau px-5 py-3 text-[15px] font-semibold text-white transition-colors duration-300 hover:bg-[#388BFD] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#58A6FF] focus-visible:ring-offset-2 focus-visible:ring-offset-ent-nuit sm:w-auto"
           >
             {t('enterprise.hero.cta')}
             <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" aria-hidden="true" />

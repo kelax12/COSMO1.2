@@ -1,6 +1,6 @@
 {
-  "src/pages/LandingPage.tsx": "6ac435b2d43d04cd",
-  "src/pages/landing/TrackSwitcher.tsx": "2c8cf64fb313f0d8",
+  "src/pages/LandingPage.tsx": "eaed31b1b8001bbe",
+  "src/pages/landing/TrackSwitcher.tsx": "0e67aad036fdcc9f",
   "src/pages/landing/TrackAnchors.tsx": "c59957dc289b7508",
   "src/pages/landing/anchors.ts": "8155900b8a027902",
   "src/pages/landing/PersoTrack.tsx": "c5c287a017bd4bb6",
@@ -13,9 +13,9 @@
   "src/locales/fr/landing.json": "5ad2ebd649b1d7de",
   "src/locales/en/landing.json": "26a9f883b223b3e8",
   "src/pages/landing/entreprise/EnterpriseTrack.tsx": "e1eb383bf28329b1",
-  "src/pages/landing/entreprise/EnterpriseHero.tsx": "260c61dd1e40d4bf",
+  "src/pages/landing/entreprise/EnterpriseHero.tsx": "16d88c4b0c475539",
   "src/pages/landing/entreprise/HeroStack.tsx": "4ddb26278fe57eb0",
   "src/pages/landing/entreprise/free-offer.ts": "a2c663f26b9b51df",
-  "src/locales/fr/landingEnterprise.json": "9a0f98064a340fd2",
-  "src/locales/en/landingEnterprise.json": "79200bd768086453"
+  "src/locales/fr/landingEnterprise.json": "53df7d6c09f9dfaf",
+  "src/locales/en/landingEnterprise.json": "fa9ecfc2ca589567"
 }

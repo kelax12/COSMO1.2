@@ -39,14 +39,14 @@ const TrackSwitcher: React.FC<TrackSwitcherProps> = ({ track, onSelect, classNam
     <div
       role="tablist"
       aria-label={t('enterprise.switcher.label')}
-      className={`relative flex items-center rounded-xl border p-0.5 backdrop-blur-md ${
+      className={`relative flex items-center rounded-lg border p-0.5 backdrop-blur-md ${
         isEnterprise ? 'border-white/10 bg-white/[0.04]' : 'border-slate-900/10 bg-slate-900/[0.03]'
       } ${className}`}
     >
       {/* Pastille active : `left`/`width` en pourcentage, animées en CSS. */}
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-y-0.5 rounded-[10px] transition-[left,background-color,box-shadow] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`pointer-events-none absolute inset-y-0.5 rounded-md transition-[left,background-color,box-shadow] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           isEnterprise
             ? 'bg-cosmo-400'
             : 'bg-blue-600'
@@ -63,7 +63,7 @@ const TrackSwitcher: React.FC<TrackSwitcherProps> = ({ track, onSelect, classNam
             role="tab"
             aria-selected={active}
             onClick={() => onSelect(id)}
-            className={`relative z-10 flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] px-2.5 ${size === 'touch' ? 'min-h-touch text-sm' : 'py-1.5 text-xs'} font-semibold transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 sm:px-3.5 ${
+            className={`relative z-10 flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2.5 ${size === 'touch' ? 'min-h-touch text-sm' : 'py-1.5 text-xs'} font-semibold transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 sm:px-3.5 ${
               isEnterprise
                 ? `focus-visible:ring-white/40 ${active ? 'text-white' : 'text-slate-400 hover:text-slate-200'}`
                 : `focus-visible:ring-blue-500 ${active ? 'text-white' : 'text-slate-500 hover:text-slate-800'}`

@@ -262,7 +262,7 @@ const LandingPage: React.FC = () => {
           initial={reduceMotion || reprise ? false : { y: -24, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className={`mx-auto max-w-6xl rounded-2xl transition-all duration-300 ${
+          className={`mx-auto max-w-6xl rounded-xl transition-all duration-300 ${
             scrolled
               ? isEnterprise
                 ? 'bg-[#1C1D20]/80 backdrop-blur-2xl border border-white/[0.08] shadow-[0_12px_40px_-12px_rgba(0,0,0,0.7)]'
@@ -349,7 +349,7 @@ const LandingPage: React.FC = () => {
                    visible du produit, JUSTE A COTE d'un bouton de menu déjà en
                    `w-11 h-11`. La cible tactile avait été traitée pour le menu
                    et pas pour lui (C-80). */
-                className={`group relative inline-flex items-center justify-center overflow-hidden px-4 py-2 min-h-touch xl:px-5 rounded-xl font-semibold transition-[box-shadow,color,background-color] duration-300 text-sm whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
+                className={`group relative inline-flex items-center justify-center overflow-hidden px-4 py-2 min-h-touch xl:px-5 rounded-lg font-semibold transition-[box-shadow,color,background-color] duration-300 text-sm whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
                   isEnterprise
                     ? 'bg-cosmo-400 text-white shadow-lg shadow-cosmo-500/25 hover:bg-cosmo-300 hover:shadow-cosmo-400/50 focus-visible:ring-cosmo-300 focus-visible:ring-offset-slate-900'
                     : 'bg-blue-600 text-white hover:bg-blue-700 [&>[data-reflet]]:hidden focus-visible:ring-blue-500 focus-visible:ring-offset-white'
