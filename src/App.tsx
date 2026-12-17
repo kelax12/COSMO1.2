@@ -31,7 +31,6 @@ import ProtectedRoute from '@/components/ProtectedRoute';
 import CookieBanner from '@/components/CookieBanner';
 import NewVersionBanner from '@/components/NewVersionBanner';
 import ShareInviteClaimer from '@/components/ShareInviteClaimer';
-import WeeklyReportReminder from '@/components/WeeklyReportReminder';
 import { releasePrerenderHero } from '@/lib/prerender-hero';
 import BootScreen from '@/components/BootScreen';
 import { isOrgPath } from '@/components/organization/deep-link.helpers';
@@ -73,6 +72,8 @@ const OKRPage = lazyWithRetry(() => import('@/pages/OKRPage'), ['eventModal', 'o
 const StatisticsPage = lazyWithRetry(() => import('@/pages/StatisticsPage'), ['dashboard', 'overlays', 'premium', 'statistics']);
 // `tasks` : DataTab et `csv-export.ts` importent le BARREL `@/modules/lists` (`listKeys`), qui charge `delete-flow.hooks.ts` et `translator('tasks')` (`npm run i18n:namespaces -- --pages`).
 const SettingsPage = lazyWithRetry(() => import('@/pages/SettingsPage'), ['csv', 'org', 'overlays', 'settings', 'tasks']);
+// Profil social (mig. 270) : onglets Profil, Votre activité, Amis.
+const ProfilePage = lazyWithRetry(() => import('@/pages/ProfilePage'), ['overlays', 'profile', 'weeklyShare', 'org', 'tasks', 'settings']);
 const GuidePage = lazyWithRetry(() => import('@/pages/GuidePage'), ['guide', 'seo']);
 const MentionsLegalesPage = lazyWithRetry(() => import('@/pages/MentionsLegalesPage'), ['legal', 'seo']);
 const PolitiqueConfidentialitePage = lazyWithRetry(() => import('@/pages/PolitiqueConfidentialitePage'), ['legal', 'legalPrivacy', 'seo']);
@@ -86,6 +87,8 @@ const OrganizationOnboardingPage = lazyWithRetry(() => import('@/pages/Organizat
 const OrganizationPage = lazyWithRetry(() => import('@/pages/OrganizationPage'), ['csv', 'eventModal', 'okr', 'org', 'orgAdmin', 'orgGuide', 'overlays', 'portfolio', 'tasks']);
 const ClaimOrgInvitePage = lazyWithRetry(() => import('@/pages/ClaimOrgInvitePage'), ['org', 'overlays']);
 const NotFoundPage = lazyWithRetry(() => import('@/pages/NotFoundPage'), ['seo']);
+// Profil `@pseudo` public (mig. 270) : `seo` pour la page introuvable qu'il rend hors `@…`.
+const PublicProfilePage = lazyWithRetry(() => import('@/pages/PublicProfilePage'), ['overlays', 'profile', 'seo']);
 /** Page éditoriale : attend aussi le contenu de la langue chargé à part (croate). */
 const withContentLocale = <T,>(page: Promise<T>): Promise<T> =>
   Promise.all([page, loadContentLocale(localeStore.locale)]).then(([m]) => m);
@@ -349,6 +352,10 @@ const AppRoutes = () => {
         <Route path="habits" element={<PageWithSuspense><HabitsPage /></PageWithSuspense>} />
         <Route path="okr" element={<PageWithSuspense><OKRPage /></PageWithSuspense>} />
         <Route path="statistics" element={<PageWithSuspense><StatisticsPage /></PageWithSuspense>} />
+        <Route path="profile" element={<PageWithSuspense><ProfilePage tab="profile" /></PageWithSuspense>} />
+        <Route path="profile/activity" element={<PageWithSuspense><ProfilePage tab="activity" /></PageWithSuspense>} />
+        <Route path="profile/friends" element={<PageWithSuspense><ProfilePage tab="friends" /></PageWithSuspense>} />
+        <Route path="profile/friends/:userId" element={<PageWithSuspense><ProfilePage tab="friends" /></PageWithSuspense>} />
         <Route path="settings" element={<PageWithSuspense><SettingsPage /></PageWithSuspense>} />
         <Route path="weekly-report" element={<PageWithSuspense><WeeklyReportPage /></PageWithSuspense>} />
         {/* Espace entreprise — visible pour les membres d'une organisation */}
@@ -370,6 +377,8 @@ const AppRoutes = () => {
     </Route>
 
     {/* Fallback */}
+    {/* Profil public `/@pseudo` (mig. 270) : segment dynamique, la page rend l'introuvable hors `@…`. */}
+    <Route path=":handle" element={<PublicPageWithSuspense><PublicProfilePage /></PublicPageWithSuspense>} />
     <Route path="*" element={<PublicPageWithSuspense><NotFoundPage /></PublicPageWithSuspense>} />
   </Routes>
   );
@@ -438,8 +447,8 @@ const App: React.FC = () => {
               {/* Popup d'invitation de partage — niveau App pour survivre aux
                   changements de route (claim après login OU fin d'inscription). */}
               <ShareInviteClaimer />
-              {/* Rappel du dimanche « ton rapport est prêt » (partage hebdo). */}
-              <WeeklyReportReminder />
+              {/* Rappel du dimanche du partage hebdo (`WeeklyReportReminder`) masqué
+                  par décision d'Axel (profil social, mig. 270) : le code reste. */}
             </AppErrorBoundary>
             {/* AppErrorBoundary ici, PAS seulement le Suspense : un chunk périmé
                 (déploiement récent, vieil index.html en cache) fait échouer ce

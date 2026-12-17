@@ -168,19 +168,10 @@ describe('InboxMenu, amis', () => {
     expect(within(dialog).getByText('Marie Dupont')).toBeTruthy();
   });
 
-  it('envoie une demande d’ami par email et referme le champ', async () => {
+  it('ne propose plus d’ajouter un ami : cela se fait dans Profil > Amis', async () => {
     const dialog = await openInbox();
-
-    fireEvent.click(within(dialog).getAllByRole('button', { name: ov.t('inbox.addFriend') })[0]);
-    const input = within(dialog).getByLabelText(ov.t('inbox.friendEmailAria'));
-    const send = within(dialog).getByRole('button', { name: /Envoyer/ }) as HTMLButtonElement;
-    expect(send.disabled).toBe(true);
-
-    fireEvent.change(input, { target: { value: 'nouvel.ami@example.com' } });
-    expect(send.disabled).toBe(false);
-    fireEvent.click(send);
-
-    await waitFor(() => expect(within(dialog).queryByLabelText(ov.t('inbox.friendEmailAria'))).toBeNull());
+    expect(within(dialog).queryByRole('button', { name: /ajouter un ami/i })).toBeNull();
+    expect(within(dialog).queryByRole('textbox')).toBeNull();
   });
 });
 

@@ -25,7 +25,7 @@ import {
 import type { AdminChartPoint, LabeledValue } from './admin/AdminCharts';
 import { useT } from '@/i18n/useT';
 import { AdminMfaGate } from '@/components/admin/AdminMfaGate';
-import { FeatureUsageCard } from './admin/FeatureUsageCard';
+import { AdminTableCards } from './admin/AdminTableCards';
 
 // Règle P-2 : recharts (vendor-charts) chargé uniquement quand un admin
 // ouvre effectivement la page.
@@ -496,7 +496,7 @@ const AdminDashboard: React.FC = () => {
           )}
         </ChartCard>
 
-        <FeatureUsageCard />
+        <AdminTableCards />
         <ChartCard title={t('demoConversion')} note={t('demoConversionNote', { pct: demo.visitors > 0 ? `${demo.conversionPct}%` : '·' })}>
           <CountBars data={demoData} />
         </ChartCard>

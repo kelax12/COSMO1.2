@@ -13,7 +13,7 @@
 //
 // Extrait (C-09).
 // ═══════════════════════════════════════════════════════════════════
-import { Check, X } from 'lucide-react';
+import { CircleCheck, X } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { getDateLocale } from '@/i18n/format';
 import { useT } from '@/i18n/useT';
@@ -101,7 +101,7 @@ const InboxSocialSections = ({
                       className={`${ICON_BUTTON_CLASS} text-[rgb(var(--color-accent))]`}
                       aria-label={tTasks('inbox.acceptNamed', { name })}
                     >
-                      <Check size={15} aria-hidden="true" className="max-md:hidden" /><span className="md:hidden">{tTasks('inbox.accept')}</span>
+                      <CircleCheck size={18} fill="currentColor" stroke="rgb(var(--color-surface))" aria-hidden="true" className="max-md:hidden" /><span className="md:hidden">{tTasks('inbox.accept')}</span>
                     </button>
                     <button
                       onClick={() => onRejectFriend(req.id)}
@@ -146,7 +146,7 @@ const InboxSocialSections = ({
                     className={`${ICON_BUTTON_CLASS} text-[rgb(var(--color-accent))]`}
                     aria-label={tTasks('inbox.acceptTask', { name: task.name })}
                   >
-                    <Check size={15} aria-hidden="true" className="max-md:hidden" /><span className="md:hidden">{tTasks('inbox.accept')}</span>
+                    <CircleCheck size={18} fill="currentColor" stroke="rgb(var(--color-surface))" aria-hidden="true" className="max-md:hidden" /><span className="md:hidden">{tTasks('inbox.accept')}</span>
                   </button>
                   <button
                     onClick={() => onRejectTask(task)}
@@ -185,7 +185,7 @@ const InboxSocialSections = ({
                     className={`${ICON_BUTTON_CLASS} text-[rgb(var(--color-accent))]`}
                     aria-label={tTasks('inbox.acceptList', { name: grant.name })}
                   >
-                    <Check size={15} aria-hidden="true" className="max-md:hidden" /><span className="md:hidden">{tTasks('inbox.accept')}</span>
+                    <CircleCheck size={18} fill="currentColor" stroke="rgb(var(--color-surface))" aria-hidden="true" className="max-md:hidden" /><span className="md:hidden">{tTasks('inbox.accept')}</span>
                   </button>
                   <button
                     onClick={() => onRejectList(grant)}

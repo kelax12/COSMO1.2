@@ -228,6 +228,8 @@
   "rewrites": [
     { "source": "/hebdo/:token", "destination": "/api/hebdo?t=:token" },
     { "source": "/en/hebdo/:token", "destination": "/api/hebdo?t=:token&lang=en" },
+    { "source": "/@:handle", "destination": "/api/profile-page?u=:handle" },
+    { "source": "/en/@:handle", "destination": "/api/profile-page?u=:handle&lang=en" },
     { "source": "/((?!assets/|fonts/|screenshots/).*)", "destination": "/app.html" }
   ],
   "headers": [

@@ -9,6 +9,8 @@ interface MemberAvatarProps {
   size?: number;
   className?: string;
   neutral?: boolean;
+  /** Source de la teinte quand elle ne doit pas suivre le nom (avatar du compte : son id, stable si le nom change). */
+  colorKey?: string;
 }
 
 /** Couleur déterministe (hue) dérivée du nom — stable entre rendus et appareils. */
@@ -54,10 +56,10 @@ function initialsOf(name: string): string {
  */
 // `neutral` (maquette 248) : initiales sur fond gris, sans teinte
 // tirée du nom, là où huit pastilles colorées se disputaient l'œil.
-const MemberAvatar = ({ avatar, name, size = 36, className = '', neutral = false }: MemberAvatarProps) => {
+const MemberAvatar = ({ avatar, name, size = 36, className = '', neutral = false, colorKey }: MemberAvatarProps) => {
   const showInitials = !isImageAvatar(avatar) && !isEmojiAvatar(avatar) && !!name?.trim();
   // AM-5 : initiales toujours blanches, la teinte est assombrie pour tenir 4,5:1.
-  const tint = showInitials && !neutral ? hexFromHue(hueFromName(name!.trim())) : null;
+  const tint = showInitials && !neutral ? hexFromHue(hueFromName(colorKey || name!.trim())) : null;
   return (
     <div
       className={`rounded-full bg-[rgb(var(--color-hover))] flex items-center justify-center shrink-0 overflow-hidden ${className}`}

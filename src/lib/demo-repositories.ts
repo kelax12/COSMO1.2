@@ -32,6 +32,7 @@ import { LocalStorageProjectFollowsRepository } from '@/modules/team-projects/fo
 import { LocalStorageProjectMessagesRepository } from '@/modules/team-projects/messages.local.repository';
 import { LocalStatsRepository } from '@/modules/stats/local.repository';
 import { LocalStorageWeeklyShareRepository } from '@/modules/weekly-share/local.repository';
+import { LocalStorageProfileRepository, type DemoProfileSources } from '@/modules/profile/local.repository';
 
 import type { IProjectFollowsRepository } from '@/modules/team-projects/follows.repository';
 import type { IProjectMessagesRepository } from '@/modules/team-projects/messages.repository';
@@ -54,6 +55,7 @@ import type { ITeamCategoriesRepository } from '@/modules/team-categories/reposi
 import type { ITeamListsRepository } from '@/modules/team-lists/repository';
 import type { IStatsRepository } from '@/modules/stats/repository';
 import type { IWeeklyShareRepository } from '@/modules/weekly-share/repository';
+import type { IProfileRepository } from '@/modules/profile/repository';
 
 export const createDemoTasksRepository = (): ITasksRepository => new LocalStorageTasksRepository();
 export const createDemoHabitsRepository = (): IHabitsRepository => new LocalStorageHabitsRepository();
@@ -97,3 +99,6 @@ export interface DemoStatsSources {
 
 export const createDemoStatsRepository = (s: DemoStatsSources): IStatsRepository =>
   new LocalStatsRepository(s.tasks, s.events, s.habits, s.okrs, s.krCompletions);
+
+export const createDemoProfileRepository = (s: DemoProfileSources): IProfileRepository =>
+  new LocalStorageProfileRepository(s);

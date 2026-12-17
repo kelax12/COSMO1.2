@@ -61,6 +61,8 @@ const PREUVES: { preuve: string; migration: string; dossier?: string; depassee?:
   { preuve: '266.proof.sql', migration: '266_admin_usage_by_feature.sql' },
   // Image du partage hebdo relue par son seul propriétaire (upsert, remove), sans listage.
   { preuve: '269.proof.sql', migration: '269_partage_hebdo_lecture_image.sql' },
+  // Profil social (pseudo, visibilité, profil @pseudo, signalement, activité) : rangée, pas encore appliquée.
+  { preuve: '270.proof.sql', migration: '270_profil_social.sql' },
 ];
 
 const lire = (chemin: string) => readFileSync(join(process.cwd(), chemin), 'utf8').replace(/\r\n/g, '\n');
@@ -70,7 +72,7 @@ afterAll(async () => {
   await db.end();
 });
 
-describe('supabase/proofs : preuves 242 à 244, 248 à 251, 253, 254, 256, 259, 263 à 266, 269 rejouées sur la base fraîche', () => {
+describe('supabase/proofs : preuves 242 à 244, 248 à 251, 253, 254, 256, 259, 263 à 266, 269, 270 rejouées sur la base fraîche', () => {
   for (const { preuve, migration, dossier = 'supabase/migration', depassee } of PREUVES) {
     it(`${preuve} embarque le texte exact de ${migration}`, () => {
       const texte = lire(`supabase/proofs/${preuve}`);

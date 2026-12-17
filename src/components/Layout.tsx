@@ -8,9 +8,7 @@ import {
   LayoutDashboard,
   CheckSquare,
   Calendar,
-  BarChart2,
   Crown,
-  Settings,
   Eye,
   EyeOff,
   Building2,
@@ -30,7 +28,6 @@ import {
 import { useIsMobile } from '@/lib/hooks/use-mobile';
 import { useT } from '@/i18n/useT';
 import type { KeyOf } from '@/i18n/catalog';
-import { usePendingRequestCount } from '@/modules/friends';
 import { useActiveOrganization } from '@/modules/organizations';
 import { useOrgNotificationCount } from '@/lib/hooks/use-org-notifications';
 import MobileTabBar from './layout/MobileTabBar';
@@ -71,6 +68,8 @@ const CHART_COLORS = {
 } as const;
 
 import NavItemLink from './layout/NavItemLink';
+import AccountMenu from './layout/AccountMenu';
+import { AccountOverlays } from './layout/AccountOverlays';
 import { PAGE_RIGHT_RAIL_ID } from './layout/page-right-rail';
 // Titres d'onglet par route (#15) — « Tâches – Cosmo » plutôt qu'un titre
 // statique : retrouvable parmi les onglets du navigateur.
@@ -89,6 +88,9 @@ const PAGE_TITLE_KEYS: Record<string, KeyOf<'common'>> = {
   '/okr': 'nav.okr',
   '/statistics': 'nav.statistics',
   '/settings': 'nav.settings',
+  '/profile': 'nav.account.profile',
+  '/profile/activity': 'nav.account.activity',
+  '/profile/friends': 'nav.account.profile',
   '/premium': 'nav.premium',
   '/admin': 'nav.admin',
   '/entreprise': 'nav.enterprise',
@@ -136,7 +138,6 @@ const Layout: React.FC = () => {
   const { t, tp } = useT('common');
   const { t: tOrg } = useT('org');
   const isMobile = useIsMobile();
-  const pendingRequestCount = usePendingRequestCount();
   const orgNotificationCount = useOrgNotificationCount();
   // Entrée « Entreprise » visible uniquement pour les membres d'une organisation.
   const { activeOrg: myOrg, organizations, setActiveOrgId, isLoading: orgLoading, wasOrgMember } =
@@ -224,7 +225,7 @@ const Layout: React.FC = () => {
 
   // Titre d'onglet par page (#15).
   useEffect(() => {
-    const key = PAGE_TITLE_KEYS[location.pathname];
+    const key = PAGE_TITLE_KEYS[location.pathname.startsWith('/profile/friends/') ? '/profile/friends' : location.pathname];
     const orgKey = ORG_SECTION_TITLE_KEYS[location.pathname];
     if (orgKey) {
       document.title = t('nav.documentTitle', { page: `${tOrg(orgKey)} – ${t('nav.enterprise')}` });
@@ -238,8 +239,7 @@ const Layout: React.FC = () => {
 const NavItems = () =>
   <>
       <NavItemLink to="/dashboard" label={t('nav.dashboard')} icon={<LayoutDashboard size={20} aria-hidden="true" />}
-        hoverColor="#94a3b8" collapsed={isCollapsed} showLabel={showLabels} badge={pendingRequestCount}
-        badgeAriaLabel={tp('nav.badge.pendingRequest', pendingRequestCount)} end />
+        hoverColor="#94a3b8" collapsed={isCollapsed} showLabel={showLabels} end />
 
       <NavItemLink to="/tasks" guideId="perso-nav-tasks" label={t('nav.tasks')} icon={<CheckSquare size={20} aria-hidden="true" />}
         hoverColor={CHART_COLORS.tasks} collapsed={isCollapsed} showLabel={showLabels}
@@ -254,9 +254,6 @@ const NavItems = () =>
 
       <NavItemLink to="/habits" guideId="perso-nav-habits" label={t('nav.habits')} icon={<HabitIcon size={20} aria-hidden="true" />}
           hoverColor={CHART_COLORS.habits} collapsed={isCollapsed} showLabel={showLabels} />
-
-      <NavItemLink to="/statistics" label={t('nav.statistics')} icon={<BarChart2 size={20} aria-hidden="true" />}
-          hoverColor="#8b5cf6" collapsed={isCollapsed} showLabel={showLabels} />
 
       {showOrgEntry && (
         <NavItemLink to="/entreprise" label={t('nav.enterprise')} icon={<Building2 size={20} aria-hidden="true" />}
@@ -307,8 +304,8 @@ const NavItems = () =>
           hoverColor={CHART_COLORS.habits} collapsed={isCollapsed} showLabel={showLabels} />
       )}
 
-      <NavItemLink to="/settings" label={t('nav.settings')} icon={<Settings size={20} aria-hidden="true" />}
-        hoverColor="#94a3b8" collapsed={isCollapsed} showLabel={false} />
+      {/* Maquettes 382, 396, 411 : l'avatar remplace Paramètres et ouvre le menu compte (mig. 270). */}
+      <AccountMenu showLabel={showLabels} />
     </>;
 
   // « Signaler un bug » — plus une entrée de nav pleine largeur : une simple
@@ -365,6 +362,7 @@ const NavItems = () =>
           <BugReportModal open onOpenChange={setBugOpen} />
         </Suspense>
       )}
+      <AccountOverlays />
     </>
   );
 

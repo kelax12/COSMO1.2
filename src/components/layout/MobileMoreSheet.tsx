@@ -1,10 +1,12 @@
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router';
-import { BarChart2, Crown, Settings, LogOut, ChevronRight, Building2, Check, Plus, Bug, Sparkles } from 'lucide-react';
-import { HabitIcon, OkrIcon } from '@/components/icons/cosmo-icons';
+import { ChevronRight, Check, Plus } from 'lucide-react';
+import UserAvatar from '@/components/UserAvatar';
+import { useInboxPendingCount } from '@/components/inbox/useInboxItems';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/modules/auth/AuthContext';
 import { prefetchRoute } from '@/lib/route-prefetch';
+import { PROFILE_ENABLED } from '@/lib/profile-flag';
 import { useBilling } from '@/modules/billing/billing.context';
 import { PREMIUM_ENFORCED } from '@/modules/billing/premium-config';
 import { useActiveOrganization } from '@/modules/organizations';
@@ -48,8 +50,9 @@ interface MobileMoreSheetProps {
  * groupes NOMMÉS, et les sous-titres partent (« Créer une entreprise ou en
  * rejoindre une av… » était tronqué de toute façon).
  *
- * ❌ Ne jamais redonner une couleur de fond à ces icônes : elles ne classent
- * rien, et il n'y a pas huit familles à distinguer dans un menu de huit lignes.
+ * Maquettes 391 et 412 (mig. 270, lot 2) : les icônes devant le texte sont
+ * parties à leur tour, comme dans le menu compte du desktop.
+ * ❌ Jamais d'icône devant le texte (décision d'Axel) ; le chevron de fin reste.
  */
 interface SheetLink {
   to: string;
@@ -57,16 +60,15 @@ interface SheetLink {
   labelKey: KeyOf<'common'>;
   /** Nom accessible, quand le libellé visible ne suffit pas (« Objectifs (OKR) »). */
   ariaLabelKey?: KeyOf<'common'>;
-  icon: typeof OkrIcon;
 }
 
 const links: SheetLink[] = [
   // Maquette 224 : « Objectifs », le nom de la page (le nom accessible garde
   // « OKR », cf. `ariaLabelKey`).
-  { to: '/okr',        labelKey: 'nav.objectives', icon: OkrIcon, ariaLabelKey: 'nav.objectivesAria' },
-  { to: '/statistics', labelKey: 'nav.statistics', icon: BarChart2 },
-  { to: '/premium',    labelKey: 'nav.premium',    icon: Crown     },
-  { to: '/settings',   labelKey: 'nav.settings',   icon: Settings  },
+  { to: '/okr',        labelKey: 'nav.objectives', ariaLabelKey: 'nav.objectivesAria' },
+  { to: '/statistics', labelKey: 'nav.statistics' },
+  { to: '/premium',    labelKey: 'nav.premium' },
+  { to: '/settings',   labelKey: 'nav.settings' },
 ];
 
 /** Libellé de groupe, une seule définition pour les deux sections. */
@@ -85,13 +87,39 @@ const GroupLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 // à /habits pour un membre d'organisation. Ajoutée ICI, conditionnelle au
 // même déclencheur que le remplacement dans la barre — un compte SANS
 // organisation la voit déjà en barre du bas, l'y dupliquer ferait doublon.
-const habitsLink: SheetLink = { to: '/habits', labelKey: 'nav.habits', icon: HabitIcon };
+const habitsLink: SheetLink = { to: '/habits', labelKey: 'nav.habits' };
+
+/** Ligne « Boîte de réception » (mig. 270, lot 2) avec son compteur. */
+const InboxRow: React.FC<{ count: number; onClick: () => void }> = ({ count, onClick }) => {
+  const { t, tp } = useT('common');
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="w-full flex items-center gap-3 px-4 min-h-touch py-2.5 text-left transition-colors active:bg-[rgb(var(--color-hover))]"
+    >
+      <span className="flex-1 min-w-0 text-body font-medium text-[rgb(var(--color-text-primary))] leading-snug">
+        {t('nav.account.inbox')}
+      </span>
+      {count > 0 && (
+        <span
+          aria-label={tp('nav.badge.inbox', count)}
+          className="min-w-5 h-5 px-1.5 rounded-full bg-red-500 text-white text-[11px] font-semibold flex items-center justify-center tabular-nums shrink-0"
+        >
+          {count > 99 ? '99+' : count}
+        </span>
+      )}
+      <ChevronRight size={16} className="text-[rgb(var(--color-text-muted))] shrink-0" />
+    </button>
+  );
+};
 
 const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({ open, onOpenChange }) => {
   const sheetMotion = useSheetMotion();
   const { t } = useT('common');
   const { t: tOrg } = useT('org');
-  const { user, logout, isDemo } = useAuth();
+  const { user, isDemo } = useAuth();
+  const inboxCount = useInboxPendingCount();
   const { isPremium } = useBilling();
   const { activeOrg: myOrg, organizations, setActiveOrgId } = useActiveOrganization();
   const navigate = useNavigate();
@@ -106,7 +134,7 @@ const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({ open, onOpenChange })
     // un membre ; la ligne ne reste que comme CHOIX d'organisation, quand il y
     // en a plusieurs.
     ...(myOrg && organizations.length > 1
-      ? [{ to: '/entreprise', labelKey: 'nav.enterprise' as const, icon: Building2 }]
+      ? [{ to: '/entreprise', labelKey: 'nav.enterprise' as const }]
       : []),
   ];
 
@@ -121,20 +149,22 @@ const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({ open, onOpenChange })
     label: t('nav.moreOptions'),
   });
 
-  const handleLogout = async () => {
+  // Même confirmation que le menu compte (Layout, `LogoutConfirmDialog`).
+  const handleLogout = () => {
     handleClose();
-    await logout();
-    navigate('/');
+    window.dispatchEvent(new CustomEvent('open-logout-confirm'));
+  };
+
+  // Même bulle que l'Aperçu et l'avatar, en feuille du bas (Layout).
+  const handleInbox = () => {
+    handleClose();
+    window.dispatchEvent(new CustomEvent('open-inbox'));
   };
 
   const handleNav = (to: string) => {
     handleClose();
     navigate(to);
   };
-
-  const initials = user
-    ? user.name.split(' ').map((n: string) => n[0]).join('').slice(0, 2).toUpperCase()
-    : '?';
 
   return (
     <AnimatePresence>
@@ -186,19 +216,13 @@ const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({ open, onOpenChange })
               <div className="border-b border-[rgb(var(--color-border))]">
                 <button
                   type="button"
-                  onPointerDown={() => prefetchRoute('/settings')}
-                  onClick={() => handleNav('/settings')}
+                  onPointerDown={() => prefetchRoute(PROFILE_ENABLED ? '/profile' : '/settings')}
+                  onClick={() => handleNav(PROFILE_ENABLED ? '/profile' : '/settings')}
                   className="w-full flex items-center gap-3.5 px-1 min-h-[64px] active:bg-[rgb(var(--color-hover))] transition-colors"
                 >
-                  <span className="sr-only">{t('nav.goToSettings')}</span>
-                  {/* Avatar */}
-                  <div className="w-12 h-12 rounded-full bg-gradient-to-br bg-[rgb(var(--color-accent-solid))] flex items-center justify-center shrink-0 overflow-hidden">
-                    {user?.avatar ? (
-                      <img src={user.avatar} alt={user.name} className="w-full h-full object-cover" />
-                    ) : (
-                      <span className="text-white text-[17px] font-semibold">{initials}</span>
-                    )}
-                  </div>
+                  {/* Maquette 412 : l'en-tête ouvre le Profil (plus les Paramètres). */}
+                  <span className="sr-only">{t(PROFILE_ENABLED ? 'nav.account.profile' : 'nav.settings')}</span>
+                  <UserAvatar size={48} />
 
                   {/* Name + email */}
                   <div className="flex-1 min-w-0 text-left">
@@ -227,9 +251,8 @@ const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({ open, onOpenChange })
                 <button
                   type="button"
                   onClick={() => handleNav('/signup')}
-                  className="w-full flex items-center gap-3 px-1 min-h-touch text-left text-body font-medium text-[rgb(var(--color-accent))]"
+                  className="w-full flex items-center px-1 min-h-touch text-left text-body font-medium text-[rgb(var(--color-accent))]"
                 >
-                  <Sparkles size={19} className="shrink-0" aria-hidden="true" />
                   {t('nav.demoCreateAccount')}
                 </button>
               )}
@@ -237,7 +260,8 @@ const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({ open, onOpenChange })
               {/* — Aller à (maquette 93 : un groupe NOMMÉ, pas un bloc flottant) — */}
               <GroupLabel>{t('nav.sheetGoTo')}</GroupLabel>
               <div className="bg-[rgb(var(--color-surface))] rounded-2xl shadow-sm overflow-hidden -mt-2">
-                {visibleLinks.map(({ to, labelKey, ariaLabelKey, icon: Icon }, idx) => {
+                <InboxRow count={inboxCount} onClick={handleInbox} />
+                {visibleLinks.map(({ to, labelKey, ariaLabelKey }) => {
                   const row = (
                     <button
                       type="button"
@@ -251,8 +275,6 @@ const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({ open, onOpenChange })
                       aria-current={location.pathname === to ? 'page' : undefined}
                       aria-label={ariaLabelKey ? t(ariaLabelKey) : undefined}
                     >
-                      {/* Maquette 94 : l'icône repère, elle ne classe pas. */}
-                      <Icon size={19} className="shrink-0 text-[rgb(var(--color-text-muted))]" aria-hidden="true" />
                       <span className="flex-1 min-w-0 text-body font-medium text-[rgb(var(--color-text-primary))] leading-snug">
                         {t(labelKey)}
                         {to === '/premium' && isPremium() && (
@@ -265,9 +287,7 @@ const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({ open, onOpenChange })
 
                   return (
                     <React.Fragment key={to}>
-                      {idx > 0 && (
-                        <div className="h-px bg-[rgb(var(--color-border-muted))] ml-[48px]" />
-                      )}
+                      <div className="h-px bg-[rgb(var(--color-border-muted))] ml-4" />
                       {/* Plusieurs organisations : le tap ouvre le choix au lieu de
                           naviguer directement (une seule entrée « Entreprise »). */}
                       {to === '/entreprise' && organizations.length > 1 ? (
@@ -313,14 +333,13 @@ const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({ open, onOpenChange })
                   }}
                   className="w-full flex items-center gap-3 px-4 min-h-touch py-2.5 text-left active:bg-[rgb(var(--color-hover))] transition-colors"
                 >
-                  <Plus size={19} className="shrink-0 text-[rgb(var(--color-text-muted))]" aria-hidden="true" />
                   <span className="flex-1 min-w-0 text-body font-medium text-[rgb(var(--color-text-primary))] leading-snug">
                     {tOrg('inviteJoin.navLabel')}
                   </span>
                   <ChevronRight size={16} className="text-[rgb(var(--color-text-muted))] shrink-0" />
                 </button>
 
-                <div className="h-px bg-[rgb(var(--color-border-muted))] ml-[48px]" />
+                <div className="h-px bg-[rgb(var(--color-border-muted))] ml-4" />
 
                 <button
                   type="button"
@@ -330,14 +349,13 @@ const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({ open, onOpenChange })
                   }}
                   className="w-full flex items-center gap-3 px-4 min-h-touch py-2.5 text-left active:bg-[rgb(var(--color-hover))] transition-colors"
                 >
-                  <Bug size={19} className="shrink-0 text-[rgb(var(--color-text-muted))]" aria-hidden="true" />
                   <span className="flex-1 min-w-0 text-body font-medium text-[rgb(var(--color-text-primary))] leading-snug">
                     {t('nav.bugReport')}
                   </span>
                   <ChevronRight size={16} className="text-[rgb(var(--color-text-muted))] shrink-0" />
                 </button>
 
-                <div className="h-px bg-[rgb(var(--color-border-muted))] ml-[48px]" />
+                <div className="h-px bg-[rgb(var(--color-border-muted))] ml-4" />
 
                 {/* Maquette 94 : le SEUL rouge de la feuille. « Signaler un
                     bug » portait exactement la même tuile rouge, alors qu'il
@@ -347,9 +365,8 @@ const MobileMoreSheet: React.FC<MobileMoreSheetProps> = ({ open, onOpenChange })
                   onClick={handleLogout}
                   className="w-full flex items-center gap-3 px-4 min-h-touch py-2.5 text-left active:bg-red-50 dark:active:bg-red-900/20 transition-colors"
                 >
-                  <LogOut size={19} className="shrink-0 text-[rgb(var(--color-error))]" aria-hidden="true" />
                   <span className="flex-1 text-body font-medium text-[rgb(var(--color-error))]">
-                    {t('nav.logout')}
+                    {isDemo ? t('nav.account.quitDemo') : t('nav.logout')}
                   </span>
                 </button>
               </div>

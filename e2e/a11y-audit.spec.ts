@@ -257,7 +257,9 @@ test.describe('a11y audit', () => {
   });
 
   test('Statistics (demo)', async ({ demoPage }) => {
-    await navTo(demoPage, /statistiques?|statistics/i, /\/statistics/);
+    // Plus de lien dans la barre : Statistiques vit dans le menu du compte.
+    await demoPage.goto('/statistics');
+    await expect(demoPage).toHaveURL(/\/statistics/);
     await demoPage.waitForLoadState('networkidle');
     const violations = await scan(demoPage, 'statistics');
     console.log(`[a11y] Statistics: ${violations.length} violation(s)`);
