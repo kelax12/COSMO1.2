@@ -30,6 +30,7 @@ import { acknowledgeShare } from '@/lib/acknowledged-shares';
 import { useInboxItems } from './inbox/useInboxItems';
 import { useFriendTaskLinks } from './friends/useFriendTaskLinks';
 import RemoveFriendConfirm from './RemoveFriendConfirm';
+import { InboxAddFriend } from './friends/AddFriendForm';
 import InboxOrgSections from './inbox/InboxOrgSections';
 import InboxSocialSections from './inbox/InboxSocialSections';
 import { useT } from '@/i18n/useT';
@@ -304,9 +305,10 @@ const InboxMenu: React.FC<InboxMenuProps> = ({ anchorRef, open: openProp, onOpen
       </div>
 
       <div className="max-h-[60vh] max-md:max-h-[70vh] overflow-y-auto">
-        {/* ── Gérer mes amis ── */}
-        {showManageFriends && (
-          loadingFriends ? null : friends.length === 0 ? (
+        {/* ── Gérer mes amis (ajout compris tant que le Profil est masqué) ── */}
+        {showManageFriends && (<>
+          <InboxAddFriend />
+          {loadingFriends ? null : friends.length === 0 ? (
             <div className="px-4 py-9 text-center">
               <p className="text-label sm:text-sm font-medium text-[rgb(var(--color-text-secondary))]">{ov.t('inbox.noFriend')}</p>
               <p className="text-caption sm:text-xs text-[rgb(var(--color-text-muted))] mt-0.5">
@@ -333,8 +335,8 @@ const InboxMenu: React.FC<InboxMenuProps> = ({ anchorRef, open: openProp, onOpen
                 </div>
               ))}
             </div>
-          )
-        )}
+          )}
+        </>)}
 
         {!showManageFriends && total === 0 && (
           <div className="px-4 py-9 text-center">
@@ -388,8 +390,7 @@ const InboxMenu: React.FC<InboxMenuProps> = ({ anchorRef, open: openProp, onOpen
         )}
       </div>
 
-      {/* Mobile (maquette 351) : la gestion des amis en pied ; l'ajout d'un ami
-          vit dans Profil > Amis. */}
+      {/* Mobile (maquette 351) : la gestion des amis (et leur ajout) en pied. */}
       {!showManageFriends && (
         <div className="md:hidden px-3 py-2.5 border-t border-[rgb(var(--color-border))] text-label">
           <button type="button" onClick={() => setShowManageFriends(true)} className="min-h-touch px-1 text-[rgb(var(--color-text-secondary))]">
