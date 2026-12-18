@@ -80,25 +80,38 @@ describe('InboxMenu, pastille et ouverture', () => {
 });
 
 describe('InboxMenu, contenu du panneau', () => {
+  const tabCount = (dialog: HTMLElement, name: RegExp) =>
+    Number(within(dialog).getByRole('tab', { name }).textContent!.replace(/\D+/g, ''));
+
   it('liste les demandes d’amis, les listes partagées et, pour un administrateur, les demandes d’adhésion', async () => {
     const dialog = await openInbox();
 
-    expect(await within(dialog).findByText(ov.t('inbox.friendRequests', { count: 2 }))).toBeTruthy();
-    expect(within(dialog).getByText('Lucas Moreau')).toBeTruthy();
+    expect(await within(dialog).findByText('Lucas Moreau')).toBeTruthy();
     expect(within(dialog).getByText('Camille Richard')).toBeTruthy();
-    expect(within(dialog).getByText(tasks.t('inbox.sharedLists', { count: 1 }))).toBeTruthy();
     expect(within(dialog).getByText('Courses du week-end')).toBeTruthy();
-    expect(await within(dialog).findByText(ov.t('inbox.joinRequests', { count: 1 }))).toBeTruthy();
-    expect(within(dialog).getByText('Hugo Lefèvre')).toBeTruthy();
+    expect(await within(dialog).findByText('Hugo Lefèvre')).toBeTruthy();
+    expect(tabCount(dialog, /^Amis/)).toBe(2);
+    expect(within(dialog).getByRole('tab', { name: /^Entreprise/ })).toBeTruthy();
+  });
+
+  it('filtre par onglet : « Amis » ne garde que les demandes d’amis', async () => {
+    const dialog = await openInbox();
+    await within(dialog).findByText('Courses du week-end');
+
+    fireEvent.click(within(dialog).getByRole('tab', { name: /^Amis/ }));
+
+    expect(within(dialog).getByRole('tab', { name: /^Amis/ }).getAttribute('aria-selected')).toBe('true');
+    expect(within(dialog).getByText('Lucas Moreau')).toBeTruthy();
+    expect(within(dialog).queryByText('Courses du week-end')).toBeNull();
+    expect(within(dialog).queryByText('Hugo Lefèvre')).toBeNull();
   });
 
   it('ne montre pas les demandes d’adhésion à un membre qui n’administre pas l’entreprise', async () => {
     await demoteDemoUserToMember();
     const dialog = await openInbox();
 
-    await within(dialog).findByText(ov.t('inbox.friendRequests', { count: 2 }));
+    await within(dialog).findByText('Lucas Moreau');
     expect(within(dialog).queryByText('Hugo Lefèvre')).toBeNull();
-    expect(within(dialog).queryByText(ov.t('inbox.joinRequests', { count: 1 }))).toBeNull();
   });
 });
 
@@ -111,7 +124,7 @@ describe('InboxMenu, réponses', () => {
 
     await waitFor(() => expect(within(dialog).queryByText('Lucas Moreau')).toBeNull());
     expect(within(dialog).getByText('Camille Richard')).toBeTruthy();
-    expect(within(dialog).getByText(ov.t('inbox.friendRequests', { count: 1 }))).toBeTruthy();
+    expect(within(dialog).getByRole('tab', { name: /^Amis/ }).textContent).toMatch(/1$/);
   });
 
   it('refuse une demande d’ami : elle sort de la boîte', async () => {
@@ -185,6 +198,6 @@ describe('InboxMenu, boîte vide', () => {
     const dialog = await openInbox();
 
     expect(await within(dialog).findByText(tasks.t('inbox.allClear'))).toBeTruthy();
-    expect(within(dialog).queryByText(ov.t('inbox.friendRequests', { count: 2 }))).toBeNull();
+    expect(within(dialog).queryByRole('tablist')).toBeNull();
   });
 });

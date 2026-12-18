@@ -2,49 +2,30 @@ import React, { useState, useEffect, useRef, useLayoutEffect, useCallback } from
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useIsMobile } from '@/lib/hooks/use-mobile';
-import { Inbox, Users, Trash2, ArrowLeft } from 'lucide-react';
+import { Inbox } from 'lucide-react';
 import { toast } from '@/lib/toast';
-import {
-  useAcceptFriendRequest,
-  useRejectFriendRequest,
-} from '@/modules/friends';
-import { type Task, taskKeys } from '@/modules/tasks';
-import {
-  useFriends,
-  useUnshareTask,
-  useAcceptSharedTask,
-  useRemoveFriend,
-  useAcceptSharedList,
-  useRefuseSharedList,
-  type SharedListGrant,
-} from '@/modules/friends';
-import {
-  useRespondJoinRequest,
-  useRespondOrgInvitation,
-  useDismissOrgRemovalNotice,
-} from '@/modules/organizations';
-import { useQueryClient } from '@tanstack/react-query';
-import { useIsDemo } from '@/lib/app-mode.store';
+import { useFriends, useRemoveFriend } from '@/modules/friends';
 import { useAuth } from '@/modules/auth/AuthContext';
-import { acknowledgeShare } from '@/lib/acknowledged-shares';
-import { useInboxItems } from './inbox/useInboxItems';
 import { useFriendTaskLinks } from './friends/useFriendTaskLinks';
 import RemoveFriendConfirm from './RemoveFriendConfirm';
 import { InboxAddFriend } from './friends/AddFriendForm';
-import InboxOrgSections from './inbox/InboxOrgSections';
-import InboxSocialSections from './inbox/InboxSocialSections';
+import InboxFeed from './inbox/InboxFeed';
+import { InboxEmpty, InboxFriendsList, InboxHeader, InboxTabs } from './inbox/InboxPanel';
+import { useInboxFeed } from './inbox/useInboxFeed';
+import { readSeenAt, writeSeenAt, type InboxTab } from './inbox/feed';
 import { useT } from '@/i18n/useT';
 import TouchTarget from '@/components/mobile/TouchTarget';
 
 /**
- * Boîte de réception unifiée du Dashboard. Remplace l'ancien panneau
- * `SocialRequests` affiché dans le corps de la page : un bouton carré (icône
- * Inbox) en haut de page ouvre une bulle (popover en portal) regroupant :
- *   1. Les demandes d'amis en attente (accepter / refuser)
- *   2. Les tâches partagées à accepter (accepter / refuser)
+ * Boîte de réception unifiée : une bulle (popover en portal, feuille du bas
+ * sur mobile) qui réunit en UN flux tout ce qui attend une réponse : demandes
+ * d'amis, tâches et listes partagées, invitations, demandes d'adhésion,
+ * retraits et mentions d'entreprise.
  *
- * Une pastille de notification affiche le total d'éléments en attente
- * (demandes d'amis + tâches à accepter).
+ * Onglets (Tout, Amis, Partages, Entreprise), groupes « Nouveau » / « Plus
+ * tôt » (date de dernière ouverture, par appareil), réponse différée de
+ * `UNDO_MS` derrière un toast « Annuler » : la ligne sort tout de suite, la
+ * mutation part à l'échéance, ou au démontage si la page change avant.
  *
  * Le partage de tâches est gratuit (canal d'acquisition) : accepter une tâche
  * partagée n'est plus gated par le Premium.
@@ -67,36 +48,16 @@ const InboxMenu: React.FC<InboxMenuProps> = ({ anchorRef, open: openProp, onOpen
   const ov = useT('overlays');
   const { t: tTasks } = useT('tasks');
   const { user } = useAuth();
-  // Comptes et listes en attente : calcul partagé avec la pastille de l'avatar
-  // (`useInboxItems`), un seul chiffre pour les deux.
-  const {
-    incomingRequests,
-    tasksToAccept,
-    incomingLists,
-    pendingJoinRequests,
-    orgInvitations,
-    removalNotices,
-    total,
-  } = useInboxItems();
-
-  const queryClient = useQueryClient();
-  const isDemo = useIsDemo();
-  // C-40 — sans `isLoading`, l'ecran AFFIRME une absence qu'il ne connait pas
-  // encore : le premier rendu arrive avant la reponse, et la valeur par defaut
-  // `[]` est indistinguable d'un compte reellement vide.
+  // Flux unifié : sources, mutations et fenêtre d'annulation (`useInboxFeed`).
+  const { feed, total: pendingTotal, respond } = useInboxFeed();
+  // C-40 : sans `isLoading`, l'écran AFFIRMERAIT une absence qu'il ne connaît
+  // pas encore (la valeur par défaut `[]` ressemble à un compte vide).
   const { data: friends = [], isLoading: loadingFriends } = useFriends();
-  const acceptFriendMutation = useAcceptFriendRequest();
-  const rejectFriendMutation = useRejectFriendRequest();
-  const unshareTaskMutation = useUnshareTask();
-  const acceptSharedTaskMutation = useAcceptSharedTask();
   const removeFriendMutation = useRemoveFriend();
-  const acceptSharedListMutation = useAcceptSharedList();
-  const refuseSharedListMutation = useRefuseSharedList();
 
-  const respondJoinRequestMutation = useRespondJoinRequest();
-  const respondOrgInvitationMutation = useRespondOrgInvitation();
-  const dismissRemovalMutation = useDismissOrgRemovalNotice();
-
+  const [tab, setTab] = useState<InboxTab>('all');
+  // Date de la dernière ouverture : figée à l'ouverture, réécrite à la fermeture.
+  const [seenAt, setSeenAt] = useState<number | null>(null);
 
   const controlled = anchorRef !== undefined;
   const [openState, setOpenState] = useState(false);
@@ -124,18 +85,6 @@ const InboxMenu: React.FC<InboxMenuProps> = ({ anchorRef, open: openProp, onOpen
     ownedShared: friendLinks.ownedShared.map((t) => t.name),
     received: friendLinks.received.map((t) => t.name),
   };
-
-  // Résout l'ami partageur d'une tâche reçue (pour son avatar/nom).
-  // Prod : la tâche appartient au partageur → `task.userId` = son auth.uid.
-  // Démo : on retombe sur le nom stocké (`task.sharedBy`).
-  const sharerOf = (task: Task): { name: string; avatar?: string } | undefined =>
-    (task.userId ? friends.find((f) => f.userId === task.userId) : undefined) ??
-    (task.sharedBy ? friends.find((f) => f.name === task.sharedBy) : undefined);
-
-  // Résout l'ami partageur d'une LISTE reçue. Prod : grant.sharedBy = auth.uid
-  // du partageur (match friend.userId) ; démo : id de ligne friends.
-  const listSharerOf = (grant: SharedListGrant): { name: string; avatar?: string } | undefined =>
-    friends.find((f) => f.userId === grant.sharedBy || f.id === grant.sharedBy);
 
   // Mesure la position viewport du trigger → popover en position:fixed.
   useLayoutEffect(() => {
@@ -170,6 +119,8 @@ const InboxMenu: React.FC<InboxMenuProps> = ({ anchorRef, open: openProp, onOpen
       // fermer la boîte de réception tant qu'il est ouvert.
       if (friendToRemove) return;
       const t = e.target as Node;
+      // « Annuler » vit dans un toast, hors de la bulle : y cliquer ne la ferme pas.
+      if (t instanceof Element && t.closest('[data-sonner-toaster]')) return;
       const anchor = anchorRef?.current ?? triggerRef.current;
       if (!anchor?.contains(t) && !popoverRef.current?.contains(t)) setOpen(false);
     };
@@ -187,69 +138,28 @@ const InboxMenu: React.FC<InboxMenuProps> = ({ anchorRef, open: openProp, onOpen
     };
   }, [open, friendToRemove, anchorRef, setOpen]);
 
-  // Réinitialise les sous-vues à la fermeture du popover.
+  // Réinitialise les sous-vues à la fermeture ; « Nouveau » se compte depuis
+  // la dernière ouverture : lu à l'ouverture, réécrit à la fermeture.
+  const wasOpen = useRef(false);
   useEffect(() => {
+    if (open && !wasOpen.current) setSeenAt(readSeenAt(user?.id));
+    if (!open && wasOpen.current) writeSeenAt(user?.id, Date.now());
+    wasOpen.current = open;
     if (!open) {
       setShowManageFriends(false);
       setFriendToRemove(null);
+      setTab('all');
     }
-  }, [open]);
+  }, [open, user?.id]);
 
-  // ── Handlers ───────────────────────────────────────────────────────────
-  const handleAcceptFriend = (id: string) => {
-    acceptFriendMutation.mutate(id, { onSuccess: () => toast.success(ov.t('inbox.friendAccepted')) });
-  };
-  const handleRejectFriend = (id: string) => {
-    rejectFriendMutation.mutate(id, { onSuccess: () => toast.success(ov.t('inbox.requestRefused')) });
-  };
+  // Un onglet vidé par les réponses retombe sur « Tout ».
+  const activeTab: InboxTab = tab !== 'all' && !feed.some((i) => i.source === tab) ? 'all' : tab;
+  const visible = activeTab === 'all' ? feed : feed.filter((i) => i.source === activeTab);
 
-  const handleAcceptTask = (task: Task) => {
-    // Accepter : l'accès est déjà accordé via shared_tasks ; on persiste
-    // l'acceptation (accepted_at) pour que le PROPRIÉTAIRE voie « accepté » au
-    // lieu de « Envoyé ». La tâche reste dans la to-do, sort de la boîte.
-    if (isDemo) {
-      acknowledgeShare(user?.id, task.id);
-      toast.success(tTasks('toast.accepted'));
-    } else {
-      acceptSharedTaskMutation.mutate(task.id, {
-        onSuccess: () => toast.success(tTasks('toast.accepted')),
-      });
-    }
-  };
-  const handleRejectTask = (task: Task) => {
-    if (!user?.id) return;
-    // Refuser = supprimer la grant shared_tasks (l'utilisateur perd l'accès →
-    // la tâche disparaît de sa to-do).
-    if (isDemo) {
-      acknowledgeShare(user.id, task.id);
-    }
-    unshareTaskMutation.mutate(
-      { taskId: task.id, friendId: user.id },
-      {
-        onSuccess: () => {
-          // Invalide la liste de tâches : sans la grant, la RLS ne renvoie plus
-          // cette tâche au destinataire.
-          queryClient.invalidateQueries({ queryKey: taskKeys.lists() });
-          toast.success(tTasks('toast.refused'));
-        },
-      }
-    );
-  };
-
-  // Accepter une liste : la mutation matérialise la liste + ses tâches chez le
-  // destinataire (copy-on-accept) puis marque la grant acceptée. Refuser :
-  // supprime la grant.
-  const handleAcceptList = (grant: SharedListGrant) => {
-    acceptSharedListMutation.mutate(grant);
-  };
-  const handleRejectList = (grant: SharedListGrant) => {
-    refuseSharedListMutation.mutate(grant.id, {
-      onSuccess: () => toast.success(tTasks('toast.listRefused')),
-    });
-  };
-
-  const handleRespondJoin = (requestId: string, accept: boolean) => {
-    respondJoinRequestMutation.mutate({ requestId, accept });
+  const markAllRead = () => {
+    const now = Date.now();
+    writeSeenAt(user?.id, now);
+    setSeenAt(now);
   };
 
   const confirmRemoveFriend = () => {
@@ -264,129 +174,32 @@ const InboxMenu: React.FC<InboxMenuProps> = ({ anchorRef, open: openProp, onOpen
   // ── Popover ────────────────────────────────────────────────────────────
   const popoverInner = (
     <>
-      {/* Sobre : pas d'icône décorative dans l'en-tête (Inbox/Users) — la
-          navigation (retour, réglages) reste, elle est fonctionnelle. Le
-          compte est un chiffre neutre, pas une pastille colorée. */}
-      <div className="px-4 py-3 border-b border-[rgb(var(--color-border))] flex items-center gap-2">
-        {showManageFriends ? (
-          <>
-            <button
-              onClick={() => setShowManageFriends(false)}
-              className="-ml-1 w-7 h-7 rounded-md flex items-center justify-center text-[rgb(var(--color-text-muted))] hover:text-[rgb(var(--color-text-primary))] hover:bg-[rgb(var(--color-hover))] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]"
-              aria-label={ov.t('inbox.backToInbox')}
-            >
-              <ArrowLeft size={16} aria-hidden="true" />
-            </button>
-            <span className="font-semibold text-label sm:text-sm text-[rgb(var(--color-text-primary))]">{ov.t('inbox.myFriends')}</span>
-            {friends.length > 0 && (
-              <span className="ml-auto text-caption sm:text-xs text-[rgb(var(--color-text-muted))] tabular-nums">
-                {friends.length}
-              </span>
-            )}
-          </>
-        ) : (
-          <>
-            <span className="font-semibold text-label sm:text-sm max-md:text-title text-[rgb(var(--color-text-primary))]">{tTasks('inbox.label')}</span>
-            <div className="ml-auto flex items-center gap-2">
-              {total > 0 && (
-                <span className="text-caption sm:text-xs text-[rgb(var(--color-text-muted))] tabular-nums">{total}</span>
-              )}
-              <button
-                onClick={() => setShowManageFriends(true)}
-                className="max-md:hidden w-7 h-7 rounded-md flex items-center justify-center text-[rgb(var(--color-text-muted))] hover:text-[rgb(var(--color-text-primary))] hover:bg-[rgb(var(--color-hover))] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]"
-                aria-label={ov.t('inbox.manageFriends')}
-                title={ov.t('inbox.manageFriends')}
-              >
-                <Users size={15} aria-hidden="true" />
-              </button>
-            </div>
-          </>
-        )}
-      </div>
+      <InboxHeader
+        managing={showManageFriends}
+        friendsCount={friends.length}
+        hasItems={feed.length > 0}
+        onBack={() => setShowManageFriends(false)}
+        onManage={() => setShowManageFriends(true)}
+        onMarkAllRead={markAllRead}
+      />
+      {!showManageFriends && feed.length > 0 && <InboxTabs feed={feed} tab={activeTab} onChange={setTab} />}
 
       <div className="max-h-[60vh] max-md:max-h-[70vh] overflow-y-auto">
-        {/* ── Gérer mes amis (ajout compris tant que le Profil est masqué) ── */}
-        {showManageFriends && (<>
-          <InboxAddFriend />
-          {loadingFriends ? null : friends.length === 0 ? (
-            <div className="px-4 py-9 text-center">
-              <p className="text-label sm:text-sm font-medium text-[rgb(var(--color-text-secondary))]">{ov.t('inbox.noFriend')}</p>
-              <p className="text-caption sm:text-xs text-[rgb(var(--color-text-muted))] mt-0.5">
-                {ov.t('inbox.noFriendHint')}
-              </p>
-            </div>
-          ) : (
-            <div className="divide-y divide-[rgb(var(--color-border))]">
-              {friends.map((friend) => (
-                <div key={friend.id} className="flex items-center gap-3 px-4 py-2.5">
-                  <div className="flex-1 min-w-0">
-                    <p className="text-label sm:text-sm font-medium text-[rgb(var(--color-text-primary))] truncate">{friend.name}</p>
-                    <p className="text-caption sm:text-xs text-[rgb(var(--color-text-muted))] truncate">{friend.email}</p>
-                  </div>
-                  <button
-                    onClick={() => setFriendToRemove({ id: friend.id, name: friend.name })}
-                    disabled={removeFriendMutation.isPending}
-                    title={ov.t('inbox.removeFriendShort')}
-                    className="w-7 h-7 rounded-md flex items-center justify-center text-[rgb(var(--color-text-muted))] hover:bg-[rgb(var(--color-hover))] hover:text-red-500 disabled:opacity-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 shrink-0"
-                    aria-label={`Retirer ${friend.name} de vos amis`}
-                  >
-                    <Trash2 size={15} aria-hidden="true" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-        </>)}
-
-        {!showManageFriends && total === 0 && (
-          <div className="px-4 py-9 text-center">
-            <p className="text-label sm:text-sm font-medium text-[rgb(var(--color-text-secondary))]">{tTasks('inbox.allClear')}</p>
-            <p className="text-caption sm:text-xs text-[rgb(var(--color-text-muted))] mt-0.5">
-              {ov.t('inbox.allClearHint')}
-            </p>
-          </div>
-        )}
-
-        {/* Les nouvelles qui viennent des amis. */}
-        {!showManageFriends && (
-          <InboxSocialSections
-            friendRequests={incomingRequests}
-            onAcceptFriend={handleAcceptFriend}
-            onRejectFriend={handleRejectFriend}
-            isAcceptFriendPending={acceptFriendMutation.isPending}
-            isRejectFriendPending={rejectFriendMutation.isPending}
-            sharedTasks={tasksToAccept}
-            sharerOfTask={(task) => sharerOf(task)?.name ?? task.sharedBy}
-            onAcceptTask={handleAcceptTask}
-            onRejectTask={handleRejectTask}
-            isRejectTaskPending={unshareTaskMutation.isPending}
-            sharedLists={incomingLists}
-            sharerOfList={(grant) =>
-              listSharerOf(grant)?.name ?? grant.sharedByName ?? tTasks('inbox.anonymousSharer')
-            }
-            onAcceptList={handleAcceptList}
-            onRejectList={handleRejectList}
-            isAcceptListPending={acceptSharedListMutation.isPending}
-            isRejectListPending={refuseSharedListMutation.isPending}
-          />
-        )}
-
-        {/* Les nouvelles qui viennent de l'organisation — un domaine à part,
-            que ce panneau se contente de brancher. */}
-        {!showManageFriends && (
-          <InboxOrgSections
-            removalNotices={removalNotices}
-            orgInvitations={orgInvitations}
-            joinRequests={pendingJoinRequests}
-            onDismissRemoval={(id) => dismissRemovalMutation.mutate(id)}
-            isDismissPending={dismissRemovalMutation.isPending}
-            onRespondInvitation={(invitationId, accept) =>
-              respondOrgInvitationMutation.mutate({ invitationId, accept })
-            }
-            isRespondInvitationPending={respondOrgInvitationMutation.isPending}
-            onRespondJoin={handleRespondJoin}
-            isRespondJoinPending={respondJoinRequestMutation.isPending}
-          />
+        {showManageFriends ? (
+          <>
+            {/* Ajout compris tant que le Profil est masqué. */}
+            <InboxAddFriend />
+            <InboxFriendsList
+              friends={friends}
+              loading={loadingFriends}
+              removing={removeFriendMutation.isPending}
+              onRemove={setFriendToRemove}
+            />
+          </>
+        ) : feed.length === 0 ? (
+          <InboxEmpty />
+        ) : (
+          <InboxFeed items={visible} seenAt={seenAt} onRespond={respond} />
         )}
       </div>
 
@@ -418,7 +231,7 @@ const InboxMenu: React.FC<InboxMenuProps> = ({ anchorRef, open: openProp, onOpen
             : { position: 'fixed', ...popoverPos, zIndex: 9999 }}
           className={isMobile
             ? 'w-full bg-[rgb(var(--color-background))] rounded-t-3xl shadow-2xl border-t border-[rgb(var(--color-border))] overflow-hidden'
-            : 'w-[22rem] max-w-[calc(100vw-24px)] bg-[rgb(var(--color-background))] rounded-2xl shadow-md border border-[rgb(var(--color-border))] overflow-hidden'}
+            : 'w-[25rem] max-w-[calc(100vw-24px)] bg-[rgb(var(--color-background))] rounded-2xl shadow-md border border-[rgb(var(--color-border))] overflow-hidden'}
           role="dialog"
           aria-label={tTasks('inbox.label')}
         >
@@ -438,17 +251,17 @@ const InboxMenu: React.FC<InboxMenuProps> = ({ anchorRef, open: openProp, onOpen
         ref={triggerRef}
         onClick={() => setOpen((v) => !v)}
         className="relative"
-        aria-label={total > 0 ? tTasks('inbox.withCount', { count: total }) : tTasks('inbox.label')}
+        aria-label={pendingTotal > 0 ? tTasks('inbox.withCount', { count: pendingTotal }) : tTasks('inbox.label')}
         aria-haspopup="dialog"
         aria-expanded={open}
       >
         <Inbox size={20} aria-hidden="true" />
-        {total > 0 && (
+        {pendingTotal > 0 && (
           <span
-            className="absolute top-1.5 right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-red-600 text-white text-caption font-bold flex items-center justify-center shadow-sm ring-2 ring-[rgb(var(--color-background))]"
+            className="absolute top-1.5 right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-accent-solid-foreground))] text-caption font-bold flex items-center justify-center shadow-sm ring-2 ring-[rgb(var(--color-background))]"
             aria-hidden="true"
           >
-            {total > 9 ? '9+' : total}
+            {pendingTotal > 9 ? '9+' : pendingTotal}
           </span>
         )}
       </TouchTarget>
