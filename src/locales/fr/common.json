@@ -113,7 +113,7 @@
   "auth": {
     "legalConsentTermsShort": "CGU",
     "legalConsentShort": "En créant un compte, vous acceptez les {{terms}} et avez lu la {{privacy}}.",
-    "legalConsentLogin": "Nouveau sur Cosmo ? Continuer avec Google crée votre compte : vous acceptez alors les {{terms}} et reconnaissez avoir pris connaissance de la {{privacy}}.",
+    "legalConsentLogin": "Continuer avec Google crée votre compte et vaut acceptation des {{terms}} et de la {{privacy}}.",
     "createAccountTitle": "Créer un compte",
     "signInTitle": "Connexion",
     "modalAria": "Connexion ou inscription",

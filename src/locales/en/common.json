@@ -108,7 +108,7 @@
   "auth": {
     "legalConsentTermsShort": "terms",
     "legalConsentShort": "By creating an account, you accept the {{terms}} and have read the {{privacy}}.",
-    "legalConsentLogin": "New to Cosmo? Continuing with Google creates your account: you then accept the {{terms}} and acknowledge that you have read the {{privacy}}.",
+    "legalConsentLogin": "Continuing with Google creates your account and means you accept the {{terms}} and the {{privacy}}.",
     "createAccountTitle": "Create an account",
     "signInTitle": "Sign in",
     "modalAria": "Sign in or sign up",

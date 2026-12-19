@@ -113,7 +113,7 @@
   "auth": {
     "legalConsentTermsShort": "uvjete",
     "legalConsentShort": "Izradom računa prihvaćate {{terms}} i potvrđujete da ste pročitali {{privacy}}.",
-    "legalConsentLogin": "Novi ste u Cosmu? Nastavak putem Googlea izrađuje vaš račun: time prihvaćate {{terms}} i potvrđujete da ste pročitali {{privacy}}.",
+    "legalConsentLogin": "Nastavak putem Googlea izrađuje vaš račun i znači prihvaćanje {{terms}} i {{privacy}}.",
     "createAccountTitle": "Izradite račun",
     "signInTitle": "Prijava",
     "modalAria": "Prijava ili registracija",
