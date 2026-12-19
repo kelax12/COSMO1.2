@@ -1,12 +1,12 @@
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { postAuthRoute } from '@/lib/safe-redirect';
 import { useSeoMeta } from '@/lib/useSeoMeta';
 import AuthForm from '@/components/AuthForm';
-import Logo from '@/components/Logo';
+import AuthShell from '@/components/auth/AuthShell';
+import { AUTH_ESPACE_PARAM, useAuthEspace } from '@/components/auth/auth-espace';
 import { useT } from '@/i18n/useT';
 
 const LoginPage = () => {
-  const { t } = useT('common');
   // Les titres et descriptions vivent DEJA dans `seo.json` : le prerendu les
   // lit depuis ce catalogue, la page les recopiait a cote. Deux sources pour
   // la meme balise, c'est une occasion de les laisser diverger.
@@ -26,26 +26,22 @@ const LoginPage = () => {
   const redirectTo = postAuthRoute(searchParams.get('redirect'));
   // Basculer vers l'inscription ne doit pas perdre le retour : sinon le lien
   // « créer un compte » repart sans le jeton d'invitation.
-  const redirectQuery = redirectTo === '/dashboard' ? '' : `?redirect=${encodeURIComponent(redirectTo)}`;
+  // L'espace (palette) suit lui aussi le passage connexion <-> inscription.
+  const espace = useAuthEspace();
+  const switchParams = new URLSearchParams();
+  if (redirectTo !== '/dashboard') switchParams.set('redirect', redirectTo);
+  if (espace === 'entreprise') switchParams.set(AUTH_ESPACE_PARAM, espace);
+  const redirectQuery = switchParams.size ? `?${switchParams.toString()}` : '';
 
   return (
-    <main
-      className="min-h-[100dvh] flex flex-col items-center justify-center max-md:justify-start max-md:items-stretch p-4 max-md:px-6 max-md:pt-6 gap-6"
-      style={{ backgroundColor: 'rgb(var(--color-background))' }}
-    >
-      {/* Maquettes 355 et 356 : sur mobile, le formulaire sur le fond, logo réduit en tête. */}
-      <Link to="/" aria-label={t('auth.backHome')} className="shrink-0 max-md:self-start max-md:scale-90 max-md:origin-left">
-        <Logo showText />
-      </Link>
-      <div className="w-full max-w-md bg-[rgb(var(--color-surface))] border border-[rgb(var(--color-border))] rounded-2xl p-8 shadow-2xl max-md:bg-transparent max-md:border-0 max-md:shadow-none max-md:p-0">
-        <AuthForm
-          mode="login"
-          headingAs="h1"
-          onSwitchMode={(m) => navigate(`${m === 'register' ? '/signup' : '/login'}${redirectQuery}`)}
-          onSuccess={() => navigate(redirectTo, { replace: true })}
-        />
-      </div>
-    </main>
+    <AuthShell espace={espace} variant="page">
+      <AuthForm
+        mode="login"
+        headingAs="h1"
+        onSwitchMode={(m) => navigate(`${m === 'register' ? '/signup' : '/login'}${redirectQuery}`)}
+        onSuccess={() => navigate(redirectTo, { replace: true })}
+      />
+    </AuthShell>
   );
 };
 

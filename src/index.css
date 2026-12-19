@@ -2132,3 +2132,55 @@ html:not(.dark) .tasks-table-clair .data-table tbody tr:hover {
 ::view-transition-new(theme-toggle) {
   animation: none;
 }
+
+/*
+ * Palettes figées des écrans d'authentification (page /login, /signup et la
+ * modale de la landing). Elles NE dépendent PAS du thème de l'app : l'espace
+ * d'où l'on vient décide. Perso = clair, entreprise = sombre (DA du parcours
+ * entreprise). Les variables `--color-*` sont redéfinies sur l'élément porteur,
+ * donc tout `rgb(var(--color-…))` du formulaire les lit, quel que soit le thème
+ * posé sur <html>.
+ */
+.auth-scope--perso {
+  color-scheme: light;
+  --color-accent: 79 70 229;
+  --color-accent-solid: 15 23 42;
+  --color-accent-solid-hover: 30 41 59;
+  --color-accent-solid-foreground: 255 255 255;
+  --auth-ring: 79 70 229;
+  --auth-panel: 238 242 255;
+  --auth-glow: 129 140 248;
+  --color-surface: 255 255 255;
+  --color-background: 247 248 251;
+  --color-text-primary: 15 23 42;
+  --color-text-secondary: 71 85 105;
+  --color-text-muted: 100 112 128;
+  --color-border: 219 225 234;
+  --color-border-strong: 203 213 225;
+  --color-hover: 243 245 249;
+  --nav-item-active-bg: 15 23 42;
+}
+.auth-scope--entreprise {
+  color-scheme: dark;
+  --color-accent: 103 232 249;
+  --color-accent-solid: 34 211 238;
+  --color-accent-solid-hover: 103 232 249;
+  --color-accent-solid-foreground: 4 32 42;
+  --auth-ring: 34 211 238;
+  --auth-panel: 11 18 32;
+  --auth-glow: 34 211 238;
+  --color-surface: 10 14 24;
+  --color-background: 7 9 15;
+  --color-text-primary: 229 231 235;
+  --color-text-secondary: 170 180 196;
+  --color-text-muted: 136 148 166;
+  --color-border: 31 42 64;
+  --color-border-strong: 51 65 90;
+  --color-hover: 16 22 38;
+  --nav-item-active-bg: 34 211 238;
+}
+.auth-scope input:focus-visible {
+  border-color: rgb(var(--auth-ring));
+  box-shadow: 0 0 0 4px rgb(var(--auth-ring) / 0.16);
+  --tw-ring-shadow: 0 0 #0000;
+}

@@ -71,16 +71,18 @@ function declarations(name: string): Rgb[] {
   return out;
 }
 
-describe('C-25 — le bouton principal tient AA dans les QUATRE thèmes', () => {
+describe('C-25 — le bouton principal tient AA dans les QUATRE thèmes et les DEUX palettes d\'auth', () => {
   const solids = declarations('color-accent-solid');
   const fgs = declarations('color-accent-solid-foreground');
 
   // 🔴 TÉMOIN DU TÉMOIN. Sans ce cas, une regex qui cesserait de trouver quoi
   // que ce soit rendrait la suite verte sur un tableau VIDE : zéro thème
   // examiné, zéro échec, et la garde certifierait un état qu'elle n'a pas lu.
-  it('trouve bien les quatre thèmes dans src/index.css', () => {
-    expect(solids, 'aucun --color-accent-solid lu : la regex ne mesure plus rien').toHaveLength(4);
-    expect(fgs, 'aucun --color-accent-solid-foreground lu').toHaveLength(4);
+  // Quatre thèmes d'app + les palettes figées des écrans d'auth
+  // (`.auth-scope--perso`, `.auth-scope--entreprise`), mesurées elles aussi.
+  it('trouve bien les quatre thèmes et les deux palettes d\'auth dans src/index.css', () => {
+    expect(solids, 'aucun --color-accent-solid lu : la regex ne mesure plus rien').toHaveLength(6);
+    expect(fgs, 'aucun --color-accent-solid-foreground lu').toHaveLength(6);
   });
 
   it('chaque thème rend au moins 4,5:1 entre le fond et son texte', () => {

@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Mail, Lock, User, Eye, EyeOff, AlertCircle, UserRound, Building2, MailCheck } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { useAuthFeedback } from '@/components/auth/useAuthFeedback';
 import { useAuth, type AccountType } from '@/modules/auth/AuthContext';
 import { useIsMobile } from '@/lib/hooks/use-mobile';
 import { MIN_PASSWORD_LENGTH, passwordStrength } from '@/lib/password-policy';
@@ -9,6 +11,8 @@ import { useLocalizedPath } from '@/i18n/useLocalizedPath';
 import TurnstileWidget from '@/components/TurnstileWidget';
 import { resetTurnstile } from '@/lib/turnstile';
 import { enterWithTheme } from '@/lib/theme';
+import PasswordDots from '@/components/auth/PasswordDots';
+import SubmitLabel from '@/components/auth/SubmitLabel';
 
 const GoogleIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -31,6 +35,8 @@ export interface AuthFormProps {
   headingAs?: 'h1' | 'h2';
   /** Affiche le bouton « Mode Démo » (login uniquement). Défaut: true. */
   showDemo?: boolean;
+  /** Type de compte présélectionné à l'inscription (entreprise depuis l'espace entreprise). */
+  defaultAccountType?: AccountType;
 }
 
 // AUD-10 — source unique de la politique (était dupliquée ici, dans
@@ -42,6 +48,9 @@ const STRENGTH_COLORS = ['transparent', '#ef4444', '#eab308', '#22c55e'] as cons
 
 const inputClasses =
   'w-full bg-[rgb(var(--color-hover))] border border-[rgb(var(--color-border))] rounded-xl pl-9 max-md:pl-3.5 pr-4 py-3 sm:py-2.5 text-sm text-[rgb(var(--color-text-primary))] placeholder-[rgb(var(--color-text-muted))] focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition-all';
+
+/** Particulier par défaut ; hors du composant pour ne pas peser sur sa complexité. */
+const initialAccountType = (preset?: AccountType): AccountType => preset ?? 'personal';
 
 /** La démo s'ouvre en clair (DA du parcours perso), quel que soit le thème du visiteur. */
 function openDemoInLight(loginDemo: () => void, onSuccess: () => void): void {
@@ -56,7 +65,7 @@ function openDemoInLight(loginDemo: () => void, onSuccess: () => void): void {
  * logique auth (login / register / Google / démo). Erreurs affichées inline
  * (bandeau role="alert" au-dessus du submit), jamais en toast.
  */
-const AuthForm: React.FC<AuthFormProps> = ({ mode, onSwitchMode, onSuccess, headingAs = 'h2', showDemo = true }) => {
+const AuthForm: React.FC<AuthFormProps> = ({ mode, onSwitchMode, onSuccess, headingAs = 'h2', showDemo = true, defaultAccountType }) => {
   const { t } = useT('common');
   // Page autonome (`h1`) et pas modale : seule la page reçoit le titre court mobile (356).
   const pageMode = headingAs === 'h1';
@@ -68,7 +77,7 @@ const AuthForm: React.FC<AuthFormProps> = ({ mode, onSwitchMode, onSuccess, head
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [formData, setFormData] = useState({ name: '', email: '', password: '' });
   // Type de compte (inscription uniquement) : particulier par défaut.
-  const [accountType, setAccountType] = useState<AccountType>('personal');
+  const [accountType, setAccountType] = useState<AccountType>(() => initialAccountType(defaultAccountType));
   // Erreur globale du formulaire — inline, persistante (pas un toast fugace).
   const [formError, setFormError] = useState<string | null>(null);
   // Erreur du champ mot de passe (validation client au blur / submit, signup).
@@ -91,6 +100,7 @@ const AuthForm: React.FC<AuthFormProps> = ({ mode, onSwitchMode, onSuccess, head
   const [captchaToken, setCaptchaToken] = useState<string | undefined>(undefined);
   const passwordRef = useRef<HTMLInputElement>(null);
   const { login, loginDemo, register, loginWithGoogle } = useAuth();
+  const { reduceMotion, passwordShake, succeeded, finishWithSuccess, shakePassword } = useAuthFeedback(onSuccess);
 
   // Reset des erreurs quand on bascule login ↔ register.
   useEffect(() => {
@@ -131,9 +141,10 @@ const AuthForm: React.FC<AuthFormProps> = ({ mode, onSwitchMode, onSuccess, head
       if (mode === 'login') {
         const result = await withTimeout(login(formData.email, formData.password, captchaToken));
         if (result.success) {
-          onSuccess();
+          finishWithSuccess();
         } else if (result.error?.includes('Invalid login credentials')) {
           setFormError(t('auth.badCredentials'));
+          shakePassword();
           setFormData((prev) => ({ ...prev, password: '' }));
           passwordRef.current?.focus();
         } else {
@@ -145,7 +156,7 @@ const AuthForm: React.FC<AuthFormProps> = ({ mode, onSwitchMode, onSuccess, head
           // Compte créé mais aucune session : on ne navigue pas vers un écran
           // protégé qui rejetterait l'inscrit. On lui dit quoi faire.
           if (result.needsEmailConfirmation) setPendingConfirmation(formData.email);
-          else onSuccess(accountType);
+          else finishWithSuccess(accountType);
         } else {
           setFormError(result.error || t('auth.registerError'));
         }
@@ -344,7 +355,7 @@ const AuthForm: React.FC<AuthFormProps> = ({ mode, onSwitchMode, onSuccess, head
               </Link>
             )}
           </div>
-          <div className="relative">
+          <motion.div className="relative" animate={passwordShake}>
             <Lock size={16} className="max-md:hidden absolute left-3.5 top-1/2 -translate-y-1/2 text-[rgb(var(--color-text-muted))] pointer-events-none" aria-hidden="true" />
             <input
               ref={passwordRef}
@@ -369,7 +380,8 @@ const AuthForm: React.FC<AuthFormProps> = ({ mode, onSwitchMode, onSuccess, head
             >
               {showPassword ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
             </button>
-          </div>
+          </motion.div>
+          <PasswordDots length={showPassword ? 0 : formData.password.length} reduceMotion={reduceMotion} />
           {mode === 'login' && (
             <div className="md:hidden mt-2 text-right">
               <Link to="/forgot-password" className="text-label text-[rgb(var(--color-accent))]">{t('auth.forgotPassword')}</Link>
@@ -425,13 +437,9 @@ const AuthForm: React.FC<AuthFormProps> = ({ mode, onSwitchMode, onSuccess, head
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full py-3 rounded-xl text-sm font-semibold text-[rgb(var(--color-accent-solid-foreground))] bg-[rgb(var(--color-accent-solid))] to-purple-600 hover:bg-[rgb(var(--color-accent-solid-hover))] hover:to-purple-500 disabled:opacity-60 transition-all shadow-lg shadow-blue-500/20 mt-1"
+          className="relative overflow-hidden w-full py-3 rounded-xl text-sm font-semibold text-[rgb(var(--color-accent-solid-foreground))] bg-[rgb(var(--color-accent-solid))] to-purple-600 hover:bg-[rgb(var(--color-accent-solid-hover))] hover:to-purple-500 disabled:opacity-60 active:scale-[0.98] transition-all shadow-lg shadow-[rgb(var(--color-accent-solid)/0.25)] mt-1"
         >
-          {isLoading
-            ? slowHint
-              ? t('auth.signingInSlow')
-              : 'Chargement...'
-            : mode === 'login' ? t('auth.signIn') : t('auth.createAccount')}
+          <SubmitLabel succeeded={succeeded} loading={isLoading} idleLabel={mode === 'login' ? t('auth.signIn') : t('auth.createAccount')} loadingLabel={slowHint ? t('auth.signingInSlow') : 'Chargement...'} successLabel={t('auth.shell.signedIn')} />
         </button>
 
         {/* Information au point de collecte (RGPD art. 13) et opposabilité

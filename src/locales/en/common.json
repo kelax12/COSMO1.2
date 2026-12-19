@@ -184,7 +184,14 @@
     "captchaFailed": "The anti-robot check failed. Try again.",
     "legalConsent": "By creating an account, including with Google, you accept the {{terms}} and acknowledge that you have read the {{privacy}}.",
     "legalConsentTerms": "terms of use",
-    "legalConsentPrivacy": "privacy policy"
+    "legalConsentPrivacy": "privacy policy",
+    "shell": {
+      "persoTitle": "Everything that matters, in one place.",
+      "persoSubtitle": "Tasks, habits, calendar and goals.",
+      "entrepriseTitle": "Your team, aligned.",
+      "entrepriseSubtitle": "Projects, team OKRs and inbox.",
+      "signedIn": "Signed in"
+    }
   },
   "cookies": {
     "banner": "Cookie banner",

@@ -1,7 +1,9 @@
 import React from 'react';
 import { X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
+import { trackFromPathname } from '@/pages/landing/use-landing-track';
+import { useLocale } from '@/i18n/store';
 import { Button } from '@/components/ui/button';
 import { useBottomSheet } from '@/hooks/use-bottom-sheet';
 import { useSheetMotion } from '@/components/mobile/mobile-motion';
@@ -9,21 +11,28 @@ import AuthForm from '@/components/AuthForm';
 import { useT } from '@/i18n/useT';
 import type { AccountType } from '@/modules/auth/AuthContext';
 import { useModalA11y } from '@/hooks/use-modal-a11y';
+import AuthShell from '@/components/auth/AuthShell';
+import { authScopeClass, type AuthEspace } from '@/components/auth/auth-espace';
 
 interface LoginModalProps {
   isOpen: boolean;
   onClose: () => void;
   mode: 'login' | 'register';
   onSwitchMode: (mode: 'login' | 'register') => void;
+  /** Palette forcée ; par défaut, celle du parcours de la landing sous-jacente (perso = clair, entreprise = sombre). */
+  espace?: AuthEspace;
 }
 
-const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, mode, onSwitchMode }) => {
+const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, mode, onSwitchMode, espace: forcedEspace }) => {
   const { t } = useT('common');
   const { sheetRef, handleBarWidth, sheetDragProps } = useBottomSheet(onClose);
   // Mouvement de feuille : en `prefers-reduced-motion`, un `initial: { y: '100%' }`
   // écrit à la main RESTE appliqué — le modal s'ouvrait hors écran (CLAUDE.md § Animations).
   const sheetMotion = useSheetMotion();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const locale = useLocale();
+  const espace: AuthEspace = forcedEspace ?? trackFromPathname(pathname, locale);
 
   const handleSuccess = (accountType?: AccountType) => {
     onClose();
@@ -57,11 +66,11 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, mode, onSwitch
             {...sheetDragProps}
             {...sheetMotion}
             data-scroll-area
-            className="bg-[rgb(var(--color-surface))] border-t sm:border border-[rgb(var(--color-border))] rounded-t-[28px] sm:rounded-2xl p-6 sm:px-8 sm:py-6 w-full sm:max-w-[33.6rem] relative shadow-[0_-12px_40px_rgba(0,0,0,0.4)] sm:shadow-2xl max-h-[92vh] sm:max-h-[90vh] overflow-y-auto"
-            style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 1.5rem)' }}
+            className={`${authScopeClass(espace)} bg-[rgb(var(--color-surface))] border-t sm:border border-[rgb(var(--color-border))] rounded-t-[28px] sm:rounded-3xl w-full sm:max-w-[33.6rem] md:max-w-4xl relative shadow-[0_-12px_40px_rgba(0,0,0,0.4)] sm:shadow-2xl max-h-[92vh] sm:max-h-[90vh] overflow-y-auto`}
+            style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="sm:hidden flex justify-center -mt-3 mb-3">
+            <div className="sm:hidden absolute inset-x-0 top-2 z-10 flex justify-center">
               <motion.div style={{ width: handleBarWidth }} className="h-[5px] rounded-full bg-slate-600/80" />
             </div>
             <Button
@@ -69,17 +78,20 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, mode, onSwitch
               size="icon"
               onClick={onClose}
               aria-label="Fermer"
-              className="absolute top-4 right-4 text-[rgb(var(--color-text-muted))] hover:text-[rgb(var(--color-text-primary))] transition-colors"
+              className="absolute top-4 right-4 z-10 text-[rgb(var(--color-text-muted))] hover:text-[rgb(var(--color-text-primary))] transition-colors"
             >
               <X size={24} aria-hidden="true" />
             </Button>
 
-            <AuthForm
-              mode={mode}
-              onSwitchMode={onSwitchMode}
-              onSuccess={handleSuccess}
-              headingAs="h2"
-            />
+            <AuthShell espace={espace} variant="modal">
+              <AuthForm
+                mode={mode}
+                onSwitchMode={onSwitchMode}
+                onSuccess={handleSuccess}
+                headingAs="h2"
+                defaultAccountType={espace === 'entreprise' ? 'business' : 'personal'}
+              />
+            </AuthShell>
           </motion.div>
         </motion.div>
       )}

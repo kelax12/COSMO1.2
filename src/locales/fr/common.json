@@ -189,7 +189,14 @@
     "captchaFailed": "La vérification anti-robot a échoué. Réessayez.",
     "legalConsent": "En créant un compte, y compris avec Google, vous acceptez les {{terms}} et reconnaissez avoir pris connaissance de la {{privacy}}.",
     "legalConsentTerms": "conditions générales d'utilisation",
-    "legalConsentPrivacy": "politique de confidentialité"
+    "legalConsentPrivacy": "politique de confidentialité",
+    "shell": {
+      "persoTitle": "Tout ce qui compte, au même endroit.",
+      "persoSubtitle": "Tâches, habitudes, agenda et objectifs.",
+      "entrepriseTitle": "Votre équipe, alignée.",
+      "entrepriseSubtitle": "Projets, OKR d’équipe et boîte de réception.",
+      "signedIn": "Connecté"
+    }
   },
   "cookies": {
     "banner": "Bannière cookies",
