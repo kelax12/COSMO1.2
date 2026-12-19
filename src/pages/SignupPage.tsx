@@ -3,7 +3,7 @@ import { postAuthRoute, safeRedirectPath } from '@/lib/safe-redirect';
 import { useSeoMeta } from '@/lib/useSeoMeta';
 import AuthForm from '@/components/AuthForm';
 import AuthShell from '@/components/auth/AuthShell';
-import { AUTH_ESPACE_PARAM, useAuthEspace } from '@/components/auth/auth-espace';
+import { authSwitchQuery, useAuthEspace } from '@/components/auth/auth-espace';
 import { useT } from '@/i18n/useT';
 
 const SignupPage = () => {
@@ -26,10 +26,7 @@ const SignupPage = () => {
   const safeRedirect = safeRedirectPath(requestedRedirect);
   // L'espace (palette) suit lui aussi le passage connexion <-> inscription.
   const espace = useAuthEspace();
-  const switchParams = new URLSearchParams();
-  if (safeRedirect) switchParams.set('redirect', safeRedirect);
-  if (espace === 'entreprise') switchParams.set(AUTH_ESPACE_PARAM, espace);
-  const redirectQuery = switchParams.size ? `?${switchParams.toString()}` : '';
+  const redirectQuery = authSwitchQuery(safeRedirect, espace);
 
   return (
     <AuthShell espace={espace} variant="page">

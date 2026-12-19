@@ -3,7 +3,7 @@ import { postAuthRoute } from '@/lib/safe-redirect';
 import { useSeoMeta } from '@/lib/useSeoMeta';
 import AuthForm from '@/components/AuthForm';
 import AuthShell from '@/components/auth/AuthShell';
-import { AUTH_ESPACE_PARAM, useAuthEspace } from '@/components/auth/auth-espace';
+import { authSwitchQuery, useAuthEspace } from '@/components/auth/auth-espace';
 import { useT } from '@/i18n/useT';
 
 const LoginPage = () => {
@@ -28,10 +28,7 @@ const LoginPage = () => {
   // « créer un compte » repart sans le jeton d'invitation.
   // L'espace (palette) suit lui aussi le passage connexion <-> inscription.
   const espace = useAuthEspace();
-  const switchParams = new URLSearchParams();
-  if (redirectTo !== '/dashboard') switchParams.set('redirect', redirectTo);
-  if (espace === 'entreprise') switchParams.set(AUTH_ESPACE_PARAM, espace);
-  const redirectQuery = switchParams.size ? `?${switchParams.toString()}` : '';
+  const redirectQuery = authSwitchQuery(redirectTo === '/dashboard' ? null : redirectTo, espace);
 
   return (
     <AuthShell espace={espace} variant="page">

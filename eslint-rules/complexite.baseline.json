@@ -8,7 +8,7 @@
   "fichiers": {
     "src/components/AuthForm.tsx": {
       "complexity": [37],
-      "max-lines-per-function": [376]
+      "max-lines-per-function": [375]
     },
     "src/components/BugReportModal.tsx": {
       "max-lines-per-function": [227]
