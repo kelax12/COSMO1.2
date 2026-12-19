@@ -53,6 +53,12 @@ describe('InboxFeed', () => {
     expect(onRespond.mock.calls[0][0].map((b: { item: InboxFeedItem }) => b.item.key)).toEqual(['a', 'b']);
   });
 
+  it('témoin : jamais d’acceptation groupée pour l’entreprise', () => {
+    const org = (k: string) => item(k, NEW, { source: 'org' });
+    render(<InboxFeed items={[org('j1'), org('j2')]} seenAt={null} onRespond={vi.fn()} />);
+    expect(screen.queryByRole('button', { name: 'Tout accepter' })).toBeNull();
+  });
+
   it('répond au clavier : R sur la ligne focalisée refuse', () => {
     const onRespond = vi.fn();
     const { container } = render(<InboxFeed items={[item('a', NEW), item('b', OLD)]} seenAt={SEEN} onRespond={onRespond} />);

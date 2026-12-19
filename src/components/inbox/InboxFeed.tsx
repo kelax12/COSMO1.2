@@ -189,7 +189,9 @@ const InboxFeed = ({ items, seenAt, onRespond }: InboxFeedProps) => {
 
   const group = (label: string, list: InboxFeedItem[]) => {
     if (!list.length) return null;
-    const decisions = list.filter((i) => i.secondary);
+    // Jamais d'acceptation groupée pour l'entreprise : faire entrer quelqu'un
+    // (adhésion) ou rejoindre une organisation (invitation) se décide ligne à ligne.
+    const decisions = list.filter((i) => i.secondary && i.source !== 'org');
     return (
       <section aria-label={label}>
         <div className="flex items-center justify-between px-4 pt-3 pb-1">

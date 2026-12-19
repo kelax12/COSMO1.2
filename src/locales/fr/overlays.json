@@ -236,6 +236,7 @@
     "removeFriendAria": "Retirer {{name}} de vos amis",
     "doneMany_one": "{{count}} élément accepté",
     "doneMany_many": "{{count}} d'éléments acceptés",
-    "doneMany_other": "{{count}} éléments acceptés"
+    "doneMany_other": "{{count}} éléments acceptés",
+    "undoTooLate": "Trop tard : la réponse est déjà envoyée."
   }
 }

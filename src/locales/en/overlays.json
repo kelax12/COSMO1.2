@@ -229,6 +229,7 @@
     "hideDetails": "Hide details for {{name}}",
     "removeFriendAria": "Remove {{name}} from your friends",
     "doneMany_one": "{{count}} item accepted",
-    "doneMany_other": "{{count}} items accepted"
+    "doneMany_other": "{{count}} items accepted",
+    "undoTooLate": "Too late: your answer was already sent."
   }
 }

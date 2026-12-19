@@ -236,6 +236,7 @@
     "priority": "Prioritet {{value}}",
     "showDetails": "Prikaži detalje za {{name}}",
     "hideDetails": "Sakrij detalje za {{name}}",
-    "removeFriendAria": "Ukloni {{name}} iz prijatelja"
+    "removeFriendAria": "Ukloni {{name}} iz prijatelja",
+    "undoTooLate": "Prekasno: odgovor je već poslan."
   }
 }

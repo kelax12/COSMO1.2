@@ -14,6 +14,7 @@ import { useT } from '@/i18n/useT';
 import { useIsDemo } from '@/lib/app-mode.store';
 import { acknowledgeShare } from '@/lib/acknowledged-shares';
 import { showUndoToast } from '@/lib/undo-toast';
+import { toast } from '@/lib/toast';
 import { useAuth } from '@/modules/auth/AuthContext';
 import {
   useAcceptFriendRequest,
@@ -241,6 +242,12 @@ export function useInboxFeed() {
       ? ov.tp('inbox.doneMany', batch.length)
       : batch[0].item.doneMessage(batch[0].accept);
     showUndoToast(message, () => {
+      // Réponse déjà partie (page quittée pendant le délai) : le dire, ne pas
+      // faire croire qu'elle est annulée.
+      if (!keys.some((k) => pendingRef.current.has(k))) {
+        toast.info(ov.t('inbox.undoTooLate'));
+        return;
+      }
       for (const k of keys) {
         const p = pendingRef.current.get(k);
         if (p) { window.clearTimeout(p.timer); pendingRef.current.delete(k); }
