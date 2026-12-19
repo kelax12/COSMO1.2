@@ -40,8 +40,7 @@
       "max-lines-per-function": [347]
     },
     "src/components/InboxMenu.tsx": {
-      "complexity": [30],
-      "max-lines-per-function": [343]
+      "complexity": [28]
     },
     "src/components/Layout.tsx": {
       "complexity": [22],
