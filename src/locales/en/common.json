@@ -182,7 +182,7 @@
     "weakPassword": "Password too weak. Choose a longer, more varied one.",
     "invalidEmailAddress": "This email address is not valid.",
     "captchaFailed": "The anti-robot check failed. Try again.",
-    "legalConsent": "By creating an account, including with Google, you accept the {{terms}} and acknowledge that you have read the {{privacy}}.",
+    "legalConsent": "By creating an account (Google included), you accept the {{terms}} and {{privacy}}.",
     "legalConsentTerms": "terms of use",
     "legalConsentPrivacy": "privacy policy",
     "shell": {

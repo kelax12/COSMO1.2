@@ -187,7 +187,7 @@
     "weakPassword": "Lozinka je preslaba. Odaberite dužu i raznolikiju.",
     "invalidEmailAddress": "Ova adresa e-pošte nije valjana.",
     "captchaFailed": "Provjera protiv robota nije uspjela. Pokušajte ponovno.",
-    "legalConsent": "Izradom računa, uključujući putem Googlea, prihvaćate {{terms}} i potvrđujete da ste pročitali {{privacy}}.",
+    "legalConsent": "Izradom računa (i putem Googlea) prihvaćate {{terms}} i {{privacy}}.",
     "legalConsentTerms": "uvjete korištenja",
     "legalConsentPrivacy": "pravila o privatnosti",
     "shell": {

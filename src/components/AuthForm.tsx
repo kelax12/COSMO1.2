@@ -11,7 +11,6 @@ import { useLocalizedPath } from '@/i18n/useLocalizedPath';
 import TurnstileWidget from '@/components/TurnstileWidget';
 import { resetTurnstile } from '@/lib/turnstile';
 import { enterWithTheme } from '@/lib/theme';
-import PasswordDots from '@/components/auth/PasswordDots';
 import SubmitLabel from '@/components/auth/SubmitLabel';
 
 const GoogleIcon = () => (
@@ -100,7 +99,7 @@ const AuthForm: React.FC<AuthFormProps> = ({ mode, onSwitchMode, onSuccess, head
   const [captchaToken, setCaptchaToken] = useState<string | undefined>(undefined);
   const passwordRef = useRef<HTMLInputElement>(null);
   const { login, loginDemo, register, loginWithGoogle } = useAuth();
-  const { reduceMotion, passwordShake, succeeded, finishWithSuccess, shakePassword } = useAuthFeedback(onSuccess);
+  const { passwordShake, succeeded, finishWithSuccess, shakePassword } = useAuthFeedback(onSuccess);
 
   // Reset des erreurs quand on bascule login ↔ register.
   useEffect(() => {
@@ -381,7 +380,6 @@ const AuthForm: React.FC<AuthFormProps> = ({ mode, onSwitchMode, onSuccess, head
               {showPassword ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
             </button>
           </motion.div>
-          <PasswordDots length={showPassword ? 0 : formData.password.length} reduceMotion={reduceMotion} />
           {mode === 'login' && (
             <div className="md:hidden mt-2 text-right">
               <Link to="/forgot-password" className="text-label text-[rgb(var(--color-accent))]">{t('auth.forgotPassword')}</Link>

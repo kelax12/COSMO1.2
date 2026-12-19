@@ -187,7 +187,7 @@
     "weakPassword": "Mot de passe trop faible. Choisissez-en un plus long et plus varié.",
     "invalidEmailAddress": "Cette adresse email n'est pas valide.",
     "captchaFailed": "La vérification anti-robot a échoué. Réessayez.",
-    "legalConsent": "En créant un compte, y compris avec Google, vous acceptez les {{terms}} et reconnaissez avoir pris connaissance de la {{privacy}}.",
+    "legalConsent": "En créant un compte (Google inclus), vous acceptez les {{terms}} et la {{privacy}}.",
     "legalConsentTerms": "conditions générales d'utilisation",
     "legalConsentPrivacy": "politique de confidentialité",
     "shell": {
