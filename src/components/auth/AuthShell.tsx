@@ -77,7 +77,7 @@ const AuthShell: React.FC<AuthShellProps> = ({ espace, variant, children }) => {
 
   if (variant === 'modal') {
     return (
-      <div className={`${authScopeClass(espace)} grid md:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] bg-[rgb(var(--color-surface))]`}>
+      <div className={`${authScopeClass(espace)} grid grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] bg-[rgb(var(--color-surface))]`}>
         {panel}
         <div className="p-6 sm:px-8 sm:py-7">{children}</div>
       </div>
@@ -94,7 +94,7 @@ const AuthShell: React.FC<AuthShellProps> = ({ espace, variant, children }) => {
           ? { initial: { opacity: 0 }, animate: { opacity: 1 } }
           : { initial: { opacity: 0, scale: 0.98 }, animate: { opacity: 1, scale: 1 } })}
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        className="w-full max-w-5xl grid md:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] overflow-hidden rounded-3xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] shadow-2xl max-md:border-0 max-md:shadow-none max-md:bg-transparent max-md:rounded-none"
+        className="w-full max-w-5xl grid grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] overflow-hidden rounded-3xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] shadow-2xl max-md:border-0 max-md:shadow-none max-md:bg-transparent max-md:rounded-none"
       >
         {panel}
         <div className="flex flex-col justify-center p-8 lg:p-12 max-md:p-0">
