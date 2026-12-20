@@ -340,7 +340,7 @@
     },
     "src/pages/AgendaPage.tsx": {
       "complexity": [21],
-      "max-lines-per-function": [393]
+      "max-lines-per-function": [385]
     },
     "src/pages/DashboardPage.tsx": {
       "max-lines-per-function": [286]
@@ -369,7 +369,7 @@
       "max-lines-per-function": [409]
     },
     "src/pages/agenda/AgendaCalendarSection.tsx": {
-      "max-lines-per-function": [323]
+      "max-lines-per-function": [312]
     },
     "src/pages/okr/CategoryFilterBar.tsx": {
       "max-lines-per-function": [314]

@@ -19,7 +19,7 @@
 | Modules applicatifs | **25** | dossiers de `src/modules/` |
 | Namespaces i18n | **37** | fichiers de `src/locales/fr/` |
 | Gardes `check:` / `i18n:` / `validate:` | **45** | scripts de `package.json` |
-| ADR | **22** | fichiers `NNNN-*.md` de `docs/adr/` |
+| ADR | **23** | fichiers `NNNN-*.md` de `docs/adr/` |
 | Fonctions Vercel | **4** | fichiers `.ts` de `api/` (hors tests et `_*`) |
 | `CLAUDE.md` | **21** | racine et dossiers, hors `node_modules`, `.claude`, `.worktrees` |
 | Docs vivantes de `docs/` | **39** | fichiers `.md` de `docs/`, hors `archive/` et `adr/` |
