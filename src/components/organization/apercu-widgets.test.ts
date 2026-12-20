@@ -35,7 +35,7 @@ describe('apercu-widgets', () => {
   it('retire, ajoute en fin, et un ajout existant ne fait que redimensionner', () => {
     const without = removeWidget(DEFAULT_LAYOUT, 'kpi');
     expect(without.some((w) => w.id === 'kpi')).toBe(false);
-    expect(addWidget(without, 'kpi', 'medium').at(-1)).toEqual({ id: 'kpi', size: 'medium' });
+    expect(addWidget(without, 'kpi', 'medium').slice(-1)[0]).toEqual({ id: 'kpi', size: 'medium' });
     const resized = addWidget(DEFAULT_LAYOUT, 'agenda', 'small');
     expect(resized).toHaveLength(DEFAULT_LAYOUT.length);
     expect(resized.find((w) => w.id === 'agenda')?.size).toBe('small');
@@ -48,7 +48,7 @@ describe('apercu-widgets', () => {
 
   it('déplace en bornant l’index', () => {
     expect(moveWidget(DEFAULT_LAYOUT, 'orgEvents', 0)[0].id).toBe('orgEvents');
-    expect(moveWidget(DEFAULT_LAYOUT, 'kpi', 99).at(-1)?.id).toBe('kpi');
+    expect(moveWidget(DEFAULT_LAYOUT, 'kpi', 99).slice(-1)[0]?.id).toBe('kpi');
   });
 
   it('relit ce qui a été enregistré, par entreprise et par personne', () => {

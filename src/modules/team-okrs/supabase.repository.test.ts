@@ -249,10 +249,10 @@ describe('SupabaseTeamOKRsRepository — update / remove', () => {
 
   it('update: personnes nommées seulement en audience custom ; [] vide la liste ; erreur RPC → rejet normalisé', async () => {
     await repo.update('o1', { audience: 'custom', memberIds: ['u1', 'u1', 'u2'] });
-    expect(supabaseMock.rpcCalls.at(-1)?.args).toEqual({ p_okr: 'o1', p_team_ids: null, p_member_ids: ['u1', 'u2'] });
+    expect(supabaseMock.rpcCalls.slice(-1)[0]?.args).toEqual({ p_okr: 'o1', p_team_ids: null, p_member_ids: ['u1', 'u2'] });
 
     await repo.update('o1', { audience: 'teams', memberIds: ['u1'], teamIds: [] });
-    expect(supabaseMock.rpcCalls.at(-1)?.args).toEqual({ p_okr: 'o1', p_team_ids: [], p_member_ids: [] });
+    expect(supabaseMock.rpcCalls.slice(-1)[0]?.args).toEqual({ p_okr: 'o1', p_team_ids: [], p_member_ids: [] });
 
     supabaseMock.queueRpc('set_team_okr_links', { error: { code: '42501', message: 'not_allowed' } });
     await expect(repo.update('o1', { teamIds: ['t1'] })).rejects.toBeTruthy();
@@ -426,7 +426,7 @@ describe('SupabaseTeamOKRsRepository — audience (mig. 205)', () => {
     expect(supabaseMock.rpcCalls.find((c) => c.fn === 'set_team_okr_links')?.args)
       .toEqual({ p_okr: 'o1', p_team_ids: [], p_member_ids: [] });
     const ordresFrom = supabaseMock.client.from.mock.invocationCallOrder;
-    expect(ordresFrom.at(-1)).toBeGreaterThan(ordreRpcLiens());
-    expect(supabaseMock.queries.at(-1)?.calls.find((c) => c.method === 'update')?.args[0]).toEqual({ audience: 'org' });
+    expect(ordresFrom.slice(-1)[0]).toBeGreaterThan(ordreRpcLiens());
+    expect(supabaseMock.queries.slice(-1)[0]?.calls.find((c) => c.method === 'update')?.args[0]).toEqual({ audience: 'org' });
   });
 });

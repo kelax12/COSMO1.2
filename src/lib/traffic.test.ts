@@ -132,7 +132,7 @@ describe('startTrafficMeasurement', () => {
     button.setAttribute('data-cta', 'Commencer gratuitement');
     document.body.appendChild(button);
     button.click();
-    expect(sent.at(-1)).toMatchObject({ kind: 'cta', cta: 'Commencer gratuitement', path: '/' });
+    expect(sent.slice(-1)[0]).toMatchObject({ kind: 'cta', cta: 'Commencer gratuitement', path: '/' });
     button.remove();
   });
 

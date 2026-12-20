@@ -128,7 +128,7 @@ describe('_shared/cron-lease.ts · exécuté', () => {
         onError: fail,
       }),
     ).rejects.toThrow('panne');
-    expect(appels.at(-1)).toEqual({ fn: 'cron_lease_release', args: { p_job: 'org-webhook-dispatch', p_token: 'jeton-2' } });
+    expect(appels.slice(-1)[0]).toEqual({ fn: 'cron_lease_release', args: { p_job: 'org-webhook-dispatch', p_token: 'jeton-2' } });
   });
 });
 

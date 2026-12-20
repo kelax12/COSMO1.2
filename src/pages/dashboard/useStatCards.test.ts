@@ -81,6 +81,6 @@ describe('useStatCards', () => {
     expect(r[1].value).toBe(1);
     expect(r[2].value).toBe(1);
     expect(r[3].value).toBe(1);
-    expect(r[3].chartData.at(-1)?.value).toBe(1);
+    expect(r[3].chartData.slice(-1)[0]?.value).toBe(1);
   });
 });

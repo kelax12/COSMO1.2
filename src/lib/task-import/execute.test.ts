@@ -70,7 +70,7 @@ describe('runImport', () => {
     expect(state.tasks.find((t) => t.name === 'C')).toMatchObject({ category: '', deadline: '' });
     expect(result).toMatchObject({ createdCategoryIds: ['cat-1', 'cat-2'], failures: [] });
     expect(result.createdTaskIds).toHaveLength(3);
-    expect(progress.at(-1)).toBe(3);
+    expect(progress.slice(-1)[0]).toBe(3);
   });
 
   it('jamais plus de N créations en vol', async () => {
