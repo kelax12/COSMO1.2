@@ -83,16 +83,11 @@ async function obtenir(url, essais = 2) {
   throw new Error('HTTP 429')
 }
 
-/** Identifiants de l'app Reddit d'Axel (type « script ») : env, sinon <sortie>/reddit.json. Jamais dans le depot. */
-export function identifiantsReddit(sortie) {
+/** Identifiants de l'app Reddit d'Axel (type « script ») : variables d'environnement seules,
+ *  posees par prive/radar/lancer-radar.cmd depuis prive/radar/reddit.env. Jamais dans le depot. */
+export function identifiantsReddit() {
   const { REDDIT_CLIENT_ID: id, REDDIT_CLIENT_SECRET: secret } = process.env
-  if (id && secret) return { id, secret }
-  try {
-    const j = JSON.parse(readFileSync(join(sortie, 'reddit.json'), 'utf8'))
-    return j.client_id && j.client_secret ? { id: j.client_id, secret: j.client_secret } : null
-  } catch {
-    return null
-  }
+  return id && secret ? { id, secret } : null
 }
 
 /** Le message contient-il la phrase cherchee (insensible a la casse) ? Ecarte les resultats hors sujet. */
@@ -262,8 +257,8 @@ async function principal() {
 
   const erreurs = []
   const [hn, lv] = await Promise.all([hackerNews(cfg.phrases, erreurs), levees(cfg.levees, erreurs)])
-  const ids = identifiantsReddit(sortie)
-  if (!ids) erreurs.push('reddit : pas d\'app OAuth (reddit.json absent), repli sur le RSS anonyme, souvent refuse')
+  const ids = identifiantsReddit()
+  if (!ids) erreurs.push('reddit : pas d\'app OAuth (REDDIT_CLIENT_ID absent), repli sur le RSS anonyme, souvent refuse')
   const rd = await reddit(cfg.phrases, erreurs, ids)
   const liste = dedupliquer([...rd, ...hn, ...lv], vus)
 

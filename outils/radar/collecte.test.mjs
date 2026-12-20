@@ -1,7 +1,4 @@
 import { describe, it, expect } from 'vitest'
-import { mkdtempSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { tmpdir } from 'node:os'
 import { contientPhrase, depuisApiReddit, identifiantsReddit } from './collecte.mjs'
 
 describe('collecte reddit', () => {
@@ -16,11 +13,10 @@ describe('collecte reddit', () => {
     expect(s.date).toBe('1970-01-01T00:00:00.000Z')
   })
 
-  it('lit les identifiants depuis reddit.json, null sinon', () => {
-    const d = mkdtempSync(join(tmpdir(), 'radar-'))
+  it('lit les identifiants dans l environnement, null sinon', () => {
     delete process.env.REDDIT_CLIENT_ID
-    expect(identifiantsReddit(d)).toBeNull()
-    writeFileSync(join(d, 'reddit.json'), JSON.stringify({ client_id: 'a', client_secret: 'b' }))
-    expect(identifiantsReddit(d)).toEqual({ id: 'a', secret: 'b' })
+    expect(identifiantsReddit()).toBeNull()
+    process.env.REDDIT_CLIENT_ID = 'a'; process.env.REDDIT_CLIENT_SECRET = 'b'
+    expect(identifiantsReddit()).toEqual({ id: 'a', secret: 'b' })
   })
 })
