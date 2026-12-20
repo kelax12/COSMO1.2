@@ -44,6 +44,20 @@ describe('getSubscription', () => {
     expect(inserted).toMatchObject({ plan: 'free', status: 'active' });
   });
 
+  it('course au montage (S-7) : un 23505 relit la ligne gagnante au lieu d en créer une autre', async () => {
+    supabaseMock.queueTable('subscriptions', { data: null }); // maybeSingle → rien
+    supabaseMock.queueTable('subscriptions', { data: null, error: { code: '23505', message: 'duplicate key' } });
+    supabaseMock.queueTable('subscriptions', { data: subRow({ id: 'gagnante' }) }); // relecture
+    const sub = await repo.getSubscription();
+    expect(sub.id).toBe('gagnante');
+  });
+
+  it('une autre erreur d insertion reste une erreur', async () => {
+    supabaseMock.queueTable('subscriptions', { data: null });
+    supabaseMock.queueTable('subscriptions', { data: null, error: { code: '42501', message: 'rls' } });
+    await expect(repo.getSubscription()).rejects.toThrow();
+  });
+
   it('throw si non authentifié', async () => {
     supabaseMock.user = null;
     await expect(repo.getSubscription()).rejects.toThrow();

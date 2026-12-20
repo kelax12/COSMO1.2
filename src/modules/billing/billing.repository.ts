@@ -42,12 +42,7 @@ export class BillingRepository {
     if (fetchError) throw normalizeApiError(fetchError);
 
     if (!existing) {
-      const { data: created, error: createError } = await supabase
-        .from('subscriptions')
-        .insert([{ user_id: user.id, plan: 'free', status: 'active' }])
-        .select()
-        .single();
-
+      const { data: created, error: createError } = await this.createFreeRow(user.id);
       if (createError) throw normalizeApiError(createError);
       return this.mapFromDb(created as SubscriptionRow);
     }
@@ -99,12 +94,28 @@ export class BillingRepository {
     if (error) return null;
     if (data) return data as Record<string, unknown>;
 
-    const { data: created } = await supabase
+    const { data: created } = await this.createFreeRow(user.id);
+    return (created as Record<string, unknown> | null) ?? null;
+  }
+
+  /**
+   * Crée la ligne `free` du compte, sans jamais en créer une deuxième (S-7).
+   *
+   * Lecture puis insertion n'est pas atomique : le provider et une page qui
+   * montent ensemble insèrent chacun leur ligne (5 comptes en double mesurés
+   * en prod le 2026-12-20, à 30-800 ms d'écart). La contrainte UNIQUE de la
+   * mig. `271` refuse la seconde (23505) : ce n'est pas une panne, l'autre
+   * appel a gagné, on relit sa ligne.
+   */
+  private async createFreeRow(userId: string) {
+    const client = supabase!;
+    const inserted = await client
       .from('subscriptions')
-      .insert([{ user_id: user.id, plan: 'free', status: 'active' }])
+      .insert([{ user_id: userId, plan: 'free', status: 'active' }])
       .select()
       .single();
-    return (created as Record<string, unknown> | null) ?? null;
+    if (inserted.error?.code !== '23505') return inserted;
+    return client.from('subscriptions').select('*').eq('user_id', userId).single();
   }
 
   private mapFromDb(row: SubscriptionRow): Subscription {
