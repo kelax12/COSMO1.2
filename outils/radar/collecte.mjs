@@ -83,7 +83,76 @@ async function obtenir(url, essais = 2) {
   throw new Error('HTTP 429')
 }
 
-async function reddit(phrases, erreurs) {
+/** Identifiants de l'app Reddit d'Axel (type « script ») : env, sinon <sortie>/reddit.json. Jamais dans le depot. */
+export function identifiantsReddit(sortie) {
+  const { REDDIT_CLIENT_ID: id, REDDIT_CLIENT_SECRET: secret } = process.env
+  if (id && secret) return { id, secret }
+  try {
+    const j = JSON.parse(readFileSync(join(sortie, 'reddit.json'), 'utf8'))
+    return j.client_id && j.client_secret ? { id: j.client_id, secret: j.client_secret } : null
+  } catch {
+    return null
+  }
+}
+
+/** Le message contient-il la phrase cherchee (insensible a la casse) ? Ecarte les resultats hors sujet. */
+export function contientPhrase(s, phrase) {
+  return `${s.titre} ${s.extrait}`.toLowerCase().includes(phrase.toLowerCase())
+}
+
+/** Signal depuis un objet de l'API Reddit (t3 post ou t1 commentaire). */
+export function depuisApiReddit(d) {
+  return {
+    titre: decoder(d.title || d.link_title || ''),
+    lien: `https://www.reddit.com${d.permalink}`,
+    date: new Date(d.created_utc * 1000).toISOString(),
+    extrait: decoder(d.selftext || d.body || '').slice(0, 2000),
+    pseudo: d.author,
+    sub: d.subreddit,
+  }
+}
+
+const UA_API = 'script:cosmo-radar:1.1 (lecture de la recherche publique, app OAuth du proprietaire)'
+
+async function jetonReddit({ id, secret }) {
+  const r = await fetch('https://www.reddit.com/api/v1/access_token', {
+    method: 'POST',
+    headers: {
+      Authorization: `Basic ${Buffer.from(`${id}:${secret}`).toString('base64')}`,
+      'Content-Type': 'application/x-www-form-urlencoded',
+      'User-Agent': UA_API,
+    },
+    body: 'grant_type=client_credentials',
+  })
+  if (!r.ok) throw new Error(`jeton HTTP ${r.status}`)
+  return (await r.json()).access_token
+}
+
+/** Recherche par l'API officielle (OAuth app-only) : 100 requetes/min autorisees, on en fait une par seconde. */
+async function redditApi(phrases, ids, erreurs) {
+  const out = []
+  let jeton
+  try { jeton = await jetonReddit(ids) } catch (err) { erreurs.push(`reddit api : ${err.message}`); return out }
+  for (const p of phrases) {
+    const url = `https://oauth.reddit.com/search?q=${encodeURIComponent(`"${p.q}"`)}&sort=new&t=week&limit=50&raw_json=1`
+    try {
+      const r = await fetch(url, { headers: { Authorization: `Bearer ${jeton}`, 'User-Agent': UA_API } })
+      if (!r.ok) throw new Error(`HTTP ${r.status}`)
+      const { data } = await r.json()
+      for (const c of data?.children || []) {
+        const s = depuisApiReddit(c.data)
+        if (contientPhrase(s, p.q)) out.push({ source: 'reddit', phrase: p.q, outil: p.outil, ...s })
+      }
+    } catch (err) {
+      erreurs.push(`reddit « ${p.q} » : ${err.message}`)
+    }
+    await attendre(1000)
+  }
+  return out
+}
+
+async function reddit(phrases, erreurs, ids) {
+  if (ids) return redditApi(phrases, ids, erreurs)
   const out = []
   let echecsSuite = 0
   for (const p of phrases) {
@@ -109,7 +178,7 @@ async function hackerNews(phrases, erreurs) {
     try {
       const { hits = [] } = JSON.parse(await obtenir(url))
       for (const h of hits) {
-        out.push({
+        const s = {
           source: 'hn',
           phrase: p.q,
           outil: p.outil,
@@ -118,7 +187,9 @@ async function hackerNews(phrases, erreurs) {
           date: h.created_at,
           extrait: decoder(h.comment_text || h.story_text || '').slice(0, 2000),
           pseudo: h.author,
-        })
+        }
+        // Algolia cherche les mots un par un : sans la phrase exacte, le resultat est hors sujet.
+        if (contientPhrase(s, p.q)) out.push(s)
       }
     } catch (err) {
       erreurs.push(`hn « ${p.q} » : ${err.message}`)
@@ -191,7 +262,9 @@ async function principal() {
 
   const erreurs = []
   const [hn, lv] = await Promise.all([hackerNews(cfg.phrases, erreurs), levees(cfg.levees, erreurs)])
-  const rd = await reddit(cfg.phrases, erreurs)
+  const ids = identifiantsReddit(sortie)
+  if (!ids) erreurs.push('reddit : pas d\'app OAuth (reddit.json absent), repli sur le RSS anonyme, souvent refuse')
+  const rd = await reddit(cfg.phrases, erreurs, ids)
   const liste = dedupliquer([...rd, ...hn, ...lv], vus)
 
   const date = new Date().toISOString().slice(0, 10)
