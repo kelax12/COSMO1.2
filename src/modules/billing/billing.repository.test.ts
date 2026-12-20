@@ -3,6 +3,8 @@
 // isPremium. Les jetons premium ont été supprimés par C-04 (2026-09-04) :
 // un abonnement se juge sur plan, status et période, rien d'autre.
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { supabaseMock } from '@/test/supabase-mock';
 
 vi.mock('@/lib/supabase', async () => {
@@ -89,5 +91,19 @@ describe('isPremium', () => {
       data: subRow({ plan: 'premium', current_period_end: '2999-01-01T00:00:00Z' }),
     });
     expect(await repo.isPremium()).toBe(true);
+  });
+});
+
+// S-7 : le client et les Edge Stripe (`onConflict: 'user_id'`) supposent la
+// contrainte UNIQUE de la mig. 271 ; le schéma rejoué doit la porter.
+describe('subscriptions : une ligne par compte (mig. 271)', () => {
+  const lire = (f: string) => readFileSync(join(process.cwd(), f), 'utf8');
+  it('le schéma rejoué porte subscriptions_user_id_key', () => {
+    expect(lire('supabase/schema.sql')).toMatch(/subscriptions_user_id_key UNIQUE \(user_id\)/);
+  });
+  it('les upserts Edge Stripe s appuient sur cette contrainte', () => {
+    for (const f of ['supabase/functions/stripe-webhook/index.ts', 'supabase/functions/stripe-create-checkout/index.ts']) {
+      expect(lire(f)).toMatch(/onConflict: 'user_id'/);
+    }
   });
 });

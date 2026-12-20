@@ -102,8 +102,8 @@ export class BillingRepository {
    * Crée la ligne `free` du compte, sans jamais en créer une deuxième (S-7).
    *
    * Lecture puis insertion n'est pas atomique : le provider et une page qui
-   * montent ensemble insèrent chacun leur ligne (5 comptes en double mesurés
-   * en prod le 2026-12-20, à 30-800 ms d'écart). La contrainte UNIQUE de la
+   * montent ensemble insèrent chacun leur ligne (doublons mesurés en prod à
+   * 30-800 ms d'écart). La contrainte UNIQUE de la
    * mig. `271` refuse la seconde (23505) : ce n'est pas une panne, l'autre
    * appel a gagné, on relit sa ligne.
    */

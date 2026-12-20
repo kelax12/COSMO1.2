@@ -13564,6 +13564,14 @@ ALTER TABLE ONLY public.subscriptions
 
 
 --
+-- Name: subscriptions subscriptions_user_id_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.subscriptions
+    ADD CONSTRAINT subscriptions_user_id_key UNIQUE (user_id);
+
+
+--
 -- Name: support_reports support_reports_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -14611,13 +14619,6 @@ CREATE INDEX idx_shared_tasks_task_id ON public.shared_tasks USING btree (task_i
 --
 
 CREATE INDEX idx_subscriptions_stripe_customer_id ON public.subscriptions USING btree (stripe_customer_id);
-
-
---
--- Name: idx_subscriptions_user_id; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_subscriptions_user_id ON public.subscriptions USING btree (user_id);
 
 
 --
