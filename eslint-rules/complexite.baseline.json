@@ -343,14 +343,14 @@
       "max-lines-per-function": [393]
     },
     "src/pages/DashboardPage.tsx": {
-      "max-lines-per-function": [290]
+      "max-lines-per-function": [286]
     },
     "src/pages/GuidePage.tsx": {
       "max-lines-per-function": [474]
     },
     "src/pages/HabitsPage.tsx": {
       "complexity": [23],
-      "max-lines-per-function": [247]
+      "max-lines-per-function": [243]
     },
     "src/pages/LandingPage.tsx": {
       "complexity": [29],
@@ -358,7 +358,7 @@
     },
     "src/pages/OKRPage.tsx": {
       "complexity": [27],
-      "max-lines-per-function": [340]
+      "max-lines-per-function": [336]
     },
     "src/pages/StatisticsPage.tsx": {
       "complexity": [22],
