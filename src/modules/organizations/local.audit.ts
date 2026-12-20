@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════════════════════════════
 // ORGANIZATIONS · Journal d'audit, mode démo (localStorage)
 //
-// Miroir des triggers `write_org_audit` (mig. 162, 190, 219) : chaque dépôt
+// Miroir des triggers du journal `org_audit_log` (mig. 162, 190, 219) : chaque dépôt
 // démo appelle `appendDemoAudit` là où la base écrirait une ligne, avec la
 // même action, le même `targetType` et le même `meta`. Module feuille : il
 // n'importe aucun dépôt, pour que tous puissent l'importer sans cycle.

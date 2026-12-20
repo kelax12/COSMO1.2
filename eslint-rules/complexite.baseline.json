@@ -323,7 +323,7 @@
       "max-lines-per-function": [214]
     },
     "src/modules/organizations/governance.local.repository.ts": {
-      "complexity": [46]
+      "complexity": [45]
     },
     "src/modules/team-okrs/supabase.repository.ts": {
       "complexity": [25, 23]
