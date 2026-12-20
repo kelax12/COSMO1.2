@@ -1,5 +1,6 @@
 {
   "ignoreCommand": "node scripts/vercel-ignore-build.mjs; test $? -ne 78",
+  "git": { "deploymentEnabled": { "noyau/**": false, "dependabot/**": false } },
   "redirects": [
     { "source": "/welcome", "destination": "/", "permanent": true },
     { "source": "/custom-habit-tracker", "destination": "/habit-tracker-personnalise", "permanent": true },
