@@ -22,14 +22,14 @@
 // Extrait (C-09). `dateClick` + animation de bascule : .
 // ═══════════════════════════════════════════════════════════════════
 import { useRef, useState } from 'react';
-import type FullCalendar from '@fullcalendar/react';
-import type { DateSelectArg, DatesSetArg } from '@fullcalendar/core';
-import type { DateClickArg } from '@fullcalendar/interaction';
+import type { CalendarRef } from '@fullcalendar/react';
+import type { DateSelectInfo, DatesSetInfo } from '@fullcalendar/react';
+import type { DateClickInfo } from '@fullcalendar/react';
 import type { MobileView } from './MobileAgenda';
 
 interface Params {
   /** Comportement de sélection hors vue Mois (carte de création rapide). */
-  onDateSelect: (selectInfo: DateSelectArg) => void;
+  onDateSelect: (selectInfo: DateSelectInfo) => void;
   /** Recalage de la fenêtre d'événements chargée quand la plage visible bouge. */
   applyVisibleRange: (rangeStart: Date, rangeEnd: Date) => void;
 }
@@ -49,7 +49,7 @@ export interface MobileZoomOrder {
 }
 
 export function useAgendaMobileView({ onDateSelect, applyVisibleRange }: Params) {
-  const mobileCalendarRef = useRef<FullCalendar>(null);
+  const mobileCalendarRef = useRef<CalendarRef>(null);
   const [mobileSelectedDate, setMobileSelectedDate] = useState<Date>(() => new Date());
   const [mobileCalendarKey, setMobileCalendarKey] = useState(0);
   const [mobileViewMode, setMobileViewMode] = useState<MobileView>('timeGridDay');
@@ -112,12 +112,12 @@ export function useAgendaMobileView({ onDateSelect, applyVisibleRange }: Params)
 
   // Vue Mois : un tap sur un jour bascule en vue Jour sur cette date, au lieu
   // d'ouvrir la carte de création rapide (comportement `onDateSelect`).
-  const handleMobileDateClick = (info: DateClickArg) => {
+  const handleMobileDateClick = (info: DateClickInfo) => {
     if (viewModeRef.current !== 'dayGridMonth') return;
     enterDayView(info.date, info.jsEvent);
   };
 
-  const handleMobileDateSelect = (selectInfo: DateSelectArg) => {
+  const handleMobileDateSelect = (selectInfo: DateSelectInfo) => {
     if (viewModeRef.current === 'dayGridMonth') {
       enterDayView(selectInfo.start, selectInfo.jsEvent);
       return;
@@ -128,7 +128,7 @@ export function useAgendaMobileView({ onDateSelect, applyVisibleRange }: Params)
   const handleMobileMonthPrev = () => { mobileCalendarRef.current?.getApi().prev(); };
   const handleMobileMonthNext = () => { mobileCalendarRef.current?.getApi().next(); };
 
-  const handleMobileDatesSet = (info: DatesSetArg) => {
+  const handleMobileDatesSet = (info: DatesSetInfo) => {
     setMobileSelectedDate(info.view.currentStart);
     applyVisibleRange(info.start, info.end);
   };

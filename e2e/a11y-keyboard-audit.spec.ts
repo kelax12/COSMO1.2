@@ -183,11 +183,11 @@ test('GARDE — EventModal : Échap passe par guardedClose, et le piège suit la
   await page.setViewportSize({ width: 1280, height: 900 });
   await navTo(page, /agenda/i, /\/agenda/);
   await page.waitForLoadState('networkidle');
-  await page.locator('.fc-event').first().waitFor({ state: 'visible', timeout: 30_000 });
+  await page.locator('.cosmo-fc-event').first().waitFor({ state: 'visible', timeout: 30_000 });
 
   // Mode ÉDITION : la garde de brouillon (`isEditDirty`) n'existe QUE là. En
   // création c'est `useFormDraft` qui protège la saisie, et Échap ferme sec.
-  await page.locator('.fc-event').first().click();
+  await page.locator('.cosmo-fc-event').first().click();
   const eventModal = page.getByRole('dialog', { name: /modifier l'événement/i });
   await expect(eventModal).toBeVisible({ timeout: 20_000 });
 
@@ -633,12 +633,12 @@ test('MESURE · QuickEventCard (création rapide sur un créneau)', async ({ dem
   // mesure ici la SURFACE, qu'un geste de pointeur ouvre, une fois ouverte.
   await page.setViewportSize({ width: 1280, height: 900 });
   await navTo(page, /agenda/i, /\/agenda/);
-  const colonne = page.locator('.fc-timegrid-col[data-date]').first();
+  const colonne = page.locator('.cosmo-fc-lane[data-date]').first();
   await expect(colonne).toBeVisible({ timeout: 30_000 });
   // 06:00 : avant les événements du jeu de démo, pour viser un créneau VIDE
   // (un glisser sur un événement le déplacerait au lieu de sélectionner).
-  const sixHeures = page.locator('td.fc-timegrid-slot-lane[data-time="06:00:00"]');
-  const creneau = (await sixHeures.count()) > 0 ? sixHeures.first() : page.locator('td.fc-timegrid-slot-lane').first();
+  const sixHeures = page.locator('.cosmo-fc-slot[data-time="06:00:00"]');
+  const creneau = (await sixHeures.count()) > 0 ? sixHeures.first() : page.locator('.cosmo-fc-slot').first();
   await creneau.scrollIntoViewIfNeeded();
   const col = await colonne.boundingBox();
   const lane = await creneau.boundingBox();
@@ -1039,11 +1039,11 @@ test('MESURE C-55 — barre de sélection : stabilité et noms en mode sélectio
 test('MESURE — /agenda FullCalendar au clavier', async ({ demoPage: page }) => {
   await navTo(page, /agenda/i, /\/agenda/);
   await page.waitForLoadState('networkidle');
-  await page.locator('.fc').first().waitFor({ state: 'attached', timeout: 30_000 }).catch(() => {});
+  await page.locator('.cosmo-fc').first().waitFor({ state: 'attached', timeout: 30_000 }).catch(() => {});
   await page.waitForTimeout(1500);
   const stats = await page.evaluate(() => {
     const root =
-      document.querySelector('.fc') ??
+      document.querySelector('.cosmo-fc') ??
       document.querySelector('[data-tutorial-id="agenda-calendar-grid"]');
     if (!root) {
       return {
@@ -1060,10 +1060,10 @@ test('MESURE — /agenda FullCalendar au clavier', async ({ demoPage: page }) =>
       found: true,
       rootClass: (root as HTMLElement).className.slice(0, 80),
       focusables: q('a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])'),
-      events: q('.fc-event'),
-      focusableEvents: q('.fc-event[tabindex]:not([tabindex="-1"]), a.fc-event[href], button.fc-event'),
-      dayCells: q('.fc-daygrid-day, .fc-timegrid-col'),
-      focusableDays: q('.fc-daygrid-day[tabindex]:not([tabindex="-1"]), .fc-timegrid-col[tabindex]:not([tabindex="-1"])'),
+      events: q('.cosmo-fc-event'),
+      focusableEvents: q('.cosmo-fc-event[tabindex]:not([tabindex="-1"]), a.cosmo-fc-event[href], button.cosmo-fc-event'),
+      dayCells: q('.cosmo-fc-day'),
+      focusableDays: q('.cosmo-fc-day[tabindex]:not([tabindex="-1"])'),
       tableRoles: [...root.querySelectorAll('table')].map((t) => t.getAttribute('role')),
       gridRoles: [...root.querySelectorAll('[role="grid"], [role="rowgroup"], [role="gridcell"]')].length,
     };
@@ -1079,7 +1079,7 @@ test('MESURE — /agenda FullCalendar au clavier', async ({ demoPage: page }) =>
     const info = await page.evaluate(() => {
       const el = document.activeElement as HTMLElement | null;
       if (!el) return { label: 'NULL', isEvent: false };
-      const isEvent = !!el.closest('.fc-event');
+      const isEvent = !!el.closest('.cosmo-fc-event');
       const name = el.getAttribute('aria-label') || el.textContent?.trim().slice(0, 30) || '';
       return { label: `${el.tagName.toLowerCase()}[${name}]`, isEvent };
     });
@@ -1120,7 +1120,7 @@ async function focusedIdentity(page: Page) {
 test('GARDE — /agenda : les deux liens d\'évitement déplacent le focus', async ({ demoPage: page }) => {
   await navTo(page, /agenda/i, /\/agenda/);
   await page.waitForLoadState('networkidle');
-  await page.locator('.fc').first().waitFor({ state: 'attached', timeout: 30_000 });
+  await page.locator('.cosmo-fc').first().waitFor({ state: 'attached', timeout: 30_000 });
   await page.waitForTimeout(1_000);
 
   // 1. Premier arrêt de tabulation de la page = le lien d'évitement global.
@@ -1135,7 +1135,7 @@ test('GARDE — /agenda : les deux liens d\'évitement déplacent le focus', asy
   //    bas que le haut de page réel.
   await page.reload();
   await page.waitForLoadState('networkidle');
-  await page.locator('.fc').first().waitFor({ state: 'attached', timeout: 30_000 });
+  await page.locator('.cosmo-fc').first().waitFor({ state: 'attached', timeout: 30_000 });
   await page.waitForTimeout(1_000);
   const tabSurLesLiens = await tabAtteintLesLiens(page);
   console.log("[a11y-kbd] C-118 Tab s'arrête sur les liens :", tabSurLesLiens);
@@ -1175,7 +1175,7 @@ test('GARDE — /agenda : les deux liens d\'évitement déplacent le focus', asy
   let reached = false;
   for (; steps < 10 && !reached; steps++) {
     await page.keyboard.press('Tab');
-    reached = await page.evaluate(() => !!(document.activeElement as HTMLElement)?.closest('.fc-event'));
+    reached = await page.evaluate(() => !!(document.activeElement as HTMLElement)?.closest('.cosmo-fc-event'));
   }
   console.log('[a11y-kbd] C-54 tabulations calendrier → 1er événement', JSON.stringify({ reached, steps }));
   expect(reached, `premier événement non atteint en ${steps} tabulations depuis le calendrier`).toBe(true);
@@ -1184,7 +1184,7 @@ test('GARDE — /agenda : les deux liens d\'évitement déplacent le focus', asy
 test('GARDE — /agenda : le bouton « Nouveau » est atteignable au clavier et ouvre la saisie', async ({ demoPage: page }) => {
   await navTo(page, /agenda/i, /\/agenda/);
   await page.waitForLoadState('networkidle');
-  await page.locator('.fc').first().waitFor({ state: 'attached', timeout: 30_000 });
+  await page.locator('.cosmo-fc').first().waitFor({ state: 'attached', timeout: 30_000 });
   await page.waitForTimeout(1_000);
 
   // On part du calendrier et on REMONTE l'ordre de tabulation : le bouton de

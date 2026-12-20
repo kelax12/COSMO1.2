@@ -1,6 +1,6 @@
 # ADR 0016 · FullCalendar 6, tant que l'agenda n'est pas réécrit
 
-- **Statut** : acceptée
+- **Statut** : remplacée par [0023](./0023-fullcalendar-7-theme-classic-et-classes-cosmo.md)
 - **Date** : 2026-11-08 (vague 18.2 du plan de reprise, constat DEP-01)
 
 ## Contexte

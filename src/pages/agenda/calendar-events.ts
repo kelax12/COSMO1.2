@@ -57,9 +57,8 @@ export interface FullCalendarEvent {
   title: string;
   start: string;
   end: string;
-  backgroundColor?: string;
-  borderColor?: string;
-  textColor: string;
+  color?: string;
+  contrastColor: string;
   editable: boolean;
   extendedProps: {
     notes?: string;
@@ -109,9 +108,8 @@ export function buildCalendarEvents(
     start: event.start,
     end: event.end,
     // Titre blanc (choix produit) : fond assombri pour tenir 4,5:1 (AM-5).
-    backgroundColor: darkenForWhiteText(color),
-    borderColor: darkenForWhiteText(color),
-    textColor: EVENT_TEXT_COLOR,
+    color: darkenForWhiteText(color),
+    contrastColor: EVENT_TEXT_COLOR,
     editable: !event.id.includes('::'),
     extendedProps: {
       notes: event.notes,
@@ -154,9 +152,8 @@ export interface DraggedTaskData {
 export interface DraggedTaskEventData {
   title: string;
   duration: { minutes: number };
-  backgroundColor: string;
-  borderColor: string;
-  textColor: string;
+  color: string;
+  contrastColor: string;
   extendedProps: {
     // 🔴 `taskId` UNDEFINED pour une tâche d'équipe : `events.task_id`
     // référence `tasks` (perso) par clé étrangère (migration 004), jamais
@@ -198,9 +195,8 @@ export function resolveDraggedTaskEventData(
     // (estimatedTime = 0, défaut du formulaire) donnerait duration:0 →
     // mirror FullCalendar de hauteur nulle. On retombe sur 60 min.
     duration: { minutes: taskEventDurationMinutes(taskData.estimatedTime) },
-    backgroundColor: catColor,
-    borderColor: catColor,
-    textColor: EVENT_TEXT_COLOR,
+    color: catColor,
+    contrastColor: EVENT_TEXT_COLOR,
     extendedProps: {
       taskId: isTeamTask ? undefined : taskData.id,
       isTeamTask,

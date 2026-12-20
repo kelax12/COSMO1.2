@@ -9,10 +9,10 @@ import { TutorialStep } from '@/components/tutorial/types';
  * à une démo « sélection d'une plage horaire → création d'événement », qui
  * disparaît à son tour à la fin.
  *
- * Cible commune pour le placement : la colonne MERCREDI (`.fc-day-wed`),
+ * Cible commune pour le placement : la colonne MERCREDI (`.cosmo-fc-dow-3`),
  * généralement vide dans les données démo.
  */
-const WED_COLUMN = '.fc-timegrid-col.fc-day-wed';
+const WED_COLUMN = '.cosmo-fc-lane.cosmo-fc-dow-3';
 const CALENDAR_GRID = '[data-tutorial-id="agenda-calendar-grid"]';
 
 export const agendaTutorialStepsDesktop: TutorialStep[] = [

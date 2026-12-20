@@ -46,9 +46,8 @@ describe('buildCalendarEvents', () => {
       id: 'e1',
       title: 'Réunion',
       // AM-5 : le blanc ne rend que 3,68:1 sur #3B82F6 ; le titre reste blanc, le fond s'assombrit (4,5:1).
-      backgroundColor: '#3473db',
-      borderColor: '#3473db',
-      textColor: '#ffffff',
+      color: '#3473db',
+      contrastColor: '#ffffff',
       editable: true,
     });
     expect(out.extendedProps.isRecurringInstance).toBe(false);

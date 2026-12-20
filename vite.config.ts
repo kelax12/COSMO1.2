@@ -278,7 +278,8 @@ function chunkFor(id: string): string | null | undefined {
   if (id.includes('node_modules/@radix-ui')) {
     return undefined;
   }
-  if (id.includes('node_modules/@fullcalendar')) {
+  // FullCalendar 7 et son `temporal-polyfill` (pair exigé, importé par lui seul) : lazy, `/agenda`.
+  if (id.includes('node_modules/@fullcalendar') || id.includes('node_modules/temporal-polyfill')) {
     return 'vendor-calendar';
   }
   if (id.includes('node_modules/framer-motion')) {

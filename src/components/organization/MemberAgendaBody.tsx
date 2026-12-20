@@ -1,11 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { dayCellNameFromContent } from '@/lib/fullcalendar-a11y';
+import { COSMO_CALENDAR_SKIN, cosmoEventClass } from '@/lib/fullcalendar-theme';
 import FullCalendar from '@fullcalendar/react';
-import dayGridPlugin from '@fullcalendar/daygrid';
-import timeGridPlugin from '@fullcalendar/timegrid';
-import interactionPlugin, { Draggable, type EventReceiveArg } from '@fullcalendar/interaction';
-import type { DateSelectArg, EventClickArg, EventDropArg, DatesSetArg, EventInput } from '@fullcalendar/core';
-import type { EventResizeDoneArg } from '@fullcalendar/interaction';
+import dayGridPlugin from '@fullcalendar/react/daygrid';
+import timeGridPlugin from '@fullcalendar/react/timegrid';
+import interactionPlugin, { Draggable } from '@fullcalendar/react/interaction';
+import classicTheme from '@fullcalendar/react/themes/classic';
+import '@fullcalendar/react/skeleton.css';
+import '@fullcalendar/react/themes/classic/theme.css';
+import '@fullcalendar/react/themes/classic/palette.css';
+import type { EventReceiveInfo } from '@fullcalendar/react';
+import type { CalendarRef, DateSelectInfo, EventClickInfo, EventDropInfo, DatesSetInfo, EventInput } from '@fullcalendar/react';
+import type { EventResizeDoneInfo } from '@fullcalendar/react';
 import { ChevronLeft, ChevronRight, Plus, ListChecks, Clock, CalendarClock } from 'lucide-react';
 import {
   useMemberEventsWindow,
@@ -72,10 +78,12 @@ const PROJECT_HEX: Record<string, string> = {
  * conteneur masqué et rend une grille écrasée. Son hôte doit aussi lui donner
  * une hauteur DÉFINIE (`height="100%"` remonte jusqu'à un parent dimensionné).
  */
+const CALENDAR_PLUGINS = [classicTheme, dayGridPlugin, timeGridPlugin, interactionPlugin];
+
 export const MemberAgendaBody = ({ member, onlyTaskId }: MemberAgendaBodyProps) => {
   const { t } = useT('org');
   const { t: tOrgAdmin } = useT('orgAdmin');
-  const calendarRef = useRef<FullCalendar>(null);
+  const calendarRef = useRef<CalendarRef>(null);
   const draggableRef = useRef<Draggable | null>(null);
   const [view, setView] = useState<ViewName>('timeGridWeek');
   const [title, setTitle] = useState('');
@@ -147,7 +155,7 @@ export const MemberAgendaBody = ({ member, onlyTaskId }: MemberAgendaBodyProps) 
     setEventsWindow((prev) => (prev.start === next.start && prev.end === next.end ? prev : next));
   }, []);
 
-  const handleDatesSet = (arg: DatesSetArg) => {
+  const handleDatesSet = (arg: DatesSetInfo) => {
     setTitle(arg.view.title);
     applyVisibleRange(arg.start, arg.end);
   };
@@ -169,9 +177,7 @@ export const MemberAgendaBody = ({ member, onlyTaskId }: MemberAgendaBodyProps) 
             return {
               title: task.name,
               duration: { minutes: taskEventDurationMinutes(task.estimatedTime) },
-              backgroundColor: color,
-              borderColor: color,
-              textColor: '#ffffff',
+              color, contrastColor: '#ffffff',
             };
           },
         });
@@ -182,17 +188,17 @@ export const MemberAgendaBody = ({ member, onlyTaskId }: MemberAgendaBodyProps) 
 
   useEffect(() => () => { try { draggableRef.current?.destroy(); } catch { /* ignore */ } draggableRef.current = null; }, []);
 
-  const handleEventReceive = (info: EventReceiveArg) => {
+  const handleEventReceive = (info: EventReceiveInfo) => {
     const ev = info.event;
     const start = ev.start?.toISOString() ?? new Date().toISOString();
     const end = ev.end?.toISOString() ?? new Date(new Date(start).getTime() + 60 * 60000).toISOString();
-    createEvent.mutate({ title: ev.title, start, end, color: ev.backgroundColor || '#6366f1' });
+    createEvent.mutate({ title: ev.title, start, end, color: ev.color || '#6366f1' });
     // Retire l'événement temporaire de FullCalendar : la mutation ajoute le vrai.
     info.event.remove();
   };
 
   // ── Handlers (parité page Agenda) ──────────────────────────────────
-  const handleSelect = (selectInfo: DateSelectArg) => {
+  const handleSelect = (selectInfo: DateSelectInfo) => {
     setSelectedSlot({ start: selectInfo.start.toISOString(), end: selectInfo.end.toISOString() });
     setAddOpen(true);
   };
@@ -206,7 +212,7 @@ export const MemberAgendaBody = ({ member, onlyTaskId }: MemberAgendaBodyProps) 
     setAddOpen(true);
   };
 
-  const handleEventClick = (clickInfo: EventClickArg) => {
+  const handleEventClick = (clickInfo: EventClickInfo) => {
     const masterId = getMasterId(clickInfo.event.id);
     const ev = events.find((e) => e.id === masterId);
     if (ev) {
@@ -215,7 +221,7 @@ export const MemberAgendaBody = ({ member, onlyTaskId }: MemberAgendaBodyProps) 
     }
   };
 
-  const handleEventDrop = (info: EventDropArg) => {
+  const handleEventDrop = (info: EventDropInfo) => {
     const masterId = getMasterId(info.event.id);
     if (masterId.includes('::')) { info.revert(); return; }
     const start = info.event.start?.toISOString();
@@ -224,7 +230,7 @@ export const MemberAgendaBody = ({ member, onlyTaskId }: MemberAgendaBodyProps) 
     updateEvent.mutate({ id: masterId, updates: { start, end } });
   };
 
-  const handleEventResize = (info: EventResizeDoneArg) => {
+  const handleEventResize = (info: EventResizeDoneInfo) => {
     const masterId = getMasterId(info.event.id);
     const start = info.event.start?.toISOString();
     const end = info.event.end?.toISOString();
@@ -396,7 +402,8 @@ export const MemberAgendaBody = ({ member, onlyTaskId }: MemberAgendaBodyProps) 
           <div className="h-full w-full rounded-xl border border-[rgb(var(--color-border))] overflow-hidden p-2 sm:p-4" style={{ backgroundColor: 'rgb(var(--calendar-bg))' }}>
             <FullCalendar
               ref={calendarRef}
-              plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
+              {...COSMO_CALENDAR_SKIN}
+              plugins={CALENDAR_PLUGINS}
               initialView={view}
               headerToolbar={false}
               events={calendarEvents}
@@ -410,6 +417,7 @@ export const MemberAgendaBody = ({ member, onlyTaskId }: MemberAgendaBodyProps) 
               locale={getIntlTag()}
               firstDay={1}
               slotMinTime="00:00:00"
+              slotMinHeight={26.5}
               slotMaxTime="24:00:00"
               scrollTime={getInitialScrollTime()}
               allDaySlot={false}
@@ -418,7 +426,7 @@ export const MemberAgendaBody = ({ member, onlyTaskId }: MemberAgendaBodyProps) 
               eventLongPressDelay={250}
               selectLongPressDelay={250}
               dayHeaderFormat={{ weekday: 'short', day: 'numeric' }}
-              slotLabelFormat={{ hour: '2-digit', minute: '2-digit', hour12: false }}
+              slotHeaderFormat={{ hour: '2-digit', minute: '2-digit', hour12: false }}
               select={handleSelect}
               eventClick={handleEventClick}
               eventDrop={handleEventDrop}
@@ -433,7 +441,7 @@ export const MemberAgendaBody = ({ member, onlyTaskId }: MemberAgendaBodyProps) 
                   <div className="font-medium text-white truncate text-center leading-tight">{eventInfo.event.title}</div>
                 </div>
               )}
-              eventClassNames={() => ['rounded-lg shadow-sm border-0 cursor-pointer hover:shadow-md transition-all']}
+              eventClass={(arg) => cosmoEventClass('rounded-lg shadow-sm border-0 cursor-pointer hover:shadow-md transition-all', arg)}
             />
           </div>
         </div>

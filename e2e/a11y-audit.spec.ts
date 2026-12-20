@@ -236,11 +236,12 @@ test.describe('a11y audit', () => {
       await demoPage.waitForTimeout(800);
       const vue = await demoPage.evaluate(() => {
         // Le calendrier de bureau et celui du mobile coexistent dans le DOM.
-        const el = [...document.querySelectorAll<HTMLElement>('.fc-view-harness .fc-view')]
+        // `cosmo-fc-view-<type>` : posé par `viewClass` (src/lib/fullcalendar-theme.ts).
+        const el = [...document.querySelectorAll<HTMLElement>('.cosmo-fc-view')]
           .find(v => v.getClientRects().length > 0);
-        return [...(el?.classList ?? [])].find(c => /^fc-.+-view$/.test(c) && c !== 'fc-view') ?? '?';
+        return [...(el?.classList ?? [])].find(c => c.startsWith('cosmo-fc-view-')) ?? '?';
       });
-      const label = `agenda-${vue.replace(/^fc-|-view$/g, '')}`;
+      const label = `agenda-${vue.replace(/^cosmo-fc-view-/, '')}`;
       const parVue = await scan(demoPage, label);
       console.log(`[a11y] Agenda, vue « ${nom} » (${vue}) : ${parVue.length} violation(s)`);
       assertNoCritical(parVue, `Agenda, vue ${nom}`);

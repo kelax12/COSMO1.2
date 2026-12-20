@@ -1132,142 +1132,86 @@ body {
   animation: modalContentShow 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* FullCalendar Custom Styles */
-.fc {
+/* FullCalendar 7 : thème Classic + classes `cosmo-fc-*` posées par `src/lib/fullcalendar-theme.ts`.
+   ❌ Aucune classe `fc-*` ici : FullCalendar 7 n'en émet plus (noms hachés `fc-classic-*`, instables).
+   Couleurs : variables `--fc-classic-*` sur `.cosmo-fc` (racine, popover et copie glissée). Hors
+   `@layer` : une règle en couche perd contre le thème, quel que soit l'ordre (doc « Classic Theme Sizes »). */
+.cosmo-fc {
+  --fc-classic-background: rgb(var(--calendar-bg));
+  --fc-classic-border: rgb(var(--calendar-border));
+  --fc-classic-foreground: rgb(var(--color-text-primary));
+  --fc-classic-muted-foreground: rgb(var(--color-text-secondary));
+  --fc-classic-primary: #3788d8;
+  --fc-classic-event-radius: 8px;
+  --fc-classic-event-font-size: 0.75rem;
+  --fc-classic-event-margin-inline: 2px;
+  --fc-classic-block-event-title-font-weight: 500;
+  --fc-classic-day-number-font-size: 1rem;
+  --fc-classic-slot-header-font-size: 1rem;
+  --fc-classic-border-style: solid;
   font-family: 'Inter', sans-serif;
-  transition: all 0.3s ease;
+}
+/* Libellés d'heure : interligne resserré pour que `slotMinHeight` fixe seul la hauteur d'un créneau. */
+.cosmo-fc .cosmo-fc-slot-header-inner { line-height: 20px; }
+/* Thèmes sombres (gris, noir, sombre) : jours sans fond propre, « aujourd'hui » non teinté (rendu v6). */
+.dark .cosmo-fc {
+  --fc-classic-today: transparent;
 }
 
-.fc-theme-standard .fc-scrollgrid {
-  border: none;
-  border-radius: 12px;
-  overflow: hidden;
-  background-color: rgb(var(--calendar-bg));
-  transition: background-color 0.3s ease;
-}
-
-.fc-theme-standard td, .fc-theme-standard th {
-  border-color: rgb(var(--calendar-border));
-  transition: border-color 0.3s ease;
-}
-
-.fc-col-header-cell {
+.cosmo-fc-day-header {
   background-color: rgb(var(--calendar-header-bg));
   color: rgb(var(--calendar-header-text));
-  font-weight: 600;
-  padding: 16px 8px;
-  font-family: 'Inter', sans-serif;
   transition: background-color 0.3s ease, color 0.3s ease;
 }
-
-.fc-daygrid-day {
-  background-color: rgb(var(--calendar-day-bg));
-  transition: background-color 0.3s ease;
-}
-
-.fc-daygrid-day:hover {
-  background-color: rgb(var(--calendar-day-hover));
-}
-
-.fc-event {
-  border-radius: 8px;
-  border: none !important;
-  font-size: 0.75rem;
-  font-weight: 500;
-  margin: 2px;
-  font-family: 'Inter', sans-serif;
-}
-
-.fc-today {
-  background-color: rgb(var(--calendar-today-bg)) !important;
-  transition: background-color 0.3s ease;
-}
-
-/* Aperçu de sélection (mirror) recoloré selon la catégorie choisie dans la
-   popup de création rapide. Scopé à .fc-quick-preview (ajouté uniquement quand
-   la popup est ouverte) pour NE PAS affecter le mirror de drag&drop, qui doit
-   garder la couleur réelle de l'événement. --fc-mirror-color piloté par
-   QuickEventCard. */
-body.fc-quick-preview .fc-event.fc-event-mirror {
-  background-color: var(--fc-mirror-color, #3b82f6) !important;
-  border-color: var(--fc-mirror-color, #3b82f6) !important;
-}
-
-.fc .fc-button {
-  background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
-  border: none;
-  border-radius: 8px;
-  padding: 8px 16px;
-  font-weight: 500;
-  font-family: 'Inter', sans-serif;
-  box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
-  transition: all 0.2s ease;
-}
-
-.fc .fc-button:hover {
-  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(59, 130, 246, 0.4);
-}
-
-.fc .fc-button:active {
-  transform: translateY(0);
-}
-
-.fc .fc-button-primary:disabled {
-  background: rgb(var(--color-border));
-  box-shadow: none;
-}
-
-.fc .fc-button-primary:not(:disabled).fc-button-active {
-  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
-}
-
-/* Thème Noir : dégradé bleu codé en dur, hors du système de tokens (les
-   boutons FullCalendar ne passent pas par des classes Tailwind) — jure sur
-   fond quasi-noir/accent quasi-blanc. Neutralisé en gris, comme le reste du
-   thème. `!important` nécessaire pour battre les règles `.fc-button` ci-dessus. */
-.noir .fc .fc-button {
-  background: rgb(var(--color-active)) !important;
-  box-shadow: none !important;
-}
-.noir .fc .fc-button:hover {
-  background: rgb(var(--color-border-strong)) !important;
-  transform: none;
-}
-.noir .fc .fc-button-primary:not(:disabled).fc-button-active {
-  background: rgb(90 90 90) !important;
-}
-.noir .fc .fc-daygrid-more-link {
-  color: rgb(var(--color-text-secondary));
-}
-
-.fc .fc-toolbar-title {
-  color: rgb(var(--color-text-primary));
-  font-weight: 700;
-  font-size: 1.25rem;
-  font-family: 'Inter', sans-serif;
-}
-
-.fc .fc-daygrid-day-number {
-  color: rgb(var(--color-text-primary));
-  font-weight: 500;
-  padding: 8px;
-}
-
-.fc .fc-col-header-cell-cushion {
+.cosmo-fc .cosmo-fc-day-header-inner {
   color: rgb(var(--calendar-header-text));
+  line-height: 16px;
+  padding-block: 3px;
   font-weight: 600;
   text-transform: uppercase;
   font-size: 0.75rem;
   letter-spacing: 0.05em;
 }
 
-.fc .fc-daygrid-more-link {
+/* Survol : cases du mois en clair, toute case ou colonne horaire en sombre (rendu v6). Réservé aux
+   pointeurs qui survolent : au toucher, FullCalendar 7 laisse un `:hover` collé après un tap. */
+.cosmo-fc-day { transition: background-color 0.3s ease; }
+@media (hover: hover) {
+  .cosmo-fc-cell:hover { background-color: rgb(var(--calendar-day-hover)); }
+  .dark .cosmo-fc-day:hover { background-color: rgba(255, 255, 255, 0.06); }
+}
+
+.cosmo-fc .cosmo-fc-day-number {
+  color: rgb(var(--color-text-primary));
+  font-size: 1rem;
+  font-weight: 500;
+  padding: 8px;
+}
+/* Jours hors du mois affiché : atténués (rendu v6). */
+.cosmo-fc .cosmo-fc-day-number.cosmo-fc-day-other { opacity: 0.3; }
+
+.cosmo-fc .cosmo-fc-more-link {
   color: #3b82f6;
   font-weight: 600;
 }
+.noir .cosmo-fc .cosmo-fc-more-link { color: rgb(var(--color-text-secondary)); }
 
+.cosmo-fc-event {
+  font-weight: 500;
+  font-family: 'Inter', sans-serif;
+  transition: all 0.2s ease;
+}
+.cosmo-fc-event:hover { z-index: 999; }
+/* Conflit d'horaires (#21) : liseré d'alerte discret sur tout le contour. */
+.cosmo-fc-event.event-conflict { box-shadow: inset 0 0 0 2px #ef4444, 0 1px 2px rgba(0,0,0,0.1); }
+
+/* Aperçu de sélection recoloré selon la catégorie de la popup de création rapide.
+   Scopé à body.cosmo-quick-preview (posé par QuickEventCard tant que la popup est ouverte)
+   pour NE PAS toucher l'aperçu d'un glisser-déposer, qui garde la couleur réelle. */
+body.cosmo-quick-preview .cosmo-fc-mirror {
+  background-color: var(--cosmo-mirror-color, #3b82f6) !important;
+  border-color: var(--cosmo-mirror-color, #3b82f6) !important;
+}
 
 /* Scrollbar moderne */
 ::-webkit-scrollbar {
@@ -1340,30 +1284,9 @@ body.fc-quick-preview .fc-event.fc-event-mirror {
     @apply bg-amber-900/20 border-amber-400;
   }
 
-/* Fix for FullCalendar Drag & Drop Mirror */
-.fc-event-dragging, 
-.fc-draggable-handle,
+/* Glisser-déposer : la poignée d'une tâche externe ne fait pas défiler la page au toucher. */
 .external-event {
   touch-action: none !important;
-}
-
-/* Ensure the drag mirror follows the mouse precisely without parent transform interference */
-.fc-mirror-skeleton,
-body > .fc-event {
-  pointer-events: none !important;
-  z-index: 999999 !important;
-}
-
-/* Remove transitions during drag to prevent lag/offset */
-.fc-event-dragging {
-  transition: none !important;
-  transform: none !important;
-  opacity: 0.8 !important;
-}
-
-/* Force the external events mirror to be high z-index and follow correctly */
-.fc-event.fc-event-dragging.fc-event-dot {
-  display: none !important; /* Hide the dot if it appears as mirror */
 }
 
 @keyframes taskComplete {

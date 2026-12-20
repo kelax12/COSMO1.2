@@ -91,7 +91,7 @@ Décision rendue : les cellules de jour de FullCalendar restent HORS du parcours
 
 - ✅ `src/components/SkipLink.tsx` : un lien d'évitement GLOBAL (premier arrêt de `Layout`, pose le focus sur `<main>`) et un second propre à `/agenda` (saute le panneau des tâches et ses boutons « Options de la tâche » homonymes), monté seulement panneau ouvert et sur desktop.
 - ✅ Gardes dans `e2e/a11y-keyboard-audit.spec.ts` : chaque lien d'évitement DÉPLACE `document.activeElement` vers sa cible (jamais « fait défiler ») ; l'ordre de tabulation remonte du calendrier à « Nouveau », Entrée, et redescend à un champ d'heure. Les trajets se mesurent depuis un RECHARGEMENT (le point de départ de la navigation séquentielle survit à `blur()`).
-- ⚠️ Une `<table>` de FullCalendar porte `role="grid"` sans descendant focalisable géré : arbitrage assumé, on ne patche pas le rôle (arbre re-rendu à chaque vue) ni ne prétend le motif implémenté. Si un audit lecteur d'écran montre que l'annonce égare, la réponse est d'adopter le motif.
+- ⚠️ La grille de FullCalendar (`role="table"` en 7) n'a aucun descendant focalisable géré : arbitrage assumé, on ne patche pas le rôle (arbre re-rendu à chaque vue) ni ne prétend le motif implémenté. Si un audit lecteur d'écran montre que l'annonce égare, la réponse est d'adopter le motif.
 
 ## Règles
 

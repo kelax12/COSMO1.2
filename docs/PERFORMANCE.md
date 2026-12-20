@@ -12,7 +12,7 @@ Tailles : `npm run build` puis `npm run check:bundle`, jamais recopiées ici. Ce
 | `index` | code applicatif partagé | toujours |
 | `vendor-react` `vendor-router` `vendor-radix` `vendor-supabase` `vendor-sentry` `vendor-animation` `vendor-utils` `vendor-query` | react, react-router, @radix-ui, supabase-js, @sentry/react, framer-motion, date-fns + lucide + clsx/tailwind-merge/cva, @tanstack | toujours |
 | `vendor-charts` | recharts + d3 + victory-vendor | lazy (`StatisticsPage`, `DashboardChart`, `GuidePage`) |
-| `vendor-calendar` | @fullcalendar/* + `locales-all` | lazy (`/agenda`) |
+| `vendor-calendar` | `@fullcalendar/react` 7 + `temporal-polyfill` + locales fr/es/hr | lazy (`/agenda`) |
 | `vendor-gsap` | gsap + plugins | lazy (`LandingPage`) |
 | `vendor-ogl` | ogl (WebGL) | lazy (fond `LightRays`) |
 | catalogues i18n | un chunk par namespace et par langue | lazy avec la page |

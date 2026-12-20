@@ -11,16 +11,16 @@ function buildGrid() {
   document.body.innerHTML = `
     <div class="mobile-calendar">
       <table><tbody><tr>
-        <td class="fc-timegrid-col" data-date="2026-11-16"></td>
+        <td class="cosmo-fc-lane" data-date="2026-11-16"></td>
       </tr></tbody></table>
       <table><tbody>
-        <tr><td class="fc-timegrid-slot-lane" data-time="09:00:00"></td></tr>
-        <tr><td class="fc-timegrid-slot-lane" data-time="09:30:00"></td></tr>
+        <tr><td class="cosmo-fc-slot" data-time="09:00:00"></td></tr>
+        <tr><td class="cosmo-fc-slot" data-time="09:30:00"></td></tr>
       </tbody></table>
     </div>`;
-  const col = document.querySelector('td.fc-timegrid-col') as HTMLElement;
+  const col = document.querySelector('td.cosmo-fc-lane') as HTMLElement;
   col.getBoundingClientRect = () => rect(0, 0, 100, 80);
-  const lanes = document.querySelectorAll<HTMLElement>('td.fc-timegrid-slot-lane');
+  const lanes = document.querySelectorAll<HTMLElement>('td.cosmo-fc-slot');
   lanes[0].getBoundingClientRect = () => rect(0, 0, 100, 40);
   lanes[1].getBoundingClientRect = () => rect(0, 40, 100, 40);
 }

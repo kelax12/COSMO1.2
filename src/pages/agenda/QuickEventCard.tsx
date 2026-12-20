@@ -32,18 +32,18 @@ const QuickEventCard: React.FC<QuickEventCardProps> = ({ slot, categories, tzPre
   const fmt = (iso: string) => formatTimeInTz(iso, pref);
   const color = categories.find((c) => c.id === cat)?.color;
 
-  // Recolore l'aperçu de sélection FullCalendar (.fc-event-mirror) selon la
-  // catégorie choisie. La classe body.fc-quick-preview scope la règle CSS à la
+  // Recolore l'aperçu de sélection FullCalendar (`.cosmo-fc-mirror`) selon la
+  // catégorie choisie. La classe body.cosmo-quick-preview scope la règle CSS à la
   // création rapide uniquement (sinon le mirror de drag&drop perdrait sa
   // couleur réelle). Tout est nettoyé à la fermeture de la popup.
   useEffect(() => {
     const root = document.documentElement;
-    document.body.classList.add('fc-quick-preview');
-    if (color) root.style.setProperty('--fc-mirror-color', color);
-    else root.style.removeProperty('--fc-mirror-color');
+    document.body.classList.add('cosmo-quick-preview');
+    if (color) root.style.setProperty('--cosmo-mirror-color', color);
+    else root.style.removeProperty('--cosmo-mirror-color');
     return () => {
-      document.body.classList.remove('fc-quick-preview');
-      root.style.removeProperty('--fc-mirror-color');
+      document.body.classList.remove('cosmo-quick-preview');
+      root.style.removeProperty('--cosmo-mirror-color');
     };
   }, [color]);
   const submit = () => { if (title.trim()) onCreate(title.trim(), color); };

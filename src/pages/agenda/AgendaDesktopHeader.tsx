@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 import { Calendar as CalendarIcon, Plus, ChevronLeft, ChevronRight, ZoomIn, ZoomOut, Repeat } from 'lucide-react';
 import { getDateLocale } from '@/i18n/format';
 import { useT } from '@/i18n/useT';
-import type FullCalendar from '@fullcalendar/react';
+import type { CalendarRef } from '@fullcalendar/react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 
@@ -18,7 +18,7 @@ interface AgendaDesktopHeaderProps {
   zoomDurations: string[];
   handleViewChange: (view: string) => void;
   currentView: string;
-  calendarRef: React.RefObject<FullCalendar | null>;
+  calendarRef: React.RefObject<CalendarRef | null>;
   setShowRecurringManager: React.Dispatch<React.SetStateAction<boolean>>;
   handleOpenAddModal: () => void;
   /** Le jour courant (aujourd'hui) est déjà dans la plage affichée par le calendrier. */

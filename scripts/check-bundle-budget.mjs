@@ -75,7 +75,7 @@ const BUDGETS = {
  */
 const PLAFONDS_PAR_CHUNK = {
   'vendor-charts': 123_500, // 117 533 o — recharts + d3, lazy (Statistiques, dashboard, guide)
-  'vendor-calendar': 89_500, // 85 067 o — @fullcalendar + locales-all, lazy, /agenda
+  'vendor-calendar': 89_500, // 82 078 o — @fullcalendar/react 7 + temporal-polyfill + locales fr/es/hr, lazy, /agenda
   index: 89_500, // 84 893 o sur 8 barils de modules, chunk d'entrée EXCLU
   'vendor-react': 76_000, // 72 074 o — socle non découpable
   'vendor-supabase': 59_500, // 56 254 o — requis dès la première requête
@@ -142,7 +142,7 @@ const PLAFONDS_PAR_CHUNK = {
  */
 const EXEMPT = {
   'vendor-charts': 'recharts + d3, lazy : Statistiques, graphique du dashboard, guide',
-  'vendor-calendar': '@fullcalendar + locales-all, lazy, /agenda uniquement',
+  'vendor-calendar': '@fullcalendar/react 7 + temporal-polyfill + locales fr/es/hr, lazy, /agenda uniquement',
   'vendor-gsap': 'gsap + plugins, lazy, landing uniquement',
   'vendor-react': 'react + react-dom, socle non découpable',
   'vendor-supabase': 'client Supabase, requis dès la première requête',

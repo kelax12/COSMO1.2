@@ -37,13 +37,14 @@ Format MADR léger : **Statut**, **Date**, **Contexte**, **Décision**, **Consé
 | [0013](./0013-validation-d-usage-avant-toute-fonctionnalite-longue.md) | Validation d'usage avant toute fonctionnalité de plus d'une semaine | acceptée | 2026-11-08 |
 | [0014](./0014-docs-d-etat-journaux-en-archive-sans-notes.md) | Des docs d'état courtes, les journaux en archive, plus de notes sur 100 | acceptée | 2026-11-08 |
 | [0015](./0015-typescript-6-en-attendant-l-api-de-typescript-7.md) | TypeScript 6, en attendant l'API de TypeScript 7 | acceptée | 2026-11-08 |
-| [0016](./0016-fullcalendar-6-tant-que-l-agenda-n-est-pas-reecrit.md) | FullCalendar 6, tant que l'agenda n'est pas réécrit | acceptée | 2026-11-08 |
+| [0016](./0016-fullcalendar-6-tant-que-l-agenda-n-est-pas-reecrit.md) | FullCalendar 6, tant que l'agenda n'est pas réécrit | remplacée par 0023 | 2026-11-08 |
 | [0017](./0017-lucide-react-0-563-tant-que-la-1-coute-le-chemin-critique.md) | lucide-react 0.563, tant que la 1.x alourdit le chemin critique | acceptée | 2026-11-08 |
 | [0018](./0018-framer-motion-12-tant-que-la-14-alourdit-le-chemin-critique.md) | Framer Motion 12, tant que la 14 alourdit le chemin critique | acceptée | 2026-11-09 |
 | [0019](./0019-tailwind-3-tant-que-le-css-maison-n-est-pas-repris.md) | Tailwind 3, tant que le CSS maison n'est pas repris | acceptée | 2026-11-09 |
 | [0020](./0020-definition-of-done-et-gel-fonctionnel.md) | Definition of Done en cinq critères, backlog en issues, gel fonctionnel | acceptée | 2026-11-09 |
 | [0021](./0021-documentation-ecrite-pour-un-agent.md) | La documentation est écrite pour un agent, et sa convention est gardée | acceptée | 2026-11-13 |
 | [0022](./0022-poussee-jugee-sur-noyau-avant-main.md) | Poussée jugée sur `noyau/` avant `main`, rien de lourd en local | acceptée | 2026-11-19 |
+| [0023](./0023-fullcalendar-7-theme-classic-et-classes-cosmo.md) | FullCalendar 7, thème Classic et classes `cosmo-fc-*` | acceptée | 2026-12-20 |
 
 Le double backend de démonstration (`localStorage`) et sa parité avec Supabase n'ont pas encore leur
 ADR : il est en cours d'écriture dans un chantier à part.

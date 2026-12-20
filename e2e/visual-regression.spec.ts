@@ -126,7 +126,6 @@ const MASQUES = [
   // Mini-graphiques du tableau de bord : les 7 derniers jours, relatifs à
   // `now()`. Vu le 2026-10-09 : une barre de l'Agenda avait changé de jour.
   '[data-testid="mini-bar-chart"]',
-  '.fc-toolbar-title',
   'time',
 ];
 

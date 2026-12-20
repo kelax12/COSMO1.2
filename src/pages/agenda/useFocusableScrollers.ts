@@ -2,7 +2,7 @@
 // clavier sous Safari.
 //
 // axe relevait `scrollable-region-focusable` (serious) sous WebKit sur
-// `.fc-scroller` : Chromium rend un défileur focalisable de lui-même, WebKit
+// le défileur de la grille : Chromium rend un défileur focalisable de lui-même, WebKit
 // NON. Sans descendant focalisable (une journée sans événement), la grille ne
 // défile donc ni au clavier ni pour un lecteur d'écran piloté au clavier.
 // Même correctif que le calendrier de `/statistics` (C-120) : le défileur
@@ -29,9 +29,33 @@
 // `grid > rowgroup > row` intacte. Hors d'une grille, `region` reste juste.
 import React from 'react';
 
-const SCROLLER = '.fc-scroller';
+// FullCalendar 7 ne nomme plus ses défileurs (plus de `.fc-scroller`, classes hachées) : un
+// défileur est l'ancêtre le plus proche, à `overflow` auto/scroll, d'une ligne horaire ou d'un jour
+// (classes posées par `src/lib/fullcalendar-theme.ts`). Une fois repéré, il porte `SCROLLER_MARK`,
+// pour qu'on le retrouve quand il cesse de déborder.
+const SCROLLER_SEEDS = '.cosmo-fc-slot, .cosmo-fc-day';
+const SCROLLER_MARK = 'data-cosmo-scroller';
+const SCROLLER = `[${SCROLLER_MARK}]`;
+const TABLE = '[role="table"], [role="grid"], [role="treegrid"]';
 /** Pose sur le `rowgroup` de FullCalendar dont le rôle a été cédé au défileur. */
 const YIELDED = 'data-rowgroup-yielded';
+
+function isScrollContainer(el: HTMLElement): boolean {
+  const style = getComputedStyle(el);
+  return /(auto|scroll)/.test(`${style.overflowY} ${style.overflowX}`);
+}
+
+/** Défileurs de FullCalendar sous `root` : déjà marqués, ou ancêtre défilant d'une ligne horaire / d'un jour. */
+function findScrollers(root: ParentNode): HTMLElement[] {
+  const found = new Set(root.querySelectorAll<HTMLElement>(SCROLLER));
+  root.querySelectorAll<HTMLElement>(SCROLLER_SEEDS).forEach((seed) => {
+    for (let el = seed.parentElement; el && el !== root; el = el.parentElement) {
+      if (found.has(el)) break;
+      if (isScrollContainer(el)) { found.add(el); break; }
+    }
+  });
+  return [...found];
+}
 
 function isScrollable(el: HTMLElement): boolean {
   const style = getComputedStyle(el);
@@ -50,7 +74,8 @@ function setAttr(el: HTMLElement, name: string, value: string): void {
 }
 
 export function markScrollers(root: ParentNode, label: string): void {
-  root.querySelectorAll<HTMLElement>(SCROLLER).forEach((el) => {
+  findScrollers(root).forEach((el) => {
+    setAttr(el, SCROLLER_MARK, '');
     const rowgroup = enclosingRowgroup(el);
     if (isScrollable(el)) {
       setAttr(el, 'tabindex', '0');
@@ -59,6 +84,14 @@ export function markScrollers(root: ParentNode, label: string): void {
         setAttr(rowgroup, 'role', 'presentation');
         setAttr(rowgroup, YIELDED, '');
         setAttr(el, 'role', 'rowgroup');
+      } else if (el.parentElement?.closest(TABLE)) {
+        // Vue Mois (FullCalendar 7) : le défileur est ENTRE la table et ses `rowgroup`.
+        // Il devient le `rowgroup`, ceux qu'il contient passent en `presentation`.
+        setAttr(el, 'role', 'rowgroup');
+        el.querySelectorAll<HTMLElement>('[role="rowgroup"]').forEach((inner) => {
+          setAttr(inner, 'role', 'presentation');
+          setAttr(inner, YIELDED, '');
+        });
       } else {
         setAttr(el, 'role', 'region');
       }
@@ -66,6 +99,10 @@ export function markScrollers(root: ParentNode, label: string): void {
       el.removeAttribute('tabindex');
       el.removeAttribute('role');
       el.removeAttribute('aria-label');
+      el.querySelectorAll<HTMLElement>(`[${YIELDED}]`).forEach((inner) => {
+        inner.setAttribute('role', 'rowgroup');
+        inner.removeAttribute(YIELDED);
+      });
       // Un même `tbody` peut porter deux sections (toute la journée, horaires),
       // donc deux défileurs : on ne lui rend son rôle que quand plus aucun
       // n'est un `rowgroup`, sinon on fabriquerait un `rowgroup` imbriqué.

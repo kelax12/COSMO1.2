@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import type { EventApi } from '@fullcalendar/core';
+import type { EventApi } from '@fullcalendar/react';
 import { type CalendarEvent, getMasterId } from '@/modules/events';
 import { findSourceEvent } from './find-event';
 

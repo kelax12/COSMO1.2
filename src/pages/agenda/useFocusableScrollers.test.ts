@@ -5,8 +5,11 @@ import { markScrollers } from './useFocusableScrollers';
 
 function scroller(overflowing: boolean): HTMLElement {
   const el = document.createElement('div');
-  el.className = 'fc-scroller';
   el.style.overflowY = 'auto';
+  // FullCalendar 7 : le défileur se reconnaît à ce qu'il contient (une ligne horaire).
+  const slot = document.createElement('div');
+  slot.className = 'cosmo-fc-slot';
+  el.appendChild(slot);
   Object.defineProperty(el, 'scrollHeight', { configurable: true, value: overflowing ? 900 : 100 });
   Object.defineProperty(el, 'clientHeight', { configurable: true, value: 100 });
   return el;
@@ -108,5 +111,23 @@ describe('markScrollers (C-119)', () => {
     markScrollers(root, 'x');
     expect(el.hasAttribute('tabindex')).toBe(false);
     expect(el.hasAttribute('role')).toBe(false);
+  });
+  // FullCalendar 7, vue Mois : `table > défileur > rowgroup > row` (le défileur est AU-DESSUS du rowgroup).
+  it('vue Mois : le défileur entre la table et son rowgroup devient le rowgroup, sans imbrication', () => {
+    const table = mount(document.createElement('div'));
+    table.setAttribute('role', 'table');
+    const el = scroller(true);
+    const inner = document.createElement('div');
+    inner.setAttribute('role', 'rowgroup');
+    el.appendChild(inner);
+    table.appendChild(el);
+    markScrollers(table, 'x');
+    expect(el.getAttribute('role')).toBe('rowgroup');
+    expect(inner.getAttribute('role')).toBe('presentation');
+    expect(table.querySelectorAll('[role="rowgroup"]')).toHaveLength(1);
+    Object.defineProperty(el, 'scrollHeight', { configurable: true, value: 100 });
+    markScrollers(table, 'x');
+    expect(el.hasAttribute('role')).toBe(false);
+    expect(inner.getAttribute('role')).toBe('rowgroup');
   });
 });

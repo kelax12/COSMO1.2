@@ -17,8 +17,8 @@
 //
 // Extrait (C-09).
 // ═══════════════════════════════════════════════════════════════════
-import type { EventDropArg } from '@fullcalendar/core';
-import type { EventReceiveArg, EventResizeDoneArg } from '@fullcalendar/interaction';
+import type { EventDropInfo } from '@fullcalendar/react';
+import type { EventReceiveInfo, EventResizeDoneInfo } from '@fullcalendar/react';
 import type { CalendarEvent, CreateEventInput } from '@/modules/events';
 import { fromDisplayISO, type TimezonePref } from '@/lib/timezone';
 import { taskEventDurationMinutes } from './calendar-events';
@@ -32,7 +32,7 @@ interface Params {
 }
 
 export function useCalendarGridGestures({ events, tzPref, createEvent, updateEvent }: Params) {
-  const handleEventDrop = (dropInfo: EventDropArg) => {
+  const handleEventDrop = (dropInfo: EventDropInfo) => {
     const taskId = dropInfo.event.extendedProps?.taskId;
     const event = findSourceEvent(events, dropInfo.event.id, taskId);
     if (!event) return;
@@ -51,7 +51,7 @@ export function useCalendarGridGestures({ events, tzPref, createEvent, updateEve
   // Persiste un redimensionnement (resize) d'event — tactile mobile ET souris
   // desktop. Sans ce handler, FullCalendar applique le resize visuellement mais
   // ne le persiste jamais : au prochain rendu l'event revient à sa durée initiale.
-  const handleEventResize = (resizeInfo: EventResizeDoneArg) => {
+  const handleEventResize = (resizeInfo: EventResizeDoneInfo) => {
     const taskId = resizeInfo.event.extendedProps?.taskId;
     const event = findSourceEvent(events, resizeInfo.event.id, taskId);
     if (!event) { resizeInfo.revert(); return; }
@@ -64,7 +64,7 @@ export function useCalendarGridGestures({ events, tzPref, createEvent, updateEve
     });
   };
 
-  const handleEventReceive = (receiveInfo: EventReceiveArg) => {
+  const handleEventReceive = (receiveInfo: EventReceiveInfo) => {
     const eventData = receiveInfo.event;
     const rawStart = eventData.start?.toISOString() ?? new Date().toISOString();
     const rawEnd = eventData.end
@@ -82,7 +82,7 @@ export function useCalendarGridGestures({ events, tzPref, createEvent, updateEve
       // décalée) pour stocker l'instant « vrai ».
       start: fromDisplayISO(rawStart, tzPref),
       end: fromDisplayISO(rawEnd, tzPref),
-      color: eventData.backgroundColor ?? undefined,
+      color: eventData.color ?? undefined,
       notes: `Priorité: ${eventData.extendedProps.priority} | Catégorie: ${eventData.extendedProps.categoryName}`,
       taskId: isTeamTask ? undefined : (eventData.extendedProps.taskId as string),
     };

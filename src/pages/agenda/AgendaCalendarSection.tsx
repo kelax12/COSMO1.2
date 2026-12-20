@@ -4,12 +4,19 @@
 // ⚠️ Les deux calendriers coexistent dans le DOM (desktop masqué en CSS sur mobile) : `AGENDA_CALENDAR_ID` n'est porté que par l'un des deux (deux `id` identiques rendraient le lien d'évitement indéterminé).
 import React from 'react';
 import FullCalendar from '@fullcalendar/react';
-import dayGridPlugin from '@fullcalendar/daygrid';
-import timeGridPlugin from '@fullcalendar/timegrid';
-import interactionPlugin, { DateClickArg, EventReceiveArg, EventResizeDoneArg } from '@fullcalendar/interaction';
-import { DateSelectArg, EventClickArg, EventDropArg, DatesSetArg, EventInput, EventApi } from '@fullcalendar/core';
-// Données de locale FullCalendar : sans elles `firstDay` retombe sur l'anglais (semaine commençant le DIMANCHE). `locales-all` (3,3 kB, chunk lazy `vendor-calendar`) plutôt qu'un import par langue : toute langue future fonctionne sans code.
-import allCalendarLocales from '@fullcalendar/core/locales-all';
+import dayGridPlugin from '@fullcalendar/react/daygrid';
+import timeGridPlugin from '@fullcalendar/react/timegrid';
+import interactionPlugin from '@fullcalendar/react/interaction';
+import type { CalendarRef, DateClickInfo, EventReceiveInfo, EventResizeDoneInfo, DateSelectInfo, EventClickInfo, EventDropInfo, DatesSetInfo, EventInput, EventApi } from '@fullcalendar/react';
+// Données de locale FullCalendar : sans elles `firstDay` retombe sur l'anglais (semaine commençant le DIMANCHE). Un import par langue de l'app (`BCP47_TAG`, l'anglais est intégré) : `locales-all` pèse ~10 kB gzip en v7, au-delà du plafond de `vendor-calendar`. Une langue ajoutée à l'app s'ajoute ici.
+// Thème : Classic (FullCalendar 7 n'embarque plus de CSS) ; nos couleurs passent par ses variables et nos classes, dans `src/index.css` § FullCalendar.
+import frLocale from '@fullcalendar/react/locales/fr';
+import esLocale from '@fullcalendar/react/locales/es';
+import hrLocale from '@fullcalendar/react/locales/hr';
+import classicTheme from '@fullcalendar/react/themes/classic';
+import '@fullcalendar/react/skeleton.css';
+import '@fullcalendar/react/themes/classic/theme.css';
+import '@fullcalendar/react/themes/classic/palette.css';
 import { motion, useAnimationControls, useReducedMotion } from 'framer-motion';
 import { format } from 'date-fns';
 import { CheckSquare, Check } from 'lucide-react';
@@ -20,6 +27,7 @@ import { useOrgMembers, useActiveOrganization } from '@/modules/organizations';
 import { useAuth } from '@/modules/auth/AuthContext';
 import { EVENT_TEXT_COLOR, getInitialScrollTime, shiftEventsForDisplay, type FullCalendarEvent } from './calendar-events';
 import { dayCellNameFromContent } from '@/lib/fullcalendar-a11y';
+import { COSMO_CALENDAR_SKIN, cosmoEventClass } from '@/lib/fullcalendar-theme';
 import { useTimezonePref, displayNow } from '@/lib/timezone';
 import { type MobileView, mobileCalendarStyles, MobileDayStrip } from './MobileAgenda';
 import type { MobileZoomOrder } from './useAgendaMobileView';
@@ -27,6 +35,9 @@ import { useFocusableScrollers } from './useFocusableScrollers';
 
 /** Cible du lien d'évitement du panneau des tâches : conteneur du calendrier DESKTOP uniquement. */
 export const AGENDA_CALENDAR_ID = 'agenda-calendar';
+
+const CALENDAR_PLUGINS = [classicTheme, dayGridPlugin, timeGridPlugin, interactionPlugin];
+const CALENDAR_LOCALES = [frLocale, esLocale, hrLocale];
 
 /** Même forme que dans `useAgendaEventDrag` : FullCalendar n'exporte pas ce type. */
 type EventDragArg = { event: EventApi; el?: HTMLElement; jsEvent?: UIEvent | null };
@@ -38,8 +49,8 @@ interface AgendaCalendarSectionProps {
   /** Remonte une nouvelle clé pour forcer FullCalendar à se reconstruire. */
   desktopKey: number;
   mobileKey: number;
-  desktopRef: React.RefObject<FullCalendar | null>;
-  mobileRef: React.RefObject<FullCalendar | null>;
+  desktopRef: React.RefObject<CalendarRef | null>;
+  mobileRef: React.RefObject<CalendarRef | null>;
   currentView: string;
   mobileViewMode: MobileView;
   mobileSelectedDate: Date;
@@ -49,18 +60,18 @@ interface AgendaCalendarSectionProps {
   /** Pas de temps du zoom desktop, et son intervalle d'étiquettes. */
   slotDuration: string;
   slotLabelInterval: string;
-  onDateSelect: (selectInfo: DateSelectArg) => void;
-  onMobileDateSelect: (selectInfo: DateSelectArg) => void;
+  onDateSelect: (selectInfo: DateSelectInfo) => void;
+  onMobileDateSelect: (selectInfo: DateSelectInfo) => void;
   /** Tap sur une case : c'est LUI qui bascule Mois → Jour au doigt (cf. hook). */
-  onMobileDateClick: (info: DateClickArg) => void;
-  onEventClick: (clickInfo: EventClickArg) => void;
+  onMobileDateClick: (info: DateClickInfo) => void;
+  onEventClick: (clickInfo: EventClickInfo) => void;
   onEventDragStart: (info: EventDragArg) => void;
   onEventDragStop: (info: EventDragArg) => void;
-  onEventDrop: (dropInfo: EventDropArg) => void;
-  onEventResize: (resizeInfo: EventResizeDoneArg) => void;
-  onEventReceive: (receiveInfo: EventReceiveArg) => void;
-  onDesktopDatesSet: (info: DatesSetArg) => void;
-  onMobileDatesSet: (info: DatesSetArg) => void;
+  onEventDrop: (dropInfo: EventDropInfo) => void;
+  onEventResize: (resizeInfo: EventResizeDoneInfo) => void;
+  onEventReceive: (receiveInfo: EventReceiveInfo) => void;
+  onDesktopDatesSet: (info: DatesSetInfo) => void;
+  onMobileDatesSet: (info: DatesSetInfo) => void;
   /** Pastille « ce créneau attend une décision », rendue par la PAGE : un emplacement, ce fichier ne sait rien de ce qu'elle ouvre (la frontière du haut tient). `null` pour un événement qui n'attend rien. */
   renderReviewBadge?: (eventId: string) => React.ReactNode;
 }
@@ -72,7 +83,7 @@ const eventTextColor = (_color: string) => EVENT_TEXT_COLOR;
 const FALLBACK_EVENT_BG = 'rgb(var(--color-accent-solid))';
 
 const UNSELECT_CANCEL =
-  '.modal-overlay,.modal-content,input,textarea,select,button,.fc-event,[data-radix-popper-content-wrapper]';
+  '.modal-overlay,.modal-content,input,textarea,select,button,.cosmo-fc-event,[data-radix-popper-content-wrapper]';
 
 const AgendaCalendarSection = ({
   calendarEvents,
@@ -294,10 +305,12 @@ const AgendaCalendarSection = ({
           <FullCalendar
             key={mobileKey}
             ref={mobileRef}
-            plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
+            {...COSMO_CALENDAR_SKIN}
+            plugins={CALENDAR_PLUGINS}
             initialView={mobileViewMode}
             initialDate={mobileSelectedDate}
             headerToolbar={false}
+            dayHeaders={false}
             views={{
               timeGrid2Day: { type: 'timeGrid', duration: { days: 2 } },
             }}
@@ -307,9 +320,10 @@ const AgendaCalendarSection = ({
             selectable={true}
             selectMirror={true}
             height="100%"
-            locales={allCalendarLocales}
+            locales={CALENDAR_LOCALES}
             locale={calendarLocale}
             slotMinTime="00:00:00"
+            slotMinHeight={26}
             slotMaxTime="24:00:00"
             scrollTime={calendarScrollTime}
             now={calendarNow}
@@ -319,9 +333,9 @@ const AgendaCalendarSection = ({
             eventLongPressDelay={250}
             selectLongPressDelay={250}
             slotDuration="00:30:00"
-            slotLabelInterval="01:00:00"
+            slotHeaderInterval="01:00:00"
             snapDuration="00:15:00"
-            slotLabelFormat={{ hour: '2-digit', minute: '2-digit', hour12: false }}
+            slotHeaderFormat={{ hour: '2-digit', minute: '2-digit', hour12: false }}
             select={onMobileDateSelect}
             // 🔴 Indispensable : au doigt un tap court ne produit AUCUN `select` (`selectLongPressDelay={250}`) ; ce rappel fait basculer Mois → Jour sur téléphone. Ne pas le retirer.
             dateClick={onMobileDateClick}
@@ -344,13 +358,10 @@ const AgendaCalendarSection = ({
                 Boolean(eventInfo.event.extendedProps?.taskId),
                 Boolean(eventInfo.event.extendedProps?.needsReview),
                 Boolean(eventInfo.event.extendedProps?.taskDone),
-                eventInfo.event.backgroundColor || FALLBACK_EVENT_BG,
+                eventInfo.event.color || FALLBACK_EVENT_BG,
               )
             }
-            eventClassNames={(arg) => [
-              'rounded-lg shadow-sm border-0 cursor-pointer cosmo-event-tinted',
-              conflictIds.has(arg.event.id) ? 'event-conflict' : '',
-            ]}
+            eventClass={(arg) => cosmoEventClass('rounded-lg shadow-sm border-0 cursor-pointer cosmo-event-tinted', arg, conflictIds.has(arg.event.id))}
           />
           <style>{mobileCalendarStyles}</style>
         </motion.div>
@@ -371,7 +382,8 @@ const AgendaCalendarSection = ({
             <FullCalendar
               key={desktopKey}
               ref={desktopRef}
-              plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
+              {...COSMO_CALENDAR_SKIN}
+              plugins={CALENDAR_PLUGINS}
               initialView={currentView}
               headerToolbar={false}
               events={allCalendarEvents}
@@ -384,9 +396,10 @@ const AgendaCalendarSection = ({
               dayMaxEvents={false}
               weekends={true}
               height="100%"
-              locales={allCalendarLocales}
+              locales={CALENDAR_LOCALES}
               locale={calendarLocale}
               slotMinTime="00:00:00"
+              slotMinHeight={26.5}
               slotMaxTime="24:00:00"
               scrollTime={calendarScrollTime}
               now={calendarNow}
@@ -396,9 +409,9 @@ const AgendaCalendarSection = ({
               eventLongPressDelay={250}
               selectLongPressDelay={250}
               dayHeaderFormat={{ weekday: 'short', day: 'numeric' }}
-              slotLabelFormat={{ hour: '2-digit', minute: '2-digit', hour12: false }}
+              slotHeaderFormat={{ hour: '2-digit', minute: '2-digit', hour12: false }}
               slotDuration={slotDuration}
-              slotLabelInterval={slotLabelInterval}
+              slotHeaderInterval={slotLabelInterval}
               snapDuration={slotDuration}
               select={onDateSelect}
               eventClick={onEventClick}
@@ -422,21 +435,8 @@ const AgendaCalendarSection = ({
                   Boolean(eventInfo.event.extendedProps?.taskDone),
                 )
               }
-              eventClassNames={(arg) => [
-                'rounded-lg shadow-sm border-0 cursor-pointer hover:shadow-md transition-all hover:scale-105',
-                conflictIds.has(arg.event.id) ? 'event-conflict' : '',
-              ]}
+              eventClass={(arg) => cosmoEventClass('rounded-lg shadow-sm border-0 cursor-pointer hover:shadow-md transition-all hover:scale-105', arg, conflictIds.has(arg.event.id))}
             />
-            <style>{`
-              .dark .fc-theme-standard td.fc-day:hover,
-              .dark .fc-theme-standard .fc-timegrid-col:hover { background-color: rgba(255,255,255,0.06) !important; }
-              .dark .fc-theme-standard td.fc-day,
-              .dark .fc-theme-standard .fc-timegrid-col { background-color: transparent !important; }
-              .fc-event { transition: all 0.2s ease; }
-              .fc-event:hover { transform: scale(1.02); z-index: 999; }
-              /* Conflit d'horaires (#21) : liseré d'alerte discret — bordure fine sur tout le contour plutôt qu'un bandeau épais d'un seul côté */
-              .fc-event.event-conflict { box-shadow: inset 0 0 0 2px #ef4444, 0 1px 2px rgba(0,0,0,0.1); }
-            `}</style>
           </div>
         </div>
       </motion.div>

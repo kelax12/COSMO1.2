@@ -11,9 +11,9 @@
 // ═══════════════════════════════════════════════════════════════════
 import { describe, it, expect, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
-import type FullCalendar from '@fullcalendar/react';
-import type { DateSelectArg } from '@fullcalendar/core';
-import type { DateClickArg } from '@fullcalendar/interaction';
+import type { CalendarRef } from '@fullcalendar/react';
+import type { DateSelectInfo } from '@fullcalendar/react';
+import type { DateClickInfo } from '@fullcalendar/react';
 import { useAgendaMobileView } from './useAgendaMobileView';
 
 /** Fausse instance FullCalendar : on n'observe que les ordres reçus. */
@@ -25,7 +25,7 @@ function fakeCalendar() {
     prev: vi.fn(),
     next: vi.fn(),
   };
-  return { api, instance: { getApi: () => api } as unknown as FullCalendar };
+  return { api, instance: { getApi: () => api } as unknown as CalendarRef };
 }
 
 function setup() {
@@ -34,7 +34,7 @@ function setup() {
   const { api, instance } = fakeCalendar();
   const rendered = renderHook(() => useAgendaMobileView({ onDateSelect, applyVisibleRange }));
   // Le hook crée sa propre ref : on y branche la fausse instance.
-  (rendered.result.current.mobileCalendarRef as { current: FullCalendar | null }).current = instance;
+  (rendered.result.current.mobileCalendarRef as { current: CalendarRef | null }).current = instance;
   return { ...rendered, api, onDateSelect, applyVisibleRange };
 }
 
@@ -47,7 +47,7 @@ describe('useAgendaMobileView — bascule Mois → Jour', () => {
     api.changeView.mockClear();
 
     act(() => {
-      result.current.handleMobileDateClick({ date: DAY, jsEvent: null } as unknown as DateClickArg);
+      result.current.handleMobileDateClick({ date: DAY, jsEvent: null } as unknown as DateClickInfo);
     });
 
     expect(api.changeView).toHaveBeenCalledWith('timeGridDay');
@@ -65,7 +65,7 @@ describe('useAgendaMobileView — bascule Mois → Jour', () => {
         date: DAY,
         // Un tap au doigt : `clientX` est sur le Touch, pas sur l'événement.
         jsEvent: { changedTouches: [{ clientX: 120, clientY: 300 }] },
-      } as unknown as DateClickArg);
+      } as unknown as DateClickInfo);
     });
     const first = result.current.mobileZoom;
     expect(first).toMatchObject({ x: 120, y: 300 });
@@ -76,7 +76,7 @@ describe('useAgendaMobileView — bascule Mois → Jour', () => {
       result.current.handleMobileDateClick({
         date: DAY,
         jsEvent: { changedTouches: [{ clientX: 120, clientY: 300 }] },
-      } as unknown as DateClickArg);
+      } as unknown as DateClickInfo);
     });
     // Même case deux fois de suite : le token doit quand même changer, sinon
     // l'animation ne rejouerait pas.
@@ -95,7 +95,7 @@ describe('useAgendaMobileView — bascule Mois → Jour', () => {
         result.current.handleMobileDateClick({
           date: DAY,
           jsEvent: { changedTouches: [{ clientX: 10, clientY: 10 }] },
-        } as unknown as DateClickArg);
+        } as unknown as DateClickInfo);
       });
       act(() => { result.current.handleMobileSetView('dayGridMonth'); });
       tap();
@@ -114,7 +114,7 @@ describe('useAgendaMobileView — bascule Mois → Jour', () => {
     api.changeView.mockClear();
 
     act(() => {
-      result.current.handleMobileDateSelect({ start: DAY, jsEvent: null } as unknown as DateSelectArg);
+      result.current.handleMobileDateSelect({ start: DAY, jsEvent: null } as unknown as DateSelectInfo);
     });
 
     expect(onDateSelect).not.toHaveBeenCalled();
@@ -127,8 +127,8 @@ describe('useAgendaMobileView — bascule Mois → Jour', () => {
     api.changeView.mockClear();
 
     act(() => {
-      result.current.handleMobileDateSelect({ start: DAY, jsEvent: null } as unknown as DateSelectArg);
-      result.current.handleMobileDateClick({ date: DAY, jsEvent: null } as unknown as DateClickArg);
+      result.current.handleMobileDateSelect({ start: DAY, jsEvent: null } as unknown as DateSelectInfo);
+      result.current.handleMobileDateClick({ date: DAY, jsEvent: null } as unknown as DateClickInfo);
     });
 
     expect(api.changeView).toHaveBeenCalledTimes(1);
@@ -136,10 +136,10 @@ describe('useAgendaMobileView — bascule Mois → Jour', () => {
 
   it('hors vue Mois, un tap ne touche à rien et un select ouvre la création rapide', () => {
     const { result, api, onDateSelect } = setup();
-    const select = { start: DAY, jsEvent: null } as unknown as DateSelectArg;
+    const select = { start: DAY, jsEvent: null } as unknown as DateSelectInfo;
 
     act(() => {
-      result.current.handleMobileDateClick({ date: DAY, jsEvent: null } as unknown as DateClickArg);
+      result.current.handleMobileDateClick({ date: DAY, jsEvent: null } as unknown as DateClickInfo);
     });
     expect(api.changeView).not.toHaveBeenCalled();
     expect(result.current.mobileZoom).toBeNull();

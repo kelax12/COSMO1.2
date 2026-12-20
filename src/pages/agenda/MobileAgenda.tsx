@@ -10,28 +10,25 @@ import { ChevronLeft, ChevronRight, ListChecks } from 'lucide-react';
 export type MobileView = 'timeGridDay' | 'timeGrid2Day' | 'dayGridMonth';
 
 export const mobileCalendarStyles = `
-  .mobile-calendar .fc-timegrid-slot { height: 20px !important; }
-  .mobile-calendar .fc-timegrid-slot-label {
+  .mobile-calendar .cosmo-fc-slot-header-inner {
     font-size: 11px !important;
     padding: 0 4px !important;
-    vertical-align: top;
+    margin-top: 0 !important;
     color: rgb(var(--color-text-secondary)); /* --color-text-muted ne passe pas le contraste AA (3.4:1) sur le fond de la grille */
   }
-  .mobile-calendar .fc-timegrid-axis { width: 40px !important; }
-  .mobile-calendar .fc-col-header { display: none !important; }
-  .mobile-calendar .fc-scroller::-webkit-scrollbar { display: none; }
-  .mobile-calendar .fc-scroller { -ms-overflow-style: none; scrollbar-width: none; }
-  .mobile-calendar .fc-timegrid-slot-minor { border-top-style: none !important; }
+  .mobile-calendar * { -ms-overflow-style: none; scrollbar-width: none; }
+  .mobile-calendar *::-webkit-scrollbar { display: none; }
+  .mobile-calendar .cosmo-fc-slot-minor { border-top-color: transparent !important; }
   /* Maquette 166 : « maintenant » en accent, 2 px, sans triangle. Le rouge
      est réservé au retard et à l'irréversible (règle 121). */
-  .mobile-calendar .fc-timegrid-now-indicator-line {
+  .mobile-calendar .cosmo-fc-now-line {
     border-color: rgb(var(--color-accent)) !important;
     border-width: 2px 0 0 !important;
   }
-  .mobile-calendar .fc-timegrid-now-indicator-arrow { display: none !important; }
+  .mobile-calendar .cosmo-fc-now-arrow { display: none !important; }
   /* Maquette 161 : le bloc FullCalendar devient transparent, la teinte est
      portée par le contenu (cf. \`renderEventInner\`, variante \`tinted\`). */
-  .mobile-calendar .fc-event.cosmo-event-tinted {
+  .mobile-calendar .cosmo-fc-event.cosmo-event-tinted {
     background-color: transparent !important;
     border-color: transparent !important;
     box-shadow: none !important;

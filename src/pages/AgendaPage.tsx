@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { useLocation } from 'react-router';
-import FullCalendar from '@fullcalendar/react';
-import { DateSelectArg, EventClickArg, DatesSetArg } from '@fullcalendar/core';
+import type { CalendarRef } from '@fullcalendar/react';
+import type { DateSelectInfo, EventClickInfo, DatesSetInfo } from '@fullcalendar/react';
 import { useEventsWindow, useCreateEvent, useUpdateEvent, useDeleteEvent, useRestoreEvent, CalendarEvent } from '@/modules/events';
 import { useCategories } from '@/modules/categories';
 import { categoryColorSet } from '@/lib/category-colors';
@@ -97,12 +97,12 @@ const AgendaPage: React.FC = () => {
   // Plage visible du calendrier desktop — permet de savoir si "aujourd'hui"
   // est déjà affiché (bouton « Aujourd'hui » → sélecteur de date sinon).
   const [desktopVisibleRange, setDesktopVisibleRange] = useState<{ start: Date; end: Date } | null>(null);
-  const calendarRef = useRef<FullCalendar>(null);
+  const calendarRef = useRef<CalendarRef>(null);
   const sidebarRef = useRef<HTMLDivElement>(null);
   const [zoomLevel, setZoomLevel] = useState(3);
   const zoomDurations = ['00:05:00', '00:10:00', '00:15:00', '00:30:00', '01:00:00'];
 
-  const handleDateSelect = (selectInfo: DateSelectArg) => {
+  const handleDateSelect = (selectInfo: DateSelectInfo) => {
     const je = selectInfo.jsEvent as MouseEvent | null;
     // Le calendrier renvoie des instants dans le fuseau d'affichage : on retire
     // le décalage pour stocker l'instant « vrai ». QuickEventCard réaffiche
@@ -143,16 +143,7 @@ const AgendaPage: React.FC = () => {
 
   useExternalTaskDrag({ showTaskSidebar, setShowTaskSidebar, isDraggingTask, setIsDraggingTask, sidebarRef, categories, events, t });
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      calendarRef.current?.getApi().updateSize();
-      mobileCalendarRef.current?.getApi().updateSize();
-    }, 400);
-    return () => clearTimeout(timer);
-    // `mobileCalendarRef` vient de `useAgendaMobileView` : c'est un ref, donc
-    // une identité stable. Il est dans les dépendances parce qu'ESLint ne peut
-    // plus le prouver depuis qu'il traverse une frontière de hook.
-  }, [showTaskSidebar, mobileCalendarRef]);
+  // FullCalendar 7 se redimensionne seul quand son conteneur change (plus de `updateSize()`).
 
 
   const handleViewChange = (newView: string) => {
@@ -179,7 +170,7 @@ const AgendaPage: React.FC = () => {
     }, 50);
   };
 
-  const handleEventClick = (clickInfo: EventClickArg) => {
+  const handleEventClick = (clickInfo: EventClickInfo) => {
     // Suppress le click résiduel qui peut firer juste après un drag (long-press
     // sans mouvement notamment). Auto-expire après 300ms : pas de blocage permanent.
     if (Date.now() - lastDragEndAtRef.current < 300) return;
@@ -287,7 +278,7 @@ const AgendaPage: React.FC = () => {
   });
 
   // Desktop : met à jour la fenêtre chargée selon la plage visible.
-  const handleDesktopDatesSet = (info: DatesSetArg) => {
+  const handleDesktopDatesSet = (info: DatesSetInfo) => {
     applyVisibleRange(info.start, info.end);
     setDesktopVisibleRange({ start: info.start, end: info.end });
   };
@@ -348,7 +339,6 @@ const AgendaPage: React.FC = () => {
               exit={{ x: -400, opacity: 0, width: 0 }}
               transition={{ type: 'spring', damping: 25, stiffness: 200 }}
               className="fixed md:relative inset-y-0 left-0 z-50 md:z-40 flex overflow-hidden flex-shrink-0 shadow-2xl md:shadow-none"
-              onAnimationComplete={() => { calendarRef.current?.getApi().updateSize(); }}
             >
               <TaskSidebar
                 onClose={() => setShowTaskSidebar(false)}

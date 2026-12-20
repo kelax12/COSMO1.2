@@ -1,5 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react';
-import { Draggable } from '@fullcalendar/interaction';
+import { Draggable } from '@fullcalendar/react/interaction';
 import { resolveDraggedTaskEventData, type DraggedTaskData } from './calendar-events';
 
 /**

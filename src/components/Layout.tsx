@@ -393,7 +393,7 @@ const NavItems = () =>
           id={MAIN_CONTENT_ID}
           tabIndex={-1}
           // Agenda : le SEUL scroll voulu est celui interne à FullCalendar
-          // (`.fc-scroller`). `overflow-y-auto` ici en faisait un second —
+          // (son défileur de grille). `overflow-y-auto` ici en faisait un second —
           // seul l'overflow change pour l'agenda.
           //
           // `pb-20` reste constant (dégage la tab bar `fixed`).

@@ -26,8 +26,8 @@ const toHHMM = (minutes: number) =>
  *
  * `elementFromPoint` ne suffit pas : la colonne d'événements recouvre les
  * lignes horaires. On lit donc la géométrie : la colonne dont le rectangle
- * contient x (`td.fc-timegrid-col[data-date]`), la ligne horaire dont le
- * rectangle contient y (`td.fc-timegrid-slot-lane[data-time]`), puis la
+ * contient x (`.cosmo-fc-lane[data-date]`), la ligne horaire dont le
+ * rectangle contient y (`.cosmo-fc-slot[data-time]`), puis la
  * position dans la ligne, accrochée au quart d'heure. Hors grille horaire
  * (vue Mois, en-tête, barre d'onglets) : `null`, et rien n'est créé.
  */
@@ -36,10 +36,10 @@ export function slotAtPoint(x: number, y: number): DropSlot | null {
   if (!root) return null;
   const inside = (r: DOMRect, v: number, axis: 'x' | 'y') =>
     axis === 'x' ? v >= r.left && v < r.right : v >= r.top && v < r.bottom;
-  const col = [...root.querySelectorAll<HTMLElement>('td.fc-timegrid-col[data-date]')]
+  const col = [...root.querySelectorAll<HTMLElement>('.cosmo-fc-lane[data-date]')]
     .find((el) => inside(el.getBoundingClientRect(), x, 'x') && inside(el.getBoundingClientRect(), y, 'y'));
   if (!col) return null;
-  const lanes = [...root.querySelectorAll<HTMLElement>('td.fc-timegrid-slot-lane[data-time]')];
+  const lanes = [...root.querySelectorAll<HTMLElement>('.cosmo-fc-slot[data-time]')];
   const i = lanes.findIndex((el) => inside(el.getBoundingClientRect(), y, 'y'));
   if (i < 0) return null;
   const lane = lanes[i];

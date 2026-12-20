@@ -85,7 +85,7 @@ export interface TutorialStep {
    *                       en événement, et finalement disparaît
    */
   ghostAnimation?: 'drag-place' | 'resize-grow' | 'select-create';
-  /** Cible CSS où poser/redimensionner le ghost (ex. `.fc-timegrid-col.fc-day-wed`) */
+  /** Cible CSS où poser/redimensionner le ghost (ex. `.cosmo-fc-lane.cosmo-fc-dow-3`) */
   placeTarget?: string;
   /**
    * Délai avant l'action auto (ms). Défaut 800ms pour laisser l'utilisateur

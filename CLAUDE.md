@@ -65,7 +65,7 @@ npm run cosmo -- tasks add --input '{"name":"Ma tache","description":"Contexte d
 
 ## Stack
 
-React 19 · TypeScript 6 strict (pas 7 : ADR 0015) · Vite 8 (Rolldown) · React Router 8 (imports depuis `react-router`) · TanStack Query 5 · Supabase 2 · shadcn/ui (Radix + Tailwind 3) · Framer Motion · recharts · FullCalendar · date-fns 4 · zod · Vitest (`*.test.ts` à côté du code) · Playwright (`e2e/`) · Sentry · Vercel. Versions : `package.json`.
+React 19 · TypeScript 6 strict (pas 7 : ADR 0015) · Vite 8 (Rolldown) · React Router 8 (imports depuis `react-router`) · TanStack Query 5 · Supabase 2 · shadcn/ui (Radix + Tailwind 3) · Framer Motion · recharts · FullCalendar 7 (thème Classic, classes `cosmo-fc-*` : ADR 0023) · date-fns 4 · zod · Vitest (`*.test.ts` à côté du code) · Playwright (`e2e/`) · Sentry · Vercel. Versions : `package.json`.
 
 - `npm run build` = `vite build` + prérendu `prerender/main.ts` (TypeScript lancé par Node, sans transpileur).
 - i18n : catalogues JSON maison (`src/i18n/`, `src/locales/{fr,en}/`), pas d'i18next (ADR 0003).
