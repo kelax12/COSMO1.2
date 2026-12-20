@@ -26,6 +26,7 @@ import { seedText } from '@/lib/seed-i18n';
 import { readJsonArray, safeGetItem, safeSetItem, writeJsonOrThrow } from '@/lib/safe-json';
 import { TEAM_PROJECTS_STORAGE_KEY, TEAM_TASKS_STORAGE_KEY } from '@/modules/team-projects/constants';
 import type { TeamProject, TeamTask } from '@/modules/team-projects/types';
+import { appendDemoAudit } from './local.audit';
 import { makeApiError } from '@/lib/normalizeApiError';
 import { DEMO_USER_ID, DEMO_MEMBERS, DEMO_JOIN_REQUESTS, localizedDemoOrgs } from './local.seed';
 export { DEMO_ORG_ID } from './local.seed';
@@ -258,6 +259,7 @@ export class LocalStorageOrganizationsRepository implements IOrganizationsReposi
           avatar: req.requesterAvatar,
         });
         writeJsonOrThrow(ORG_MEMBERS_STORAGE_KEY, members);
+        appendDemoAudit({ orgId: req.orgId, action: 'member.joined', targetType: 'member', targetUserId: req.userId });
         // Rôle par défaut (mig. 230). Import différé : roles.local importe ce fichier.
         const { assignDefaultRoleOnJoin } = await import('./roles.local.repository');
         assignDefaultRoleOnJoin(req.orgId, req.userId);
@@ -275,6 +277,9 @@ export class LocalStorageOrganizationsRepository implements IOrganizationsReposi
     if (!org) throw makeApiError('not_found');
     const me = this.getMembersArray().find((m) => m.orgId === orgId && m.userId === DEMO_USER_ID);
     if (me?.role !== 'admin') throw makeApiError('not_org_admin');
+    if (input.name !== undefined && input.name !== org.name) {
+      appendDemoAudit({ orgId, action: 'org.renamed', targetType: 'org', targetId: orgId, meta: { from: org.name, to: input.name } });
+    }
     if (input.name !== undefined) org.name = input.name;
     if (input.description !== undefined) org.description = input.description;
     if (input.industry !== undefined) org.industry = input.industry;
@@ -302,6 +307,7 @@ export class LocalStorageOrganizationsRepository implements IOrganizationsReposi
     }
     org.ownerId = newOwnerId;
     this.saveOrgs(orgs);
+    appendDemoAudit({ orgId, action: 'org.owner_transferred', targetType: 'org', targetId: orgId, targetUserId: newOwnerId });
     // Le nouveau propriétaire devient admin (miroir de la RPC 081).
     this.saveMembers(members.map((m) =>
       m.orgId === orgId && m.userId === newOwnerId ? { ...m, role: 'admin' as const } : m,
@@ -325,6 +331,9 @@ export class LocalStorageOrganizationsRepository implements IOrganizationsReposi
     if (member.role === 'admin' && role !== 'admin' && this.adminCount(members, orgId) <= 1) {
       throw makeApiError('last_admin');
     }
+    if (member.role !== role) {
+      appendDemoAudit({ orgId, action: 'member.role_changed', targetType: 'member', targetUserId: userId, meta: { from: member.role, to: role } });
+    }
     member.role = role;
     this.saveMembers(members);
   }
@@ -344,6 +353,7 @@ export class LocalStorageOrganizationsRepository implements IOrganizationsReposi
       .filter((m) => !(m.orgId === orgId && m.userId === userId));
     this.saveMembers(next);
     releaseMemberWork(orgId, userId);
+    appendDemoAudit({ orgId, action: 'member.removed', targetType: 'member', targetUserId: userId });
   }
 
   async leaveOrganization(orgId: string): Promise<void> {
@@ -361,6 +371,7 @@ export class LocalStorageOrganizationsRepository implements IOrganizationsReposi
       .filter((m) => !(m.orgId === orgId && m.userId === DEMO_USER_ID));
     this.saveMembers(next);
     releaseMemberWork(orgId, DEMO_USER_ID);
+    appendDemoAudit({ orgId, action: 'member.left', targetType: 'member', targetUserId: DEMO_USER_ID });
   }
 
   // ─── Pyramide (v2) ────────────────────────────────────────────────
@@ -515,5 +526,6 @@ export class LocalStorageOrganizationsRepository implements IOrganizationsReposi
       assignTargets: input.assignTargets,
     });
     writeJsonOrThrow(ORG_MEMBER_PERMISSIONS_STORAGE_KEY, rows);
+    appendDemoAudit({ orgId, action: 'member.permissions_changed', targetType: 'member', targetUserId: userId });
   }
 }

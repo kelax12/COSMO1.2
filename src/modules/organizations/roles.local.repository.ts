@@ -7,6 +7,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { readJsonArray, writeJsonOrThrow } from '@/lib/safe-json';
+import { appendDemoAudit } from './local.audit';
 import { makeApiError } from '@/lib/normalizeApiError';
 import { ORG_CONFIG_STORAGE_KEYS } from '@/modules/org-config/constants';
 import { LocalStorageOrganizationsRepository } from './local.repository';
@@ -95,6 +96,7 @@ export class LocalStorageOrgRolesRepository implements IOrgRolesRepository {
       createdBy: DEMO_USER_ID, createdAt: now, updatedAt: now,
     };
     writeJsonOrThrow(ORG_ROLES_STORAGE_KEY, [...this.roles(), role]);
+    appendDemoAudit({ orgId, action: 'role.created', targetType: 'role', targetId: role.id, meta: { name: role.name } });
     return role;
   }
 
@@ -111,9 +113,12 @@ export class LocalStorageOrgRolesRepository implements IOrgRolesRepository {
           updatedAt: new Date().toISOString(),
         }
       : r)));
+    appendDemoAudit({ orgId: current.orgId, action: 'role.updated', targetType: 'role', targetId: roleId, meta: { name: input.name.trim() } });
   }
 
   async deleteRole(roleId: string): Promise<void> {
+    const gone = this.roles().find((r) => r.id === roleId);
+    if (gone) appendDemoAudit({ orgId: gone.orgId, action: 'role.deleted', targetType: 'role', targetId: roleId, meta: { name: gone.name } });
     writeJsonOrThrow(ORG_ROLES_STORAGE_KEY, this.roles().filter((r) => r.id !== roleId));
     writeJsonOrThrow(ORG_MEMBER_ROLES_STORAGE_KEY, this.assignments().filter((a) => a.roleId !== roleId));
   }
@@ -135,9 +140,22 @@ export class LocalStorageOrgRolesRepository implements IOrgRolesRepository {
           startsAt: now, endsAt: input.endsAt, grantedBy: DEMO_USER_ID, createdAt: now,
         }];
     writeJsonOrThrow(ORG_MEMBER_ROLES_STORAGE_KEY, next);
+    const base = { orgId: input.orgId, targetType: 'role' as const, targetId: role.id, targetUserId: input.userId };
+    appendDemoAudit(existing
+      ? { ...base, action: 'role.extended', meta: { name: role.name, from: existing.endsAt, to: input.endsAt } }
+      : { ...base, action: 'role.assigned', meta: { name: role.name, endsAt: input.endsAt } });
   }
 
   async revokeAssignment(assignmentId: string): Promise<void> {
-    writeJsonOrThrow(ORG_MEMBER_ROLES_STORAGE_KEY, this.assignments().filter((a) => a.id !== assignmentId));
+    const all = this.assignments();
+    const gone = all.find((a) => a.id === assignmentId);
+    writeJsonOrThrow(ORG_MEMBER_ROLES_STORAGE_KEY, all.filter((a) => a.id !== assignmentId));
+    if (gone) {
+      const name = this.roles().find((r) => r.id === gone.roleId)?.name ?? null;
+      appendDemoAudit({
+        orgId: gone.orgId, action: 'role.revoked', targetType: 'role',
+        targetId: gone.roleId, targetUserId: gone.userId, meta: { name },
+      });
+    }
   }
 }

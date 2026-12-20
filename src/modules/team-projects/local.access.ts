@@ -9,6 +9,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { safeGetItem, writeJsonOrThrow } from '@/lib/safe-json';
+import { appendDemoAudit } from '@/modules/organizations/local.audit';
 import { makeApiError } from '@/lib/normalizeApiError';
 import type {
   TeamMemberWorkload,
@@ -51,9 +52,14 @@ export function setProjectMember(
   if (!project) throw makeApiError('not_found');
   const members = readMembers();
   const existing = members.find((m) => m.projectId === projectId && m.userId === userId);
+  const base = { orgId: project.orgId, targetType: 'project' as const, targetId: projectId, targetUserId: userId };
   if (existing) {
+    if (existing.role !== role) {
+      appendDemoAudit({ ...base, action: 'project.member_role_changed', meta: { from: existing.role, to: role } });
+    }
     existing.role = role;
   } else {
+    appendDemoAudit({ ...base, action: 'project.member_added', meta: { role } });
     members.push({
       projectId,
       userId,
@@ -67,10 +73,15 @@ export function setProjectMember(
 }
 
 export function removeProjectMember(projectId: string, userId: string): void {
-  writeJsonOrThrow(
-    TEAM_PROJECT_MEMBERS_STORAGE_KEY,
-    readMembers().filter((m) => !(m.projectId === projectId && m.userId === userId)),
-  );
+  const members = readMembers();
+  const row = members.find((m) => m.projectId === projectId && m.userId === userId);
+  writeJsonOrThrow(TEAM_PROJECT_MEMBERS_STORAGE_KEY, members.filter((m) => m !== row));
+  if (row) {
+    appendDemoAudit({
+      orgId: row.orgId, action: 'project.member_removed', targetType: 'project',
+      targetId: projectId, targetUserId: userId, meta: { role: row.role },
+    });
+  }
 }
 
 /** Miroir de `get_team_project_task_stats` (mig. 191). */

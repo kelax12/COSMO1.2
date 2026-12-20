@@ -48,6 +48,8 @@ import { localizeSeed } from '@/lib/seed-i18n';
 import { DEPENDENCY_ERRORS, makeDependencyError } from '@/modules/tasks/dependency-errors';
 import { safeGetItem, safeSetItem, writeJsonOrThrow } from '@/lib/safe-json';
 import { makeApiError } from '@/lib/normalizeApiError';
+import { appendDemoAudit } from '@/modules/organizations/local.audit';
+import { auditProjectChange, auditTask } from './local.project-audit';
 // Les jeux de démonstration vivent dans `local.seed.ts` : un jeu de données
 // n'est pas un repository, et il occupait ici 278 lignes sur 712.
 import {
@@ -124,6 +126,7 @@ export class LocalStorageTeamProjectsRepository implements ITeamProjectsReposito
       templatePayload: input.isTemplate ? input.templatePayload ?? null : null,
     };
     this.saveProjects([...projects, project]);
+    appendDemoAudit({ orgId, action: 'project.created', targetType: 'project', targetId: project.id, meta: { name: project.name } });
     return project;
   }
 
@@ -193,6 +196,7 @@ export class LocalStorageTeamProjectsRepository implements ITeamProjectsReposito
     this.saveProjects(projects.filter((p) => p.id !== projectId));
     this.saveTasks(this.getTasksArray().filter((t) => t.projectId !== projectId));
     portfolio.purgeProjectPortfolio(projectId);
+    appendDemoAudit({ orgId: project.orgId, action: 'project.deleted', targetType: 'project', targetId: projectId, meta: { name: project.name } });
   }
 
   // ─── Membres de projet et chiffres (mig. 190, 191) ─────────────────
@@ -212,6 +216,7 @@ export class LocalStorageTeamProjectsRepository implements ITeamProjectsReposito
     const projects = this.getProjectsArray();
     const p = projects.find((x) => x.id === projectId);
     if (!p) throw makeApiError('not_found');
+    const before = { ...p };
     if (input.name !== undefined) p.name = input.name;
     if (input.color !== undefined) p.color = input.color;
     if (input.teamId !== undefined) p.teamId = input.teamId;
@@ -237,6 +242,7 @@ export class LocalStorageTeamProjectsRepository implements ITeamProjectsReposito
     // CHECK `team_projects_dates_order` (mig. 153), rejoué ici.
     if (p.startDate && p.dueDate && p.startDate > p.dueDate) throw makeApiError('invalid_input');
     this.saveProjects(projects);
+    auditProjectChange(before, p);
     return p;
   }
 
@@ -402,6 +408,7 @@ export class LocalStorageTeamProjectsRepository implements ITeamProjectsReposito
       ...this.getTrashArray(),
     ]);
     this.saveTasks(tasks.filter((x) => x.id !== taskId));
+    auditTask(task.orgId, 'task.trashed', task);
   }
 
   async restoreTask(taskId: string): Promise<void> {
@@ -411,10 +418,14 @@ export class LocalStorageTeamProjectsRepository implements ITeamProjectsReposito
     const { deletedAt: _deletedAt, deletedBy: _deletedBy, ...task } = item;
     this.saveTasks([...this.getTasksArray(), task]);
     this.saveTrash(trash.filter((x) => x.id !== taskId));
+    auditTask(item.orgId, 'task.restored', item);
   }
 
   async purgeTask(taskId: string): Promise<void> {
-    this.saveTrash(this.getTrashArray().filter((x) => x.id !== taskId));
+    const trash = this.getTrashArray();
+    const item = trash.find((x) => x.id === taskId);
+    this.saveTrash(trash.filter((x) => x.id !== taskId));
+    if (item) auditTask(item.orgId, 'task.deleted', item);
   }
 
   async getTrash(orgId: string): Promise<TeamTrashedTask[]> {

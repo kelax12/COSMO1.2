@@ -28,6 +28,7 @@ import {
 import type { OrgMember } from './types';
 import { ORG_MEMBERS_STORAGE_KEY } from './constants';
 import { LocalStorageOrganizationsRepository } from './local.repository';
+import { appendDemoAudit, readDemoAudit } from './local.audit';
 import { LocalStorageTeamProjectsRepository } from '@/modules/team-projects/local.repository';
 import { LocalStorageOrgTeamsRepository } from '@/modules/org-teams/local.repository';
 import { LocalStorageTeamOKRsRepository } from '@/modules/team-okrs/local.repository';
@@ -35,7 +36,6 @@ import { LocalStorageTeamOKRsRepository } from '@/modules/team-okrs/local.reposi
 const EMAIL_INVITES_KEY = 'cosmo_org_email_invitations';
 const NOTIF_SETTINGS_KEY = 'cosmo_org_notification_settings';
 const WEEKLY_REVIEWS_KEY = 'cosmo_org_weekly_reviews';
-const AUDIT_KEY = 'cosmo_org_audit_log';
 const DEMO_USER_ID = 'demo-user';
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -43,16 +43,8 @@ interface StoredInvite extends EmailInvitation {
   orgId: string;
 }
 
-const audit = (orgId: string, action: string, targetUserId: string | null, meta: Record<string, unknown> | null = null) => {
-  const entries = readJsonArray<AuditEntry & { orgId: string }>(AUDIT_KEY) ?? [];
-  writeJsonOrThrow(AUDIT_KEY, [
-    {
-      id: crypto.randomUUID(), orgId, actorId: DEMO_USER_ID, action, targetType: 'member',
-      targetId: null, targetUserId, meta, createdAt: new Date().toISOString(),
-    },
-    ...entries,
-  ].slice(0, 500));
-};
+const audit = (orgId: string, action: string, targetUserId: string | null, meta: Record<string, unknown> | null = null) =>
+  appendDemoAudit({ orgId, action, targetType: 'member', targetUserId, meta });
 
 export class LocalStorageOrgGovernanceRepository implements IOrgGovernanceRepository {
   private orgs = new LocalStorageOrganizationsRepository();
@@ -154,11 +146,9 @@ export class LocalStorageOrgGovernanceRepository implements IOrgGovernanceReposi
     } else if (input.mode === 'suspend') {
       await this.setMemberAccess(orgId, userId, true, leaver?.accessExpiresAt ?? null);
     }
-    audit(
-      orgId,
-      input.mode === 'remove' ? 'member.removed' : input.mode === 'suspend' ? 'member.access_changed' : 'member.work_transferred',
-      userId,
-    );
+    // Retrait et suspension sont journalisés par `removeMember` / `setMemberAccess`,
+    // comme les triggers en base : une seule entrée par geste.
+    if (input.mode === 'transfer') audit(orgId, 'member.work_transferred', userId);
     return impact;
   }
 
@@ -220,7 +210,7 @@ export class LocalStorageOrgGovernanceRepository implements IOrgGovernanceReposi
   }
 
   async getAuditLog(orgId: string, options?: AuditLogQuery): Promise<AuditEntry[]> {
-    return (readJsonArray<AuditEntry & { orgId: string }>(AUDIT_KEY) ?? [])
+    return readDemoAudit()
       .filter((e) => e.orgId === orgId
         && (!options?.targetUserId || e.targetUserId === options.targetUserId)
         && (!options?.before || e.createdAt < options.before)

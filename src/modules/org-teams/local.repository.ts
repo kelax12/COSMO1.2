@@ -14,6 +14,7 @@ import { LocalStorageTeamProjectsRepository } from '@/modules/team-projects/loca
 import { LocalStorageTeamOKRsRepository } from '@/modules/team-okrs/local.repository';
 import { makeApiError } from '@/lib/normalizeApiError';
 import { safeGetItem, safeSetItem, writeJsonOrThrow } from '@/lib/safe-json';
+import { appendDemoAudit } from '@/modules/organizations/local.audit';
 import { DEMO_USER_ID, DEMO_TEAMS, DEMO_TEAM_MEMBERS } from './local.seed';
 
 /** Forme minimale lue dans le stockage démo des projets et des OKR (mig. 151). */
@@ -80,12 +81,18 @@ export class LocalStorageOrgTeamsRepository implements IOrgTeamsRepository {
       createdAt: new Date().toISOString(),
     };
     this.saveTeams([...this.getTeamsArray(), team]);
+    appendDemoAudit({ orgId, action: 'team.created', targetType: 'team', targetId: team.id, meta: { name: team.name } });
     return team;
   }
 
   async updateTeam(teamId: string, input: UpdateOrgTeamInput): Promise<void> {
     const teams = this.getTeamsArray();
-    if (!teams.some((t) => t.id === teamId)) throw makeApiError('team_not_found');
+    const before = teams.find((t) => t.id === teamId);
+    if (!before) throw makeApiError('team_not_found');
+    const newName = input.name?.trim();
+    if (newName !== undefined && newName !== before.name) {
+      appendDemoAudit({ orgId: before.orgId, action: 'team.renamed', targetType: 'team', targetId: teamId, meta: { from: before.name, to: newName } });
+    }
     this.saveTeams(
       teams.map((t) =>
         t.id === teamId
@@ -158,6 +165,8 @@ export class LocalStorageOrgTeamsRepository implements IOrgTeamsRepository {
     writeJsonOrThrow(TEAM_PROJECTS_STORAGE_KEY, projects);
     writeJsonOrThrow(TEAM_OKRS_STORAGE_KEY, okrs);
     this.saveTeams(teams.filter((t) => t.id !== teamId));
+    const gone = teams.find((t) => t.id === teamId);
+    if (gone) appendDemoAudit({ orgId: gone.orgId, action: 'team.deleted', targetType: 'team', targetId: teamId, meta: { name: gone.name } });
     this.saveMemberships(this.getMembershipsArray().filter((m) => m.teamId !== teamId));
   }
 
@@ -165,21 +174,27 @@ export class LocalStorageOrgTeamsRepository implements IOrgTeamsRepository {
     const memberships = this.getMembershipsArray();
     if (memberships.some((m) => m.teamId === teamId && m.userId === userId)) return;
     this.saveMemberships([...memberships, { teamId, orgId, userId, isLead: false }]);
+    appendDemoAudit({ orgId, action: 'team.member_added', targetType: 'team', targetId: teamId, targetUserId: userId });
   }
 
   async removeTeamMember(teamId: string, userId: string): Promise<void> {
-    this.saveMemberships(
-      this.getMembershipsArray().filter((m) => !(m.teamId === teamId && m.userId === userId)),
-    );
+    const all = this.getMembershipsArray();
+    const row = all.find((m) => m.teamId === teamId && m.userId === userId);
+    this.saveMemberships(all.filter((m) => m !== row));
+    if (row) appendDemoAudit({ orgId: row.orgId, action: 'team.member_removed', targetType: 'team', targetId: teamId, targetUserId: userId });
   }
 
   async setTeamLead(teamId: string, userId: string, isLead: boolean): Promise<void> {
     // Miroir de la policy UPDATE (mig. 107) : on ne promeut qu'une
     // appartenance existante — jamais de création implicite.
-    this.saveMemberships(
-      this.getMembershipsArray().map((m) =>
-        m.teamId === teamId && m.userId === userId ? { ...m, isLead } : m,
-      ),
-    );
+    const all = this.getMembershipsArray();
+    const row = all.find((m) => m.teamId === teamId && m.userId === userId);
+    this.saveMemberships(all.map((m) => (m === row ? { ...m, isLead } : m)));
+    if (row && row.isLead !== isLead) {
+      appendDemoAudit({
+        orgId: row.orgId, action: isLead ? 'team.lead_granted' : 'team.lead_revoked',
+        targetType: 'team', targetId: teamId, targetUserId: userId,
+      });
+    }
   }
 }
