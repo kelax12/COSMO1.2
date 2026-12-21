@@ -7,7 +7,7 @@
 
 ## Compteurs
 
-Le marqueur en tête date la dernière remesure en production (`SQL_COMPTEURS` de `scripts/check-sql-prod.mjs`, mêmes comptes exclus que `get_admin_stats`, mig. `149`). Remesure du 2026-12-21 : compteurs rejoués en base (`--live`) par le run Posture 50804672708.
+Le marqueur en tête date la dernière remesure en production (`SQL_COMPTEURS` de `scripts/check-sql-prod.mjs`, mêmes comptes exclus que `get_admin_stats`, mig. `149`).
 
 | Compteur | Valeur |
 |---|---|

@@ -276,7 +276,7 @@
       "complexity": [25]
     },
     "src/components/reactbits/LightRays.tsx": {
-      "max-lines-per-function": [325, 216, 202]
+      "max-lines-per-function": [324, 215, 201]
     },
     "src/components/task-modal/DesktopCollaboratorsStep.tsx": {
       "max-lines-per-function": [212]
