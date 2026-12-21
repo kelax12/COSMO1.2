@@ -972,6 +972,192 @@
         "tronque": false
       },
       "rouges": []
+    },
+    {
+      "date": "2026-12-21",
+      "periode": {
+        "debut": "2026-11-21",
+        "fin": "2026-12-18"
+      },
+      "gsc": {
+        "propriete": "sc-domain:thecosmo.app",
+        "toutes": {
+          "clics": 30,
+          "impressions": 2475,
+          "ctr": 0.0121,
+          "position": 22.2
+        },
+        "non_marque": {
+          "clics": 0,
+          "impressions": 757,
+          "ctr": 0,
+          "position": 44.3
+        },
+        "requetes_non_marque": [
+          {
+            "requete": "to do liste en ligne",
+            "clics": 0,
+            "impressions": 35,
+            "position": 23.2
+          },
+          {
+            "requete": "kpi smart",
+            "clics": 0,
+            "impressions": 34,
+            "position": 44.8
+          },
+          {
+            "requete": "modèle rapport hebdomadaire",
+            "clics": 0,
+            "impressions": 29,
+            "position": 34.2
+          },
+          {
+            "requete": "eisenhower mátrix",
+            "clics": 0,
+            "impressions": 27,
+            "position": 83.6
+          },
+          {
+            "requete": "to do list en ligne",
+            "clics": 0,
+            "impressions": 23,
+            "position": 11.7
+          },
+          {
+            "requete": "routine du matin",
+            "clics": 0,
+            "impressions": 21,
+            "position": 69.1
+          },
+          {
+            "requete": "liste de tâches sans inscription",
+            "clics": 0,
+            "impressions": 19,
+            "position": 15.1
+          },
+          {
+            "requete": "logiciel okr",
+            "clics": 0,
+            "impressions": 19,
+            "position": 31.8
+          },
+          {
+            "requete": "marketing okr template",
+            "clics": 0,
+            "impressions": 19,
+            "position": 21.7
+          },
+          {
+            "requete": "okr template free download",
+            "clics": 0,
+            "impressions": 19,
+            "position": 90.6
+          },
+          {
+            "requete": "okr in practice",
+            "clics": 0,
+            "impressions": 17,
+            "position": 81.5
+          },
+          {
+            "requete": "to do list en ligne sans inscription",
+            "clics": 0,
+            "impressions": 17,
+            "position": 9.5
+          },
+          {
+            "requete": "weekly review template",
+            "clics": 0,
+            "impressions": 17,
+            "position": 44.4
+          },
+          {
+            "requete": "eisenhower matrix",
+            "clics": 0,
+            "impressions": 14,
+            "position": 68.4
+          },
+          {
+            "requete": "okrs for marketing team examples",
+            "clics": 0,
+            "impressions": 14,
+            "position": 18.6
+          },
+          {
+            "requete": "time block planner",
+            "clics": 0,
+            "impressions": 14,
+            "position": 14.5
+          },
+          {
+            "requete": "marketing okr examples",
+            "clics": 0,
+            "impressions": 13,
+            "position": 15.7
+          },
+          {
+            "requete": "okr vs kpi",
+            "clics": 0,
+            "impressions": 11,
+            "position": 51.5
+          },
+          {
+            "requete": "exemples okr",
+            "clics": 0,
+            "impressions": 9,
+            "position": 61.6
+          },
+          {
+            "requete": "weekly time blocking",
+            "clics": 0,
+            "impressions": 9,
+            "position": 61.9
+          },
+          {
+            "requete": "\"application organisation\"",
+            "clics": 0,
+            "impressions": 8,
+            "position": 55.8
+          },
+          {
+            "requete": "meilleurs logiciels okr",
+            "clics": 0,
+            "impressions": 8,
+            "position": 33
+          },
+          {
+            "requete": "okr 2027",
+            "clics": 0,
+            "impressions": 8,
+            "position": 6.3
+          },
+          {
+            "requete": "time blocking calendar",
+            "clics": 0,
+            "impressions": 8,
+            "position": 54.9
+          },
+          {
+            "requete": "week planner online",
+            "clics": 0,
+            "impressions": 8,
+            "position": 29.1
+          }
+        ]
+      },
+      "backlinks": {
+        "declares_faits": 0,
+        "verifies": []
+      },
+      "autorite": {
+        "source": "bing-webmaster",
+        "liens_entrants": 0,
+        "domaines_referents": 0,
+        "domaines": [],
+        "tronque": false
+      },
+      "rouges": []
     }
   ]
 }
