@@ -396,6 +396,21 @@ export async function navTo(page: Page, name: RegExp, urlPattern: RegExp): Promi
     }
   }
 
+  // Bureau : Paramètres et Statistiques ne sont plus des liens de la barre
+  // latérale, ils vivent dans le menu du compte (l'avatar, mig. 270). Sans ce
+  // chemin, le repli mobile cherchait « Plus d'options », absent à cette largeur.
+  const compte = page.getByRole('button', { name: /^(menu du compte|account menu)/i }).filter({ visible: true }).first();
+  if (await compte.isVisible().catch(() => false)) {
+    await compte.click({ timeout: 10_000 });
+    const entree = page.getByRole('menuitem', { name }).filter({ visible: true }).first();
+    if (await entree.waitFor({ state: 'visible', timeout: 5_000 }).then(() => true, () => false)) {
+      await entree.click({ timeout: 10_000 });
+      await page.waitForURL(urlPattern, { timeout: 15_000 });
+      return;
+    }
+    await page.keyboard.press('Escape').catch(() => {});
+  }
+
   // Mobile : la section est dans le sheet « Plus » de la MobileTabBar.
   // Les items du sheet sont des <button> (navigate()), pas des <a>, sauf
   // « Entreprise » multi-org, qui est elle aussi un déclencheur de menu.

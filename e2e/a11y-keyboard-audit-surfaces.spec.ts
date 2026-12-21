@@ -296,6 +296,12 @@ test('MESURE · CollaborativeTasks (retrait d\'une tâche partagée, tableau de 
     const cible = taches.find((t: { sharedBy?: string; completed?: boolean }) => !t.sharedBy && !t.completed) ?? taches[0];
     if (cible) cible.isCollaborative = true;
     localStorage.setItem('cosmo_demo_tasks', JSON.stringify(taches));
+    // La disposition démo (`DEMO_DASHBOARD_LAYOUT`) n'a plus ce widget : on l'y pose,
+    // sous la clé démo de `dashboardUserKey` (`<id>:demo-v2`).
+    localStorage.setItem(
+      'cosmo_dashboard_layout_v1:demo-user:demo-v2',
+      JSON.stringify([{ id: 'today', size: 'medium' }, { id: 'collaborativeTasks', size: 'medium' }]),
+    );
   });
   await page.reload();
   const widget = page.getByRole('listitem').filter({

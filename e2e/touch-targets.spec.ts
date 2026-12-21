@@ -590,17 +590,14 @@ test.describe('C-57 — cibles tactiles (WCAG 2.5.5)', () => {
     await demoPage.waitForLoadState('networkidle');
     await demoPage.waitForTimeout(2000);
 
-    // Aperçu en widgets (2026-10-19) : le compte démo (admin) arrive sur le
-    // modèle « Administrateur », sans « Mes tâches ». Une ligne de TÂCHE du
-    // widget « Événements de l'entreprise » ouvre la modale (elle porte son
-    // projet, « · Projet » ; une fin d'OKR non).
+    // « Événements de l'entreprise » est retiré en démo (`DEMO_HIDDEN_WIDGETS`) :
+    // la modale s'ouvre par une ligne de « Mes tâches » (pas sa coche « Terminer »).
     // Délai propre puis clic forcé, comme `navTo` : sous WebKit la rangée
     // était jugée instable jusqu'au délai du test (180 s), instable le
     // 2026-10-09. L'élément doit quand même exister et être visible.
     const ouvrir = demoPage
-      .getByRole('region', { name: /événements de l[’']entreprise/i })
-      .getByRole('button')
-      .filter({ hasText: ' · ' })
+      .getByRole('region', { name: /^mes tâches$/i })
+      .getByRole('button', { name: /^(?!terminer)/i })
       .first();
     await expect(ouvrir).toBeVisible({ timeout: 15_000 });
     try {

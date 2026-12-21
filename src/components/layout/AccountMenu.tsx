@@ -66,16 +66,24 @@ const AccountMenu: React.FC<AccountMenuProps> = ({ showLabel }) => {
           ref={accountAnchorRef}
           role="button"
           tabIndex={0}
-          aria-label={t('nav.account.menuLabel')}
           title={showLabel ? undefined : name}
           className={`sidebar-item cursor-pointer justify-center px-0 ${showLabel ? 'flex-col !gap-1' : ''}`}
           onMouseEnter={() => prefetchRoute('/settings')}
         >
-          <div className="relative">
+          {/* Nom accessible par le contenu, pas par `aria-label` : un
+              `aria-label` doit contenir tout le texte visible (axe 4.14,
+              label-content-name-mismatch), initiales et pastille comprises.
+              Les initiales et la pastille sont donc masquées, leur sens est
+              dit en texte. */}
+          <span className="sr-only">
+            {[t('nav.account.menuLabel'), inboxCount > 0 ? tp('nav.badge.inbox', inboxCount) : null]
+              .filter(Boolean)
+              .join(', ')}
+          </span>
+          <div className="relative" aria-hidden="true">
             <UserAvatar size={28} />
             {inboxCount > 0 && (
               <span
-                aria-label={tp('nav.badge.inbox', inboxCount)}
                 className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] rounded-full min-w-4 h-4 px-1 flex items-center justify-center ring-2 ring-[rgb(var(--nav-bg))]"
               >
                 {inboxCount > 9 ? '9+' : inboxCount}

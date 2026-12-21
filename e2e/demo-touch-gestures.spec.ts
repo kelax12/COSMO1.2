@@ -131,9 +131,13 @@ test('mobile : long-press sur une TaskCard révèle la rangée d\'actions', asyn
   await page.waitForTimeout(650);
   await page.mouse.up();
 
-  // La rangée d'actions expose « Supprimer la tâche » (fallback visible du swipe).
+  // L'appui long ouvre le menu contextuel de la carte (`TaskContextMenu`,
+  // `role="menu"`) : « Supprimer la tâche » y est un `menuitem`. Le glissé à
+  // gauche ouvre, lui, la feuille d'actions, où c'est un bouton.
   await expect(
-    page.getByRole('button', { name: 'Supprimer la tâche' }).filter({ visible: true }).first()
+    page.getByRole('menuitem', { name: 'Supprimer la tâche' })
+      .or(page.getByRole('button', { name: 'Supprimer la tâche' }))
+      .filter({ visible: true }).first()
   ).toBeVisible({ timeout: 5_000 });
   await expect(page.locator('[data-sonner-toast][data-type="error"]')).toHaveCount(0);
 });
@@ -141,7 +145,8 @@ test('mobile : long-press sur une TaskCard révèle la rangée d\'actions', asyn
 test('mobile : le bottom-sheet « Plus » s\'ouvre et se ferme au tap backdrop', async ({ demoPage: page }) => {
   const vw = page.viewportSize();
   await page.getByRole('button', { name: /plus d'options/i }).click();
-  const logout = page.getByRole('button', { name: /déconnexion/i });
+  // En démo, la sortie s'appelle « Quitter la démo » (mig. 270), sinon « Déconnexion ».
+  const logout = page.getByRole('button', { name: /déconnexion|quitter la démo/i });
   await expect(logout).toBeVisible({ timeout: 5_000 });
 
   const sheet = page.locator('[data-mobile-more-sheet]');

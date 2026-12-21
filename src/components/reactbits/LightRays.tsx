@@ -148,10 +148,10 @@ const LightRays: React.FC<LightRaysProps> = ({
 
       if (!containerRef.current) return;
 
-      const renderer = new Renderer({
-        dpr: Math.min(window.devicePixelRatio, 2),
-        alpha: true
-      });
+      // Sans WebGL (Chrome sans tête, GPU absent), `ogl` lève dans son constructeur : rayons décoratifs, on s'en passe.
+      let renderer: Renderer;
+      try { renderer = new Renderer({ dpr: Math.min(window.devicePixelRatio, 2), alpha: true }); } catch { return; }
+      if (!renderer.gl) return;
       rendererRef.current = renderer;
 
       const gl = renderer.gl;

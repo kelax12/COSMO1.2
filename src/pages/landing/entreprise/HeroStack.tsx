@@ -61,7 +61,7 @@ const Fenetre: React.FC<FenetreProps> = ({ shot, label, alt, devant, eager }) =>
         <span className="h-2.5 w-2.5 rounded-full bg-[#444C56]" />
       </span>
       <figcaption className="ml-2 font-medium text-ent-lune">{label}</figcaption>
-      <span className="ml-auto hidden truncate font-data text-caption text-[#5d6778] sm:block" aria-hidden="true">
+      <span className="ml-auto hidden truncate font-data text-caption text-ent-brume sm:block" aria-hidden="true">
         {adresse(shot.image)}
       </span>
     </div>

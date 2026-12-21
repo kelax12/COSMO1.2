@@ -1,4 +1,4 @@
-<!-- chiffres-remesures: 2026-10-30 -->
+<!-- chiffres-remesures: 2026-12-21 -->
 <!-- Lu par `npm run check:acquisition` (échoue au-delà de 45 jours). ❌ Ne jamais avancer cette date sans rejouer : SUPABASE_ACCESS_TOKEN=… node scripts/check-sql-prod.mjs acquisition --live -->
 
 # Acquisition : instrumentation, chiffres, runbook
@@ -7,15 +7,15 @@
 
 ## Compteurs
 
-Le marqueur en tête date la dernière remesure en production (`SQL_COMPTEURS` de `scripts/check-sql-prod.mjs`, mêmes comptes exclus que `get_admin_stats`, mig. `149`).
+Le marqueur en tête date la dernière remesure en production (`SQL_COMPTEURS` de `scripts/check-sql-prod.mjs`, mêmes comptes exclus que `get_admin_stats`, mig. `149`). Remesure du 2026-12-21 : compteurs rejoués en base (`--live`) par le run Posture 50804672708.
 
 | Compteur | Valeur |
 |---|---|
-| Utilisateurs (hors comptes exclus) | 46 |
-| Inscrits sur 30 jours | 18 |
+| Utilisateurs (hors comptes exclus) | 81 |
+| Inscrits sur 30 jours | 15 |
 | Actifs sur 7 jours | 9 |
-| Inscriptions avec source `?ref=` | 1 |
-| Organisations | 5 |
+| Inscriptions avec source `?ref=` | 13 |
+| Organisations | 9 |
 
 - ❌ Ne rejouer que par `--live` ; ne jamais avancer le marqueur de mémoire.
 - 🔴 Le haut du funnel est la mesure qui compte : le goulot est l'absence de visiteurs (appareils distincts ouvrant la démo), pas la conversion. Travailler la page, le CTA ou l'onboarding n'a aucune prise dessus.

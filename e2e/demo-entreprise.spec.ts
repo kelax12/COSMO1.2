@@ -23,11 +23,12 @@ test.describe('Espace entreprise (démo)', () => {
     // Aperçu en widgets (2026-10-19) : le compte démo est ADMIN de Nova
     // Studio, il arrive donc sur le modèle « Administrateur ». Chaque widget est
     // une `section` nommée par son titre (WidgetShell). On vérifie le bouton
-    // d'édition et deux widgets du modèle : l'activité et les événements.
+    // d'édition et deux widgets du modèle : l'activité et « Mes tâches »
+    // (« Événements de l'entreprise » est retiré en démo, `DEMO_HIDDEN_WIDGETS`).
     // ⚠️ Apostrophe TYPOGRAPHIQUE possible dans le catalogue : classe [’'].
     await expect(page.getByTestId('apercu-edit').filter({ visible: true })).toBeVisible({ timeout: 15_000 });
     await expect(page.getByRole('region', { name: /activité de l[’']équipe/i })).toBeVisible();
-    await expect(page.getByRole('region', { name: /événements de l[’']entreprise/i })).toBeVisible();
+    await expect(page.getByRole('region', { name: /^mes tâches$/i })).toBeVisible();
 
     await expect(page.locator('[data-sonner-toast][data-type="error"]')).toHaveCount(0);
   });
@@ -54,12 +55,10 @@ test.describe('Espace entreprise (démo)', () => {
     await navTo(page, /entreprise/i, /\/entreprise/);
     await expect(page.getByRole('heading', { name: /nova studio/i })).toBeVisible({ timeout: 15_000 });
 
-    // Aperçu en widgets (2026-10-19) : le modèle « Administrateur » du compte
-    // démo n'a plus « Mes tâches ». On ouvre une tâche depuis le widget
-    // « Événements de l'entreprise » : une ligne de TÂCHE porte son projet
-    // (« · Projet »), une fin d'OKR non, et elle mènerait à l'onglet OKR.
-    const events = page.getByRole('region', { name: /événements de l[’']entreprise/i });
-    const taskButton = events.getByRole('button').filter({ hasText: ' · ' }).first();
+    // « Événements de l'entreprise » est retiré en démo (`DEMO_HIDDEN_WIDGETS`) :
+    // la tâche s'ouvre depuis « Mes tâches », par sa ligne (pas sa coche « Terminer »).
+    const mesTaches = page.getByRole('region', { name: /^mes tâches$/i });
+    const taskButton = mesTaches.getByRole('button', { name: /^(?!terminer)/i }).first();
     await taskButton.click({ timeout: 10_000 });
 
     const dialog = page.getByRole('dialog', { name: /modifier la tâche/i });
