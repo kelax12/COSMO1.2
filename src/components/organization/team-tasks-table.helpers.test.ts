@@ -4,6 +4,8 @@ import type { TeamTask } from '@/modules/team-projects';
 import {
   groupTasks, flattenGroups, buildTasksCsv, readTaskColumns, writeTaskColumns, DEFAULT_TASK_COLUMNS, UNASSIGNED_GROUP,
 } from './team-tasks-table.helpers';
+import { deadlineBucketOf } from './task-filters';
+import { todayKeyInTz } from '@/lib/timezone';
 
 const task = (id: string, over: Partial<TeamTask> = {}): TeamTask => ({
   id, orgId: 'o', projectId: 'p1', name: id, priority: 3, assigneeIds: [], createdBy: 'u',
@@ -32,16 +34,40 @@ describe('groupTasks', () => {
   });
 });
 
-describe('groupTasks — échéance (fusion tri/regroupement du 2026-09-27)', () => {
-  it('range en retard / aujourd hui / cette semaine / plus tard / sans date, dans cet ordre', () => {
+describe('groupTasks, par échéance', () => {
+  it('range en retard / cette semaine / plus tard / sans date, dans cet ordre', () => {
     const groups = groupTasks([
       task('later', { deadline: '2026-09-20' }),
       task('overdue', { deadline: '2026-09-01' }),
       task('none', { deadline: '' }),
-      task('today', { deadline: '2026-09-10' }),
       task('week', { deadline: '2026-09-14' }),
+      task('today', { deadline: '2026-09-10' }),
     ], 'deadline', undefined, '2026-09-10');
-    expect(groups.map((g) => g.key)).toEqual(['overdue', 'today', 'thisWeek', 'later', 'noDue']);
+    expect(groups.map((g) => g.key)).toEqual(['overdue', 'thisWeek', 'later', 'noDue']);
+    expect(groups[1].tasks.map((t) => t.id)).toEqual(['week', 'today']);
+  });
+
+  it('bornes : hier en retard, aujourd hui et J+6 cette semaine, J+7 plus tard', () => {
+    const at = (d: string) => deadlineBucketOf(d, '2026-12-28');
+    expect(at('2026-12-27')).toBe('overdue');
+    expect(at('2026-12-28')).toBe('thisWeek');
+    expect(at('2027-01-03')).toBe('thisWeek'); // J+6, année suivante
+    expect(at('2027-01-04')).toBe('later');
+    expect(deadlineBucketOf(undefined, '2026-12-28')).toBe('noDue');
+    expect(deadlineBucketOf('', '2026-12-28')).toBe('noDue');
+  });
+
+  it('le changement d heure ne décale aucune borne', () => {
+    expect(deadlineBucketOf('2026-04-03', '2026-03-28')).toBe('thisWeek');
+    expect(deadlineBucketOf('2026-04-04', '2026-03-28')).toBe('later');
+  });
+
+  it('le jour se lit dans le fuseau de la personne, pas dans celui de la machine', () => {
+    const now = new Date('2026-09-10T23:30:00Z');
+    const east = todayKeyInTz({ mode: 'manual', offsetHours: 14 }, now);
+    const west = todayKeyInTz({ mode: 'manual', offsetHours: -12 }, now);
+    expect(deadlineBucketOf('2026-09-10', east)).toBe('overdue');
+    expect(deadlineBucketOf('2026-09-10', west)).toBe('thisWeek');
   });
 
   it('nom et durée restent une liste plate, comme l ancien « none »', () => {

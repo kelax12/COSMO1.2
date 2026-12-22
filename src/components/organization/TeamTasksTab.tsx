@@ -15,18 +15,14 @@ import TeamTaskModal from './TeamTaskModal';
 import AssignMembersDialog from './AssignMembersDialog';
 import AssignEventDialog from './AssignEventDialog';
 import { TeamTasksSkeleton } from './OrgLoadingSkeletons';
-import TeamTasksToolbar, { TeamTasksSelectRow, TeamTasksSortControl } from './TeamTasksToolbar';
-import { NewProjectButton } from './ProjectsToolbar';
 import TruncatedDataNotice from './TruncatedDataNotice';
-import TeamTaskListsBar from './TeamTaskListsBar';
 import { useTeamTaskLists } from './use-team-task-lists';
-import OrgTaskFilterBar from './OrgTaskFilterBar';
+import TeamTasksHeader from './TeamTasksHeader';
+import TeamTasksActionBar from './TeamTasksActionBar';
 import TeamTasksTable from './TeamTasksTable';
-import TeamTasksViewControls from './TeamTasksViewControls';
 import type { TeamTasksRowHandlers } from './TeamTasksTableRow';
 import { usePermissionHints } from './permission-hints';
 import { useTeamTasksBulk } from './use-team-tasks-bulk';
-import { TeamTasksBulkLayer } from './team-tasks-bulk.lazy';
 import { TeamProjectsKanban } from './team-projects.lazy';
 import {
   useOrgTaskFilters, hasActiveTaskFilter, matchesScope, matchesAttributes, isGroupableSort,
@@ -36,13 +32,12 @@ import { useRememberedTaskFilters } from './remembered-task-filters';
 import {
   readTaskColumns, writeTaskColumns, groupTasks, flattenGroups, UNASSIGNED_GROUP, type TaskColumnId,
 } from './team-tasks-table.helpers';
-import FilterPresets from './FilterPresets';
 import { useOrgTeams } from '@/modules/org-teams';
 import { useAuth } from '@/modules/auth/AuthContext';
 import { useT } from '@/i18n/useT';
 import { OrgCreateBoundary } from './org-create.context';
 import { useIsMobile } from '@/lib/hooks/use-mobile';
-import { MobileTeamTaskList, MobileFiltersButton, MobileFiltersSheet, MobileCreateButton } from './MobileTeamTasks';
+import { MobileTeamTaskList, MobileCreateButton } from './MobileTeamTasks';
 
 interface TeamTasksTabProps {
   orgId: string;
@@ -178,7 +173,6 @@ const TeamTasksTab = ({ orgId, members, currentUserId, canEditDependencies, isAd
   const sortField = filters.group;
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const isMobile = useIsMobile();
-  const [filtersOpen, setFiltersOpen] = useState(false);
   const [taskModal, setTaskModal] = useState<{
     mode: 'create' | 'edit'; task?: TeamTask; assigneeIds?: string[]; status?: TeamTaskStatus; fromKanban?: boolean;
   } | null>(null);
@@ -277,7 +271,6 @@ const TeamTasksTab = ({ orgId, members, currentUserId, canEditDependencies, isAd
 
   const deadlineGroupLabel: Record<DeadlineBucket, string> = {
     overdue: t('projects.deadlineGroupOverdue'),
-    today: t('projects.deadlineGroupToday'),
     thisWeek: t('projects.deadlineGroupThisWeek'),
     later: t('projects.deadlineGroupLater'),
     noDue: t('projects.deadlineGroupNoDue'),
@@ -375,86 +368,40 @@ const TeamTasksTab = ({ orgId, members, currentUserId, canEditDependencies, isAd
     deleteReason: hints.taskDeleteReason,
   };
 
-  const viewControlsProps = {
-    columns,
-    onColumnsChange: setColumns,
-    view: tasksView,
-    onViewChange: (v: 'table' | 'kanban') => updateUiPrefs({ tasksView: v }),
-    kanbanGroupBy,
-    onKanbanGroupByChange: (g: 'assignee' | 'status') => updateUiPrefs({ kanbanGroupBy: g }),
-  };
+  const createDeniedReason = projects.length === 0 ? t('projects.tasksTabNoProject')
+    : can['task.create'] ? undefined : hints.deniedReason('task.create');
 
   return (
     <div className="space-y-4">
-      <TeamTaskListsBar controller={lists} selection={bulk} />
-
-      <OrgTaskFilterBar
+      <TeamTasksHeader
         filters={filters}
         setFilters={setFilters}
-        defaultStatus="open"
+        currentUserId={currentUserId ?? user?.id}
+        tasks={tasks}
+        projects={projects}
         members={members}
         teams={teams}
-        projects={projects}
-        currentUserId={currentUserId}
-        searchPlaceholder={t('projects.tasksTabSearchPlaceholder')}
-        searchAria={t('projects.tasksTabSearchAria')}
-        // Mobile (239, 242, 250) : périmètre, tri, préréglages et vue dans une feuille.
-        // Desktop : même présentation que l'onglet Projets, le
-        // périmètre suit la recherche et « Nouvelle tâche » ferme la ligne.
-        trailing={isMobile ? <MobileFiltersButton activeCount={hasActiveFilter ? 1 : 0} onOpenChange={setFiltersOpen} /> : (
-          <NewProjectButton
-            canCreateProject={projects.length > 0 && can['task.create']}
-            createDeniedReason={projects.length === 0 ? t('projects.tasksTabNoProject') : hints.deniedReason('task.create')}
-            onNewProject={() => setTaskModal({ mode: 'create' })}
-            label={t('projects.tasksTabNewTask')}
-            guideId="tasks-new"
-          />
-        )}
-        scopeSlot={isMobile ? (scope) => (
-          <MobileFiltersSheet open={filtersOpen} onOpenChange={setFiltersOpen}>
-            <TeamTasksToolbar
-              sortField={sortField}
-              onSortField={(group) => setFilters({ group })}
-              sortDirection={sortDirection}
-              onToggleSortDirection={() => setSortDirection((d) => (d === 'asc' ? 'desc' : 'asc'))}
-              canCreate={false}
-              onCreate={() => undefined}
-              hideCreate
-              scope={scope}
-            />
-            <FilterPresets filters={filters} setFilters={setFilters} defaultStatus="open" currentUserId={currentUserId ?? user?.id} />
-            <TeamTasksViewControls {...viewControlsProps} part="view" />
-          </MobileFiltersSheet>
-        ) : undefined}
-      />
-
-      {/* Vue, puis préréglages ; tri et colonnes au bout de la ligne, comme Projets. */}
-      <div className="-mt-2 hidden md:flex items-center gap-2">
-        <div className="shrink-0"><TeamTasksViewControls {...viewControlsProps} part="view" /></div>
-        <FilterPresets
-          filters={filters} setFilters={setFilters} defaultStatus="open" currentUserId={currentUserId ?? user?.id}
-          // « Sélectionner » sur la MÊME ligne que les préréglages, comme sur la page Tâches perso.
-          selectMode={bulk.selectMode}
-          onToggleSelect={sortedTasks.length > 0 || bulk.selectMode
-            ? () => (bulk.selectMode ? bulk.exitSelectMode() : bulk.setSelectMode(true)) : undefined}
-        />
-        <div className="ml-auto shrink-0 flex items-center gap-2">
-          <TeamTasksSortControl
-            sortField={sortField}
-            onSortField={(group) => setFilters({ group })}
-            sortDirection={sortDirection}
-            onToggleSortDirection={() => setSortDirection((d) => (d === 'asc' ? 'desc' : 'asc'))}
-          />
-          <TeamTasksViewControls {...viewControlsProps} part="columns" />
-        </div>
-      </div>
-
-      <TeamTasksSelectRow
+        categoryNameOf={categoryNameOf}
+        lists={lists}
+        bulk={bulk}
+        isMobile={isMobile}
+        hasVisibleTasks={sortedTasks.length > 0}
+        sortDirection={sortDirection}
+        onSortField={(group) => setFilters({ group })}
+        onToggleSortDirection={() => setSortDirection((d) => (d === 'asc' ? 'desc' : 'asc'))}
+        view={{
+          columns,
+          onColumnsChange: setColumns,
+          view: tasksView,
+          onViewChange: (v) => updateUiPrefs({ tasksView: v }),
+          kanbanGroupBy,
+          onKanbanGroupByChange: (g) => updateUiPrefs({ kanbanGroupBy: g }),
+        }}
+        createDeniedReason={createDeniedReason}
+        onCreate={() => setTaskModal({ mode: 'create' })}
         // `!isLoading` : « 0 sur 0 affichées » est un chiffre, donc une
         // affirmation. Tant que rien n'est arrivé, on n'en fait aucune.
-        shownLabel={hasActiveFilter && !isLoading
-          ? tp('projects.tasksTabShown', sortedTasks.length, { total: tasks.length })
-          : null}
+        shownLabel={hasActiveFilter && !isLoading ? tp('projects.tasksTabShown', sortedTasks.length, { total: statusFilter === 'open' ? filterByStatus(tasks, 'open').length : tasks.length }) : null}
       />
 
       {!isLoading && truncated && (
@@ -516,6 +463,7 @@ const TeamTasksTab = ({ orgId, members, currentUserId, canEditDependencies, isAd
           selectMode={bulk.selectMode}
           selectedIds={bulk.selectedIds}
           onToggleSelect={bulk.toggleSelect}
+          priorityInWords
         />
       ) : (
         <TeamTasksTable
@@ -538,7 +486,12 @@ const TeamTasksTab = ({ orgId, members, currentUserId, canEditDependencies, isAd
         />
       )}
 
-      {isMobile && projects.length > 0 && can['task.create'] && (
+      {/* Pendant « ajouter des tâches à une liste », la barre de la liste porte la validation. */}
+      {(bulk.selectMode || bulk.selectedTasks.length > 0) && !lists.selectingTasksForListId && (
+        <TeamTasksActionBar orgId={orgId} bulk={bulk} members={members} projects={projects} />
+      )}
+
+      {isMobile && projects.length > 0 && can['task.create'] && !bulk.selectMode && bulk.selectedTasks.length === 0 && (
         <MobileCreateButton label={t('projects.tasksTabNewTask')} onClick={() => setTaskModal({ mode: 'create' })} />
       )}
 
@@ -559,16 +512,6 @@ const TeamTasksTab = ({ orgId, members, currentUserId, canEditDependencies, isAd
           onClose={() => setTaskModal(null)}
           canEditDependencies={canEditDependencies}
         />
-      )}
-
-      {/* Actions groupées : la même barre que Projets (cohérence globale). */}
-      {/* Pendant « ajouter des tâches à une liste », la barre de la liste porte la validation. */}
-      {bulk.selectMode && !lists.selectingTasksForListId && (
-        <Suspense fallback={null}>
-          <TeamTasksBulkLayer
-            bulk={bulk} members={members} projects={projects} listsOrgId={orgId}
-          />
-        </Suspense>
       )}
 
       <AssignMembersDialog

@@ -5,6 +5,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import type { TeamTask } from '@/modules/team-projects';
+import { todayKeyInTz } from '@/lib/timezone';
 import { isGroupableSort, deadlineBucketOf, DEADLINE_BUCKETS, type TaskSortCriterion } from './task-filters';
 import { STATUS_ORDER } from './team-projects.helpers';
 import { categoryPath, formatPath, type TeamCategory } from '@/modules/team-categories';
@@ -13,13 +14,15 @@ import { categoryPath, formatPath, type TeamCategory } from '@/modules/team-cate
 export const categoryOptionsOf = (categories: readonly TeamCategory[]) =>
   categories.map((c) => ({ id: c.id, label: formatPath(categoryPath(c.id, categories as TeamCategory[])) }));
 
-/** Date locale du jour, convention en-CA du projet (`YYYY-MM-DD`). */
-const todayIsoDefault = (): string => new Date().toLocaleDateString('en-CA');
+/** Le jour vécu par la personne (réglage de fuseau compris). */
+const todayIsoDefault = (): string => todayKeyInTz();
 
 /** Colonnes qu'on peut masquer. Nom, case, pastille et actions restent toujours. */
 export type TaskColumnId = 'project' | 'status' | 'assignees' | 'priority' | 'deadline' | 'duration' | 'category';
 export const TASK_COLUMNS: readonly TaskColumnId[] = ['project', 'status', 'assignees', 'priority','deadline', 'duration', 'category'];
-export const DEFAULT_TASK_COLUMNS: readonly TaskColumnId[] = ['project', 'status', 'assignees', 'priority', 'deadline', 'duration'];
+// Projet et durée au choix : le projet se lit sous le nom, et l'échéance doit
+// rester visible sans défiler.
+export const DEFAULT_TASK_COLUMNS: readonly TaskColumnId[] = ['deadline', 'status', 'assignees', 'priority'];
 
 // ⚠️ Préférence d'AFFICHAGE, par personne et par appareil : le stockage local,
 // jamais la base (même règle que `org-pins.ts`). Lecture tolérante.

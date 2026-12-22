@@ -173,7 +173,7 @@ export const useCreateTeamTask = (orgId: string) => {
   });
 };
 
-export const useUpdateTeamTask = (orgId: string) => {
+export const useUpdateTeamTask = (orgId: string, options?: { /** Geste en masse : l'appelant rend UN compte rendu. */ silent?: boolean }) => {
   const queryClient = useQueryClient();
   const repository = useRepo();
   return useMutation({
@@ -184,11 +184,11 @@ export const useUpdateTeamTask = (orgId: string) => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: teamProjectKeys.tasks(orgId) });
     },
-    onError: (error: Error) => toast.error(translator('errors').t('mutation.updateTask', { message: error.message })),
+    onError: (error: Error) => { if (!options?.silent) toast.error(translator('errors').t('mutation.updateTask', { message: error.message })); },
   });
 };
 
-export const useDeleteTeamTask = (orgId: string) => {
+export const useDeleteTeamTask = (orgId: string, options?: { /** Geste en masse : l'appelant rend UN compte rendu. */ silent?: boolean }) => {
   const queryClient = useQueryClient();
   const repository = useRepo();
   return useMutation({
@@ -197,7 +197,7 @@ export const useDeleteTeamTask = (orgId: string) => {
       queryClient.invalidateQueries({ queryKey: teamProjectKeys.tasks(orgId) });
       queryClient.invalidateQueries({ queryKey: teamProjectKeys.trash(orgId) });
     },
-    onError: (error: Error) => toast.error(translator('errors').t('mutation.deleteTask', { message: error.message })),
+    onError: (error: Error) => { if (!options?.silent) toast.error(translator('errors').t('mutation.deleteTask', { message: error.message })); },
   });
 };
 

@@ -8,7 +8,7 @@
 // de chargement, la recherche, le coche, la fiche et les droits.
 // ═══════════════════════════════════════════════════════════════════
 import { describe, it, expect, vi, beforeAll, beforeEach } from 'vitest';
-import { screen, within, waitFor, fireEvent } from '@testing-library/react';
+import { screen, within, waitFor, fireEvent, cleanup } from '@testing-library/react';
 import {
   renderApp, setViewport, resetOrgWorld, warmDemoCaches, demoMembers, denyPermissions, lazyT,
   session, fakeAuth, ORG_ID, ADMIN_ID, MEMBER_ID,
@@ -26,8 +26,10 @@ vi.mock('@/modules/auth/AuthContext', async (importOriginal) => ({
 }));
 
 import TeamTasksTab from './TeamTasksTab';
+import { LocalStorageTeamProjectsRepository } from '@/modules/team-projects/local.repository';
 
 const org = lazyT('org');
+const pf = lazyT('portfolio');
 
 let members: OrgMember[] = [];
 
@@ -169,5 +171,91 @@ describe('TeamTasksTab, droits en mode entreprise', () => {
 
     expect((screen.getByRole('button', { name: org.t('projects.tasksTabNewTask') }) as HTMLButtonElement).disabled).toBe(false);
     expect(screen.queryByRole('note')).toBeNull();
+  });
+});
+
+describe('TeamTasksTab, barre des tâches cochées', () => {
+  const check = (name: string) =>
+    fireEvent.click(screen.getByRole('checkbox', { name: org.t('projects.selectTask', { name }) }));
+  const bar = () => screen.getByRole('toolbar', { name: pf.t('lot7Tasks.barAria') });
+  const openAndPick = (opener: string, choice: string) => {
+    fireEvent.click(within(bar()).getByRole('button', { name: opener }));
+    fireEvent.click(within(bar()).getByRole('button', { name: choice }));
+  };
+
+  it('n’apparaît qu’une fois une tâche cochée, puis change le statut de chacune', async () => {
+    renderTab();
+    await screen.findByText('Kit presse');
+    expect(screen.queryByRole('toolbar', { name: pf.t('lot7Tasks.barAria') })).toBeNull();
+
+    check('Kit presse');
+    check('Intégration du header responsive');
+    openAndPick(pf.t('lot7Tasks.status'), org.t('projects.statusReview'));
+
+    await waitFor(() => {
+      const statuses = storedTeamTasks().filter((t) => ['Kit presse', 'Intégration du header responsive'].includes(t.name)).map((t) => t.status);
+      expect(statuses).toEqual(['review', 'review']);
+    });
+    await waitFor(() => expect(screen.queryByRole('toolbar', { name: pf.t('lot7Tasks.barAria') })).toBeNull());
+  });
+
+  it('dit combien ont été modifiées et combien non, et garde cochées les refusées', async () => {
+    renderTab();
+    await screen.findByText('Kit presse');
+    const refused = storedTeamTasks().find((t) => t.name === 'Kit presse')!.id;
+    const original = LocalStorageTeamProjectsRepository.prototype.updateTask;
+    const spy = vi.spyOn(LocalStorageTeamProjectsRepository.prototype, 'updateTask').mockImplementation(
+      function (this: LocalStorageTeamProjectsRepository, id, input) {
+        return id === refused ? Promise.reject(new Error('refusé')) : original.call(this, id, input);
+      });
+
+    check('Kit presse');
+    check('Intégration du header responsive');
+    openAndPick(pf.t('lot7Tasks.status'), org.t('projects.statusReview'));
+
+    const expected = `${pf.tp('lot7Tasks.modified', 1)}, ${pf.tp('lot7Tasks.notModified', 1)}`;
+    expect(await within(bar()).findByText(expected)).toBeTruthy();
+    expect(screen.getByRole('checkbox', { name: org.t('projects.selectTask', { name: 'Kit presse' }) }).getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByRole('checkbox', { name: org.t('projects.selectTask', { name: 'Intégration du header responsive' }) }).getAttribute('aria-checked')).toBe('false');
+    spy.mockRestore();
+  });
+});
+
+describe('TeamTasksTab, groupes et filtres', () => {
+  it('groupe par échéance par défaut, « En retard » en tête, et respecte un tri déjà choisi', async () => {
+    // jsdom mesure toute ligne à 0 px : le virtualiseur sauterait le haut de la liste.
+    const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(53);
+    renderTab();
+    await screen.findByText('Kit presse');
+
+    const header = (label: string) => screen.getByRole('button', { name: pf.t('taskTable.groupToggle', { name: label }) });
+    const overdue = header(org.t('projects.deadlineGroupOverdue'));
+    expect(overdue.closest('tbody')!.querySelector('tr')!.contains(overdue)).toBe(true);
+
+    cleanup();
+    renderApp(
+      <TeamTasksTab orgId={ORG_ID} members={members} currentUserId={session.userId} canEditDependencies={false} isAdmin />,
+      { route: '/entreprise/tasks?fGroup=priority' },
+    );
+    expect(await screen.findByRole('button', { name: /P1|Critique/, expanded: true })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: pf.t('taskTable.groupToggle', { name: org.t('projects.deadlineGroupOverdue') }) })).toBeNull();
+    height.mockRestore();
+  });
+
+  it('retire un filtre actif par sa pastille', async () => {
+    renderTab();
+    await screen.findByText('Kit presse');
+    const total = screen.getAllByRole('row').length;
+
+    fireEvent.click(screen.getByRole('button', { name: pf.t('lot7Tasks.filters') }));
+    const panel = screen.getByRole('region', { name: pf.t('lot7Tasks.panelAria') });
+    fireEvent.click(within(panel).getByRole('button', { name: pf.t('lot7Tasks.noTeam') }));
+
+    const remove = await screen.findByRole('button', {
+      name: pf.t('lot7Tasks.removeFilter', { name: pf.t('lot7Tasks.chipTeam', { name: pf.t('lot7Tasks.noTeam') }) }),
+    });
+    fireEvent.click(remove);
+
+    await waitFor(() => expect(screen.getAllByRole('row').length).toBe(total));
   });
 });

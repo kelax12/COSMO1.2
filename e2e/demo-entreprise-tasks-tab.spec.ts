@@ -4,8 +4,8 @@ import { test, expect, navTo, openOrgSection } from './fixtures';
 /**
  * Onglet « Tâches » de l'espace entreprise (entre Pyramide et Projets) —
  * mode démo, org seedée « Nova Studio ». Même langage visuel que la page
- * Tâches personnelle (TaskTable), mais les projets tiennent lieu de listes
- * d'accès rapide et remplacent la colonne Catégorie.
+ * Tâches personnelle (TaskTable). Les listes de l'organisation vivent dans le
+ * panneau « Filtres » ; le projet se lit sous le nom de la tâche.
  *
  * ⚠️ Même précaution que les autres specs entreprise : ancrer les onglets au
  * DÉBUT du libellé (le badge de nouveautés entre dans le nom accessible).
@@ -14,16 +14,15 @@ import { test, expect, navTo, openOrgSection } from './fixtures';
 /**
  * Les lignes de TÂCHE du tableau, sans les en-têtes de groupe.
  *
- * ⚠️ Depuis la fusion tri/regroupement du 2026-09-27, le tableau s'ouvre
- * groupé « Par priorité » : chaque groupe ajoute une ligne d'en-tête
- * (« Replier ou déplier « P1 · Critique » »). `tbody tr` les comptait.
+ * ⚠️ Le tableau s'ouvre groupé par échéance : chaque groupe ajoute une ligne
+ * d'en-tête (« Replier ou déplier « En retard » »). `tbody tr` les compterait.
  */
 const taskRows = (page: Page) =>
   page.locator('tbody tr').filter({ has: page.getByRole('button', { name: /^actions pour (?!la liste )/i }) });
 
 test.describe('Entreprise — onglet Tâches (démo)', () => {
   test.describe.configure({ timeout: 120_000 });
-  // 🔴 Ces cas mesurent le TABLEAU (en-têtes, tri, colonne PROJET). Depuis la
+  // 🔴 Ces cas mesurent le TABLEAU (en-têtes, tri, colonnes). Depuis la
   // refonte mobile (29ceaa6c, 2026-10-11), un téléphone affiche une liste de
   // cartes (MobileTeamTaskList) : sans cette largeur, le project mobile-safari
   // cherchait des en-têtes qui n'y existent plus (14 échecs). On garde la
@@ -40,11 +39,14 @@ test.describe('Entreprise — onglet Tâches (démo)', () => {
 
     await openOrgSection(page, /^tâches/i);
     await page.waitForURL(/\/entreprise\/tasks/);
-    await expect(page.getByRole('columnheader', { name: 'PROJET', exact: true })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('columnheader', { name: /nom de la tâche/i })).toBeVisible({ timeout: 15_000 });
 
     const rows = taskRows(page);
     await expect(rows.first()).toBeVisible({ timeout: 15_000 });
     const totalCount = await rows.count();
+
+    // Au repos la liste n'affiche aucune pastille : elles sont dans le panneau.
+    await page.getByRole('button', { name: /^filtres( \d+)?$/i }).click();
 
     // Seed « Revue du vendredi » : une liste d'organisation. Sur desktop, son
     // compteur est dans son nom accessible (« Revue du vendredi 3 ») ; sous
@@ -136,7 +138,7 @@ test.describe('Entreprise — onglet Tâches (démo)', () => {
     await navTo(page, /entreprise/i, /\/entreprise/);
     await openOrgSection(page, /^tâches/i);
     await page.waitForURL(/\/entreprise\/tasks/);
-    await expect(page.getByRole('columnheader', { name: 'PROJET', exact: true })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('columnheader', { name: /nom de la tâche/i })).toBeVisible({ timeout: 15_000 });
 
     // ⚠️ On suit la ligne de CETTE tâche, plus un nombre de `tbody tr` : les
     // en-têtes de groupe y entrent, et le tableau (virtualisé) se remplit par

@@ -6,7 +6,7 @@ import {
 const BASE: OrgTaskFilters = {
   team: '', assignee: null, project: null, status: 'open', q: '',
   priorities: [], dueFrom: '', dueTo: '', noDue: false, category: null,
-  group: 'priority', blocked: false,
+  group: 'deadline', blocked: false,
 };
 
 describe('task-filters — filtre « bloquée » (fBlocked)', () => {

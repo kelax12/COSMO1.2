@@ -43,7 +43,7 @@ interface TeamTasksTableProps {
   onSort: (field: 'name' | 'priority' | 'deadline' | 'estimatedTime') => void;
 }
 
-const ESTIMATED_ROW = 63;
+const ESTIMATED_ROW = 47;
 const NO_STATUSES: ProjectStatus[] = [];
 
 const TeamTasksTable = ({
@@ -100,17 +100,17 @@ const TeamTasksTable = ({
 
   return (
     <div ref={tableRef} data-guide-id="tasks-list" className="table-container shadow-sm overflow-x-auto">
-      <table className="data-table data-table--plain data-table--compact w-full" style={{ minWidth: `${560 + columns.length * 110}px` }} aria-label={pf.t('taskTable.tableAria')} aria-rowcount={lines.length}>
+      <table className="data-table data-table--plain data-table--compact w-full [&_th]:!px-2 [&_td]:!px-2" style={{ minWidth: `${560 + columns.length * 110}px` }} aria-label={pf.t('taskTable.tableAria')} aria-rowcount={lines.length}>
         <thead>
           <tr>
+            <th className={th} style={{ width: '40px' }}><span className="sr-only">{t('projects.selectMode')}</span></th>
             <th className={th} style={{ width: '40px' }}><span className="sr-only">{t('projects.tasksTabColComplete')}</span></th>
-            <th className={th} style={{ width: '48px' }}><span className="sr-only">{t('projects.tasksTabColProjectColor')}</span></th>
             {sortable('name', t('projects.tasksTabColName'), th)}
+            {show('deadline') && sortable('deadline', t('projects.tasksTabColDeadline'), th, '130px')}
             {show('project') && <th className={th} style={{ width: '160px' }}>{t('projects.tasksTabColProject')}</th>}
             {show('status') && <th className={th} style={{ width: '140px' }}>{t('projects.tasksTabColStatus')}</th>}
             {show('assignees') && <th className={th} style={{ width: '150px' }}>{pf.t('taskTable.colAssignees')}</th>}
-            {show('priority') && sortable('priority', t('projects.tasksTabColPriority'), 'text-center px-1 py-2 whitespace-nowrap', '80px')}
-            {show('deadline') && sortable('deadline', t('projects.tasksTabColDeadline'), th, '130px')}
+            {show('priority') && sortable('priority', t('projects.tasksTabColPriority'), th, '130px')}
             {show('duration') && sortable('estimatedTime', t('projects.tasksTabColDuration'), 'text-center px-1 py-2 whitespace-nowrap', '80px')}
             {show('category') && <th className={th} style={{ width: '160px' }}>{pf.t('taskTable.colCategory')}</th>}
             <th className="text-center px-1 py-2 whitespace-nowrap" style={{ width: '70px' }}>{t('projects.tasksTabColActions')}</th>

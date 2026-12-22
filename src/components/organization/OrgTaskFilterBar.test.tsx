@@ -22,7 +22,7 @@ vi.mock('@/lib/hooks/use-mobile', () => ({ useIsMobile: () => false }));
 
 const base: OrgTaskFilters = {
   team: '', assignee: null, project: null, status: 'all', q: '',
-  priorities: [], dueFrom: '', dueTo: '', noDue: false, category: null, group: 'priority', blocked: false,
+  priorities: [], dueFrom: '', dueTo: '', noDue: false, category: null, group: 'deadline', blocked: false,
 };
 
 const renderBar = (status: TaskStatusFilter) => {
@@ -109,7 +109,7 @@ describe("task-filters — attributs de la tâche (audit 2026-09-24)", () => {
     const f = readTaskFilters(new URLSearchParams('?fPrio=0,9,x,2&fDueFrom=hier&fGroup=drop'), 'all');
     expect(f.priorities).toEqual([2]);
     expect(f.dueFrom).toBe('');
-    expect(f.group).toBe('priority');
+    expect(f.group).toBe('deadline');
   });
 
   it('matchesAttributes : bornes incluses, sans échéance exclue d une plage', () => {
