@@ -61,7 +61,7 @@ export function resolveInitialTheme(): Theme {
 }
 
 /**
- * Thème imposé par un point d'entrée (démo perso, inscription, outils : en clair) :
+ * Thème imposé par un point d'entrée (démos, inscription, outils : en clair) :
  * appliqué tout de suite et enregistré, pour que l'app s'ouvre dessus.
  */
 export function enterWithTheme(theme: Theme): void {
@@ -71,19 +71,6 @@ export function enterWithTheme(theme: Theme): void {
   } catch {
     /* localStorage inaccessible : le thème vaut pour la session en cours */
   }
-}
-
-/**
- * Comme `enterWithTheme`, mais un thème déjà enregistré est respecté : le point
- * d'entrée ne propose son thème qu'à qui n'en a pas (démo entreprise, en clair).
- */
-export function enterWithDefaultTheme(theme: Theme): void {
-  try {
-    if (isTheme(localStorage.getItem(THEME_STORAGE_KEY))) return;
-  } catch {
-    /* localStorage inaccessible : rien à respecter */
-  }
-  enterWithTheme(theme);
 }
 
 /**

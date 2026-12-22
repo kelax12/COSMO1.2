@@ -3,7 +3,12 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { afterEach } from 'vitest';
 import type { OrgMember } from '@/modules/organizations';
+import { useContext } from 'react';
+import { ApercuToolbarLead } from '@/components/organization/apercu-toolbar-lead';
 import OrgWelcomeGate from './OrgWelcomeGate';
+
+/** La barre de l'Aperçu, réduite à l'emplacement qui reçoit le lien. */
+const Toolbar = () => <div data-testid="barre">{useContext(ApercuToolbarLead)}</div>;
 
 vi.mock('./OrgWelcomeVideo', () => ({
   default: ({ onClose }: { onClose: () => void }) => (
@@ -18,8 +23,10 @@ const gate = (isDemo: boolean) =>
   render(
     <OrgWelcomeGate
       orgId="o1" orgName="Nova" userId="u1" members={members} isDemo={isDemo}
-      arrivedBare hasEntityParam={false} onOverview
-    />,
+      arrivedBare hasEntityParam={false}
+    >
+      <Toolbar />
+    </OrgWelcomeGate>,
   );
 const LINK = { name: 'Voir la vidéo de présentation' };
 
@@ -30,6 +37,7 @@ describe('OrgWelcomeGate', () => {
   it('démo : rien ne s’ouvre seul, le lien lance la vidéo', async () => {
     gate(true);
     expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByTestId('barre').contains(screen.getByRole('button', LINK))).toBe(true);
     fireEvent.click(screen.getByRole('button', LINK));
     expect(await screen.findByRole('dialog')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'fermer' }));

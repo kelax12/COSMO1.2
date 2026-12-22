@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion, type InertiaOptions } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Check, LayoutGrid, LayoutTemplate, Pencil, Plus, RotateCcw, Undo2, X } from 'lucide-react';
 import { useT } from '@/i18n/useT';
+import { ToolbarRow } from './apercu-toolbar-lead';
 import {
   SIZE_SPAN_CLASS,
   WIDGET_DEFS,
@@ -180,7 +181,7 @@ const ApercuWidgetGrid = <Id extends string>({ layout: saved, onChange: save, re
   const toolbarButton = 'min-h-touch inline-flex items-center gap-1.5 px-3.5 rounded-xl text-sm font-semibold';
 
   const toolbar = (
-        <div className="flex flex-wrap items-center justify-end gap-2 min-h-touch">
+        <ToolbarRow editing={editing}>
           <AnimatePresence mode="popLayout" initial={false}>
             {editing ? (
               [
@@ -271,7 +272,7 @@ const ApercuWidgetGrid = <Id extends string>({ layout: saved, onChange: save, re
               </motion.button>
             )}
           </AnimatePresence>
-        </div>
+        </ToolbarRow>
   );
 
   return (

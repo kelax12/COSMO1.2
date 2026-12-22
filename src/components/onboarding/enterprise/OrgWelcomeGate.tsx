@@ -1,5 +1,6 @@
-import { Suspense, useState } from 'react';
+import { Suspense, useState, type ReactNode } from 'react';
 import { PlayCircle } from 'lucide-react';
+import { ApercuToolbarLead } from '@/components/organization/apercu-toolbar-lead';
 import type { OrgMember } from '@/modules/organizations';
 import { useT } from '@/i18n/useT';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
@@ -16,8 +17,8 @@ interface OrgWelcomeGateProps {
   /** Arrivée sans aucun paramètre d'URL, décidée à l'arrivée. */
   arrivedBare: boolean;
   hasEntityParam: boolean;
-  /** Le lien de la démo n'est posé que sur l'Aperçu. */
-  onOverview: boolean;
+  /** La page : le lien de la démo s'y pose dans la barre de l'Aperçu. */
+  children: ReactNode;
 }
 
 /**
@@ -25,10 +26,11 @@ interface OrgWelcomeGateProps {
  *
  * Entreprise réelle : au premier passage, ouverte d'elle-même, une fois par
  * entreprise et par appareil. Démo : jamais d'elle-même (le produit d'abord),
- * un lien discret sur l'Aperçu la lance.
+ * un lien discret dans la barre de l'Aperçu (à gauche de « Modifier ») la lance.
+ * Sous `sm`, l'icône seule.
  */
 const OrgWelcomeGate = ({
-  orgId, orgName, userId, members, isDemo, arrivedBare, hasEntityParam, onOverview,
+  orgId, orgName, userId, members, isDemo, arrivedBare, hasEntityParam, children,
 }: OrgWelcomeGateProps) => {
   const { t } = useT('orgAdmin');
   const [closed, setClosed] = useState(false);
@@ -36,20 +38,21 @@ const OrgWelcomeGate = ({
   const firstVisit = !isDemo && arrivedBare && !closed && !hasEntityParam
     && joinedSinceWelcome(members, userId) && !readMemberWelcomeSeen(orgId, userId);
 
+  const link = isDemo && (
+    <button
+      type="button"
+      onClick={() => setRequested(true)}
+      aria-label={t('page.demoVideoLink')}
+      className="min-h-touch min-w-touch inline-flex items-center justify-center gap-1.5 rounded-xl px-2 text-sm text-[rgb(var(--color-text-secondary))] underline-offset-4 hover:text-[rgb(var(--color-text-primary))] hover:underline"
+    >
+      <PlayCircle size={15} aria-hidden="true" />
+      <span className="hidden sm:inline">{t('page.demoVideoLink')}</span>
+    </button>
+  );
+
   return (
     <>
-      {isDemo && onOverview && (
-        <div className="flex justify-end">
-          <button
-            type="button"
-            onClick={() => setRequested(true)}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm text-[rgb(var(--color-text-secondary))] underline-offset-4 hover:text-[rgb(var(--color-text-primary))] hover:underline"
-          >
-            <PlayCircle size={15} aria-hidden="true" />
-            {t('page.demoVideoLink')}
-          </button>
-        </div>
-      )}
+      <ApercuToolbarLead.Provider value={link || null}>{children}</ApercuToolbarLead.Provider>
       {(requested || firstVisit) && (
         <Suspense fallback={null}>
           <OrgWelcomeVideo

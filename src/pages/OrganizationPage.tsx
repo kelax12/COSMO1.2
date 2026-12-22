@@ -458,14 +458,6 @@ function OrgWorkspace({ org: myOrg, user, urlTab, teamId, setTab, isDemo, arrive
         showSeatsFull={seatsFull && !overQuota}
       />
 
-      {/* Vidéo d'accueil : d'elle-même en entreprise réelle, sur lien en démo. */}
-      {userId && (
-        <OrgWelcomeGate
-          orgId={myOrg.id} orgName={myOrg.name} userId={userId} members={members} isDemo={isDemo}
-          arrivedBare={arrivedBare} hasEntityParam={hasEntityParam} onOverview={tab === 'overview' && !sectionLocked}
-        />
-      )}
-
       {/* Mobile : la section courante devient un sélecteur (maquette M1).
           Desktop : la navigation vit à droite, dans `OrgSideNav`. */}
       <OrgSectionSwitcher
@@ -478,6 +470,11 @@ function OrgWorkspace({ org: myOrg, user, urlTab, teamId, setTab, isDemo, arrive
           de l'onglet Tâches ressemble à sa table, celui des Statistiques à ses
           tuiles. Un fallback générique pour tous aurait fait clignoter une
           forme qui n'est pas celle qui arrive. */}
+      {/* Vidéo d'accueil : d'elle-même en entreprise réelle, sur lien en démo. */}
+      <OrgWelcomeGate
+        orgId={myOrg.id} orgName={myOrg.name} userId={userId ?? ''} members={members} isDemo={isDemo}
+        arrivedBare={arrivedBare} hasEntityParam={hasEntityParam}
+      >
       <Suspense fallback={tabFallback(tab, tOrgAdmin)}>
       {sectionLocked ? (
         <OrgOverQuotaLock
@@ -493,6 +490,7 @@ function OrgWorkspace({ org: myOrg, user, urlTab, teamId, setTab, isDemo, arrive
         <OrgSectionContent tab={tab} ctx={w} setTab={setTab} />
       )}
       </Suspense>
+      </OrgWelcomeGate>
 
       {/* Desktop : la navigation vit à DROITE, hors de la zone qui défile.
           Rendue par portail dans l'emplacement de `Layout`, donc sa place
