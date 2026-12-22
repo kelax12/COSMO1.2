@@ -175,25 +175,9 @@ const TeamOKRTab = ({ orgId }: TeamOKRTabProps) => {
 
   return (
     <div className="space-y-4">
-      {/* La catégorie se filtre dans la barre de pastilles ci-dessous ;
-          sa gestion vit dans Paramètres → Catégories (M13). */}
-      <div className="flex items-start justify-end gap-3 flex-wrap">
-        <PermissionGate reason={hints.deniedReason('okr.create')}>
-          <button
-            type="button"
-            onClick={() => setShowCreate(true)}
-            data-guide-id="okr-new"
-            // Maquette 259 : sur mobile, un « + » seul, nommé pour les lecteurs d'écran.
-            aria-label={tOrgAdmin('okrTab.newObjective')}
-            className="shrink-0 inline-flex items-center justify-center gap-1.5 h-9 max-md:w-9 max-md:px-0 max-md:rounded-xl px-3 rounded-lg bg-[rgb(var(--color-accent-solid))] hover:bg-[rgb(var(--color-accent-solid-hover))] text-sm font-semibold text-[rgb(var(--color-accent-solid-foreground))] shadow-sm transition-colors"
-          >
-            <Plus size={15} aria-hidden="true" /> <span className="max-md:hidden">{tOrgAdmin('okrTab.newObjective')}</span>
-          </button>
-        </PermissionGate>
-      </div>
-
-      {/* Filtres et corbeille des objectifs (mig. 193). */}
-      <div className="flex items-center justify-between gap-3 flex-wrap">
+      {/* Filtres, corbeille (mig. 193) et création sur une ligne. La gestion des
+          catégories vit dans Paramètres → Catégories (M13). */}
+      <div className="flex items-start justify-between gap-3">
         <OkrFilterBar
           filters={okrFilters}
           setFilters={setOkrFilters}
@@ -206,7 +190,21 @@ const TeamOKRTab = ({ orgId }: TeamOKRTabProps) => {
           period={okrFilters.period}
           setPeriod={(period) => setOkrFilters({ period })}
         />
-        <TeamTrashDialog orgId={orgId} projects={allProjects} members={members} />
+        <div className="shrink-0 flex items-center gap-2">
+          <TeamTrashDialog orgId={orgId} projects={allProjects} members={members} />
+          <PermissionGate reason={hints.deniedReason('okr.create')}>
+            <button
+              type="button"
+              onClick={() => setShowCreate(true)}
+              data-guide-id="okr-new"
+              // Maquette 259 : sur mobile, un « + » seul, nommé pour les lecteurs d'écran.
+              aria-label={tOrgAdmin('okrTab.newObjective')}
+              className="shrink-0 inline-flex items-center justify-center gap-1.5 h-9 max-md:h-11 max-md:w-11 max-md:px-0 max-md:rounded-xl px-3 rounded-lg bg-[rgb(var(--color-accent-solid))] hover:bg-[rgb(var(--color-accent-solid-hover))] text-sm font-semibold text-[rgb(var(--color-accent-solid-foreground))] shadow-sm transition-colors"
+            >
+              <Plus size={15} aria-hidden="true" /> <span className="max-md:hidden">{tOrgAdmin('okrTab.newObjective')}</span>
+            </button>
+          </PermissionGate>
+        </div>
       </div>
 
       {okrs.length === 0 ? (
