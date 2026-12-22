@@ -82,16 +82,16 @@ interface TeamTaskModalProps {
 }
 
 /**
- * Bascule assignés/commentaires : panneaux latéraux dès `lg` (1024px), sinon
+ * Bascule assignés/commentaires : panneaux latéraux dès 1216px (la largeur des trois panneaux et de leurs marges), sinon
  * repliés dans le modal. Un SEUL point de montage, jamais un rendu CSS
  * dupliqué : un brouillon de commentaire se perdrait en changeant de largeur.
  */
 function useIsWide() {
   const [isWide, setIsWide] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches,
+    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1216px)').matches,
   );
   useEffect(() => {
-    const mql = window.matchMedia('(min-width: 1024px)');
+    const mql = window.matchMedia('(min-width: 1216px)');
     const onChange = () => setIsWide(mql.matches);
     mql.addEventListener('change', onChange);
     return () => mql.removeEventListener('change', onChange);

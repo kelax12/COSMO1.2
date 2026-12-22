@@ -100,7 +100,7 @@ const TaskCommentsSection = ({ taskId, members, currentUserId, autoSubmitDraft, 
   };
 
   return (
-    <div className="flex flex-col h-full min-h-0 mt-5">
+    <div className="flex flex-col min-[1216px]:h-full min-h-0 mt-5">
       <h3 className="text-sm font-semibold mb-3 shrink-0" style={{ color: 'rgb(var(--color-text-secondary))' }}>
         Commentaires{comments.length > 0 ? ` (${comments.length})` : ''}
       </h3>

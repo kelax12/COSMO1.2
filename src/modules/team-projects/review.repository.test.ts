@@ -73,7 +73,7 @@ describe('démo', () => {
       ...before, status, completed: accept, completedAt: accept ? expect.any(String) : null, updatedAt: expect.any(String),
     });
     const log = JSON.parse(localStorage.getItem(TEAM_TASK_ACTIVITY_STORAGE_KEY)!) as TeamTaskActivity[];
-    expect(log.at(-1)).toMatchObject({ taskId: before.id, actorId: DEMO_USER_ID, field: 'status', oldValue: 'review', newValue: status });
+    expect(log[log.length - 1]).toMatchObject({ taskId: before.id, actorId: DEMO_USER_ID, field: 'status', oldValue: 'review', newValue: status });
   });
 
   it('refuse à un autre que le validateur', async () => {

@@ -175,9 +175,9 @@ const TeamPage = ({ orgId, teamId, members, currentUserId, isAdmin }: TeamPagePr
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] items-start">
         <div className={`${cardClass} overflow-hidden`}>
             <header className="p-6 border-b border-[rgb(var(--color-border))]">
-              <div className="flex items-start gap-4">
+              <div className="flex flex-wrap items-start gap-4">
                 <span className="mt-2.5 w-4 h-4 rounded-full shrink-0" style={{ backgroundColor: projectColorHex(team.color) }} aria-hidden="true" />
-                <div className="flex-1 min-w-0">
+                <div className="flex-1 min-w-0 md:min-w-[14rem]">
                   <h2 className="text-2xl font-bold text-[rgb(var(--color-text-primary))] break-words">{team.name}</h2>
                   <p className="mt-0.5 text-sm text-[rgb(var(--color-text-muted))]">
                     {tp('team.memberCount', teamMemberships.length)} · {tp('team.projectCount', activeProjects.length)}

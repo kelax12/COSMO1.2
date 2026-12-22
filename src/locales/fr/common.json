@@ -59,6 +59,7 @@
       "orgNotification_many": "{{count}} de notifications entreprise",
       "orgNotification_other": "{{count}} notifications entreprise",
       "decision_one": "{{count}} décision vous attend",
+      "decision_many": "{{count}} décisions vous attendent",
       "decision_other": "{{count}} décisions vous attendent",
       "orgNews": "Nouveautés dans l’espace entreprise",
       "inbox_one": "{{count}} élément en attente",

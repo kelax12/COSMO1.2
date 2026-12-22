@@ -71,18 +71,3 @@ export const useTeamProjectTaskStats = (orgId: string | undefined) => {
     staleTime: 1000 * 30,
   });
 };
-
-/**
- * Charge et retards par personne, comptés par le serveur (mig. 191) : une
- * lecture pour tout l'annuaire. Sous la clé des tâches, donc invalidée avec elles.
- */
-export const useTeamMemberWorkload = (orgId: string | undefined, options?: { enabled?: boolean }) => {
-  const repository = useRepo();
-  const today = todayKeyInTz();
-  return useQuery({
-    queryKey: [...teamProjectKeys.tasks(orgId ?? ''), 'member-workload', today],
-    queryFn: () => repository.getMemberWorkload(orgId as string, today),
-    enabled: !!orgId && (options?.enabled ?? true),
-    staleTime: 1000 * 30,
-  });
-};
