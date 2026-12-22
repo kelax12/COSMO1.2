@@ -18,7 +18,6 @@
 import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router';
 import { deadlineDayKey } from '@/lib/deadline';
-import { addDaysToKey } from '@/lib/timezone';
 import type { TaskStatusFilter } from './team-projects.helpers';
 
 export const TASK_STATUS_FILTERS: readonly TaskStatusFilter[] = ['open', 'overdue', 'doneThisWeek', 'all'];
@@ -67,19 +66,18 @@ export const isGroupableSort = (c: TaskSortCriterion): boolean => (GROUPABLE_SOR
  * « Cette semaine » : d'aujourd'hui à J+6, la règle de « Mes tâches »
  * (`horizonOf`) et du préréglage du même nom (`FilterPresets.in6Days`).
  */
-export const DEADLINE_BUCKETS = ['overdue', 'thisWeek', 'later', 'noDue'] as const;
-export type DeadlineBucket = typeof DEADLINE_BUCKETS[number];
+/** Groupes d'échéance hors jour précis ; tout autre groupe est la clé du jour (`2026-12-24`). */
+export type DeadlineGroup = 'overdue' | 'noDue' | (string & {});
 
 /**
- * Bucket d'une échéance par rapport à `todayIso`, le jour vécu par la personne
+ * Groupe d'une échéance par rapport à `todayIso`, le jour vécu par la personne
  * (`todayKeyInTz()`). Des clés de jour seulement : aucun instant, donc ni heure
  * d'été ni fuseau dans la comparaison.
  */
-export function deadlineBucketOf(deadline: string | undefined, todayIso: string): DeadlineBucket {
+export function deadlineGroupOf(deadline: string | undefined, todayIso: string): DeadlineGroup {
   if (!deadline) return 'noDue';
   const day = deadlineDayKey(deadline);
-  if (day < todayIso) return 'overdue';
-  return day <= addDaysToKey(todayIso, 6) ? 'thisWeek' : 'later';
+  return day < todayIso ? 'overdue' : day;
 }
 
 export const TASK_FILTER_PARAMS = {

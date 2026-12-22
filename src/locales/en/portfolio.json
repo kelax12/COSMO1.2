@@ -305,6 +305,8 @@
     "groupPriority": "By priority",
     "groupUnassigned": "Unassigned",
     "groupNoCategory": "No category",
+    "colGroup": "Group",
+    "priorityGroup": "Priority {{level}}",
     "groupToggle": "Collapse or expand \"{{name}}\"",
     "export": "Export",
     "exportAria": "Export the displayed tasks as CSV",

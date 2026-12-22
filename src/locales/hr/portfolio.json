@@ -313,6 +313,8 @@
     "groupPriority": "Po prioritetu",
     "groupUnassigned": "Nedodijeljeno",
     "groupNoCategory": "Bez kategorije",
+    "colGroup": "Grupa",
+    "priorityGroup": "Prioritet {{level}}",
     "groupToggle": "Sklopite ili proširite „{{name}}“",
     "export": "Izvoz",
     "exportAria": "Izvezite prikazane zadatke kao CSV",

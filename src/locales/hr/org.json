@@ -222,8 +222,6 @@
     "tasksTabSortDesc": "Silazni redoslijed",
     "deadlineGroupOverdue": "Kasni",
     "deadlineGroupToday": "Danas",
-    "deadlineGroupThisWeek": "Ovaj tjedan",
-    "deadlineGroupLater": "Kasnije",
     "deadlineGroupNoDue": "Bez roka",
     "tasksTabNewTask": "Novi zadatak",
     "tasksTabShown_one": "Prikazano zadataka: {{count}} od {{total}}",

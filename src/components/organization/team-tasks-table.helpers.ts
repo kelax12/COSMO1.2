@@ -6,7 +6,7 @@
 
 import type { TeamTask } from '@/modules/team-projects';
 import { todayKeyInTz } from '@/lib/timezone';
-import { isGroupableSort, deadlineBucketOf, DEADLINE_BUCKETS, type TaskSortCriterion } from './task-filters';
+import { isGroupableSort, deadlineGroupOf, type TaskSortCriterion } from './task-filters';
 import { STATUS_ORDER } from './team-projects.helpers';
 import { categoryPath, formatPath, type TeamCategory } from '@/modules/team-categories';
 
@@ -68,7 +68,7 @@ export const UNASSIGNED_GROUP = '__none__';
  * autres regroupements sont des partitions.
  *
  * Ordre des groupes : celui du flux pour les statuts, P1→P5 pour les
- * priorités, en retard→sans date pour l'échéance, `orderOf` (le nom) pour
+ * priorités, en retard, puis jour par jour, puis sans date pour l'échéance, `orderOf` (le nom) pour
  * projets et personnes, « personne » en dernier.
  */
 export function groupTasks(
@@ -76,6 +76,7 @@ export function groupTasks(
   by: TaskSortCriterion,
   orderOf: (key: string) => string = (k) => k,
   todayIso: string = todayIsoDefault(),
+  descending = false,
 ): TaskGroup[] {
   if (!isGroupableSort(by)) return [{ key: 'all', tasks: [...tasks] }];
   const groups = new Map<string, TeamTask[]>();
@@ -88,20 +89,28 @@ export function groupTasks(
     if (by === 'project') push(task.projectId, task);
     else if (by === 'status') push(task.status, task);
     else if (by === 'priority') push(String(task.priority), task);
-    else if (by === 'deadline') push(deadlineBucketOf(task.deadline, todayIso), task);
+    else if (by === 'deadline') push(deadlineGroupOf(task.deadline, todayIso), task);
     else if (task.assigneeIds.length === 0) push(UNASSIGNED_GROUP, task);
     else for (const id of task.assigneeIds) push(id, task);
   }
   const keys = [...groups.keys()];
   if (by === 'status') keys.sort((a, b) => STATUS_ORDER.indexOf(a as TeamTask['status']) - STATUS_ORDER.indexOf(b as TeamTask['status']));
   else if (by === 'priority') keys.sort((a, b) => Number(a) - Number(b));
-  else if (by === 'deadline') keys.sort((a, b) => DEADLINE_BUCKETS.indexOf(a as typeof DEADLINE_BUCKETS[number]) - DEADLINE_BUCKETS.indexOf(b as typeof DEADLINE_BUCKETS[number]));
+  else if (by === 'deadline') {
+    const rank = (k: string) => (k === 'overdue' ? 0 : k === 'noDue' ? 2 : 1);
+    keys.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+  }
   else {
     keys.sort((a, b) => {
       if (a === UNASSIGNED_GROUP) return 1;
       if (b === UNASSIGNED_GROUP) return -1;
       return orderOf(a).localeCompare(orderOf(b));
     });
+  }
+  if (descending) {
+    // Le sens du tri vaut aussi pour les groupes ; « sans date » et « personne » restent en dernier.
+    const isLast = (k: string) => k === UNASSIGNED_GROUP || (by === 'deadline' && k === 'noDue');
+    keys.reverse().sort((a, b) => Number(isLast(a)) - Number(isLast(b)));
   }
   return keys.map((key) => ({ key, tasks: groups.get(key) ?? [] }));
 }
@@ -121,6 +130,32 @@ export function flattenGroups(groups: readonly TaskGroup[], grouped: boolean, co
     // figurer deux fois, et React exige des clés uniques.
     for (const task of g.tasks) out.push({ kind: 'task', key: `${g.key}:${task.id}`, task });
   }
+  return out;
+}
+
+/**
+ * Lignes du tableau de bureau : le titre du groupe vit dans la MARGE, sur sa
+ * première tâche. Il n'a de ligne à lui que replié ; un vide sépare les groupes.
+ */
+export type TaskTableRow =
+  | { kind: 'gap'; key: string }
+  | { kind: 'group'; key: string; count: number }
+  | { kind: 'task'; key: string; task: TeamTask; lead?: { key: string; count: number }; first: boolean; last: boolean };
+
+export function marginRows(lines: readonly TaskTableLine[]): TaskTableRow[] {
+  const out: TaskTableRow[] = [];
+  let lead: { key: string; count: number } | undefined;
+  lines.forEach((line, i) => {
+    if (line.kind === 'group') {
+      if (i > 0) out.push({ kind: 'gap', key: `gap:${line.key}` });
+      if (line.collapsed) out.push({ kind: 'group', key: line.key, count: line.count });
+      lead = line.collapsed ? undefined : { key: line.key, count: line.count };
+      return;
+    }
+    const next = lines[i + 1];
+    out.push({ kind: 'task', key: line.key, task: line.task, lead, first: i === 0 || lead !== undefined, last: !next || next.kind === 'group' });
+    lead = undefined;
+  });
   return out;
 }
 

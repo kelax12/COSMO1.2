@@ -1,53 +1,49 @@
-import { TriangleAlert } from 'lucide-react';
-import type { StuckBlock } from './report-insights.text';
+import type { StuckRow } from './report-insights.text';
 
-const muted = 'text-[rgb(var(--color-text-muted))]';
-const primary = 'text-[rgb(var(--color-text-primary))]';
+const DOT: Record<StuckRow['kind'], string> = { blocked: 'bg-red-600', validation: 'bg-violet-500' };
 
 interface ReportStuckBlockProps {
   title: string;
-  note: string;
-  blocks: StuckBlock[];
-  /** Mesures écartées faute de pouvoir les calculer sur toutes les tâches. */
-  warning: string | null;
+  rows: StuckRow[];
+  /** Ce que veut dire chaque couleur. */
+  legend: Record<StuckRow['kind'], string>;
+  /** Tâches au-delà de celles montrées. */
+  more: string | null;
+  empty: string;
 }
 
-/** « Ce qui coince » : une ligne par mesure, ses tâches les plus anciennes dessous. */
-const ReportStuckBlock = ({ title, note, blocks, warning }: ReportStuckBlockProps) => {
-  if (blocks.length === 0 && !warning) return null;
+/** « Ce qui bloque » : une ligne par tâche, la plus ancienne en tête, la barre dit depuis quand. */
+const ReportStuckBlock = ({ title, rows, legend, more, empty }: ReportStuckBlockProps) => {
+  const max = Math.max(1, ...rows.map((r) => r.days ?? 0));
   return (
-    <section
-      aria-labelledby="report-stuck-title"
-      className="rounded-2xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] p-4 md:p-5"
-    >
-      <h3 id="report-stuck-title" className={`flex items-center gap-2 text-sm font-bold ${primary}`}>
-        <TriangleAlert size={16} aria-hidden="true" className={muted} />
-        {title}
-      </h3>
-      <p className={`text-xs mt-1 mb-2 ${muted}`}>{note}</p>
-      <ul className="divide-y divide-[rgb(var(--color-border))]">
-        {blocks.map((block) => (
-          <li key={block.key} className="py-3">
-            <div className="flex items-baseline justify-between gap-3">
-              <h4 className={`text-sm font-semibold min-w-0 ${primary}`}>{block.title}</h4>
-              <span className={`shrink-0 text-sm font-bold tabular-nums ${primary}`}>{block.value}</span>
-            </div>
-            {block.detail && <p className={`text-xs mt-0.5 ${muted}`}>{block.detail}</p>}
-            {block.items.length > 0 && (
-              <ul className="mt-1.5 space-y-1">
-                {block.items.map((i) => (
-                  <li key={i.id} className="flex flex-col md:flex-row md:items-baseline md:justify-between md:gap-3 text-sm">
-                    <span className={`min-w-0 break-words ${primary}`}>{i.name}</span>
-                    <span className={`md:shrink-0 text-xs ${muted}`}>{i.meta}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {block.more && <p className={`text-xs mt-1 ${muted}`}>{block.more}</p>}
-          </li>
-        ))}
-      </ul>
-      {warning && <p className={`text-xs ${muted}`}>{warning}</p>}
+    <section aria-labelledby="report-stuck-title" className="rounded-2xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] p-4 md:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <h3 id="report-stuck-title" className="text-base font-semibold text-[rgb(var(--color-text-primary))]">{title}</h3>
+        {rows.length > 0 && (
+          <span className="flex gap-4 text-label text-[rgb(var(--color-text-muted))]" aria-hidden="true">
+            {(['blocked', 'validation'] as const).filter((k) => rows.some((r) => r.kind === k)).map((k) => (
+              <span key={k} className="inline-flex items-center gap-1.5"><span className={`w-2 h-2 rounded-full ${DOT[k]}`} />{legend[k]}</span>
+            ))}
+          </span>
+        )}
+      </div>
+      {rows.length === 0 ? <p className="text-sm text-[rgb(var(--color-text-muted))]">{empty}</p> : (
+        <ul className="divide-y divide-[rgb(var(--color-border-muted))]">
+          {rows.map((r) => (
+            <li key={`${r.kind}:${r.id}`} className="grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_9rem] items-center gap-x-4 gap-y-1.5 py-2.5">
+              <span className="min-w-0">
+                <span className="block text-sm font-medium break-words text-[rgb(var(--color-text-primary))]">{r.name}</span>
+                <span className="block text-label text-[rgb(var(--color-text-muted))]"><span className="sr-only">{legend[r.kind]}, </span>{r.project}</span>
+              </span>
+              <span className="max-md:order-last max-md:col-span-2 h-2 rounded-full bg-[rgb(var(--color-hover))] overflow-hidden" aria-hidden="true">
+                <span className={`block h-full rounded-full ${DOT[r.kind]}`} style={{ width: `${Math.max(3, ((r.days ?? 0) / max) * 100)}%` }} />
+              </span>
+              <span className="text-sm text-right tabular-nums text-[rgb(var(--color-text-primary))]">{r.since}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {more && <p className="mt-2 text-label text-[rgb(var(--color-text-muted))]">{more}</p>}
     </section>
   );
 };

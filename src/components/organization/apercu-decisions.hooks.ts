@@ -1,18 +1,15 @@
 // La lecture de « À décider ». Mêmes clés React Query que l'Aperçu : appelée
 // ailleurs (navigation), elle ne relit rien de plus sur cet écran.
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from 'react';
-import { startOfDay, subDays } from 'date-fns';
-import { useCanDecideAsValidator, useTeamProjectMembers, useTeamProjects, useTeamTaskDependencies, useTeamTaskSlice, type TeamTask } from '@/modules/team-projects';
+import { useCanDecideAsValidator, useTeamProjectMembers, useTeamTaskSlice, type TeamTask } from '@/modules/team-projects';
 import { useMyOrgPermissions, useOrgJoinRequests, useOrgMembers, useOrgNotifications } from '@/modules/organizations';
 import { useAbsenceCoverRequests } from '@/modules/org-absences';
 import { canDecideReview, listDecisions, type Decision } from './apercu-decisions';
-import { dependentIdsOf, unreadMentions } from './my-work.helpers';
-import { sortOpenTasks } from './team-projects.helpers';
+import { unreadMentions } from './my-work.helpers';
 
 // Lignes traitées pendant cette visite : elles quittent la liste ET le compte
 // tout de suite, et y reviennent si le serveur refuse ou sur « Annuler ».
-// En mémoire seulement : une tâche reportée qui en retient encore d'autres
-// revient au prochain chargement.
+// En mémoire seulement.
 let settled: ReadonlySet<string> = new Set();
 const listeners = new Set<() => void>();
 const publish = (next: ReadonlySet<string>) => {
@@ -38,21 +35,13 @@ export interface ApercuDecisions {
 
 export function useApercuDecisions(orgId: string, currentUserId: string | undefined): ApercuDecisions {
   const me = currentUserId ?? '';
-  const workingSince = useMemo(() => startOfDay(subDays(new Date(), 30)).toISOString(), []);
   const { data: members = [] } = useOrgMembers(orgId || undefined);
   const isAdmin = members.some((m) => m.userId === me && m.role === 'admin');
-  const { data: projects = [], isLoading: loadingProjects } = useTeamProjects(orgId);
-  const { data: mine = [], isLoading: loadingMine } = useTeamTaskSlice(
-    orgId,
-    { assigneeId: me, openOrCompletedSince: workingSince },
-    { live: true, enabled: !!me && !!orgId },
-  );
   const { data: toValidate = [], isLoading: loadingReviews } = useTeamTaskSlice(
     orgId,
     { validatorId: me, status: 'review', limit: 50 },
     { enabled: !!me && !!orgId },
   );
-  const { data: deps = [] } = useTeamTaskDependencies(orgId);
   const { data: notifications = [] } = useOrgNotifications(orgId);
   const { data: joinRequests = [] } = useOrgJoinRequests(isAdmin ? orgId : undefined);
   const coverRequests = useAbsenceCoverRequests(isAdmin ? orgId : undefined);
@@ -65,19 +54,10 @@ export function useApercuDecisions(orgId: string, currentUserId: string | undefi
   }), [me, isAdmin, editAny, projectMembers]);
   const validatorRight = useCanDecideAsValidator(!loadingRoles && toValidate.some((task) => !canReview(task)));
 
-  const myOpen = useMemo(() => {
-    const active = new Set(projects.filter((p) => !p.archivedAt).map((p) => p.id));
-    return sortOpenTasks(mine.filter((t) => !t.completed && active.has(t.projectId)));
-  }, [mine, projects]);
-
   const missingIds = useMemo(() => {
-    const have = new Set([...mine, ...toValidate].map((t) => t.id));
-    const wanted = new Set([
-      ...dependentIdsOf(myOpen, deps),
-      ...unreadMentions(notifications).map((n) => n.taskId!),
-    ]);
-    return [...wanted].filter((id) => !have.has(id)).sort();
-  }, [mine, toValidate, myOpen, deps, notifications]);
+    const have = new Set(toValidate.map((t) => t.id));
+    return [...new Set(unreadMentions(notifications).map((n) => n.taskId!))].filter((id) => !have.has(id)).sort();
+  }, [toValidate, notifications]);
   const { data: byIds = [] } = useTeamTaskSlice(
     orgId,
     { ids: missingIds, limit: 100 },
@@ -86,14 +66,14 @@ export function useApercuDecisions(orgId: string, currentUserId: string | undefi
 
   const all = useMemo(
     () => listDecisions({
-      me, myOpen, toValidate, deps, notifications, joinRequests, coverRequests, canReview, validatorRight,
-      known: [...mine, ...toValidate, ...byIds],
+      me, toValidate, notifications, joinRequests, coverRequests, canReview, validatorRight,
+      known: [...toValidate, ...byIds],
     }),
-    [me, myOpen, toValidate, deps, notifications, joinRequests, coverRequests, canReview, validatorRight, mine, byIds],
+    [me, toValidate, notifications, joinRequests, coverRequests, canReview, validatorRight, byIds],
   );
   const hidden = useSyncExternalStore(subscribe, snapshot, snapshot);
   const items = useMemo(() => all.filter((d) => !hidden.has(d.key)), [all, hidden]);
-  const isLoading = !!me && (loadingProjects || loadingMine || loadingReviews || loadingRoles);
+  const isLoading = !!me && (loadingReviews || loadingRoles);
 
   // Ce que la source ne rend plus est oublié : revenu plus tard, il se redécide.
   useEffect(() => {

@@ -10,7 +10,7 @@ import { useTeamCategories, descendantIdSet, categoryPath, formatPath } from '@/
 import { categoryOptionsOf } from './team-tasks-table.helpers';
 import { useOrgSettings, useProjectStatuses } from '@/modules/org-config';
 import { showUndoToast } from '@/lib/undo-toast';
-import { filterByStatus, useProjectsUiPrefs, STATUS_META, STATUS_ORDER, PRIORITY_META, priorityLabelOf } from './team-projects.helpers';
+import { filterByStatus, useProjectsUiPrefs, STATUS_META, STATUS_ORDER } from './team-projects.helpers';
 import TeamTaskModal from './TeamTaskModal';
 import AssignMembersDialog from './AssignMembersDialog';
 import AssignEventDialog from './AssignEventDialog';
@@ -26,8 +26,8 @@ import { useTeamTasksBulk } from './use-team-tasks-bulk';
 import { TeamProjectsKanban } from './team-projects.lazy';
 import {
   useOrgTaskFilters, hasActiveTaskFilter, matchesScope, matchesAttributes, isGroupableSort,
-  type TaskSortCriterion, type DeadlineBucket,
 } from './task-filters';
+import { dayGroupLabel, priorityGroupLabel, type TaskGroupLabel } from './task-group-labels';
 import { useRememberedTaskFilters } from './remembered-task-filters';
 import {
   readTaskColumns, writeTaskColumns, groupTasks, flattenGroups, UNASSIGNED_GROUP, type TaskColumnId,
@@ -266,22 +266,17 @@ const TeamTasksTab = ({ orgId, members, currentUserId, canEditDependencies, isAd
     const nameOf = (key: string) =>
       filters.group === 'project' ? projectById.get(key)?.name ?? ''
         : filters.group === 'assignee' ? memberById.get(key)?.displayName ?? '' : key;
-    return flattenGroups(groupTasks(sortedTasks, filters.group, nameOf), grouped, collapsedGroups);
-  }, [sortedTasks, filters.group, grouped, projectById, memberById, collapsedGroups]);
+    return flattenGroups(groupTasks(sortedTasks, filters.group, nameOf, undefined, sortDirection === 'desc'), grouped, collapsedGroups);
+  }, [sortedTasks, filters.group, grouped, projectById, memberById, collapsedGroups, sortDirection]);
 
-  const deadlineGroupLabel: Record<DeadlineBucket, string> = {
-    overdue: t('projects.deadlineGroupOverdue'),
-    thisWeek: t('projects.deadlineGroupThisWeek'),
-    later: t('projects.deadlineGroupLater'),
-    noDue: t('projects.deadlineGroupNoDue'),
-  };
-
-  const groupLabel = (key: string): { label: string; dot?: string } => {
+  const groupLabel = (key: string): TaskGroupLabel => {
     switch (filters.group) {
       case 'project': return { label: projectById.get(key)?.name ?? '—' };
       case 'status': return { label: t(STATUS_META[key as TeamTaskStatus].labelKey as Parameters<typeof t>[0]), dot: STATUS_META[key as TeamTaskStatus].dot };
-      case 'priority': return { label: priorityLabelOf(Number(key)), dot: PRIORITY_META[Number(key)]?.dot };
-      case 'deadline': return { label: deadlineGroupLabel[key as DeadlineBucket] ?? key };
+      case 'priority': return priorityGroupLabel(Number(key));
+      case 'deadline': 
+        if (key === 'overdue') return { label: t('projects.deadlineGroupOverdue'), danger: true };
+        return key === 'noDue' ? { label: t('projects.deadlineGroupNoDue') } : dayGroupLabel(key);
       case 'assignee':
         if (key === UNASSIGNED_GROUP) return { label: pf.t('taskTable.groupUnassigned') };
         return { label: key === (currentUserId ?? user?.id) ? pf.t('taskTable.you') : memberById.get(key)?.displayName ?? '—' };
@@ -295,18 +290,6 @@ const TeamTasksTab = ({ orgId, members, currentUserId, canEditDependencies, isAd
       else next.add(key);
       return next;
     });
-
-  const handleSort = (field: TaskSortCriterion) => {
-    if (field === sortField) {
-      setSortDirection((d) => (d === 'asc' ? 'desc' : 'asc'));
-    } else {
-      setFilters({ group: field });
-      setSortDirection('asc');
-    }
-  };
-
-  const sortIndicator = (field: TaskSortCriterion) =>
-    field === sortField ? (sortDirection === 'asc' ? ' ↑' : ' ↓') : '';
 
   // Priorité non choisie : celle que l'entreprise a réglée (mig. 195), pas P3 en dur.
   const handleCreate = (input: CreateTeamTaskInput) =>
@@ -481,8 +464,8 @@ const TeamTasksTab = ({ orgId, members, currentUserId, canEditDependencies, isAd
           handlers={handlers}
           groupLabel={groupLabel}
           onToggleGroup={toggleGroup}
-          sortIndicator={sortIndicator}
-          onSort={handleSort}
+          grouped={grouped}
+          sort={sortField}
         />
       )}
 

@@ -12,7 +12,7 @@ import {
 } from '@/modules/org-reports';
 import type { Translator } from '@/i18n/useT';
 import type { ReportKpi } from './ReportKpis';
-import type { StuckBlock } from './report-insights.text';
+import type { StuckRow } from './report-insights.text';
 import type { ReportPdfModel } from './report-pdf';
 
 export interface ReportModelInput {
@@ -28,18 +28,13 @@ export interface ReportModelInput {
   fmtDay: (key: string, opts: Intl.DateTimeFormatOptions) => string;
   fmtTime: (iso: string) => string;
   fmtDuration: (minutes: number) => string;
-  hexOf: (color: string | null | undefined) => string;
   kpis: ReportKpi[];
-  reading: string | null;
-  blocks: StuckBlock[];
-  stuckWarning: string | null;
+  stuck: { rows: StuckRow[]; more: string | null } | null;
 }
-
-const toneOf = (delta: number) => (delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat');
 
 export const buildReportModel = ({
   tr, scope, scopeName, from, to, periodLabel, report, people, personName,
-  fmtDay, fmtTime, fmtDuration, hexOf, kpis, reading, blocks, stuckWarning,
+  fmtDay, fmtTime, fmtDuration, kpis, stuck,
 }: ReportModelInput): ReportPdfModel => {
   const { t, tp, locale } = tr;
   const multiDay = from !== to;
@@ -52,27 +47,27 @@ export const buildReportModel = ({
     periodLabel: periodLabel.charAt(0).toUpperCase() + periodLabel.slice(1),
     generatedLabel: t('reports.pdfGenerated', { date: new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(new Date()) }),
     pageLabel: (page, total) => t('reports.pdfPage', { page, total }),
-    summaryTitle: t('lot12Reports.readingTitle'),
-    summary: reading ? [reading] : [],
+    summaryTitle: '',
+    summary: [],
     kpis: kpis.map((k) => ({
       label: k.label,
       value: String(k.value),
-      trend: k.change ? `${k.change.delta > 0 ? '+' : ''}${k.change.delta}` : null,
-      tone: k.change ? toneOf(k.change.delta) : null,
+      trend: null,
+      tone: null,
       series: [],
     })),
-    stuck: {
+    stuck: stuck && stuck.rows.length > 0 ? {
       title: t('lot12Reports.stuckTitle'),
-      note: t('lot12Reports.stuckNote'),
-      warning: stuckWarning,
-      blocks: blocks.map((b) => ({
-        title: b.title,
-        value: b.value,
-        detail: b.detail,
-        items: b.items.map((i) => ({ text: i.name, meta: i.meta })),
-        more: b.more,
+      note: '',
+      warning: stuck.more,
+      blocks: stuck.rows.map((r) => ({
+        title: r.name,
+        value: r.since,
+        detail: [t(r.kind === 'blocked' ? 'lot12Reports.blockedOne' : 'lot12Reports.validationOne'), r.project].filter(Boolean).join(', '),
+        items: [],
+        more: null,
       })),
-    },
+    } : undefined,
     projectsTitle: t('reports.projectsTitle'),
     projects: report.projects.map((p) => ({
       name: p.name, before: p.before, after: p.after, badge: null,
@@ -100,10 +95,8 @@ export const buildReportModel = ({
         when: `${multiDay ? `${fmtDay(toDayKey(new Date(e.start)), { weekday: 'short', day: 'numeric' })} ` : ''}${fmtTime(e.start)}`,
       })),
     })),
-    teamsTitle: t('reports.teamsTitle'),
-    teams: scope.kind === 'org'
-      ? report.teams.map((tm) => ({ name: tm.name, color: hexOf(tm.color), value: tm.tasksDone, label: tp('reports.teamsTasks', tm.tasksDone) }))
-      : [],
+    teamsTitle: '',
+    teams: [],
     footer: t('reports.footer'),
   };
 };

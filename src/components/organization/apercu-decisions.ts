@@ -3,9 +3,9 @@
 // même (`useApercuDecisions`). Aucune autre dérivation ailleurs.
 import type { OrgJoinRequest, OrgNotification } from '@/modules/organizations';
 import type { OrgAbsence } from '@/modules/org-absences';
-import type { TeamTask, TeamTaskDependency } from '@/modules/team-projects';
+import type { TeamTask } from '@/modules/team-projects';
 import { deadlineDayKey } from '@/lib/deadline';
-import { computeBlocking, localDay, reviewsForMe, unreadMentions } from './my-work.helpers';
+import { localDay, reviewsForMe, unreadMentions } from './my-work.helpers';
 
 /** Lignes montrées avant « Tout voir ». */
 export const DECISIONS_PREVIEW = 5;
@@ -24,8 +24,6 @@ interface Base {
 export type Decision = Base & (
   /** J'en suis le validateur et elle est en revue. `actionable` : la base me laisse décider ; `asValidator` : à ce seul titre (mig. 282). */
   | { kind: 'review'; task: TeamTask; actionable: boolean; asValidator: boolean }
-  /** Ma tâche, encore ouverte, en retient d'autres. */
-  | { kind: 'blocking'; task: TeamTask; waiting: TeamTask[] }
   /** Demande d'adhésion (administrateur). */
   | { kind: 'join'; request: OrgJoinRequest }
   /** Relais demandé pendant une absence (administrateur). */
@@ -36,11 +34,8 @@ export type Decision = Base & (
 
 export interface DecisionSources {
   me: string;
-  /** Mes tâches ouvertes, projets actifs seulement. */
-  myOpen: TeamTask[];
   toValidate: TeamTask[];
-  deps: TeamTaskDependency[];
-  /** Tâches connues : celles qui attendent les miennes, celles des mentions. */
+  /** Tâches connues : celles des mentions. */
   known: TeamTask[];
   notifications: OrgNotification[];
   joinRequests: OrgJoinRequest[];
@@ -66,8 +61,8 @@ export function canDecideReview(
   return ctx.editAny || assigned || task.createdBy === ctx.me || ctx.projectRole === 'lead' || ctx.projectRole === 'contributor';
 }
 
-/** À échéance égale : ce qui retient le plus de monde d'abord. */
-const KIND_RANK: Record<Decision['kind'], number> = { blocking: 0, review: 1, absence: 2, join: 3, mention: 4 };
+/** À échéance égale. */
+const KIND_RANK: Record<Decision['kind'], number> = { review: 0, absence: 1, join: 2, mention: 3 };
 
 /**
  * La règle d'urgence : d'abord ce dont l'échéance est atteinte (la plus
@@ -81,9 +76,6 @@ export const compareDecisions = (today: string) => (a: Decision, b: Decision): n
   return KIND_RANK[a.kind] - KIND_RANK[b.kind] || a.since.localeCompare(b.since) || a.key.localeCompare(b.key);
 };
 
-const earliest = (tasks: TeamTask[]): string =>
-  tasks.map((t) => deadlineDayKey(t.deadline)).filter(Boolean).sort()[0] ?? '';
-
 export function listDecisions(s: DecisionSources, now: Date = new Date()): Decision[] {
   const byId = new Map(s.known.map((t) => [t.id, t]));
   const out: Decision[] = [];
@@ -91,12 +83,7 @@ export function listDecisions(s: DecisionSources, now: Date = new Date()): Decis
   for (const task of reviewsForMe(s.toValidate, s.me)) {
     const canWrite = s.canReview?.(task) ?? true;
     const asValidator = !canWrite && !!s.validatorRight;
-    out.push({ kind: 'review', key: `review:${task.id}`, task, actionable: canWrite || asValidator, asValidator, due: earliest([task]), since: task.createdAt });
-  }
-  // Une de mes tâches déjà en validation n'attend plus rien de moi.
-  const mine = s.myOpen.filter((t) => t.status !== 'review');
-  for (const { mine: task, waiting } of computeBlocking(mine, s.deps, s.known, s.me)) {
-    out.push({ kind: 'blocking', key: `blocking:${task.id}`, task, waiting, due: earliest([task, ...waiting]), since: task.createdAt });
+    out.push({ kind: 'review', key: `review:${task.id}`, task, actionable: canWrite || asValidator, asValidator, due: deadlineDayKey(task.deadline), since: task.createdAt });
   }
   for (const request of s.joinRequests) {
     out.push({ kind: 'join', key: `join:${request.id}`, request, due: '', since: request.requestedAt });
@@ -106,7 +93,7 @@ export function listDecisions(s: DecisionSources, now: Date = new Date()): Decis
   }
   for (const notification of unreadMentions(s.notifications)) {
     const task = byId.get(notification.taskId!);
-    if (task) out.push({ kind: 'mention', key: `mention:${notification.id}`, task, notification, due: earliest([task]), since: notification.createdAt });
+    if (task) out.push({ kind: 'mention', key: `mention:${notification.id}`, task, notification, due: deadlineDayKey(task.deadline), since: notification.createdAt });
   }
   return out.sort(compareDecisions(localDay(now)));
 }

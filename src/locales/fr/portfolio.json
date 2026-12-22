@@ -313,6 +313,8 @@
     "groupPriority": "Par priorité",
     "groupUnassigned": "Non assignées",
     "groupNoCategory": "Sans catégorie",
+    "colGroup": "Groupe",
+    "priorityGroup": "Priorité {{level}}",
     "groupToggle": "Replier ou déplier « {{name}} »",
     "export": "Exporter",
     "exportAria": "Exporter en CSV les tâches affichées",

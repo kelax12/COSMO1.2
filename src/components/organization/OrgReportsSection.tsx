@@ -1,6 +1,5 @@
-import { useMemo, useState, type ReactNode } from 'react';
-import { ChevronLeft, ChevronRight, CircleCheck, Download, FolderKanban, UserRound, UsersRound } from 'lucide-react';
-import { OkrIcon } from '@/components/icons/cosmo-icons';
+import { useMemo, useState } from 'react';
+import { ChevronLeft, ChevronRight, CircleCheck, Download } from 'lucide-react';
 import type { OrgMember } from '@/modules/organizations';
 import { useMyOrgPermissions } from '@/modules/organizations';
 import { useOrgTeams, useOrgTeamMembers } from '@/modules/org-teams';
@@ -14,7 +13,6 @@ import {
 } from '@/modules/org-reports';
 import { useT } from '@/i18n/useT';
 import { DatePicker } from '@/components/ui/date-picker';
-import { projectColorHex } from './team-projects.helpers';
 import { reportAccess } from './report-access.helpers';
 import MenuSelect from '@/components/organization/MenuSelect';
 import { useReportDays } from './use-live-report-day';
@@ -22,7 +20,7 @@ import { useReportInsights } from './use-report-insights';
 import { useReportPeriod } from './use-report-period';
 import ReportStuckBlock from './ReportStuckBlock';
 import ReportKpis from './ReportKpis';
-import { buildKpis, formatPeriod, readingOf, stuckBlocks } from './report-insights.text';
+import { buildKpis, formatPeriod, stuckRows } from './report-insights.text';
 import { toast } from '@/lib/toast';
 
 interface OrgReportsSectionProps {
@@ -34,11 +32,9 @@ interface OrgReportsSectionProps {
 }
 
 const card = 'rounded-2xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] p-4 md:p-5';
+const title = 'text-base font-semibold mb-2 text-[rgb(var(--color-text-primary))]';
 const muted = 'text-[rgb(var(--color-text-muted))]';
 const primary = 'text-[rgb(var(--color-text-primary))]';
-
-const hexOf = (color: string | null | undefined) =>
-  color && color.startsWith('#') ? color : projectColorHex(color ?? 'blue');
 
 const initials = (name: string | null) =>
   (name ?? '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('') || '?';
@@ -52,21 +48,14 @@ const Avatar = ({ name }: { name: string | null }) => (
   </span>
 );
 
-const BlockTitle = ({ Icon, children }: { Icon: typeof CircleCheck; children: ReactNode }) => (
-  <h3 className={`flex items-center gap-2 text-sm font-bold mb-3 ${primary}`}>
-    <Icon size={16} aria-hidden="true" className={muted} />
-    {children}
-  </h3>
-);
-
-/** Avant la période en gris, le gain de la période en vert à sa suite. */
+/** Avant la période en clair, le gain de la période à sa suite. */
 const ProgressBar = ({ before, after }: { before: number; after: number }) => {
   const from = Math.min(100, Math.max(0, before));
   const to = Math.min(100, Math.max(from, after));
   return (
-    <span className="mt-1.5 block h-1.5 rounded-full bg-[rgb(var(--color-hover))] overflow-hidden relative" aria-hidden="true">
-      <span className="absolute inset-y-0 left-0 bg-[rgb(var(--color-text-muted)/0.35)]" style={{ width: `${from}%` }} />
-      <span className="absolute inset-y-0 bg-emerald-500" style={{ left: `${from}%`, width: `${to - from}%` }} />
+    <span className="mt-2 block h-2 rounded-full bg-[rgb(var(--color-hover))] overflow-hidden relative" aria-hidden="true">
+      <span className="absolute inset-y-0 left-0 bg-[rgb(var(--color-accent-solid)/0.35)]" style={{ width: `${from}%` }} />
+      <span className="absolute inset-y-0 bg-[rgb(var(--color-accent-solid))]" style={{ left: `${from}%`, width: `${to - from}%` }} />
     </span>
   );
 };
@@ -104,7 +93,7 @@ const OrgReportsSection = ({ orgId, members, currentUserId, initialTeamId }: Org
 
   const { days, isLoading: daysLoading, isError, refetch } = useReportDays(orgId, scope, from, to, members);
   const isLoading = daysLoading || period.loading;
-  const insights = useReportInsights(orgId, scope, kind, { from, to }, lastDay, days);
+  const insights = useReportInsights(orgId, scope, lastDay);
   const report = useMemo(() => aggregateReports(days, from, to), [days, from, to]);
   const people = useMemo(() => groupActivityByPerson(report.tasks, report.events), [report.tasks, report.events]);
   const memberName = useMemo(() => new Map(members.map((m) => [m.userId, m.displayName])), [members]);
@@ -125,15 +114,8 @@ const OrgReportsSection = ({ orgId, members, currentUserId, initialTeamId }: Org
   }
 
   const personName = (id: string | null, frozen: string | null) => frozen ?? (id ? memberName.get(id) : null) ?? t('reports.unknownPerson');
-  const openTeam = (teamId: string) => {
-    if (access.teams.some((tm) => tm.id === teamId)) setPickedScope({ kind: 'team', teamId });
-  };
-
-  const { comparison } = insights;
-  const kpis = buildKpis(tr, report, comparison);
-  const reading = readingOf(tr, kind, comparison, lastDay, report.daysCovered);
-  const blocks = stuckBlocks(tr, kind, insights);
-  const stuckWarning = insights.truncated ? t('lot12Reports.tooMany') : null;
+  const kpis = buildKpis(tr, report);
+  const stuck = stuckRows(tr, insights);
   const nothing = report.tasks.length + report.projects.length + report.krs.length + report.events.length === 0;
   const segBtn = (active: boolean) =>
     `min-h-11 md:min-h-0 px-3 py-1.5 text-sm transition-colors ${active
@@ -141,7 +123,7 @@ const OrgReportsSection = ({ orgId, members, currentUserId, initialTeamId }: Org
       : `${primary} hover:bg-[rgb(var(--color-hover))]`}`;
   const input = 'px-2.5 py-1.5 text-sm rounded-lg border bg-[rgb(var(--color-surface))] border-[rgb(var(--color-border))] text-[rgb(var(--color-text-primary))] focus:outline-none focus:ring-2 focus:ring-[rgb(var(--color-accent))]';
 
-  /** Le PDF reprend l'écran tel quel : lecture, chiffres clés, ce qui coince, puis le détail. */
+  /** Le PDF reprend l'écran tel quel : chiffres, ce qui bloque, puis le détail. */
   const exportPdf = async () => {
     setExporting(true);
     try {
@@ -153,8 +135,7 @@ const OrgReportsSection = ({ orgId, members, currentUserId, initialTeamId }: Org
         scopeName: scope.kind === 'org'
           ? t('reports.scopeOrg')
           : access.teams.find((tm) => tm.id === scope.teamId)?.name ?? t('reports.scopeTeam'),
-        from, to, periodLabel, report, people, personName, fmtDay, fmtTime, fmtDuration, hexOf,
-        kpis, reading, blocks, stuckWarning,
+        from, to, periodLabel, report, people, personName, fmtDay, fmtTime, fmtDuration, kpis, stuck,
       }));
     } catch {
       toast.error(t('reports.exportError'));
@@ -255,35 +236,37 @@ const OrgReportsSection = ({ orgId, members, currentUserId, initialTeamId }: Org
         </div>
       ) : (
         <>
-          <ReportKpis tr={tr} kind={kind} kpis={kpis} comparison={comparison} reading={reading} />
+          <ReportKpis kpis={kpis} />
 
           {report.daysCovered === 0 ? (
             <p className={`text-sm py-6 text-center ${muted}`}>{t('reports.noReportYet')}</p>
-          ) : nothing && report.teams.every((tm) => tm.tasksDone === 0) ? (
+          ) : nothing ? (
             <p className={`text-sm py-6 text-center ${muted}`}>{t('reports.empty')}</p>
           ) : null}
 
           {report.truncated && <p className={`text-xs ${muted}`}>{t('reports.truncated')}</p>}
 
-          <ReportStuckBlock
-            title={t('lot12Reports.stuckTitle')}
-            note={t('lot12Reports.stuckNote')}
-            blocks={blocks}
-            warning={stuckWarning}
-          />
+          {stuck && (
+            <ReportStuckBlock
+              title={t('lot12Reports.stuckTitle')}
+              legend={{ blocked: t('lot12Reports.blockedOne'), validation: t('lot12Reports.validationOne') }}
+              empty={t('lot12Reports.stuckEmpty')}
+              {...stuck}
+            />
+          )}
 
           {/* Projets et OKR qui ont avancé, côte à côte */}
           {(report.projects.length > 0 || report.krs.length > 0) && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
               {report.projects.length > 0 && (
                 <section className={card}>
-                  <BlockTitle Icon={FolderKanban}>{t('reports.projectsTitle')}</BlockTitle>
+                  <h3 className={title}>{t('reports.projectsTitle')}</h3>
                   <ul className="divide-y divide-[rgb(var(--color-border))]">
                     {report.projects.map((p) => (
                       <li key={p.id} className="py-2.5 text-sm">
                         <div className="flex items-center gap-3">
                           <span className={`flex-1 min-w-0 truncate ${primary}`}>{p.name}</span>
-                          <span className="shrink-0 text-xs font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
+                          <span className="shrink-0 text-sm font-semibold tabular-nums text-[rgb(var(--color-text-primary))]">
                             {p.before} → {p.after} % · {p.after >= 100 ? t('reports.projectDone') : t('reports.projectDelta', { count: p.after - p.before })}
                           </span>
                         </div>
@@ -295,13 +278,13 @@ const OrgReportsSection = ({ orgId, members, currentUserId, initialTeamId }: Org
               )}
               {report.krs.length > 0 && (
                 <section className={card}>
-                  <BlockTitle Icon={OkrIcon}>{t('reports.krsTitle')}</BlockTitle>
+                  <h3 className={title}>{t('reports.krsTitle')}</h3>
                   <ul className="divide-y divide-[rgb(var(--color-border))]">
                     {report.krs.map((k) => (
                       <li key={k.id} className="py-2.5 text-sm">
                         <div className="flex items-center gap-3">
                           <span className={`flex-1 min-w-0 truncate ${primary}`}>{k.title}</span>
-                          <span className="shrink-0 text-xs font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
+                          <span className="shrink-0 text-sm font-semibold tabular-nums text-[rgb(var(--color-text-primary))]">
                             {k.before !== null ? `${k.before} → ` : ''}{k.after} %
                             {k.completed
                               ? ` · ${t('reports.krCompleted')}`
@@ -321,8 +304,7 @@ const OrgReportsSection = ({ orgId, members, currentUserId, initialTeamId }: Org
           {/* Qui a fait quoi : une fiche par personne, tâches à gauche, événements à droite */}
           {people.length > 0 && (
             <section aria-labelledby="report-people-title" className="space-y-3">
-              <h3 id="report-people-title" className={`flex items-center gap-2 text-sm font-bold ${primary}`}>
-                <UserRound size={16} aria-hidden="true" className={muted} />
+              <h3 id="report-people-title" className={`text-base font-semibold ${primary}`}>
                 {t('reports.peopleTitle')}
               </h3>
               {people.map((person) => {
@@ -386,42 +368,6 @@ const OrgReportsSection = ({ orgId, members, currentUserId, initialTeamId }: Org
             </section>
           )}
 
-          {/* Performance par équipe (rapport d'entreprise) */}
-          {scope.kind === 'org' && report.teams.length > 0 && (
-            <section className={card}>
-              <BlockTitle Icon={UsersRound}>{t('reports.teamsTitle')}</BlockTitle>
-              <ul className="divide-y divide-[rgb(var(--color-border))]">
-                {report.teams.map((tm) => {
-                  const max = Math.max(1, ...report.teams.map((x) => x.tasksDone));
-                  const openable = access.teams.some((x) => x.id === tm.id);
-                  const body = (
-                    <>
-                      <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: hexOf(tm.color) }} aria-hidden="true" />
-                      <span className={`w-32 md:w-44 truncate text-sm ${primary}`}>{tm.name}</span>
-                      <span className="flex-1 h-1.5 rounded-full bg-[rgb(var(--color-hover))] overflow-hidden" aria-hidden="true">
-                        <span className="block h-full rounded-full bg-emerald-500" style={{ width: `${(tm.tasksDone / max) * 100}%` }} />
-                      </span>
-                      <span className={`text-xs tabular-nums shrink-0 ${muted}`}>{tp('reports.teamsTasks', tm.tasksDone)}</span>
-                    </>
-                  );
-                  return (
-                    <li key={tm.id}>
-                      {openable ? (
-                        <button type="button" onClick={() => openTeam(tm.id)} aria-label={t('reports.teamsOpen', { name: tm.name })}
-                          className="w-full flex items-center gap-3 py-2 text-left hover:bg-[rgb(var(--color-hover))] rounded-lg px-1 -mx-1">
-                          {body}
-                        </button>
-                      ) : (
-                        <div className="flex items-center gap-3 py-2">{body}</div>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          )}
-
-          <p className={`text-xs ${muted}`}>{t('reports.footer')}</p>
         </>
       )}
     </div>

@@ -38,6 +38,8 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
+  // jsdom mesure toute ligne à 0 px : le virtualiseur sauterait le haut de la liste.
+  vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(20);
   resetOrgWorld();
   setViewport('desktop');
   members = await demoMembers();
@@ -223,8 +225,6 @@ describe('TeamTasksTab, barre des tâches cochées', () => {
 
 describe('TeamTasksTab, groupes et filtres', () => {
   it('groupe par échéance par défaut, « En retard » en tête, et respecte un tri déjà choisi', async () => {
-    // jsdom mesure toute ligne à 0 px : le virtualiseur sauterait le haut de la liste.
-    const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(53);
     renderTab();
     await screen.findByText('Kit presse');
 
@@ -237,9 +237,8 @@ describe('TeamTasksTab, groupes et filtres', () => {
       <TeamTasksTab orgId={ORG_ID} members={members} currentUserId={session.userId} canEditDependencies={false} isAdmin />,
       { route: '/entreprise/tasks?fGroup=priority' },
     );
-    expect(await screen.findByRole('button', { name: /P1|Critique/, expanded: true })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /Priorité 1/, expanded: true })).toBeTruthy();
     expect(screen.queryByRole('button', { name: pf.t('taskTable.groupToggle', { name: org.t('projects.deadlineGroupOverdue') }) })).toBeNull();
-    height.mockRestore();
   });
 
   it('retire un filtre actif par sa pastille', async () => {

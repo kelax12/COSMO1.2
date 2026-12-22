@@ -115,7 +115,7 @@ describe('OrgReportsSection, états de la période', () => {
     expect(screen.queryByText(t.t('lot12Reports.openedPrevious'))).toBeNull();
   });
 
-  it('compare à la période précédente et montre ce qui coince', async () => {
+  it('montre ce qui bloque, sans comparer à une autre période', async () => {
     reports.getReports.mockImplementation(async (_org, _scope, from: string, to: string) => {
       const out = [];
       for (let day = from; day <= to; day = addDays(day, 1)) {
@@ -127,8 +127,8 @@ describe('OrgReportsSection, états de la période', () => {
     fireEvent.click(await screen.findByRole('button', { name: t.t('reports.periodMonth') }, { timeout: 8000 }));
 
     expect(await screen.findByText(t.t('lot12Reports.stuckTitle'), {}, { timeout: 8000 })).toBeTruthy();
-    expect(await screen.findByText(t.t('lot12Reports.blockedTitle'), {}, { timeout: 8000 })).toBeTruthy();
-    expect((await screen.findAllByText(new RegExp(t.t('lot12Reports.refMonth')))).length).toBeGreaterThan(0);
+    expect(await screen.findByText('Audit accessibilité WCAG', {}, { timeout: 8000 })).toBeTruthy();
+    expect(screen.queryByText(/précédent/)).toBeNull();
   });
 });
 

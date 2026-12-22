@@ -3,11 +3,10 @@
 // place avec les mutations et les droits de l'app ; la fiche s'ouvre au titre.
 // Sur mobile, une décision à la fois.
 import { useEffect, useRef, useState, type TouchEvent } from 'react';
-import { ChevronLeft, ChevronRight, CircleCheckBig, Undo2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Undo2 } from 'lucide-react';
 import { useDecideTeamTaskReview, useUpdateTeamTask, type TeamTask } from '@/modules/team-projects';
 import {
   useMarkTaskNotificationsRead,
-  useMyOrgPermissions,
   useRespondJoinRequest,
   type OrgMember,
 } from '@/modules/organizations';
@@ -18,7 +17,8 @@ import { BUTTON, SECONDARY } from './apercu-decisions.styles';
 import WeeklyReviewEntry from './WeeklyReviewEntry';
 import ApercuDecisionRow, { type DecisionApi, type DecisionPanel } from './ApercuDecisionRow';
 import { restoreDecision, settleDecision, useApercuDecisions } from './apercu-decisions.hooks';
-import { CARD, TITLE } from './MyWorkCards';
+import { useDecisionsHeadline } from './apercu-headline';
+import { CARD } from './MyWorkCards';
 
 /** Distance horizontale à partir de laquelle un glissement change de décision. */
 const SWIPE_PX = 50;
@@ -42,11 +42,11 @@ const ApercuDecisions = ({ orgId, currentUserId, members, onOpenTask }: Props) =
   const reviewEntry = members.some((m) => m.userId === me && m.role === 'admin')
     && <WeeklyReviewEntry orgId={orgId} userId={me} />;
   const { items, count, isLoading } = useApercuDecisions(orgId, currentUserId);
+  const { headline, today } = useDecisionsHeadline(count, isLoading);
   const updateTask = useUpdateTeamTask(orgId);
   const decideReview = useDecideTeamTaskReview(orgId);
   const respond = useRespondJoinRequest();
   const markRead = useMarkTaskNotificationsRead(orgId);
-  const { can, canEditTask, assignableMembers } = useMyOrgPermissions(orgId);
   const isMobile = useIsMobile();
 
   const [panel, setPanel] = useState<{ key: string; type: DecisionPanel } | null>(null);
@@ -99,11 +99,7 @@ const ApercuDecisions = ({ orgId, currentUserId, members, onOpenTask }: Props) =
     setPanel((p) => (p?.key === key && p.type === type ? null : { key, type }));
 
   const api: DecisionApi = {
-    me,
     members,
-    assignableMembers,
-    canEditTask,
-    editAny: can['task.editAny'],
     update: (task, input) => updateTask.mutateAsync({ taskId: task.id, input }),
     decide: (task, accept) => decideReview.mutateAsync({ taskId: task.id, accept }),
     respond: (requestId, accept) => respond.mutateAsync({ requestId, accept }),
@@ -138,24 +134,23 @@ const ApercuDecisions = ({ orgId, currentUserId, members, onOpenTask }: Props) =
   const empty = !isLoading && count === 0;
   const step = 'w-11 h-11 rounded-lg flex items-center justify-center border border-[rgb(var(--color-border))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))] disabled:opacity-30';
 
+  // Sur grand écran, le titre de la page dit déjà le nombre.
+  const heading = (
+    <div className={reviewEntry ? 'flex flex-wrap items-center gap-2' : 'md:hidden'}>
+      <h2 id="apercu-decisions-title" className="md:sr-only text-xl font-bold text-[rgb(var(--color-text-primary))]">
+        {headline}
+        <span className="block text-label font-normal text-[rgb(var(--color-text-muted))]">{today}</span>
+      </h2>
+      {reviewEntry}
+    </div>
+  );
+
   return (
-    <section className={CARD} aria-labelledby="apercu-decisions-title" data-guide-id="apercu-decisions">
-      {empty ? (
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 id="apercu-decisions-title" className="flex items-center gap-2 text-sm text-[rgb(var(--color-text-secondary))]">
-            <CircleCheckBig size={16} className="text-emerald-500" aria-hidden="true" />
-            {t('decisions.empty')}
-          </h2>
-          {reviewEntry}
-        </div>
-      ) : (
+    <section className={empty && !status ? '' : CARD} aria-labelledby="apercu-decisions-title" data-guide-id="apercu-decisions">
+      {heading}
+      {!empty && (
         <>
-          <div className="flex flex-wrap items-center gap-2 mb-3">
-            <h2 id="apercu-decisions-title" className={TITLE}>{t('decisions.title')}</h2>
-            {count > 0 && <span className="px-2 py-0.5 rounded-full text-xs font-bold tabular-nums bg-[rgb(var(--color-hover))] text-[rgb(var(--color-text-secondary))]">{count}</span>}
-            {reviewEntry}
-          </div>
-          <ul className="divide-y divide-[rgb(var(--color-border))]" {...(isMobile ? swipe : {})}>
+          <ul className="max-md:mt-3 divide-y divide-[rgb(var(--color-border-muted))]" {...(isMobile ? swipe : {})}>
             {shown.map((d) => (
               <ApercuDecisionRow
                 key={d.key}
