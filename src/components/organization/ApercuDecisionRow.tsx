@@ -1,6 +1,6 @@
 // Une ligne de « À décider » : ce qu'elle dit, ses actions selon son type, et
 // les choix qui se déplient dessous.
-import type { ReactNode } from 'react';
+import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { format, parseISO } from 'date-fns';
 import type { TeamTask, UpdateTeamTaskInput } from '@/modules/team-projects';
 import type { OrgMember } from '@/modules/organizations';
@@ -10,6 +10,9 @@ import type { Decision } from './apercu-decisions';
 import { PRIMARY, SECONDARY } from './apercu-decisions.styles';
 import { DateChoices, PersonChoices, ReplyBox } from './ApercuDecisionChoices';
 import { localDay } from './my-work.helpers';
+import { usePeriodLabel } from './absences/absence-labels';
+
+const AbsenceCoverDialog = lazy(() => import('./absences/AbsenceCoverDialog'));
 
 export type DecisionPanel = 'assign' | 'postpone' | 'reply';
 
@@ -42,6 +45,8 @@ const ApercuDecisionRow = ({ decision: d, api, panel, onToggle }: Props) => {
   const { me, members, assignableMembers, canEditTask, update, run, onOpenTask } = api;
   const nameOf = (id?: string | null) =>
     members.find((m) => m.userId === id)?.displayName ?? t('activity.someMember');
+  const periodLabel = usePeriodLabel();
+  const [covering, setCovering] = useState(false);
   const panelId = `decision-panel-${d.key.replace(/[^\w-]/g, '-')}`;
   const opened = (type: DecisionPanel) => panel === type;
 
@@ -81,12 +86,40 @@ const ApercuDecisionRow = ({ decision: d, api, panel, onToggle }: Props) => {
       };
     }
 
+    if (d.kind === 'absence') {
+      const name = nameOf(d.absence.userId);
+      return {
+        title: name,
+        detail: join([t('s1Raccords.decisionCover'), periodLabel(d.absence)]),
+        choices: null,
+        actions: (
+          <button type="button" className={PRIMARY} aria-haspopup="dialog" aria-label={t('s1Raccords.chooseCoverAria', { name })} onClick={() => setCovering(true)}>
+            {t('lot9Absences.chooseCover')}
+          </button>
+        ),
+      };
+    }
+
     const { task } = d;
     const name = task.name;
     const open = () => onOpenTask(task);
 
     if (d.kind === 'review') {
       const who = task.assigneeIds.map(nameOf).slice(0, 2).join(', ');
+      // La base refuserait : pas d'action, seulement la fiche.
+      if (!d.actionable) {
+        return {
+          title: name,
+          detail: join([t('decisions.kind.review'), who, dueText, t('s1Raccords.reviewNoRight')]),
+          open,
+          choices: null,
+          actions: (
+            <button type="button" className={SECONDARY} aria-label={t('s1Raccords.openSheetAria', { name })} onClick={open}>
+              {t('s1Raccords.openSheet')}
+            </button>
+          ),
+        };
+      }
       // Annuler remet la tâche en validation.
       const back = () => update(task, { status: 'review' });
       return {
@@ -206,6 +239,11 @@ const ApercuDecisionRow = ({ decision: d, api, panel, onToggle }: Props) => {
         {r.actions && <div className="flex flex-wrap gap-2 shrink-0">{r.actions}</div>}
       </div>
       {r.choices && <div id={panelId} className="mt-2">{r.choices}</div>}
+      {covering && d.kind === 'absence' && (
+        <Suspense fallback={null}>
+          <AbsenceCoverDialog orgId={d.absence.orgId} userId={d.absence.userId} period={d.absence} saved={d.absence} onClose={() => setCovering(false)} />
+        </Suspense>
+      )}
     </li>
   );
 };

@@ -20,13 +20,15 @@ interface MemberMultiSelectFieldProps {
   labelClassName?: string;
   className?: string;
   style?: React.CSSProperties;
+  /** Mention sous le nom, dans la liste (« Absent du ... au ... »). */
+  renderNote?: (member: OrgMember) => React.ReactNode;
 }
 
 /**
  * Sélecteur de PLUSIEURS personnes : le même menu déroulant que `MenuSelect`,
  * avec une case par personne. Le menu reste ouvert entre deux cases.
  */
-const MemberMultiSelectField = ({ label, members, value, onChange, emptyLabel, labelClassName, className, style }: MemberMultiSelectFieldProps) => {
+const MemberMultiSelectField = ({ label, members, value, onChange, emptyLabel, labelClassName, className, style, renderNote }: MemberMultiSelectFieldProps) => {
   const id = useId();
   const names = value
     .map((uid) => members.find((m) => m.userId === uid)?.displayName)
@@ -73,7 +75,10 @@ const MemberMultiSelectField = ({ label, members, value, onChange, emptyLabel, l
                     : 'border-[rgb(var(--color-border))]'
                 }`}
               />
-              <span className="truncate">{m.displayName}</span>
+              <span className="min-w-0">
+                <span className="block truncate">{m.displayName}</span>
+                {renderNote?.(m)}
+              </span>
             </DropdownMenuCheckboxItem>
           ))}
         </DropdownMenuContent>

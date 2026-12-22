@@ -2,6 +2,7 @@
 // longueur : le bloc de l'Aperçu, les chiffres clés et la navigation lisent la
 // même (`useApercuDecisions`). Aucune autre dérivation ailleurs.
 import type { OrgJoinRequest, OrgNotification } from '@/modules/organizations';
+import type { OrgAbsence } from '@/modules/org-absences';
 import type { TeamTask, TeamTaskDependency } from '@/modules/team-projects';
 import { deadlineDayKey } from '@/lib/deadline';
 import { computeBlocking, localDay, reviewsForMe, unreadMentions } from './my-work.helpers';
@@ -21,12 +22,14 @@ interface Base {
 }
 
 export type Decision = Base & (
-  /** J'en suis le validateur et elle est en revue. */
-  | { kind: 'review'; task: TeamTask }
+  /** J'en suis le validateur et elle est en revue. `actionable` : la base me laisse l'écrire. */
+  | { kind: 'review'; task: TeamTask; actionable: boolean }
   /** Ma tâche, encore ouverte, en retient d'autres. */
   | { kind: 'blocking'; task: TeamTask; waiting: TeamTask[] }
   /** Demande d'adhésion (administrateur). */
   | { kind: 'join'; request: OrgJoinRequest }
+  /** Relais demandé pendant une absence (administrateur). */
+  | { kind: 'absence'; absence: OrgAbsence }
   /** Mention non lue. */
   | { kind: 'mention'; task: TeamTask; notification: OrgNotification }
 );
@@ -41,10 +44,27 @@ export interface DecisionSources {
   known: TeamTask[];
   notifications: OrgNotification[];
   joinRequests: OrgJoinRequest[];
+  coverRequests?: OrgAbsence[];
+  /** Puis-je valider ou refuser cette tâche ? Absent : oui. */
+  canReview?: (task: TeamTask) => boolean;
+}
+
+/**
+ * Miroir de `team_tasks_update` (mig. 190) et de `enforce_team_task_project_role` :
+ * être validateur ne donne AUCUN droit d'écriture à lui seul.
+ */
+export function canDecideReview(
+  task: TeamTask,
+  ctx: { me: string; isAdmin: boolean; editAny: boolean; projectRole?: 'lead' | 'contributor' | 'viewer' | null },
+): boolean {
+  if (ctx.isAdmin) return true;
+  const assigned = task.assigneeIds.includes(ctx.me);
+  if (ctx.projectRole === 'viewer' && !assigned) return false;
+  return ctx.editAny || assigned || task.createdBy === ctx.me || ctx.projectRole === 'lead' || ctx.projectRole === 'contributor';
 }
 
 /** À échéance égale : ce qui retient le plus de monde d'abord. */
-const KIND_RANK: Record<Decision['kind'], number> = { blocking: 0, review: 1, join: 2, mention: 3 };
+const KIND_RANK: Record<Decision['kind'], number> = { blocking: 0, review: 1, absence: 2, join: 3, mention: 4 };
 
 /**
  * La règle d'urgence : d'abord ce dont l'échéance est atteinte (la plus
@@ -66,7 +86,8 @@ export function listDecisions(s: DecisionSources, now: Date = new Date()): Decis
   const out: Decision[] = [];
 
   for (const task of reviewsForMe(s.toValidate, s.me)) {
-    out.push({ kind: 'review', key: `review:${task.id}`, task, due: earliest([task]), since: task.createdAt });
+    const actionable = s.canReview?.(task) ?? true;
+    out.push({ kind: 'review', key: `review:${task.id}`, task, actionable, due: earliest([task]), since: task.createdAt });
   }
   // Une de mes tâches déjà en validation n'attend plus rien de moi.
   const mine = s.myOpen.filter((t) => t.status !== 'review');
@@ -75,6 +96,9 @@ export function listDecisions(s: DecisionSources, now: Date = new Date()): Decis
   }
   for (const request of s.joinRequests) {
     out.push({ kind: 'join', key: `join:${request.id}`, request, due: '', since: request.requestedAt });
+  }
+  for (const absence of s.coverRequests ?? []) {
+    out.push({ kind: 'absence', key: `absence:${absence.id}`, absence, due: absence.startDay, since: absence.coverRequestedAt ?? absence.startDay });
   }
   for (const notification of unreadMentions(s.notifications)) {
     const task = byId.get(notification.taskId!);

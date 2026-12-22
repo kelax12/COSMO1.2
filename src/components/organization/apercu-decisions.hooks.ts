@@ -1,10 +1,11 @@
 // La lecture de « À décider ». Mêmes clés React Query que l'Aperçu : appelée
 // ailleurs (navigation), elle ne relit rien de plus sur cet écran.
-import { useEffect, useMemo, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useSyncExternalStore } from 'react';
 import { startOfDay, subDays } from 'date-fns';
-import { useTeamProjects, useTeamTaskDependencies, useTeamTaskSlice } from '@/modules/team-projects';
-import { useOrgJoinRequests, useOrgMembers, useOrgNotifications } from '@/modules/organizations';
-import { listDecisions, type Decision } from './apercu-decisions';
+import { useTeamProjectMembers, useTeamProjects, useTeamTaskDependencies, useTeamTaskSlice, type TeamTask } from '@/modules/team-projects';
+import { useMyOrgPermissions, useOrgJoinRequests, useOrgMembers, useOrgNotifications } from '@/modules/organizations';
+import { useAbsenceCoverRequests } from '@/modules/org-absences';
+import { canDecideReview, listDecisions, type Decision } from './apercu-decisions';
 import { dependentIdsOf, unreadMentions } from './my-work.helpers';
 import { sortOpenTasks } from './team-projects.helpers';
 
@@ -54,6 +55,14 @@ export function useApercuDecisions(orgId: string, currentUserId: string | undefi
   const { data: deps = [] } = useTeamTaskDependencies(orgId);
   const { data: notifications = [] } = useOrgNotifications(orgId);
   const { data: joinRequests = [] } = useOrgJoinRequests(isAdmin ? orgId : undefined);
+  const coverRequests = useAbsenceCoverRequests(isAdmin ? orgId : undefined);
+  const { can } = useMyOrgPermissions(orgId);
+  const { data: projectMembers, isLoading: loadingRoles } = useTeamProjectMembers(orgId);
+  const editAny = can['task.editAny'];
+  const canReview = useCallback((task: TeamTask) => canDecideReview(task, {
+    me, isAdmin, editAny,
+    projectRole: projectMembers?.find((m) => m.projectId === task.projectId && m.userId === me)?.role,
+  }), [me, isAdmin, editAny, projectMembers]);
 
   const myOpen = useMemo(() => {
     const active = new Set(projects.filter((p) => !p.archivedAt).map((p) => p.id));
@@ -76,14 +85,14 @@ export function useApercuDecisions(orgId: string, currentUserId: string | undefi
 
   const all = useMemo(
     () => listDecisions({
-      me, myOpen, toValidate, deps, notifications, joinRequests,
+      me, myOpen, toValidate, deps, notifications, joinRequests, coverRequests, canReview,
       known: [...mine, ...toValidate, ...byIds],
     }),
-    [me, myOpen, toValidate, deps, notifications, joinRequests, mine, byIds],
+    [me, myOpen, toValidate, deps, notifications, joinRequests, coverRequests, canReview, mine, byIds],
   );
   const hidden = useSyncExternalStore(subscribe, snapshot, snapshot);
   const items = useMemo(() => all.filter((d) => !hidden.has(d.key)), [all, hidden]);
-  const isLoading = !!me && (loadingProjects || loadingMine || loadingReviews);
+  const isLoading = !!me && (loadingProjects || loadingMine || loadingReviews || loadingRoles);
 
   // Ce que la source ne rend plus est oublié : revenu plus tard, il se redécide.
   useEffect(() => {

@@ -1969,5 +1969,14 @@
     "loading": "Recherche des tâches à couvrir…",
     "loadFailed": "Les tâches à couvrir ne se chargent pas.",
     "retry": "Réessayer"
+  },
+  "s1Raccords": {
+    "kindProjectAssigned": "Un projet vous a été confié",
+    "settingProjectAssigned": "Projet confié",
+    "decisionCover": "Relais demandé",
+    "chooseCoverAria": "Choisir un relais pour {{name}}",
+    "reviewNoRight": "vos droits ne permettent pas de valider",
+    "openSheet": "Voir la fiche",
+    "openSheetAria": "Voir la fiche de « {{name}} »"
   }
 }

@@ -30,6 +30,7 @@ vi.mock('@/modules/team-projects', () => ({
   // Lectures ciblées de l'Aperçu (2026-09-24).
   useTeamTaskSlice: () => q([]),
   useTeamTaskDependencies: () => q([]),
+  useTeamProjectMembers: () => q([]),
   useOrgActivity: () => q([]),
   TEAM_TASKS_READ_LIMIT: 1000,
   useUpdateTeamTask: () => ({ mutate: vi.fn(), mutateAsync: vi.fn() }),

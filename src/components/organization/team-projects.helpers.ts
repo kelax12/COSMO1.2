@@ -4,10 +4,10 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { useCallback, useState } from 'react';
-import { isPast, isToday, parseISO } from 'date-fns';
 import type { TeamActivityField, TeamTask, TeamTaskStatus } from '@/modules/team-projects';
 import { translator } from '@/i18n/useT';
 import { formatDurationMinutes } from '@/lib/duration';
+import { isOverdue } from '@/lib/deadline';
 
 // ─── Couleurs de projet (champ TeamProject.color) ────────────────────
 
@@ -114,11 +114,7 @@ export const PRIORITY_META: Record<number, { dot: string; labelKey: 'priority.do
 
 // ─── Tâches : retard, tri, stats ─────────────────────────────────────
 
-export const isTaskOverdue = (task: TeamTask): boolean => {
-  if (task.completed || !task.deadline) return false;
-  const d = parseISO(task.deadline);
-  return isPast(d) && !isToday(d);
-};
+export const isTaskOverdue = (task: TeamTask): boolean => isOverdue(task.deadline, task.completed);
 
 /**
  * Tri des tâches ouvertes : deadline croissante (sans deadline en dernier),

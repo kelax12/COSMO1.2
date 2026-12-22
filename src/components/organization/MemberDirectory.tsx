@@ -22,8 +22,8 @@ import {
   useTeamTasks,
   useCreateTeamTask,
   useUpdateTeamTask,
-  useTeamMemberWorkload,
   type TeamTask,
+  type TeamProject,
   type CreateTeamTaskInput,
 } from '@/modules/team-projects';
 import { downloadCSV } from '@/lib/csv-export';
@@ -48,6 +48,7 @@ import {
   type DirectoryFilters,
 } from './member-directory.filters';
 import { buildDirectoryCsv } from './member-directory.export';
+import { useOverdueByMember } from './member-directory.overdue.hooks';
 import { useT } from '@/i18n/useT';
 import OrgConfirmDialog from './OrgConfirmDialog';
 import { useBulkRun } from './use-bulk-run';
@@ -70,6 +71,8 @@ interface MemberDirectoryProps {
   planAction?: ReactNode;
 }
 
+const NO_PROJECTS: TeamProject[] = [];
+
 /**
  * Annuaire des membres. Clic sur une ligne → fiche profil (comme la pyramide,
  * #11). Menu « … » réservé aux supérieurs hiérarchiques (#4). La hiérarchie
@@ -91,7 +94,8 @@ const MemberDirectory = ({ orgId, ownerId, members, currentUserId, isAdmin, invi
 
   const { data: orgTeams = [] } = useOrgTeams(orgId);
   const { data: orgTeamMembers = [] } = useOrgTeamMembers(orgId);
-  const { data: projects = [] } = useTeamProjects(orgId);
+  const { data: loadedProjects } = useTeamProjects(orgId);
+  const projects = loadedProjects ?? NO_PROJECTS;
   const { data: tasks = [] } = useTeamTasks(orgId);
   const createTask = useCreateTeamTask(orgId);
   const updateTask = useUpdateTeamTask(orgId);
@@ -147,6 +151,9 @@ const MemberDirectory = ({ orgId, ownerId, members, currentUserId, isAdmin, invi
   /** Regard sur le travail de `m` : l'admin seul, jamais sur soi (la hiérarchie n'ouvre plus rien, mig. 229). */
   const isAbove = (m: OrgMember) => m.userId !== currentUserId && isAdmin;
 
+  /** Son propre agenda aussi : c'est là qu'on déclare une absence. */
+  const canSeeAgendaOf = (m: OrgMember) => isAbove(m) || m.userId === currentUserId;
+
   const { memberDefaults } = useOrgMemberDefaults(orgId);
   // Droits effectifs de l'utilisateur courant : ils PLAFONNENT ce qu'il peut
   // accorder (miroir de `enforce_org_permission_ceiling`, mig. 115).
@@ -188,11 +195,8 @@ const MemberDirectory = ({ orgId, ownerId, members, currentUserId, isAdmin, invi
 
   // Tâches en retard : l'admin seul lit les tâches de tout le monde. Pour un
   // autre, le serveur rendrait un compte partiel : on ne l'affiche pas.
-  const { data: workload } = useTeamMemberWorkload(orgId, { enabled: isAdmin });
-  const overdueByUser = useMemo(
-    () => (workload ? new Map(workload.map((w) => [w.userId, w.overdue])) : null),
-    [workload],
-  );
+  // Tâches en retard : admin seul (cf. `useOverdueByMember`).
+  const overdueByUser = useOverdueByMember(isAdmin ? orgId : undefined, loadedProjects);
 
   const bulk = useMemberBulkActions({
     orgId,
@@ -380,7 +384,7 @@ const MemberDirectory = ({ orgId, ownerId, members, currentUserId, isAdmin, invi
           canMove={false}
           canAddUnder={false}
           canSeeInsights={isAbove(sheet.member)}
-          canSeeAgenda={isAbove(sheet.member)}
+          canSeeAgenda={canSeeAgendaOf(sheet.member)}
           initialTab={sheet.tab}
           onClose={() => setSheet(null)}
           onMove={() => {}}
