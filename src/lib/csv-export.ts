@@ -14,6 +14,7 @@ import type { OKR } from '@/modules/okrs';
 import type { KRCompletion } from '@/modules/kr-completions';
 import type { MyOrgRoleAssignment } from '@/modules/organizations/roles.types';
 import type { OrgAbsence } from '@/modules/org-absences/types';
+import type { TeamLink } from '@/modules/team-attachments/types';
 import type { Category } from '@/modules/categories';
 import type { TaskList } from '@/modules/lists';
 import { translator } from '@/i18n/useT';
@@ -364,6 +365,15 @@ export function exportOrgAbsencesCSV(absences: OrgAbsence[]): void {
 }
 
 /**
+ * Liens ajoutés en entreprise (`team_attachments`, mig. 285). Seuls ceux de la
+ * personne arrivent ici (`getMyLinks`) : la RLS montre aussi ceux des autres.
+ */
+export function exportTeamLinksCSV(links: TeamLink[]): void {
+  const headers = cols('organization', 'project', 'task', 'title', 'url', 'addedAt');
+  download(fileName('teamLinks'), rowsToCSV(headers, links.map((l) => [l.orgId, l.projectId ?? '', l.taskId ?? '', l.title ?? '', l.url, l.createdAt])));
+}
+
+/**
  * Profil — identité et préférences fournies par la personne.
  *
  * Donnée la plus évidemment « fournie par la personne » au sens de l'article 20 :
@@ -448,6 +458,7 @@ export function exportAllCSV(data: {
   krCompletions: KRCompletion[];
   orgRoles: MyOrgRoleAssignment[];
   orgAbsences: OrgAbsence[];
+  teamLinks: TeamLink[];
   profile: { id: string; name: string; email: string; avatar?: string; autoValidation?: boolean };
 }): void {
   exportTasksCSV(data.tasks);
@@ -461,4 +472,5 @@ export function exportAllCSV(data: {
   setTimeout(() => exportKRCompletionsCSV(data.krCompletions), 1200);
   setTimeout(() => exportOrgRolesCSV(data.orgRoles), 1350);
   setTimeout(() => exportOrgAbsencesCSV(data.orgAbsences), 1500);
+  setTimeout(() => exportTeamLinksCSV(data.teamLinks), 1650);
 }

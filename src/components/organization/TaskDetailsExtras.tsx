@@ -1,4 +1,5 @@
 import type { TeamTask } from '@/modules/team-projects';
+import TeamLinks from '@/components/team-attachments/TeamLinks';
 import FollowTaskToggle from './FollowTaskToggle';
 
 interface Props {
@@ -13,6 +14,7 @@ interface Props {
  */
 const TaskDetailsExtras = ({ orgId, task }: Props) => (
   <div data-guide-id="task-detail-followers" className="mt-4 space-y-4">
+    <TeamLinks orgId={orgId} projectId={task.projectId} taskId={task.id} />
     <FollowTaskToggle orgId={orgId} taskId={task.id} />
   </div>
 );

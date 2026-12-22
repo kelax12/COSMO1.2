@@ -14,6 +14,7 @@ import { useLists } from '@/modules/lists';
 import { useKRCompletionsExport } from '@/modules/kr-completions';
 import { useMyOrgRoleAssignments } from '@/modules/organizations/roles.queries';
 import { useMyAbsences } from '@/modules/org-absences/queries';
+import { useMyTeamLinks } from '@/modules/team-attachments/queries';
 import { useAuth } from '@/modules/auth/AuthContext';
 import {
   exportTasksCSV,
@@ -27,6 +28,7 @@ import {
   exportKRCompletionsCSV,
   exportOrgRolesCSV,
   exportOrgAbsencesCSV,
+  exportTeamLinksCSV,
   exportAllCSV,
 } from '@/lib/csv-export';
 import { toast } from '@/lib/toast';
@@ -37,6 +39,20 @@ import { useLocalizedPath } from '@/i18n/useLocalizedPath';
 
 // Fenêtre d'import (point 44) : chargée au premier clic, l'onglet n'en paie rien.
 const ImportTasksDialog = lazy(() => import('./ImportTasksDialog'));
+
+// Profil exporte au titre de l'article 20 : le nom et l'adresse sont les
+// donnees les plus evidemment « fournies par la personne concernee ». Le
+// repli sur des chaines vides couvre le rendu avant resolution de la session,
+// jamais un cas nominal : DataTab vit derriere ProtectedRoute.
+function exportedProfile(user: ReturnType<typeof useAuth>['user']) {
+  return {
+    id: user?.id ?? '',
+    name: user?.name ?? '',
+    email: user?.email ?? '',
+    avatar: user?.avatar,
+    autoValidation: user?.autoValidation,
+  };
+}
 
 export function DataTab() {
   const { t, tp } = useT('settings');
@@ -64,22 +80,13 @@ export function DataTab() {
   const { data: krCompletions = [] } = useKRCompletionsExport();
   const { data: orgRoles = [] } = useMyOrgRoleAssignments();
   const { data: orgAbsences = [] } = useMyAbsences();
+  const { data: teamLinks = [] } = useMyTeamLinks();
   const { user } = useAuth();
   const localizedPath = useLocalizedPath();
   const [importOpen, setImportOpen] = useState(false);
   const [importMounted, setImportMounted] = useState(false);
 
-  // Profil exporte au titre de l'article 20 : le nom et l'adresse sont les
-  // donnees les plus evidemment « fournies par la personne concernee ». Le
-  // repli sur des chaines vides couvre le rendu avant resolution de la session,
-  // jamais un cas nominal — DataTab vit derriere ProtectedRoute.
-  const profile = {
-    id: user?.id ?? '',
-    name: user?.name ?? '',
-    email: user?.email ?? '',
-    avatar: user?.avatar,
-    autoValidation: user?.autoValidation,
-  };
+  const profile = exportedProfile(user);
 
   const exports: { label: string; icon: React.ElementType; count: number; run: () => void | Promise<void> }[] = [
     { label: t('data.tasks'), icon: FileSpreadsheet, count: taskCount, run: async () => { const tasks = await loadAllTasks(); exportTasksCSV(tasks); toast.success(t('data.tasksExported', { count: tasks.length })); } },
@@ -92,17 +99,18 @@ export function DataTab() {
     { label: t('data.krCompletions'), icon: FileSpreadsheet, count: krCompletions.length, run: () => { exportKRCompletionsCSV(krCompletions); toast.success(t('data.krCompletionsExported', { count: krCompletions.length })); } },
     { label: t('data.orgRoles'), icon: FileSpreadsheet, count: orgRoles.length, run: () => { exportOrgRolesCSV(orgRoles); toast.success(t('data.orgRolesExported', { count: orgRoles.length })); } },
     { label: t('lot9Absences.label'), icon: FileSpreadsheet, count: orgAbsences.length, run: () => { exportOrgAbsencesCSV(orgAbsences); toast.success(t('lot9Absences.exported', { count: orgAbsences.length })); } },
+    { label: t('lot10Links.label'), icon: FileSpreadsheet, count: teamLinks.length, run: () => { exportTeamLinksCSV(teamLinks); toast.success(t('lot10Links.exported', { count: teamLinks.length })); } },
     { label: t('data.profile'), icon: FileSpreadsheet, count: 1, run: () => { exportProfileCSV(profile); toast.success(t('data.profileExported')); } },
   ];
 
   const handleExportAll = async () => {
     const [tasks, allEvents, allHabits] = await Promise.all([loadAllTasks(), loadAllEvents(), loadAllHabits()]);
-    exportAllCSV({ tasks, taskDependencies, habits: allHabits, events: allEvents, okrs, categories, lists, krCompletions, orgRoles, orgAbsences, profile });
+    exportAllCSV({ tasks, taskDependencies, habits: allHabits, events: allEvents, okrs, categories, lists, krCompletions, orgRoles, orgAbsences, teamLinks, profile });
     toast.success(t('data.exportingAll'), {
       description: t('lot9Absences.allCount', {
         count:
           tasks.length + taskDependencies.length + allHabits.length + allEvents.length + okrs.length
-          + categories.length + lists.length + krCompletions.length + orgRoles.length + orgAbsences.length,
+          + categories.length + lists.length + krCompletions.length + orgRoles.length + orgAbsences.length + teamLinks.length,
       }),
     });
   };

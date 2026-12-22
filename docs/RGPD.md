@@ -26,6 +26,7 @@
 | `org_removal_notices` | UUID du membre retiré et de l'auteur du retrait | action d'un admin |
 | `team_task_dependencies` | `created_by` | action utilisateur |
 | `team_task_comments` | contenu libre + `author_id` | saisie utilisateur |
+| `team_attachments` | adresse, titre + `author_id` (mig. `285`, non appliquée) | saisie utilisateur |
 | `team_task_activity` | `actor_id`, nature de l'action, horodatage | trace applicative |
 | `org_notifications` | `user_id`, `actor_id`, libellé de l'événement | trace applicative |
 | `profile_reports` | auteur et cible d'un signalement, motif, dates (mig. `270`) | saisie utilisateur |
@@ -58,9 +59,9 @@
 
 ## Accès et portabilité (art. 15 et 20)
 
-- ✅ Export CSV : `src/lib/csv-export.ts`, onglet Données des Paramètres ; les tables exportées et les tables déclarées hors export sont mesurées par `npm run check:portability`. L'export couvre notamment les dépendances entre tâches personnelles (`task_dependencies`), le journal des résultats clés (`kr_completions`, lu en entier par `getAllForExport`, paginé, jamais borné aux 500 lignes du tableau de bord), les rôles reçus dans une organisation (`org_member_roles`) et les absences déclarées en entreprise (`org_absences`).
+- ✅ Export CSV : `src/lib/csv-export.ts`, onglet Données des Paramètres ; les tables exportées et les tables déclarées hors export sont mesurées par `npm run check:portability`. L'export couvre notamment les dépendances entre tâches personnelles (`task_dependencies`), le journal des résultats clés (`kr_completions`, lu en entier par `getAllForExport`, paginé, jamais borné aux 500 lignes du tableau de bord), les rôles reçus dans une organisation (`org_member_roles`), les absences déclarées en entreprise (`org_absences`) et les liens ajoutés en entreprise (`team_attachments`).
 - 🔴 Une optimisation de lecture énumère ses consommateurs AVANT d'être appliquée, et tout export de données personnelles est un consommateur critique : un chiffre faux dans un export est une réponse inexacte à l'exercice d'un droit. Exemple : `habits.completions` est borné à 400 jours à la lecture (mig. `119`), l'export relit donc tout `habit_completions` au clic (`fetchAllForExport`) et sort chaque jour coché.
-- 🔴 La RLS ne suffit pas pour `org_member_roles` : la policy SELECT (`is_org_member(org_id)`) rend les attributions de TOUS les membres ; le filtre vit dans `getMyAssignments` (`.eq('user_id', moi)`), verrouillé par `src/lib/csv-export.kr-roles.test.ts`. ❌ Ne jamais exporter `getAssignments(orgId)`. `granted_by` ne sort pas (il désigne un tiers). Même règle pour `org_absences` : ❌ jamais `getAbsences(orgId)`, toujours `getMyAbsences`.
+- 🔴 La RLS ne suffit pas pour `org_member_roles` : la policy SELECT (`is_org_member(org_id)`) rend les attributions de TOUS les membres ; le filtre vit dans `getMyAssignments` (`.eq('user_id', moi)`), verrouillé par `src/lib/csv-export.kr-roles.test.ts`. ❌ Ne jamais exporter `getAssignments(orgId)`. `granted_by` ne sort pas (il désigne un tiers). Même règle pour `org_absences` : ❌ jamais `getAbsences(orgId)`, toujours `getMyAbsences` ; pour `team_attachments` : `getMyLinks` (`author_id`), jamais `getLinks`.
 
 ## Autres garanties en place
 

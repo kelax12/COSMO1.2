@@ -59,7 +59,7 @@ T1 à T10 et T12 vivent sur les tables applicatives de COSMO (nombre : [`FAITS.m
 - **Tables** : `tasks`, `task_dependencies`, `events`, `habits`, `okrs`, `key_results`, `kr_completions`, `categories`, `lists`, `user_activity_days`.
 - **Destinataires** : Supabase. Aucun autre.
 - **Conservation** : durée de vie du compte. Effacement immédiat à la demande.
-- **Portabilité** : export CSV depuis Paramètres, onglet Mes données, dont les dépendances entre tâches, le journal des résultats clés `kr_completions`, les rôles reçus en entreprise `org_member_roles` et les absences `org_absences` (détail : [`RGPD.md`](./RGPD.md)).
+- **Portabilité** : export CSV depuis Paramètres, onglet Mes données, dont les dépendances entre tâches, le journal des résultats clés `kr_completions`, les rôles reçus en entreprise `org_member_roles` les absences `org_absences` et les liens ajoutés `team_attachments` (détail : [`RGPD.md`](./RGPD.md)).
 
 ## T3 · Collaboration entre particuliers
 
@@ -75,7 +75,7 @@ T1 à T10 et T12 vivent sur les tables applicatives de COSMO (nombre : [`FAITS.m
 - **Finalité** : organiser le travail collectif au sein d'une organisation.
 - **Base légale** : exécution du contrat. L'organisation est co-responsable du traitement des données de ses propres membres.
 - **Données** : appartenance à une organisation et à une équipe, position dans la pyramide managériale, permissions, tâches et projets d'équipe, commentaires, journal d'activité.
-- **Tables** : `organizations`, `organization_members`, `org_teams`, `org_team_members`, `org_member_permissions`, `org_invitations`, `org_invite_links`, `organization_join_requests`, `org_notifications`, `org_okr_categories`, `team_projects`, `team_tasks`, `team_okrs`, `team_key_results`, `team_okr_teams`, `team_task_comments`, `team_task_activity`, `team_task_dependencies`, `team_task_subtasks`, `team_task_labels`, `team_categories`, `team_labels`, `org_absences`.
+- **Tables** : `organizations`, `organization_members`, `org_teams`, `org_team_members`, `org_member_permissions`, `org_invitations`, `org_invite_links`, `organization_join_requests`, `org_notifications`, `org_okr_categories`, `team_projects`, `team_tasks`, `team_okrs`, `team_key_results`, `team_okr_teams`, `team_task_comments`, `team_task_activity`, `team_task_dependencies`, `team_task_subtasks`, `team_task_labels`, `team_categories`, `team_labels`, `org_absences`, `team_attachments`.
 - **Cloisonnement** : deux branches sœurs de l'organigramme ne se voient pas, règle appliquée en base par la RLS, pas seulement masquée dans l'interface.
 - **Séparation stricte** : un manager ne voit jamais les tâches, habitudes ou agenda personnels d'un membre (deux univers de tables distincts).
 - **Export de l'annuaire** : un admin télécharge en CSV le résultat filtré de l'annuaire. Six colonnes fermées : nom, e-mail, rôle, manager direct, équipes, date d'arrivée. Aucun identifiant interne, aucune activité. C'est un export de données de tiers fait pour administrer l'organisation (base : exécution du contrat, l'organisation co-responsable désigne ses admins), pas l'export de portabilité de l'art. 20. Le fichier quitte COSMO : sa conservation relève ensuite de l'organisation.
@@ -83,6 +83,7 @@ T1 à T10 et T12 vivent sur les tables applicatives de COSMO (nombre : [`FAITS.m
 - **Configuration d'organisation** (mig. `195` à `199`) : réglages, domaines vérifiés, statuts de projet, automatisations. La capacité hebdomadaire, les liens hiérarchiques secondaires (mig. `200`) et les champs personnalisés (mig. `211`) n'existent plus.
 - **Webhooks** (mig. `199`) : un admin peut faire sortir, vers une adresse HTTPS qu'il choisit (Slack ou son propre service), le nom, le statut, la priorité et l'échéance des tâches et le nom du projet. Jamais d'e-mail, de description, de commentaire ni d'identifiant de personne. Destinataire choisi par l'organisation, co-responsable : elle répond de ce tiers. File d'envoi purgée à 7 jours (pg_cron).
 - **Absences** (mig. `275`) : deux dates par absence, saisies par la personne ou un admin, lisibles par les membres actifs de l'organisation ; dates passées lisibles de la personne et des admins seulement. ❌ Jamais de motif : ni champ, ni question, ni journal d'audit. Effacées 30 jours après la fin (`purge_org_absences`, pg_cron quotidien) et avec l'appartenance.
+- **Liens** (mig. `285`, non appliquée) : adresse, titre facultatif, auteur, date, lisibles par qui voit le projet ou la tâche. COSMO ne visite jamais l'adresse. Conservés avec l'élément, corbeille comprise ; compte supprimé : le lien reste à l'organisation, sans auteur (`ON DELETE SET NULL`), comme un commentaire.
 - **Export complet** : un admin télécharge projets, tâches, objectifs, équipes et membres (nom, e-mail, rôle, responsable) en CSV. Même régime que l'export de l'annuaire.
 - **Conservation** : jusqu'au départ de l'organisation ou à sa suppression. Tâches supprimées : 30 jours en corbeille, puis effacement (`purge_team_task_trash`, pg_cron quotidien, mig. `152`).
 

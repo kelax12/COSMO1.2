@@ -8,7 +8,7 @@ vi.mock('@/lib/supabase', async () => {
 });
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn(), warning: vi.fn() } }));
 
-import { exportAllCSV, exportKRCompletionsCSV, exportOrgAbsencesCSV, exportOrgRolesCSV } from './csv-export';
+import { exportAllCSV, exportKRCompletionsCSV, exportOrgAbsencesCSV, exportOrgRolesCSV, exportTeamLinksCSV } from './csv-export';
 import type { KRCompletion } from '@/modules/kr-completions';
 import { SupabaseKRCompletionsRepository } from '@/modules/kr-completions/supabase.repository';
 import { LocalStorageKRCompletionsRepository } from '@/modules/kr-completions/local.repository';
@@ -105,21 +105,32 @@ describe('exportOrgAbsencesCSV', () => {
   });
 });
 
+const link = { id: 'l1', orgId: 'org-1', taskId: null, projectId: 'p1', authorId: 'u1', title: '=1+1', url: 'https://figma.com/', createdAt: '2026-12-22T10:00:00Z' };
+
+describe('exportTeamLinksCSV', () => {
+  it('l’élément, le titre neutralisé, l’adresse et la date', async () => {
+    exportTeamLinksCSV([link]);
+    expect((await lignes())[1]).toBe("org-1,p1,,'=1+1,https://figma.com/,2026-12-22T10:00:00Z");
+  });
+});
+
 describe('exportAllCSV livre tous les fichiers', () => {
-  it('onze fichiers, dont le journal des KR, les rôles et les absences', async () => {
+  it('douze fichiers, dont le journal des KR, les rôles, les absences et les liens', async () => {
     vi.useFakeTimers();
     exportAllCSV({
       tasks: [], taskDependencies: [], habits: [], events: [], okrs: [], categories: [], lists: [],
       krCompletions: [completion],
       orgRoles: [role],
       orgAbsences: [absence],
+      teamLinks: [link],
       profile: { id: 'u1', name: 'A', email: 'a@example.com' },
     });
     vi.runAllTimers();
-    expect(telecharges).toHaveLength(11);
+    expect(telecharges).toHaveLength(12);
     expect(telecharges.some((d) => d.name.startsWith('cosmo-okr-historique-'))).toBe(true);
     expect(telecharges.some((d) => d.name.startsWith('cosmo-roles-'))).toBe(true);
     expect(telecharges.some((d) => d.name.startsWith('cosmo-absences-'))).toBe(true);
+    expect(telecharges.some((d) => d.name.startsWith('cosmo-liens-'))).toBe(true);
   });
 });
 

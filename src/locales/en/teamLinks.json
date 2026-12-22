@@ -1,0 +1,29 @@
+{
+  "title": "Links",
+  "you": "You",
+  "add": "Add a link",
+  "submit": "Add",
+  "close": "Close",
+  "urlLabel": "Link address",
+  "urlPlaceholder": "Paste an address",
+  "titleLabel": "Title (optional)",
+  "empty": "No links yet.",
+  "full": "{{max}} links at most. Remove one to add another.",
+  "newTab": "(new tab)",
+  "remove": "Remove the link {{name}}",
+  "removed": "Link removed.",
+  "removedHint": "Link removed. You have 8 seconds to undo.",
+  "undo": "Undo",
+  "undoAria": "Undo removing the link {{name}}",
+  "restored": "Link restored.",
+  "added": "Link added.",
+  "removeFailed": "The link was not removed. Please try again.",
+  "loadFailed": "The links could not be loaded.",
+  "retry": "Try again",
+  "refusal": {
+    "invalid": "This address is not valid. It starts with https:// or http://.",
+    "tooLong": "This address is longer than 2,000 characters.",
+    "full": "{{max}} links at most. Remove one to add another.",
+    "failed": "The link was not added. Please try again."
+  }
+}

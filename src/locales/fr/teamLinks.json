@@ -1,0 +1,29 @@
+{
+  "title": "Liens",
+  "you": "Vous",
+  "add": "Ajouter un lien",
+  "submit": "Ajouter",
+  "close": "Fermer",
+  "urlLabel": "Adresse du lien",
+  "urlPlaceholder": "Collez une adresse",
+  "titleLabel": "Titre (facultatif)",
+  "empty": "Aucun lien pour le moment.",
+  "full": "{{max}} liens au maximum. Retirez-en un pour en ajouter.",
+  "newTab": "(nouvel onglet)",
+  "remove": "Retirer le lien {{name}}",
+  "removed": "Lien retiré.",
+  "removedHint": "Lien retiré. Vous avez 8 secondes pour annuler.",
+  "undo": "Annuler",
+  "undoAria": "Annuler le retrait du lien {{name}}",
+  "restored": "Lien rétabli.",
+  "added": "Lien ajouté.",
+  "removeFailed": "Le lien n'a pas été retiré. Réessayez.",
+  "loadFailed": "Les liens n'ont pas pu être chargés.",
+  "retry": "Réessayer",
+  "refusal": {
+    "invalid": "Cette adresse n'est pas valide. Elle commence par https:// ou http://.",
+    "tooLong": "Cette adresse dépasse 2 000 caractères.",
+    "full": "{{max}} liens au maximum. Retirez-en un pour en ajouter.",
+    "failed": "Le lien n'a pas été ajouté. Réessayez."
+  }
+}

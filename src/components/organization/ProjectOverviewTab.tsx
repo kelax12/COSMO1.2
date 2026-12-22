@@ -7,6 +7,7 @@ import type { TeamProject, TeamTask } from '@/modules/team-projects';
 import ProjectHealthSection from './ProjectHealthSection';
 import type { ProjectFacts } from './project-attention.helpers';
 import { useT } from '@/i18n/useT';
+import TeamLinks from '@/components/team-attachments/TeamLinks';
 
 interface ProjectOverviewTabProps {
   project: TeamProject;
@@ -45,6 +46,7 @@ const ProjectOverviewTab = ({
             : <p className="px-2 pb-2 text-xs text-[rgb(var(--color-text-muted))]">{pf('attention.none')}</p>}
         </section>
       ))}
+      <TeamLinks orgId={project.orgId} projectId={project.id} />
       {project.description && (
         <p className="whitespace-pre-line text-sm text-[rgb(var(--color-text-secondary))] px-1">{project.description}</p>
       )}

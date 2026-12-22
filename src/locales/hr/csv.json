@@ -14,7 +14,8 @@
     "taskDependencies": "cosmo-ovisnosti",
     "krCompletions": "cosmo-okr-povijest",
     "orgRoles": "cosmo-uloge",
-    "orgAbsences": "cosmo-odsutnosti"
+    "orgAbsences": "cosmo-odsutnosti",
+    "teamLinks": "cosmo-poveznice"
   },
   "col": {
     "id": "ID",
@@ -82,6 +83,10 @@
     "roleName": "Uloga",
     "permissions": "Dodijeljena prava",
     "startsAt": "Početak",
-    "endsAt": "Kraj"
+    "endsAt": "Kraj",
+    "project": "Projekt (ID)",
+    "task": "Zadatak (ID)",
+    "url": "Adresa",
+    "addedAt": "Dodano"
   }
 }
