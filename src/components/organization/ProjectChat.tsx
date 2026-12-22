@@ -43,7 +43,7 @@ const ProjectChat = ({ project, projectMembers, members, currentUserId, readOnly
   // Lu jusqu'au dernier message AFFICHÉ : un message arrivé depuis reste non lu.
   const { data: unread } = useProjectUnread(project.id);
   const { mutate: markRead } = useMarkProjectRead(project.id);
-  const lastAt = messages.at(-1)?.createdAt;
+  const lastAt = messages[messages.length - 1]?.createdAt;
   useEffect(() => {
     if (unread && lastAt) markRead(lastAt);
   }, [unread, lastAt, markRead]);

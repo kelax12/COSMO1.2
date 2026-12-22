@@ -32,7 +32,7 @@ interface Row {
 const reviewRows = (pending: TeamTask[], decisions: ReviewDecision[], tasks: TeamTask[]): Row[] => {
   const byId = new Map(tasks.map((t) => [t.id, t]));
   return [
-    ...pending.map((task): Row => ({ id: task.id, due: task.deadline.slice(0, 10), task })),
+    ...pending.map((task): Row => ({ id: task.id, due: (task.deadline ?? '').slice(0, 10), task })),
     ...decisions.map((d): Row => ({ id: d.taskId, due: d.previous.deadline.slice(0, 10), task: byId.get(d.taskId), decision: d })),
   ].sort((a, b) => a.due.localeCompare(b.due) || a.id.localeCompare(b.id));
 };

@@ -35,7 +35,7 @@ export function useReviewDraft(orgId: string, me: string, scope: string) {
   };
 }
 
-const previousOf = (task: TeamTask) => ({ assigneeIds: task.assigneeIds, deadline: task.deadline });
+const previousOf = (task: TeamTask) => ({ assigneeIds: task.assigneeIds, deadline: task.deadline ?? '' });
 
 /** Réassigner, reporter, abandonner : les mutations de l'app, sous ses droits. */
 export function useReviewActions(

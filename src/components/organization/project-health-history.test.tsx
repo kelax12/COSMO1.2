@@ -88,7 +88,7 @@ describe('portefeuille', () => {
       { route: '/entreprise/projects' },
     );
     const table = within(await screen.findByRole('table', { name: portfolio.t('tableAria') }));
-    for (const key of ['health.on_track', 'health.at_risk', 'health.off_track', 'attention.undeclared', 'lotSante.checkinDue']) {
+    for (const key of ['health.on_track', 'health.at_risk', 'health.off_track', 'attention.undeclared', 'lotSante.checkinDue'] as const) {
       expect(table.getAllByText(portfolio.t(key)).length).toBeGreaterThan(0);
     }
     expect(table.queryByRole('button', { name: portfolio.t('attention.checkinAction') })).toBeNull();
