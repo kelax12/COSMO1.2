@@ -4,20 +4,20 @@
 // Jusqu'ici le tableau peignait cent lignes puis « Afficher la suite » : à
 // mille tâches, chaque tranche ajoutait neuf cellules et deux menus par ligne,
 // et l'écran finissait par peindre tout l'ensemble. Seules les lignes proches
-// de la fenêtre sont désormais montées (`useWindowVirtualizer` : les pages
-// COSMO défilent au niveau du document, comme la liste mobile de /tasks).
+// de la partie visible sont montées (`useScrollVirtualizer`, qui suit le
+// défilement du `<main>`).
 //
 // Le tableau reste un `<table>` : des lignes d'espacement en haut et en bas
 // tiennent la hauteur, et chaque ligne rendue est mesurée (hauteurs variables).
 // ═══════════════════════════════════════════════════════════════════
 
-import { useLayoutEffect, useRef, useState } from 'react';
-import { useWindowVirtualizer } from '@tanstack/react-virtual';
+import { useRef } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import type { OrgMember } from '@/modules/organizations';
 import type { TeamProject } from '@/modules/team-projects';
 import type { ProjectStatus } from '@/modules/org-config';
 import { useT } from '@/i18n/useT';
+import { useScrollVirtualizer } from '@/lib/hooks/use-scroll-virtualizer';
 import TeamTasksTableRow, { type TeamTasksRowHandlers } from './TeamTasksTableRow';
 import type { TaskColumnId, TaskTableLine } from './team-tasks-table.helpers';
 
@@ -53,40 +53,13 @@ const TeamTasksTable = ({
   const { t } = useT('org');
   const pf = useT('portfolio');
   const tableRef = useRef<HTMLDivElement>(null);
-  // Position du tableau dans le document : le virtualiseur compte depuis le
-  // haut de la PAGE. Relue après chaque rendu qui peut la déplacer (filtres,
-  // bandeaux), sans quoi les lignes montées décalent de la fenêtre.
-  const [scrollMargin, setScrollMargin] = useState(0);
-  useLayoutEffect(() => {
-    const el = tableRef.current;
-    if (!el) return;
-    const sync = () => {
-      const top = el.getBoundingClientRect().top + window.scrollY;
-      setScrollMargin((prev) => (Math.abs(top - prev) > 1 ? top : prev));
-    };
-    sync();
-    // Ce qui est AU-DESSUS du tableau (bandeaux, filtres) peut changer de
-    // hauteur sans re-rendre le tableau : une marge périmée laissait un
-    // espaceur bas jusqu'au bout de la page.
-    const ro = new ResizeObserver(sync);
-    ro.observe(document.body);
-    return () => ro.disconnect();
-  }, [lines.length, columns.length]);
-
-  const virtualizer = useWindowVirtualizer({
+  const { items, measureElement, padTop, padBottom } = useScrollVirtualizer({
+    ref: tableRef,
     count: lines.length,
     estimateSize: (i) => (lines[i]?.kind === 'group' ? 35 : ESTIMATED_ROW),
     overscan: 8,
-    scrollMargin,
     getItemKey: (i) => lines[i]?.key ?? i,
   });
-  const items = virtualizer.getVirtualItems();
-  const padTop = items.length ? items[0].start - scrollMargin : 0;
-  // Dernière ligne montée = dernière ligne tout court : aucun espaceur bas.
-  const lastItem = items[items.length - 1];
-  const padBottom = lastItem && lastItem.index < lines.length - 1
-    ? Math.max(0, virtualizer.getTotalSize() - (lastItem.end - scrollMargin))
-    : 0;
   const show = (c: TaskColumnId) => columns.includes(c);
   const colCount = 4 + columns.length;
 
@@ -124,7 +97,7 @@ const TeamTasksTable = ({
             if (line.kind === 'group') {
               const { label, dot } = groupLabel(line.key);
               return (
-                <tr key={line.key} ref={virtualizer.measureElement} data-index={item.index} className="bg-[rgb(var(--color-hover)/0.5)]">
+                <tr key={line.key} ref={measureElement} data-index={item.index} className="bg-[rgb(var(--color-hover)/0.5)]">
                   {/* `!` : `.data-table td` impose 16 px 24 px et l'emportait (58 px, -40 %). */}
                   <td colSpan={colCount} className="!px-3 !py-[7px]">
                     <button
@@ -147,7 +120,7 @@ const TeamTasksTable = ({
             return (
               <TeamTasksTableRow
                 key={line.key}
-                ref={virtualizer.measureElement}
+                ref={measureElement}
                 index={item.index}
                 task={task}
                 project={projectById.get(task.projectId)}
