@@ -55,8 +55,8 @@
       "taskDueToday_other": "{{count}} tasks due today",
       "orgNotification_one": "{{count}} company notification",
       "orgNotification_other": "{{count}} company notifications",
-      "orgJoinRequest_one": "{{count}} join request to review",
-      "orgJoinRequest_other": "{{count}} join requests to review",
+      "decision_one": "{{count}} decision is waiting for you",
+      "decision_other": "{{count}} decisions are waiting for you",
       "orgNews": "New activity in the company space",
       "inbox_one": "{{count}} pending item",
       "inbox_other": "{{count}} pending items"

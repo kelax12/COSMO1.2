@@ -67,12 +67,12 @@ const ProjectHeaderFacts = ({ project, members, progress, canEdit, canManageAudi
         </div>
         <div>
           <dt className="text-caption font-semibold uppercase tracking-wide text-[rgb(var(--color-text-muted))]">{pf('col.progress')}</dt>
-          <dd className="mt-1.5 flex items-center gap-2">
-            <span className="flex-1 max-w-[180px] h-2 rounded-full bg-[rgb(var(--color-hover))] overflow-hidden" aria-hidden="true">
+          <dd className="mt-1 flex items-center gap-2">
+            <span className="flex-1 min-w-0 max-w-[180px] h-2 rounded-full bg-[rgb(var(--color-hover))] overflow-hidden" aria-hidden="true">
               <span className={`block h-full rounded-full ${color.dot}`} style={{ width: `${progress.percent}%` }} />
             </span>
-            <span className="text-xs tabular-nums text-[rgb(var(--color-text-secondary))]">
-              {t('project.doneRatio', { done: progress.done, total: progress.total, percent: progress.percent })}
+            <span className="shrink-0 whitespace-nowrap tabular-nums text-[rgb(var(--color-text-primary))]">
+              {t('project.doneOf', { done: progress.done, total: progress.total })}
             </span>
           </dd>
         </div>

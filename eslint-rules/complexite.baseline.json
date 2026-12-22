@@ -127,8 +127,8 @@
       "max-lines-per-function": [359]
     },
     "src/components/organization/MemberDirectory.tsx": {
-      "complexity": [32],
-      "max-lines-per-function": [305]
+      "complexity": [30],
+      "max-lines-per-function": [300]
     },
     "src/components/organization/MemberDirectoryRow.tsx": {
       "complexity": [39],
@@ -191,9 +191,6 @@
     "src/components/organization/OrgWithdrawCancel.tsx": {
       "complexity": [24]
     },
-    "src/components/organization/ProjectDetailPage.tsx": {
-      "complexity": [22]
-    },
     "src/components/organization/ProjectEditDialog.tsx": {
       "complexity": [39, 39],
       "max-lines-per-function": [280]
@@ -215,8 +212,8 @@
       "max-lines-per-function": [396]
     },
     "src/components/organization/TeamOverviewTab.tsx": {
-      "complexity": [26],
-      "max-lines-per-function": [360]
+      "complexity": [24],
+      "max-lines-per-function": [347]
     },
     "src/components/organization/TeamPage.tsx": {
       "complexity": [30],
@@ -224,7 +221,7 @@
     },
     "src/components/organization/TeamProjectCard.tsx": {
       "complexity": [45],
-      "max-lines-per-function": [312]
+      "max-lines-per-function": [309]
     },
     "src/components/organization/TeamProjectsKanban.tsx": {
       "complexity": [22],
@@ -313,7 +310,7 @@
       "complexity": [25, 23]
     },
     "src/modules/team-projects/local.repository.ts": {
-      "complexity": [38, 32, 28]
+      "complexity": [38, 28]
     },
     "src/modules/team-projects/supabase.repository.ts": {
       "complexity": [38, 21]

@@ -3,6 +3,9 @@ import type { TeamTask, TeamTaskActivity } from '@/modules/team-projects';
 import type { OrgMember } from '@/modules/organizations';
 import { buildWeeklyReview, projectRisks, reviewWindow } from './weekly-review.helpers';
 import type { TeamProject } from '@/modules/team-projects';
+import { riskLine, type ReviewT } from './weekly-review-facts';
+import { ensureNamespaces } from '@/i18n/catalog';
+import { getTranslator } from '@/i18n/useT';
 
 // Mercredi 15 juillet 2026, midi. La semaine courante va donc du lundi 13 au
 // dimanche 19 ; la précédente du lundi 6 au dimanche 12.
@@ -207,5 +210,37 @@ describe('projectRisks — la règle unique « à risque »', () => {
     );
     expect(out.atRisk.map((r) => [r.project.id, r.overdue])).toEqual([['p1', 2]]);
     expect(out.holding).toBe(1);
+  });
+});
+
+describe('riskLine — une santé ne s’écrit que si elle est déclarée', () => {
+  let i18n: ReviewT;
+  const project = (name: string, over: Partial<TeamProject> = {}) =>
+    ({ id: name, name, status: 'in_progress', ...over }) as TeamProject;
+  const line = (over: Partial<TeamProject>, overdue: number, endPassed = false) =>
+    riskLine(i18n, { project: project('P', over), overdue, endPassed });
+
+  it('écrit la santé déclarée sous son vrai libellé, sinon le fait seul', async () => {
+    await ensureNamespaces(['orgAdmin', 'portfolio'], 'fr');
+    i18n = getTranslator('orgAdmin', 'fr') as ReviewT;
+    const pf = getTranslator('portfolio', 'fr');
+    const label = (h: 'on_track' | 'at_risk' | 'off_track') => pf.t(`health.${h}`);
+    expect(line({ health: 'off_track' }, 1)).toBe(`P : ${label('off_track')}, 1 tâche en retard`);
+    expect(line({ health: 'on_track' }, 2)).toBe(`P : ${label('on_track')}, 2 tâches en retard`);
+    expect(line({}, 2)).toBe('P : 2 tâches en retard');
+    expect(line({}, 0, true)).toBe('P : fin dépassée');
+    expect(line({ health: 'at_risk' }, 0)).toBe(`P : ${label('at_risk')}`);
+  });
+
+  it('les plus graves en tête : en difficulté, à risque, puis par retards', () => {
+    const late = (p: string, n: number) =>
+      Array.from({ length: n }, (_, i) => task({ id: `${p}${i}`, projectId: p, deadline: '2026-07-01' }));
+    const out = projectRisks(
+      [project('a'), project('b', { health: 'at_risk' }), project('c', { health: 'off_track' }), project('d', { dueDate: '2026-07-01' })],
+      [...late('a', 3)],
+      NOW,
+    );
+    expect(out.atRisk.map((r) => r.project.id)).toEqual(['c', 'b', 'a', 'd']);
+    expect(out.atRisk[3].endPassed).toBe(true);
   });
 });

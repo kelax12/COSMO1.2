@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect, navTo, openOrgSection, dismissFirstSightBubble } from './fixtures';
+import { test, expect, navTo, openOrgSection } from './fixtures';
 
 /**
  * Dépendances entre tâches + chemin critique (mig. 108) et responsable
@@ -269,19 +269,10 @@ test.describe('Entreprise — responsable d’équipe (démo)', () => {
     await expect(leadBadges(page).first()).toBeVisible({ timeout: 15_000 });
 
     // On compte les responsables par LEUR commande (« Retirer le rôle de
-    // responsable », une par responsable), pas par le texte « Responsable » :
-    // la bulle de premier affichage du rôle porte le même mot, et elle se
-    // referme au clic qui suit. Mesuré : 2 avant, 2 après, promotion pourtant
-    // faite (bulle comptée avant, plus après).
+    // responsable », une par responsable), pas par le texte « Responsable ».
     const leads = page.getByRole('button', { name: /^retirer le rôle de responsable/i });
     const before = await leads.count();
     expect(before).toBeGreaterThan(0);
-
-    // La bulle de premier affichage du rôle (71f65211) s'ouvre d'elle-même sous
-    // le badge, une fois. À 390 px (mobile-safari), ses 288 px couvrent les
-    // boutons des rangées suivantes et prennent le tap (CI, run 37069364236).
-    // On la referme comme une personne le ferait avant d'agir.
-    await dismissFirstSightBubble(page);
 
     // Les responsables des AUTRES équipes, photographiés avant la promotion.
     // Comparer à une photo plutôt qu'à une borne : « au plus 2 équipes avec
