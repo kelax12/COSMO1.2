@@ -1,5 +1,5 @@
 import { forwardRef, memo, useState } from 'react';
-import { Pencil, Trash2, MoreHorizontal, UserPlus, CalendarPlus, MessageSquare, ListPlus, ChevronDown } from 'lucide-react';
+import { Pencil, Trash2, MoreHorizontal, UserPlus, CalendarPlus, MessageSquare, ListPlus, ChevronDown, AlertTriangle, Activity } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -22,9 +22,12 @@ import type { ProjectStatus } from '@/modules/org-config';
 import { formatDeadlineSmart } from '@/components/task-table/helpers';
 import { useT } from '@/i18n/useT';
 import {
-  projectColor, isTaskOverdue, STATUS_ORDER, STATUS_META, taskDisplayStatus,
-  PRIORITY_META, priorityLabelOf,
+  projectColor, STATUS_ORDER, STATUS_META, taskDisplayStatus,
+  PRIORITY_META,
 } from './team-projects.helpers';
+import { priorityWordsOf } from './priority-words';
+import { HEALTH_DOT, HEALTHS } from './health-state.helpers';
+import { isOverdue } from '@/lib/deadline';
 import MemberAvatar from './MemberAvatar';
 import CosmoTooltip from '@/components/ui/cosmo-tooltip';
 import { TeamBlockedLock } from '@/components/task-table/BlockedLock';
@@ -126,7 +129,7 @@ const DeadlineCell = ({ task, disabledReason, onChange }: { task: TeamTask; disa
   const { t } = useT('portfolio');
   const org = useT('org');
   const [open, setOpen] = useState(false);
-  const overdue = isTaskOverdue(task);
+  const overdue = isOverdue(task.deadline, task.completed);
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
@@ -136,7 +139,13 @@ const DeadlineCell = ({ task, disabledReason, onChange }: { task: TeamTask; disa
         className={`${cellBtn} text-base font-medium`}
       >
         {task.deadline
-          ? <span className={overdue ? 'text-[rgb(var(--color-danger-text))] font-semibold' : ''}>{formatDeadlineSmart(task.deadline)}</span>
+          ? (
+            <span className={overdue ? 'inline-flex items-center gap-1 text-[rgb(var(--color-danger-text))] font-semibold' : ''}>
+              {/* Jamais la couleur seule : le retard a aussi son signe et son nom. */}
+              {overdue && <AlertTriangle size={13} role="img" aria-label={t('lot7Tasks.viewOverdue')} />}
+              {formatDeadlineSmart(task.deadline)}
+            </span>
+          )
           : <span className="text-xs text-[rgb(var(--color-text-muted))]">{org.t('projects.tasksTabNoDeadline')}</span>}
       </PopoverTrigger>
       <PopoverContent align="start" className={DATE_PANEL_CLASS}>
@@ -152,14 +161,108 @@ const DeadlineCell = ({ task, disabledReason, onChange }: { task: TeamTask; disa
   );
 };
 
+/** Nom, et ce qui l'accompagne : blocage, projet (quand sa colonne est masquée), non lus, état déclaré. */
+const NameColumn = ({ task, project, blocked, unreadComments, handlers }: Pick<TeamTasksTableRowProps, 'task' | 'project' | 'blocked' | 'unreadComments' | 'handlers'>) => {
+  const { tp } = useT('org');
+  const pf = useT('portfolio');
+  const editReason = handlers.editReason(task);
+  return (
+      <td className={`font-medium px-2 py-1 text-base ${task.completed ? 'line-through' : ''}`}
+          style={{ color: task.completed ? 'rgb(var(--color-text-muted))' : 'rgb(var(--color-text-primary))' }}>
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="min-w-0 flex" onClick={(e) => e.stopPropagation()}><NameCell task={task} disabledReason={editReason} onSave={(name) => handlers.update(task, { name })} /></span>{blocked && <TeamBlockedLock task={task} />}
+          {project && (
+            <span className="inline-flex items-center gap-1 shrink-0 max-w-[140px] text-xs font-normal text-[rgb(var(--color-text-muted))]" title={project.name}>
+              <span className={`w-2 h-2 rounded-full shrink-0 ${projectColor(project.color).dot}`} aria-hidden="true" />
+              <span className="truncate">{project.name}</span>
+            </span>
+          )}
+          {/* Commentaires non lus (mig. 109). */}
+          {unreadComments > 0 && (
+            <span
+              className="inline-flex items-center gap-1 shrink-0 rounded-full bg-red-500 text-white text-caption font-bold px-1.5 py-0.5"
+              title={tp('common.unreadComments', unreadComments)}
+            >
+              <MessageSquare size={10} aria-hidden="true" />
+              {unreadComments}
+            </span>
+          )}
+          {task.health && !task.completed && (
+            <span className="ml-auto inline-flex items-center shrink-0" onClick={(e) => e.stopPropagation()}>
+              <HealthStateMenu
+                health={task.health}
+                done={task.completed}
+                onSetHealth={(h) => handlers.setHealth(task, h)}
+                onMarkDone={() => handlers.toggleComplete(task)}
+                ariaLabel={pf.t('healthMenu.taskAria', { name: task.name })}
+                disabledReason={editReason}
+              />
+              {task.health !== 'on_track' && (
+                <span className="text-caption font-medium text-[rgb(var(--color-text-secondary))]">{pf.t(`health.${task.health}`)}</span>
+              )}
+            </span>
+          )}
+        </div>
+      </td>
+  );
+};
+
+/** Priorité en toutes lettres (« 1 · Critique »), éditable dans la ligne. */
+const PriorityCell = ({ task, disabledReason, onPick }: { task: TeamTask; disabledReason?: string; onPick: (p: number) => void }) => {
+  const pf = useT('portfolio');
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        disabled={!!disabledReason}
+        title={disabledReason}
+        aria-label={pf.t('taskTable.priorityAria', { name: task.name })}
+        className={`${cellBtn} text-sm text-[rgb(var(--color-text-primary))]`}
+      >
+        <span className={`w-2 h-2 rounded-full shrink-0 ${PRIORITY_META[task.priority]?.dot ?? ''}`} aria-hidden="true" />
+        {priorityWordsOf(task.priority)}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="center">
+        {[1, 2, 3, 4, 5].map((p) => (
+          <DropdownMenuItem key={p} onClick={() => p !== task.priority && onPick(p)}>
+            <span className={`w-2 h-2 rounded-full shrink-0 ${PRIORITY_META[p].dot}`} aria-hidden="true" />
+            {priorityWordsOf(p)}
+            {p === task.priority && <span className="ml-auto text-xs" aria-hidden="true">✓</span>}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+};
+
+/** L'état déclaré, dans « ⋯ » : la ligne n'en porte une marque que s'il est déclaré. */
+const HealthSubmenu = ({ task, disabledReason, onSetHealth }: { task: TeamTask; disabledReason?: string; onSetHealth: (h: TeamProjectHealth) => void }) => {
+  const pf = useT('portfolio');
+  return (
+    <DropdownMenuSub>
+      <DropdownMenuSubTrigger disabled={!!disabledReason}>
+        <Activity aria-hidden="true" /> {pf.t('krExec.statusLabel')}
+      </DropdownMenuSubTrigger>
+      <DropdownMenuSubContent>
+        {HEALTHS.map((h) => (
+          <DropdownMenuItem key={h} onClick={() => onSetHealth(h)}>
+            <span className={`w-2 h-2 rounded-full ${HEALTH_DOT[h]}`} aria-hidden="true" />
+            {pf.t(`health.${h}`)}
+            {task.health === h && <span className="ml-auto text-xs" aria-hidden="true">✓</span>}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuSubContent>
+    </DropdownMenuSub>
+  );
+};
+
 const TeamTasksTableRow = forwardRef<HTMLTableRowElement, TeamTasksTableRowProps>(({
   task, project, columns, memberById, currentUserId, categoryName, projectStatuses, unreadComments,
   selectMode, selected, blocked, handlers, index,
 }, ref) => {
-  const { t, tp } = useT('org');
+  const { t } = useT('org');
   const pf = useT('portfolio');
   const color = project ? projectColor(project.color) : projectColor('blue');
-  const overdue = isTaskOverdue(task);
+  const overdue = isOverdue(task.deadline, task.completed);
   const editReason = handlers.editReason(task);
   const deleteReason = handlers.deleteReason(task);
   const show = (c: TaskColumnId) => columns.includes(c);
@@ -179,10 +282,12 @@ const TeamTasksTableRow = forwardRef<HTMLTableRowElement, TeamTasksTableRowProps
       } : { borderLeft: overdue ? '4px solid rgb(var(--color-error))' : '3px solid transparent' }}
     >
       <td className="px-2 py-1 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center gap-5">
-        {selectMode && (
+        <div className="flex justify-center">
           <TaskSelectCheckbox name={task.name} checked={selected} onToggle={() => handlers.toggleSelect(task)} />
-        )}
+        </div>
+      </td>
+      <td className="px-2 py-1 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+        <div className="flex justify-center">
           <button
             type="button"
             onClick={() => handlers.toggleComplete(task)}
@@ -206,39 +311,15 @@ const TeamTasksTableRow = forwardRef<HTMLTableRowElement, TeamTasksTableRowProps
           </button>
         </div>
       </td>
-      <td className="px-2 py-1">
-        <div className="flex justify-center">
-          <span className={`w-4 h-4 rounded-full shrink-0 ${color.dot}`} aria-hidden="true" />
-        </div>
-      </td>
-      <td className={`font-medium px-2 py-1 text-base ${task.completed ? 'line-through' : ''}`}
-          style={{ color: task.completed ? 'rgb(var(--color-text-muted))' : 'rgb(var(--color-text-primary))' }}>
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="min-w-0 flex" onClick={(e) => e.stopPropagation()}><NameCell task={task} disabledReason={editReason} onSave={(name) => handlers.update(task, { name })} /></span>{blocked && <TeamBlockedLock task={task} />}
-          {/* Commentaires non lus (mig. 109). */}
-          {unreadComments > 0 && (
-            <span
-              className="inline-flex items-center gap-1 shrink-0 rounded-full bg-red-500 text-white text-caption font-bold px-1.5 py-0.5"
-              title={tp('common.unreadComments', unreadComments)}
-            >
-              <MessageSquare size={10} aria-hidden="true" />
-              {unreadComments}
-            </span>
-          )}
-          <span className="ml-auto" onClick={(e) => e.stopPropagation()}>
-            <HealthStateMenu
-              health={task.health}
-              done={task.completed}
-              onSetHealth={(h) => handlers.setHealth(task, h)}
-              onMarkDone={() => handlers.toggleComplete(task)}
-              ariaLabel={pf.t('healthMenu.taskAria', { name: task.name })}
-              disabledReason={editReason}
-            />
-          </span>
-        </div>
-      </td>
+      <NameColumn task={task} project={show('project') ? undefined : project} blocked={blocked} unreadComments={unreadComments} handlers={handlers} />
+      {show('deadline') && (
+        <td onClick={(e) => e.stopPropagation()} className="px-2 py-1 whitespace-nowrap">
+          <DeadlineCell task={task} disabledReason={editReason} onChange={(d) => handlers.setDeadline(task, d)} />
+        </td>
+      )}
       {show('project') && (
         <td onClick={(e) => e.stopPropagation()} className="px-2 py-1 whitespace-nowrap">
+          <span className={`inline-block w-2 h-2 mr-1 rounded-full ${color.dot}`} aria-hidden="true" />
           <ProjectCell task={task} projects={handlers.projectOptions} disabledReason={editReason} onPick={(projectId) => handlers.update(task, { projectId, customStatusId: null })} />
         </td>
       )}
@@ -285,32 +366,8 @@ const TeamTasksTableRow = forwardRef<HTMLTableRowElement, TeamTasksTableRowProps
         </td>
       )}
       {show('priority') && (
-        <td onClick={(e) => e.stopPropagation()} className="text-center px-1 py-1 whitespace-nowrap">
-          {/* Priorité éditable dans la ligne (le lot le permettait, pas la ligne). */}
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              disabled={!!editReason}
-              title={editReason ?? priorityLabelOf(task.priority)}
-              aria-label={pf.t('taskTable.priorityAria', { name: task.name })}
-              className={`inline-flex justify-center items-center w-8 h-8 rounded-full task-priority-${task.priority} text-base font-bold disabled:cursor-not-allowed`}
-            >
-              {task.priority}
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="center">
-              {[1, 2, 3, 4, 5].map((p) => (
-                <DropdownMenuItem key={p} onClick={() => p !== task.priority && handlers.setPriority(task, p)}>
-                  <span className={`w-2 h-2 rounded-full shrink-0 ${PRIORITY_META[p].dot}`} aria-hidden="true" />
-                  {priorityLabelOf(p)}
-                  {p === task.priority && <span className="ml-auto text-xs" aria-hidden="true">✓</span>}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </td>
-      )}
-      {show('deadline') && (
         <td onClick={(e) => e.stopPropagation()} className="px-2 py-1 whitespace-nowrap">
-          <DeadlineCell task={task} disabledReason={editReason} onChange={(d) => handlers.setDeadline(task, d)} />
+          <PriorityCell task={task} disabledReason={editReason} onPick={(p) => handlers.setPriority(task, p)} />
         </td>
       )}
       {show('duration') && (
@@ -347,6 +404,7 @@ const TeamTasksTableRow = forwardRef<HTMLTableRowElement, TeamTasksTableRowProps
             <DropdownMenuItem onClick={() => handlers.schedule(task)}>
               <CalendarPlus aria-hidden="true" /> {t('projects.tasksTabScheduleAction')}
             </DropdownMenuItem>
+            <HealthSubmenu task={task} disabledReason={editReason} onSetHealth={(h) => handlers.setHealth(task, h)} />
             {handlers.toggleList && handlers.lists && handlers.lists.length > 0 && (
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger>

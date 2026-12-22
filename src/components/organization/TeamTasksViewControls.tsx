@@ -7,16 +7,9 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useT } from '@/i18n/useT';
 import { TASK_COLUMNS, type TaskColumnId } from './team-tasks-table.helpers';
+import type { TeamTaskColumnsProps } from './team-tasks-view.types';
 
-interface TeamTasksViewControlsProps {
-  columns: readonly TaskColumnId[];
-  onColumnsChange: (next: TaskColumnId[]) => void;
-  /** Table ou Tableau (kanban). */
-  view: 'table' | 'kanban';
-  onViewChange: (view: 'table' | 'kanban') => void;
-  /** Axe des colonnes du Tableau. */
-  kanbanGroupBy: 'assignee' | 'status';
-  onKanbanGroupByChange: (groupBy: 'assignee' | 'status') => void;
+interface TeamTasksViewControlsProps extends TeamTaskColumnsProps {
   /** Moitié à rendre : la vue (après les préréglages) ou les colonnes (au
    * bout de la ligne). Absent : les deux. */
   part?: 'view' | 'columns';

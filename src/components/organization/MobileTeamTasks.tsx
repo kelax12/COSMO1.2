@@ -6,6 +6,7 @@ import { TeamTaskCardLite } from '@/components/task-table/TeamTaskCardLite';
 import type { TeamProject, TeamTask } from '@/modules/team-projects';
 import { useT } from '@/i18n/useT';
 import TaskSelectCheckbox from './TaskSelectCheckbox';
+import { formatDeadlineSmart } from '@/components/task-table/helpers';
 import type { TaskTableLine } from './team-tasks-table.helpers';
 
 // ─── Liste ──────────────────────────────────────────────────────────
@@ -20,6 +21,8 @@ interface ListProps {
   selectMode: boolean;
   selectedIds: Set<string>;
   onToggleSelect: (task: TeamTask) => void;
+  /** « 1 · Critique » sur la ligne (onglet Tâches). */
+  priorityInWords?: boolean;
 }
 
 /**
@@ -33,7 +36,7 @@ interface ListProps {
  * (arbitrage 85, maquette 244) : la ligne dit « 2 j de retard » en rouge.
  */
 export const MobileTeamTaskList: React.FC<ListProps> = ({
-  lines, groupLabel, onToggleGroup, projectById, onToggleComplete, onOpen, selectMode, selectedIds, onToggleSelect,
+  lines, groupLabel, onToggleGroup, projectById, onToggleComplete, onOpen, selectMode, selectedIds, onToggleSelect, priorityInWords,
 }) => (
   <div className="-mx-4 sm:-mx-6">
     {lines.map((line) => {
@@ -59,7 +62,10 @@ export const MobileTeamTaskList: React.FC<ListProps> = ({
         return (
           <div key={line.key} className="flex items-center gap-3 min-h-[60px] px-4 border-b border-[rgb(var(--color-border-muted))]" onClick={() => onToggleSelect(task)}>
             <TaskSelectCheckbox name={task.name} checked={selectedIds.has(task.id)} onToggle={() => onToggleSelect(task)} />
-            <span className="flex-1 min-w-0 truncate text-label font-medium text-[rgb(var(--color-text-primary))]">{task.name}</span>
+            <span className="flex-1 min-w-0 py-2">
+              <span className="block line-clamp-2 text-label font-medium text-[rgb(var(--color-text-primary))]">{task.name}</span>
+              {task.deadline && <span className="block text-caption text-[rgb(var(--color-text-muted))]">{formatDeadlineSmart(task.deadline)}</span>}
+            </span>
           </div>
         );
       }
@@ -70,6 +76,7 @@ export const MobileTeamTaskList: React.FC<ListProps> = ({
           project={projectById.get(task.projectId)}
           onToggleComplete={onToggleComplete}
           onEdit={onOpen}
+          priorityInWords={priorityInWords}
         />
       );
     })}

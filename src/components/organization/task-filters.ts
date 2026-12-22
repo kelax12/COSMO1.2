@@ -17,6 +17,8 @@
 
 import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router';
+import { deadlineDayKey } from '@/lib/deadline';
+import { addDaysToKey } from '@/lib/timezone';
 import type { TaskStatusFilter } from './team-projects.helpers';
 
 export const TASK_STATUS_FILTERS: readonly TaskStatusFilter[] = ['open', 'overdue', 'doneThisWeek', 'all'];
@@ -57,26 +59,27 @@ export interface OrgTaskFilters {
 export type TaskSortCriterion = 'priority' | 'deadline' | 'project' | 'assignee' | 'status' | 'name' | 'estimatedTime';
 export const TASK_SORT_CRITERIA: readonly TaskSortCriterion[] = ['priority', 'deadline', 'project', 'assignee', 'status', 'name', 'estimatedTime'];
 export const GROUPABLE_SORT_CRITERIA: readonly TaskSortCriterion[] = ['priority', 'deadline', 'project', 'assignee', 'status'];
+export const DEFAULT_TASK_SORT: TaskSortCriterion = 'deadline';
 export const isGroupableSort = (c: TaskSortCriterion): boolean => (GROUPABLE_SORT_CRITERIA as readonly string[]).includes(c);
 
-/** Tranches d'échéance du regroupement « Par échéance ». Mêmes 6 jours que
- *  le préréglage « Cette semaine » (`FilterPresets.in6Days`). */
-export const DEADLINE_BUCKETS = ['overdue', 'today', 'thisWeek', 'later', 'noDue'] as const;
+/**
+ * Tranches d'échéance du regroupement « Par échéance », le défaut de l'onglet.
+ * « Cette semaine » : d'aujourd'hui à J+6, la règle de « Mes tâches »
+ * (`horizonOf`) et du préréglage du même nom (`FilterPresets.in6Days`).
+ */
+export const DEADLINE_BUCKETS = ['overdue', 'thisWeek', 'later', 'noDue'] as const;
 export type DeadlineBucket = typeof DEADLINE_BUCKETS[number];
 
-const parseLocalIso = (iso: string): Date => {
-  const [y, m, d] = iso.split('-').map(Number);
-  return new Date(y, m - 1, d);
-};
-
-/** Bucket d'une échéance par rapport à `todayIso` (date locale, 'YYYY-MM-DD'). */
+/**
+ * Bucket d'une échéance par rapport à `todayIso`, le jour vécu par la personne
+ * (`todayKeyInTz()`). Des clés de jour seulement : aucun instant, donc ni heure
+ * d'été ni fuseau dans la comparaison.
+ */
 export function deadlineBucketOf(deadline: string | undefined, todayIso: string): DeadlineBucket {
   if (!deadline) return 'noDue';
-  const diffDays = Math.round((parseLocalIso(deadline).getTime() - parseLocalIso(todayIso).getTime()) / 86400000);
-  if (diffDays < 0) return 'overdue';
-  if (diffDays === 0) return 'today';
-  if (diffDays <= 6) return 'thisWeek';
-  return 'later';
+  const day = deadlineDayKey(deadline);
+  if (day < todayIso) return 'overdue';
+  return day <= addDaysToKey(todayIso, 6) ? 'thisWeek' : 'later';
 }
 
 export const TASK_FILTER_PARAMS = {
@@ -124,9 +127,9 @@ export function readTaskFilters(params: URLSearchParams, defaultStatus: TaskStat
     group: (TASK_SORT_CRITERIA as readonly string[]).includes(params.get(TASK_FILTER_PARAMS.group) ?? '')
       ? (params.get(TASK_FILTER_PARAMS.group) as TaskSortCriterion)
       // Défaut ET repli d'une ancienne valeur (l'ex-'none' du regroupement
-      // séparé, retiré) : « Par priorité » était déjà le tri
-      // par défaut, donc rien ne change pour qui n'avait jamais regroupé.
-      : 'priority',
+      // séparé, retiré). Un tri choisi est écrit dans l'URL et mémorisé :
+      // seul qui n'a rien choisi arrive sur les groupes d'échéance.
+      : DEFAULT_TASK_SORT,
     blocked: params.get(TASK_FILTER_PARAMS.blocked) === '1',
   };
 }
@@ -156,7 +159,7 @@ export function writeTaskFilters(
   set(TASK_FILTER_PARAMS.dueTo, filters.noDue ? null : filters.dueTo || null);
   set(TASK_FILTER_PARAMS.noDue, filters.noDue ? '1' : null);
   set(TASK_FILTER_PARAMS.category, filters.category);
-  set(TASK_FILTER_PARAMS.group, filters.group === 'priority' ? null : filters.group);
+  set(TASK_FILTER_PARAMS.group, filters.group === DEFAULT_TASK_SORT ? null : filters.group);
   set(TASK_FILTER_PARAMS.blocked, filters.blocked ? '1' : null);
   return next;
 }

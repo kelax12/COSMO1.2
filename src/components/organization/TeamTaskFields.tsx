@@ -21,6 +21,7 @@
 //
 // Extrait (C-09).
 // ═══════════════════════════════════════════════════════════════════
+import { priorityWordsOf } from './priority-words';
 import React, { Suspense } from 'react';
 import { ChevronRight, Minus, Plus } from 'lucide-react';
 import type { TeamProject, TeamTaskStatus } from '@/modules/team-projects';
@@ -285,7 +286,7 @@ const TeamTaskFields = ({
         </div>
 
         <div>
-          <span className={labelClass} style={labelStyle}>{t('taskModal.priority')}</span>
+          <span className={labelClass} style={labelStyle}>{t('taskModal.priority')}{priority ? ` : ${priorityWordsOf(priority)}` : ''}</span>
           <div className={`flex gap-1.5 ${inputHeightClass} items-stretch`} role="radiogroup" aria-label={t('taskModal.priority')}>
             {[1, 2, 3, 4, 5].map((p) => (
               <button

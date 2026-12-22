@@ -14,7 +14,7 @@ const TaskSelectCheckbox = ({ name, checked, onToggle }: { name: string; checked
       aria-checked={checked}
       aria-label={t('projects.selectTask', { name })}
       onClick={(e) => { e.stopPropagation(); onToggle(); }}
-      className={`w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 transition-colors ${
+      className={`w-5 h-5 rounded-[4px] border-2 flex items-center justify-center shrink-0 transition-colors ${
         checked
           ? 'bg-[rgb(var(--color-accent-solid))] border-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-accent-solid-foreground))]'
           : 'border-[rgb(var(--color-border-strong))] hover:border-[rgb(var(--color-accent))]'

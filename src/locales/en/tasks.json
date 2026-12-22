@@ -546,5 +546,8 @@
   },
   "fromExtension": {
     "source": "Added from: {{url}}"
+  },
+  "lot7Tasks": {
+    "smart": "Smart"
   }
 }

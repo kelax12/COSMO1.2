@@ -8,6 +8,7 @@ import React from 'react';
 import { CalendarClock, UsersRound } from 'lucide-react';
 import type { TeamProject, TeamTask } from '@/modules/team-projects';
 import { isTaskOverdue, projectColor, formatDuration, taskDisplayStatus } from '@/components/organization/team-projects.helpers';
+import { priorityWordsOf } from '@/components/organization/priority-words';
 import { formatDeadlineSmart, formatOverdueSince, priorityPillClass } from './helpers';
 import { useT } from '@/i18n/useT';
 
@@ -16,10 +17,12 @@ interface TeamTaskCardLiteProps {
   project: TeamProject | undefined;
   onToggleComplete: (task: TeamTask) => void;
   onEdit: (task: TeamTask) => void;
+  /** « 1 · Critique » au lieu de « P1 » (onglet Tâches du mode entreprise). */
+  priorityInWords?: boolean;
 }
 
 const TeamTaskCardLiteInner = React.forwardRef<HTMLDivElement, TeamTaskCardLiteProps>(
-  ({ task, project, onToggleComplete, onEdit }, ref) => {
+  ({ task, project, onToggleComplete, onEdit, priorityInWords = false }, ref) => {
     const { t } = useT('tasks');
     const { t: tOrg } = useT('org');
     const overdue = isTaskOverdue(task);
@@ -103,6 +106,12 @@ const TeamTaskCardLiteInner = React.forwardRef<HTMLDivElement, TeamTaskCardLiteP
               </>
             )}
             <span>{formatDuration(task.estimatedTime ?? 0)}</span>
+            {priorityInWords && task.priority > 0 && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>{priorityWordsOf(task.priority)}</span>
+              </>
+            )}
             {/* ⚠️ Le statut d'équipe (« À faire », « En cours »…) a quitté la
                 ligne : il ne se lit que dans `TeamTaskModal`, où on le change.
                 Sur une liste, il ajoutait un quatrième signal coloré à une
@@ -112,7 +121,7 @@ const TeamTaskCardLiteInner = React.forwardRef<HTMLDivElement, TeamTaskCardLiteP
           </div>
         </div>
 
-        {task.priority > 0 && (
+        {!priorityInWords && task.priority > 0 && (
           <div className={`self-center shrink-0 px-1.5 py-0.5 rounded-md font-bold text-caption ${priorityPillClass(task.priority)}`}>
             P{task.priority}
           </div>
