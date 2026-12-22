@@ -6,7 +6,7 @@
 - **Titre** : absences d'un membre et relais de son travail
 - **Auteur** et **date** : Axel avec Claude, 2026-12-22
 - **Estimation** : 6 jours, à la louche, contrôle des écrans et preuve SQL compris
-- **Statut** : proposée (D1 à D5 acceptées par Axel le 2026-12-22, D6 refusée)
+- **Statut** : en cours (validée par Axel le 2026-12-22)
 
 ## 1. Problème
 
@@ -14,7 +14,7 @@ Quand une personne s'absente, rien dans COSMO ne le dit. Ses tâches arrivent à
 
 ## 2. Preuve d'usage
 
-Aucune demande d'utilisateur ni aucun chiffre ne l'établit à ce jour. La fonctionnalité vient d'une décision d'Axel, après l'audit du mode entreprise. Le risque de construire sans usage est donc réel : les rubriques 5 et 6 servent à le borner.
+Aucune demande d'utilisateur ni aucun chiffre ne l'établit à ce jour. La fonctionnalité vient d'une décision d'Axel, après l'audit du mode entreprise. Le risque de construire sans usage est donc réel : Axel l'accepte.
 
 ## 3. Maquette
 
@@ -29,24 +29,16 @@ Elles ne montrent pas : le mobile, la modification et la suppression d'une absen
 
 - **N** : 0. Axel a dispensé ce lot du test à 5 utilisateurs, pas de la proposition. C'est une exception à l'ADR 0013, qu'il assume.
 - **Tâche donnée, réussites, blocages** : sans objet.
-- **Conséquence** : la mesure de la rubrique 5 est le premier vrai signal.
+- **Conséquence** : le premier signal viendra de l'usage réel.
 
 ## 5. Mesure d'activation
 
-> Refusée par Axel (D6), à remplacer ou à retirer. Le texte ci-dessous n'engage plus rien.
-
-- **Action clé** : déclarer une absence.
-- **Part visée** : 30 % des organisations actives d'au moins 3 membres ont une absence déclarée.
-- **Comment c'est mesuré** : comptage dans `org_absences` lancé par Axel, sans script tiers (ADR 0007). La purge à 30 jours limite la lecture aux absences récentes ou à venir. Le nombre de relais validés n'est pas mesuré : il faudrait stocker une donnée de plus.
-- **Date de lecture** : 2027-04-30, à condition que le lot soit en production avant fin février.
+Aucune : décision d'Axel (D6), exception assumée à l'ADR 0013, comme pour le test.
 
 ## 6. Critère d'abandon
 
-> Refusé par Axel (D6), même remarque.
-
-- **Seuil** : moins de 10 % à la date de lecture. Avec moins de 5 organisations concernées, le pourcentage ne dit rien : Axel décide sur retours directs.
-- **Ce que le retrait emporte** : `src/modules/org-absences/`, `src/components/organization/absences/`, la table, ses fonctions et sa purge (nouvelle migration), les clés `lot9Absences`, l'export et les lignes RGPD.
-- **Qui décide** : Axel.
+- **Seuil** : aucun. Axel juge après la mise en ligne.
+- **Ce qu'un retrait emporterait** : `src/modules/org-absences/`, `src/components/organization/absences/`, la table, ses fonctions et sa purge (nouvelle migration), les clés `lot9Absences`, l'export et les lignes RGPD.
 
 ## Règles déjà décidées (non rouvertes)
 
@@ -219,6 +211,6 @@ Réponse d'Axel le 2026-12-22 : **D1 à D5 acceptées** telles que recommandées
 | D3 | Conservation et export ? | Effacement 30 jours après le retour ; dates incluses dans l'export personnel. |
 | D4 | Enregistrer l'absence et les relais ensemble, et ne garder qu'une date de demande ? | Oui aux deux. |
 | D5 | Prévenir la personne à qui l'on confie un projet ? | Oui, par un nouveau type de notification, valable partout dans l'app. |
-| D6 | Mesure : 30 % visés, retrait sous 10 %, lecture le 2027-04-30 ? | Oui. |
+| D6 | Mesure d'usage et seuil de retrait ? | Refusée : ni mesure, ni seuil. |
 
-Reste à trancher : ce qui remplace la D6 (rubriques 5 et 6). L'ADR 0013 demande qu'elles soient réglées avant le premier commit de code.
+**Go** le 2026-12-22, pour coder sur la branche du lot. Migrations et mise en ligne restent des accords séparés.
