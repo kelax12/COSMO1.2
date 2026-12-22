@@ -30,6 +30,7 @@ Garde : `components/organization/org-figures.consistency.test.ts` (deux écrans,
 - ✅ « Terminée dans la période » = `completed` + `completedAt` (Revue, Rapports, Statistiques), jamais le journal.
 - ✅ Rapports : journées closes figées par le serveur, journée en cours comptée en direct (`useReportDays`, `buildDayPayload`), sans les événements et sur ce que le lecteur peut lire.
 - ✅ « Projet à risque » : `isProjectAtRisk` (`project-risk.helpers.ts`), nulle part ailleurs.
+- ✅ Retards d'une équipe : `teamOverdueCount` (serveur, projets actifs) ; d'une personne : `useTeamMemberWorkload`, admin seul. Totaux d'équipe : `canReadTeamFigures`. Période des OKR : `okrInPeriod`, ce qu'elle écarte est annoncé.
 - ❌ `project.color` / `team.color` posé tel quel en CSS (un nom comme `blue`) : `projectColorHex`.
 
 ## Rapports (mig. 202)

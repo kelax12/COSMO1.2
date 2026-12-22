@@ -4,7 +4,7 @@
 
 import { parseISO, isValid, startOfDay, subDays } from 'date-fns';
 import type { OrgTeam, OrgTeamMember } from '@/modules/org-teams';
-import type { TeamProject, TeamTask } from '@/modules/team-projects';
+import type { TeamProject, TeamProjectTaskStats, TeamTask } from '@/modules/team-projects';
 import type { TeamOKR } from '@/modules/team-okrs';
 import { averageOkrPercent, type OkrExec } from './okr-execution.helpers';
 
@@ -50,6 +50,31 @@ export function teamOkrsOf(team: Pick<OrgTeam, 'id'>, okrs: TeamOKR[]): TeamOKR[
 export function averageOkrProgress(okrs: TeamOKR[], exec: OkrExec): number | null {
   return okrs.length === 0 ? null : averageOkrPercent(okrs, exec);
 }
+
+/**
+ * Tâches en retard des projets ACTIFS de l'équipe, comptées par le serveur sur
+ * toutes leurs tâches : la carte, la page d'équipe et la liste des tâches
+ * filtrée (qui écarte les archivés) disent le même nombre.
+ */
+export function teamOverdueCount(
+  team: Pick<OrgTeam, 'id'>,
+  projects: TeamProject[],
+  stats: readonly TeamProjectTaskStats[],
+): number {
+  const ids = new Set(teamProjectsOf(team, projects).filter((p) => !p.archivedAt).map((p) => p.id));
+  return stats.reduce((sum, s) => (ids.has(s.projectId) ? sum + s.overdue : sum), 0);
+}
+
+/**
+ * Lire TOUS les projets et OKR d'une équipe : administrateur ou membre de
+ * l'équipe. Pour les autres, la RLS rend un extrait, qui ne se présente pas
+ * comme un total.
+ */
+export const canReadTeamFigures = (
+  memberships: readonly Pick<OrgTeamMember, 'userId'>[],
+  userId: string | undefined,
+  isAdmin: boolean,
+): boolean => isAdmin || memberships.some((m) => m.userId === userId);
 
 /**
  * Statistiques des tâches des projets de l'équipe.

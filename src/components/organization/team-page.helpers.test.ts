@@ -10,8 +10,7 @@ import {
   computeTeamStats,
   sortTeamMembers,
   teamOkrsOf,
-  teamProjectsOf,
-} from './team-page.helpers';
+  teamProjectsOf, canReadTeamFigures, teamOverdueCount } from './team-page.helpers';
 
 const NOW = new Date('2026-09-25T10:00:00');
 
@@ -151,5 +150,26 @@ describe('computeTeamLoad', () => {
     expect(rows.map((r) => [r.userId, r.total])).toEqual([['a', 3], ['b', 1], [null, 1]]);
     expect(rows[0].counts).toEqual({ overdue: 1, thisWeek: 1, later: 0, noDate: 1 });
     expect(rows[0].tasks.map((t) => t.deadline)).toEqual(['2026-09-20', '2026-09-26', '']);
+  });
+});
+
+describe('chiffres de la carte d’équipe (I1)', () => {
+  const projects = [
+    { id: 'p1', teamId: 't1' },
+    { id: 'p2', teamId: 't1', archivedAt: '2026-01-01' },
+    { id: 'p3', teamId: 't2' },
+  ] as unknown as Parameters<typeof teamOverdueCount>[1];
+  const stats = ['p1', 'p2', 'p3'].map((projectId) => ({
+    projectId, total: 5, completed: 0, overdue: 2, inReview: 0, nextDeadline: null,
+  }));
+
+  it('ne compte que les retards des projets actifs de l’équipe', () => {
+    expect(teamOverdueCount({ id: 't1' }, projects, stats)).toBe(2);
+  });
+
+  it('réserve les totaux à l’administrateur et aux membres de l’équipe', () => {
+    expect(canReadTeamFigures([{ userId: 'u1' }], 'u1', false)).toBe(true);
+    expect(canReadTeamFigures([{ userId: 'u1' }], 'u2', false)).toBe(false);
+    expect(canReadTeamFigures([], 'u2', true)).toBe(true);
   });
 });

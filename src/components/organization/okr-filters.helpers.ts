@@ -9,6 +9,7 @@
 
 import type { KRProjectLink, TeamOKR } from '@/modules/team-okrs';
 import type { TeamProjectTaskStats } from '@/modules/team-projects';
+import { deadlineDayKey } from '@/lib/deadline';
 import { okrRatioPercent } from './okr-execution.helpers';
 
 export type OkrState = 'done' | 'on_track' | 'at_risk' | 'off_track' | 'no_checkin';
@@ -67,4 +68,48 @@ export function filterOkrs(
     if (f.state && okrState(o, links, statsById) !== f.state) return false;
     return true;
   });
+}
+
+// ─── Période (H1) ─────────────────────────────────────────────────────
+
+/** `current` est le défaut : l'écran s'ouvre sur le trimestre en cours. */
+export type OkrPeriod = 'current' | 'next' | 'all';
+export const OKR_PERIODS: readonly OkrPeriod[] = ['current', 'next', 'all'];
+
+type OkrDates = Pick<TeamOKR, 'startDate' | 'endDate'>;
+
+/** Bornes du trimestre civil, `offset` trimestres après celui de `today` ('YYYY-MM-DD'). */
+export function quarterBounds(today: string, offset = 0): { start: string; end: string } {
+  const [year, month] = today.split('-').map(Number);
+  const first = Math.floor((month - 1) / 3) * 3 + offset * 3;
+  const iso = (d: Date) => d.toISOString().slice(0, 10);
+  return { start: iso(new Date(Date.UTC(year, first, 1))), end: iso(new Date(Date.UTC(year, first + 3, 0))) };
+}
+
+/**
+ * L'objectif recouvre-t-il la période ? Un objectif à cheval sur deux
+ * trimestres est dans les deux ; une borne absente laisse ce côté ouvert, donc
+ * un objectif sans aucune date reste toujours visible.
+ */
+export function okrInPeriod(okr: OkrDates, period: OkrPeriod, today: string): boolean {
+  if (period === 'all') return true;
+  const q = quarterBounds(today, period === 'next' ? 1 : 0);
+  const start = deadlineDayKey(okr.startDate);
+  const end = deadlineDayKey(okr.endDate);
+  return (!start || start <= q.end) && (!end || end >= q.start);
+}
+
+export type OkrTiming =
+  | { kind: 'noDate' }
+  | { kind: 'noEnd' }
+  | { kind: 'upcoming' | 'today' | 'ended'; end: string; days: number };
+
+const dayNumber = (key: string) => Date.parse(`${key}T00:00:00Z`) / 86_400_000;
+
+/** Ce que la carte dit des dates : jours restants jusqu'à la fin, ou écoulés depuis. */
+export function okrTiming(okr: OkrDates, today: string): OkrTiming {
+  const end = deadlineDayKey(okr.endDate);
+  if (!end) return { kind: deadlineDayKey(okr.startDate) ? 'noEnd' : 'noDate' };
+  const delta = dayNumber(end) - dayNumber(today);
+  return { kind: delta > 0 ? 'upcoming' : delta < 0 ? 'ended' : 'today', end, days: Math.abs(delta) };
 }

@@ -1,5 +1,6 @@
 import { useRef, type ReactNode } from 'react';
-import { format, formatDistanceToNow } from 'date-fns';
+import { Link } from 'react-router';
+import { format } from 'date-fns';
 import {
   Shield, UserRound, MoreVertical, ShieldCheck,
   ListTodo, CalendarDays, TrendingUp, ClipboardList, ChevronDown, BadgeCheck } from 'lucide-react';
@@ -13,7 +14,10 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuCheckboxItem,
 } from '@/components/ui/dropdown-menu';
-import type { MemberLastActivity, OrgMember, OrgRole } from '@/modules/organizations';
+import type { OrgMember, OrgRole } from '@/modules/organizations';
+import type { OrgTeam } from '@/modules/org-teams';
+import { buildOrgLink } from './deep-link.helpers';
+import TeamColorDot from './TeamColorDot';
 import { getDateLocale } from '@/i18n/format';
 import { useT } from '@/i18n/useT';
 import RoleTerm from './RoleTerm';
@@ -72,8 +76,10 @@ interface MemberDirectoryRowProps {
   member: OrgMember;
   role: DirectoryRole;
   rights: MemberRowRights;
-  /** `undefined` : hors périmètre (rien affiché) ; `null` d'activité : aucune trace. */
-  lastActivity?: MemberLastActivity;
+  /** Équipes du membre. */
+  teams?: OrgTeam[];
+  /** Tâches en retard ; `undefined` : hors périmètre ou pas encore lu, rien d'affiché. */
+  overdue?: number;
   selectMode: boolean;
   selected: boolean;
   onToggleSelect: () => void;
@@ -95,6 +101,42 @@ interface MemberDirectoryRowProps {
   lifecycleItems?: ReactNode;
 }
 
+/** Colonnes d'une ligne : équipes, puis tâches en retard (lien vers la liste filtrée). */
+const MemberRowFacts = ({ member: m, teams, overdue }: { member: OrgMember; teams: OrgTeam[]; overdue?: number }) => {
+  const { t } = useT('org');
+  const teamNames = teams.map((team) => team.name).join(', ');
+  return (
+    <>
+      <p className="max-md:hidden w-44 shrink-0 flex items-center gap-1.5 text-xs text-[rgb(var(--color-text-secondary))]" title={teamNames || undefined}>
+        {teams.length > 0 ? (
+          <>
+            <TeamColorDot color={teams[0].color} size={8} />
+            <span className="truncate">{teamNames}</span>
+          </>
+        ) : (
+          <span className="text-[rgb(var(--color-text-muted))]">{t('lot6Teams.rowNoTeam')}</span>
+        )}
+      </p>
+
+      {overdue !== undefined && (
+        <span className="md:w-24 shrink-0 text-right text-xs tabular-nums">
+          {overdue > 0 ? (
+            <Link
+              to={buildOrgLink('tasks', undefined, { fAssignee: m.userId, fStatus: 'overdue' })}
+              aria-label={t('lot6Teams.rowOverdueAria', { name: m.displayName, count: overdue })}
+              className="inline-flex items-center justify-end max-md:min-h-touch font-semibold text-[rgb(var(--color-danger-text))] hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            >
+              {t('lot6Teams.rowOverdue', { count: overdue })}
+            </Link>
+          ) : (
+            <span className="max-md:hidden text-[rgb(var(--color-text-muted))]">{t('lot6Teams.rowOverdue', { count: 0 })}</span>
+          )}
+        </span>
+      )}
+    </>
+  );
+};
+
 /**
  * Une ligne de l'annuaire. Clic → fiche profil ; en mode sélection, clic →
  * coche. Le menu « … » reste réservé aux supérieurs hiérarchiques (#4).
@@ -103,11 +145,12 @@ interface MemberDirectoryRowProps {
  * monte à côté du nom ; les gestes de cycle de vie ferment le menu « … ».
  */
 const MemberDirectoryRow = ({
-  member: m, role, rights, lastActivity, selectMode, selected,
+  member: m, role, rights, teams = [], overdue, selectMode, selected,
   onToggleSelect, onOpen, onSetRole, onAssign, onEditPermissions, onAssignRole, roleBadges = [], roleOptions = [], onToggleCustomRole, lifecycleItems,
 }: MemberDirectoryRowProps) => {
   const { t } = useT('org');
   const { t: tOrgAdmin } = useT('orgAdmin');
+  const hasMenu = rights.isAbove || rights.canAssignRole;
   const primary = () => (selectMode ? onToggleSelect() : onOpen('profile'));
   // Chaque entrée du menu « … » ouvre une surface modale (fiche, attribution,
   // droits, rôle). En se refermant, Radix rend le focus à son déclencheur APRÈS
@@ -122,7 +165,7 @@ const MemberDirectoryRow = ({
       role="button"
       tabIndex={0}
       onClick={(e) => {
-        if ((e.target as HTMLElement).closest('button,[role="menu"],input')) return;
+        if ((e.target as HTMLElement).closest('a,button,[role="menu"],input')) return;
         primary();
       }}
       onKeyDown={(e) => {
@@ -133,8 +176,8 @@ const MemberDirectoryRow = ({
       }}
       aria-label={selectMode ? tOrgAdmin('directory.select.rowAria', { name: m.displayName }) : t('common.seeProfileOf', { name: m.displayName })}
       aria-pressed={selectMode ? selected : undefined}
-      className={`flex items-center gap-3 p-3 max-md:px-1 rounded-xl max-md:rounded-none border max-md:border-0 max-md:border-b bg-[rgb(var(--color-surface))] max-md:bg-transparent cursor-pointer [@media(hover:hover)]:hover:border-indigo-400/60 [@media(hover:hover)]:hover:bg-[rgb(var(--color-hover))] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
-        selected ? 'border-indigo-500' : 'border-[rgb(var(--color-border))]'
+      className={`flex items-center gap-3 min-h-11 py-1 px-3 max-md:px-1 md:h-10 md:py-0 max-md:border-b bg-[rgb(var(--color-surface))] max-md:bg-transparent cursor-pointer [@media(hover:hover)]:hover:border-indigo-400/60 [@media(hover:hover)]:hover:bg-[rgb(var(--color-hover))] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500 border-[rgb(var(--color-border))] ${
+        selected ? 'max-md:border-indigo-500 md:bg-indigo-500/10' : ''
       }`}
     >
       {selectMode && (
@@ -146,10 +189,10 @@ const MemberDirectoryRow = ({
           className="w-4 h-4 shrink-0 accent-indigo-600"
         />
       )}
-      <MemberAvatar avatar={m.avatar} name={m.displayName} size={40} />
+      <MemberAvatar avatar={m.avatar} name={m.displayName} size={24} />
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
-          <p className="text-sm font-bold text-[rgb(var(--color-text-primary))] truncate">{m.displayName}</p>
+          <p className="text-sm font-semibold text-[rgb(var(--color-text-primary))] truncate">{m.displayName}</p>
           {rights.isSelf && m.displayName !== t('common.youBadge') && (
             <span className="text-[10px] font-semibold px-1.5 py-0.5 max-md:px-0 rounded bg-[rgb(var(--color-hover))] max-md:bg-transparent max-md:text-label max-md:font-normal text-[rgb(var(--color-text-muted))]">
               {t('common.youBadge')}
@@ -175,22 +218,17 @@ const MemberDirectoryRow = ({
             </span>
           )}
         </div>
-        {m.email && <p className="max-md:hidden text-xs text-[rgb(var(--color-text-muted))] truncate">{m.email}</p>}
-        {!lastActivity && !rights.canChangeRole && (
-          <p className="md:hidden text-caption text-[rgb(var(--color-text-muted))] truncate">{t(BADGE_META[role].labelKey)}</p>
-        )}
-        {lastActivity && (
-          <p className="text-caption text-[rgb(var(--color-text-muted))] truncate">
-            {!rights.canChangeRole && <span className="md:hidden">{t(BADGE_META[role].labelKey)} · </span>}
-            {lastActivity.lastActivityAt
-              ? tOrgAdmin('directory.activity.rowAgo', {
-                  when: formatDistanceToNow(new Date(lastActivity.lastActivityAt), { addSuffix: true, locale: getDateLocale() }),
-                })
-              : tOrgAdmin('directory.activity.none')}
-          </p>
-        )}
+        {/* Sur mobile, les équipes (et le rôle quand il ne se change pas) sous le nom. */}
+        <p className="md:hidden text-caption text-[rgb(var(--color-text-muted))] truncate">
+          {!rights.canChangeRole && `${t(BADGE_META[role].labelKey)} · `}
+          {teams.map((team) => team.name).join(', ') || t('lot6Teams.rowNoTeam')}
+        </p>
       </div>
 
+      <MemberRowFacts member={m} teams={teams} overdue={overdue} />
+
+      {/* Colonne de rôle à largeur fixe, pour que les lignes s'alignent. */}
+      <span className="contents md:flex md:w-40 md:shrink-0 md:items-center md:min-w-0">
       {rights.canChangeRole && !selectMode ? (
         <span className="inline-flex items-center gap-0.5">
         <DropdownMenu>
@@ -205,7 +243,7 @@ const MemberDirectoryRow = ({
                 n'apparaît qu'à défaut. */}
             <span className="inline-flex items-center gap-0.5">
               {roleBadges.length > 0 ? (
-                <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[rgb(var(--color-hover))] text-[rgb(var(--color-text-primary))] max-w-40">
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[rgb(var(--color-hover))] text-[rgb(var(--color-text-primary))] max-w-28">
                   <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: roleBadges[0].color }} aria-hidden="true" />
                   <span className="truncate">{roleBadges.map((r) => r.name).join(', ')}</span>
                 </span>
@@ -271,11 +309,14 @@ const MemberDirectoryRow = ({
         <span className="max-md:hidden"><RoleBadge kind={role} /></span>
       )}
 
-      {(rights.isAbove || rights.canAssignRole) && !selectMode && (
+      </span>
+
+      {!hasMenu && !selectMode && <span className="max-md:hidden w-8 shrink-0" aria-hidden="true" />}
+      {hasMenu && !selectMode && (
         <DropdownMenu>
           <DropdownMenuTrigger
             data-guide-item
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-[rgb(var(--color-text-muted))] hover:bg-[rgb(var(--color-hover))] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            className="w-8 h-8 max-md:w-11 max-md:h-11 shrink-0 rounded-lg flex items-center justify-center text-[rgb(var(--color-text-muted))] hover:bg-[rgb(var(--color-hover))] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
             aria-label={t('common.actionsFor', { name: m.displayName })}
           >
             <MoreVertical size={16} aria-hidden="true" />

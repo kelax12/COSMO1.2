@@ -6,7 +6,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { startOfDay, subDays } from 'date-fns';
 import { useOrgTeams, useOrgTeamMembers } from '@/modules/org-teams';
 import type { OrgMember } from '@/modules/organizations';
-import { useTeamProjects, useTeamTaskWorkingSet } from '@/modules/team-projects';
+import { useTeamProjects, useTeamTaskWorkingSet, useTeamProjectTaskStats } from '@/modules/team-projects';
 import { OrgBreadcrumb } from './OrgPagePrimitives';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import TeamMembersPanel from './TeamMembersPanel';
@@ -25,7 +25,9 @@ import {
   computeTeamStats,
   sortTeamMembers,
   teamOkrsOf,
+  teamOverdueCount,
   teamProjectsOf,
+  canReadTeamFigures,
 } from './team-page.helpers';
 import { useT } from '@/i18n/useT';
 
@@ -49,12 +51,41 @@ const rowClass = 'flex items-center gap-3 px-5 py-3 min-h-12 hover:bg-[rgb(var(-
 const listClass = 'divide-y divide-[rgb(var(--color-border))] border-y border-[rgb(var(--color-border))]';
 
 /** Chiffre en ligne : valeur puis libellé. */
-const StatInline = ({ label, value, tone }: { label: string; value: string; tone?: 'danger' }) => (
+const StatInline = ({ label, value, tone, to }: { label: string; value: string; tone?: 'danger'; to: string }) => (
   <div className="flex items-baseline gap-2">
     <dt className="order-2 text-sm text-[rgb(var(--color-text-muted))]">{label}</dt>
-    <dd className={`order-1 text-2xl font-bold tabular-nums ${tone === 'danger' ? 'text-red-500' : 'text-[rgb(var(--color-text-primary))]'}`}>{value}</dd>
+    <dd className={`order-1 text-2xl font-bold tabular-nums ${tone === 'danger' ? 'text-red-500' : 'text-[rgb(var(--color-text-primary))]'}`}>
+      <Link to={to} aria-label={`${value} ${label}`} className="hover:underline">{value}</Link>
+    </dd>
   </div>
 );
+
+interface TeamHeaderStatsProps {
+  teamId: string;
+  visible: boolean;
+  hasProjects: boolean;
+  open: number;
+  overdue: number;
+}
+
+/** Tâches ouvertes et en retard des projets actifs, chacune vers sa liste. */
+const TeamHeaderStats = ({ teamId, visible, hasProjects, open, overdue }: TeamHeaderStatsProps) => {
+  const { t } = useT('org');
+  const note = !visible ? t('lot6Teams.restricted') : hasProjects ? null : t('teamPage.statsEmpty');
+  return (
+    <section className="mt-5 max-md:hidden" aria-labelledby="team-stats-title">
+      <h3 id="team-stats-title" className="sr-only">{t('teamPage.statsTitle', { days: TEAM_STATS_WINDOW_DAYS })}</h3>
+      {note ? (
+        <p className="text-xs text-[rgb(var(--color-text-muted))]">{note}</p>
+      ) : (
+        <dl className="flex flex-wrap gap-x-8 gap-y-2">
+          <StatInline label={t('teamPage.statOpen')} value={String(open)} to={buildOrgLink('tasks', undefined, { fTeam: teamId, fStatus: 'open' })} />
+          <StatInline label={t('teamPage.statOverdue')} value={String(overdue)} tone={overdue > 0 ? 'danger' : undefined} to={buildOrgLink('tasks', undefined, { fTeam: teamId, fStatus: 'overdue' })} />
+        </dl>
+      )}
+    </section>
+  );
+};
 
 /**
  * Page d'une équipe, `/entreprise/teams/:id` (audit Membres :
@@ -71,6 +102,7 @@ const TeamPage = ({ orgId, teamId, members, currentUserId, isAdmin }: TeamPagePr
   const { data: memberships = [] } = useOrgTeamMembers(orgId);
   const { data: projects = [] } = useTeamProjects(orgId);
   const { okrs, okrExec } = useOkrsWithExecution(orgId);
+  const { data: taskStats = [] } = useTeamProjectTaskStats(orgId);
   // Ensemble de travail : ouvertes + terminées depuis le début de la fenêtre.
   // Stable sur la durée de la visite, sinon la clé de cache changerait à
   // chaque rendu.
@@ -87,7 +119,8 @@ const TeamPage = ({ orgId, teamId, members, currentUserId, isAdmin }: TeamPagePr
   const activeProjects = teamProjects.filter((p) => !p.archivedAt);
   const teamOkrs = useMemo(() => (team ? teamOkrsOf(team, okrs) : []), [team, okrs]);
   const projectIds = useMemo(() => new Set(teamProjects.map((p) => p.id)), [teamProjects]);
-  const stats = useMemo(() => computeTeamStats(tasks, projectIds), [tasks, projectIds]);
+  const activeIds = useMemo(() => new Set(teamProjects.filter((p) => !p.archivedAt).map((p) => p.id)), [teamProjects]);
+  const stats = useMemo(() => computeTeamStats(tasks, activeIds), [tasks, activeIds]);
   const teamMembers = useMemo(() => {
     const byId = new Map(members.map((m) => [m.userId, m]));
     return sortTeamMembers(
@@ -119,6 +152,9 @@ const TeamPage = ({ orgId, teamId, members, currentUserId, isAdmin }: TeamPagePr
   }
 
   const canManage = canManageTeam(team, teamMemberships, currentUserId, isAdmin);
+  // Même chiffre que la carte d'équipe (serveur, projets actifs).
+  const overdue = teamOverdueCount(team, projects, taskStats);
+  const showFigures = canReadTeamFigures(teamMemberships, currentUserId, isAdmin);
   const canDelete = isAdmin || team.createdBy === currentUserId;
   const openByProject = new Map<string, number>();
   for (const task of tasks) {
@@ -146,10 +182,10 @@ const TeamPage = ({ orgId, teamId, members, currentUserId, isAdmin }: TeamPagePr
                   <p className="mt-0.5 text-sm text-[rgb(var(--color-text-muted))]">
                     {tp('team.memberCount', teamMemberships.length)} · {tp('team.projectCount', activeProjects.length)}
                     {/* Maquette 294 : sur mobile, les chiffres dans la ligne de méta. */}
-                    {teamProjects.length > 0 && (
+                    {showFigures && teamProjects.length > 0 && (
                       <span className="md:hidden">
                         {' · '}{tp('teamPage.openTasks', stats.open)}
-                        {stats.overdue > 0 && <span className="text-[rgb(var(--color-danger-text))]">{' · '}{stats.overdue} {t('teamPage.statOverdue').toLocaleLowerCase()}</span>}
+                        {overdue > 0 && <span className="text-[rgb(var(--color-danger-text))]">{' · '}{overdue} {t('teamPage.statOverdue').toLocaleLowerCase()}</span>}
                       </span>
                     )}
                   </p>
@@ -220,18 +256,7 @@ const TeamPage = ({ orgId, teamId, members, currentUserId, isAdmin }: TeamPagePr
                 </div>
               </div>
 
-              {/* Tâches ouvertes et en retard des projets de l'équipe. */}
-              <section className="mt-5 max-md:hidden" aria-labelledby="team-stats-title">
-                <h3 id="team-stats-title" className="sr-only">{t('teamPage.statsTitle', { days: TEAM_STATS_WINDOW_DAYS })}</h3>
-                {teamProjects.length === 0 ? (
-                  <p className="text-xs text-[rgb(var(--color-text-muted))]">{t('teamPage.statsEmpty')}</p>
-                ) : (
-                  <dl className="flex flex-wrap gap-x-8 gap-y-2">
-                    <StatInline label={t('teamPage.statOpen')} value={String(stats.open)} />
-                    <StatInline label={t('teamPage.statOverdue')} value={String(stats.overdue)} tone={stats.overdue > 0 ? 'danger' : undefined} />
-                  </dl>
-                )}
-              </section>
+              <TeamHeaderStats teamId={team.id} visible={showFigures} hasProjects={teamProjects.length > 0} open={stats.open} overdue={overdue} />
             </header>
 
           <TeamTasksSection
