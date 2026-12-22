@@ -91,8 +91,8 @@ export const DEMO_PROJECTS_EN: Record<string, Partial<TeamProject>> = {
   'tproj-5': { name: 'Mobile app', description: 'First release of the iOS and Android app: sign-in, sync, notifications.' },
 };
 
-/** Une note de seed se traduit à la lecture (`seedText`). */
-type SeedHealthPoint = Omit<TeamProjectHealthPoint, 'note'> & { note: SeedText | null };
+/** `note` : celle du projet si ce point est le dernier, traduite à la lecture (`seedText`). */
+type SeedHealthPoint = TeamProjectHealthPoint & { note: SeedText | null };
 
 // Points de santé (mig. 274). La santé affichée d'un projet est son dernier
 // point (`local.health.ts`). `tproj-5` n'en a aucun : l'état « Non déclarée » ;

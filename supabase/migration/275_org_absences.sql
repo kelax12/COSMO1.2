@@ -156,7 +156,10 @@ BEGIN
     END IF;
   END IF;
 
-  FOR v_change IN SELECT value FROM jsonb_array_elements(v_changes) LOOP
+  -- Ordre fixe, jamais celui du client : deux relais croisés qui verrouillent les
+  -- mêmes lignes en sens inverse se bloqueraient.
+  FOR v_change IN SELECT c.value FROM jsonb_array_elements(v_changes) AS c(value)
+                   ORDER BY c.value->>'kind', (c.value->>'id')::uuid LOOP
     v_item := (v_change->>'id')::uuid;
     v_to   := NULL;
     v_day  := NULL;

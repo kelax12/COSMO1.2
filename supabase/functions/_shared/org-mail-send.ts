@@ -19,6 +19,40 @@ export async function digestMailKey(orgId: string, userId: string, notificationI
   return `org-digest:${[...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('')}`
 }
 
+/** Attente avant de retenter un envoi que le fournisseur traite encore. */
+const IN_FLIGHT_RETRY_MS = 3000
+
+/**
+ * Envoie un résumé. Resend rend deux 409 pour une clé d'idempotence :
+ *   · `invalid_idempotent_request` : cette clé a DÉJÀ servi, avec un autre
+ *     contenu (tâche renommée depuis). Le courriel est parti : le noter, sinon
+ *     il repart quand la clé expire, 24 heures plus tard ;
+ *   · `concurrent_idempotent_requests` : le même envoi est en cours. On ne sait
+ *     pas encore : retenter une fois, puis laisser le passage suivant juger.
+ * Tout autre refus, 409 compris, est un échec. Le corps du refus se lit ici et
+ * n'en sort pas : l'appelant ne reçoit qu'une des trois issues.
+ */
+export async function sendDigest(
+  post: () => Promise<Response>,
+  wait: (ms: number) => Promise<unknown> = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+): Promise<'sent' | 'already_sent' | 'failed'> {
+  let answer = await post()
+  let conflict = await conflictName(answer)
+  if (conflict === 'concurrent_idempotent_requests') {
+    await wait(IN_FLIGHT_RETRY_MS)
+    answer = await post()
+    conflict = await conflictName(answer)
+  }
+  if (answer.ok) return 'sent'
+  return conflict === 'invalid_idempotent_request' ? 'already_sent' : 'failed'
+}
+
+async function conflictName(answer: Response): Promise<unknown> {
+  if (answer.status !== 409) return null
+  const body = (await answer.json().catch(() => null)) as { name?: unknown } | null
+  return body?.name
+}
+
 export interface SendSteps<M> {
   /** Compose le message ; `null` : pas le droit, ou rien à dire. */
   prepare: () => Promise<M | null>

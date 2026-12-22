@@ -11,6 +11,7 @@ import {
 import { readableProjectIds, type AccessSnapshot } from '../supabase/functions/_shared/org-mail-access';
 import { buildItems, type DigestContext, type DigestSourceRow } from '../supabase/functions/_shared/org-digest-build';
 import { loadAccess, selectIn, type MailDb } from '../supabase/functions/_shared/org-mail-data';
+import { sendDigest } from '../supabase/functions/_shared/org-mail-send';
 
 const APP = 'https://thecosmo.app';
 const NOW = Date.parse('2026-12-28T06:30:00Z');
@@ -191,6 +192,36 @@ describe('des notifications aux lignes d un destinataire', () => {
   it('une validation déjà rendue n est plus demandée', () => {
     const done = { ...ctx, tasks: new Map([['a', task('a', { status: 'done' })]]) };
     expect(buildItems(rows('dev'), done, NOW).items[0].needsValidation).toBe(false);
+  });
+});
+
+describe('refus 409 du fournisseur', () => {
+  const run = async (...answers: Response[]) => {
+    const waits: number[] = [];
+    let calls = 0;
+    const outcome = await sendDigest(async () => answers[calls++], async (ms) => waits.push(ms));
+    return { outcome, calls, waited: waits.length };
+  };
+  // Une réponse ne se lit qu'une fois : une neuve à chaque essai.
+  const ok = () => new Response('{}', { status: 200 });
+  const refus = (status: number, name: string | null) => new Response(name ? JSON.stringify({ name }) : 'illisible', { status });
+
+  it('clé déjà servie avec un autre contenu : parti, à noter, sans nouvel essai', async () => {
+    expect(await run(refus(409, 'invalid_idempotent_request'))).toEqual({ outcome: 'already_sent', calls: 1, waited: 0 });
+  });
+
+  it('envoi en cours : un nouvel essai après une attente, puis un échec', async () => {
+    const busy = () => refus(409, 'concurrent_idempotent_requests');
+    expect(await run(busy(), ok())).toEqual({ outcome: 'sent', calls: 2, waited: 1 });
+    expect(await run(busy(), refus(409, 'invalid_idempotent_request'))).toMatchObject({ outcome: 'already_sent', calls: 2 });
+    expect(await run(busy(), busy())).toEqual({ outcome: 'failed', calls: 2, waited: 1 });
+  });
+
+  it('tout autre refus est un échec, 409 inconnu compris', async () => {
+    for (const r of [refus(409, 'resource_locked'), refus(409, null), refus(429, 'invalid_idempotent_request'), refus(500, null)]) {
+      expect(await run(r)).toEqual({ outcome: 'failed', calls: 1, waited: 0 });
+    }
+    expect((await run(ok())).outcome).toBe('sent');
   });
 });
 
