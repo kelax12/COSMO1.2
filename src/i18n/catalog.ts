@@ -22,6 +22,7 @@ interface FrModules {
   admin: typeof import('@/locales/fr/admin.json');
   tools: typeof import('@/locales/fr/tools.json');
   portfolio: typeof import('@/locales/fr/portfolio.json');
+  teamLinks: typeof import('@/locales/fr/teamLinks.json');
   orgAccount: typeof import('@/locales/fr/orgAccount.json');
   orgAdmin: typeof import('@/locales/fr/orgAdmin.json');
   orgConfig: typeof import('@/locales/fr/orgConfig.json');
@@ -112,6 +113,8 @@ interface CatalogShapes {
   org: Shape<'org'>;
   /** Portefeuille de projets (M2), chargé avec le seul onglet Projets (`OrganizationPage`). */
   portfolio: Shape<'portfolio'>;
+  /** Liens des projets et tâches d'équipe (mig. 285), chargé avec le bloc (`TeamLinks`). */
+  teamLinks: Shape<'teamLinks'>;
   /** Surfaces rares du propriétaire : Facturation (mig. 180) et assistant de démarrage. Un seul namespace : chacun ajoute des chargeurs au glob du chunk d'entrée. */
   orgAccount: Shape<'orgAccount'>;
   /**
@@ -195,7 +198,7 @@ const NAMESPACES: readonly Namespace[] = [
   'habits', 'invite', 'landing', 'landingEnterprise', 'legal', 'legalPrivacy', 'legalTerms', 'okr', 'org', 'orgAccount', 'orgAdmin', 'orgConfig', 'orgGuide', 'persoGuide', 'portfolio', 'premium', 'profile', 'seo',
   'onboarding',
   'overlays',
-  'settings', 'statistics', 'taskModal', 'tasks', 'tools', 'tutorials',
+  'settings', 'statistics', 'taskModal', 'tasks', 'teamLinks', 'tools', 'tutorials',
   'weeklyShare',
 ];
 

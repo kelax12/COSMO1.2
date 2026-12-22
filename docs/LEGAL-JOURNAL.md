@@ -215,3 +215,12 @@ Branche `feat/profil-social` (mig. `270`, lot 7), `fr`, `en` et `hr`, `legalPriv
 | `src/locales/en/{legal,legalTerms,legalPrivacy}.json` | `3266b72f78c43075` |
 
 Branche `ent-b/l9-absences` (mig. `275`), `fr`, `en` et `hr`, `legalPrivacy.json` seul : § 2 (`li10`, dates d'absence en entreprise, visibles des membres, sans motif) et § 6 (`li11`, effacement 30 jours après la fin ou au départ de l'organisation). CGU et mentions légales inchangées : le préavis de l'article 11 des CGU ne s'applique pas. À mettre en ligne AVEC la fonctionnalité, pas avant. `privacy.updatedAt` reste au 12 décembre 2026 : à dater du jour de la mise en ligne, ce qui changera les empreintes. ⚠️ Texte et qualification à relire par Axel, non rédigés par un juriste.
+
+### 2026-12-22 · politique de confidentialité : liens ajoutés en entreprise · FOND (information, donnée ajoutée) · aucun préavis CGU
+
+| Document | Empreinte |
+|---|---|
+| `src/locales/fr/{legal,legalTerms,legalPrivacy}.json` | `efd060222407cc13` |
+| `src/locales/en/{legal,legalTerms,legalPrivacy}.json` | `df08463812c58c58` |
+
+Mig. `285`, `fr`, `en` et `hr`, `legalPrivacy.json` seul : § 2 (`li6`, « liens ajoutés » dans la liste des données de l'espace entreprise). Même finalité, même conservation et même responsable que les commentaires. CGU et mentions légales inchangées : le préavis de l'article 11 des CGU ne s'applique pas. À mettre en ligne AVEC la fonctionnalité ; `privacy.updatedAt` à dater ce jour-là, ce qui changera les empreintes. ⚠️ Texte et qualification à relire par Axel, non rédigés par un juriste.

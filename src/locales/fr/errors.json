@@ -54,6 +54,7 @@
     "okr_parent_cycle": "Cet objectif ne peut pas contribuer à l’un de ses propres sous-objectifs.",
     "cannot_restrict_owner": "L'accès du propriétaire de l'entreprise ne se suspend pas : transférez d'abord la propriété.",
     "invalid_target": "La personne choisie pour reprendre ce travail ne fait pas partie de l'entreprise.",
+    "attachment_limit": "Cet élément a déjà 20 liens. Retirez-en un pour en ajouter.",
     "absence_overlap": "Une absence est déjà prévue à ces dates.",
     "absence_changed": "Cette absence a changé entre-temps. Rouvrez-la pour repartir de ses dates à jour.",
     "absence_target_blind": "La personne choisie ne voit pas ce projet. Choisissez quelqu'un d'autre.",

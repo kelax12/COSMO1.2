@@ -16,8 +16,8 @@
 | Fichiers de `scripts/` | **154** | fichiers suivis (budget d outillage, `scripts/outillage.reference.json`) |
 | Lignes de `scripts/` | **39666** | lignes des fichiers suivis de `scripts/` |
 | Tests de garde | **113** | fichiers `*.guard.test.*` du dépôt |
-| Modules applicatifs | **26** | dossiers de `src/modules/` |
-| Namespaces i18n | **37** | fichiers de `src/locales/fr/` |
+| Modules applicatifs | **27** | dossiers de `src/modules/` |
+| Namespaces i18n | **38** | fichiers de `src/locales/fr/` |
 | Gardes `check:` / `i18n:` / `validate:` | **45** | scripts de `package.json` |
 | ADR | **23** | fichiers `NNNN-*.md` de `docs/adr/` |
 | Fonctions Vercel | **4** | fichiers `.ts` de `api/` (hors tests et `_*`) |
