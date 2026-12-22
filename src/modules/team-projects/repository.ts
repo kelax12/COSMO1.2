@@ -21,7 +21,6 @@ import type {
   DraftProjectTask,
   TeamProjectDependency,
   TeamProjectTeam,
-  TeamProjectHealthPoint,
   TeamProjectMember,
   TeamProjectRole,
   TeamProjectTaskStats,
@@ -125,12 +124,6 @@ export interface ITeamProjectsRepository {
   createSubtask(input: CreateTeamSubtaskInput): Promise<TeamSubtask>;
   updateSubtask(subtaskId: string, input: UpdateTeamSubtaskInput): Promise<TeamSubtask>;
   deleteSubtask(subtaskId: string): Promise<void>;
-
-  /**
-   * Points de santé d'un projet (mig. 274), du plus récent au plus ancien.
-   * `null` : historique indisponible, ce qui n'est pas « aucun point ».
-   */
-  getProjectHealthPoints(projectId: string): Promise<TeamProjectHealthPoint[] | null>;
 
   // Historique (mig. 094) : lecture seule, la table est append-only, écrite par trigger.
   /** Journal d'UNE tâche, onglet Historique de la fiche (100 dernières entrées). */

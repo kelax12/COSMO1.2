@@ -12,8 +12,8 @@
 import { useState } from 'react';
 import type { OrgMember } from '@/modules/organizations';
 import type { OrgTeam } from '@/modules/org-teams';
-import type { TeamProject, TeamProjectDependency, TeamProjectTaskStats, TeamTask } from '@/modules/team-projects';
-import { projectProgressOf, openBlockers } from './portfolio.helpers';
+import { useTeamProjectTeams, type TeamProject, type TeamProjectTaskStats, type TeamTask } from '@/modules/team-projects';
+import { projectProgressOf, projectTeams } from './portfolio.helpers';
 import ProjectBulkBar from './ProjectBulkBar';
 import ProjectPortfolioRow, { type RowPanel } from './ProjectPortfolioRow';
 import type { PortfolioRowActions } from './ProjectRowMenu';
@@ -22,6 +22,7 @@ import { useT } from '@/i18n/useT';
 export type { PortfolioRowActions };
 
 interface ProjectPortfolioViewProps {
+  orgId: string;
   rowActions?: PortfolioRowActions;
   projects: TeamProject[];
   tasks: TeamTask[];
@@ -29,12 +30,7 @@ interface ProjectPortfolioViewProps {
   statsById?: Map<string, TeamProjectTaskStats>;
   members: OrgMember[];
   teams: OrgTeam[];
-  dependencies: TeamProjectDependency[];
-  /** Tous les projets visibles, pour nommer un bloqueur hors du filtre courant. */
-  allProjects: TeamProject[];
   onOpenProject: (projectId: string) => void;
-  /** Le responsable d'un projet est invité à faire le point de la semaine. */
-  currentUserId?: string;
   /**
    * Actions groupées (audit) : `project.edit` pour le statut et
    * le responsable, `project.delete` pour l'archivage. Sans l'un ni l'autre,
@@ -51,7 +47,7 @@ interface ProjectPortfolioViewProps {
 type Unfolded = { id: string; what: RowPanel } | null;
 
 const ProjectPortfolioView = ({
-  projects, tasks, statsById, members, teams, dependencies, allProjects, onOpenProject, currentUserId,
+  orgId, projects, tasks, statsById, members, teams, onOpenProject,
   canBulkEdit = false, canBulkArchive = false, selectMode = false, onExitSelect, rowActions,
 }: ProjectPortfolioViewProps) => {
   const { t: ta } = useT('orgAdmin');
@@ -67,7 +63,7 @@ const ProjectPortfolioView = ({
   const exitSelect = () => { onExitSelect?.(); setSelectedIds(new Set()); };
   const { t: pf } = useT('portfolio');
   const memberById = new Map(members.map((m) => [m.userId, m]));
-  const teamById = new Map(teams.map((tm) => [tm.id, tm]));
+  const { data: teamLinks = [] } = useTeamProjectTeams(orgId);
 
   return (
     <>
@@ -95,10 +91,8 @@ const ProjectPortfolioView = ({
               stats={statsById?.get(project.id)}
               progress={projectProgressOf(project.id, tasks, statsById)}
               owner={project.ownerId ? memberById.get(project.ownerId) : undefined}
-              team={project.teamId ? teamById.get(project.teamId) : undefined}
-              blockers={openBlockers(project.id, dependencies, allProjects)}
+              teams={projectTeams(project, teamLinks, teams)}
               members={members}
-              currentUserId={currentUserId}
               rowActions={rowActions}
               onOpenProject={onOpenProject}
               selectMode={selectMode}

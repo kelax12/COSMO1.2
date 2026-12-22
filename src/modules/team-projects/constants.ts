@@ -13,7 +13,6 @@ export const TEAM_TASK_DEPENDENCIES_STORAGE_KEY = 'cosmo_team_task_dependencies'
 export const TEAM_TASK_TRASH_STORAGE_KEY = 'cosmo_team_task_trash';
 
 /** Points de santé démo (mig. 274). */
-export const TEAM_PROJECT_HEALTH_POINTS_STORAGE_KEY = 'cosmo_team_project_health_points';
 
 /** Durée de la corbeille, en jours : celle que `purge_team_task_trash` applique. */
 export const TEAM_TASK_TRASH_DAYS = 30;
@@ -42,13 +41,11 @@ export const teamProjectKeys = {
   activity: (taskId: string) => [...teamProjectKeys.all, 'activity', taskId] as const,
   dependencies: (orgId: string) => [...teamProjectKeys.all, 'dependencies', orgId] as const,
   // Portefeuille (mig. 153).
-  projectDependencies: (orgId: string) => [...teamProjectKeys.all, 'project-dependencies', orgId] as const,
   // Équipes associées (mig. 164).
   projectTeams: (orgId: string) => [...teamProjectKeys.all, 'project-teams', orgId] as const,
   // Membres de projet (mig. 190).
   projectMembers: (orgId: string) => [...teamProjectKeys.all, 'project-members', orgId] as const,
   // Points de santé et messages non lus (mig. 274).
-  healthPoints: (projectId: string) => [...teamProjectKeys.all, 'health-points', projectId] as const,
   unread: (projectId: string) => [...teamProjectKeys.all, 'unread', projectId] as const,
   /** Le validateur peut-il décider (mig. 282) ? Une réponse par base, pas par tâche. */
   validatorRight: ['team-projects', 'validator-right'] as const,

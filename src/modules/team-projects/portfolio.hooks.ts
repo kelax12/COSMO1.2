@@ -44,19 +44,6 @@ export const useCreateTeamProjectWithTasks = (orgId: string) => {
   });
 };
 
-// ─── Dépendances entre projets ───────────────────────────────────────
-
-export const useTeamProjectDependencies = (orgId: string | undefined) => {
-  const repository = useRepo();
-  return useQuery({
-    queryKey: teamProjectKeys.projectDependencies(orgId ?? ''),
-    queryFn: () => repository.getProjectDependencies(orgId as string),
-    enabled: !!orgId,
-    staleTime: 1000 * 60,
-    refetchOnWindowFocus: true,
-  });
-};
-
 // ─── Équipes associées (mig. 164) ────────────────────────────────────
 
 /** Toutes les associations projet ↔ équipe de l'organisation, en UNE lecture. */
@@ -119,7 +106,7 @@ export const usePurgeArchivedProject = (orgId: string) => {
     onSuccess: () => {
       for (const key of [
         teamProjectKeys.projects(orgId), teamProjectKeys.tasks(orgId),
-        teamProjectKeys.projectDependencies(orgId), teamProjectKeys.projectTeams(orgId), teamProjectKeys.trash(orgId),
+        teamProjectKeys.projectTeams(orgId), teamProjectKeys.trash(orgId),
       ]) queryClient.invalidateQueries({ queryKey: key });
     },
     onError: (error: Error) =>

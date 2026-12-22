@@ -1049,15 +1049,14 @@
   "orgNavGuide": "Vodič za tvrtku",
   "lot6Teams": {
     "lead": "Voditelj: {{names}}",
-    "projects": "Aktivni projekti",
+    "projects": "Projekti",
     "overdue": "Zadaci u kašnjenju",
-    "okr": "Napredak OKR-a",
-    "noOkr": "Nema OKR-a",
+    "okr": "OKR",
     "restricted": "Brojke su vidljive samo timu.",
     "membersAria": "{{members}}, prikaži članove tima {{team}}",
     "projectsAria": "{{count}}, prikaži aktivne projekte tima {{team}}",
     "overdueAria": "{{count}}, prikaži zakašnjele zadatke tima {{team}}",
-    "okrAria": "{{count}} %, prikaži OKR-ove tima {{team}}",
+    "okrAria": "{{count}} OKR, napredak {{percent}} %, prikaži OKR-ove tima {{team}}",
     "rowOverdue": "{{count}} u kašnjenju",
     "rowOverdueAria": "Prikaži zakašnjele zadatke ({{name}}): {{count}}",
     "rowNoTeam": "Nema tima"

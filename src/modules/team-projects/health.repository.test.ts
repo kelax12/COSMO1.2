@@ -12,7 +12,6 @@ vi.mock('@/lib/supabase', async () => {
 
 import { ORG_MEMBERS_STORAGE_KEY } from '@/modules/organizations/constants';
 import { TEAM_PROJECTS_STORAGE_KEY } from './constants';
-import { getProjectHealthPoints } from './supabase.health';
 import { SupabaseProjectMessagesRepository } from './messages.supabase.repository';
 import { LocalStorageProjectMessagesRepository } from './messages.local.repository';
 import { LocalStorageTeamProjectsRepository } from './local.repository';
@@ -20,7 +19,7 @@ import { SupabaseTeamOKRsRepository } from '@/modules/team-okrs/supabase.reposit
 import { LocalStorageTeamOKRsRepository } from '@/modules/team-okrs/local.repository';
 
 const failure = (code: string) => ({ error: { code, message: code } }) as never;
-const DEMO_ORG = 'org-demo';
+const DEMO_ORG = 'org-demo-1';
 
 beforeEach(() => {
   supabaseMock.reset();
@@ -28,19 +27,12 @@ beforeEach(() => {
 });
 
 describe('migrations non appliquées', () => {
-  it.each(['PGRST205', '42P01'])('historique absent (%s) : null, jamais une liste vide', async (code) => {
-    supabaseMock.queueTable('team_project_health_points', failure(code));
-    expect(await getProjectHealthPoints('p1')).toBeNull();
-  });
-
   it.each(['PGRST202', '42883'])('suivi de lecture absent (%s) : null, jamais zéro', async (code) => {
     supabaseMock.queueRpc('team_project_unread_count', failure(code));
     expect(await new SupabaseProjectMessagesRepository().getUnreadCount('p1')).toBeNull();
   });
 
   it('une vraie panne remonte, elle ne passe pas pour une fonction absente', async () => {
-    supabaseMock.queueTable('team_project_health_points', failure('42501'));
-    await expect(getProjectHealthPoints('p1')).rejects.toBeTruthy();
     supabaseMock.queueRpc('team_project_unread_count', failure('42501'));
     await expect(new SupabaseProjectMessagesRepository().getUnreadCount('p1')).rejects.toBeTruthy();
   });
@@ -55,17 +47,6 @@ describe('migrations non appliquées', () => {
 });
 
 describe('Supabase, migrations appliquées', () => {
-  it('lit les points du plus récent au plus ancien', async () => {
-    supabaseMock.queueTable('team_project_health_points', {
-      data: [{ id: 'h1', project_id: 'p1', health: 'at_risk', author_id: null, created_at: '2026-12-01T10:00:00Z' }],
-    });
-    expect(await getProjectHealthPoints('p1')).toEqual([
-      { id: 'h1', projectId: 'p1', health: 'at_risk', authorId: null, createdAt: '2026-12-01T10:00:00Z' },
-    ]);
-    expect(supabaseMock.argsOf('team_project_health_points', 'eq')).toEqual(['project_id', 'p1']);
-    expect(supabaseMock.argsOf('team_project_health_points', 'order')).toEqual(['created_at', { ascending: false }]);
-  });
-
   it('déclare la santé d un OKR sans envoyer la date, et refuse le silence de la RLS', async () => {
     const repo = new SupabaseTeamOKRsRepository();
     supabaseMock.queueTable('team_okrs', { data: [{ id: 'o1' }] });
@@ -87,27 +68,19 @@ describe('Supabase, migrations appliquées', () => {
 describe('démo', () => {
   afterEach(() => { vi.useRealTimers(); });
 
-  it('chaque point publié s ajoute à l historique ; une écriture rejouée sous 30 s, non', async () => {
+  it('la santé et sa note se datent quand elles changent, et seulement alors', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     const repo = new LocalStorageTeamProjectsRepository();
-    const before = (await repo.getProjectHealthPoints('tproj-2')).length;
-    const declare = async (health: 'on_track' | 'at_risk', afterMs: number) => {
-      vi.setSystemTime(Date.now() + afterMs);
-      await repo.updateProject('tproj-2', { health, healthNote: 'Un mot' });
-      return (await repo.getProjectHealthPoints('tproj-2')).length - before;
+    const write = async (input: { health?: 'on_track'; healthNote?: string; name?: string }) => {
+      vi.setSystemTime(Date.now() + 60_000);
+      await repo.updateProject('tproj-2', input);
+      const p = (await repo.getProjects(DEMO_ORG)).find((x) => x.id === 'tproj-2');
+      return { note: p?.healthNote, health: p?.health, now: p?.healthUpdatedAt === new Date().toISOString() };
     };
-    expect(await declare('on_track', 0)).toBe(1);
-    expect(await declare('on_track', 29_000)).toBe(1);
-    expect(await declare('on_track', 2_000)).toBe(2);
-    // Un aller-retour rapide n'est pas un rejeu : la dernière santé est la bonne.
-    expect(await declare('at_risk', 5_000)).toBe(3);
-    expect(await declare('on_track', 5_000)).toBe(4);
-    const [last] = await repo.getProjectHealthPoints('tproj-2');
-    expect(last.health).toBe('on_track');
-    // La note vit sur le projet, jamais dans l'historique, que nul ne corrige.
-    expect(last).not.toHaveProperty('note');
-    await repo.updateProject('tproj-2', { name: 'Autre nom' });
-    expect((await repo.getProjectHealthPoints('tproj-2')).length - before).toBe(4);
+    expect(await write({ health: 'on_track', healthNote: 'Un mot' })).toEqual({ health: 'on_track', note: 'Un mot', now: true });
+    expect(await write({ health: 'on_track', healthNote: 'Un mot' })).toMatchObject({ now: false });
+    expect(await write({ name: 'Autre nom' })).toEqual({ health: 'on_track', note: 'Un mot', now: false });
+    expect(await write({ healthNote: '' })).toEqual({ health: 'on_track', note: null, now: true });
   });
 
   it('non-lus : rien d antérieur à l arrivée, rien de daté du futur', async () => {

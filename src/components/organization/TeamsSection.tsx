@@ -26,12 +26,13 @@ import { PermissionGate, usePermissionHints } from './permission-hints';
 import DeleteTeamDialog from './DeleteTeamDialog';
 import { buildOrgLink, orgTeamPath } from './deep-link.helpers';
 import {
-  teamProjectsOf, teamOkrsOf, teamOverdueCount, averageOkrProgress, canManageTeam, canReadTeamFigures,
+  teamProjectsOf, teamOkrsOf, teamOverdueCount, averageOkrProgress, canManageTeam, canReadTeamFigures, sortTeamMembers,
 } from './team-page.helpers';
 import TeamAssignMenus from './TeamAssignMenus';
+import TeamAvatars from './TeamAvatars';
 import { EditTeamModal } from './CreateTeamModal';
 import { normalize } from './pyramid.helpers';
-import { useT } from '@/i18n/useT';
+import { useT, type Translator } from '@/i18n/useT';
 
 interface TeamsSectionProps {
   orgId: string;
@@ -50,14 +51,20 @@ const TEAMS_LIMIT = 6;
 /** Responsables nommés sur la carte ; au-delà, « +N ». */
 const LEADS_SHOWN = 3;
 
-/** Une ligne de chiffre de la carte ; `to` mène à la liste filtrée. */
+/** « Marie, Jean, vous », puis « +N ». */
+const leadsTextOf = (t: Translator<'org'>['t'], leads: OrgMember[], me?: string) => {
+  const names = leads.slice(0, LEADS_SHOWN).map((m) => (m.userId === me ? t('common.youBadge') : m.displayName)).join(', ');
+  return leads.length > LEADS_SHOWN ? t('team.leadsMore', { names, count: leads.length - LEADS_SHOWN }) : names;
+};
+
+/** Un chiffre de la carte, en grand ; `to` mène à la liste filtrée. */
 const Figure = ({ label, value, to, aria, danger }: { label: string; value: string; to?: string; aria?: string; danger?: boolean }) => (
-  <div className="flex items-center justify-between gap-3">
-    <dt className="text-[rgb(var(--color-text-muted))]">{label}</dt>
-    <dd className={`tabular-nums font-semibold ${danger ? 'text-[rgb(var(--color-danger-text))]' : 'text-[rgb(var(--color-text-primary))]'}`}>
+  <div className="flex flex-col-reverse justify-end">
+    <dt className="text-label text-[rgb(var(--color-text-muted))]">{label}</dt>
+    <dd className={`text-2xl font-bold tabular-nums ${danger ? 'text-[rgb(var(--color-danger-text))]' : 'text-[rgb(var(--color-text-primary))]'}`}>
       {to ? (
         // Au-dessus du lien qui couvre la carte.
-        <Link to={to} aria-label={aria} className="relative z-10 inline-flex min-w-8 max-md:min-h-touch max-md:min-w-[44px] items-center justify-end rounded hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]">
+        <Link to={to} aria-label={aria} className="relative z-10 inline-flex min-w-8 max-md:min-h-touch max-md:min-w-[44px] items-center rounded hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]">
           {value}
         </Link>
       ) : value}
@@ -71,17 +78,16 @@ interface TeamCardFiguresProps {
   /** `null` : pas encore lu. */
   projectCount: number | null;
   overdue: number | null;
-  /** `undefined` : pas encore lu ; `null` : aucun OKR. */
-  okrPercent: number | null | undefined;
+  /** `null` : pas encore lu. */
+  okrs: { count: number; percent: number | null } | null;
 }
 
-/** Projets actifs, tâches en retard, avancement des OKR : chacun mène à sa liste. */
-const TeamCardFigures = ({ team, visible, projectCount, overdue, okrPercent }: TeamCardFiguresProps) => {
+/** Projets actifs, tâches en retard, OKR de l'équipe et leur avancement : chacun mène à sa liste. */
+const TeamCardFigures = ({ team, visible, projectCount, overdue, okrs }: TeamCardFiguresProps) => {
   const { t } = useT('org');
   if (!visible) return <p className="mt-3 text-xs text-[rgb(var(--color-text-muted))]">{t('lot6Teams.restricted')}</p>;
-  const okrText = okrPercent === undefined ? '…' : okrPercent === null ? t('lot6Teams.noOkr') : `${okrPercent} %`;
   return (
-    <dl className="mt-3 space-y-1 text-xs">
+    <dl className="mt-4 grid grid-cols-3 gap-2">
       <Figure
         label={t('lot6Teams.projects')}
         value={projectCount === null ? '…' : String(projectCount)}
@@ -97,9 +103,9 @@ const TeamCardFigures = ({ team, visible, projectCount, overdue, okrPercent }: T
       />
       <Figure
         label={t('lot6Teams.okr')}
-        value={okrText}
-        to={okrPercent == null ? undefined : buildOrgLink('okr', undefined, { oTeam: team.id, oPeriod: 'all' })}
-        aria={t('lot6Teams.okrAria', { count: okrPercent ?? 0, team: team.name })}
+        value={okrs ? String(okrs.count) : '…'}
+        to={!okrs?.count ? undefined : buildOrgLink('okr', undefined, { oTeam: team.id, oPeriod: 'all' })}
+        aria={t('lot6Teams.okrAria', { count: okrs?.count ?? 0, percent: okrs?.percent ?? 0, team: team.name })}
       />
     </dl>
   );
@@ -114,15 +120,17 @@ const TeamTaskModal = lazyWithRetry(() => import('./TeamTaskModal'));
  * responsables, membres, projets, OKR, statistiques. La gestion des membres
  * vit sur cette page (`TeamMembersPanel`), plus dans la liste.
  */
+/** Nombre d'OKR d'une équipe et leur avancement moyen. */
+const okrFigures = (own: Parameters<typeof averageOkrProgress>[0], exec: Parameters<typeof averageOkrProgress>[1]) => ({ count: own.length, percent: averageOkrProgress(own, exec) });
+
 const TeamsSection = ({ orgId, members, currentUserId, isAdmin, canCreateTeam }: TeamsSectionProps) => {
   const { t, tp } = useT('org');
   const { t: ta } = useT('orgAdmin');
   const create = useOrgCreate();
   const hints = usePermissionHints(orgId);
 
-  // C-40 — sans `isLoading`, l'ecran AFFIRME une absence qu'il ne connait pas
-  // encore : le premier rendu arrive avant la reponse, et la valeur par defaut
-  // `[]` est indistinguable d'un compte reellement vide.
+  // C-40 : sans `isLoading`, l'écran affirme une absence qu'il ne connaît pas encore
+  // (la valeur par défaut `[]` se lit comme un compte vide).
   const { data: teams = [], isLoading: loadingTeams } = useOrgTeams(orgId);
   const { data: memberships = [] } = useOrgTeamMembers(orgId);
   const { data: projects = [], isLoading: loadingProjects } = useTeamProjects(orgId);
@@ -163,7 +171,7 @@ const TeamsSection = ({ orgId, members, currentUserId, isAdmin, canCreateTeam }:
             type="button"
             onClick={() => create.openTeam()}
             data-guide-id="teams-new"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-blue-500 hover:text-blue-600 transition-colors"
+            className="inline-flex items-center gap-1.5 min-h-11 md:min-h-9 px-4 rounded-lg bg-[rgb(var(--color-accent-solid))] hover:bg-[rgb(var(--color-accent-solid-hover))] text-[rgb(var(--color-accent-solid-foreground))] text-sm font-semibold"
           >
             <Plus size={14} aria-hidden="true" className="max-md:w-5 max-md:h-5" /> <span className="max-md:sr-only">{t('team.add')}</span>
           </button>
@@ -214,25 +222,19 @@ const TeamsSection = ({ orgId, members, currentUserId, isAdmin, canCreateTeam }:
                 .map((m) => memberById.get(m.userId))
                 .filter((m): m is OrgMember => !!m);
               const projectCount = teamProjectsOf(team, projects).filter((p) => !p.archivedAt).length;
-              const leadNames = leads
-                .slice(0, LEADS_SHOWN)
-                .map((m) => (m.userId === currentUserId ? t('common.youBadge') : m.displayName))
-                .join(', ');
               const canManage = canManageTeam(team, teamMemberships, currentUserId, isAdmin);
               const canDelete = isAdmin || team.createdBy === currentUserId;
-              const leadsText = leads.length > LEADS_SHOWN
-                ? t('team.leadsMore', { names: leadNames, count: leads.length - LEADS_SHOWN })
-                : leadNames;
+              const leadsText = leadsTextOf(t, leads, currentUserId);
               return (
                 <li
                   key={team.id}
-                  className="relative rounded-2xl max-md:rounded-none border max-md:border-0 max-md:border-b border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] max-md:bg-transparent p-3.5 max-md:px-1 [@media(hover:hover)]:hover:border-[rgb(var(--color-accent)/0.5)] transition-colors"
+                  className="relative rounded-2xl max-md:rounded-none border max-md:border-0 max-md:border-b border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] max-md:bg-transparent p-5 max-md:px-1 [@media(hover:hover)]:hover:border-[rgb(var(--color-accent)/0.5)] transition-colors"
                 >
                   <div className="flex items-center gap-2">
                     {/* La couleur CHOISIE à la création : la pastille prenait
                         la couleur d'accent, la même pour toutes les équipes. */}
                     <span
-                      className="w-2.5 h-2.5 rounded-full shrink-0"
+                      className="w-3 h-3 rounded-full shrink-0"
                       style={{ backgroundColor: team.color }}
                       aria-hidden="true"
                     />
@@ -241,7 +243,7 @@ const TeamsSection = ({ orgId, members, currentUserId, isAdmin, canCreateTeam }:
                     <Link
                       to={orgTeamPath(team.id)}
                       data-guide-item
-                      className="text-sm font-bold text-[rgb(var(--color-text-primary))] flex-1 truncate after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-[rgb(var(--color-accent))]"
+                      className="text-lg font-bold text-[rgb(var(--color-text-primary))] flex-1 truncate after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-[rgb(var(--color-accent))]"
                     >
                       {team.name}
                     </Link>
@@ -289,7 +291,7 @@ const TeamsSection = ({ orgId, members, currentUserId, isAdmin, canCreateTeam }:
                     </DropdownMenu>
                     <ChevronRight size={15} className="text-[rgb(var(--color-text-muted))] shrink-0" aria-hidden="true" />
                   </div>
-                  <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-[rgb(var(--color-text-muted))]">
+                  <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-label text-[rgb(var(--color-text-muted))]">
                     <span className="truncate">
                       {leads.length > 0 ? t('lot6Teams.lead', { names: leadsText }) : t('teamPage.noLead')}
                     </span>
@@ -302,15 +304,16 @@ const TeamsSection = ({ orgId, members, currentUserId, isAdmin, canCreateTeam }:
                       {tp('team.memberCount', teamMemberships.length)}
                     </Link>
                   </p>
+                  <TeamAvatars className="mt-3" people={sortTeamMembers(teamMemberships.map((m) => memberById.get(m.userId)).filter((m): m is OrgMember => !!m), teamMemberships)} />
                   {team.description && (
-                    <p className="mt-1.5 text-xs text-[rgb(var(--color-text-secondary))] line-clamp-2">{team.description}</p>
+                    <p className="mt-2 text-label text-[rgb(var(--color-text-secondary))] line-clamp-2">{team.description}</p>
                   )}
                   <TeamCardFigures
                     team={team}
                     visible={canReadTeamFigures(teamMemberships, currentUserId, isAdmin)}
                     projectCount={loadingProjects ? null : projectCount}
                     overdue={taskStats && !loadingProjects ? teamOverdueCount(team, projects, taskStats) : null}
-                    okrPercent={okrs ? averageOkrProgress(teamOkrsOf(team, okrs), okrExec) : undefined}
+                    okrs={okrs ? okrFigures(teamOkrsOf(team, okrs), okrExec) : null}
                   />
                 </li>
               );

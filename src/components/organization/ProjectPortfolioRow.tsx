@@ -11,7 +11,7 @@ import ProjectCheckin from './ProjectCheckin';
 import ProjectFieldChoices, { type ProjectField } from './ProjectFieldChoices';
 import ProjectRowMenu, { type PortfolioRowActions } from './ProjectRowMenu';
 import { ProjectRowEnd, ProjectRowHealth, ProjectRowName, ProjectRowOwner } from './ProjectRowCells';
-import { isCheckinDue, projectFacts } from './project-attention.helpers';
+import { projectFacts } from './project-attention.helpers';
 import { useT } from '@/i18n/useT';
 
 export type RowPanel = 'checkin' | ProjectField;
@@ -22,10 +22,9 @@ interface ProjectPortfolioRowProps {
   stats?: TeamProjectTaskStats;
   progress: ProjectProgress;
   owner?: OrgMember;
-  team?: OrgTeam;
-  blockers: TeamProject[];
+  /** Équipes concernées : la principale, puis les associées. */
+  teams: OrgTeam[];
   members: OrgMember[];
-  currentUserId?: string;
   rowActions?: PortfolioRowActions;
   onOpenProject: (projectId: string) => void;
   selectMode: boolean;
@@ -36,7 +35,7 @@ interface ProjectPortfolioRowProps {
 }
 
 const ProjectPortfolioRow = ({
-  project, tasks, stats, progress, owner, team, blockers, members, currentUserId, rowActions,
+  project, tasks, stats, progress, owner, teams, members, rowActions,
   onOpenProject, selectMode, selected, onToggle, unfolded, onUnfold,
 }: ProjectPortfolioRowProps) => {
   const { t } = useT('org');
@@ -49,7 +48,6 @@ const ProjectPortfolioRow = ({
   const facts = projectFacts(project.id, tasks, stats);
   const canEdit = !!rowActions?.canEdit(project) && !project.archivedAt;
   const canOwner = !!rowActions?.canChangeOwner && !project.archivedAt;
-  const invited = !!currentUserId && project.ownerId === currentUserId && isCheckinDue(project);
 
   return (
     <>
@@ -65,7 +63,7 @@ const ProjectPortfolioRow = ({
           />
         </td>
       )}
-      <ProjectRowName project={project} team={team} blockers={blockers} invited={invited} onOpenProject={onOpenProject} />
+      <ProjectRowName project={project} teams={teams} onOpenProject={onOpenProject} />
       <td className="px-2 py-2.5">
         <ProjectRowHealth project={project} canEdit={canEdit} open={unfolded === 'checkin'} onToggle={() => unfold('checkin')} />
       </td>
@@ -98,12 +96,11 @@ const ProjectPortfolioRow = ({
     </tr>
     {unfolded && (
       <tr className="border-b last:border-b-0 border-[rgb(var(--color-border))]">
-        <td colSpan={selectMode ? 9 : 8} className="px-3 py-3 bg-[rgb(var(--color-hover))]/40">
+        <td colSpan={selectMode ? 9 : 8} className="px-3 py-3">
           <div className="max-w-xl">
             {unfolded === 'checkin' ? (
               <ProjectCheckin
                 project={project}
-                facts={facts}
                 onClose={() => onUnfold(null)}
                 onMarkDone={status === 'done' ? undefined : () => updateProject.mutate({ projectId: project.id, input: { status: 'done' } })}
               />

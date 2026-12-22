@@ -124,7 +124,7 @@
       "project_visibility_changed": "Korisnik {{actor}} promijenio je tim (a time i publiku) projekta „{{object}}“",
       "project_owner_changed": "Korisnik {{actor}} predao je projekt „{{object}}“ osobi {{person}}",
       "project_status_changed": "Korisnik {{actor}} promijenio je status projekta „{{object}}“",
-      "project_health_changed": "Korisnik {{actor}} prijavio je stanje projekta „{{object}}“",
+      "project_health_changed": "Korisnik {{actor}} prijavio je zdravlje projekta „{{object}}“",
       "project_member_added": "Korisnik {{actor}} otvorio je projekt „{{object}}“ osobi {{person}}",
       "project_member_removed": "Korisnik {{actor}} uklonio je osobu {{person}} iz projekta „{{object}}“",
       "project_member_role_changed": "Korisnik {{actor}} promijenio je ulogu osobe {{person}} na „{{object}}“",

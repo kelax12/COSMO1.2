@@ -107,7 +107,7 @@ const TeamTasksControls = ({
             <MobileFiltersButton activeCount={chips.length} onOpenChange={onPanelOpenChange} />
             <MobileFiltersSheet open={panelOpen} onOpenChange={onPanelOpenChange}>
               {/* La feuille ne défile pas d'elle-même : sans cela le bas du panneau est hors écran. */}
-              <div className="flex flex-col gap-4 max-h-[calc(92vh-7rem)] overflow-y-auto overscroll-contain">
+              <div className="flex flex-col gap-2.5 max-h-[calc(92vh-7rem)] overflow-y-auto overscroll-contain">
                 {search}
                 {sort}
                 {panel}

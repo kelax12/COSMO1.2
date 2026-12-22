@@ -51,10 +51,10 @@ const ProjectDetailHeader = ({
   return (
     <header className={`rounded-2xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] p-4 sm:p-5 ${archived ? 'opacity-80' : ''}`}>
       <div className="flex items-start gap-3 flex-wrap">
-        <span className={`mt-2 w-3 h-3 rounded-full shrink-0 ${color.dot}`} aria-hidden="true" />
+        <span className={`mt-2.5 w-3.5 h-3.5 rounded-full shrink-0 ${color.dot}`} aria-hidden="true" />
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-3 flex-wrap">
-            <h2 className="text-lg sm:text-xl font-bold text-[rgb(var(--color-text-primary))] break-words">{project.name}</h2>
+            <h2 className="text-2xl font-bold tracking-tight text-[rgb(var(--color-text-primary))] break-words">{project.name}</h2>
               <ProjectHeaderPeople viewers={viewers} canAdd={canEdit && !archived} onManageRoles={onManageRoles} onAddPeople={onAddPeople} />
           </div>
             <ProjectHeaderBadges

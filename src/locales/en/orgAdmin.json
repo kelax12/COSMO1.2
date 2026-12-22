@@ -516,8 +516,6 @@
     "error": "The report couldn't be loaded.",
     "retry": "Retry",
     "title": "Activity reports",
-    "beta": "Beta",
-    "betaHint": "Beta feature: what the company or a team got done, frozen every night, today live.",
     "exportPdf": "Export as PDF",
     "exporting": "Exporting…",
     "exportError": "The PDF couldn't be generated.",
@@ -1102,20 +1100,6 @@
       "role_changed": "Change of manager"
     }
   },
-  "waiting": {
-    "title": "Waiting on me",
-    "empty": "Nothing is waiting on you, and nobody is blocked by you.",
-    "reviews_one": "{{count}} task to review",
-    "reviews_other": "{{count}} tasks to review",
-    "mentions_one": "{{count}} unread mention",
-    "mentions_other": "{{count}} unread mentions",
-    "mentionedBy": "by {{name}}",
-    "blocking_one": "{{count}} task blocking someone",
-    "blocking_other": "{{count}} tasks blocking someone",
-    "blockingPeople": "{{names}} waiting",
-    "blockingTasks_one": "{{count}} task waiting",
-    "blockingTasks_other": "{{count}} tasks waiting"
-  },
   "statsScope": {
     "label": "Statistics shown",
     "wholeOrg": "Whole organization",
@@ -1414,7 +1398,6 @@
       },
       "names": {
         "kpi": "Key figures",
-        "waiting": "Waiting on me",
         "tasks": "My tasks",
         "load": "This week's load",
         "agenda": "My calendar",
@@ -1437,7 +1420,6 @@
       },
       "desc": {
         "kpi": "Your greeting, and what's waiting for you in numbers.",
-        "waiting": "Approvals, mentions and tasks you're blocking.",
         "tasks": "Your open tasks, ticked off in place.",
         "load": "Your estimated time for the week.",
         "agenda": "Your meetings today and over the next days.",
@@ -1740,7 +1722,6 @@
     "approve": "Approve",
     "refuse": "Refuse",
     "accept": "Accept",
-    "unblock": "Unblock",
     "reassign": "Reassign",
     "postpone": "Postpone",
     "reply": "Reply",
@@ -1755,7 +1736,6 @@
       "reviewBy": "Completed by {{name}}",
       "waitsOn": "{{name}} is waiting for you on {{task}}",
       "review": "To approve",
-      "blocking": "Blocking {{names}}",
       "join": "Asks to join the company",
       "mention": "{{name}} mentioned you"
     },
@@ -1764,7 +1744,6 @@
       "reject": "Refuse “{{name}}”",
       "accept": "Accept the request from {{name}}",
       "refuse": "Refuse the request from {{name}}",
-      "unblock": "Unblock: complete “{{name}}”",
       "reassign": "Reassign “{{name}}”",
       "postpone": "Postpone “{{name}}”",
       "reply": "Reply on “{{name}}”",
@@ -1776,11 +1755,7 @@
       "accepted": "{{name}} joined the company.",
       "refused": "The request from {{name}} is refused.",
       "read": "Mention read: “{{name}}”.",
-      "replied": "Reply sent to {{name}}.",
-      "unblocked": "“{{name}}” is complete.",
-      "sentToReview": "“{{name}}” is sent for approval.",
-      "reassigned": "“{{name}}” is assigned to {{person}}.",
-      "postponed": "“{{name}}” is postponed to {{date}}."
+      "replied": "Reply sent to {{name}}."
     }
   },
   "lot12Reports": {
@@ -1872,7 +1847,11 @@
     "lateTasks_one": "{{count}} overdue task",
     "lateTasks_other": "{{count}} overdue tasks",
     "endPassed": "end date passed",
-    "declared": { "on_track": "On track", "at_risk": "At risk", "off_track": "Off track" },
+    "declared": {
+      "on_track": "On track",
+      "at_risk": "At risk",
+      "off_track": "Off track"
+    },
     "projectsHolding_one": "{{count}} project is on course",
     "projectsHolding_other": "{{count}} projects are on course",
     "okrAverage": "Objectives: {{percent}}% on average",

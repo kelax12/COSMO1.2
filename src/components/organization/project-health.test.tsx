@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-// Santé sur l'écran, avec et sans les migrations 273 et 274 : ce qui n'existe
-// pas en base ne se montre pas, et rien n'est inventé à la place.
+// Santé et non-lus sur l'écran, avec et sans les migrations 273 et 274 : ce qui
+// n'existe pas en base ne se montre pas, et rien n'est inventé à la place.
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
 import { screen, within, waitFor, fireEvent } from '@testing-library/react';
 import {
@@ -49,8 +49,6 @@ const publish = async (name: string) => {
   expect(form.contains(document.activeElement)).toBe(true);
   expect(form.textContent).not.toContain('..');
   fireEvent.click(within(form).getByRole('radio', { name: portfolio.t('health.at_risk') }));
-  // L'historique répond avant la publication, comme pour une personne.
-  await new Promise((r) => setTimeout(r, 50));
   fireEvent.click(within(form).getByRole('button', { name: portfolio.t('attention.publish') }));
   await waitFor(() => expect(storedNote(name).health).toBe('at_risk'));
 };
@@ -58,19 +56,27 @@ const storedNote = (name: string) =>
   (JSON.parse(localStorage.getItem(TEAM_PROJECTS_STORAGE_KEY) ?? '[]') as { name: string; health?: string; healthNote?: string | null }[])
     .find((p) => p.name === name) ?? { health: undefined, healthNote: undefined };
 
-describe('historique disponible', () => {
-  it('le point publié entre dans la frise, sans ligne de faits dans la note', async () => {
-    await openProject('Application mobile');
-    await publish('Application mobile');
-    const frise = await screen.findByRole('list', { name: portfolio.t('lotSante.history') });
-    expect(within(frise).getByText(portfolio.t('health.at_risk'))).toBeTruthy();
-    expect(storedNote('Application mobile').healthNote).toBeNull();
+describe('fiche projet', () => {
+  it('la santé actuelle se modifie sur place, sa description préremplie, sans historique', async () => {
+    await openProject('Refonte du site');
+    const block = within(await screen.findByRole('region', { name: portfolio.t('health.title') }));
+    const note = storedNote('Refonte du site').healthNote ?? (await new LocalStorageTeamProjectsRepository().getProjects(ORG_ID))[0].healthNote as string;
+    expect(block.getByText(portfolio.t('health.at_risk'))).toBeTruthy();
+    expect(block.getByText(note)).toBeTruthy();
+    expect(block.queryByRole('list')).toBeNull();
+    fireEvent.click(block.getByRole('button'));
+    expect((block.getByRole('textbox') as HTMLTextAreaElement).value).toBe(note);
+    fireEvent.click(block.getByRole('radio', { name: portfolio.t('health.on_track') }));
+    fireEvent.change(block.getByRole('textbox'), { target: { value: 'Rattrapé.' } });
+    fireEvent.click(block.getByRole('button', { name: portfolio.t('attention.publish') }));
+    await waitFor(() => expect(storedNote('Refonte du site')).toMatchObject({ health: 'on_track', healthNote: 'Rattrapé.' }));
+    expect(await block.findByText('Rattrapé.')).toBeTruthy();
   });
 
-  it('une semaine sans point se dit en toutes lettres', async () => {
-    await openProject('Campagne d’acquisition');
-    const frise = await screen.findByRole('list', { name: portfolio.t('lotSante.history') });
-    expect(within(frise).getAllByText(portfolio.t('lotSante.noPoint')).length).toBeGreaterThan(0);
+  it('sans santé déclarée, la note reste vide : aucun fait n y est ajouté', async () => {
+    await openProject('Application mobile');
+    await publish('Application mobile');
+    expect(storedNote('Application mobile').healthNote).toBeNull();
   });
 
   it('les non-lus se lisent sur l onglet, et disparaissent une fois la discussion ouverte', async () => {
@@ -83,16 +89,19 @@ describe('historique disponible', () => {
 });
 
 describe('portefeuille', () => {
-  it('la démo montre des santés variées, un projet sans point, et aucune commande en plus sur une ligne', async () => {
+  it('la démo montre des santés variées, un projet sans santé, et aucune commande en plus sur une ligne', async () => {
     renderApp(
       <TeamProjectsTab orgId={ORG_ID} members={members} currentUserId={session.userId} canEditDependencies={false} isAdmin />,
       { route: '/entreprise/projects' },
     );
     const table = within(await screen.findByRole('table', { name: portfolio.t('tableAria') }));
-    for (const key of ['health.on_track', 'health.at_risk', 'health.off_track', 'attention.undeclared', 'lotSante.checkinDue'] as const) {
+    for (const key of ['health.on_track', 'health.at_risk', 'health.off_track', 'attention.undeclared'] as const) {
       expect(table.getAllByText(portfolio.t(key)).length).toBeGreaterThan(0);
     }
     expect(table.queryByRole('button', { name: portfolio.t('attention.checkinAction') })).toBeNull();
+    // Sous le nom, les équipes seulement : ni statut, ni bloqueur, ni point.
+    const row = within(table.getByRole('rowheader', { name: /Lancement produit/ }));
+    expect(row.getByRole('button').parentElement?.textContent).toBe('Lancement produitDesign');
   });
 });
 
@@ -110,16 +119,12 @@ describe('santé en masse', () => {
 
 describe('migration 274 non appliquée', () => {
   beforeEach(() => {
-    vi.spyOn(LocalStorageTeamProjectsRepository.prototype, 'getProjectHealthPoints').mockResolvedValue(null as never);
     vi.spyOn(LocalStorageProjectMessagesRepository.prototype, 'getUnreadCount').mockResolvedValue(null as never);
   });
 
-  it('ni frise ni repère, aucune écriture de lecture, et la note garde ses faits datés', async () => {
+  it('pas de repère de non-lus, aucune écriture de lecture', async () => {
     const markRead = vi.spyOn(LocalStorageProjectMessagesRepository.prototype, 'markRead');
     await openProject('Application mobile');
-    await publish('Application mobile');
-    expect(screen.queryByText(portfolio.t('lotSante.history'))).toBeNull();
-    expect(storedNote('Application mobile').healthNote).toBeTruthy();
     const tab = await discussionTab();
     expect(tab.textContent).toBe(portfolio.t('attention.tab.discussion'));
     fireEvent.click(tab);
