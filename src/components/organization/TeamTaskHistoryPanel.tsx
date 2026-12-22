@@ -1,4 +1,4 @@
-import { formatDistanceToNow, parseISO } from 'date-fns';
+import { formatDistanceToNowStrict, parseISO } from 'date-fns';
 import { History } from 'lucide-react';
 import { getDateLocale } from '@/i18n/format';
 import { useTeamTaskActivity, type TeamActivityField, type TeamProject } from '@/modules/team-projects';
@@ -80,7 +80,7 @@ const TeamTaskHistoryPanel = ({ taskId, members, projects }: TeamTaskHistoryPane
                 </p>
               )}
               <p className="text-caption text-[rgb(var(--color-text-muted))]">
-                {formatDistanceToNow(parseISO(entry.createdAt), { addSuffix: true, locale: getDateLocale() })}
+                {formatDistanceToNowStrict(parseISO(entry.createdAt), { addSuffix: true, locale: getDateLocale() })}
               </p>
             </div>
           </li>

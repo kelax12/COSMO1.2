@@ -197,7 +197,7 @@ const TeamTaskDependencyPicker = ({
         showCloseButton={false}
         // z-[10000] sur l'overlay ET le contenu : cette popup s'ouvre depuis
         // TeamTaskModal (hors Radix, z-[9999]). Sans ça elle est invisible.
-        overlayClassName="z-[10000]"
+        overlayClassName="z-[10000] backdrop-blur-none"
         className="z-[10000] max-w-[calc(100%-1.5rem)] sm:max-w-lg w-full p-0 gap-0 flex flex-col overflow-hidden max-h-[85vh] border-[rgb(var(--color-border))]"
         style={{ backgroundColor: 'rgb(var(--color-surface))' }}
         onOpenAutoFocus={(e) => {
@@ -439,7 +439,6 @@ const TeamTaskDependencyPicker = ({
                   className="h-10"
                   // Cette popup monte déjà à z-[10000] : le calendrier
                   // qu'elle ouvre a besoin du cran au-dessus.
-                  popoverClassName="z-[10001]"
                 />
               </div>
 

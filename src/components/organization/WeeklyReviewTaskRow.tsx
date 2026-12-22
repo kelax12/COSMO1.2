@@ -160,7 +160,7 @@ const WeeklyReviewTaskRow = ({ task, decision, detail, people, canEdit, canAband
           {panel === 'assign' ? (
             <PersonChoices people={people} label={t('decisions.aria.reassign', { name })} onPick={(m) => run(() => actions.reassign(open, m))} />
           ) : (
-            <DateChoices value={open.deadline} onPick={(day) => run(() => actions.postpone(open, day))} />
+            <DateChoices value={open.deadline} onClose={() => setPanel(null)} onPick={(day) => run(() => actions.postpone(open, day))} />
           )}
         </div>
       )}

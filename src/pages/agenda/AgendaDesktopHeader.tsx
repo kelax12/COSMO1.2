@@ -57,13 +57,13 @@ const AgendaDesktopHeader: React.FC<AgendaDesktopHeaderProps> = ({
                 data-guide-id="perso-agenda-tasks"
                 aria-label={t('nav.tasks')}
                 title={t('nav.tasks')}
-                className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-all shadow-sm shrink-0 border ${showTaskSidebar ? 'shadow-md' : ''}`}
+                className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-all shadow-sm shrink-0 border-2 ${showTaskSidebar ? 'shadow-md' : ''}`}
                 style={{
                   // AM-5 : fond PLEIN = --color-accent-solid, le seul accent prévu
                   // pour porter son texte (blanc sur --color-accent : 3,67:1 en
                   // Sombre, 2,52:1 en Gris).
                   backgroundColor: showTaskSidebar ? 'rgb(var(--color-accent-solid))' : 'rgb(var(--color-chip-bg))',
-                  borderColor: showTaskSidebar ? 'rgb(var(--color-accent-solid))' : 'rgb(var(--color-chip-border))',
+                  borderColor: showTaskSidebar ? 'rgb(var(--color-accent-solid))' : 'rgb(var(--color-chip-outline))',
                   // 'white' en dur était illisible en thème Noir : --color-accent
                   // y est quasi-blanc (texte/liens), pas bleu comme Sombre/Gris/Clair.
                   // --color-accent-solid-foreground existe pour ce pairage.
@@ -168,8 +168,8 @@ const AgendaDesktopHeader: React.FC<AgendaDesktopHeaderProps> = ({
                   onClick={() => setShowRecurringManager(true)}
                   aria-label={t('nav.recurrences')}
                   title={t('nav.recurrences')}
-                  className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg font-medium transition-all border shrink-0 whitespace-nowrap"
-                  style={{ backgroundColor: 'rgb(var(--color-chip-bg))', borderColor: 'rgb(var(--color-chip-border))', color: 'rgb(var(--color-text-primary))' }}>
+                  className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg font-medium transition-all border-2 shrink-0 whitespace-nowrap"
+                  style={{ backgroundColor: 'rgb(var(--color-chip-bg))', borderColor: 'rgb(var(--color-chip-outline))', color: 'rgb(var(--color-text-primary))' }}>
                   <Repeat size={18} aria-hidden="true" className="lg:hidden" />
                   <span className="hidden lg:inline text-sm lg:text-base">{t('nav.recurrences')}</span>
                 </motion.button>

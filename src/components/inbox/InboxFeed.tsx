@@ -5,20 +5,23 @@
 // Ne déclenche rien : chaque réponse remonte par `onRespond`.
 // ═══════════════════════════════════════════════════════════════════
 import { useState, type KeyboardEvent } from 'react';
-import { formatDistanceToNow } from 'date-fns';
+import { formatDistanceToNowStrict } from 'date-fns';
 import { AtSign, Calendar, ChevronDown, Circle, Flag, ListChecks, Tag } from 'lucide-react';
 import { getDateLocale } from '@/i18n/format';
 import { useT } from '@/i18n/useT';
-import { avatarTone, initials, isFresh, type InboxFeedItem } from './feed';
+import MemberAvatar from '@/components/organization/MemberAvatar';
+import { isFresh, type InboxFeedItem } from './feed';
 
 interface InboxFeedProps {
   items: InboxFeedItem[];
   seenAt: number | null;
   onRespond: (batch: { item: InboxFeedItem; accept: boolean }[]) => void;
+  /** Une ligne vient d'être ouverte : la boîte se ferme. */
+  onNavigate?: () => void;
 }
 
 const ago = (iso?: string | null) =>
-  iso ? formatDistanceToNow(new Date(iso), { locale: getDateLocale(), addSuffix: true }) : '';
+  iso ? formatDistanceToNowStrict(new Date(iso), { locale: getDateLocale(), addSuffix: true }) : '';
 
 const BTN =
   'h-8 max-md:h-10 px-3 rounded-lg text-caption sm:text-xs max-md:text-label font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]';
@@ -80,15 +83,18 @@ function InboxRow({
   expanded,
   onToggle,
   onRespond,
+  onOpen,
 }: {
   item: InboxFeedItem;
   fresh: boolean;
   expanded: boolean;
   onToggle: () => void;
   onRespond: (accept: boolean) => void;
+  onOpen?: () => void;
 }) {
   const ov = useT('overlays');
   const when = ago(item.at);
+  const sentence = <><span className="font-semibold text-[rgb(var(--color-text-primary))]">{item.actor}</span> {item.verb}</>;
 
   return (
     <div
@@ -105,17 +111,21 @@ function InboxRow({
           role="img"
         />
       )}
-      <span
-        className={`shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-caption font-semibold ${avatarTone(item.actor)}`}
-        aria-hidden="true"
-      >
-        {item.source === 'org' && item.badge ? <AtSign size={14} /> : initials(item.actor)}
+      <span className="shrink-0" aria-hidden="true">
+        {item.anonymous ? (
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[rgb(var(--color-hover))] text-[rgb(var(--color-text-secondary))]"><AtSign size={14} /></span>
+        ) : <MemberAvatar avatar={item.avatar} name={item.actor} size={32} />}
       </span>
 
       <div className="flex-1 min-w-0">
         <div className="flex items-start justify-between gap-2">
           <p className="text-label sm:text-sm leading-snug text-[rgb(var(--color-text-secondary))]">
-            <span className="font-semibold text-[rgb(var(--color-text-primary))]">{item.actor}</span> {item.verb}
+            {onOpen ? (
+              // `after:inset-0` : toute la ligne ouvre, les autres boutons passent au-dessus.
+              <button type="button" onClick={onOpen} className="text-left after:absolute after:inset-0 focus-visible:outline-none focus-visible:underline">
+                {sentence}
+              </button>
+            ) : sentence}
           </p>
           {when && (
             <span className="shrink-0 pt-0.5 text-caption text-[rgb(var(--color-text-muted))] whitespace-nowrap">{when}</span>
@@ -138,7 +148,7 @@ function InboxRow({
           </p>
         )}
 
-        <div className={`flex gap-1.5 ${item.primary ? 'mt-2' : ''}`}>
+        <div className={`relative z-10 flex w-fit gap-1.5 ${item.primary ? 'mt-2' : ''}`}>
           {item.primary && (
             <button type="button" onClick={() => onRespond(true)} aria-label={item.primary.aria} className={item.secondary ? BTN_PRIMARY : BTN_GHOST}>
               {item.primary.label}
@@ -155,13 +165,34 @@ function InboxRow({
   );
 }
 
-const InboxFeed = ({ items, seenAt, onRespond }: InboxFeedProps) => {
+const InboxFeed = ({ items, seenAt, onRespond, onNavigate }: InboxFeedProps) => {
   const ov = useT('overlays');
   const { t: tTasks } = useT('tasks');
   const [expanded, setExpanded] = useState<string | null>(null);
 
   const fresh = items.filter((i) => isFresh(i, seenAt));
   const earlier = items.filter((i) => !isFresh(i, seenAt));
+
+  const openItem = (item: InboxFeedItem) => {
+    onNavigate?.();
+    item.open?.();
+  };
+
+  /** Entrée ouvre la ligne focalisée, A et R y répondent. */
+  const onRowKey = (e: KeyboardEvent<HTMLDivElement>, rows: HTMLElement[], row: HTMLElement) => {
+    const item = [...fresh, ...earlier][rows.indexOf(row)];
+    const key = e.key.toLowerCase();
+    if (key === 'enter' && item?.open) {
+      e.preventDefault();
+      openItem(item);
+      return;
+    }
+    if (key !== 'a' && key !== 'r') return;
+    if (!item || !item.primary || (key === 'r' && !item.secondary)) return;
+    e.preventDefault();
+    (rows[rows.indexOf(row) + 1] ?? rows[rows.indexOf(row) - 1])?.focus();
+    onRespond([{ item, accept: key === 'a' }]);
+  };
 
   // Flèches : d'une ligne à l'autre. A / R : répondre à la ligne focalisée
   // (seulement quand le focus est SUR la ligne, jamais dans un de ses boutons).
@@ -178,13 +209,7 @@ const InboxFeed = ({ items, seenAt, onRespond }: InboxFeedProps) => {
       return;
     }
     if (!row || target !== row || e.ctrlKey || e.metaKey || e.altKey) return;
-    const key = e.key.toLowerCase();
-    if (key !== 'a' && key !== 'r') return;
-    const item = [...fresh, ...earlier][rows.indexOf(row)];
-    if (!item || !item.primary || (key === 'r' && !item.secondary)) return;
-    e.preventDefault();
-    (rows[rows.indexOf(row) + 1] ?? rows[rows.indexOf(row) - 1])?.focus();
-    onRespond([{ item, accept: key === 'a' }]);
+    onRowKey(e, rows, row);
   };
 
   const group = (label: string, list: InboxFeedItem[]) => {
@@ -211,6 +236,7 @@ const InboxFeed = ({ items, seenAt, onRespond }: InboxFeedProps) => {
             key={item.key}
             item={item}
             fresh={list === fresh}
+            onOpen={item.open && (() => openItem(item))}
             expanded={expanded === item.key}
             onToggle={() => setExpanded((k) => (k === item.key ? null : item.key))}
             onRespond={(accept) => onRespond([{ item, accept }])}

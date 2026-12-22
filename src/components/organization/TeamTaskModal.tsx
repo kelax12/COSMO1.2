@@ -98,16 +98,17 @@ function teamTaskModalLabel(t: Translator<'org'>['t'], isCreating: boolean, task
 }
 
 /** Commentaires : ceux de la tâche dès qu'elle existe ; avant, un brouillon publié par « Créer ». */
-function TeamTaskComments({ liveTask, members, draft, onDraftChange }: {
+function TeamTaskComments({ liveTask, members, draft, onDraftChange, toComments }: {
   liveTask: TeamTask | null;
   members: OrgMember[];
   draft: string;
   onDraftChange: (body: string) => void;
+  toComments?: boolean;
 }) {
   const { user } = useAuth();
   return liveTask ? (
     <Suspense fallback={null}>
-      <TaskCommentsSection taskId={liveTask.id} members={members} currentUserId={user?.id} />
+      <TaskCommentsSection taskId={liveTask.id} members={members} currentUserId={user?.id} toComments={toComments} />
     </Suspense>
   ) : <PreCreateCommentComposer value={draft} onChange={onDraftChange} />;
 }
@@ -179,11 +180,12 @@ function TeamTaskModalFooter({ pending, creating, saveDisabled, onClose, onSave 
 }
 
 /** Sous le titre : description, blocage, étapes, liens, « Plus de détails », commentaires. */
-function TeamTaskContent({ editor, members, canEditDependencies, onOpenTask }: {
+function TeamTaskContent({ editor, members, canEditDependencies, onOpenTask, toComments }: {
   editor: ReturnType<typeof useTeamTaskEditor>;
   members: OrgMember[];
   canEditDependencies: boolean;
   onOpenTask: (task: TeamTask) => void;
+  toComments?: boolean;
 }) {
   const { t } = useT('org');
   const { form, set, orgId, liveTask, readOnly } = editor;
@@ -193,6 +195,7 @@ function TeamTaskContent({ editor, members, canEditDependencies, onOpenTask }: {
       members={members}
       draft={editor.draft.comment}
       onDraftChange={(comment) => editor.patchDraft({ comment })}
+      toComments={toComments}
     />
   );
   const summary = [
@@ -348,7 +351,7 @@ const TeamTaskModal = (props: TeamTaskModalProps) => {
             </div>
 
             <div className="space-y-6 px-4 pb-6 pt-4 md:col-start-1 md:px-6">
-              <TeamTaskContent editor={editor} members={members} canEditDependencies={canEditDependencies} onOpenTask={setAwaited} />
+              <TeamTaskContent editor={editor} members={members} canEditDependencies={canEditDependencies} onOpenTask={setAwaited} toComments={props.toComments} />
               {!isWide && record}
             </div>
           </div>

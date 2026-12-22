@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Link as LinkIcon, UserRound, ListTodo, TrendingUp, CalendarDays, Briefcase, History, MoreHorizontal } from 'lucide-react';
-import { formatDistanceToNow } from 'date-fns';
+import { formatDistanceToNowStrict } from 'date-fns';
 import { getDateLocale } from '@/i18n/format';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { toast } from '@/lib/toast';
@@ -168,7 +168,7 @@ const MemberSheet = ({
               <p className="text-caption font-semibold md:uppercase md:tracking-wide max-md:text-label max-md:font-normal text-[rgb(var(--color-text-muted))]">
                 {roleLabel}
                 {memberActivity?.lastActivityAt && (
-                  <span className="md:hidden"> · {formatDistanceToNow(new Date(memberActivity.lastActivityAt), { addSuffix: true, locale: getDateLocale() })}</span>
+                  <span className="md:hidden"> · {formatDistanceToNowStrict(new Date(memberActivity.lastActivityAt), { addSuffix: true, locale: getDateLocale() })}</span>
                 )}
               </p>
             </div>

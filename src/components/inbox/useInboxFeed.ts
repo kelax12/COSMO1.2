@@ -9,6 +9,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { format } from 'date-fns';
 import { useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from 'react-router';
 import { getDateLocale } from '@/i18n/format';
 import { useT } from '@/i18n/useT';
 import { useIsDemo } from '@/lib/app-mode.store';
@@ -27,14 +28,17 @@ import {
   type SharedListGrant,
 } from '@/modules/friends';
 import {
+  useActiveOrganization,
   useDismissOrgRemovalNotice,
   useMarkMentionRead,
   useMyUnreadMentions,
+  useOrgMembers,
   useRespondJoinRequest,
   useRespondOrgInvitation,
 } from '@/modules/organizations';
 import { taskKeys, type Task } from '@/modules/tasks';
 import { useCategories } from '@/modules/categories';
+import { notificationTarget } from '@/components/organization/notification-target';
 import { prettyName } from './helpers';
 import { UNDO_MS, sortFeed, type InboxFeedItem } from './feed';
 import { useInboxItems } from './useInboxItems';
@@ -50,6 +54,10 @@ export function useInboxFeed() {
     useInboxItems();
   const { data: friends = [] } = useFriends();
   const mentions = useMyUnreadMentions();
+  const navigate = useNavigate();
+  // Nom et photo de qui mentionne : lisibles pour l'espace ouvert seulement.
+  const { activeOrg, setActiveOrgId } = useActiveOrganization();
+  const { data: members = [] } = useOrgMembers(mentions.length > 0 ? activeOrg?.id : undefined);
   // Nom de catégorie ; celle d'un ami n'est pas lisible ici : on l'omet plutôt
   // que d'afficher son identifiant.
   const { data: categories = [] } = useCategories();
@@ -148,7 +156,7 @@ export function useInboxFeed() {
     ...incomingRequests.map((req): InboxFeedItem => {
       const name = req.senderName || prettyName(req.senderEmail) || '';
       return {
-        key: `friend:${req.id}`, source: 'friends', at: req.sentAt, actor: name,
+        key: `friend:${req.id}`, source: 'friends', at: req.sentAt, actor: name, avatar: req.senderAvatar,
         verb: ov.t('inbox.verbFriend'), meta: req.senderEmail,
         primary: { label: accept, aria: tTasks('inbox.acceptNamed', { name }) },
         secondary: { label: refuse, aria: tTasks('inbox.refuseNamed', { name }) },
@@ -159,6 +167,7 @@ export function useInboxFeed() {
     ...tasksToAccept.map((task): InboxFeedItem => ({
       key: `task:${task.id}`, source: 'shares', at: task.createdAt,
       actor: sharerOf(task)?.name ?? task.sharedBy ?? tTasks('inbox.anonymousSharer'),
+      avatar: sharerOf(task)?.avatar,
       verb: ov.t('inbox.verbTask'), object: task.name, objectKind: 'task',
       detail: {
         deadline: fmtDeadline(task.deadline),
@@ -173,6 +182,7 @@ export function useInboxFeed() {
     ...incomingLists.map((grant): InboxFeedItem => ({
       key: `list:${grant.id}`, source: 'shares',
       actor: listSharerOf(grant)?.name ?? grant.sharedByName ?? tTasks('inbox.anonymousSharer'),
+      avatar: listSharerOf(grant)?.avatar,
       verb: ov.t('inbox.verbList'), object: grant.name, objectKind: 'list',
       meta: ov.tp('inbox.taskCount', grant.tasks.length),
       primary: { label: accept, aria: tTasks('inbox.acceptList', { name: grant.name }) },
@@ -191,7 +201,7 @@ export function useInboxFeed() {
     ...pendingJoinRequests.map((req): InboxFeedItem => {
       const name = req.requesterName || ov.t('inbox.someone');
       return {
-        key: `join:${req.id}`, source: 'org', at: req.requestedAt, actor: name,
+        key: `join:${req.id}`, source: 'org', at: req.requestedAt, actor: name, avatar: req.requesterAvatar,
         verb: ov.t('inbox.verbJoin'), meta: req.requesterEmail,
         primary: { label: ov.t('inbox.approve'), aria: ov.t('inbox.acceptJoin', { name }) },
         secondary: { label: refuse, aria: ov.t('inbox.refuseJoin', { name }) },
@@ -209,9 +219,19 @@ export function useInboxFeed() {
     })),
     ...mentions.map((m): InboxFeedItem => {
       const space = m.spaceName ?? ov.t('inbox.mentionUnknownSpace');
+      const n = m.notification;
+      const author = n.orgId === activeOrg?.id ? members.find((x) => x.userId === n.actorId) : undefined;
       return {
         key: `mention:${m.notification.id}`, source: 'org', at: m.notification.createdAt,
-        actor: ov.t('inbox.mentionActor'), verb: ov.t('inbox.verbMention'), badge: space,
+        actor: author?.displayName ?? ov.t('inbox.mentionActor'), avatar: author?.avatar, anonymous: !author,
+        open: () => {
+          markMentionRead.mutate(m);
+          // La fiche s'ouvre dans l'espace de la mention, pas dans celui du moment.
+          if (n.orgId !== activeOrg?.id) setActiveOrgId(n.orgId);
+          const target = notificationTarget(n);
+          if (target) navigate(target.to, { state: target.state });
+        },
+        verb: ov.t('inbox.verbMention'), badge: space,
         testId: 'inbox-mention',
         primary: m.notification.taskId
           ? { label: ov.t('inbox.mentionMarkRead'), aria: ov.t('inbox.mentionMarkReadAria', { space }) }

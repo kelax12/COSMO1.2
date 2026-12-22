@@ -94,7 +94,8 @@ const ProjectPortfolioRow = ({
         <ProjectRowMenu project={project} rowActions={rowActions} onOpenProject={onOpenProject} />
       </td>
     </tr>
-    {unfolded && (
+    {unfolded === 'due' && <ProjectFieldChoices project={project} field="due" members={members} onClose={() => onUnfold(null)} />}
+    {unfolded && unfolded !== 'due' && (
       <tr className="border-b last:border-b-0 border-[rgb(var(--color-border))]">
         <td colSpan={selectMode ? 9 : 8} className="px-3 py-3">
           <div className="max-w-xl">

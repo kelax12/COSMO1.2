@@ -43,7 +43,6 @@ const CreateTask = ({ org, members, onClose }: WindowProps) => {
         projects={active}
         members={members}
         defaultProjectId={defaultProjectId}
-        requireProjectChoice={!defaultProjectId}
         onCreate={(input) => create.mutateAsync({ ...input, priority: input.priority ?? settings?.defaultTaskPriority })}
         onClose={onClose}
       />

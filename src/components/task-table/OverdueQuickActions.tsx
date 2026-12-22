@@ -10,8 +10,7 @@
 // `onReschedule(dayKey)` et n'écrit rien lui-même.
 // ═══════════════════════════════════════════════════════════════════
 import React from 'react';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { DateCalendarPanel, DATE_PANEL_CLASS } from '@/components/ui/date-picker';
+import { DatePopup } from '@/components/ui/date-picker';
 import { deadlineDayKey } from '@/lib/deadline';
 import { addDaysToKey, getTimezonePref, todayKeyInTz } from '@/lib/timezone';
 import { useT } from '@/i18n/useT';
@@ -43,6 +42,7 @@ export const OverdueQuickActions: React.FC<OverdueQuickActionsProps> = ({
   const todayKey = todayKeyInTz(tzPref);
 
   return (
+    <>
     <div
       className="mt-1.5 flex items-center gap-1.5"
       role="group"
@@ -62,29 +62,30 @@ export const OverdueQuickActions: React.FC<OverdueQuickActionsProps> = ({
       >
         {t('snooze.tomorrow')}
       </button>
-      <Popover open={open} onOpenChange={onOpenChange}>
-        <PopoverTrigger asChild>
           <button
             type="button"
+            aria-haspopup="dialog"
+            aria-expanded={open}
+            onClick={() => onOpenChange(true)}
             className={`${CHIP} text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))]`}
           >
             {t('snooze.chooseDate')}
           </button>
-        </PopoverTrigger>
-        <PopoverContent className={`${DATE_PANEL_CLASS} z-[100]`} align="start">
-          <DateCalendarPanel
-            // `deadlineDayKey` et jamais `.slice(0, 10)` : ce dernier rend le
-            // jour UTC de l'instant, pas le jour vécu (R-01).
-            value={deadlineDayKey(deadline, tzPref) || undefined}
-            onSelect={(day) => { if (day) onReschedule(day); }}
-            allowClear={false}
-            // Sans `minDate`, « Choisir » permettrait de reporter une tâche en
-            // retard vers HIER (cf. CLAUDE.md, § Saisie de date).
-            minDate={todayKey}
-          />
-        </PopoverContent>
-      </Popover>
     </div>
+      {/* Hors du groupe : il arrête les pointeurs, dont le clic dehors a besoin. */}
+      {open && (
+        <DatePopup
+          // `deadlineDayKey` et jamais `.slice(0, 10)` : ce dernier rend le
+          // jour UTC de l'instant, pas le jour vécu (R-01).
+          value={deadlineDayKey(deadline, tzPref) || undefined}
+          onClose={() => onOpenChange(false)}
+          onSelect={(day) => { if (day) onReschedule(day); }}
+          allowClear={false}
+          // Sans `minDate`, on reporterait une tâche en retard vers HIER.
+          minDate={todayKey}
+        />
+      )}
+    </>
   );
 };
 

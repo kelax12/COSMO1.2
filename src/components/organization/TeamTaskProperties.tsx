@@ -171,10 +171,10 @@ const TeamTaskProperties = ({ orgId, members, assignableMembers, form, set, disc
         )}
       </TaskProperty>
 
-      <TaskProperty {...row('deadline')} id="team-task-deadline" label={t('taskModal.deadline')} value={form.deadline ? <DeadlineValue deadline={form.deadline} done={form.status === 'done'} /> : empty}>
+      <TaskProperty {...row('deadline')} popup id="team-task-deadline" label={t('taskModal.deadline')} value={form.deadline ? <DeadlineValue deadline={form.deadline} done={form.status === 'done'} /> : empty}>
         {(close) => (
-          // La colonne est plus étroite que le calendrier : cases réduites. Au doigt : 44 px.
-          <div className="[&_[data-slot=calendar]]:bg-transparent md:[&_[data-slot=calendar]]:p-2 md:[&_[data-slot=calendar]]:[--cell-size:1.75rem] max-md:[&_[data-slot=calendar]]:[--cell-size:2.75rem] max-md:[&_[role=group]_button]:min-h-11">
+          // Au doigt : cases de 44 px.
+          <div className="[&_[data-slot=calendar]]:bg-transparent max-md:[&_[data-slot=calendar]]:[--cell-size:2.75rem] max-md:[&_[role=group]_button]:min-h-11">
             <DateCalendarPanel value={form.deadline} onSelect={(day) => { set.deadline(day); close(); }} />
           </div>
         )}

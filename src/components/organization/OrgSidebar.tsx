@@ -131,14 +131,7 @@ const SidebarFooter: React.FC<{ folded: boolean }> = ({ folded }) => {
           <Bug size={14} aria-hidden="true" />
         </button>
       </div>
-      <AccountMenu
-        showLabel={!folded}
-        row
-        help={[
-          { label: t('orgNav.guide'), onSelect: emit('open-org-guide') },
-          { label: t('orgNav.shortcuts'), onSelect: emit('open-shortcuts-help') },
-        ]}
-      />
+      <AccountMenu showLabel={!folded} row />
     </div>
   );
 };

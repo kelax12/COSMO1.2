@@ -2,6 +2,7 @@
 // Chargée à la demande : seul qui suit un lien de tâche la paie.
 
 import { useEffect } from 'react';
+import { useLocation } from 'react-router';
 import { showUndoToast } from '@/lib/undo-toast';
 import type { OrgMember } from '@/modules/organizations';
 import {
@@ -10,6 +11,7 @@ import {
 } from '@/modules/team-projects';
 import { useT } from '@/i18n/useT';
 import TeamTaskModal from './TeamTaskModal';
+import type { CommentArrival } from './notification-target';
 
 interface DeepTaskModalProps {
   orgId: string;
@@ -26,6 +28,7 @@ interface DeepTaskModalProps {
  */
 const DeepTaskModal = ({ orgId, taskId, members, canEditDependencies, onClose }: DeepTaskModalProps) => {
   const { t } = useT('org');
+  const toComments = !!(useLocation().state as Partial<CommentArrival> | null)?.comments;
   const { data: tasks, isFetched } = useTeamTasks(orgId, undefined, { background: true });
   const { data: projects = [] } = useTeamProjects(orgId);
   const updateTask = useUpdateTeamTask(orgId);
@@ -54,6 +57,7 @@ const DeepTaskModal = ({ orgId, taskId, members, canEditDependencies, onClose }:
       onDelete={remove}
       canEditDependencies={canEditDependencies}
       onClose={onClose}
+      toComments={toComments}
     />
   );
 };

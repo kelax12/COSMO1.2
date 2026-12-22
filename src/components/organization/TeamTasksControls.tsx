@@ -18,7 +18,7 @@ import { activeFilterChips, quickViewOf, NEUTRAL_FILTERS, type QuickView } from 
 import { chipLabelOf } from './team-tasks-chips.labels';
 
 const focus = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]';
-const viewBtn = `inline-flex items-center gap-1 md:gap-1.5 min-h-11 md:min-h-9 px-1.5 md:px-2.5 rounded-lg border text-sm font-medium whitespace-nowrap ${focus}`;
+const viewBtn = `inline-flex items-center gap-1 md:gap-1.5 min-h-11 md:min-h-9 px-1.5 md:px-2.5 rounded-lg border-2 text-sm font-medium whitespace-nowrap ${focus}`;
 
 interface TeamTasksControlsProps {
   filters: OrgTaskFilters;
@@ -96,7 +96,7 @@ const TeamTasksControls = ({
               onClick={() => { setFilters(viewPatch[v]); onClearList(); }}
               className={`${viewBtn} ${view === v
                 ? 'border-[rgb(var(--color-accent))] bg-[rgb(var(--color-accent)/0.12)] text-[rgb(var(--color-accent))]'
-                : 'border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))]'}`}
+                : 'border-[rgb(var(--color-chip-outline))] bg-[rgb(var(--color-surface))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))]'}`}
             >
               {viewLabel[v]} <span className="tabular-nums text-xs opacity-80">{counts[v]}</span>
             </button>

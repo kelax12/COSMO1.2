@@ -31,16 +31,12 @@ export interface TeamTaskModalProps {
   defaultStatus?: TeamTaskStatus;
   /** Listes présélectionnées en création (la liste qui filtre l'onglet, mig. 203). */
   defaultListIds?: string[];
-  /**
-   * N'ouvre PAS sur le premier projet : le « + » d'une colonne de kanban
-   * n'a aucun projet en contexte, et y déposer la tâche en silence la
-   * rangeait au mauvais endroit (audit Projets).
-   */
-  requireProjectChoice?: boolean;
   onCreate?: (input: CreateTeamTaskInput) => Promise<TeamTask>;
   onUpdate?: (taskId: string, input: UpdateTeamTaskInput) => Promise<unknown>;
   onDelete?: (task: TeamTask) => void;
   onClose: () => void;
+  /** Ouverte depuis une mention : défiler jusqu'au commentaire. */
+  toComments?: boolean;
   /**
    * Droit `task.editAny` (mig. 229) : conditionne l'édition du graphe de dépendances.
    * Défaut `false` : un appelant qui l'oublie masque un bouton plutôt que
@@ -236,12 +232,12 @@ const EMPTY_DRAFT: TeamTaskDraft = { subtasks: [], blockedBy: [], blocks: [], co
 /** Tout ce que la fiche sait faire : saisie, droits, brouillons et enregistrement. */
 export function useTeamTaskEditor({
   task, isCreating = false, projects, members,
-  defaultProjectId, defaultAssigneeIds, defaultStatus, defaultListIds, requireProjectChoice = false,
+  defaultProjectId, defaultAssigneeIds, defaultStatus, defaultListIds,
   onCreate, onUpdate, onClose,
 }: TeamTaskModalProps) {
   // Valeurs d'ouverture : cf. `initialTeamTaskForm` (pas de priorité
   // présélectionnée, catégorie du projet d'ouverture en création).
-  const [initial] = useState(() => initialTeamTaskForm({ task, projects, defaultProjectId, defaultAssigneeIds, defaultStatus, requireProjectChoice }));
+  const [initial] = useState(() => initialTeamTaskForm({ task, projects, defaultProjectId, defaultAssigneeIds, defaultStatus }));
   const { form, set } = useTeamTaskFormState(initial);
   const { name, assigneeIds } = form;
   const { user } = useAuth();

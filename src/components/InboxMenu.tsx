@@ -199,7 +199,7 @@ const InboxMenu: React.FC<InboxMenuProps> = ({ anchorRef, open: openProp, onOpen
         ) : feed.length === 0 ? (
           <InboxEmpty />
         ) : (
-          <InboxFeed items={visible} seenAt={seenAt} onRespond={respond} />
+          <InboxFeed items={visible} seenAt={seenAt} onRespond={respond} onNavigate={() => setOpen(false)} />
         )}
       </div>
 

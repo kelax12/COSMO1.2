@@ -43,7 +43,8 @@ const TeamSubtasksSection = ({ taskId, readOnly }: TeamSubtasksSectionProps) => 
 
   return (
     <>
-      <h3 className="mb-1 text-sm font-semibold text-[rgb(var(--color-text-primary))]">
+      <div className="flex items-center justify-between gap-2">
+      <h3 className="text-sm font-semibold text-[rgb(var(--color-text-primary))]">
         {t('taskModal.subtasksTitle')}
         {subtasks.length > 0 && (
           <span className="ml-2 text-label font-normal tabular-nums text-[rgb(var(--color-text-muted))]">
@@ -51,6 +52,16 @@ const TeamSubtasksSection = ({ taskId, readOnly }: TeamSubtasksSectionProps) => 
           </span>
         )}
       </h3>
+      {!readOnly && (
+        <button
+          type="button"
+          onClick={() => setAdding(true)}
+          className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2.5 text-label font-semibold text-[rgb(var(--color-accent))] hover:bg-[rgb(var(--color-hover))] md:min-h-9"
+        >
+          <Plus size={14} aria-hidden="true" /> {t('taskModal.subtasksAdd')}
+        </button>
+      )}
+      </div>
 
       {subtasks.length > 0 && (
         <ul>
@@ -87,7 +98,7 @@ const TeamSubtasksSection = ({ taskId, readOnly }: TeamSubtasksSectionProps) => 
         </ul>
       )}
 
-      {!readOnly && (adding ? (
+      {!readOnly && adding && (
         <input
           type="text"
           autoFocus
@@ -104,15 +115,7 @@ const TeamSubtasksSection = ({ taskId, readOnly }: TeamSubtasksSectionProps) => 
           maxLength={200}
           className="h-11 w-full bg-[rgb(var(--color-surface))] px-3 text-sm text-[rgb(var(--color-text-primary))] md:h-10"
         />
-      ) : (
-        <button
-          type="button"
-          onClick={() => setAdding(true)}
-          className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-label font-semibold text-[rgb(var(--color-accent))] hover:bg-[rgb(var(--color-hover))] md:min-h-9"
-        >
-          <Plus size={14} aria-hidden="true" /> {t('taskModal.subtasksAdd')}
-        </button>
-      ))}
+      )}
     </>
   );
 };

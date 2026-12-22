@@ -112,7 +112,7 @@ const DescriptionField: React.FC<DescriptionFieldProps> = ({
           // une modale entreprise custom (TeamTaskModal, hors Radix) montée à
           // z-[9999] — sans ça, cette popup s'ouvrait bien mais restait
           // invisible derrière elle.
-          overlayClassName="z-[10000]"
+          overlayClassName="z-[10000] backdrop-blur-none"
           className="z-[10000] max-w-[calc(100%-1.5rem)] sm:max-w-3xl w-full h-[85vh] p-0 gap-0 flex flex-col overflow-hidden border-[rgb(var(--color-border))]"
           style={{ backgroundColor: 'rgb(var(--color-surface))' }}
         >

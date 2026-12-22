@@ -2144,6 +2144,11 @@ html:not(.dark) .tasks-table-clair .data-table tbody tr:hover {
    theme de Material. Trois paliers : fond (--color-background), carte
    (--color-surface), feuille (--color-elevated). Sur mobile, l'élévation se
    dit par la teinte, plus par l'ombre. */
+/* Contour de 2 px des pastilles au repos (choix d'Axel) : noir en Clair, son
+   équivalent lisible sur fond foncé ailleurs. */
+:root { --color-chip-outline: 17 24 39; }
+.dark, .gris, .noir { --color-chip-outline: 143 153 164; }
+
 :root { --color-elevated: 255 255 255; }
 .dark { --color-elevated: 41 53 74; }
 .gris { --color-elevated: 44 46 51; }   /* #2c2e33, un palier au-dessus de #222428 */

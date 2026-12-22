@@ -68,10 +68,10 @@ const TodayListChip = ({ revealed, selected, count, onHoverChange, onToggle, onA
         // est une smart list, pas une liste).
         // Desktop (sm+) : forme d'origine inchangée, y compris
         // le traitement vert dédié à cette chip.
-        className={`shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3 sm:px-3.5 h-9 sm:h-auto sm:py-2 ${TAP_AREA_44_Y} rounded-full sm:rounded-lg text-label sm:text-sm font-medium transition-all sm:shadow-sm sm:border ${
+        className={`shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3 sm:px-3.5 h-9 sm:h-auto sm:py-2 ${TAP_AREA_44_Y} rounded-full sm:rounded-lg text-label sm:text-sm font-medium transition-all sm:shadow-sm border-2 ${
           selected
-            ? 'bg-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-accent-solid-foreground))] sm:bg-emerald-600 sm:text-white sm:border-emerald-700 dark:sm:bg-emerald-500 sm:shadow-md'
-            : 'bg-[rgb(var(--color-chip-bg))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))] sm:bg-emerald-50 sm:text-emerald-700 sm:hover:bg-emerald-100 sm:border-emerald-200 dark:sm:bg-emerald-900/30 dark:sm:text-emerald-300 dark:sm:hover:bg-emerald-900/50 dark:sm:border-emerald-800'
+            ? 'border-[rgb(var(--color-accent-solid))] bg-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-accent-solid-foreground))] sm:bg-emerald-600 sm:text-white sm:border-emerald-700 dark:sm:bg-emerald-500 sm:shadow-md'
+            : 'border-[rgb(var(--color-chip-outline))] bg-[rgb(var(--color-chip-bg))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))] sm:bg-emerald-50 sm:text-emerald-700 sm:hover:bg-emerald-100 dark:sm:bg-emerald-900/30 dark:sm:text-emerald-300 dark:sm:hover:bg-emerald-900/50'
         }`}
         title={t('lists.todayChipTitle')}
       >

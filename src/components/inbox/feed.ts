@@ -23,6 +23,12 @@ export interface InboxFeedItem {
   /** Date ISO d'arrivée : sert au tri, à « Nouveau » et à la durée relative. */
   at?: string | null;
   actor: string;
+  /** Photo de profil (image, emoji) ; absente : initiales. */
+  avatar?: string;
+  /** Auteur inconnu d'ici : une arobase plutôt que des initiales inventées. */
+  anonymous?: boolean;
+  /** Mène à l'endroit concerné (mention) : toute la ligne devient cliquable. */
+  open?: () => void;
   /** Suite de la phrase après le nom (« veut vous ajouter en ami »). */
   verb: string;
   /** Objet concerné (titre de tâche, de liste). */
@@ -73,28 +79,4 @@ export function writeSeenAt(userId: string | undefined, at: number): void {
   } catch {
     /* stockage plein ou interdit : « Nouveau » reviendra, rien de plus */
   }
-}
-
-export const initials = (name: string): string =>
-  name
-    .split(/[\s.@_-]+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p.charAt(0).toUpperCase())
-    .join('') || '?';
-
-const TONES = [
-  'bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300',
-  'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300',
-  'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300',
-  'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300',
-  'bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300',
-  'bg-cyan-100 text-cyan-700 dark:bg-cyan-500/20 dark:text-cyan-300',
-];
-
-/** Teinte stable par nom : la même personne garde la même couleur. */
-export function avatarTone(name: string): string {
-  let h = 0;
-  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) | 0;
-  return TONES[Math.abs(h) % TONES.length];
 }

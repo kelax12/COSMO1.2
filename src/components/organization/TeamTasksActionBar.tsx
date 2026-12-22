@@ -9,7 +9,7 @@
 import { Suspense, useState, type ReactNode } from 'react';
 import { CalendarClock, CircleDot, MoreHorizontal, UserPlus, X } from 'lucide-react';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
-import { DateCalendarPanel } from '@/components/ui/date-picker';
+import { DatePopup } from '@/components/ui/date-picker';
 import type { OrgMember } from '@/modules/organizations';
 import type { TeamProject } from '@/modules/team-projects';
 import { useT } from '@/i18n/useT';
@@ -74,16 +74,15 @@ const TeamTasksActionBar = ({ orgId, bulk, members, projects }: TeamTasksActionB
       onKeyDown={(e) => { if (e.key === 'Escape') setPanel(null); }}
       className="sticky bottom-[calc(72px+env(safe-area-inset-bottom))] md:bottom-4 z-30 mx-auto w-full max-w-2xl rounded-2xl border border-[rgb(var(--color-border-strong))] bg-[rgb(var(--color-surface))] shadow-xl"
     >
-      {panel && count > 0 && (
+      {panel === 'deadline' && count > 0 && (
+        <DatePopup
+          title={t('lot7Tasks.postpone')}
+          onClose={() => setPanel(null)}
+          onSelect={(d) => run(actions.setDeadline(d))}
+        />
+      )}
+      {panel && panel !== 'deadline' && count > 0 && (
         <div className="max-h-[50vh] overflow-y-auto border-b border-[rgb(var(--color-border))] p-3 space-y-3">
-          {panel === 'deadline' && (
-            <div className="mx-auto w-fit max-w-full">
-              <DateCalendarPanel value="" allowClear={false} onSelect={(d) => run(actions.setDeadline(d))} />
-              <button type="button" className={`${choice} mt-2`} onClick={() => run(actions.setDeadline(''))}>
-                {t('lot7Tasks.clearDeadline')}
-              </button>
-            </div>
-          )}
           {panel === 'assign' && (
             <Group label={t('lot7Tasks.assignHint')}>
               {assignable.map((m) => (

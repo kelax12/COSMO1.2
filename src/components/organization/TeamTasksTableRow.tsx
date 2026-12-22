@@ -12,8 +12,7 @@ import {
   DropdownMenuSubContent,
 } from '@/components/ui/dropdown-menu';
 import { resolveListColor } from '@/pages/tasks/list-colors';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { DateCalendarPanel, DATE_PANEL_CLASS } from '@/components/ui/date-picker';
+import { DatePopup } from '@/components/ui/date-picker';
 import type { OrgMember } from '@/modules/organizations';
 import type { TeamProject, TeamProjectHealth, TeamTask, TeamTaskStatus, UpdateTeamTaskInput } from '@/modules/team-projects';
 import { NameCell, ProjectCell, CategoryCell, DurationCell } from './TeamTasksInlineCells';
@@ -141,8 +140,12 @@ const DeadlineCell = ({ task, disabledReason, onChange }: { task: TeamTask; disa
   const [open, setOpen] = useState(false);
   const overdue = isOverdue(task.deadline, task.completed);
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger
+    <>
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={() => setOpen(true)}
         disabled={!!disabledReason}
         title={disabledReason}
         aria-label={t('taskTable.deadlineAria', { name: task.name })}
@@ -157,17 +160,16 @@ const DeadlineCell = ({ task, disabledReason, onChange }: { task: TeamTask; disa
             </span>
           )
           : <span className="text-xs text-[rgb(var(--color-text-muted))]">{org.t('projects.tasksTabNoDeadline')}</span>}
-      </PopoverTrigger>
-      <PopoverContent align="start" className={DATE_PANEL_CLASS}>
-        <DateCalendarPanel
+      </button>
+      {open && (
+        <DatePopup
+          title={task.name}
           value={task.deadline}
-          onSelect={(d) => {
-            setOpen(false);
-            if (d !== (task.deadline ?? '')) onChange(d);
-          }}
+          onClose={() => setOpen(false)}
+          onSelect={(d) => { if (d !== (task.deadline ?? '')) onChange(d); }}
         />
-      </PopoverContent>
-    </Popover>
+      )}
+    </>
   );
 };
 

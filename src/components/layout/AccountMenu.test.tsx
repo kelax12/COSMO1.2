@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-// La pastille de l'avatar compte la boîte, amis et partages perso compris :
-// elle ne suit pas dans la barre d'entreprise (`row`).
+// Le nombre de la boîte : sur l'avatar, ou à côté du nom dans la barre
+// d'entreprise dépliée (`row`).
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
@@ -21,9 +21,8 @@ describe('AccountMenu — pastille de l’avatar', () => {
     expect(screen.getByText('9')).toBeTruthy();
   });
 
-  it('barre d’entreprise : aucune pastille', () => {
-    render(<MemoryRouter><AccountMenu showLabel row /></MemoryRouter>);
-    expect(screen.queryByText('9')).toBeNull();
-    expect(screen.getByRole('button').textContent).not.toMatch(/9/);
+  it.each([[true], [false]])('barre d’entreprise (dépliée : %s) : le nombre, une seule fois', (showLabel) => {
+    render(<MemoryRouter><AccountMenu showLabel={showLabel} row /></MemoryRouter>);
+    expect(screen.getAllByText('9')).toHaveLength(1);
   });
 });

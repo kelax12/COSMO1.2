@@ -66,17 +66,17 @@ Tout est adossé à des TOKENS (`src/index.css` `:root`, utilitaires dans `tailw
 
 ## Chips de filtre : pattern Spotify
 
-Toute pilule de filtre ou de sélection (liste rapide, filtre rapide, catégorie) : `rounded-full`, JAMAIS de bordure, fond PLEIN dans les deux états.
+Toute pilule de filtre ou de sélection (liste rapide, filtre rapide, catégorie) : `rounded-full`, fond PLEIN dans les deux états, contour de 2 px (`border-2`) : noir au repos, couleur du fond quand elle est active (la largeur ne bouge pas).
 
 ```
-Repos  : bg-[rgb(var(--color-chip-bg))]      text-[rgb(var(--color-text-secondary))]
+Repos  : border-[rgb(var(--color-chip-outline))] bg-[rgb(var(--color-chip-bg))] text-[rgb(var(--color-text-secondary))]
 Actif  : bg-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-accent-solid-foreground))]
          (ou la couleur de la catégorie elle-même, cf. CategoryFilterBar)
 Hover  : bg-[rgb(var(--color-hover))] (repos uniquement)
 ```
 
 - ✅ Une chip de catégorie ou de liste garde sa pastille de couleur (~8-10 px) avant le nom : c'est une information.
-- ❌ État inactif en `border-[rgb(var(--color-border))]` + fond transparent (contraste dépendant du fond de page). ❌ Bordure sur l'état ACTIF, y compris une couleur sémantique ad hoc (chip « Aujourd'hui » de `TaskListsBar`).
+- ❌ État inactif en `border-[rgb(var(--color-border))]` + fond transparent (contraste dépendant du fond de page). ❌ Bordure visible sur l'état ACTIF, y compris une couleur sémantique ad hoc (chip « Aujourd'hui » de `TaskListsBar`).
 - ✅ Ne s'applique PAS aux contrôles segmentés (un conteneur bordé, boutons sans bordure : `TaskQuickFilters` « Tout/Perso/Entreprise », sélecteur de vue d'`HabitsPage`), ni à un bouton d'action « ajouter » à bordure pointillée (`+ Nouvelle liste`).
 - ✅ Migrés : `TaskQuickFilters`, `TaskListsBar`, `CategoryFilterBar` (OKR perso et équipe), `OKRCategoryPicker`, `TeamCategoryPicker`. Tout nouveau filtre réutilise ce pattern.
 

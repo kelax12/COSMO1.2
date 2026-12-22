@@ -30,6 +30,8 @@ let tasks: TeamTask[] = [];
 
 beforeAll(async () => {
   await warmDemoCaches();
+  // Chargé au premier dépliage : préchargé, sinon le test mesure la machine.
+  await import('./TeamTaskMoreDetails');
 });
 
 beforeEach(async () => {
@@ -140,7 +142,7 @@ describe('TeamTaskModal, une création', () => {
   const openCreation = () => {
     const onCreate = vi.fn().mockImplementation(async (input) => new LocalStorageTeamProjectsRepository().createTask(ORG, input));
     const onClose = vi.fn();
-    renderApp(<TeamTaskModal isCreating requireProjectChoice projects={projects} members={members} onCreate={onCreate} onClose={onClose} />);
+    renderApp(<TeamTaskModal isCreating projects={projects} members={members} onCreate={onCreate} onClose={onClose} canEditDependencies />);
     return { onCreate, onClose, dialog: screen.getByRole('dialog', { name: org.t('taskModal.newAria') }) };
   };
 
@@ -188,5 +190,28 @@ describe('TeamTaskModal, une création', () => {
     fireEvent.click(assignees);
     fireEvent.click(within(dialog).getByLabelText(org.t('taskModal.name')));
     expect(assignees.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('l’échéance et les dépendances s’ouvrent dans leur pop-up ; un clic dehors ramène à la fiche', async () => {
+    const { dialog, onClose } = openCreation();
+    expect(within(dialog).getByText(org.t('taskModal.chooseProject'))).toBeTruthy();
+    fireEvent.click(property(dialog, org.t('taskModal.deadline')));
+    const calendar = screen.getByRole('dialog', { name: org.t('taskModal.deadline') });
+    expect(dialog.contains(calendar)).toBe(false);
+    fireEvent.click(calendar);
+    expect(calendar.isConnected).toBe(false);
+
+    fireEvent.click(property(dialog, org.t('taskModal.project').replace(/\W+$/, '')));
+    fireEvent.click(within(dialog).getByRole('button', { name: projects[0].name }));
+    fireEvent.click(within(dialog).getByRole('button', { name: org.t('popups.task.moreDetails') }));
+    const line = await within(dialog).findByRole('region', { name: org.t('projects.blockedBy') });
+    fireEvent.click(within(line).getByRole('button', { name: org.t('projects.addBlocker') }));
+    const picker = screen.getByRole('dialog', { name: org.t('projects.blockedBy') });
+    const open = tasks.find((x) => x.projectId === projects[0].id && !x.completed) as TeamTask;
+    fireEvent.click(await within(picker).findByRole('button', { name: open.name }));
+    fireEvent.click(picker);
+    expect(picker.isConnected).toBe(false);
+    expect(within(line).getByText(open.name)).toBeTruthy();
+    expect(onClose).not.toHaveBeenCalled();
   });
 });

@@ -22,7 +22,7 @@ import {
 import TaskCategoryIndicator from "@/components/TaskCategoryIndicator";
 import { useCategoryLookup } from "@/modules/categories";
 import { Task, useUpdateTask } from "@/modules/tasks";
-import { DateCalendarPanel, DATE_PANEL_CLASS } from "@/components/ui/date-picker";
+import { DatePopup } from "@/components/ui/date-picker";
 import { addDaysToKey, getTimezonePref, todayKeyInTz } from "@/lib/timezone";
 import { Friend } from "@/modules/friends";
 import { TaskCard } from "./TaskCard";
@@ -454,7 +454,7 @@ export const TaskRow = React.memo(({
       </td>
       <td className="text-center px-1 py-4 whitespace-nowrap" onClick={(e) => e.stopPropagation()}><PersoDurationCell task={task} /></td>
       <td onClick={e => e.stopPropagation()} className="px-2 py-4 whitespace-nowrap text-center">
-        <DropdownMenu onOpenChange={(open) => { if (!open) setSnoozeCalendar(false); }}>
+        <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
               aria-label={`Actions pour ${task.name}`}
@@ -485,19 +485,7 @@ export const TaskRow = React.memo(({
                 <DropdownMenuSubTrigger>
                   <Hourglass aria-hidden="true" /> {t('snooze.menu')}
                 </DropdownMenuSubTrigger>
-                <DropdownMenuSubContent className={snoozeCalendar ? `${DATE_PANEL_CLASS} p-0` : undefined}>
-                  {snoozeCalendar ? (
-                    <DateCalendarPanel
-                      // Jamais vers hier : borne au jour du fuseau CHOISI.
-                      minDate={todayKeyInTz(getTimezonePref())}
-                      allowClear={false}
-                      onSelect={(day) => {
-                        if (!day) return;
-                        onSnooze(task.id, day);
-                      }}
-                    />
-                  ) : (
-                    <>
+                <DropdownMenuSubContent>
                       <DropdownMenuItem
                         onClick={() => {
                           onSnooze(task.id, addDaysToKey(todayKeyInTz(getTimezonePref()), 1));
@@ -505,12 +493,9 @@ export const TaskRow = React.memo(({
                       >
                         {t('snooze.tomorrow')}
                       </DropdownMenuItem>
-                      {/* `preventDefault` : sinon Radix referme le menu au lieu d'afficher le calendrier. */}
-                      <DropdownMenuItem onSelect={(e) => { e.preventDefault(); setSnoozeCalendar(true); }}>
+                      <DropdownMenuItem onSelect={() => setSnoozeCalendar(true)}>
                         {t('snooze.chooseDate')}
                       </DropdownMenuItem>
-                    </>
-                  )}
                 </DropdownMenuSubContent>
               </DropdownMenuSub>
             )}
@@ -530,6 +515,16 @@ export const TaskRow = React.memo(({
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+        {snoozeCalendar && (
+          <DatePopup
+            title={task.name}
+            // Jamais vers hier : borne au jour du fuseau CHOISI.
+            minDate={todayKeyInTz(getTimezonePref())}
+            allowClear={false}
+            onClose={() => setSnoozeCalendar(false)}
+            onSelect={(day) => { if (day) onSnooze(task.id, day); }}
+          />
+        )}
       </td>
     </tr>
   );

@@ -1,8 +1,9 @@
 // Une propriété de la fiche de tâche : au repos on lit la valeur, un clic déplie
-// les choix JUSTE DESSOUS. Aucun menu flottant : rien à empiler au-dessus de la
-// fiche, et le même geste sur téléphone (ligne à toucher) et sur grand écran.
+// les choix JUSTE DESSOUS, sur téléphone comme sur grand écran. Un choix trop
+// large pour la colonne (le calendrier) s'ouvre dans sa pop-up (`popup`).
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { Check, ChevronRight } from 'lucide-react';
+import TaskPopup from './TaskPopup';
 
 interface TaskPropertyProps {
   id?: string;
@@ -16,6 +17,8 @@ interface TaskPropertyProps {
   readOnly?: boolean;
   /** `header` : une ligne discrète, libellé lu par les lecteurs d'écran seulement (le projet). */
   variant?: 'row' | 'header';
+  /** Choix dans une pop-up dédiée au lieu d'être dépliés sous la valeur. */
+  popup?: boolean;
   /** Reçoit de quoi refermer en rendant le focus à la valeur. */
   children: (close: () => void) => ReactNode;
 }
@@ -24,7 +27,7 @@ const ROW = 'flex w-full items-center gap-3 min-h-12 py-2 text-left md:block md:
 const HEADER = 'flex max-w-full items-center gap-2 min-h-11 px-2 -mx-2 rounded-lg text-left text-label text-[rgb(var(--color-text-muted))]';
 const FOCUS = 'transition-colors hover:bg-[rgb(var(--color-hover))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]';
 
-const TaskProperty = ({ id, guideId, label, value, open, onToggle, readOnly = false, variant = 'row', children }: TaskPropertyProps) => {
+const TaskProperty = ({ id, guideId, label, value, open, onToggle, readOnly = false, variant = 'row', popup = false, children }: TaskPropertyProps) => {
   const panelId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -32,12 +35,12 @@ const TaskProperty = ({ id, guideId, label, value, open, onToggle, readOnly = fa
   // Un clic ailleurs dans la fiche replie, en gardant le choix. `click` et non
   // `pointerdown` : replier avant la fin du geste déplacerait la cible sous le doigt.
   useEffect(() => {
-    const dialog = open ? boxRef.current?.closest('[role="dialog"]') : null;
+    const dialog = open && !popup ? boxRef.current?.closest('[role=dialog]') : null;
     if (!dialog) return;
     const onClick = (e: Event) => { if (!boxRef.current?.contains(e.target as Node)) onToggle(); };
     dialog.addEventListener('click', onClick, true);
     return () => dialog.removeEventListener('click', onClick, true);
-  }, [open, onToggle]);
+  }, [open, popup, onToggle]);
   const close = () => {
     onToggle();
     buttonRef.current?.focus();
@@ -54,12 +57,13 @@ const TaskProperty = ({ id, guideId, label, value, open, onToggle, readOnly = fa
   return (
     <div ref={boxRef} data-guide-id={guideId} className={header ? 'min-w-0' : 'border-b border-[rgb(var(--color-border))] md:border-0'}>
       {readOnly ? <div className={box}>{content}</div> : (
-        <button ref={buttonRef} id={id} type="button" aria-expanded={open} aria-controls={open ? panelId : undefined} onClick={onToggle} className={`${box} ${FOCUS}`}>
+        <button ref={buttonRef} id={id} type="button" aria-haspopup={popup ? 'dialog' : undefined} aria-expanded={open} aria-controls={open && !popup ? panelId : undefined} onClick={onToggle} className={`${box} ${FOCUS}`}>
           {content}
           {!header && <ChevronRight size={16} aria-hidden="true" className={`shrink-0 text-[rgb(var(--color-text-muted))] transition-transform md:hidden ${open ? 'rotate-90' : ''}`} />}
         </button>
       )}
-      {open && !readOnly && (
+      {open && !readOnly && popup && <TaskPopup title={label} onClose={close} size="fit">{children(close)}</TaskPopup>}
+      {open && !readOnly && !popup && (
         <div id={panelId} className="mb-3 mt-1 overflow-hidden rounded-xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))]">
           {children(close)}
         </div>

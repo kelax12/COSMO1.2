@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { formatDistanceToNow, parseISO } from 'date-fns';
+import { formatDistanceToNowStrict, parseISO } from 'date-fns';
 import { Crown, FolderKanban, History, Users2 } from 'lucide-react';
 import { getDateLocale } from '@/i18n/format';
 import type { OrgMember } from '@/modules/organizations';
@@ -148,10 +148,10 @@ export const MemberHistoryBody = ({ orgId, member }: { orgId: string; member: Or
   const fields = FIELD_ORDER.filter((f) => mine.some((a) => a.field === f));
   const shown = filter ? mine.filter((a) => a.field === filter) : mine;
   const chip = (active: boolean) =>
-    `px-3 py-1 rounded-full text-xs font-semibold border transition-colors ${
+    `px-3 py-1 rounded-full text-xs font-semibold border-2 transition-colors ${
       active
         ? 'border-transparent bg-[rgb(var(--color-accent)/0.12)] text-[rgb(var(--color-accent))]'
-        : 'border-[rgb(var(--color-border))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))]'
+        : 'border-[rgb(var(--color-chip-outline))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))]'
     }`;
 
   // Grand format (maquette B) : journal filtrable par champ, en tableau.
@@ -182,7 +182,7 @@ export const MemberHistoryBody = ({ orgId, member }: { orgId: string; member: Or
           {shown.map((entry) => (
             <tr key={entry.id} className="border-t border-[rgb(var(--color-border))]">
               <td className="py-2.5 pr-2 text-caption text-[rgb(var(--color-text-muted))]">
-                {formatDistanceToNow(parseISO(entry.createdAt), { addSuffix: true, locale: getDateLocale() })}
+                {formatDistanceToNowStrict(parseISO(entry.createdAt), { addSuffix: true, locale: getDateLocale() })}
               </td>
               <td className="py-2.5 pr-2 text-[rgb(var(--color-text-secondary))] capitalize">{t(FIELD_KEY[entry.field])}</td>
               <td className="py-2.5 text-[rgb(var(--color-text-primary))] truncate">

@@ -273,7 +273,6 @@ const AssignRoleDialog = ({ orgId, member, onClose }: AssignRoleDialogProps) => 
                           allowClear={false}
                           minDate={format(now, 'yyyy-MM-dd')}
                           placeholder={ta('customRoles.assign.pickDate')}
-                          popoverClassName="z-[10001]"
                         />
                       </div>
                     )}

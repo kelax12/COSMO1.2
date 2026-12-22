@@ -179,8 +179,8 @@ const ActivityLarge = ({ items, myTaskIds, me, nameOf, describe, open, ago }: Wi
               aria-pressed={filter === f}
               onClick={() => setFilter(f)}
               className={`h-8 px-3 rounded-full text-xs font-semibold ${filter === f
-                ? 'bg-[rgb(var(--color-accent))] text-white'
-                : 'border border-[rgb(var(--color-border))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))]'}`}
+                ? 'border-2 border-transparent bg-[rgb(var(--color-accent))] text-white'
+                : 'border-2 border-[rgb(var(--color-chip-outline))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))]'}`}
             >
               {t(`apercu.widgets.act.filters.${f}`)}
             </button>

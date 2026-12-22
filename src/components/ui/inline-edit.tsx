@@ -6,7 +6,8 @@ import { useState, type ReactNode } from 'react';
 import { Check } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
-const cellBtn = 'inline-flex items-center gap-1.5 rounded-md px-1.5 py-1 max-w-full text-left transition-colors hover:bg-[rgb(var(--color-hover))] disabled:cursor-not-allowed disabled:hover:bg-transparent';
+/** Le déclencheur d'une cellule éditable (repris par l'échéance, qui ouvre une pop-up). */
+export const INLINE_CELL = 'inline-flex items-center gap-1.5 rounded-md px-1.5 py-1 max-w-full text-left transition-colors hover:bg-[rgb(var(--color-hover))] disabled:cursor-not-allowed disabled:hover:bg-transparent';
 const panel = 'w-64 p-2 rounded-xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] shadow-lg';
 const optionCls = 'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-left text-[rgb(var(--color-text-primary))] hover:bg-[rgb(var(--color-hover))]';
 const inputCls = 'w-full rounded-md border border-[rgb(var(--color-border))] bg-transparent px-2 py-1.5 text-sm text-[rgb(var(--color-text-primary))] focus:outline-none focus:ring-2 focus:ring-[rgb(var(--color-accent))]';
@@ -28,7 +29,7 @@ export const InlineShell = ({ label, value, disabledReason, trigger, triggerClas
   const [open, setOpen] = useState(false);
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger disabled={!!disabledReason} title={disabledReason} aria-label={value ? `${label} : ${value}` : label} className={`${cellBtn} ${triggerClassName}`}>
+      <PopoverTrigger disabled={!!disabledReason} title={disabledReason} aria-label={value ? `${label} : ${value}` : label} className={`${INLINE_CELL} ${triggerClassName}`}>
         {trigger}
       </PopoverTrigger>
       <PopoverContent align="start" className={panelClassName} onClick={(e) => e.stopPropagation()}>

@@ -1,5 +1,7 @@
 import { motion } from 'framer-motion';
 import { HelpCircle, ChevronRight, BarChart3 } from 'lucide-react';
+import { useNavigate } from 'react-router';
+import { useActiveOrganization } from '@/modules/organizations';
 import { useT } from '@/i18n/useT';
 import ReplayTutorialsCard from './ReplayTutorialsCard';
 import { tabMotion } from './tab-motion';
@@ -16,6 +18,9 @@ interface GuideTabProps {
 /** Onglet Aide : guide, tutoriels, support, console admin. */
 export default function GuideTab({ reduced, isAdmin, onOpenGuide, onOpenAdmin, onOpenSupport }: GuideTabProps) {
   const { t } = useT('settings');
+  // Le guide entreprise se joue sur l'espace réel : proposé à qui en a un.
+  const { activeOrg } = useActiveOrganization();
+  const navigate = useNavigate();
   return (
     <motion.div {...tabMotion(reduced)} className="max-w-3xl flex flex-col gap-4">
 
@@ -43,6 +48,15 @@ export default function GuideTab({ reduced, isAdmin, onOpenGuide, onOpenAdmin, o
         >
           {t('help.openGuide')} <ChevronRight size={15} />
         </button>
+        {activeOrg && (
+          <button
+            type="button"
+            onClick={() => navigate('/entreprise?guide=1')}
+            className="-mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl text-sm font-semibold text-[rgb(var(--color-text-primary))] hover:bg-[rgb(var(--color-hover))]"
+          >
+            {t('help.openOrgGuide')} <ChevronRight size={15} aria-hidden="true" />
+          </button>
+        )}
       </div>
 
       {/* Partage hebdo (mig. 268) masqué par décision d'Axel (profil social, mig. 270) : `WeeklyReportCard` reste dans le code, sans point d'entrée. */}

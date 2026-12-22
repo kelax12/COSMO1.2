@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState } from 'react';
-import { formatDistanceToNow } from 'date-fns';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { formatDistanceToNowStrict } from 'date-fns';
 import { getDateLocale } from '@/i18n/format';
 import { Trash2 } from 'lucide-react';
 import {
@@ -17,6 +17,8 @@ interface TaskCommentsSectionProps {
   taskId: string;
   members: OrgMember[];
   currentUserId?: string;
+  /** Arrivée depuis une notification : défiler jusqu'au commentaire qui me mentionne. */
+  toComments?: boolean;
 }
 
 /**
@@ -24,7 +26,7 @@ interface TaskCommentsSectionProps {
  * immuable, suppression par l'auteur. Mentions : taper « @ » ouvre la liste
  * des membres ; les ids mentionnés sont recalculés du texte à l'envoi.
  */
-const TaskCommentsSection = ({ taskId, members, currentUserId }: TaskCommentsSectionProps) => {
+const TaskCommentsSection = ({ taskId, members, currentUserId, toComments = false }: TaskCommentsSectionProps) => {
   const { t } = useT('org');
   const { data: comments = [], isLoading, isError, refetch } = useTeamTaskComments(taskId);
   const addMutation = useAddTeamTaskComment(taskId);
@@ -44,6 +46,17 @@ const TaskCommentsSection = ({ taskId, members, currentUserId }: TaskCommentsSec
 
   const memberById = useMemo(() => new Map(members.map((m) => [m.userId, m])), [members]);
   const me = currentUserId ? memberById.get(currentUserId) : undefined;
+
+  const arrivalId = toComments
+    ? (comments.filter((c) => !!currentUserId && c.mentions.includes(currentUserId)).pop() ?? comments[comments.length - 1])?.id
+    : undefined;
+  const arrivalRef = useRef<HTMLLIElement>(null);
+  const arrived = useRef(false);
+  useEffect(() => {
+    if (!arrivalId || arrived.current) return;
+    arrived.current = true;
+    arrivalRef.current?.scrollIntoView({ block: 'center' });
+  }, [arrivalId]);
 
   // Détection de la mention en cours : « @ » suivi de texte sans espace,
   // en fin de saisie uniquement (UX simple, pas de curseur milieu de texte).
@@ -110,7 +123,7 @@ const TaskCommentsSection = ({ taskId, members, currentUserId }: TaskCommentsSec
           {comments.map((c) => {
             const author = c.authorId ? memberById.get(c.authorId) : undefined;
             return (
-              <li key={c.id} className="flex items-start gap-2.5">
+              <li key={c.id} ref={c.id === arrivalId ? arrivalRef : undefined} className={`flex items-start gap-2.5 ${c.id === arrivalId ? '-mx-2 rounded-lg bg-[rgb(var(--color-accent)/0.1)] px-2 py-1.5' : ''}`}>
                 <MemberAvatar avatar={author?.avatar} name={author?.displayName ?? '?'} size={28} />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-baseline gap-2">
@@ -118,7 +131,7 @@ const TaskCommentsSection = ({ taskId, members, currentUserId }: TaskCommentsSec
                       {author?.displayName ?? t('comments.formerMember')}
                     </span>
                     <span className="text-[10px] shrink-0" style={{ color: 'rgb(var(--color-text-muted))' }}>
-                      {formatDistanceToNow(new Date(c.createdAt), { addSuffix: true, locale: getDateLocale() })}
+                      {formatDistanceToNowStrict(new Date(c.createdAt), { addSuffix: true, locale: getDateLocale() })}
                     </span>
                   </div>
                   <p className="text-sm whitespace-pre-wrap break-words" style={{ color: 'rgb(var(--color-text-primary))' }}>

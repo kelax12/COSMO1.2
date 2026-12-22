@@ -108,7 +108,7 @@
     },
     "src/components/organization/AssignRoleDialog.tsx": {
       "complexity": [26],
-      "max-lines-per-function": [272]
+      "max-lines-per-function": [271]
     },
     "src/components/organization/BulkActionsBar.tsx": {
       "complexity": [30]
@@ -128,7 +128,7 @@
     },
     "src/components/organization/MemberDirectory.tsx": {
       "complexity": [30],
-      "max-lines-per-function": [300]
+      "max-lines-per-function": [299]
     },
     "src/components/organization/MemberDirectoryRow.tsx": {
       "complexity": [39],
@@ -155,7 +155,7 @@
       "complexity": [35]
     },
     "src/components/organization/OkrFilterBar.tsx": {
-      "complexity": [24]
+      "complexity": [23]
     },
     "src/components/organization/OrgBillingContactCard.tsx": {
       "complexity": [23]
@@ -178,8 +178,8 @@
       "complexity": [21]
     },
     "src/components/organization/OrgReportsSection.tsx": {
-      "complexity": [36],
-      "max-lines-per-function": [326]
+      "complexity": [33],
+      "max-lines-per-function": [285]
     },
     "src/components/organization/OrgSettingsSection.tsx": {
       "complexity": [52],
@@ -217,11 +217,11 @@
     },
     "src/components/organization/TeamPage.tsx": {
       "complexity": [30],
-      "max-lines-per-function": [310]
+      "max-lines-per-function": [304]
     },
     "src/components/organization/TeamProjectCard.tsx": {
-      "complexity": [45],
-      "max-lines-per-function": [309]
+      "complexity": [40],
+      "max-lines-per-function": [296]
     },
     "src/components/organization/TeamProjectsKanban.tsx": {
       "complexity": [22],
@@ -231,17 +231,14 @@
       "max-lines-per-function": [394]
     },
     "src/components/organization/TeamTaskDependencyPicker.tsx": {
-      "max-lines-per-function": [386]
+      "max-lines-per-function": [385]
     },
     "src/components/organization/TeamTasksTab.tsx": {
-      "complexity": [42],
-      "max-lines-per-function": [371]
-    },
-    "src/components/organization/TeamTasksTableRow.tsx": {
-      "complexity": [29]
+      "complexity": [40],
+      "max-lines-per-function": [355]
     },
     "src/components/organization/TeamsSection.tsx": {
-      "max-lines-per-function": [237]
+      "max-lines-per-function": [231]
     },
     "src/components/organization/critical-path.helpers.ts": {
       "complexity": [29]
@@ -260,7 +257,7 @@
       "max-lines-per-function": [212]
     },
     "src/components/task-modal/TaskDependencyPicker.tsx": {
-      "max-lines-per-function": [414]
+      "max-lines-per-function": [413]
     },
     "src/components/task-modal/TaskModalDesktopBody.tsx": {
       "complexity": [30],
@@ -275,11 +272,11 @@
       "max-lines-per-function": [345]
     },
     "src/components/task-table/TaskBulkActionsBar.tsx": {
-      "max-lines-per-function": [253]
+      "max-lines-per-function": [234]
     },
     "src/components/task-table/list.tsx": {
-      "complexity": [51],
-      "max-lines-per-function": [311]
+      "complexity": [50],
+      "max-lines-per-function": [306]
     },
     "src/components/tutorial/PageTutorial.tsx": {
       "complexity": [28],

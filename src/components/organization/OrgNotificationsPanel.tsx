@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { format, formatDistanceToNow, parseISO } from 'date-fns';
+import { format, formatDistanceToNowStrict, parseISO } from 'date-fns';
 import { getDateLocale } from '@/i18n/format';
 import { Bell, UserPlus, AtSign, AlarmClock, MessageSquare, ArrowRightLeft, Unlock, TriangleAlert, CalendarPlus, CalendarX, Archive, Network, Settings2, Zap, FolderCheck } from 'lucide-react';
 import { OkrIcon } from '@/components/icons/cosmo-icons';
 import { useDeleteEvent } from '@/modules/events';
 import type { OrgMember, OrgNotification, OrgNotificationKind } from '@/modules/organizations';
-import { buildOrgLink } from './deep-link.helpers';
+import { notificationTarget } from './notification-target';
 import {
   availableFilters,
   filterNotifications,
@@ -99,11 +99,8 @@ const OrgNotificationsPanel = ({ notifications, members, onClose, onOpenSettings
     onClose();
     // Une mention reste non lue à l'ouverture de la cloche : c'est l'ouvrir qui la lit.
     if (notification.kind === 'mention' && notification.taskId && !notification.readAt) markTaskRead.mutate(notification.taskId);
-    if (notification.taskId) navigate(buildOrgLink('projects', { task: notification.taskId }));
-    else if (notification.projectId) navigate(buildOrgLink('projects', { project: notification.projectId }));
-    else if (notification.krId) navigate(buildOrgLink('okr'));
-    else if (notification.eventId) navigate('/agenda');
-    else if (notification.kind === 'role_changed') navigate(buildOrgLink('members'));
+    const target = notificationTarget(notification);
+    if (target) navigate(target.to, { state: target.state });
   };
 
   return (
@@ -213,7 +210,7 @@ const OrgNotificationsPanel = ({ notifications, members, onClose, onOpenSettings
                         </span>
                       )}
                       <span className="block text-caption text-[rgb(var(--color-text-muted))]">
-                        {formatDistanceToNow(parseISO(notification.createdAt), {
+                        {formatDistanceToNowStrict(parseISO(notification.createdAt), {
                           addSuffix: true,
                           locale: getDateLocale(),
                         })}

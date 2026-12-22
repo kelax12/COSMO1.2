@@ -1,4 +1,4 @@
-import { formatDistanceToNow } from 'date-fns';
+import { formatDistanceToNowStrict } from 'date-fns';
 import { Mail, Move, UserRoundPlus, Clock } from 'lucide-react';
 import type { MemberLastActivity, OrgMember } from '@/modules/organizations';
 import type { OrgTeam } from '@/modules/org-teams';
@@ -74,7 +74,7 @@ export const MemberProfileBody = ({
                 <dd className="text-[rgb(var(--color-text-secondary))]">
                   {lastActivity.lastActivityAt
                     ? ta('directory.activity.sheet', {
-                        when: formatDistanceToNow(new Date(lastActivity.lastActivityAt), { addSuffix: true, locale: getDateLocale() }),
+                        when: formatDistanceToNowStrict(new Date(lastActivity.lastActivityAt), { addSuffix: true, locale: getDateLocale() }),
                         source: lastActivity.source ? tOrgAdmin(SOURCE_KEY[lastActivity.source]) : '',
                       })
                     : ta('directory.activity.none')}
