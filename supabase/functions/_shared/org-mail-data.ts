@@ -1,0 +1,92 @@
+// ═══════════════════════════════════════════════════════════════════
+// Lectures communes aux e-mails d'activité (service_role).
+// Aucun import Deno : exécuté par vitest avec un client simulé.
+// ═══════════════════════════════════════════════════════════════════
+//
+// 🔴 Une lecture en échec LÈVE : l'appelant n'envoie pas plutôt que de
+// deviner un droit.
+
+import type { AccessSnapshot } from './org-mail-access.ts'
+
+/** Le strict nécessaire du client Supabase. */
+export interface MailDb {
+  // deno-lint-ignore no-explicit-any
+  from: (table: string) => any
+}
+
+export const CHUNK = 100
+/** `max-rows` de PostgREST : au-delà, la page suivante. */
+export const PAGE = 1000
+
+export function chunks<T>(list: T[], size = CHUNK): T[][] {
+  const out: T[][] = []
+  for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size))
+  return out
+}
+
+/** Toutes les lignes d'une requête, page par page. */
+export async function readAll<T>(
+  build: () => { range: (from: number, to: number) => PromiseLike<{ data: unknown; error: unknown }> },
+): Promise<T[]> {
+  const out: T[] = []
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await build().range(from, from + PAGE - 1)
+    if (error) throw new Error('org_mail_read_failed')
+    const rows = (data ?? []) as T[]
+    out.push(...rows)
+    if (rows.length < PAGE) return out
+  }
+}
+
+/** `select … where column in (ids)`, par paquets, avec filtre d'organisation. */
+export async function selectIn<T>(
+  db: MailDb,
+  table: string,
+  columns: string,
+  column: string,
+  ids: string[],
+  orgId?: string,
+): Promise<T[]> {
+  const out: T[] = []
+  for (const part of chunks([...new Set(ids)])) {
+    out.push(...await readAll<T>(() => {
+      const q = db.from(table).select(columns).in(column, part)
+      return (orgId ? q.eq('org_id', orgId) : q).order(column)
+    }))
+  }
+  return out
+}
+
+/** Droits des destinataires sur les projets donnés, dans UNE organisation. */
+export async function loadAccess(
+  db: MailDb,
+  orgId: string,
+  userIds: string[],
+  projects: { id: string; team_id: string | null }[],
+): Promise<AccessSnapshot> {
+  const projectIds = projects.map((p) => p.id)
+  return {
+    projects,
+    members: await selectIn(db, 'organization_members', 'user_id, role, suspended_at, access_expires_at', 'user_id', userIds, orgId),
+    teamMembers: await selectIn(db, 'org_team_members', 'team_id, user_id', 'user_id', userIds, orgId),
+    projectTeams: await selectIn(db, 'team_project_teams', 'project_id, team_id', 'project_id', projectIds, orgId),
+    projectMembers: await selectIn(db, 'team_project_members', 'project_id, user_id', 'project_id', projectIds, orgId),
+  }
+}
+
+export interface OrgPrefs {
+  locale: string
+  timezone: string
+}
+
+/** Langue et fuseau par organisation. Un réglage illisible n'empêche jamais l'envoi. */
+export async function loadOrgPrefs(db: MailDb, orgIds: string[]): Promise<Map<string, OrgPrefs>> {
+  const out = new Map<string, OrgPrefs>()
+  for (const part of chunks(orgIds)) {
+    const { data } = await db.from('org_settings').select('org_id, locale, timezone').in('org_id', part)
+    for (const s of (data ?? []) as { org_id: string; locale: string; timezone: string }[]) {
+      out.set(s.org_id, { locale: s.locale, timezone: s.timezone || 'Europe/Paris' })
+    }
+  }
+  return out
+}
