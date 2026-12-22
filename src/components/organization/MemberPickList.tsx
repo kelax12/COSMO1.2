@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Check, Crown, Search } from 'lucide-react';
 import type { OrgMember } from '@/modules/organizations';
+import AwayNote from './absences/AwayNote';
 import MemberAvatar from './MemberAvatar';
 import TeamAssigneeGroups from './TeamAssigneeGroups';
 import { MEMBER_SEARCH_THRESHOLD, filterMembersByQuery } from './member-search.helpers';
@@ -98,6 +99,7 @@ const MemberPickList = ({ members, value, onChange, teamGroupsOrgId, currentUser
                   {t('teams.leadBadge')}
                 </span>
               )}
+              <AwayNote member={m} />
             </span>
             <span
               className={`w-6 h-6 rounded-md border flex items-center justify-center shrink-0 transition-colors ${

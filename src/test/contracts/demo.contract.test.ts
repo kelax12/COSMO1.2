@@ -42,6 +42,8 @@ import { teamListsContract } from './__test__/team-lists.contract';
 import { friendsContract } from './__test__/friends.contract';
 import { organizationsContract } from './__test__/organizations.contract';
 import { teamProjectsContract } from './__test__/team-projects.contract';
+import { orgAbsencesContract } from './__test__/org-absences.contract';
+import { LocalStorageOrgAbsencesRepository } from '@/modules/org-absences/local.repository';
 
 const SIDE = 'démo (localStorage)';
 
@@ -121,6 +123,18 @@ friendsContract(SIDE, async () => ({
 }));
 organizationsContract(SIDE, async () => ({ repo: new LocalStorageOrganizationsRepository(), userId: DEMO_USER_ID }));
 teamProjectsContract(SIDE, async () => ({ repo: new LocalStorageTeamProjectsRepository(), orgId: DEMO_ORG_ID }));
+orgAbsencesContract(SIDE, async () => {
+  const work = new LocalStorageTeamProjectsRepository();
+  const projectId = (await work.createProject(DEMO_ORG_ID, { name: 'Projet des absences' })).id;
+  return {
+    repo: new LocalStorageOrgAbsencesRepository(),
+    work,
+    orgId: DEMO_ORG_ID,
+    userId: DEMO_USER_ID,
+    newTaskId: async (deadline) =>
+      (await work.createTask(DEMO_ORG_ID, { projectId, name: 'Tâche à couvrir', deadline, assigneeIds: [DEMO_USER_ID] })).id,
+  };
+});
 
 // Facturation d'organisation : la démo ne simule aucun abonnement ni paiement (`org-billing.local.ts`).
 // Le quota de sièges est la règle TS (`effectiveQuota`) que la base rejoue dans `org_seats_allowed`.

@@ -25,7 +25,8 @@
       "li8": "**Invitations par e-mail :** lorsqu'un membre d'une organisation vous invite, votre adresse e-mail sert à vous envoyer le lien d'invitation, pour le compte de cette organisation. Un lien non accepté expire après 7 jours et est effacé 30 jours plus tard",
       "p4": "**Origine de votre inscription :** si vous l'acceptez dans le bandeau, Cosmo retient pendant 30 jours, dans le stockage local de votre navigateur, le canal qui vous a amené (le paramètre « ref » ou « utm » d'un lien de campagne, ou « démo »), puis l'enregistre sur votre compte si vous en créez un. Il sert uniquement à savoir quels canaux amènent des inscriptions. Sans votre accord, rien n'est déposé ni enregistré.",
       "p5": "**Essai de la démonstration :** si vous l'acceptez, un identifiant aléatoire d'appareil est déposé quand vous lancez la démonstration, et la visite est comptée. Si vous créez ensuite un compte depuis ce même appareil, la visite est rattachée à votre compte, pour mesurer combien d'essais aboutissent à une inscription. Sans votre accord, la démonstration fonctionne à l'identique et rien n'est compté.",
-      "li9": "**Profil social :** pseudo (`@pseudo`), interrupteur « Profil public » (désactivé par défaut) et réglage de visibilité de chaque élément (Privé, Amis ou Public, Privé par défaut). Si vous rendez votre profil public, ce que vous réglez en Public (habitudes, objectifs, tâches, statistiques de la semaine, temps travaillé) est lisible par toute personne à l'adresse `thecosmo.app/@pseudo` et peut être indexé par les moteurs de recherche ; l'aperçu d'un lien vers votre profil ne montre que votre nom, votre avatar et votre pseudo. Si vous signalez un profil, nous conservons le motif choisi, le profil visé et votre compte"
+      "li9": "**Profil social :** pseudo (`@pseudo`), interrupteur « Profil public » (désactivé par défaut) et réglage de visibilité de chaque élément (Privé, Amis ou Public, Privé par défaut). Si vous rendez votre profil public, ce que vous réglez en Public (habitudes, objectifs, tâches, statistiques de la semaine, temps travaillé) est lisible par toute personne à l'adresse `thecosmo.app/@pseudo` et peut être indexé par les moteurs de recherche ; l'aperçu d'un lien vers votre profil ne montre que votre nom, votre avatar et votre pseudo. Si vous signalez un profil, nous conservons le motif choisi, le profil visé et votre compte",
+      "li10": "**Absences en entreprise :** les dates de début et de fin que vous, ou un administrateur de votre organisation, y indiquez. Elles sont visibles des membres de cette organisation. Le motif n'est jamais demandé ni enregistré"
     },
     "s3": {
       "title": "3. Méthodes d'authentification",
@@ -65,7 +66,8 @@
       "li7": "**Origine de l'inscription** (seulement si vous avez accepté) : conservée sur votre profil tant que le compte existe",
       "li8": "**Signalements de bug** : les e-mails reçus sont conservés au plus 12 mois après leur traitement",
       "li9": "**Sauvegardes de la base** : chiffrées, conservées 30 jours, puis remplacées automatiquement",
-      "li10": "**Signalements de profil** : conservés jusqu'à leur traitement, puis **1 an** après, et supprimés avec le compte de leur auteur ou du profil visé"
+      "li10": "**Signalements de profil** : conservés jusqu'à leur traitement, puis **1 an** après, et supprimés avec le compte de leur auteur ou du profil visé",
+      "li11": "**Absences en entreprise** : effacées 30 jours après leur date de fin, ou dès votre départ de l'organisation"
     },
     "s7": {
       "title": "7. Partage des données",

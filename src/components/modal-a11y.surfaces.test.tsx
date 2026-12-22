@@ -36,6 +36,7 @@ vi.mock('@/lib/supabase', () => ({ supabase: {} }));
 import TeamBulkAddToListDialog from './organization/TeamBulkAddToListDialog';
 import TeamTaskListsField from './organization/TeamTaskListsField';
 import { PremiumGateModal } from './PremiumGateModal';
+import AbsenceShell from './organization/absences/AbsenceShell';
 
 afterEach(cleanup);
 
@@ -93,6 +94,20 @@ const SURFACES: Array<[string, () => ReactNode, boolean]> = [
     'TeamTaskListsField',
     () => <TeamTaskListsField orgId="o1" value={[]} onChange={() => {}} />,
     true,
+  ],
+  [
+    // Cadre des fenetres « Absence » et « Qui prend le relais ? », seul a cabler le hook.
+    'AbsenceShell',
+    () => (
+      <WithTrigger>
+        {(close) => (
+          <AbsenceShell title="Absence" busy={false} onClose={close} footer={<button type="button">Valider</button>}>
+            <button type="button">Choix</button>
+          </AbsenceShell>
+        )}
+      </WithTrigger>
+    ),
+    false,
   ],
 ];
 

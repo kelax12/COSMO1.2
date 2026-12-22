@@ -1015,5 +1015,9 @@
     "rowOverdue": "{{count}} overdue",
     "rowOverdueAria": "See {{name}}'s overdue tasks: {{count}}",
     "rowNoTeam": "No team"
+  },
+  "lot9Absences": {
+    "away": "Away from {{start}} to {{end}}",
+    "awayDay": "Away on {{day}}"
   }
 }

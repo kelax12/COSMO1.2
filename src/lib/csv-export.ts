@@ -13,6 +13,7 @@ import type { CalendarEvent } from '@/modules/events';
 import type { OKR } from '@/modules/okrs';
 import type { KRCompletion } from '@/modules/kr-completions';
 import type { MyOrgRoleAssignment } from '@/modules/organizations/roles.types';
+import type { OrgAbsence } from '@/modules/org-absences/types';
 import type { Category } from '@/modules/categories';
 import type { TaskList } from '@/modules/lists';
 import { translator } from '@/i18n/useT';
@@ -354,6 +355,15 @@ export function exportOrgRolesCSV(assignments: MyOrgRoleAssignment[]): void {
 }
 
 /**
+ * Absences déclarées en entreprise (`org_absences`, mig. 275) : l'organisation
+ * et deux dates. Seules celles de la personne arrivent ici (`getMyAbsences`).
+ */
+export function exportOrgAbsencesCSV(absences: OrgAbsence[]): void {
+  const headers = cols('organization', 'start', 'end');
+  download(fileName('orgAbsences'), rowsToCSV(headers, absences.map((a) => [a.orgId, a.startDay, a.endDay])));
+}
+
+/**
  * Profil — identité et préférences fournies par la personne.
  *
  * Donnée la plus évidemment « fournie par la personne » au sens de l'article 20 :
@@ -437,6 +447,7 @@ export function exportAllCSV(data: {
   lists: TaskList[];
   krCompletions: KRCompletion[];
   orgRoles: MyOrgRoleAssignment[];
+  orgAbsences: OrgAbsence[];
   profile: { id: string; name: string; email: string; avatar?: string; autoValidation?: boolean };
 }): void {
   exportTasksCSV(data.tasks);
@@ -449,4 +460,5 @@ export function exportAllCSV(data: {
   setTimeout(() => exportTaskDependenciesCSV(data.taskDependencies, data.tasks), 1050);
   setTimeout(() => exportKRCompletionsCSV(data.krCompletions), 1200);
   setTimeout(() => exportOrgRolesCSV(data.orgRoles), 1350);
+  setTimeout(() => exportOrgAbsencesCSV(data.orgAbsences), 1500);
 }

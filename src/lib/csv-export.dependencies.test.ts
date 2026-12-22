@@ -92,11 +92,12 @@ describe('export des dépendances entre tâches (mig. 132)', () => {
       lists: [],
       krCompletions: [],
       orgRoles: [],
+      orgAbsences: [],
       profile: { id: 'u1', name: 'A', email: 'a@example.com' },
     });
     vi.runAllTimers();
 
-    expect(telecharges).toHaveLength(10);
+    expect(telecharges).toHaveLength(11);
     const fichier = telecharges.find((d) => d.name.startsWith('cosmo-dependances-'));
     expect(fichier).toBeDefined();
     expect(await fichier!.text).toContain('t-article,Rédiger article,t-interview,Transcrire interview');

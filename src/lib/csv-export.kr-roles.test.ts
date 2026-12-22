@@ -8,7 +8,7 @@ vi.mock('@/lib/supabase', async () => {
 });
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn(), warning: vi.fn() } }));
 
-import { exportAllCSV, exportKRCompletionsCSV, exportOrgRolesCSV } from './csv-export';
+import { exportAllCSV, exportKRCompletionsCSV, exportOrgAbsencesCSV, exportOrgRolesCSV } from './csv-export';
 import type { KRCompletion } from '@/modules/kr-completions';
 import { SupabaseKRCompletionsRepository } from '@/modules/kr-completions/supabase.repository';
 import { LocalStorageKRCompletionsRepository } from '@/modules/kr-completions/local.repository';
@@ -96,19 +96,30 @@ describe('export des rôles reçus dans une organisation', () => {
   });
 });
 
-describe('exportAllCSV livre les deux nouveaux fichiers', () => {
-  it('dix fichiers, dont le journal des KR et les rôles', async () => {
+const absence = { id: 'a1', orgId: 'org-1', userId: 'u1', startDay: '2027-01-04', endDay: '2027-01-08', coverRequestedAt: null };
+
+describe('exportOrgAbsencesCSV', () => {
+  it('l’organisation et les deux dates, rien d’autre', async () => {
+    exportOrgAbsencesCSV([absence]);
+    expect((await lignes())[1]).toBe('org-1,2027-01-04,2027-01-08');
+  });
+});
+
+describe('exportAllCSV livre tous les fichiers', () => {
+  it('onze fichiers, dont le journal des KR, les rôles et les absences', async () => {
     vi.useFakeTimers();
     exportAllCSV({
       tasks: [], taskDependencies: [], habits: [], events: [], okrs: [], categories: [], lists: [],
       krCompletions: [completion],
       orgRoles: [role],
+      orgAbsences: [absence],
       profile: { id: 'u1', name: 'A', email: 'a@example.com' },
     });
     vi.runAllTimers();
-    expect(telecharges).toHaveLength(10);
+    expect(telecharges).toHaveLength(11);
     expect(telecharges.some((d) => d.name.startsWith('cosmo-okr-historique-'))).toBe(true);
     expect(telecharges.some((d) => d.name.startsWith('cosmo-roles-'))).toBe(true);
+    expect(telecharges.some((d) => d.name.startsWith('cosmo-absences-'))).toBe(true);
   });
 });
 

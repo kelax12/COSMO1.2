@@ -36,6 +36,8 @@ import {
 import { PRIORITY_META, isTaskOverdue, sortOpenTasks, priorityLabelOf } from './team-projects.helpers';
 import type { OrgMember } from '@/modules/organizations';
 import TeamTaskModal from './TeamTaskModal';
+import AbsenceButton from './absences/AbsenceButton';
+import { ABSENCE_SKIN, useAbsenceBackground } from './absences/absence-calendar';
 import { useT } from '@/i18n/useT';
 import { getIntlTag } from '@/i18n/format';
 import type { KeyOf } from '@/i18n/catalog';
@@ -79,6 +81,12 @@ const PROJECT_HEX: Record<string, string> = {
  * une hauteur DÉFINIE (`height="100%"` remonte jusqu'à un parent dimensionné).
  */
 const CALENDAR_PLUGINS = [classicTheme, dayGridPlugin, timeGridPlugin, interactionPlugin];
+
+const renderEventContent = (info: { event: { title: string } }) => (
+  <div className="h-full w-full flex items-center justify-center p-1 text-xs cursor-pointer">
+    <div className="font-medium text-white truncate text-center leading-tight">{info.event.title}</div>
+  </div>
+);
 
 export const MemberAgendaBody = ({ member, onlyTaskId }: MemberAgendaBodyProps) => {
   const { t } = useT('org');
@@ -160,7 +168,8 @@ export const MemberAgendaBody = ({ member, onlyTaskId }: MemberAgendaBodyProps) 
     applyVisibleRange(arg.start, arg.end);
   };
 
-  const calendarEvents = buildCalendarEvents(events) as EventInput[];
+  const absenceDays = useAbsenceBackground(member);
+  const calendarEvents = [...(buildCalendarEvents(events) as EventInput[]), ...absenceDays];
 
   // ── Drag & drop des tâches d'équipe vers le calendrier ─────────────
   useEffect(() => {
@@ -303,7 +312,7 @@ export const MemberAgendaBody = ({ member, onlyTaskId }: MemberAgendaBodyProps) 
         </div>
         <span className="text-sm font-semibold text-[rgb(var(--color-text-primary))] capitalize px-1 hidden sm:inline">{title}</span>
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center justify-end gap-2 flex-wrap">
           {/* Sélecteur de vue — couleur accent comme l'agenda classique */}
           <div className="flex gap-1 p-1 rounded-xl border border-[rgb(var(--color-border))]" style={{ backgroundColor: 'rgb(var(--color-surface))' }}>
             {VIEW_ORDER.map((id) => (
@@ -322,6 +331,7 @@ export const MemberAgendaBody = ({ member, onlyTaskId }: MemberAgendaBodyProps) 
               </button>
             ))}
           </div>
+          <AbsenceButton member={member} />
           {/* Bouton « Nouveau » — dégradé bleu identique à l'agenda classique */}
           <button
             type="button"
@@ -436,11 +446,8 @@ export const MemberAgendaBody = ({ member, onlyTaskId }: MemberAgendaBodyProps) 
               dayCellDidMount={dayCellNameFromContent}
               unselectAuto={true}
               unselectCancel=".modal-overlay,.modal-content,input,textarea,select,button,[data-radix-popper-content-wrapper]"
-              eventContent={(eventInfo) => (
-                <div className="h-full w-full flex items-center justify-center p-1 text-xs cursor-pointer">
-                  <div className="font-medium text-white truncate text-center leading-tight">{eventInfo.event.title}</div>
-                </div>
-              )}
+              eventContent={renderEventContent}
+              {...ABSENCE_SKIN}
               eventClass={(arg) => cosmoEventClass('rounded-lg shadow-sm border-0 cursor-pointer hover:shadow-md transition-all', arg)}
             />
           </div>

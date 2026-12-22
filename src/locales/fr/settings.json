@@ -258,5 +258,11 @@
     "labels": "Étiquettes : {{list}}",
     "originalDue": "Échéance d'origine : {{value}}",
     "empty": "Aucune tâche à importer dans ces fichiers."
+  },
+  "lot9Absences": {
+    "label": "Absences en entreprise",
+    "exported": "Absences exportées : {{count}}",
+    "allCount": "{{count}} éléments répartis dans 11 fichiers CSV",
+    "allFiles": "Onze fichiers CSV : tâches, dépendances entre tâches, habitudes, agenda, OKR, historique des résultats clés, rôles en entreprise, absences en entreprise, catégories, listes, profil"
   }
 }

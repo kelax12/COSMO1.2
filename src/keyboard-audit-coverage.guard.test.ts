@@ -150,6 +150,10 @@ const NON_MESUREES: Record<string, string> = {
     'dette de NAVIGATEUR : popup « Ajouter à une liste » de la fiche de tâche d entreprise (2026-10-30), '
     + 'câblée par useModalA11y. mesurée en jsdom (FRO-01, 2026-11-07) par modal-a11y.surfaces.test.tsx, '
     + 'pas encore par e2e/a11y-keyboard-audit.spec.ts.',
+  'components/organization/absences/AbsenceShell.tsx':
+    'dette de NAVIGATEUR : cadre des fenêtres « Absence » et « Qui prend le relais ? » (mig. 275), '
+    + 'câblé par useModalA11y. mesurée en jsdom par modal-a11y.surfaces.test.tsx, '
+    + 'pas encore par e2e/a11y-keyboard-audit.spec.ts.',
   'components/PremiumGateModal.tsx':
     'inatteignable : `PREMIUM_ENFORCED` est à false, aucune gate ne s ouvre '
     + '(décision 2026-06-11, le partage est gratuit). mesurée en jsdom (FRO-01, 2026-11-07) par '

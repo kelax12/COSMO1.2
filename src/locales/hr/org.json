@@ -1061,5 +1061,9 @@
     "rowOverdue": "{{count}} u kašnjenju",
     "rowOverdueAria": "Prikaži zakašnjele zadatke ({{name}}): {{count}}",
     "rowNoTeam": "Nema tima"
+  },
+  "lot9Absences": {
+    "away": "Odsutnost od {{start}} do {{end}}",
+    "awayDay": "Odsutnost {{day}}"
   }
 }
