@@ -14,9 +14,9 @@ interface TeamTaskDependencyColumnsProps {
 }
 
 /**
- * Dépendances en deux colonnes (maquette 1) : à gauche ce qui
- * bloque la tâche (« puis-je commencer ? »), à droite ce qu'elle bloque
- * (« qui je retarde si je glisse ? »). Chaque colonne a son propre « + »,
+ * Dépendances en deux blocs : d'abord ce qui
+ * bloque la tâche (« puis-je commencer ? »), puis ce qu'elle bloque
+ * (« qui je retarde si je glisse ? »). Chaque bloc a son propre « + »,
  * qui ouvre le sélecteur déjà orienté dans le bon sens.
  *
  * Composant PRÉSENTATIONNEL : la fiche enregistrée (`TeamTaskDependenciesSection`)
@@ -30,7 +30,7 @@ const TeamTaskDependencyColumns = ({ blockedBy, blocks, canEdit, onAdd, onRemove
     const Icon = blocking ? Lock : ArrowRight;
     return (
       <section aria-label={blocking ? t('projects.blockedBy') : t('projects.blocks')} className="min-w-0">
-        <h4 className="flex items-center gap-1.5 mb-2 text-caption font-semibold uppercase tracking-wide text-[rgb(var(--color-text-muted))]">
+        <h4 className="flex items-center gap-1.5 mb-2 text-caption font-semibold text-[rgb(var(--color-text-muted))]">
           <Icon size={12} aria-hidden="true" />
           {blocking ? t('projects.blockedBy') : t('projects.blocks')}
           <span className="tabular-nums">· {items.length}</span>
@@ -58,7 +58,7 @@ const TeamTaskDependencyColumns = ({ blockedBy, blocks, canEdit, onAdd, onRemove
                       type="button"
                       onClick={() => onRemove(item, direction)}
                       aria-label={t('projects.removeDependency')}
-                      className="shrink-0 w-9 h-9 rounded-md inline-flex items-center justify-center text-[rgb(var(--color-text-muted))] hover:text-red-500 hover:bg-[rgb(var(--color-hover))] transition-colors"
+                      className="shrink-0 w-11 h-11 md:w-9 md:h-9 rounded-md inline-flex items-center justify-center text-[rgb(var(--color-text-muted))] hover:text-red-500 hover:bg-[rgb(var(--color-hover))] transition-colors"
                     >
                       <X size={14} aria-hidden="true" />
                     </button>
@@ -72,7 +72,7 @@ const TeamTaskDependencyColumns = ({ blockedBy, blocks, canEdit, onAdd, onRemove
           <button
             type="button"
             onClick={() => onAdd(direction)}
-            className="mt-2 inline-flex items-center gap-1 min-h-9 px-1 text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+            className="mt-2 inline-flex items-center gap-1 min-h-11 md:min-h-9 px-1 text-label font-semibold text-blue-600 dark:text-blue-400 hover:underline"
           >
             <Plus size={13} aria-hidden="true" /> {blocking ? t('projects.addBlocker') : t('projects.addBlocked')}
           </button>
@@ -82,7 +82,7 @@ const TeamTaskDependencyColumns = ({ blockedBy, blocks, canEdit, onAdd, onRemove
   };
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div className="space-y-4">
       {column('blockedBy', blockedBy)}
       {column('blocks', blocks)}
     </div>

@@ -298,17 +298,12 @@
   "taskModal": {
     "newAria": "New team task",
     "editAria": "Edit the task {{name}}",
-    "new": "New team task",
-    "edit": "Edit task",
     "unsaved": "Unsaved",
     "name": "Task name *",
     "description": "Description",
-    "descriptionPlaceholder": "Context, links, acceptance criteria…",
     "project": "Project *",
-    "teamProject": "Team project",
     "priority": "Priority",
     "deadline": "Due date",
-    "deadlinePlaceholder": "Pick a date",
     "estimatedTime": "Estimated time (min)",
     "estimatedTimeDecrease": "Decrease by 5 minutes",
     "estimatedTimeIncrease": "Increase by 5 minutes",
@@ -319,7 +314,6 @@
     "subtasksTitle": "Subtasks",
     "subtasksAdd": "Add a subtask",
     "subtasksPlaceholder": "What needs doing?",
-    "subtasksEmpty": "Break this task into steps.",
     "subtasksDelete": "Delete \"{{title}}\"",
     "subtasksToggle": "Check \"{{title}}\"",
     "subtasksProgress": "{{done}} of {{total}}",
@@ -567,7 +561,6 @@
   "comments": {
     "loading": "Loading…",
     "placeholder": "Write a comment… (@ to mention)",
-    "empty": "No comments yet. Start the discussion. Type \"@\" to mention someone.",
     "loadError": "Couldn't load comments. Check your connection and try again.",
     "retry": "Retry",
     "deleteAria": "Delete this comment",
@@ -812,13 +805,10 @@
   "popups": {
     "task": {
       "status": "Status",
-      "noRights": "You don't have permission to edit this task.",
-      "tabsAria": "Task sections",
-      "tabDetails": "Details",
-      "tabAdvanced": "Advanced",
-      "tabSubtasks": "Subtasks",
-      "tabDependencies": "Dependencies",
-      "tabHistory": "History",
+      "assignee": "Assignee",
+      "moreDetails": "More details",
+      "saved": "Saved",
+      "seeHistory": "View history",
       "created": "Task created",
       "commentsTitle": "Comments",
       "createAndComment": "Create and comment",
@@ -830,7 +820,7 @@
       "depsSearch": "Search for a task in the project",
       "depsNone": "No open task in this project.",
       "depsReadOnly": "Your role does not let you set dependencies. They will show here once the task exists.",
-      "depsNeedProject": "Pick a project in the Details tab first."
+      "depsNeedProject": "Pick a project first."
     },
     "history": {
       "loading": "Loading history…",

@@ -315,17 +315,12 @@
   "taskModal": {
     "newAria": "Novi timski zadatak",
     "editAria": "Uredi zadatak {{name}}",
-    "new": "Novi timski zadatak",
-    "edit": "Uredi zadatak",
     "unsaved": "Nije spremljeno",
     "name": "Naziv zadatka *",
     "description": "Opis",
-    "descriptionPlaceholder": "Kontekst, poveznice, kriteriji prihvaćanja…",
     "project": "Projekt *",
-    "teamProject": "Timski projekt",
     "priority": "Prioritet",
     "deadline": "Rok",
-    "deadlinePlaceholder": "Odaberite datum",
     "estimatedTime": "Procijenjeno vrijeme (min)",
     "estimatedTimeDecrease": "Smanji za 5 minuta",
     "estimatedTimeIncrease": "Povećaj za 5 minuta",
@@ -336,7 +331,6 @@
     "subtasksTitle": "Podzadaci",
     "subtasksAdd": "Dodajte podzadatak",
     "subtasksPlaceholder": "Što treba napraviti?",
-    "subtasksEmpty": "Razložite ovaj zadatak na korake.",
     "subtasksDelete": "Izbriši „{{title}}“",
     "subtasksToggle": "Označi „{{title}}“",
     "subtasksProgress": "{{done}} od {{total}}",
@@ -598,7 +592,6 @@
   "comments": {
     "loading": "Učitavanje…",
     "placeholder": "Napišite komentar… (@ za spominjanje)",
-    "empty": "Još nema komentara. Započnite raspravu. Upišite „@“ kako biste nekoga spomenuli.",
     "loadError": "Komentare nije moguće učitati. Provjerite vezu i pokušajte ponovno.",
     "retry": "Pokušaj ponovno",
     "deleteAria": "Izbriši ovaj komentar",
@@ -849,13 +842,10 @@
   "popups": {
     "task": {
       "status": "Status",
-      "noRights": "Nemate dopuštenje za uređivanje ovog zadatka.",
-      "tabsAria": "Odjeljci zadatka",
-      "tabDetails": "Pojedinosti",
-      "tabAdvanced": "Napredno",
-      "tabSubtasks": "Podzadaci",
-      "tabDependencies": "Ovisnosti",
-      "tabHistory": "Povijest",
+      "assignee": "Odgovorna osoba",
+      "moreDetails": "Više pojedinosti",
+      "saved": "Spremljeno",
+      "seeHistory": "Prikaži povijest",
       "created": "Zadatak je izrađen",
       "commentsTitle": "Komentari",
       "createAndComment": "Izradi i komentiraj",
@@ -867,7 +857,7 @@
       "depsSearch": "Potražite zadatak u projektu",
       "depsNone": "Nema otvorenih zadataka u ovom projektu.",
       "depsReadOnly": "Vaša uloga ne dopušta postavljanje ovisnosti. Pojavit će se ovdje kad zadatak bude postojao.",
-      "depsNeedProject": "Najprije odaberite projekt na kartici Pojedinosti."
+      "depsNeedProject": "Najprije odaberite projekt."
     },
     "history": {
       "loading": "Učitavanje povijesti…",

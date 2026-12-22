@@ -217,12 +217,12 @@ Un commit par étape. **Arrêt après l'étape 4** : liens en ligne, puis lectur
 | 1 | Règles pures et tests : adresse, nom affiché, types, poids | `src/modules/team-attachments/` : `types.ts`, `rules.ts`, `rules.test.ts` |
 | 2 | Migration `285` et preuve, test RLS | `supabase/migration/`, `supabase/proofs/`, `e2e/rls/` |
 | 3 | Liens, deux modes | `team-attachments/` : `repository.ts`, `local.repository.ts`, `supabase.repository.ts`, `hooks.ts`, `index.ts` ; `src/lib/demo-repositories.ts`, `src/lib/repository.factory.ts` |
-| 4 | Écran, export, RGPD, traductions fr/en/hr | `src/components/organization/attachments/`, `TaskDetailsExtras.tsx`, `src/lib/csv-export.ts`, `src/pages/settings/DataTab.tsx`, décisions de `check-erasure-coverage.mjs` et `check-portability-export.mjs`, `docs/`, `src/locales/` (objet `lot10Fichiers`) |
+| 4 | Écran, export, RGPD, traductions fr/en/hr | `src/components/organization/attachments/`, `TeamTaskMoreDetails.tsx`, `src/lib/csv-export.ts`, `src/pages/settings/DataTab.tsx`, décisions de `check-erasure-coverage.mjs` et `check-portability-export.mjs`, `docs/`, `src/locales/` (objet `lot10Fichiers`) |
 | 5 | Migrations `286` et `287`, preuves | `supabase/migration/`, `supabase/proofs/` |
 | 6 | Envoi et nettoyage | `supabase/functions/team-files/` et `team-files-purge/`, `supabase/config.toml`, `_shared/` (types et premiers octets, testés par Vitest) |
 | 7 | Fichiers à l'écran, deux modes, textes RGPD | Fichiers des étapes 3 et 4 |
 
-- `TaskDetailsExtras.tsx` est déjà chargé à la demande : le poids de la fiche de tâche ne bouge pas.
+- `TeamTaskMoreDetails.tsx` est déjà chargé à la demande : le poids de la fiche de tâche ne bouge pas.
 - Deux fonctions Edge, car `verify_jwt` se règle par fonction : `team-files` (envoi, session exigée) et `team-files-purge` (nettoyage, `x-cron-secret`).
 - `schema.sql`, `rpc-inventory.md` et `database.types.ts` se régénèrent avec Docker ou par une poussée sur `noyau/` : à l'assemblage.
 - 🔴 Ordre de mise en ligne : migrations, **puis** fonctions Edge, **puis** front.

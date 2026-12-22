@@ -51,6 +51,7 @@ const TaskCommentsSection = ({ taskId, members, currentUserId, autoSubmitDraft, 
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   const memberById = useMemo(() => new Map(members.map((m) => [m.userId, m])), [members]);
+  const me = currentUserId ? memberById.get(currentUserId) : undefined;
 
   // Poste le commentaire mis en attente par le composeur « pré-création »
   // dès que ce composant monte avec un vrai `taskId`. Un seul essai — même
@@ -100,16 +101,12 @@ const TaskCommentsSection = ({ taskId, members, currentUserId, autoSubmitDraft, 
   };
 
   return (
-    <div className="flex flex-col min-[1216px]:h-full min-h-0 mt-5">
-      <h3 className="text-sm font-semibold mb-3 shrink-0" style={{ color: 'rgb(var(--color-text-secondary))' }}>
-        Commentaires{comments.length > 0 ? ` (${comments.length})` : ''}
+    <div>
+      <h3 className="text-sm font-semibold mb-2 text-[rgb(var(--color-text-primary))]">
+        {t('popups.task.commentsTitle')}{comments.length > 0 ? ` (${comments.length})` : ''}
       </h3>
 
-      <div className="flex flex-col min-h-0 border-t pt-4" style={{ borderColor: 'rgb(var(--color-border))' }}>
-      {/* Liste scrollable — hauteur de contenu par défaut (pas de flex-1 qui
-          forcerait la zone à s'étirer et laisserait un vide sous « aucun
-          commentaire »). Seule une vraie liste longue déclenche le scroll
-          via max-h. */}
+      <div>
       {isLoading ? (
         <p className="text-xs py-3 text-center" style={{ color: 'rgb(var(--color-text-muted))' }}>{t('comments.loading')}</p>
       ) : isError ? (
@@ -131,14 +128,8 @@ const TaskCommentsSection = ({ taskId, members, currentUserId, autoSubmitDraft, 
             {t('comments.retry')}
           </button>
         </div>
-      ) : comments.length === 0 ? (
-        // Espace agrandi de 10% (py-1 mb-2 → py-[0.275rem] mb-[0.55rem]) faute
-        // de liste : évite que la zone de conversation vide paraisse trop tassée.
-        <p className="text-xs py-[0.275rem] mb-[0.55rem]" style={{ color: 'rgb(var(--color-text-muted))' }}>
-          {t('comments.empty')}
-        </p>
-      ) : (
-        <ul className="space-y-3 mb-3 max-h-[21rem] overflow-y-auto pr-1 min-h-0">
+      ) : comments.length > 0 && (
+        <ul className="space-y-3 mb-3">
           {comments.map((c) => {
             const author = c.authorId ? memberById.get(c.authorId) : undefined;
             return (
@@ -210,7 +201,9 @@ const TaskCommentsSection = ({ taskId, members, currentUserId, autoSubmitDraft, 
             ))}
           </ul>
         )}
-        <div className="flex flex-col items-end gap-2">
+        <div className="flex items-start gap-2.5">
+          {me && <span className="mt-1.5 shrink-0"><MemberAvatar avatar={me.avatar} name={me.displayName} size={28} /></span>}
+          <div className="flex min-w-0 flex-1 flex-col items-end gap-2">
           <textarea
             ref={inputRef}
             value={body}
@@ -221,28 +214,32 @@ const TaskCommentsSection = ({ taskId, members, currentUserId, autoSubmitDraft, 
                 submit();
               }
             }}
-            rows={2}
+            rows={body ? 3 : 1}
             maxLength={2000}
             placeholder={t('comments.placeholder')}
-            className="w-full px-3 py-2 text-sm rounded-xl border resize-none focus:outline-none focus:border-[rgb(var(--color-accent))]"
+            aria-label={t('comments.placeholder')}
+            // Vide : l'invite reste sur une ligne, même sur téléphone.
+            className={`w-full min-h-11 px-3 py-2.5 text-sm rounded-xl border resize-none focus:outline-none focus:border-[rgb(var(--color-accent))] ${body ? '' : 'overflow-hidden whitespace-nowrap'}`}
             style={{
               borderColor: 'rgb(var(--color-border))',
               backgroundColor: 'rgb(var(--color-surface))',
               color: 'rgb(var(--color-text-primary))',
             }}
           />
-          <button
+          {/* Bordé, pas bleu : le bouton plein de la fiche est « Sauvegarder ». */}
+          {body.trim() && <button
             type="button"
             onClick={submit}
-            disabled={!body.trim() || addMutation.isPending}
+            disabled={addMutation.isPending}
             aria-label={t('comments.sendAria')}
             // C-57 — 40 x 40 px avant, 4 px sous la cible. Meme famille de geste
             // que la suppression juste au-dessus, meme composant : les corriger
             // separement aurait laisse la moitie du fil sous la cible.
-            className="shrink-0 min-h-touch min-w-touch px-3 rounded-xl text-sm font-semibold flex items-center justify-center transition-colors disabled:opacity-40 bg-[rgb(var(--color-accent))] text-[rgb(var(--color-background))] hover:opacity-90"
+            className="shrink-0 min-h-touch min-w-touch px-3 rounded-xl text-sm font-semibold flex items-center justify-center transition-colors disabled:opacity-40 border border-[rgb(var(--color-border))] text-[rgb(var(--color-text-primary))] hover:bg-[rgb(var(--color-hover))]"
           >
             {t('comments.send')}
-          </button>
+          </button>}
+          </div>
         </div>
       </div>
       </div>

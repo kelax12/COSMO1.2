@@ -30,12 +30,11 @@ const PreCreateCommentComposer = ({ onSubmit, pending, canSubmit }: PreCreateCom
   };
 
   return (
-    <div className="flex flex-col h-full min-h-0 mt-5">
-      <h3 className="text-sm font-semibold mb-3 shrink-0" style={{ color: 'rgb(var(--color-text-secondary))' }}>
+    <div>
+      <h3 className="text-sm font-semibold mb-2 text-[rgb(var(--color-text-primary))]">
         {t('popups.task.commentsTitle')}
       </h3>
-      <div className="flex flex-col min-h-[8rem] border-t pt-4 gap-2" style={{ borderColor: 'rgb(var(--color-border))' }}>
-        <div className="flex-1" />
+      <div className="flex flex-col gap-2">
         <p className="text-xs text-[rgb(var(--color-text-muted))]">{t('popups.task.createAndCommentHint')}</p>
         <textarea
           value={body}
@@ -52,7 +51,7 @@ const PreCreateCommentComposer = ({ onSubmit, pending, canSubmit }: PreCreateCom
           type="button"
           onClick={submit}
           disabled={!body.trim() || pending || !canSubmit}
-          className="self-end inline-flex items-center gap-1.5 min-h-11 px-3 rounded-xl text-sm font-semibold transition-colors disabled:opacity-40 bg-[rgb(var(--color-accent))] text-[rgb(var(--color-background))] hover:opacity-90"
+          className="self-end inline-flex items-center gap-1.5 min-h-11 px-3 rounded-xl text-sm font-semibold transition-colors disabled:opacity-40 border border-[rgb(var(--color-border))] text-[rgb(var(--color-text-primary))] hover:bg-[rgb(var(--color-hover))]"
         >
           {t('popups.task.createAndComment')}
         </button>
