@@ -18,7 +18,7 @@ vi.mock('@/modules/organizations', () => ({
 }));
 vi.mock('@/modules/auth/AuthContext', () => ({ useAuth: () => ({ user: { id: 'me', name: 'Moi' }, isDemo: true }) }));
 vi.mock('./use-org-access', () => ({ useOrgAccess: () => state.access }));
-vi.mock('./use-my-decisions', () => ({ useMyDecisionCount: () => state.decisions }));
+vi.mock('./apercu-decisions.hooks', () => ({ useApercuDecisions: () => ({ items: [], count: state.decisions, isLoading: false }) }));
 vi.mock('./org-page.hooks', () => ({ useProjectShortcuts: () => state.pins }));
 vi.mock('@/components/layout/AccountMenu', () => ({
   default: ({ help }: { help: { label: string; onSelect: () => void }[] }) => (

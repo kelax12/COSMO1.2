@@ -14,7 +14,7 @@ import { useSheetMotion } from '@/components/mobile/mobile-motion';
 import { useModalA11y, mergeRefs } from '@/hooks/use-modal-a11y';
 import type { OrgNavItem } from './org-sections';
 import { useProjectShortcuts } from './org-page.hooks';
-import { useMyDecisionCount } from './use-my-decisions';
+import { useApercuDecisions } from './apercu-decisions.hooks';
 
 export interface SheetProps {
   orgId: string;
@@ -29,7 +29,7 @@ export interface SheetProps {
 const SectionSheet: React.FC<SheetProps> = ({ orgId, userId, items, activeId, onClose, onGo, onSearch }) => {
   const { t: tOrgAdmin, tp } = useT('orgAdmin');
   const { pinned } = useProjectShortcuts(orgId, userId);
-  const decisions = useMyDecisionCount(orgId, userId);
+  const decisions = useApercuDecisions(orgId, userId).count;
   const sheetMotion = useSheetMotion();
   const { sheetRef, backdropOpacity, handleBarWidth, sheetDragProps } = useBottomSheet(onClose);
   const { ref: panelRef, dialogProps } = useModalA11y<HTMLDivElement>({

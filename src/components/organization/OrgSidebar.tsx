@@ -11,7 +11,7 @@ import { OrgMark } from './OrgMark';
 import OrgSwitcherMenu from './OrgSwitcherMenu';
 import { navEntryOf, type OrgNavItem } from './org-sections';
 import { useProjectShortcuts } from './org-page.hooks';
-import { useMyDecisionCount } from './use-my-decisions';
+import { useApercuDecisions } from './apercu-decisions.hooks';
 import { useOrgAccess } from './use-org-access';
 import { useOrgNavItems } from './use-org-nav-items';
 import { orgNavWidth, readOrgNavFolded, useOrgNavFold } from './use-org-nav-fold';
@@ -149,7 +149,7 @@ const Sidebar: React.FC<{ org: MyOrganization }> = ({ org }) => {
   const { pathname } = useLocation();
   const [folded, toggleFold] = useOrgNavFold();
   const items = useOrgNavItems(useOrgAccess(org, user?.id));
-  const decisions = useMyDecisionCount(org.id, user?.id);
+  const decisions = useApercuDecisions(org.id, user?.id).count;
   const activeId = navEntryOf(pathname.split('/')[2] || 'overview');
   const foldLabel = t(folded ? 'sideNav.expand' : 'sideNav.collapse');
   const FoldIcon = folded ? ChevronsRight : ChevronsLeft;
