@@ -519,5 +519,16 @@
     "notDeleted_other": "{{count}} not deleted",
     "notRestored_one": "{{count}} task not restored",
     "notRestored_other": "{{count}} tasks not restored"
+  },
+  "lotSante": {
+    "okrHealthAria": "Health of objective {{title}}: {{health}}. Change",
+    "declaredOn": "Declared on {{date}}",
+    "history": "Health history",
+    "noPoint": "No check-in",
+    "weekOf": "Week of {{date}}:",
+    "weekShort": "W{{week}}",
+    "unread_one": "{{count}} unread message",
+    "unread_other": "{{count}} unread messages",
+    "unreadMax": "More than 99 unread messages"
   }
 }

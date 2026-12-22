@@ -21,7 +21,7 @@ import TeamOKRModal from './TeamOKRModal';
 import DeleteTeamOkrConfirm from './DeleteTeamOkrConfirm';
 import TeamOKRCard from './TeamOKRCard';
 import TeamTrashDialog from './TeamTrashDialog';
-import { filterOkrs, okrInPeriod, OKR_PERIODS, OKR_STATES, type OkrPeriod, type OkrState } from './okr-filters.helpers';
+import { filterOkrs, okrsForPeriod, OKR_PERIODS, OKR_STATES, type OkrPeriod, type OkrState } from './okr-filters.helpers';
 import OkrFilterBar from './OkrFilterBar';
 import { useUrlFilters, anId, oneOf } from './use-url-filters';
 import { useAuth } from '@/modules/auth/AuthContext';
@@ -145,8 +145,8 @@ const TeamOKRTab = ({ orgId }: TeamOKRTabProps) => {
   // La période se compte à part : ce qu'elle écarte est ANNONCÉ sous la liste,
   // un objectif ne disparaît jamais sans qu'on le sache.
   const visibleOKRs = useMemo(
-    () => matchingOKRs.filter((o) => okrInPeriod(o, okrFilters.period, today)),
-    [matchingOKRs, okrFilters.period, today],
+    () => okrsForPeriod(matchingOKRs, okrFilters.period, today, krLinks, statsById),
+    [matchingOKRs, okrFilters.period, today, krLinks, statsById],
   );
   const outOfPeriod = matchingOKRs.length - visibleOKRs.length;
   const clearFilters = (period: OkrPeriod) => {

@@ -11,6 +11,7 @@ import type { TeamProject, TeamProjectHealth } from '@/modules/team-projects';
 import type { OrgMember } from '@/modules/organizations';
 import { useT } from '@/i18n/useT';
 import ProjectCheckin from './ProjectCheckin';
+import ProjectHealthHistory from './ProjectHealthHistory';
 import type { ProjectFacts } from './project-attention.helpers';
 
 const PROJECT_HEALTH_META: Record<TeamProjectHealth, { dot: string; soft: string }> = {
@@ -75,6 +76,7 @@ const ProjectHealthSection = ({ project, members, facts, editing, onClose, invit
       ) : (
         <p className="text-xs text-[rgb(var(--color-text-muted))]">{pf('health.none')}</p>
       )}
+      <ProjectHealthHistory projectId={project.id} />
     </section>
   );
 };

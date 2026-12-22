@@ -1,15 +1,18 @@
 // Point hebdomadaire d'un projet : santé préremplie, faits du jour, un clic.
 //
-// La base ne date que les CHANGEMENTS de santé ou de note (trigger de la mig.
-// 190). La note publiée commence donc par les faits datés : deux points de
-// semaines différentes diffèrent toujours, et chacun est daté.
+// Avec l'historique (mig. 274), la base date et garde chaque point : la note ne
+// porte que ce que la personne écrit. Sans lui, la base ne date que les
+// CHANGEMENTS (mig. 190) : la note commence alors par les faits datés, pour que
+// deux points de semaines différentes diffèrent toujours.
 
 import { useState } from 'react';
 import { format, parseISO } from 'date-fns';
 import { getDateLocale } from '@/i18n/format';
-import { useUpdateTeamProject, type TeamProject, type TeamProjectHealth } from '@/modules/team-projects';
+import {
+  useProjectHealthPoints, useUpdateTeamProject, type TeamProject, type TeamProjectHealth,
+} from '@/modules/team-projects';
 import { useT } from '@/i18n/useT';
-import { HEALTH_DOT, HEALTHS } from './health-state.helpers';
+import HealthChoices from './HealthChoices';
 import type { ProjectFacts } from './project-attention.helpers';
 
 const COMMENT_MAX = 700;
@@ -25,6 +28,7 @@ interface ProjectCheckinProps {
 const ProjectCheckin = ({ project, facts, onClose, onMarkDone }: ProjectCheckinProps) => {
   const { t: pf, tp } = useT('portfolio');
   const update = useUpdateTeamProject(project.orgId);
+  const { data: history } = useProjectHealthPoints(project.id);
   const [health, setHealth] = useState<TeamProjectHealth | ''>(project.health ?? '');
   const [comment, setComment] = useState('');
   const shortDate = (d: Date) => format(d, 'd MMM', { locale: getDateLocale() });
@@ -42,7 +46,7 @@ const ProjectCheckin = ({ project, facts, onClose, onMarkDone }: ProjectCheckinP
 
   const publish = () => {
     if (!health) return;
-    const healthNote = [factsLine, comment.trim()].filter(Boolean).join('\n');
+    const healthNote = history ? comment.trim() : [factsLine, comment.trim()].filter(Boolean).join('\n');
     update.mutate({ projectId: project.id, input: { health, healthNote } }, { onSuccess: onClose });
   };
 
@@ -52,25 +56,7 @@ const ProjectCheckin = ({ project, facts, onClose, onMarkDone }: ProjectCheckinP
       onSubmit={(e) => { e.preventDefault(); publish(); }}
       className="space-y-2.5 whitespace-normal text-left"
     >
-      <div role="radiogroup" aria-label={pf('attention.health')} className="flex flex-wrap gap-1.5">
-        {HEALTHS.map((h) => (
-          <button
-            key={h}
-            type="button"
-            role="radio"
-            aria-checked={health === h}
-            onClick={() => setHealth(h)}
-            className={`inline-flex items-center gap-1.5 h-11 md:h-8 px-3 rounded-lg text-xs font-semibold border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))] ${
-              health === h
-                ? 'border-[rgb(var(--color-accent))] bg-[rgb(var(--color-hover))] text-[rgb(var(--color-text-primary))]'
-                : 'border-[rgb(var(--color-border))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))]'
-            }`}
-          >
-            <span className={`w-2 h-2 rounded-full ${HEALTH_DOT[h]}`} aria-hidden="true" />
-            {pf(`health.${h}`)}
-          </button>
-        ))}
-      </div>
+      <HealthChoices value={health} onChange={setHealth} />
       <p className="text-xs text-[rgb(var(--color-text-muted))]">{factsLine}</p>
       <label className="block">
         <span className="sr-only">{pf('health.noteLabel')}</span>

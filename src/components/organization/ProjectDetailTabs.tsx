@@ -3,16 +3,31 @@
 
 import type { KeyboardEvent } from 'react';
 import { useT } from '@/i18n/useT';
+import { useProjectUnread } from '@/modules/team-projects';
 import { PROJECT_TABS, type ProjectTab } from './project-tabs.helpers';
 
 interface ProjectDetailTabsProps {
+  projectId: string;
   tab: ProjectTab;
   onChange: (tab: ProjectTab) => void;
   taskCount: number;
 }
 
-const ProjectDetailTabs = ({ tab, onChange, taskCount }: ProjectDetailTabsProps) => {
+/** Le nombre se lit, et se dit en toutes lettres aux lecteurs d'écran. */
+const UnreadPill = ({ count }: { count: number }) => {
+  const { t: pf, tp } = useT('portfolio');
+  return (
+    <span className="ml-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[rgb(var(--color-accent-solid))] px-1.5 text-caption font-bold tabular-nums text-[rgb(var(--color-accent-solid-foreground))]">
+      <span aria-hidden="true">{count > 99 ? '99+' : count}</span>
+      <span className="sr-only">{count > 99 ? pf('lotSante.unreadMax') : tp('lotSante.unread', count)}</span>
+    </span>
+  );
+};
+
+const ProjectDetailTabs = ({ projectId, tab, onChange, taskCount }: ProjectDetailTabsProps) => {
   const { t: pf } = useT('portfolio');
+  // `null` : le suivi de lecture n'existe pas en base, aucun repère.
+  const { data: unread } = useProjectUnread(projectId);
 
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
     const i = PROJECT_TABS.indexOf(tab);
@@ -49,6 +64,7 @@ const ProjectDetailTabs = ({ tab, onChange, taskCount }: ProjectDetailTabsProps)
         >
           {pf(`attention.tab.${id}`)}
           {id === 'tasks' && <span className="ml-1 font-normal tabular-nums">{taskCount}</span>}
+          {id === 'discussion' && !!unread && <UnreadPill count={unread} />}
         </button>
       ))}
     </div>

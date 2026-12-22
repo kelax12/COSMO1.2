@@ -6,6 +6,7 @@
 // le dashboard équipe soit parlant). Déterministe, rechargé à loginDemo().
 
 import { ITeamOKRsRepository } from './repository';
+import type { ProjectHealth } from './execution.types';
 import { TeamOKR, TeamKeyResult, CreateTeamOKRInput, UpdateTeamOKRInput, UpdateTeamKRInput, SyncTeamKRInput, TrashedTeamOKR } from './types';
 import { TEAM_OKRS_STORAGE_KEY, TEAM_OKR_TRASH_DAYS, TEAM_OKR_TRASH_STORAGE_KEY } from './constants';
 import { safeGetItem, safeSetItem, writeJsonOrThrow } from '@/lib/safe-json';
@@ -67,6 +68,8 @@ export class LocalStorageTeamOKRsRepository implements ITeamOKRsRepository {
           teamIds,
           audience: o.audience ?? (teamIds.length > 0 ? 'teams' : 'org'),
           memberIds: Array.isArray(o.memberIds) ? o.memberIds : [],
+          health: o.health ?? null,
+          healthUpdatedAt: o.healthUpdatedAt ?? null,
         };
       });
   }
@@ -126,6 +129,16 @@ export class LocalStorageTeamOKRsRepository implements ITeamOKRsRepository {
       }
       okr.parentOkrId = input.parentOkrId;
     }
+    this.save(okrs);
+  }
+
+  async setHealth(okrId: string, health: ProjectHealth): Promise<void> {
+    const okrs = readOrSeed();
+    const okr = okrs.find((o) => o.id === okrId);
+    if (!okr) throw makeApiError('not_found');
+    okr.health = health;
+    // Miroir du trigger (mig. 273) : redéclarer la même santé la redate.
+    okr.healthUpdatedAt = new Date().toISOString();
     this.save(okrs);
   }
 

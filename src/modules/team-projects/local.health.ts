@@ -1,0 +1,43 @@
+// TEAM-PROJECTS · Santé d'un projet en démo : miroir des triggers des mig. 190
+// et 274. Chaque point est daté et consigné, même à l'identique.
+import { makeApiError } from '@/lib/normalizeApiError';
+import { readJsonArray, writeJsonOrThrow } from '@/lib/safe-json';
+import { seedText } from '@/lib/seed-i18n';
+import { DEMO_USER_ID, TEAM_PROJECT_HEALTH_POINTS_STORAGE_KEY } from './constants';
+import { DEMO_HEALTH_POINTS } from './local.seed';
+import type { TeamProject, TeamProjectHealthPoint, UpdateTeamProjectInput } from './types';
+
+const read = (): TeamProjectHealthPoint[] =>
+  readJsonArray<TeamProjectHealthPoint>(TEAM_PROJECT_HEALTH_POINTS_STORAGE_KEY)
+  ?? DEMO_HEALTH_POINTS.map((p) => ({ ...p, note: p.note && seedText(p.note) }));
+
+export function getProjectHealthPoints(projectId: string): TeamProjectHealthPoint[] {
+  return read()
+    .filter((p) => p.projectId === projectId)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+/** Applique la santé et la note à `project`, puis consigne le point. */
+export function applyHealth(project: TeamProject, input: UpdateTeamProjectInput): void {
+  if (input.health === undefined && input.healthNote === undefined) return;
+  const health = input.health !== undefined ? input.health : project.health ?? null;
+  const note = input.healthNote !== undefined ? input.healthNote || null : project.healthNote ?? null;
+  if (note && note.length > 1000) throw makeApiError('invalid_input');
+  const changed = health !== (project.health ?? null) || note !== (project.healthNote ?? null);
+  if (!changed && !health) return;
+  const now = new Date().toISOString();
+  project.health = health;
+  project.healthNote = note;
+  project.healthUpdatedAt = now;
+  project.healthUpdatedBy = DEMO_USER_ID;
+  if (!health) return;
+  writeJsonOrThrow(TEAM_PROJECT_HEALTH_POINTS_STORAGE_KEY, [
+    ...read(),
+    { id: crypto.randomUUID(), projectId: project.id, health, note, authorId: DEMO_USER_ID, createdAt: now },
+  ]);
+}
+
+/** Cascade de la suppression définitive d'un projet. */
+export function purgeProjectHealth(projectId: string): void {
+  writeJsonOrThrow(TEAM_PROJECT_HEALTH_POINTS_STORAGE_KEY, read().filter((p) => p.projectId !== projectId));
+}

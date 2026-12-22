@@ -155,7 +155,7 @@ const ProjectDetailPage = ({
         extraMembers={extraMembers}
       />
 
-      <ProjectDetailTabs tab={tab} onChange={setTab} taskCount={tasks.length} />
+      <ProjectDetailTabs projectId={project.id} tab={tab} onChange={setTab} taskCount={tasks.length} />
 
       <div role="tabpanel" id="project-tabpanel" aria-labelledby={`project-tab-${tab}`} className="space-y-4">
         {tab === 'overview' && (

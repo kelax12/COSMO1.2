@@ -20,4 +20,11 @@ export interface IProjectMessagesRepository {
   getProjectMessages(projectId: string): Promise<TeamProjectMessage[]>;
   addProjectMessage(orgId: string, projectId: string, body: string): Promise<TeamProjectMessage>;
   deleteProjectMessage(id: string): Promise<void>;
+  /**
+   * Messages des autres depuis ma dernière lecture, comptés jusqu'à 100
+   * (mig. 274). `null` : suivi de lecture indisponible, jamais « zéro ».
+   */
+  getUnreadCount(projectId: string): Promise<number | null>;
+  /** J'ai lu jusqu'à `upTo`, date du dernier message AFFICHÉ. Ne recule jamais. */
+  markRead(projectId: string, upTo: string): Promise<void>;
 }
