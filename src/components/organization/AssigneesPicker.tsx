@@ -8,6 +8,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { UserPlus, Plus } from 'lucide-react';
 import type { OrgMember } from '@/modules/organizations';
+import AwayNote from './absences/AwayNote';
 import MemberAvatar from './MemberAvatar';
 import { MEMBER_SEARCH_THRESHOLD, filterMembersByQuery } from './member-search.helpers';
 import { useT } from '@/i18n/useT';
@@ -130,7 +131,7 @@ const AssigneesPicker = ({ members, value, onChange, disabled, canAssign, reveal
             onSelect={(e) => e.preventDefault()}
           >
             <MemberAvatar avatar={m.avatar} name={m.displayName} size={20} />
-            <span className="truncate">{m.displayName}</span>
+            <span className="truncate">{m.displayName}<AwayNote member={m} /></span>
           </DropdownMenuCheckboxItem>
         ))}
       </DropdownMenuContent>

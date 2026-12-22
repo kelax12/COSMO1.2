@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import type { OrgMember } from '@/modules/organizations';
 import MenuSelect from '@/components/organization/MenuSelect';
+import { useAwayLabel } from './absences/absence-labels';
 
 interface MemberSelectFieldProps {
   label: string;
@@ -18,6 +19,7 @@ interface MemberSelectFieldProps {
  */
 const MemberSelectField = ({ label, members, value, onChange, emptyLabel, hint }: MemberSelectFieldProps) => {
   const id = useId();
+  const awayLabel = useAwayLabel(members[0]?.orgId);
 
   return (
     <div>
@@ -32,7 +34,7 @@ const MemberSelectField = ({ label, members, value, onChange, emptyLabel, hint }
       >
         <option value="">{emptyLabel}</option>
         {members.map((m) => (
-          <option key={m.userId} value={m.userId}>{m.displayName}</option>
+          <option key={m.userId} value={m.userId}>{[m.displayName, awayLabel(m.userId)].filter(Boolean).join(' · ')}</option>
         ))}
       </MenuSelect>
       {hint && <p className="mt-1 text-xs text-[rgb(var(--color-text-muted))]">{hint}</p>}

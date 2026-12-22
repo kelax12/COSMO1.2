@@ -1173,6 +1173,28 @@ body {
   letter-spacing: 0.05em;
 }
 
+/* Journées d'absence, en fond de l'agenda d'un membre : hachures et mot « Absent », jamais la couleur seule. */
+.cosmo-fc .cosmo-fc-absence {
+  opacity: 1;
+  background: repeating-linear-gradient(135deg,
+    rgb(var(--color-text-muted) / 0.16) 0 6px, rgb(var(--color-text-muted) / 0.08) 6px 12px);
+}
+/* Le mot suit le défilement des heures. */
+.cosmo-fc .cosmo-fc-absence > :has(.cosmo-fc-absence-label) { height: 100%; }
+.cosmo-fc-absence-label {
+  position: sticky;
+  top: 0;
+  display: block;
+  padding: 4px 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: rgb(var(--color-text-secondary));
+}
+/* « Absent » tient dans une colonne de semaine à 375 px. */
+@media (max-width: 639px) {
+  .cosmo-fc-absence-label { padding: 3px 1px; font-size: 0.625rem; text-align: center; }
+}
+
 /* Survol : cases du mois en clair, toute case ou colonne horaire en sombre (rendu v6). Réservé aux
    pointeurs qui survolent : au toucher, FullCalendar 7 laisse un `:hover` collé après un tap. */
 .cosmo-fc-day { transition: background-color 0.3s ease; }

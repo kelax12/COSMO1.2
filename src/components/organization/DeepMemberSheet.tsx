@@ -18,8 +18,8 @@ interface DeepMemberSheetProps {
 
 /**
  * La fiche membre nommée par `?member=`, hors Pyramide et Membres. Mêmes
- * droits que l'annuaire : insights et agenda pour un supérieur, jamais de
- * déplacement (la hiérarchie ne se modifie que dans la pyramide).
+ * droits que l'annuaire : insights et agenda pour un supérieur, son propre
+ * agenda pour chacun (il y déclare ses absences), jamais de déplacement (la hiérarchie ne se modifie que dans la pyramide).
  */
 const DeepMemberSheet = ({ orgId, memberId, tab, members, currentUserId, isAdmin, onClose }: DeepMemberSheetProps) => {
   const { data: teams = [] } = useOrgTeams(orgId);
@@ -40,7 +40,8 @@ const DeepMemberSheet = ({ orgId, memberId, tab, members, currentUserId, isAdmin
   }, [missing, onClose]);
 
   if (!member) return null;
-  const above = member.userId !== currentUserId && (isAdmin || mySubtree.has(member.userId));
+  const isMe = member.userId === currentUserId;
+  const above = !isMe && (isAdmin || mySubtree.has(member.userId));
 
   return (
     <MemberSheet
@@ -52,7 +53,7 @@ const DeepMemberSheet = ({ orgId, memberId, tab, members, currentUserId, isAdmin
       canMove={false}
       canAddUnder={false}
       canSeeInsights={above}
-      canSeeAgenda={above}
+      canSeeAgenda={above || isMe}
       initialTab={tab}
       onClose={onClose}
       onMove={() => {}}
