@@ -81,7 +81,7 @@ function readOrSeed<T>(key: string, seed: T): T {
 
 export class LocalStorageTeamProjectsRepository implements ITeamProjectsRepository {
   private getProjectsArray(): TeamProject[] {
-    return readOrSeed<TeamProject[]>(TEAM_PROJECTS_STORAGE_KEY, localizeSeed(DEMO_PROJECTS, { en: DEMO_PROJECTS_EN }));
+    return readOrSeed<TeamProject[]>(TEAM_PROJECTS_STORAGE_KEY, healthPoints.withSeedHealth(localizeSeed(DEMO_PROJECTS, { en: DEMO_PROJECTS_EN })));
   }
   private saveProjects(p: TeamProject[]): void {
     writeJsonOrThrow(TEAM_PROJECTS_STORAGE_KEY, p);

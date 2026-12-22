@@ -42,7 +42,11 @@ const openProject = async (name: string) => {
 const discussionTab = () => screen.findByRole('tab', { name: new RegExp(`^${portfolio.t('attention.tab.discussion')}`) });
 const publish = async (name: string) => {
   fireEvent.click(await screen.findByRole('button', { name: portfolio.t('attention.checkinAction') }));
+  // Un seul des deux : le formulaire remplace le bouton, et reçoit le focus.
+  expect(screen.queryByRole('button', { name: portfolio.t('attention.checkinAction') })).toBeNull();
   const form = screen.getByRole('form', { name: portfolio.t('attention.checkinAria', { name }) });
+  expect(form.contains(document.activeElement)).toBe(true);
+  expect(form.textContent).not.toContain('..');
   fireEvent.click(within(form).getByRole('radio', { name: portfolio.t('health.at_risk') }));
   // L'historique répond avant la publication, comme pour une personne.
   await new Promise((r) => setTimeout(r, 50));
@@ -55,11 +59,11 @@ const storedNote = (name: string) =>
 
 describe('historique disponible', () => {
   it('le point publié entre dans la frise, sans ligne de faits dans la note', async () => {
-    await openProject('Refonte du site');
-    await publish('Refonte du site');
+    await openProject('Application mobile');
+    await publish('Application mobile');
     const frise = await screen.findByRole('list', { name: portfolio.t('lotSante.history') });
     expect(within(frise).getByText(portfolio.t('health.at_risk'))).toBeTruthy();
-    expect(storedNote('Refonte du site').healthNote).toBeNull();
+    expect(storedNote('Application mobile').healthNote).toBeNull();
   });
 
   it('une semaine sans point se dit en toutes lettres', async () => {
@@ -77,6 +81,20 @@ describe('historique disponible', () => {
   });
 });
 
+describe('portefeuille', () => {
+  it('la démo montre des santés variées, un projet sans point, et aucune commande en plus sur une ligne', async () => {
+    renderApp(
+      <TeamProjectsTab orgId={ORG_ID} members={members} currentUserId={session.userId} canEditDependencies={false} isAdmin />,
+      { route: '/entreprise/projects' },
+    );
+    const table = within(await screen.findByRole('table', { name: portfolio.t('tableAria') }));
+    for (const key of ['health.on_track', 'health.at_risk', 'health.off_track', 'attention.undeclared', 'lotSante.checkinDue']) {
+      expect(table.getAllByText(portfolio.t(key)).length).toBeGreaterThan(0);
+    }
+    expect(table.queryByRole('button', { name: portfolio.t('attention.checkinAction') })).toBeNull();
+  });
+});
+
 describe('migration 274 non appliquée', () => {
   beforeEach(() => {
     vi.spyOn(LocalStorageTeamProjectsRepository.prototype, 'getProjectHealthPoints').mockResolvedValue(null as never);
@@ -85,10 +103,10 @@ describe('migration 274 non appliquée', () => {
 
   it('ni frise ni repère, aucune écriture de lecture, et la note garde ses faits datés', async () => {
     const markRead = vi.spyOn(LocalStorageProjectMessagesRepository.prototype, 'markRead');
-    await openProject('Refonte du site');
-    await publish('Refonte du site');
+    await openProject('Application mobile');
+    await publish('Application mobile');
     expect(screen.queryByText(portfolio.t('lotSante.history'))).toBeNull();
-    expect(storedNote('Refonte du site').healthNote).toBeTruthy();
+    expect(storedNote('Application mobile').healthNote).toBeTruthy();
     const tab = await discussionTab();
     expect(tab.textContent).toBe(portfolio.t('attention.tab.discussion'));
     fireEvent.click(tab);

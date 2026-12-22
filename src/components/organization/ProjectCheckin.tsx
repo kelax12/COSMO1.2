@@ -5,7 +5,7 @@
 // CHANGEMENTS (mig. 190) : la note commence alors par les faits datés, pour que
 // deux points de semaines différentes diffèrent toujours.
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { format, parseISO } from 'date-fns';
 import { getDateLocale } from '@/i18n/format';
 import {
@@ -21,16 +21,22 @@ interface ProjectCheckinProps {
   project: TeamProject;
   facts: ProjectFacts;
   onClose: () => void;
+  /** Ouvert par un bouton qui disparaît : le focus suit dans le formulaire. */
+  focusOnOpen?: boolean;
   /** Proposé depuis la liste, où le statut n'a pas d'autre commande. */
   onMarkDone?: () => void;
 }
 
-const ProjectCheckin = ({ project, facts, onClose, onMarkDone }: ProjectCheckinProps) => {
+const ProjectCheckin = ({ project, facts, onClose, focusOnOpen, onMarkDone }: ProjectCheckinProps) => {
   const { t: pf, tp } = useT('portfolio');
   const update = useUpdateTeamProject(project.orgId);
   const { data: history } = useProjectHealthPoints(project.id);
   const [health, setHealth] = useState<TeamProjectHealth | ''>(project.health ?? '');
   const [comment, setComment] = useState('');
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (focusOnOpen) formRef.current?.querySelector<HTMLButtonElement>('[role="radio"]')?.focus();
+  }, [focusOnOpen]);
   const shortDate = (d: Date) => format(d, 'd MMM', { locale: getDateLocale() });
 
   const factsLine = pf('attention.factsLine', {
@@ -39,10 +45,11 @@ const ProjectCheckin = ({ project, facts, onClose, onMarkDone }: ProjectCheckinP
       tp('attention.overdue', facts.overdue),
       tp('attention.doneLately', facts.doneLately),
       project.dueDate
-        ? pf('dueOn', { date: shortDate(parseISO(project.dueDate)) })
-        : pf('attention.endUnset'),
+        ? pf('lotSante.factsDue', { date: shortDate(parseISO(project.dueDate)) })
+        : pf('lotSante.factsEndUnset'),
     ].join(', '),
-  });
+  // Un mois abrégé finit déjà par un point (« janv. »).
+  }).replace(/\.\.$/, '.');
 
   const publish = () => {
     if (!health) return;
@@ -52,6 +59,7 @@ const ProjectCheckin = ({ project, facts, onClose, onMarkDone }: ProjectCheckinP
 
   return (
     <form
+      ref={formRef}
       aria-label={pf('attention.checkinAria', { name: project.name })}
       onSubmit={(e) => { e.preventDefault(); publish(); }}
       className="space-y-2.5 whitespace-normal text-left"

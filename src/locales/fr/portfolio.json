@@ -544,6 +544,9 @@
     "notRestored_other": "{{count}} tâches non rétablies"
   },
   "lotSante": {
+    "factsDue": "fin {{date}}",
+    "factsEndUnset": "fin à fixer",
+    "checkinDue": "Point attendu",
     "okrHealthAria": "Santé de l'objectif {{title}} : {{health}}. Modifier",
     "declaredOn": "Déclarée le {{date}}",
     "history": "Historique de santé",
