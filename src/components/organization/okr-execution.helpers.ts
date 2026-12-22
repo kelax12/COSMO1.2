@@ -77,6 +77,22 @@ export function okrRatioPercent(
   return totalWeight > 0 ? Math.round((weighted / totalWeight) * 100) : 0;
 }
 
+/** Ce qu'il faut, en plus des KR, pour chiffrer un OKR : ses projets reliés. */
+export interface OkrExec {
+  links: KRProjectLink[];
+  statsById: Map<string, TeamProjectTaskStats>;
+}
+
+/**
+ * Moyenne (%) d'une liste d'OKR : la moyenne des chiffres affichés par leurs
+ * cartes, chaque objectif comptant une fois. 0 sans objectif.
+ */
+export function averageOkrPercent(okrs: readonly TeamOKR[], exec: OkrExec): number {
+  if (okrs.length === 0) return 0;
+  const sum = okrs.reduce((s, o) => s + okrRatioPercent(o.keyResults, exec.links, exec.statsById), 0);
+  return Math.round(sum / okrs.length);
+}
+
 /**
  * Objectifs auxquels `okr` peut contribuer : pas lui-même, ni un de ses
  * descendants (la base refuse le cycle, `okr_parent_cycle`, autant ne pas le

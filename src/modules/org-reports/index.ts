@@ -15,6 +15,7 @@ export type {
 } from './types';
 export type { IOrgReportsRepository } from './repository';
 export { orgReportKeys, MAX_REPORT_DAYS } from './constants';
+export { buildDayPayload, withLiveDay, type DaySources } from './build-day';
 export {
   aggregateReports,
   groupTasksByProject,
@@ -23,7 +24,6 @@ export {
   normalizePayload,
   periodBounds,
   shiftPeriod,
-  lastReportDay,
   addDays,
   toDayKey,
   fromDayKey,

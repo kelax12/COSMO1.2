@@ -11,7 +11,7 @@ import {
   type UpdateTeamTaskInput,
 } from '@/modules/team-projects';
 import { useTeamOKRs } from '@/modules/team-okrs';
-import { useOrgTeams } from '@/modules/org-teams';
+import { useOrgTeams, useOrgTeamMembers } from '@/modules/org-teams';
 import { useUpcomingEvents } from '@/modules/events';
 import { useOrgNotifications, type OrgMember } from '@/modules/organizations';
 import { sortOpenTasks, sumEstimatedTime } from './team-projects.helpers';
@@ -81,7 +81,9 @@ const MyWorkTab = ({ orgId, members, currentUserId, canEditDependencies }: MyWor
   // l'une ou l'autre change (la session peut arriver après le premier rendu).
   // Sans disposition enregistrée : le modèle du rôle (admin, chef d'équipe, membre).
   const roleIsAdmin = members.find((m) => m.userId === currentUserId)?.role === 'admin';
-  const roleTemplateId = templateForRole(roleIsAdmin);
+  const { data: teamMembers = [], isLoading: loadingTeamMembers } = useOrgTeamMembers(orgId);
+  const leadsTeam = teamMembers.some((m) => m.userId === me && m.isLead);
+  const roleTemplateId = templateForRole(roleIsAdmin, leadsTeam);
   const roleTemplate = TEMPLATES[roleTemplateId];
   const [layout, setLayout] = useState<PlacedWidget[]>(() => loadLayout(orgId, me, roleTemplate));
   useEffect(() => { setLayout(loadLayout(orgId, me, roleTemplate)); }, [orgId, me, roleTemplate]);
@@ -177,33 +179,21 @@ const MyWorkTab = ({ orgId, members, currentUserId, canEditDependencies }: MyWor
 
   const toggleComplete = (task: TeamTask) =>
     updateTask.mutate({ taskId: task.id, input: { completed: !task.completed } });
-  // Validation sur place (maquette 2 B) : `completed` et `status` sont
-  // synchronisés côté serveur (mig. 091), on écrit les deux pour l'optimiste.
-  const approve = (task: TeamTask) =>
-    updateTask.mutate({ taskId: task.id, input: { completed: true, status: 'done' } });
   const postpone = (task: TeamTask) =>
     updateTask.mutate({ taskId: task.id, input: { deadline: postponedDeadline(task.deadline) } });
-  const sendBack = (task: TeamTask) =>
-    updateTask.mutate({ taskId: task.id, input: { status: 'in_progress' } });
   const modalUpdate = (taskId: string, input: UpdateTeamTaskInput) =>
     updateTask.mutateAsync({ taskId, input });
 
   // Premier chargement : ne RIEN affirmer. Sans ce garde, l'écran annonçait
   // « Aucune tâche » et une synthèse à 0 % le temps du fetch, et la checklist
   // montrait ses 5 étapes non faites à un admin qui les avait toutes faites.
-  if (loadingProjects || (loadingMine && !!me) || loadingOkrs || loadingTeams) {
+  if ([loadingProjects, loadingMine && !!me, loadingOkrs, loadingTeams, loadingTeamMembers].some(Boolean)) {
     return <MyWorkSkeleton label={tOrgAdmin('myWork.loading')} />;
   }
 
   return (
     <div className="space-y-5">
       {mine.length >= TEAM_TASKS_READ_LIMIT && <TruncatedDataNotice limit={TEAM_TASKS_READ_LIMIT} />}
-      {(showChecklist || showNewcomerHints) && (
-        <Suspense fallback={null}>
-          <MyWorkStartHints steps={startSteps} showChecklist={showChecklist} showNewcomerHints={showNewcomerHints} />
-        </Suspense>
-      )}
-
       <Suspense fallback={<MyWorkSkeleton label={tOrgAdmin('myWork.loading')} />}>
         <MyWorkSections
           orgId={orgId}
@@ -227,12 +217,16 @@ const MyWorkTab = ({ orgId, members, currentUserId, canEditDependencies }: MyWor
           nextDeadline={nextDeadline}
           onToggle={toggleComplete}
           onOpenTask={setEditingTask}
-          onApprove={approve}
-          onSendBack={sendBack}
+          hints={(showChecklist || showNewcomerHints) && (
+            <Suspense fallback={null}>
+              <MyWorkStartHints steps={startSteps} showChecklist={showChecklist} showNewcomerHints={showNewcomerHints} />
+            </Suspense>
+          )}
           layout={layout}
           onLayoutChange={changeLayout}
           onPostpone={postpone}
           teamOpen={teamOpen}
+          teamMembers={teamMembers}
           roleTemplate={roleTemplateId}
         />
       </Suspense>

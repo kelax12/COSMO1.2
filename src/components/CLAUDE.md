@@ -24,6 +24,7 @@ Règles transversales : [`CLAUDE.md`](../../CLAUDE.md).
 
 - ✅ Registre `organization/apercu-widgets.ts`, modèles par rôle `apercu-templates.ts`, grille `ApercuWidgetGrid`. Disposition en `localStorage` (`cosmo_apercu_layout_v1:<org>:<user>`) : une préférence ; la perdre rend le modèle par défaut.
 - ✅ Chaque widget passe par `WidgetShell` (`section` nommée par son titre : les e2e la cherchent par `getByRole('region')`). En édition : contenu `inert`, flèches et formats au clavier.
+- ✅ « À décider » (`organization/ApercuDecisions`) n'est PAS un widget : toujours au-dessus de la grille. Liste et compte d'une seule fonction, `useApercuDecisions` (`apercu-decisions.hooks.ts`, règle pure `listDecisions`) : ❌ recompter ailleurs.
 - ⚠️ `AddWidgetPage` et `TemplatePicker` pèsent dans le chunk `OrganizationPage` (plafonné) : les charger en `lazy`.
 
 ## Animations

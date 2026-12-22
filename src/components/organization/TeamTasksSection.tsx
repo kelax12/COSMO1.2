@@ -5,6 +5,7 @@ import { ListChecks } from 'lucide-react';
 import type { OrgMember } from '@/modules/organizations';
 import type { TeamProject, TeamTask } from '@/modules/team-projects';
 import MemberAvatar from './MemberAvatar';
+import { projectColorHex } from './team-projects.helpers';
 import { useT } from '@/i18n/useT';
 
 /** Tâches listées avant « Voir plus » : la page reste une vue d'ensemble. */
@@ -79,7 +80,7 @@ const TeamTasksSection = ({ tasks, projects, members, sectionLabelClass, rowClas
             return (
               <li key={task.id}>
                 <button type="button" onClick={() => openTask(task.id)} className={`${rowClass} w-full text-left`}>
-                  <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: project?.color }} aria-hidden="true" />
+                  <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: project && projectColorHex(project.color) }} aria-hidden="true" />
                   <span className="flex-1 min-w-0">
                     <span className="block truncate text-[15px] font-medium text-[rgb(var(--color-text-primary))]">{task.name}</span>
                     {project && <span className="block truncate text-xs text-[rgb(var(--color-text-muted))]">{project.name}</span>}

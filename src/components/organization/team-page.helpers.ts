@@ -6,7 +6,7 @@ import { parseISO, isValid, startOfDay, subDays } from 'date-fns';
 import type { OrgTeam, OrgTeamMember } from '@/modules/org-teams';
 import type { TeamProject, TeamTask } from '@/modules/team-projects';
 import type { TeamOKR } from '@/modules/team-okrs';
-import { okrProgress } from './team-stats.helpers';
+import { averageOkrPercent, type OkrExec } from './okr-execution.helpers';
 
 /** Fenêtre des statistiques d'équipe, en jours. */
 export const TEAM_STATS_WINDOW_DAYS = 30;
@@ -47,9 +47,8 @@ export function teamOkrsOf(team: Pick<OrgTeam, 'id'>, okrs: TeamOKR[]): TeamOKR[
 }
 
 /** Avancement moyen des OKR, en pourcentage entier ; `null` sans OKR. */
-export function averageOkrProgress(okrs: TeamOKR[]): number | null {
-  if (okrs.length === 0) return null;
-  return Math.round((okrs.reduce((s, o) => s + okrProgress(o), 0) / okrs.length) * 100);
+export function averageOkrProgress(okrs: TeamOKR[], exec: OkrExec): number | null {
+  return okrs.length === 0 ? null : averageOkrPercent(okrs, exec);
 }
 
 /**

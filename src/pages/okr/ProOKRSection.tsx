@@ -2,7 +2,8 @@ import React from 'react';
 import { useNavigate } from 'react-router';
 import { Briefcase, ArrowUpRight } from 'lucide-react';
 import type { TeamOKR } from '@/modules/team-okrs';
-import { okrProgress, krProgress } from '@/components/organization/team-stats.helpers';
+import { effectiveKrRatio, okrRatioPercent } from '@/components/organization/okr-execution.helpers';
+import { useOkrExecution } from '@/components/organization/use-okr-execution';
 import { buildOrgLink } from '@/components/organization/deep-link.helpers';
 import { useT } from '@/i18n/useT';
 import { isMyTeamKR } from './pro-okrs';
@@ -25,7 +26,6 @@ interface ProOKRSectionProps {
  */
 const ProOKRSection: React.FC<ProOKRSectionProps> = ({ okrs, orgNames, userId, onSelectOrg }) => {
   const { t } = useT('okr');
-  const navigate = useNavigate();
   if (okrs.length === 0) return null;
 
   return (
@@ -40,11 +40,26 @@ const ProOKRSection: React.FC<ProOKRSectionProps> = ({ okrs, orgNames, userId, o
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {okrs.map((okr) => {
-          const pct = Math.round(okrProgress(okr) * 100);
-          return (
+        {okrs.map((okr) => (
+          <ProOKRCard key={okr.id} okr={okr} orgName={orgNames[okr.orgId]} userId={userId} onSelectOrg={onSelectOrg} />
+        ))}
+      </div>
+    </section>
+  );
+};
+
+const ProOKRCard = ({ okr, orgName, userId, onSelectOrg }: {
+  okr: ProOKRSectionProps['okrs'][number];
+  orgName: string;
+  userId: string;
+  onSelectOrg: ProOKRSectionProps['onSelectOrg'];
+}) => {
+  const { t } = useT('okr');
+  const navigate = useNavigate();
+  const exec = useOkrExecution(okr.orgId);
+  const pct = okrRatioPercent(okr.keyResults, exec.links, exec.statsById);
+  return (
             <button
-              key={okr.id}
               type="button"
               onClick={() => { onSelectOrg(okr.orgId); navigate(buildOrgLink('okr', { okr: okr.id })); }}
               className="group text-left rounded-xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] p-4 hover:bg-[rgb(var(--color-hover))] transition-colors"
@@ -53,7 +68,7 @@ const ProOKRSection: React.FC<ProOKRSectionProps> = ({ okrs, orgNames, userId, o
                 <div className="min-w-0">
                   <span className="inline-flex items-center gap-1 text-label mb-1 text-[rgb(var(--color-text-muted))]">
                     <Briefcase size={11} aria-hidden="true" />
-                    {orgNames[okr.orgId]}
+                    {orgName}
                   </span>
                   <h3 className="font-semibold text-[rgb(var(--color-text-primary))] truncate">{okr.title}</h3>
                 </div>
@@ -84,17 +99,13 @@ const ProOKRSection: React.FC<ProOKRSectionProps> = ({ okrs, orgNames, userId, o
                         </span>
                       )}
                       <span className="tabular-nums text-[rgb(var(--color-text-secondary))]">
-                        {Math.round(krProgress(kr) * 100)}%
+                        {Math.round(effectiveKrRatio(kr, exec.links, exec.statsById) * 100)}%
                       </span>
                     </li>
                   );
                 })}
               </ul>
             </button>
-          );
-        })}
-      </div>
-    </section>
   );
 };
 

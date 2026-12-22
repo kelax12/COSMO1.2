@@ -28,7 +28,6 @@ export const TEMPLATES: Record<TemplateId, readonly PlacedWidget[]> = {
   ],
   manager: [
     { id: 'kpi', size: 'large' },
-    { id: 'waiting', size: 'medium' },
     { id: 'teamLoad', size: 'medium' },
     { id: 'teamOverdue', size: 'medium' },
     { id: 'waitingOn', size: 'medium' },
@@ -48,14 +47,14 @@ export const TEMPLATES: Record<TemplateId, readonly PlacedWidget[]> = {
     { id: 'unassigned', size: 'small' },
     { id: 'invitations', size: 'small' },
     { id: 'orgEvents', size: 'small' },
-    { id: 'waiting', size: 'small' },
     { id: 'note', size: 'small' },
   ],
 };
 
 /**
- * Le modèle d'arrivée : admin, sinon membre. Encadrer quelqu'un ne choisit plus
- * de modèle (mig. 229) ; « manager » reste proposé dans le choix des modèles.
+ * Le modèle d'arrivée : admin, sinon responsable d'au moins une équipe
+ * (`isLead`, mig. 107 ; `managerId` dort), sinon membre. Il ne vaut que sans
+ * disposition enregistrée (`loadLayout`).
  */
-export const templateForRole = (isAdmin: boolean): TemplateId =>
-  isAdmin ? 'admin' : 'member';
+export const templateForRole = (isAdmin: boolean, leadsTeam = false): TemplateId =>
+  isAdmin ? 'admin' : leadsTeam ? 'manager' : 'member';

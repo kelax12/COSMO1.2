@@ -10,6 +10,7 @@ import { useT } from '@/i18n/useT';
 import { deadlineDayKey } from '@/lib/deadline';
 import type { WidgetSize } from './apercu-widgets';
 import type { MemberLoad, OkrRow, OverdueGroup } from './apercu-team.helpers';
+import { workloadTone } from './my-work.helpers';
 import { formatDuration } from './team-projects.helpers';
 import { WidgetEmpty, WidgetShell } from './WidgetShell';
 import { TONE_BADGE, TONE_TEXT, lateDays, usePager, type WidgetTone } from './widget-shell.helpers';
@@ -44,7 +45,8 @@ const Initials = ({ name }: { name: string }) => (
 
 /* ─────────────────────────── Charge de l'équipe ────────────────────── */
 
-const loadTone = (percent: number): WidgetTone => (percent > 100 ? 'danger' : percent > 80 ? 'warning' : percent > 0 ? 'success' : 'neutral');
+const LOAD_TONE = { over: 'danger', high: 'warning', normal: 'success' } as const;
+const loadTone = (percent: number): WidgetTone => (percent > 0 ? LOAD_TONE[workloadTone(percent)] : 'neutral');
 
 export const TeamLoadWidget = ({ size, loads, onSeeAll }: { size: WidgetSize; loads: MemberLoad[]; onSeeAll: () => void }) => {
   const { t } = useT('orgAdmin');
@@ -147,10 +149,6 @@ export const TeamOverdueWidget = ({ size, groups, onOpenTask }: { size: WidgetSi
 const OKR_PICK_KEY = 'cosmo_apercu_okr_pick_v1';
 const ALL = 'all';
 
-const krPercent = (kr: { completed: boolean; currentValue: number; targetValue: number }) => (
-  kr.completed ? 100 : kr.targetValue > 0 ? Math.min(100, Math.max(0, Math.round((kr.currentValue / kr.targetValue) * 100))) : 0
-);
-
 /**
  * OKR : un menu déroulant à côté du titre choisit ce qu'on voit,
  * « Tous les OKR » ou UN objectif (ses résultats clés un par un). Le choix
@@ -212,7 +210,7 @@ export const OkrsWidget = ({ size, rows, onOpen }: {
           {krs.length === 0 ? <WidgetEmpty>{t('apercu.widgets.t.noKrs')}</WidgetEmpty> : (
             <ul className="space-y-3">
               {krPager.slice.map((kr) => {
-                const percent = krPercent(kr);
+                const percent = picked.krPercent[kr.id] ?? 0;
                 const tone: WidgetTone = percent >= 70 ? 'success' : percent >= 35 ? 'accent' : 'warning';
                 return (
                   <li key={kr.id}>

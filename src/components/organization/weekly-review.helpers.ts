@@ -13,7 +13,8 @@
 import { startOfWeek, subWeeks, parseISO, isValid } from 'date-fns';
 import type { TeamTask, TeamTaskActivity } from '@/modules/team-projects';
 import type { OrgMember } from '@/modules/organizations';
-import { isOverdue, memberWorkload, workloadTone, type MemberWorkload } from './team-stats.helpers';
+import { isOverdue, memberWorkload, type MemberWorkload } from './team-stats.helpers';
+import { workloadTone } from './my-work.helpers';
 
 /** Une revue ne propose pas quarante décisions : au-delà, on ne décide plus. */
 const MAX_ARBITRATIONS = 10;
@@ -35,7 +36,7 @@ export interface WeeklyReview {
   velocityChange: number | null;
   /** Tâches dont la deadline a été repoussée dans la fenêtre. */
   slipped: SlippedTask[];
-  /** Membres au-dessus de 1,5× la médiane de l'équipe. */
+  /** Membres dont la semaine dépasse 35 h (`workloadTone`). */
   overloaded: MemberWorkload[];
   /** Tâches en retard non terminées, les plus anciennes d'abord. */
   needsArbitration: TeamTask[];
@@ -67,24 +68,15 @@ const parse = (s: string | null | undefined): Date | null => {
 };
 
 /**
- * Terminées dans [start, end[ — lues dans le JOURNAL (transition vers `done`),
- * comme le fil de l'Aperçu : une seule source pour « ce qui s'est passé »
- * (cohérence globale). Une tâche terminée deux fois compte à sa
- * DERNIÈRE complétion, une seule fois.
+ * Terminées dans [start, end[ : tâches aujourd'hui terminées, datées par
+ * `completedAt`. MÊME définition que les Rapports (mig. 202) et les
+ * Statistiques : une tâche rouverte ne compte plus.
  */
-const completedBetween = (activity: TeamTaskActivity[], start: Date, end: Date): number => {
-  const lastDone = new Map<string, Date>();
-  for (const e of activity) {
-    if (e.field !== 'status' || e.newValue !== 'done') continue;
-    const d = parse(e.createdAt);
-    if (!d) continue;
-    const prev = lastDone.get(e.taskId);
-    if (!prev || d > prev) lastDone.set(e.taskId, d);
-  }
-  let n = 0;
-  for (const d of lastDone.values()) if (d >= start && d < end) n++;
-  return n;
-};
+const completedBetween = (tasks: TeamTask[], start: Date, end: Date): number =>
+  tasks.filter((t) => {
+    const d = t.completed ? parse(t.completedAt) : null;
+    return !!d && d >= start && d < end;
+  }).length;
 
 /**
  * Une entrée du journal est-elle un REPORT d'échéance ?
@@ -117,8 +109,8 @@ export function buildWeeklyReview(
 ): WeeklyReview {
   const { thisWeekStart, lastWeekStart } = reviewWindow(now);
 
-  const completedThisWeek = completedBetween(activity, thisWeekStart, now);
-  const completedLastWeek = completedBetween(activity, lastWeekStart, thisWeekStart);
+  const completedThisWeek = completedBetween(tasks, thisWeekStart, now);
+  const completedLastWeek = completedBetween(tasks, lastWeekStart, thisWeekStart);
 
   // ─── 2. Ce qui a dérapé ────────────────────────────────────────────
   // Une tâche reportée trois fois est UN dérapage, pas trois : on ne garde que
@@ -147,7 +139,7 @@ export function buildWeeklyReview(
 
   // ─── 3. Qui est en tension ─────────────────────────────────────────
   const overloaded = memberWorkload(tasks, members, now).filter(
-    (m) => workloadTone(m.loadRatio) === 'over',
+    (m) => workloadTone(m.loadPercent) === 'over',
   );
 
   // ─── 4. Arbitrages ─────────────────────────────────────────────────

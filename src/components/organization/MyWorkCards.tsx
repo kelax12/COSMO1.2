@@ -2,18 +2,17 @@ import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import { format, parseISO } from 'date-fns';
 import { getDateLocale } from '@/i18n/format';
-import { Check, ChevronRight, ListChecks, ListTodo, CircleCheckBig, Pin, PinOff, Undo2 } from 'lucide-react';
+import { Check, ChevronRight, ListChecks, ListTodo, Pin, PinOff } from 'lucide-react';
 import type { TeamProject, TeamTask } from '@/modules/team-projects';
-import type { OrgMember, OrgNotification } from '@/modules/organizations';
+import type { OrgMember } from '@/modules/organizations';
 import { useT } from '@/i18n/useT';
 import TouchTarget from '@/components/mobile/TouchTarget';
 import { TAP_AREA_44_Y } from '@/components/mobile/tap-area';
 import { buildOrgLink } from './deep-link.helpers';
 import { projectColor, PRIORITY_META, priorityLabelOf, formatDuration } from './team-projects.helpers';
-import { projectElapsed, type BlockingEntry, type Horizon, type MyKeyResult, type MyProjectSummary } from './my-work.helpers';
+import { projectElapsed, type Horizon, type MyKeyResult, type MyProjectSummary } from './my-work.helpers';
 import { useOrgPins } from './org-pins';
 import TaskSelectCheckbox from './TaskSelectCheckbox';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 // Cartes de l'Aperçu entreprise (audit). Les dérivations sont
 // dans `my-work.helpers.ts` ; ce fichier ne fait que peindre.
@@ -22,7 +21,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 // plus neuf cartes empilées (comme l'accueil perso). Desktop inchangé.
 export const CARD = 'min-w-0 rounded-2xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] p-4 max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:px-0 max-md:py-2';
 export const TITLE = 'text-sm font-bold text-[rgb(var(--color-text-primary))]';
-const firstName = (name: string) => name.split(' ')[0];
 const shortDate = (iso: string) => format(parseISO(iso), 'd MMM', { locale: getDateLocale() });
 
 const initials = (name: string) =>
@@ -49,179 +47,6 @@ export const TaskLink = ({ onClick, children }: { onClick: () => void; children:
     {children}
   </button>
 );
-
-// ─── En attente de moi ──────────────────────────────────────────────
-
-interface WaitingProps {
-  reviews: TeamTask[];
-  mentions: { notification: OrgNotification; task: TeamTask }[];
-  blocking: BlockingEntry[];
-  members: OrgMember[];
-  onOpenTask: (task: TeamTask) => void;
-  /** Valider une tâche rendue : elle passe à « terminée ». */
-  onApprove: (task: TeamTask) => void;
-  /** La renvoyer à son assigné : elle repasse « en cours ». */
-  onSendBack: (task: TeamTask) => void;
-  /** Petit et moyen formats : Valider et Renvoyer en icônes, libellé au survol. */
-  compact?: boolean;
-}
-
-/** Bouton icône seul : le libellé passe en infobulle (survol, focus) et en nom accessible. */
-const IconAction = ({ icon: Icon, hint, label, onClick, tone }: {
-  icon: typeof Check; hint: string; label: string; onClick: () => void; tone: 'approve' | 'neutral';
-}) => (
-  <Tooltip>
-    <TooltipTrigger asChild>
-      <button
-        type="button"
-        onClick={onClick}
-        aria-label={label}
-        className={`w-8 h-8 inline-flex items-center justify-center rounded-lg transition-colors ${TAP_AREA_44_Y} ${tone === 'approve'
-          ? 'text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/15'
-          : 'text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))]'}`}
-      >
-        <Icon size={16} aria-hidden="true" />
-      </button>
-    </TooltipTrigger>
-    <TooltipContent>{hint}</TooltipContent>
-  </Tooltip>
-);
-
-/**
- * « En attente de moi » : la première question d'un membre. Trois sources,
- * dans l'ordre où elles débloquent le plus de monde : ce qu'on me demande de
- * valider, là où l'on m'a cité, et les tâches d'autres qui attendent la mienne.
- *
- * Maquette 2 B : une validation se tranche SUR PLACE. Ouvrir la
- * tâche reste possible en cliquant son nom, pour qui veut relire avant.
- */
-export const WaitingForMeCard = ({ reviews, mentions, blocking, members, onOpenTask, onApprove, onSendBack, compact = false }: WaitingProps) => {
-  const { t: tOrgAdmin, tp: tpOrgAdmin } = useT('orgAdmin');
-  const fullName = (id: string) =>
-    members.find((x) => x.userId === id)?.displayName ?? tOrgAdmin('activity.someMember');
-  const memberName = (id: string) => firstName(fullName(id));
-  const total = reviews.length + mentions.length + blocking.length;
-
-  return (
-    <section className={CARD} aria-labelledby="waiting-for-me-title">
-      <div className="flex items-center justify-between gap-2 mb-2">
-        <h3 id="waiting-for-me-title" className={TITLE}>{tOrgAdmin('waiting.title')}</h3>
-        {total > 0 && (
-          <span className="text-label tabular-nums text-[rgb(var(--color-text-muted))]">
-            {total}
-          </span>
-        )}
-      </div>
-
-      {total === 0 ? (
-        <p className="flex items-center gap-2 text-xs text-[rgb(var(--color-text-muted))] py-2">
-          <CircleCheckBig size={15} className="text-emerald-500" aria-hidden="true" />
-          {tOrgAdmin('waiting.empty')}
-        </p>
-      ) : (
-        <div className="space-y-3">
-          {reviews.length > 0 && (
-            <div>
-              {/* Maquette 229 : casse normale, sans icône. */}
-              <p className="text-label font-semibold text-[rgb(var(--color-text-secondary))] mb-1">
-                {tpOrgAdmin('waiting.reviews', reviews.length)}
-              </p>
-              <ul className="space-y-1">
-                {reviews.map((task) => (
-                  <li key={task.id} className="rounded-lg flex items-center gap-2">
-                    <div className="flex-1 min-w-0">
-                      <TaskLink onClick={() => onOpenTask(task)}>
-                        {task.assigneeIds[0] && <MemberInitials name={fullName(task.assigneeIds[0])} />}
-                        <span className="flex-1 min-w-0 truncate text-sm text-[rgb(var(--color-text-primary))]">{task.name}</span>
-                        <span className="text-xs text-[rgb(var(--color-text-muted))] shrink-0 max-w-[40%] truncate">
-                          {task.assigneeIds.map(memberName).slice(0, 2).join(', ')}
-                        </span>
-                      </TaskLink>
-                    </div>
-                    {compact ? (
-                      <div className="flex gap-0.5 shrink-0">
-                        <IconAction icon={Check} tone="approve" hint={tOrgAdmin('apercu.review.approve')} label={tOrgAdmin('apercu.review.approveTask', { name: task.name })} onClick={() => onApprove(task)} />
-                        <IconAction icon={Undo2} tone="neutral" hint={tOrgAdmin('apercu.review.sendBack')} label={tOrgAdmin('apercu.review.sendBackTask', { name: task.name })} onClick={() => onSendBack(task)} />
-                      </div>
-                    ) : (
-                      <div className="flex gap-2 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => onApprove(task)}
-                          aria-label={tOrgAdmin('apercu.review.approveTask', { name: task.name })}
-                          className={`min-h-9 inline-flex items-center gap-1 px-3 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25 transition-colors ${TAP_AREA_44_Y}`}
-                        >
-                          <Check size={13} aria-hidden="true" /> {tOrgAdmin('apercu.review.approve')}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onSendBack(task)}
-                          aria-label={tOrgAdmin('apercu.review.sendBackTask', { name: task.name })}
-                          className={`min-h-9 inline-flex items-center gap-1 px-3 rounded-lg text-xs font-semibold border border-[rgb(var(--color-border))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))] transition-colors ${TAP_AREA_44_Y}`}
-                        >
-                          <Undo2 size={13} aria-hidden="true" /> {tOrgAdmin('apercu.review.sendBack')}
-                        </button>
-                      </div>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {mentions.length > 0 && (
-            <div>
-              <p className="text-label font-semibold text-[rgb(var(--color-text-secondary))] mb-1">
-                {tpOrgAdmin('waiting.mentions', mentions.length)}
-              </p>
-              <ul>
-                {mentions.map(({ notification, task }) => (
-                  <li key={notification.id}>
-                    <TaskLink onClick={() => onOpenTask(task)}>
-                      {notification.actorId && <MemberInitials name={fullName(notification.actorId)} />}
-                      <span className="flex-1 min-w-0 truncate text-sm text-[rgb(var(--color-text-primary))]">{task.name}</span>
-                      {notification.actorId && (
-                        <span className="text-xs text-[rgb(var(--color-text-muted))] shrink-0">
-                          {tOrgAdmin('waiting.mentionedBy', { name: memberName(notification.actorId) })}
-                        </span>
-                      )}
-                    </TaskLink>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {blocking.length > 0 && (
-            <div>
-              <p className="text-label font-semibold text-[rgb(var(--color-text-secondary))] mb-1">
-                {tpOrgAdmin('waiting.blocking', blocking.length)}
-              </p>
-              <ul>
-                {blocking.map(({ mine, waiting }) => {
-                  const people = [...new Set(waiting.flatMap((w) => w.assigneeIds))].map(memberName);
-                  return (
-                    <li key={mine.id}>
-                      <TaskLink onClick={() => onOpenTask(mine)}>
-                        <span className="flex-1 min-w-0 truncate text-sm text-[rgb(var(--color-text-primary))]">{mine.name}</span>
-                        {/* Maquette 237 : en gris ; le jaune signalait une urgence qui n'y est pas. */}
-                        <span className="text-xs text-[rgb(var(--color-text-secondary))] shrink-0 truncate max-w-[45%]">
-                          {people.length > 0
-                            ? tOrgAdmin('waiting.blockingPeople', { names: people.slice(0, 2).join(', ') })
-                            : tpOrgAdmin('waiting.blockingTasks', waiting.length)}
-                        </span>
-                      </TaskLink>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          )}
-        </div>
-      )}
-    </section>
-  );
-};
 
 // ─── Mes tâches, par horizon ────────────────────────────────────────
 

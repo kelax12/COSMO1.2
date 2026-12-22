@@ -59,6 +59,13 @@ describe('apercu-widgets', () => {
     expect(loadLayout('o2', 'u1')).toEqual(DEFAULT_LAYOUT);
   });
 
+  it('l’ancien widget « En attente de moi » tombe, le reste de la disposition est gardé', () => {
+    localStorage.setItem('cosmo_apercu_layout_v1:o3:u1', JSON.stringify([
+      { id: 'tasks', size: 'large' }, { id: 'waiting', size: 'medium' }, { id: 'agenda', size: 'small' },
+    ]));
+    expect(loadLayout('o3', 'u1')).toEqual([{ id: 'tasks', size: 'large' }, { id: 'agenda', size: 'small' }]);
+  });
+
   it('un aperçu vidé reste vide (choix de la personne)', () => {
     saveLayout('o1', 'u1', []);
     expect(loadLayout('o1', 'u1')).toEqual([]);

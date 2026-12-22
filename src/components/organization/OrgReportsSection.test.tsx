@@ -83,7 +83,6 @@ describe('OrgReportsSection, états de la période', () => {
 
   it('chiffre une journée figée : tâches, projets, OKR, événements et fiche par personne', async () => {
     const day = new Date();
-    day.setDate(day.getDate() - 1);
     day.setHours(10, 0, 0, 0);
     const key = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
     const who = members.find((m) => m.userId !== session.userId)!;

@@ -1,14 +1,12 @@
 import { format, parseISO } from 'date-fns';
 import {
-  AtSign, CalendarDays, Check, CircleCheckBig, ExternalLink, Hourglass, Lock, Undo2,
+  CalendarDays, Check, CircleCheckBig, ExternalLink,
 } from 'lucide-react';
 import type { CalendarEvent } from '@/modules/events';
 import type { TeamProject, TeamTask } from '@/modules/team-projects';
-import type { OrgMember, OrgNotification } from '@/modules/organizations';
 import { getDateLocale } from '@/i18n/format';
 import { useT } from '@/i18n/useT';
 import type { WidgetSize } from './apercu-widgets';
-import type { BlockingEntry } from './my-work.helpers';
 import { ItemAction, WidgetEmpty, WidgetShell } from './WidgetShell';
 import { TONE_BADGE, TONE_TEXT, usePager, lateDays, type WidgetTone } from './widget-shell.helpers';
 import { deadlineKind, type DeadlineKind } from './apercu-new-widgets.helpers';
@@ -16,7 +14,7 @@ import { deadlineDayKey } from '@/lib/deadline';
 
 /**
  * Formats petit et moyen des widgets « d'action » de l'Aperçu : chiffres
- * clés, en attente de moi, mes tâches, agenda. Le grand format reste la
+ * clés, mes tâches, agenda. Le grand format reste la
  * carte complète d'avant (`MyWorkCards`).
  *
  * Petit = un élément à la fois, avec son action et ‹ 1/N ›.
@@ -74,86 +72,6 @@ export const KpiCompact = (props: KpiTilesProps & { nextDeadline: TeamTask | nul
         <p className="mt-3 text-sm text-[rgb(var(--color-text-secondary))] truncate">
           {t('apercu.widgets.c.next', { date: shortDay(nextDeadline.deadline), name: nextDeadline.name })}
         </p>
-      )}
-    </WidgetShell>
-  );
-};
-
-/* ─────────────────────────── En attente de moi ─────────────────────── */
-
-interface WaitingCompactProps {
-  size: CompactSize;
-  reviews: TeamTask[];
-  mentions: { notification: OrgNotification; task: TeamTask }[];
-  blocking: BlockingEntry[];
-  members: OrgMember[];
-  onOpenTask: (task: TeamTask) => void;
-  onApprove: (task: TeamTask) => void;
-  onSendBack: (task: TeamTask) => void;
-}
-
-type WaitingItem =
-  | { kind: 'review'; task: TeamTask }
-  | { kind: 'mention'; task: TeamTask; actorId: string | null }
-  | { kind: 'blocking'; task: TeamTask; waiting: TeamTask[] };
-
-export const WaitingCompact = ({ size, reviews, mentions, blocking, members, onOpenTask, onApprove, onSendBack }: WaitingCompactProps) => {
-  const { t } = useT('orgAdmin');
-  const items: WaitingItem[] = [
-    ...reviews.map((task) => ({ kind: 'review' as const, task })),
-    ...mentions.map(({ notification, task }) => ({ kind: 'mention' as const, task, actorId: notification.actorId })),
-    ...blocking.map(({ mine, waiting }) => ({ kind: 'blocking' as const, task: mine, waiting })),
-  ];
-  const pager = usePager(items, perPage(size));
-  const nameOf = (id: string | null | undefined) =>
-    (id && members.find((m) => m.userId === id)?.displayName) || t('activity.someMember');
-  const tag: Record<WaitingItem['kind'], { label: string; tone: WidgetTone; Icon: typeof Hourglass }> = {
-    review: { label: t('apercu.widgets.c.kindReview'), tone: 'warning', Icon: Hourglass },
-    mention: { label: t('apercu.widgets.c.kindMention'), tone: 'accent', Icon: AtSign },
-    blocking: { label: t('apercu.widgets.c.kindBlocking'), tone: 'danger', Icon: Lock },
-  };
-
-  return (
-    <WidgetShell
-      icon={Hourglass}
-      title={t('apercu.widgets.names.waiting')}
-      count={items.length}
-      countTone={items.length > 0 ? 'warning' : 'neutral'}
-      pager={pager}
-    >
-      {items.length === 0 ? <WidgetEmpty>{t('apercu.widgets.c.nothingWaiting')}</WidgetEmpty> : (
-        <ul className="space-y-3">
-          {pager.slice.map((item) => {
-            const { label, tone } = tag[item.kind];
-            const who = item.kind === 'review' ? nameOf(item.task.assigneeIds[0])
-              : item.kind === 'mention' ? nameOf(item.actorId)
-                : t('apercu.widgets.c.blocks', { name: nameOf(item.waiting[0]?.assigneeIds[0]) });
-            return (
-              <li key={`${item.kind}-${item.task.id}`} className="min-w-0">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className={`shrink-0 px-2 py-0.5 rounded-md text-xs font-semibold ${TONE_BADGE[tone]}`}>{label}</span>
-                  <span className="truncate text-sm font-semibold text-[rgb(var(--color-text-primary))]">{item.task.name}</span>
-                </div>
-                <p className="mt-0.5 text-xs text-[rgb(var(--color-text-muted))] truncate">{who}</p>
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {item.kind === 'review' ? (
-                    <>
-                      <ItemAction primary icon={Check} label={t('apercu.widgets.c.approve')} onClick={() => onApprove(item.task)} />
-                      <ItemAction icon={Undo2} label={t('apercu.widgets.c.sendBack')} onClick={() => onSendBack(item.task)} />
-                    </>
-                  ) : (
-                    <ItemAction
-                      primary
-                      icon={item.kind === 'mention' ? AtSign : ExternalLink}
-                      label={item.kind === 'mention' ? t('apercu.widgets.c.reply') : t('apercu.widgets.c.open')}
-                      onClick={() => onOpenTask(item.task)}
-                    />
-                  )}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
       )}
     </WidgetShell>
   );

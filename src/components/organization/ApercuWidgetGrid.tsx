@@ -30,6 +30,11 @@ interface ApercuWidgetGridProps<Id extends string> {
   onChange: (next: PlacedOf<Id>[]) => void;
   /** Rend le contenu d'un widget ; `null` = rien à montrer pour l'instant. */
   renderWidget: (id: Id, size: WidgetSize) => ReactNode;
+  /**
+   * Widget sans contenu : absent hors édition ; en édition il reste, et se
+   * déplace (les flèches portent sur la disposition entière). Absent = tout est montré.
+   */
+  isEmpty?: (id: Id) => boolean;
   /** Modèle du rôle : recommandé dans le choix des modèles. Absent = pas de modèles. */
   roleTemplate?: TemplateId;
   /** Catalogue des widgets ; absent = celui de l'Aperçu entreprise. */
@@ -91,7 +96,7 @@ const INSTANT_DRAG_SNAP = { type: false } as unknown as InertiaOptions;
  * Un widget absent du catalogue (retiré en démo) ne se pose ni par un modèle
  * ni par la disposition.
  */
-const ApercuWidgetGrid = <Id extends string>({ layout: saved, onChange: save, renderWidget, roleTemplate, catalog, toolbarSlot }: ApercuWidgetGridProps<Id>) => {
+const ApercuWidgetGrid = <Id extends string>({ layout: saved, onChange: save, renderWidget, isEmpty, roleTemplate, catalog, toolbarSlot }: ApercuWidgetGridProps<Id>) => {
   const { t } = useT('orgAdmin');
   const { t: tCommon } = useT('common');
   const reduce = useReducedMotion() ?? false;
@@ -361,7 +366,7 @@ const ApercuWidgetGrid = <Id extends string>({ layout: saved, onChange: save, re
         ) : (
           <ul ref={gridRef} className="apercu-widget-grid relative z-0 isolate grid grid-cols-1 md:grid-cols-6 gap-5 items-stretch">
             <AnimatePresence mode="popLayout" initial={false}>
-              {layout.map((w, index) => {
+              {(editing || !isEmpty ? layout : layout.filter((w) => !isEmpty(w.id))).map((w, index) => {
                 const def = findDef(cat.defs, w.id);
                 const content = renderWidget(w.id, w.size);
                 const isDragged = dragged === w.id;

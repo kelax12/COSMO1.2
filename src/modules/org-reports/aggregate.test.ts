@@ -6,7 +6,6 @@ import {
   normalizePayload,
   periodBounds,
   shiftPeriod,
-  lastReportDay,
 } from './aggregate';
 import type { ActivityReportPayload, DailyActivityReport } from './types';
 
@@ -113,7 +112,4 @@ describe('périodes', () => {
     expect(shiftPeriod('day', '2026-03-01', -1)).toBe('2026-02-28');
   });
 
-  it('la dernière journée générée est hier', () => {
-    expect(lastReportDay(new Date(2026, 8, 28, 0, 30))).toBe('2026-09-27');
-  });
 });

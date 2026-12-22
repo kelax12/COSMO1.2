@@ -8,7 +8,12 @@ import {
 } from '@/modules/team-projects';
 import type { TeamOKR } from '@/modules/team-okrs';
 import type { OrgMember, OrgNotification } from '@/modules/organizations';
-import { MyKeyResultsCard, MyProjectsCard, WaitingForMeCard } from './MyWorkCards';
+import type { OrgTeamMember } from '@/modules/org-teams';
+import { useEmailInvitations } from '@/modules/organizations/governance.hooks';
+import { emptyWidgets } from './apercu-empty';
+import ApercuDecisions from './ApercuDecisions';
+import { useApercuDecisions } from './apercu-decisions.hooks';
+import { MyKeyResultsCard, MyProjectsCard } from './MyWorkCards';
 import { WaitingOnOthersCard, WeekLoadCard } from './MyWorkExtraCards';
 import { buildOrgEvents } from './org-events.helpers';
 import { useNavigate } from 'react-router';
@@ -26,10 +31,11 @@ import { recentItems } from './apercu-activity.helpers';
 import { MentionsWidget, NoteWidget } from './MyWorkSocialWidgets';
 import { OkrsWidget, TeamLoadWidget, TeamOverdueWidget } from './MyWorkTeamWidgets';
 import { InvitationsWidget, OrgHealthWidget, RiskProjectsWidget, UnassignedWidget } from './MyWorkAdminWidgets';
-import { isTaskOverdue, myTeam, okrRows, projectsByOverdue, riskyProjects as riskyProjectsOf, teamLoad as teamLoadOf, teamOverdue as teamOverdueOf, unassignedTasks } from './apercu-team.helpers';
+import { isTaskOverdue, myTeam, projectsByOverdue, riskyProjects as riskyProjectsOf, teamLoad as teamLoadOf, teamOverdue as teamOverdueOf, unassignedTasks } from './apercu-team.helpers';
 import { KpiStrip } from './MyWorkKpiStrip';
 import { AgendaEventsCard } from './MyWorkAgendaCard';
 import { useTeamTasksBulk } from './use-team-tasks-bulk';
+import { useCompanyOkrRows } from './use-okr-figures';
 import { TeamTasksBulkLayer } from './team-tasks-bulk.lazy';
 import {
   computeBlocking,
@@ -37,7 +43,6 @@ import {
   dependentIdsOf,
   myKeyResults,
   projectPeople,
-  reviewsForMe,
   summarizeMyProjects,
   unreadMentions,
   waitingOnOthers,
@@ -53,6 +58,8 @@ export interface MyWorkSectionsProps {
   mine: TeamTask[];
   upcoming: TeamTask[];
   createdInReview: TeamTask[];
+  /** Accueil (checklist, nouvel arrivant), placé SOUS « À décider ». */
+  hints?: ReactNode;
   /** Tâches ouvertes que j'ai créées (« J'attends quelqu'un »). */
   delegated: TeamTask[];
   activity: TeamTaskActivity[];
@@ -71,12 +78,12 @@ export interface MyWorkSectionsProps {
   nextDeadline: TeamTask | null;
   onToggle: (task: TeamTask) => void;
   onOpenTask: (task: TeamTask) => void;
-  onApprove: (task: TeamTask) => void;
-  onSendBack: (task: TeamTask) => void;
   /** Reporter d'un jour (widget « Mes échéances »). */
   onPostpone: (task: TeamTask) => void;
   /** Tâches ouvertes de l'organisation (widgets d'équipe et d'administration). */
   teamOpen: TeamTask[];
+  /** Appartenances d'équipe : « mon équipe » = celles dont je suis responsable. */
+  teamMembers: OrgTeamMember[];
   /** Modèle du rôle : recommandé dans le choix des modèles, remis par « Réinitialiser ». */
   roleTemplate: TemplateId;
   /** Disposition des widgets, tenue par `MyWorkTab` (préférence par personne). */
@@ -101,8 +108,8 @@ export interface MyWorkSectionsProps {
 const MyWorkSections = ({
   orgId, currentUserId, open, mine, upcoming, createdInReview, delegated,
   activity, deps, notifications, okrs, projects, members,
-  overdueCount, doneCount, nextDeadline, onToggle, onOpenTask, onApprove, onSendBack,
-  layout, onLayoutChange, agendaEvents, onPostpone, teamOpen, roleTemplate,
+  overdueCount, doneCount, nextDeadline, onToggle, onOpenTask, hints,
+  layout, onLayoutChange, agendaEvents, onPostpone, teamOpen, roleTemplate, teamMembers,
 }: MyWorkSectionsProps) => {
   const me = currentUserId ?? '';
   const catalog = useApercuCatalog();
@@ -146,7 +153,6 @@ const MyWorkSections = ({
   }, [known, byIds]);
 
   const blocking = useMemo(() => computeBlocking(open, deps, [...taskById.values()], me), [open, deps, taskById, me]);
-  const reviews = useMemo(() => reviewsForMe(createdInReview, me), [createdInReview, me]);
   const mentionRows = useMemo(
     () => mentions.flatMap((n) => {
       const task = taskById.get(n.taskId!);
@@ -175,15 +181,16 @@ const MyWorkSections = ({
   );
 
   const navigate = useNavigate();
-  const waitingCount = reviews.length + mentionRows.length + blocking.length;
+  // Le même nombre que le bloc « À décider » et la navigation.
+  const { count: waitingCount } = useApercuDecisions(orgId, currentUserId);
   const seeTasks = () => navigate(buildOrgLink('tasks'));
   const myTaskIdSet = useMemo(() => new Set(mine.map((t) => t.id)), [mine]);
 
   // Équipe et administration (modèles chef d'équipe / admin).
-  const team = useMemo(() => myTeam(members, me), [members, me]);
+  const team = useMemo(() => myTeam(members, me, teamMembers), [members, me, teamMembers]);
   const teamLoads = useMemo(() => teamLoadOf(team, teamOpen), [team, teamOpen]);
   const teamLate = useMemo(() => teamOverdueOf(team, teamOpen), [team, teamOpen]);
-  const companyOkrRows = useMemo(() => okrRows(okrs, false), [okrs]);
+  const companyOkrRows = useCompanyOkrRows(orgId, okrs);
   const risky = useMemo(() => riskyProjectsOf(projects, teamOpen), [projects, teamOpen]);
   const allProjects = useMemo(() => projectsByOverdue(projects, teamOpen), [projects, teamOpen]);
   const orphans = useMemo(() => unassignedTasks(teamOpen, activeProjectIds), [teamOpen, activeProjectIds]);
@@ -191,14 +198,12 @@ const MyWorkSections = ({
   const activeProjects = useMemo(() => projects.filter((p) => !p.archivedAt && !p.isTemplate), [projects]);
   const openOkr = (okrId: string) => navigate(buildOrgLink('okr', { okr: okrId }));
 
-
   /**
    * Formats petit et moyen (règle des maquettes) : la taille
    * change la présentation, jamais l'accès. Chaque élément garde son action,
    * le reste se parcourt avec ‹ 1/N ›. `undefined` = ce widget n'a pas de
    * rendu compact propre, on retombe sur la carte complète.
    */
-  const waitingProps = { reviews, mentions: mentionRows, blocking, members, onOpenTask, onApprove, onSendBack };
   const renderCompact = (id: WidgetId, size: 'small' | 'medium'): ReactNode | undefined => {
     switch (id) {
       case 'kpi':
@@ -212,10 +217,6 @@ const MyWorkSections = ({
             onOpenTask={onOpenTask}
           />
         );
-      // « En attente de moi » : petit et moyen reprennent la carte, Valider et
-      // Renvoyer en icônes (libellé au survol). Le grand garde les boutons.
-      case 'waiting':
-        return <WaitingForMeCard compact {...waitingProps} />;
       case 'tasks':
         return <TasksCompact size={size} open={open} projectById={projectById} onToggle={onToggle} onOpenTask={onOpenTask} onSeeAll={seeTasks} />;
       case 'agenda':
@@ -321,8 +322,6 @@ const MyWorkSections = ({
             <KpiTiles waiting={waitingCount} overdue={overdueCount} open={open.length} done={doneCount} />
           </KpiStrip>
         );
-      case 'waiting':
-        return <WaitingForMeCard {...waitingProps} />;
       case 'load':
         return <WeekLoadCard load={load} />;
       case 'agenda':
@@ -340,9 +339,16 @@ const MyWorkSections = ({
     }
   };
 
+  const { data: invitations = [] } = useEmailInvitations(orgId, layout.some((w) => w.id === 'invitations'));
+  const emptyWhen = emptyWidgets({ open, load, agendaEvents, krs, myProjects, waitingOn, activity, orgEvents, mentionRows, blocking,
+    teamLoads, teamLate, okrs, risky, orgOverdue, activeProjects, teamOpen, allProjects, orphans, invitations });
+
   return (
     <>
-      <ApercuWidgetGrid layout={layout} onChange={onLayoutChange} renderWidget={renderWidget} roleTemplate={roleTemplate} catalog={catalog} />
+      <ApercuDecisions orgId={orgId} currentUserId={currentUserId} members={members} onOpenTask={onOpenTask} />
+      {hints}
+
+      <ApercuWidgetGrid layout={layout} onChange={onLayoutChange} renderWidget={renderWidget} isEmpty={(id) => !!emptyWhen[id]} roleTemplate={roleTemplate} catalog={catalog} />
 
       {bulk.selectMode && (
         <Suspense fallback={null}>

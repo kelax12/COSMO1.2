@@ -4,6 +4,7 @@ import { Bar, BarChart, XAxis, YAxis, CartesianGrid, Line, LineChart } from 'rec
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
 import WorkSummaryCard, { ProgressRing } from './WorkSummaryCard';
 import { startOfWeek } from 'date-fns';
+import { useOkrFigures } from './use-okr-figures';
 import { useTeamTaskWorkingSet, useTeamProjects, TEAM_TASKS_READ_LIMIT } from '@/modules/team-projects';
 import { useTeamOKRs } from '@/modules/team-okrs';
 import type { OrgMember } from '@/modules/organizations';
@@ -12,8 +13,8 @@ import { projectColor } from './team-projects.helpers';
 import { Download, ClipboardCheck } from 'lucide-react';
 import {
   STATS_PERIODS, type StatsPeriod, periodStart, filterByActivity, scopeOkrs,
-  summarize, overallOkrProgress, memberLoad, overdueByMember,
-  projectBreakdown, velocityByWeek, comparedWindows, periodFlow, completionTrend, okrBreakdown, isOverdue,
+  summarize, memberLoad, overdueByMember,
+  projectBreakdown, velocityByWeek, comparedWindows, periodFlow, completionTrend, isOverdue,
   memberWorkload,
 } from './team-stats.helpers';
 import TeamWorkloadCard from './TeamWorkloadCard';
@@ -144,7 +145,7 @@ const TeamOverviewTab = ({ orgId, members, isAdmin, currentUserId }: TeamOvervie
   const periodTasks = useMemo(() => filterByActivity(scopedTasks, start), [scopedTasks, start]);
 
   const summary = useMemo(() => summarize(periodTasks), [periodTasks]);
-  const okrProgress = useMemo(() => overallOkrProgress(okrs), [okrs]);
+  const { okrProgress, okrStats } = useOkrFigures(orgId, okrs);
   const load = useMemo(() => memberLoad(periodTasks, scopedMembers), [periodTasks, scopedMembers]);
   // Charge : calculée sur les tâches du périmètre SANS filtre de période — une
   // tâche ouverte pèse sur l'équipe qu'elle ait été créée hier ou il y a six
@@ -154,7 +155,6 @@ const TeamOverviewTab = ({ orgId, members, isAdmin, currentUserId }: TeamOvervie
   const byProject = useMemo(() => projectBreakdown(periodTasks, projects), [periodTasks, projects]);
   const velocity = useMemo(() => velocityByWeek(scopedTasks, start), [scopedTasks, start]);
   const trend = useMemo(() => completionTrend(scopedTasks, start), [scopedTasks, start]);
-  const okrStats = useMemo(() => okrBreakdown(okrs), [okrs]);
 
   // ⚠️ Ne PAS écrire `.filter(isOverdue)` : `Array.filter` passe (item, index,
   // array), donc l'index atterrirait dans le paramètre `now` de `isOverdue`.

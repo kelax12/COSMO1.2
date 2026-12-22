@@ -1,9 +1,12 @@
-import { addDays, format } from 'date-fns';
+import { format } from 'date-fns';
 import { deadlineDayKey } from '@/lib/deadline';
 import type { TeamOKR } from '@/modules/team-okrs';
 import type { TeamProject, TeamTask } from '@/modules/team-projects';
 import type { OrgMember } from '@/modules/organizations';
-import { WEEK_CAPACITY_MINUTES } from './my-work.helpers';
+import type { OrgTeamMember } from '@/modules/org-teams';
+import { loadPercent, weekLoad } from './my-work.helpers';
+import { effectiveKrRatio, okrRatioPercent, type OkrExec } from './okr-execution.helpers';
+import { isProjectAtRisk } from './project-risk.helpers';
 
 /**
  * Dérivations des widgets d'équipe et d'administration de l'Aperçu
@@ -19,12 +22,19 @@ export const isTaskOverdue = (task: TeamTask, now: Date = new Date()): boolean =
 };
 
 /**
- * « Mon équipe » : mes subordonnés directs. Sans subordonné (admin, chef
- * déclaré sans organigramme), tout le monde sauf moi : le widget reste utile.
+ * « Mon équipe » : les membres des équipes dont je suis responsable, moi exclu.
+ * Responsable d'aucune (admin), tout le monde sauf moi.
  */
-export function myTeam(members: readonly OrgMember[], me: string): OrgMember[] {
-  const reports = members.filter((m) => m.managerId === me);
-  return reports.length > 0 ? reports : members.filter((m) => m.userId !== me);
+export function myTeam(
+  members: readonly OrgMember[],
+  me: string,
+  teamMembers: readonly OrgTeamMember[] = [],
+): OrgMember[] {
+  const others = members.filter((m) => m.userId !== me);
+  const led = new Set(teamMembers.filter((t) => t.userId === me && t.isLead).map((t) => t.teamId));
+  if (led.size === 0) return others;
+  const mine = new Set(teamMembers.filter((t) => led.has(t.teamId)).map((t) => t.userId));
+  return others.filter((m) => mine.has(m.userId));
 }
 
 export interface MemberLoad {
@@ -38,21 +48,16 @@ export interface MemberLoad {
 }
 
 export function teamLoad(team: readonly OrgMember[], open: readonly TeamTask[], now: Date = new Date()): MemberLoad[] {
-  const horizon = format(addDays(now, 7), 'yyyy-MM-dd');
   return team
     .map((member) => {
       const mine = open.filter((t) => !t.completed && t.assigneeIds.includes(member.userId));
-      const week = mine.filter((t) => {
-        const key = deadlineDayKey(t.deadline);
-        return !!key && key <= horizon;
-      });
-      const minutes = week.reduce((sum, t) => sum + (t.estimatedTime ?? 0), 0);
+      const { minutes } = weekLoad(mine, now);
       return {
         member,
         open: mine.length,
         overdue: mine.filter((t) => isTaskOverdue(t, now)).length,
         minutes,
-        percent: Math.min(150, Math.round((minutes / WEEK_CAPACITY_MINUTES) * 100)),
+        percent: Math.min(150, loadPercent(minutes)),
       };
     })
     .sort((a, b) => b.percent - a.percent || b.open - a.open);
@@ -76,21 +81,12 @@ export function teamOverdue(team: readonly OrgMember[], open: readonly TeamTask[
     .sort((a, b) => b.tasks.length - a.tasks.length);
 }
 
-/** Avancement d'un OKR : moyenne de ses résultats clés (garde B17 : cible nulle = 0). */
-export function okrProgress(okr: TeamOKR): number {
-  if (okr.keyResults.length === 0) return 0;
-  const sum = okr.keyResults.reduce((acc, kr) => (
-    acc + (kr.completed ? 100 : kr.targetValue > 0 ? Math.min(100, Math.max(0, (kr.currentValue / kr.targetValue) * 100)) : 0)
-  ), 0);
-  return Math.round(sum / okr.keyResults.length);
-}
-
 /**
  * En retard sur le calendrier : l'échéance est passée sans 100 %, ou le temps
  * écoulé dépasse l'avancement de plus de 20 points.
  */
-export function isOkrBehind(okr: TeamOKR, now: Date = new Date()): boolean {
-  const progress = okrProgress(okr);
+export function isOkrBehind(okr: TeamOKR, exec: OkrExec, now: Date = new Date()): boolean {
+  const progress = okrRatioPercent(okr.keyResults, exec.links, exec.statsById);
   if (progress >= 100 || !okr.endDate) return false;
   const end = new Date(okr.endDate).getTime();
   if (end < now.getTime()) return true;
@@ -100,13 +96,26 @@ export function isOkrBehind(okr: TeamOKR, now: Date = new Date()): boolean {
   return elapsed - progress > 20;
 }
 
-export interface OkrRow { okr: TeamOKR; progress: number; behind: boolean }
+export interface OkrRow {
+  okr: TeamOKR;
+  progress: number;
+  behind: boolean;
+  /** Avancement (%) de chaque résultat clé, comme sur la carte OKR. */
+  krPercent: Record<string, number>;
+}
 
 /** Les OKR, les plus en retard d'abord. `teamOnly` : seulement ceux rattachés à une équipe. */
-export function okrRows(okrs: readonly TeamOKR[], teamOnly: boolean, now: Date = new Date()): OkrRow[] {
+export function okrRows(okrs: readonly TeamOKR[], teamOnly: boolean, exec: OkrExec, now: Date = new Date()): OkrRow[] {
   return okrs
     .filter((o) => !teamOnly || o.teamIds.length > 0)
-    .map((okr) => ({ okr, progress: okrProgress(okr), behind: isOkrBehind(okr, now) }))
+    .map((okr) => ({
+      okr,
+      progress: okrRatioPercent(okr.keyResults, exec.links, exec.statsById),
+      behind: isOkrBehind(okr, exec, now),
+      krPercent: Object.fromEntries(
+        okr.keyResults.map((kr) => [kr.id, Math.round(effectiveKrRatio(kr, exec.links, exec.statsById) * 100)]),
+      ),
+    }))
     .sort((a, b) => Number(b.behind) - Number(a.behind) || a.progress - b.progress);
 }
 
@@ -118,7 +127,7 @@ export interface RiskyProject {
   health: TeamProject['health'];
 }
 
-/** Projets actifs en risque : santé déclarée à risque / hors piste, ou des tâches en retard. */
+/** Projets actifs à risque (règle : `isProjectAtRisk`). */
 export function riskyProjects(projects: readonly TeamProject[], open: readonly TeamTask[], now: Date = new Date()): RiskyProject[] {
   return projects
     .filter((p) => !p.archivedAt && !p.isTemplate)
@@ -126,7 +135,7 @@ export function riskyProjects(projects: readonly TeamProject[], open: readonly T
       const tasks = open.filter((t) => t.projectId === project.id && !t.completed);
       return { project, open: tasks.length, overdue: tasks.filter((t) => isTaskOverdue(t, now)).length, health: project.health ?? null };
     })
-    .filter((r) => r.overdue > 0 || r.health === 'at_risk' || r.health === 'off_track')
+    .filter((r) => isProjectAtRisk(r.project, r, now))
     .sort((a, b) => (b.health === 'off_track' ? 1 : 0) - (a.health === 'off_track' ? 1 : 0) || b.overdue - a.overdue);
 }
 
