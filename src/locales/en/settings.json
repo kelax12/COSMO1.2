@@ -254,10 +254,14 @@
     "originalDue": "Original due date: {{value}}",
     "empty": "No tasks to import in these files."
   },
+  "lot10Links": {
+    "label": "Links added in organizations",
+    "exported": "Links exported: {{count}}"
+  },
   "lot9Absences": {
     "label": "Organization absences",
     "exported": "Absences exported: {{count}}",
-    "allCount": "{{count}} items across 11 CSV files",
-    "allFiles": "Eleven CSV files: tasks, task dependencies, habits, calendar, OKRs, key result history, organization roles, organization absences, categories, lists, profile"
+    "allCount": "{{count}} items across 12 CSV files",
+    "allFiles": "Twelve CSV files: tasks, task dependencies, habits, calendar, OKRs, key result history, organization roles, organization absences, links added in organizations, categories, lists, profile"
   }
 }

@@ -259,10 +259,14 @@
     "originalDue": "Izvorni rok: {{value}}",
     "empty": "U ovim datotekama nema zadataka za uvoz."
   },
+  "lot10Links": {
+    "label": "Poveznice dodane u organizaciji",
+    "exported": "Izvezeno poveznica: {{count}}"
+  },
   "lot9Absences": {
     "label": "Odsutnosti u organizaciji",
     "exported": "Izvezeno odsutnosti: {{count}}",
-    "allCount": "Stavki: {{count}}, u 11 CSV datoteka",
-    "allFiles": "Jedanaest CSV datoteka: zadaci, ovisnosti zadataka, navike, kalendar, OKR, povijest ključnih rezultata, uloge u organizaciji, odsutnosti u organizaciji, kategorije, popisi, profil"
+    "allCount": "Stavki: {{count}}, u 12 CSV datoteka",
+    "allFiles": "Dvanaest CSV datoteka: zadaci, ovisnosti zadataka, navike, kalendar, OKR, povijest ključnih rezultata, uloge u organizaciji, odsutnosti u organizaciji, poveznice dodane u organizaciji, kategorije, popisi, profil"
   }
 }

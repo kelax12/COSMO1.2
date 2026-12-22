@@ -44,6 +44,8 @@ import { organizationsContract } from './__test__/organizations.contract';
 import { teamProjectsContract } from './__test__/team-projects.contract';
 import { orgAbsencesContract } from './__test__/org-absences.contract';
 import { LocalStorageOrgAbsencesRepository } from '@/modules/org-absences/local.repository';
+import { teamLinksContract } from './__test__/team-links.contract';
+import { LocalStorageTeamLinksRepository } from '@/modules/team-attachments/local.repository';
 
 const SIDE = 'démo (localStorage)';
 
@@ -133,6 +135,19 @@ orgAbsencesContract(SIDE, async () => {
     userId: DEMO_USER_ID,
     newTaskId: async (deadline) =>
       (await work.createTask(DEMO_ORG_ID, { projectId, name: 'Tâche à couvrir', deadline, assigneeIds: [DEMO_USER_ID] })).id,
+  };
+});
+// Côté base : à brancher avec la mig. 285 (team-projects/CLAUDE.md § Liens).
+teamLinksContract(SIDE, async () => {
+  const work = new LocalStorageTeamProjectsRepository();
+  const projectId = (await work.createProject(DEMO_ORG_ID, { name: 'Projet des liens' })).id;
+  return {
+    repo: new LocalStorageTeamLinksRepository(),
+    work,
+    orgId: DEMO_ORG_ID,
+    userId: DEMO_USER_ID,
+    projectId,
+    newTaskId: async () => (await work.createTask(DEMO_ORG_ID, { projectId, name: 'Tâche aux liens' })).id,
   };
 });
 

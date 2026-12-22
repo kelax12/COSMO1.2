@@ -33,3 +33,11 @@ La classe `SupabaseTeamProjectsRepository` délègue en une ligne par méthode (
 - ⚠️ Mig. `274` non appliquée : `getProjectHealthPoints` et `getUnreadCount` rendent `null` (« indisponible », jamais « vide »), l'écran masque frise et repère, et `ProjectCheckin` commence la note par les faits datés, car la mig. 190 ne date que les changements. Appliquée : chaque point est daté et gardé par la base, la note ne porte que le commentaire.
 - ❌ Jamais écrire un point de santé depuis le client : il naît de `updateProject` (trigger). Seuls `42P01`, `PGRST205`, `42883`, `PGRST202` valent « absent » (`schema-missing.ts`).
 - ⚠️ Étiquettes (mig. 093) : retirées de l'interface, tables conservées. Ne pas les recâbler sans décision.
+
+## Liens (`src/modules/team-attachments`, mig. 285 différée)
+
+- Corbeille : les liens suivent la tâche (cachés, puis rendus ou effacés avec elle). Duplication et modèle de projet : aucun lien copié. Une tâche d'équipe ne se répète pas ; si elle le fait un jour, les liens ne se recopient pas.
+- Ajoute : qui voit l'élément, sauf le rôle `viewer` (un admin passe, comme pour une tâche) ; projet archivé : lecture seule. Retire : auteur, propriétaire ou `lead`, admin. Miroir : `linkRights`.
+- 🔴 Une adresse passe par `normalizeUrl` à la saisie, `safeHref` à l'affichage, une contrainte en base. ❌ Jamais d'appel vers le site visé (titre, icône, aperçu).
+- 🔴 Un retrait ne part que par `flushRemovals` (`removal-queue.ts`) : c'est ce qui évite la perte et le double envoi.
+- ⚠️ Mig. `285` absente : `getLinks` rend `null`, le bloc se masque. Le jour où elle passe dans `supabase/migration/` : décisions `check:portability`, types générés, et `teamLinksContract` à brancher dans `e2e/rls/contrats.test.ts`.
