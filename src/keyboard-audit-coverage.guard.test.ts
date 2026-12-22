@@ -75,6 +75,7 @@ const MESUREES: Record<string, string> = {
   'components/ColorSettingsModal.tsx': "surface: 'ColorSettingsModal'",
   // AM-2 (2026-10-22) : dix surfaces de plus, déclencheur au clavier sauf le créneau d'agenda.
   'components/organization/TeamTaskModal.tsx': 'MESURE · TeamTaskModal',
+  'components/organization/TaskPopup.tsx': 'MESURE · TaskPopup',
   'components/CompletedOKRsModal.tsx': 'MESURE · CompletedOKRsModal',
   'pages/okr/DeleteObjectiveConfirm.tsx': 'MESURE · DeleteObjectiveConfirm',
   'pages/agenda/QuickEventCard.tsx': 'MESURE · QuickEventCard',

@@ -2,10 +2,11 @@
 // priorité, échéance et durée s'éditent depuis leur cellule, dans un panneau
 // dédié, comme l'état. Même gabarit que le tableau entreprise.
 
+import { useState } from 'react';
 import { useCategories, type Category } from '@/modules/categories';
 import { useUpdateTask, type Task } from '@/modules/tasks';
-import { DateCalendarPanel, DATE_PANEL_CLASS } from '@/components/ui/date-picker';
-import { InlineShell, OptionList, TextEditor, DurationEditor } from '@/components/ui/inline-edit';
+import { DatePopup } from '@/components/ui/date-picker';
+import { INLINE_CELL, InlineShell, OptionList, TextEditor, DurationEditor } from '@/components/ui/inline-edit';
 import { NO_CATEGORY_COLOR } from '@/lib/category-colors';
 import { useT } from '@/i18n/useT';
 import { formatDeadlineSmart, formatDuration, isTaskOverdue } from './helpers';
@@ -72,15 +73,22 @@ export const PersoDeadlineCell = ({ task }: { task: Task }) => {
   const { t } = useT('tasks');
   const save = useSave(task);
   const overdue = isTaskOverdue(task.deadline, task.completed);
+  const [open, setOpen] = useState(false);
+  const shown = task.deadline ? formatDeadlineSmart(task.deadline) : t('card.noDeadline');
   return (
-    <InlineShell label={t('card.inlineDeadlineAria', { name: task.name })} value={task.deadline ? formatDeadlineSmart(task.deadline) : t('card.noDeadline')} triggerClassName="text-base font-medium" panelClassName={DATE_PANEL_CLASS}
-      trigger={task.deadline
-        ? <time dateTime={task.deadline} className={overdue ? 'text-[rgb(var(--color-danger-text))] font-semibold' : ''}>{formatDeadlineSmart(task.deadline)}</time>
-        : <span className="text-xs text-[rgb(var(--color-text-muted))]">{t('card.noDeadline')}</span>}>
-      {(close) => (
-        <DateCalendarPanel value={task.deadline} onSelect={(d) => { close(); if (d !== (task.deadline ?? '')) save({ deadline: d }); }} />
+    <>
+      <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}
+        aria-label={`${t('card.inlineDeadlineAria', { name: task.name })} : ${shown}`}
+        className={`${INLINE_CELL} text-base font-medium`}>
+        {task.deadline
+          ? <time dateTime={task.deadline} className={overdue ? 'text-[rgb(var(--color-danger-text))] font-semibold' : ''}>{shown}</time>
+          : <span className="text-xs text-[rgb(var(--color-text-muted))]">{shown}</span>}
+      </button>
+      {open && (
+        <DatePopup title={task.name} value={task.deadline} onClose={() => setOpen(false)}
+          onSelect={(d) => { if (d !== (task.deadline ?? '')) save({ deadline: d }); }} />
       )}
-    </InlineShell>
+    </>
   );
 };
 

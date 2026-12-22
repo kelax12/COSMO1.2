@@ -6,7 +6,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from '@/components/ui/dropdown-menu';
-import { DateCalendarPanel, DATE_PANEL_CLASS } from '@/components/ui/date-picker';
+import { DatePopup } from '@/components/ui/date-picker';
 import { useT } from '@/i18n/useT';
 import { getTimezonePref, todayKeyInTz } from '@/lib/timezone';
 
@@ -57,12 +57,7 @@ const OverdueBanner = ({ count, options, onSnoozeAll }: OverdueBannerProps) => {
 
       <DropdownMenu
         open={menuOpen}
-        onOpenChange={(open) => {
-          setMenuOpen(open);
-          // Rouvrir le menu doit repartir de la liste, jamais du calendrier
-          // laissé ouvert la fois d'avant.
-          if (!open) setShowCalendar(false);
-        }}
+        onOpenChange={setMenuOpen}
       >
         <DropdownMenuTrigger asChild>
           <button
@@ -72,46 +67,28 @@ const OverdueBanner = ({ count, options, onSnoozeAll }: OverdueBannerProps) => {
             {t('table.rescheduleAllBtn')}
           </button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent
-          align="end"
-          className={showCalendar ? `${DATE_PANEL_CLASS} p-0` : undefined}
-          aria-label={showCalendar ? t('table.rescheduleAll') : undefined}
-        >
-          {showCalendar ? (
-            <DateCalendarPanel
-              // `minDate` reprend l'attribut `min` de l'ancien input natif :
-              // reporter une tâche en retard vers hier n'a pas de sens.
-              //
-              // 🔴 `todayKeyInTz` et jamais la date MACHINE : la borne écrit une
-              // échéance, et une échéance suit le fuseau CHOISI (CLAUDE.md,
-              // § Fuseau horaire). Le report à la ligne (`OverdueQuickActions`)
-              // le faisait déjà ; ici la borne restait sur l'horloge de
-              // l'appareil, donc les deux chemins du MÊME geste pouvaient
-              // refuser des jours différents pour qui règle un fuseau manuel.
-              minDate={todayKeyInTz(getTimezonePref())}
-              allowClear={false}
-              onSelect={(date) => {
-                if (!date) return;
-                onSnoozeAll(date);
-                setMenuOpen(false);
-              }}
-            />
-          ) : (
-            <>
-              {options.map((opt) => (
-                <DropdownMenuItem key={opt.id} onClick={() => onSnoozeAll(opt.deadline)}>
-                  {t(opt.labelKey)}
-                </DropdownMenuItem>
-              ))}
-              {/* `preventDefault` : sans lui Radix referme le menu, alors
-                  qu'on veut justement y afficher le calendrier. */}
-              <DropdownMenuItem onSelect={(e) => { e.preventDefault(); setShowCalendar(true); }}>
-                {t('table.pickADate')}
-              </DropdownMenuItem>
-            </>
-          )}
+        <DropdownMenuContent align="end">
+          {options.map((opt) => (
+            <DropdownMenuItem key={opt.id} onClick={() => onSnoozeAll(opt.deadline)}>
+              {t(opt.labelKey)}
+            </DropdownMenuItem>
+          ))}
+          <DropdownMenuItem onSelect={() => setShowCalendar(true)}>
+            {t('table.pickADate')}
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      {showCalendar && (
+        <DatePopup
+          title={t('table.rescheduleAll')}
+          // 🔴 `todayKeyInTz` et jamais la date MACHINE : la borne écrit une
+          // échéance, et une échéance suit le fuseau CHOISI.
+          minDate={todayKeyInTz(getTimezonePref())}
+          allowClear={false}
+          onClose={() => setShowCalendar(false)}
+          onSelect={(date) => { if (date) onSnoozeAll(date); }}
+        />
+      )}
     </div>
   );
 };

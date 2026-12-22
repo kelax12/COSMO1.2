@@ -418,7 +418,6 @@ const MemberDirectory = ({ orgId, ownerId, members, currentUserId, isAdmin, invi
           // Plus jamais « le premier projet venu » : celui choisi dans la
           // feuille, sinon la fiche demande (audit des popups).
           defaultProjectId={creatingTaskFor.projectId ?? undefined}
-          requireProjectChoice={!creatingTaskFor.projectId}
           defaultAssigneeIds={[creatingTaskFor.member.userId]}
           onCreate={modalCreate}
           onClose={() => setCreatingTaskFor(null)}

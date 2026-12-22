@@ -281,7 +281,7 @@ const ProjectEditDialog = ({
             </div>
             <div data-guide-id="project-form-due">
               <label htmlFor="project-edit-due" className={labelClass}>{pf('edit.dueDate')}</label>
-              <DatePicker id="project-edit-due" value={dueDate} onChange={(v) => { setDueDate(v); setError(null); }} className="h-11" popoverClassName="z-[10000]" />
+              <DatePicker id="project-edit-due" value={dueDate} onChange={(v) => { setDueDate(v); setError(null); }} className="h-11" />
             </div>
           </div>
 

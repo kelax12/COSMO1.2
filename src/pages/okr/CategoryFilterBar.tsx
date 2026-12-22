@@ -135,8 +135,8 @@ const CategoryFilterBar: React.FC<CategoryFilterBarProps> = ({
   // avec du texte noir dessus. La classe porte le duo de tokens, et le seul
   // theme qui en devie — Gris — le fait dans sa propre regle CSS.
   const allActiveCls = accentAllActive
-    ? 'chip-accent-solid'
-    : 'bg-[rgb(var(--color-text-primary))] text-[rgb(var(--color-surface))]';
+    ? 'border-2 border-transparent chip-accent-solid'
+    : 'border-2 border-transparent bg-[rgb(var(--color-text-primary))] text-[rgb(var(--color-surface))]';
 
   const roots = rootCategories(categories);
 
@@ -267,8 +267,8 @@ const CategoryFilterBar: React.FC<CategoryFilterBarProps> = ({
             onClick={onToggle}
             className={`${chipCls} ${
               isActive
-                ? 'text-white'
-                : 'bg-[rgb(var(--color-chip-bg))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))]'
+                ? 'border-2 border-transparent text-white'
+                : 'border-2 border-[rgb(var(--color-chip-outline))] bg-[rgb(var(--color-chip-bg))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))]'
             }`}
             style={isActive ? { backgroundColor: resolveColor(category.color) } : undefined}>
             <span
@@ -341,7 +341,7 @@ const CategoryFilterBar: React.FC<CategoryFilterBarProps> = ({
           className={`${chipCls} ${
             activeCategoryIds.size === 0
               ? allActiveCls
-              : 'bg-[rgb(var(--color-chip-bg))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))]'
+              : 'border-2 border-[rgb(var(--color-chip-outline))] bg-[rgb(var(--color-chip-bg))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))]'
           }`}>
           {t('categories.all')}
         </button>

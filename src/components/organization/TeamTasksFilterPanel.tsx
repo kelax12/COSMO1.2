@@ -10,7 +10,7 @@ import MemberAvatar from './MemberAvatar';
 import TeamColorDot from './TeamColorDot';
 import type { OrgTaskFilters } from './task-filters';
 
-const chip = 'inline-flex items-center gap-1.5 min-h-11 md:min-h-7 px-3 md:px-2.5 rounded-full text-sm font-medium bg-[rgb(var(--color-chip-bg))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))] aria-pressed:bg-[rgb(var(--color-accent-solid))] aria-pressed:text-[rgb(var(--color-accent-solid-foreground))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]';
+const chip = 'inline-flex items-center gap-1.5 min-h-11 md:min-h-7 px-3 md:px-2.5 rounded-full border-2 border-[rgb(var(--color-chip-outline))] aria-pressed:border-[rgb(var(--color-accent-solid))] text-sm font-medium bg-[rgb(var(--color-chip-bg))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))] aria-pressed:bg-[rgb(var(--color-accent-solid))] aria-pressed:text-[rgb(var(--color-accent-solid-foreground))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]';
 
 export const PanelSection = ({ label, children }: { label: string; children: ReactNode }) => (
   <div role="group" aria-label={label} className="space-y-1">

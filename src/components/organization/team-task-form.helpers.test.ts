@@ -16,33 +16,29 @@ describe('initialTeamTaskForm', () => {
   const projects = [project('p1', 'cat-1'), project('p2', 'cat-2')];
 
   it('édition : reprend la tâche, champs absents vidés', () => {
-    const f = initialTeamTaskForm({ task: task({ description: undefined, estimatedTime: undefined }), projects, requireProjectChoice: false });
+    const f = initialTeamTaskForm({ task: task({ description: undefined, estimatedTime: undefined }), projects });
     expect(f).toMatchObject({ status: 'todo', name: 'Tâche', description: '', priority: 2, estimatedTime: '', projectId: 'p1', categoryId: 'c1' });
   });
 
   it('édition : une tâche sans catégorie ne prend pas celle du projet', () => {
-    expect(initialTeamTaskForm({ task: task({ categoryId: undefined }), projects, requireProjectChoice: false }).categoryId).toBeNull();
+    expect(initialTeamTaskForm({ task: task({ categoryId: undefined }), projects }).categoryId).toBeNull();
   });
 
-  it('création : premier projet, sa catégorie, aucune priorité, statut par défaut', () => {
-    expect(initialTeamTaskForm({ projects, requireProjectChoice: false })).toMatchObject({
-      status: 'in_progress', priority: null, projectId: 'p1', categoryId: 'cat-1', assigneeIds: [],
+  it('création : aucun projet deviné, ni catégorie, ni priorité', () => {
+    expect(initialTeamTaskForm({ projects })).toMatchObject({
+      status: 'in_progress', priority: null, projectId: '', categoryId: null, assigneeIds: [],
     });
   });
 
   it('création : projet, statut et assignés présélectionnés', () => {
-    expect(initialTeamTaskForm({ projects, defaultProjectId: 'p2', defaultStatus: 'done', defaultAssigneeIds: ['u9'], requireProjectChoice: false }))
+    expect(initialTeamTaskForm({ projects, defaultProjectId: 'p2', defaultStatus: 'done', defaultAssigneeIds: ['u9'] }))
       .toMatchObject({ status: 'done', projectId: 'p2', categoryId: 'cat-2', assigneeIds: ['u9'] });
-  });
-
-  it('création avec choix exigé : aucun projet, aucune catégorie', () => {
-    expect(initialTeamTaskForm({ projects, requireProjectChoice: true })).toMatchObject({ projectId: '', categoryId: null });
   });
 });
 
 describe('teamTaskHasChanges', () => {
   const ref = task();
-  const form = initialTeamTaskForm({ task: ref, projects: [], requireProjectChoice: false });
+  const form = initialTeamTaskForm({ task: ref, projects: [] });
   const lists = { listIds: [], baseListIds: [] };
 
   it('rien de touché : pas de changement', () => {
@@ -59,12 +55,12 @@ describe('teamTaskHasChanges', () => {
   it('listes pas encore lues : ignorées ; durée vide = 0', () => {
     expect(teamTaskHasChanges(form, ref, { listIds: ['l1'], baseListIds: null })).toBe(false);
     const sansDuree = task({ estimatedTime: undefined });
-    expect(teamTaskHasChanges({ ...initialTeamTaskForm({ task: sansDuree, projects: [], requireProjectChoice: false }), estimatedTime: '  ' }, sansDuree, lists)).toBe(false);
+    expect(teamTaskHasChanges({ ...initialTeamTaskForm({ task: sansDuree, projects: [] }), estimatedTime: '  ' }, sansDuree, lists)).toBe(false);
   });
 });
 
 describe('buildTeamTaskCommon', () => {
-  const base = initialTeamTaskForm({ task: task(), projects: [], requireProjectChoice: false });
+  const base = initialTeamTaskForm({ task: task(), projects: [] });
 
   it('nom et description rognés, durée en nombre', () => {
     expect(buildTeamTaskCommon({ ...base, name: '  A  ', description: ' d ', estimatedTime: '15' }))

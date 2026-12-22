@@ -32,11 +32,11 @@ const DateFields = ({ startDay, endDay, minStart, onStart, onEnd }: Period & {
     <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
       <div>
         <label htmlFor="absence-start" className="block text-xs font-semibold text-[rgb(var(--color-text-secondary))] mb-1">{ta('lot9Absences.from')}</label>
-        <DatePicker id="absence-start" value={startDay} onChange={onStart} minDate={minStart} allowClear={false} popoverClassName="z-[10001]" className="min-h-11" />
+        <DatePicker id="absence-start" value={startDay} onChange={onStart} minDate={minStart} allowClear={false} className="min-h-11" />
       </div>
       <div>
         <label htmlFor="absence-end" className="block text-xs font-semibold text-[rgb(var(--color-text-secondary))] mb-1">{ta('lot9Absences.to')}</label>
-        <DatePicker id="absence-end" value={endDay} onChange={onEnd} minDate={startDay || minStart} allowClear={false} popoverClassName="z-[10001]" className="min-h-11" />
+        <DatePicker id="absence-end" value={endDay} onChange={onEnd} minDate={startDay || minStart} allowClear={false} className="min-h-11" />
       </div>
     </div>
   );

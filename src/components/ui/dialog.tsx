@@ -4,7 +4,7 @@ import * as React from "react"
 import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { XIcon } from "lucide-react"
 import { useT } from "@/i18n/useT"
-import { useRadixFocusReturn } from "@/hooks/use-modal-a11y"
+import { StackedSurface, useRadixFocusReturn } from "@/hooks/use-modal-a11y"
 
 import { cn } from "@/lib/utils"
 
@@ -80,7 +80,9 @@ function DialogContent({
   const focusReturn = useRadixFocusReturn(onCloseAutoFocus, ref)
   return (
     <DialogPortal data-slot="dialog-portal">
-      <DialogOverlay className={overlayClassName} />
+      {/* Un portail remonte ses clics React : sans arrêt, fermer par le voile
+          ouvrirait la ligne qui a monté ce dialogue. */}
+      <DialogOverlay className={overlayClassName} onClick={(e) => e.stopPropagation()} />
       <DialogPrimitive.Content
         data-slot="dialog-content"
         aria-modal="true"
@@ -95,6 +97,7 @@ function DialogContent({
         )}
         {...props}
       >
+        <StackedSurface />
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close

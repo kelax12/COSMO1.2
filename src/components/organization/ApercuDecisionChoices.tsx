@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Search, Send } from 'lucide-react';
 import { useAddTeamTaskComment } from '@/modules/team-projects';
 import type { OrgMember } from '@/modules/organizations';
-import { DateCalendarPanel } from '@/components/ui/date-picker';
+import { DatePopup } from '@/components/ui/date-picker';
 import { useT } from '@/i18n/useT';
 import MemberAvatar from './MemberAvatar';
 import { MEMBER_SEARCH_THRESHOLD, filterMembersByQuery } from './member-search.helpers';
@@ -51,14 +51,10 @@ export const PersonChoices = ({ people, label, onPick }: {
 };
 
 /** Reporter : à partir de demain, jamais vers hier. */
-export const DateChoices = ({ value, onPick }: { value?: string; onPick: (day: string) => void }) => {
+export const DateChoices = ({ value, onPick, onClose }: { value?: string; onPick: (day: string) => void; onClose: () => void }) => {
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
-  return (
-    <div className="w-full max-w-[22rem] rounded-xl border border-[rgb(var(--color-border))]">
-      <DateCalendarPanel value={value} onSelect={(day) => { if (day) onPick(day); }} allowClear={false} minDate={localDay(tomorrow)} />
-    </div>
-  );
+  return <DatePopup value={value} onClose={onClose} onSelect={(day) => { if (day) onPick(day); }} allowClear={false} minDate={localDay(tomorrow)} />;
 };
 
 export const ReplyBox = ({ taskId, authorId, name, onSent }: {

@@ -21,9 +21,7 @@ vi.mock('./use-org-access', () => ({ useOrgAccess: () => state.access }));
 vi.mock('./apercu-decisions.hooks', () => ({ useApercuDecisions: () => ({ items: [], count: state.decisions, isLoading: false }) }));
 vi.mock('./org-page.hooks', () => ({ useProjectShortcuts: () => state.pins }));
 vi.mock('@/components/layout/AccountMenu', () => ({
-  default: ({ help }: { help: { label: string; onSelect: () => void }[] }) => (
-    <div>{help.map((h) => <button key={h.label} onClick={h.onSelect}>{h.label}</button>)}</div>
-  ),
+  default: () => <button>compte</button>,
 }));
 vi.mock('@/components/SyncStatusIndicator', () => ({ default: () => null }));
 vi.mock('@/components/ThemeToggle', () => ({ default: () => <button>theme</button> }));
@@ -95,18 +93,17 @@ describe('OrgSidebar', () => {
     expect(state.pins.toggle).toHaveBeenCalledWith('p');
   });
 
-  it('organisation, espace perso, thème, bug, guide et raccourcis restent atteignables', () => {
+  it('organisation, espace perso, thème, bug et compte restent atteignables', () => {
     const events: string[] = [];
     const note = (e: Event) => events.push(e.type);
-    const names = ['open-bug-report', 'open-org-guide', 'open-shortcuts-help'];
+    const names = ['open-bug-report'];
     names.forEach((n) => window.addEventListener(n, note));
     renderAt('/entreprise');
     expect(screen.getByRole('button', { name: "Nova Studio, changer d'entreprise" })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Mon espace perso' }).getAttribute('href')).toBe('/dashboard');
     expect(screen.getByRole('button', { name: 'theme' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /bug/i }));
-    fireEvent.click(screen.getByRole('button', { name: "Guide de l'entreprise" }));
-    fireEvent.click(screen.getByRole('button', { name: 'Raccourcis clavier' }));
+    expect(screen.getByRole('button', { name: 'compte' })).toBeTruthy();
     names.forEach((n) => window.removeEventListener(n, note));
     expect(events).toEqual(names);
   });

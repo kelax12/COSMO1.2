@@ -34,8 +34,6 @@ interface AccountMenuProps {
   showLabel: boolean;
   /** Barre d'entreprise : avatar et nom sur une ligne. */
   row?: boolean;
-  /** Entrées d'aide propres à l'espace entreprise (guide, raccourcis). */
-  help?: { label: string; onSelect: () => void }[];
 }
 
 const request = (name: 'open-inbox' | 'open-logout-confirm') => () => window.dispatchEvent(new CustomEvent(name));
@@ -51,12 +49,11 @@ const Count: React.FC<{ value: number; label: string }> = ({ value, label }) =>
     </span>
   ) : null;
 
-const AccountMenu: React.FC<AccountMenuProps> = ({ showLabel, row = false, help = [] }) => {
+const AccountMenu: React.FC<AccountMenuProps> = ({ showLabel, row = false }) => {
   const { t, tp } = useT('common');
   const inboxCount = useInboxPendingCount();
-  // Monde entreprise : la boîte mêle amis et partages perso, l'avatar ne porte
-  // pas son nombre (l'entrée « Boîte de réception » du menu le garde).
-  const avatarCount = row ? 0 : inboxCount;
+  // Barre d'entreprise dépliée : le nombre se lit à côté du nom ; ailleurs, sur l'avatar.
+  const besideName = row && showLabel;
   const friendRequestCount = usePendingRequestCount();
   const { user, isDemo } = useAuth();
   const navigate = useNavigate();
@@ -83,21 +80,22 @@ const AccountMenu: React.FC<AccountMenuProps> = ({ showLabel, row = false, help 
               Les initiales et la pastille sont donc masquées, leur sens est
               dit en texte. */}
           <span className="sr-only">
-            {[t('nav.account.menuLabel'), avatarCount > 0 ? tp('nav.badge.inbox', avatarCount) : null]
+            {[t('nav.account.menuLabel'), inboxCount > 0 ? tp('nav.badge.inbox', inboxCount) : null]
               .filter(Boolean)
               .join(', ')}
           </span>
           <div className="relative" aria-hidden="true">
             <UserAvatar size={28} />
-            {avatarCount > 0 && (
+            {inboxCount > 0 && !besideName && (
               <span
                 className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] rounded-full min-w-4 h-4 px-1 flex items-center justify-center ring-2 ring-[rgb(var(--nav-bg))]"
               >
-                {avatarCount > 9 ? '9+' : avatarCount}
+                {inboxCount > 9 ? '9+' : inboxCount}
               </span>
             )}
           </div>
           {showLabel && <span className={row ? 'text-sm truncate' : 'text-[10px] leading-tight truncate max-w-full'}>{name}</span>}
+          {besideName && <span className="ml-auto" aria-hidden="true"><Count value={inboxCount} label="" /></span>}
         </div>
       </DropdownMenuTrigger>
       <DropdownMenuContent side="right" align="end" sideOffset={8} className="w-60">
@@ -122,10 +120,6 @@ const AccountMenu: React.FC<AccountMenuProps> = ({ showLabel, row = false, help 
         <DropdownMenuItem onSelect={() => go('/settings')} onMouseEnter={() => prefetchRoute('/settings')}>
           {t('nav.settings')}
         </DropdownMenuItem>
-        {help.length > 0 && <DropdownMenuSeparator />}
-        {help.map(({ label, onSelect }) => (
-          <DropdownMenuItem key={label} onSelect={onSelect}>{label}</DropdownMenuItem>
-        ))}
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={request('open-logout-confirm')} className="text-[rgb(var(--color-error))] focus:text-[rgb(var(--color-error))]">
           {isDemo ? t('nav.account.quitDemo') : t('nav.logout')}

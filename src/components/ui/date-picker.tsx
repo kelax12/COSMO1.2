@@ -6,7 +6,7 @@ import { format } from "date-fns"
 import { getDateLocale } from '@/i18n/format';
 import { CalendarIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { Calendar } from "@/components/ui/calendar"
 import { buttonVariants } from "@/components/ui/button"
 import { buildDatePresets } from "@/lib/date-presets"
@@ -137,8 +137,49 @@ export function DateCalendarPanel({ value, onSelect, allowClear = true, minDate 
   )
 }
 
-/** Largeur et gouttières du panneau — partagées par tous ses points d'ouverture. */
-export const DATE_PANEL_CLASS = "w-[clamp(240px,22rem,calc(100vw-2rem))] p-0"
+interface DatePopupProps extends DateCalendarPanelProps {
+  /** Défaut : « Sélectionner une date ». */
+  title?: string
+  onClose: () => void
+  /** Précision sous le calendrier (ex. « le début précède la fin »). */
+  note?: React.ReactNode
+}
+
+/**
+ * Le calendrier en grande pop-up (décision d'Axel) : la seule façon d'ouvrir un
+ * calendrier dans le produit. Montée = ouverte ; choisir un jour, cliquer
+ * dehors, Échap ou la croix la ferment et rendent la page d'où l'on vient.
+ */
+export function DatePopup({ title, onClose, onSelect, note, ...panel }: DatePopupProps) {
+  const ov = useT('overlays')
+  return (
+    <Dialog open onOpenChange={(next) => { if (!next) onClose() }}>
+      <DialogContent
+        aria-describedby={undefined}
+        // Au-dessus des fiches maison (z-[9999]) et de leurs pop-up (z-[10000]).
+        overlayClassName="z-[10040] bg-black/40 backdrop-blur-none"
+        className="z-[10050] block max-h-[90dvh] w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl p-0 sm:max-w-[28rem]"
+        onClick={(e) => e.stopPropagation()}
+        // Radix viserait la croix ou un préréglage, où les flèches ne font
+        // rien : on vise le jour que la grille rend focalisable.
+        onOpenAutoFocus={(e) => {
+          const day = (e.currentTarget as HTMLElement | null)?.querySelector<HTMLElement>(
+            '[data-slot="calendar"] button[tabindex="0"]',
+          )
+          if (!day) return // pas de grille rendue : on laisse Radix faire
+          e.preventDefault()
+          day.focus()
+        }}
+      >
+        <DialogTitle className="px-4 pb-2 pt-4 text-base font-semibold">{title ?? ov.t('datePicker.placeholder')}</DialogTitle>
+        <div className="max-md:[&_[role=group]_button]:min-h-11 [&_[data-slot=calendar]]:bg-transparent">
+          <DateCalendarPanel {...panel} onSelect={(day) => { onClose(); onSelect(day) }} />
+        </div>
+        {note && <p className="px-4 pb-4 text-xs text-muted-foreground">{note}</p>}
+      </DialogContent>
+    </Dialog>
+  )
+}
 
 interface DatePickerProps {
   value?: string
@@ -149,16 +190,6 @@ interface DatePickerProps {
   allowClear?: boolean
   /** Format date-fns du libellé affiché. Défaut : "dd/MM/yyyy". */
   displayFormat?: string
-  /**
-   * Classes ajoutées au popover — en pratique, son `z-index`.
-   *
-   * Le défaut `z-[100]` passe au-dessus d'un Dialog Radix (z-50) mais PAS des
-   * modales maison montées à `z-[9999]` / `z-[10000]` (TeamTaskModal, les
-   * popups de dépendances). Dans celles-là il faut passer `z-[10001]`, sinon
-   * le calendrier s'ouvre réellement mais DERRIÈRE la modale — le bouton
-   * paraît mort. Même remède que `overlayClassName` sur `DialogContent`.
-   */
-  popoverClassName?: string
   /** Désactive le champ (le calendrier ne s'ouvre plus). */
   disabled?: boolean
   /** Repris sur le bouton déclencheur, pour un `<label htmlFor>`. */
@@ -182,7 +213,6 @@ export function DatePicker({
   className,
   allowClear = true,
   displayFormat = "dd/MM/yyyy",
-  popoverClassName,
   disabled = false,
   id,
   minDate,
@@ -195,17 +225,14 @@ export function DatePicker({
 
   const selectedDate = value ? new Date(value + "T12:00:00") : undefined
 
-  const handleSelect = (date: string) => {
-    onChange?.(date)
-    setOpen(false)
-  }
-
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
+    <>
         <button
           type="button"
           id={id}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          onClick={() => setOpen(true)}
           disabled={disabled}
           className={cn(
             cellLabel !== undefined
@@ -246,35 +273,16 @@ export function DatePicker({
             </>
           )}
         </button>
-      </PopoverTrigger>
-
-      <PopoverContent
-        className={cn(DATE_PANEL_CLASS, "z-[100]", popoverClassName)}
-        align="start"
-        collisionPadding={16}
-        sideOffset={8}
-        // Radix pose le focus sur le PREMIER élément focalisable du popover,
-        // c'est-à-dire le preset « Aujourd'hui » — et sur une rangée de
-        // boutons, les flèches ne font rien : on croit être dans un
-        // calendrier et rien ne bouge. On vise donc explicitement le jour
-        // que la grille rend focalisable (`tabindex="0"`), le seul endroit
-        // où les flèches naviguent.
-        onOpenAutoFocus={(e) => {
-          const day = (e.currentTarget as HTMLElement | null)?.querySelector<HTMLElement>(
-            '[data-slot="calendar"] button[tabindex="0"]',
-          )
-          if (!day) return // pas de grille rendue : on laisse Radix faire
-          e.preventDefault()
-          day.focus()
-        }}
-      >
-        <DateCalendarPanel
+      {open && (
+        <DatePopup
+          title={typeof cellLabel === 'string' ? cellLabel : undefined}
           value={value}
-          onSelect={handleSelect}
+          onSelect={(day) => onChange?.(day)}
+          onClose={() => setOpen(false)}
           allowClear={allowClear}
           minDate={minDate}
         />
-      </PopoverContent>
-    </Popover>
+      )}
+    </>
   )
 }

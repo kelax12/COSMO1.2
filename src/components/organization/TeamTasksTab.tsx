@@ -174,7 +174,7 @@ const TeamTasksTab = ({ orgId, members, currentUserId, canEditDependencies, isAd
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const isMobile = useIsMobile();
   const [taskModal, setTaskModal] = useState<{
-    mode: 'create' | 'edit'; task?: TeamTask; assigneeIds?: string[]; status?: TeamTaskStatus; fromKanban?: boolean;
+    mode: 'create' | 'edit'; task?: TeamTask; assigneeIds?: string[]; status?: TeamTaskStatus;
   } | null>(null);
   // Vue Table / Tableau (kanban venu de l'onglet Projets).
   const { prefs: uiPrefs, updatePrefs: updateUiPrefs } = useProjectsUiPrefs(orgId);
@@ -426,7 +426,7 @@ const TeamTasksTab = ({ orgId, members, currentUserId, canEditDependencies, isAd
             canAssign={canAssign}
             // Le projet n'est jamais deviné : celui du filtre, sinon la fiche le demande.
             onAddToColumn={({ memberId, status }) =>
-              setTaskModal({ mode: 'create', assigneeIds: memberId ? [memberId] : [], status, fromKanban: true })}
+              setTaskModal({ mode: 'create', assigneeIds: memberId ? [memberId] : [], status })}
             groupBy={kanbanGroupBy}
             onSetStatus={setStatus}
             assigneeFilter={filters.assignee}
@@ -487,7 +487,6 @@ const TeamTasksTab = ({ orgId, members, currentUserId, canEditDependencies, isAd
           defaultAssigneeIds={taskModal.assigneeIds}
           defaultStatus={taskModal.status}
           defaultListIds={manualLists.some((l) => l.id === lists.selectedListId) ? [lists.selectedListId as string] : undefined}
-          requireProjectChoice={taskModal.mode === 'create' && !projectFilter && !!taskModal.fromKanban}
           onCreate={handleCreate}
           onUpdate={handleUpdate}
           onDelete={removeWithUndo}

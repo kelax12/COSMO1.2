@@ -81,8 +81,9 @@ export const ProjectRowEnd = ({ project, canEdit, open, onToggle }: {
   ) : <span className="italic text-[rgb(var(--color-text-muted))]">{pf('attention.toSet')}</span>;
   return (
     <td className="px-2 py-2.5 hidden md:table-cell text-xs text-[rgb(var(--color-text-secondary))] whitespace-nowrap">
-      {!project.dueDate && canEdit ? (
-        <button type="button" className={valueBtn} aria-expanded={open} aria-label={pf('attention.setAria.due', { name: project.name })} onClick={onToggle}>
+      {canEdit && !project.archivedAt ? (
+        <button type="button" className={valueBtn} aria-haspopup="dialog" aria-expanded={open} onClick={onToggle}>
+          <span className="sr-only">{pf('attention.pick.due', { name: project.name })} </span>
           {value}
         </button>
       ) : value}

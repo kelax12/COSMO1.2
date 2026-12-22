@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle2, Trash2, ListPlus, MoreHorizontal, Tag, CalendarClock, Activity, ArrowLeft, X, ChevronRight, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { DateCalendarPanel } from '@/components/ui/date-picker';
+import { DatePopup } from '@/components/ui/date-picker';
 import { buildTree, type Category, type CategoryNode } from '@/modules/categories';
 import { useCollapsedCategories } from '@/modules/categories/collapsed.store';
 import NoCategoryOption from '@/components/category/NoCategoryOption';
@@ -62,7 +62,7 @@ const TaskBulkActionsBar: React.FC<Props> = ({
   const { t, tp } = useT('tasks');
   const { t: tCommon } = useT('common');
   const [menuOpen, setMenuOpen] = useState(false);
-  const [menuView, setMenuView] = useState<'root' | 'category' | 'date' | 'health'>('root');
+  const [menuView, setMenuView] = useState<'root' | 'category' | 'health'>('root');
   // Partagé avec ColorSettingsModal / CategoryFilterTree : un même compte a un
   // seul état de pliage, pas un par sélecteur.
   const { isCollapsed, setCollapsed } = useCollapsedCategories();
@@ -80,7 +80,8 @@ const TaskBulkActionsBar: React.FC<Props> = ({
   // (cf. son commentaire) : une couche ouverte pendant que le menu se ferme
   // se fait congédier par la restitution de focus. Il remplace l'input natif,
   // qui ouvrait le calendrier du navigateur — hors thème, hors locale.
-  const openDatePicker = () => setMenuView('date');
+  const [dateOpen, setDateOpen] = useState(false);
+  const openDatePicker = () => { setMenuOpen(false); setDateOpen(true); };
 
   return (
     <AnimatePresence>
@@ -137,9 +138,7 @@ const TaskBulkActionsBar: React.FC<Props> = ({
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 6, scale: 0.97 }}
                     transition={{ duration: 0.12 }}
-                    className={`absolute bottom-full mb-2 right-0 z-[70] rounded-xl border shadow-2xl overflow-hidden ${
-                      menuView === 'date' ? 'w-[clamp(240px,22rem,calc(100vw-2rem))]' : 'w-60'
-                    }`}
+                    className="absolute bottom-full mb-2 right-0 z-[70] rounded-xl border shadow-2xl overflow-hidden w-60"
                     style={{
                       backgroundColor: 'rgb(var(--color-surface))',
                       borderColor: 'rgb(var(--color-border))',
@@ -174,27 +173,6 @@ const TaskBulkActionsBar: React.FC<Props> = ({
                             {h ? t(`board.health.${h}`) : t('board.health.unset')}
                           </button>
                         ))}
-                      </>
-                    ) : menuView === 'date' ? (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => setMenuView('root')}
-                          className="w-full flex items-center gap-2 px-3.5 py-2 text-xs font-semibold uppercase tracking-wide hover:bg-[rgb(var(--color-hover))] transition-colors"
-                          style={{ color: 'rgb(var(--color-text-muted))' }}
-                          aria-label={t('table.backAria')}
-                        >
-                          <ArrowLeft size={13} aria-hidden="true" /> {t('table.back')}
-                        </button>
-                        <div className="h-px" style={{ backgroundColor: 'rgb(var(--color-border))' }} />
-                        <DateCalendarPanel
-                          allowClear={false}
-                          onSelect={(date) => {
-                            if (!date) return;
-                            onSetDeadline(date);
-                            setMenuOpen(false);
-                          }}
-                        />
                       </>
                     ) : menuView === 'root' ? (
                       <>
@@ -293,6 +271,9 @@ const TaskBulkActionsBar: React.FC<Props> = ({
                 </>
               )}
             </AnimatePresence>
+            {dateOpen && (
+              <DatePopup allowClear={false} onClose={() => setDateOpen(false)} onSelect={(date) => { if (date) onSetDeadline(date); }} />
+            )}
           </div>
           <button
             type="button"

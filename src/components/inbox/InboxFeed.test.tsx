@@ -45,6 +45,21 @@ describe('InboxFeed', () => {
     expect((await screen.findByTestId('inbox-mention-space')).textContent).toBe('Acme');
   });
 
+  it('une mention ouvre son endroit et referme la boîte ; le bouton ne navigue pas', () => {
+    const open = vi.fn(); const onNavigate = vi.fn(); const onRespond = vi.fn();
+    render(<InboxFeed items={[item('m', NEW, { source: 'org', open, secondary: undefined })]} seenAt={null} onRespond={onRespond} onNavigate={onNavigate} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Accepter m' }));
+    expect(open).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: /^Personne m/ }));
+    expect(open).toHaveBeenCalledOnce();
+    expect(onNavigate).toHaveBeenCalledOnce();
+  });
+
+  it('photo de profil quand elle existe, initiales sinon', () => {
+    render(<InboxFeed items={[item('a', NEW, { avatar: 'https://x.test/a.png' }), item('b', NEW)]} seenAt={null} onRespond={vi.fn()} />);
+    expect(document.querySelectorAll('img')).toHaveLength(1);
+  });
+
   it('« Tout accepter » ne prend que les lignes à décision', () => {
     const onRespond = vi.fn();
     const ack = item('r', NEW, { source: 'org', secondary: undefined });

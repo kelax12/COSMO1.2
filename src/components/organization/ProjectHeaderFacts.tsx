@@ -28,6 +28,23 @@ const ProjectHeaderFacts = ({ project, members, progress, canEdit, canManageAudi
   const owner = project.ownerId ? members.find((m) => m.userId === project.ownerId) : undefined;
   const longDate = (d: string) => format(parseISO(d), 'd MMMM yyyy', { locale: getDateLocale() });
 
+  /** Une date fixée se change au clic, comme dans la liste. */
+  const dateValue = (which: 'start' | 'due', day: string | null | undefined) => {
+    if (!day) return unset(which, canEdit);
+    if (!canEdit || project.archivedAt) return longDate(day);
+    return (
+      <button
+        type="button"
+        onClick={() => setField(which)}
+        aria-haspopup="dialog"
+        aria-label={`${longDate(day)}, ${pf(`attention.pick.${which}`, { name: project.name })}`}
+        className="-mx-1.5 min-h-11 rounded-lg px-1.5 text-left hover:bg-[rgb(var(--color-hover))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))] md:min-h-7"
+      >
+        {longDate(day)}
+      </button>
+    );
+  };
+
   /** Valeur d'un champ manquant : « À fixer », réglable sur place selon le droit. */
   const unset = (which: ProjectField, allowed: boolean) =>
     allowed && !project.archivedAt ? (
@@ -56,13 +73,13 @@ const ProjectHeaderFacts = ({ project, members, progress, canEdit, canManageAudi
         <div>
           <dt className="text-caption font-semibold uppercase tracking-wide text-[rgb(var(--color-text-muted))]">{pf('attention.colStart')}</dt>
           <dd className="mt-1 text-[rgb(var(--color-text-primary))]">
-            {project.startDate ? longDate(project.startDate) : unset('start', canEdit)}
+            {dateValue('start', project.startDate)}
           </dd>
         </div>
         <div>
           <dt className="text-caption font-semibold uppercase tracking-wide text-[rgb(var(--color-text-muted))]">{pf('attention.colEnd')}</dt>
           <dd className="mt-1 text-[rgb(var(--color-text-primary))]">
-            {project.dueDate ? longDate(project.dueDate) : unset('due', canEdit)}
+            {dateValue('due', project.dueDate)}
           </dd>
         </div>
         <div>

@@ -601,6 +601,18 @@ test('MESURE · TeamTaskModal (« Nouvelle tâche » d\'équipe)', async ({ demo
   await mesurerSurface(page, 'TeamTaskModal', page.getByRole('dialog', { name: /nouvelle tâche d'équipe/i }));
 });
 
+// La pop-up d'un choix, empilée sur la fiche : Échap ne ferme qu'elle.
+test('MESURE · TaskPopup (échéance de la fiche de tâche)', async ({ demoPage: page }) => {
+  await navTo(page, /entreprise/i, /\/entreprise/);
+  await openOrgSection(page, /^tâches/i);
+  await page.waitForURL(/\/entreprise\/tasks/);
+  await ouvrirAuClavier(page, page.getByRole('button', { name: /nouvelle tâche/i }).filter({ visible: true }).first());
+  const fiche = page.getByRole('dialog', { name: /nouvelle tâche d'équipe/i });
+  await ouvrirAuClavier(page, fiche.getByRole('button', { name: /^échéance/i }));
+  await mesurerSurface(page, 'TaskPopup', page.getByRole('dialog', { name: /^échéance$/i }));
+  await expect(fiche).toBeVisible();
+});
+
 test('MESURE · CompletedOKRsModal (« OKR terminés »)', async ({ demoPage: page }) => {
   await navTo(page, /okr/i, /\/okr/);
   await ouvrirAuClavier(

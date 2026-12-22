@@ -337,7 +337,6 @@ const TeamsSection = ({ orgId, members, currentUserId, isAdmin, canCreateTeam }:
             isCreating
             projects={teamProjectsOf(taskForTeam, projects).filter((p) => !p.archivedAt)}
             members={members}
-            requireProjectChoice
             onCreate={(input) => createTask.mutateAsync(input)}
             onUpdate={(taskId, input) => updateTask.mutateAsync({ taskId, input })}
             onClose={() => setTaskForTeam(null)}

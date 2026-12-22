@@ -27,14 +27,12 @@ export interface TeamTaskFormDefaults {
   defaultProjectId?: string;
   defaultAssigneeIds?: string[];
   defaultStatus?: TeamTaskStatus;
-  requireProjectChoice: boolean;
 }
 
 /**
  * Valeurs d'ouverture. Pas de priorité présélectionnée en création : le
  * fallback à 3 (défaut DB, mig. 062) n'intervient qu'au save. Le projet n'est
- * pas le premier de la liste quand l'appelant exige un choix (le « + » d'une
- * colonne de kanban n'a aucun projet en contexte). La catégorie (mig. 111) est
+ * jamais deviné : sans projet en contexte, la fiche demande de le choisir. La catégorie (mig. 111) est
  * pré-remplie par celle du projet d'ouverture, en création seulement.
  */
 export function initialTeamTaskForm(d: TeamTaskFormDefaults): TeamTaskFormValues {
@@ -58,11 +56,9 @@ function teamTaskFormFromTask(task: TeamTask): TeamTaskFormValues {
   };
 }
 
-/** Création : présélections de l'appelant, sinon le premier projet (sauf choix exigé). */
+/** Création : présélections de l'appelant ; sans projet en contexte, il reste à choisir. */
 function newTeamTaskForm(d: TeamTaskFormDefaults): TeamTaskFormValues {
   const { projects } = d;
-  const firstProjectId = d.requireProjectChoice ? '' : projects[0]?.id ?? '';
-  const openingProjectId = d.defaultProjectId ?? (d.requireProjectChoice ? '' : projects[0]?.id);
   return {
     status: d.defaultStatus ?? 'in_progress',
     name: '',
@@ -71,8 +67,8 @@ function newTeamTaskForm(d: TeamTaskFormDefaults): TeamTaskFormValues {
     deadline: '',
     startDate: '',
     estimatedTime: '',
-    projectId: d.defaultProjectId ?? firstProjectId,
-    categoryId: projects.find((p) => p.id === openingProjectId)?.categoryId ?? null,
+    projectId: d.defaultProjectId ?? '',
+    categoryId: projects.find((p) => p.id === d.defaultProjectId)?.categoryId ?? null,
     assigneeIds: d.defaultAssigneeIds ?? [],
     validatorId: null,
   };

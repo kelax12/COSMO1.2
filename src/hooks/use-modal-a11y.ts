@@ -167,6 +167,23 @@ export function useRadixFocusReturn<E extends Event>(
   return { ref, onCloseAutoFocus };
 }
 
+/**
+ * Une surface Radix ouverte PAR-DESSUS une modale maison : elle prend sa place
+ * dans la pile, sinon Échap et Tab restent à la modale du dessous (Échap dans
+ * un calendrier fermait toute la fiche). Montée par `DialogContent`.
+ */
+export function StackedSurface(): null {
+  useLayoutEffect(() => {
+    const id = Symbol('radix-surface');
+    openStack.push(id);
+    return () => {
+      const idx = openStack.lastIndexOf(id);
+      if (idx !== -1) openStack.splice(idx, 1);
+    };
+  }, []);
+  return null;
+}
+
 export interface ModalA11yOptions {
   /** La surface est-elle montée et visible ? */
   open: boolean;

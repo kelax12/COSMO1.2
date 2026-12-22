@@ -22,8 +22,6 @@ export interface TeamTaskDraft {
   comment: string;
 }
 
-const TITLE = 'text-sm font-semibold text-[rgb(var(--color-text-primary))]';
-
 /** Un nombre de minutes, écrit comme le titre : sans cadre ni bouton. */
 const EstimatedTime = ({ value, onChange, readOnly }: { value: string; onChange: (v: string) => void; readOnly: boolean }) => {
   const { t } = useT('org');
@@ -73,7 +71,6 @@ const TeamTaskMoreDetails = ({
     <div className="space-y-6 pt-3">
       {!liveTask && (
         <section>
-          <h3 className={`${TITLE} mb-2`}>{t('taskModal.subtasksTitle')}</h3>
           <DraftSubtasksEditor value={draft.subtasks} onChange={(subtasks) => onDraftChange({ subtasks })} />
         </section>
       )}
