@@ -14,8 +14,8 @@
 | Workflows GitHub | **30** | fichiers de `.github/workflows/` |
 | dont planifiés | **22** | workflows portant un `schedule:` |
 | Fichiers de `scripts/` | **154** | fichiers suivis (budget d outillage, `scripts/outillage.reference.json`) |
-| Lignes de `scripts/` | **39681** | lignes des fichiers suivis de `scripts/` |
-| Tests de garde | **114** | fichiers `*.guard.test.*` du dépôt |
+| Lignes de `scripts/` | **39666** | lignes des fichiers suivis de `scripts/` |
+| Tests de garde | **113** | fichiers `*.guard.test.*` du dépôt |
 | Modules applicatifs | **26** | dossiers de `src/modules/` |
 | Namespaces i18n | **37** | fichiers de `src/locales/fr/` |
 | Gardes `check:` / `i18n:` / `validate:` | **45** | scripts de `package.json` |
