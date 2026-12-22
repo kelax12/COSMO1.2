@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router';
 import {
   AlertTriangle, ArrowRightLeft, Bell, Building2, Check, ChevronRight, Download, History, KeyRound,
   Lock, LogOut, Plug, Plus, Receipt, Repeat, ShieldCheck, SlidersHorizontal, Tags, Trash2, UserPlus, Zap,
-  FileText,
   type LucideIcon,
 } from 'lucide-react';
 import {
@@ -48,7 +47,7 @@ const OrgRolesSettings = lazyWithRetry(() => import('@/components/organization/O
 // Ses textes vivent dans `orgAccount` (surfaces rares) : `org` est payé par
 // toute visite de /entreprise, pas le journal. Le catalogue est déclaré sur la
 // section, dans `OrganizationPage` (seul hôte que la garde des namespaces lit).
-const OrgReportsSection = lazyWithRetry(() => import('@/components/organization/OrgReportsSection'));
+
 const OrgAuditLogSection = lazyWithRetry(() => import('@/components/organization/OrgAuditLogSection'));
 // Export CSV des tâches : quitte la barre de l'onglet Tâches.
 const OrgTasksExportSection = lazyWithRetry(() => import('@/components/organization/OrgTasksExportSection'));
@@ -67,17 +66,13 @@ interface OrgSettingsSectionProps {
   seatsQuota: number | null;
   /** Abonnement impayé : la rubrique Inviter ne propose aucune mise à niveau. */
   pastDue?: boolean;
-  /** Droit de lire au moins un rapport d'activité (entreprise ou équipe). */
-  canReports?: boolean;
-  /** Panneau ouvert à l'arrivée (ancienne adresse `/entreprise/reports`). */
-  initialPanel?: 'reports';
 }
 
 type ConfigPart = 'general' | 'security' | 'automations' | 'integrations';
 type PanelId =
   | ConfigPart
   | 'profile' | 'orgs' | 'invite' | 'myRights' | 'permissions' | 'roles' | 'categories'
-  | 'notifications' | 'export' | 'reports' | 'audit' | 'plan' | 'danger';
+  | 'notifications' | 'export' | 'audit' | 'plan' | 'danger';
 interface NavGroup {
   label: string;
   items: { id: PanelId; icon: LucideIcon; label: string }[];
@@ -112,8 +107,6 @@ const OrgSettingsSection = ({
   seatsFull,
   seatsQuota,
   pastDue = false,
-  canReports = false,
-  initialPanel,
 }: OrgSettingsSectionProps) => {
   const { t } = useT('org');
   const { t: ta } = useT('orgAdmin');
@@ -176,7 +169,6 @@ const OrgSettingsSection = ({
     { label: ta('orgSettings.groupTracking'), items: [
       ...(SHOW_AUTOMATIONS_INTEGRATIONS ? [{ id: 'integrations' as const, icon: Plug, label: ta('orgSettings.navIntegrations') }] : []),
       { id: 'notifications', icon: Bell, label: ta('orgSettings.navNotifications') },
-      ...(canReports ? [{ id: 'reports' as const, icon: FileText, label: ta('orgSettings.navReports') }] : []),
       { id: 'export', icon: Download, label: ta('orgSettings.navExport') },
       ...(isAdmin ? [{ id: 'audit' as const, icon: History, label: ta('orgSettings.navAudit') }] : []),
       ...(isOwner ? [{ id: 'plan' as const, icon: Receipt, label: ta('orgSettings.navPlan') }] : []),
@@ -184,7 +176,7 @@ const OrgSettingsSection = ({
   ];
   const groups = allGroups.filter((g) => g.items.length > 0);
   const visibleIds = new Set<PanelId>(['danger', ...groups.flatMap((g) => g.items.map((i) => i.id))]);
-  const [requested, setActive] = useState<PanelId>(initialPanel ?? 'profile');
+  const [requested, setActive] = useState<PanelId>('profile');
   // Un droit retiré en cours de visite referme la rubrique, il ne l'affiche pas vide.
   const active: PanelId = visibleIds.has(requested) ? requested : 'profile';
   // Mobile (295) : `false` = la liste des rubriques.
@@ -419,24 +411,6 @@ const OrgSettingsSection = ({
         <Suspense fallback={null}>
           <OrgTasksExportSection orgId={org.id} members={members} />
         </Suspense>
-      )}
-
-      {/* Rapports d'activité (bêta) : l'utilisateur choisit le périmètre dans le panneau. */}
-      {active === 'reports' && canReports && (
-        <section className="rounded-2xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] p-4 md:p-5 space-y-4">
-          <div>
-            <h2 className="flex items-center gap-2 text-base font-bold text-[rgb(var(--color-text-primary))]">
-              {ta('reports.title')}
-              <span className="px-1.5 py-0.5 rounded-md text-caption font-semibold uppercase tracking-wide bg-[rgb(var(--color-accent)/0.12)] text-[rgb(var(--color-accent))]">
-                {ta('reports.beta')}
-              </span>
-            </h2>
-            <p className="text-sm text-[rgb(var(--color-text-muted))]">{ta('reports.betaHint')}</p>
-          </div>
-          <Suspense fallback={null}>
-            <OrgReportsSection orgId={org.id} members={members} currentUserId={currentUserId} />
-          </Suspense>
-        </section>
       )}
 
       {/* Journal d'audit : lisible par les admins seuls (RLS `org_audit_log`). */}

@@ -79,7 +79,7 @@
     "goOrgTasks": "Company · Tasks",
     "goOrgProjects": "Company · Projects",
     "goOrgOkr": "Company · OKRs",
-    "goOrgMembers": "Company · Members",
+    "goOrgMembers": "Company · Teams and people",
     "goOrgSettings": "Company · Settings",
     "orgSearch": {
       "project": "Projects",
@@ -103,7 +103,8 @@
         "blocked": "Blocked",
         "done": "Done"
       }
-    }
+    },
+    "orgRecent": "Recent projects"
   },
   "removeFriend": {
     "confirm": "Are you sure you want to remove",

@@ -305,31 +305,25 @@ test.describe('Entreprise — responsable d’équipe (démo)', () => {
   });
 });
 
-test.describe('Entreprise — aperçu des badges de nouveautés (démo)', () => {
+test.describe('Entreprise · pastille d\'Aperçu (démo)', () => {
   test.describe.configure({ timeout: 120_000 });
 
-  test('Le badge dit CE QUI a changé, pas seulement combien', async ({ demoPage: page }) => {
-    // L'aperçu au survol vit dans le panneau DESKTOP (`OrgSideNav`). Sous `md`,
-    // la navigation est le sélecteur + feuille, dont le total est `aria-hidden` :
-    // le badge y est dans le DOM mais caché (mobile-safari, run 37069364236).
-    // Largeur posée par le cas lui-même, comme le cas desktop de navigation.
+  test('elle compte ce qui attend une décision, et la cloche ne la fait pas baisser', async ({ demoPage: page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await navTo(page, /entreprise/i, /\/entreprise/);
     await expect(page.getByRole('heading', { name: /nova studio/i })).toBeVisible({ timeout: 15_000 });
 
-    // Ouvrir /entreprise marque l'org comme vue : on rembobine pour que les
-    // badges existent encore au moment de l'assertion.
-    await page.evaluate(() => localStorage.setItem('cosmo_org_last_seen_org-demo-1', '0'));
+    // Une seule pastille dans toute la navigation, sur Aperçu.
+    const nav = page.getByRole('navigation', { name: /sections de l.entreprise/i });
+    const pastille = nav.locator('[data-org-decisions]');
+    await expect(pastille).toHaveCount(1, { timeout: 15_000 });
+    await expect(nav.getByRole('link', { name: /^aperçu.*décision/i })).toBeVisible();
+    const avant = await pastille.innerText();
+
+    const cloche = page.getByRole('button', { name: /notification/i }).filter({ visible: true }).first();
+    await cloche.click();
+    await page.keyboard.press('Escape');
     await page.reload();
-    await expect(page.getByRole('heading', { name: /nova studio/i })).toBeVisible({ timeout: 15_000 });
-
-    const badge = page.locator('span[aria-label*="nouveaut"]').first();
-    await expect(badge).toBeVisible({ timeout: 15_000 });
-
-    // Le survol doit produire une liste nommée — un compteur seul obligeait à
-    // ouvrir l'onglet juste pour savoir de quoi il parlait.
-    await badge.hover();
-    await expect(page.getByRole('tooltip').first()).toBeVisible({ timeout: 10_000 });
-    await expect(page.getByRole('tooltip').first()).toContainText(/·/);
+    await expect(pastille).toHaveText(avant, { timeout: 15_000 });
   });
 });

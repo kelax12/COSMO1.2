@@ -71,7 +71,7 @@
     "personalLink": "Osobna pozivna poveznica",
     "personalLinkHint": "Jednokratna, valjana 7 dana. Kad izradi račun, osoba se izravno pridružuje tvrtki kao podređeni osobe {{name}}.",
     "you": "vi",
-    "permanentCodeHint": "Trajni kod za široko dijeljenje. Osoba traži pridruživanje tvrtki, a administrator to odobrava (dolazi bez mjesta u organigramu).",
+    "permanentCodeHint": "Trajni kod za široko dijeljenje. Osoba traži pridruživanje tvrtki, a administrator to odobrava.",
     "copyLinkAria": "Kopiraj pozivnu poveznicu",
     "copyCodeAria": "Kopiraj pozivni kod",
     "orgCodeTitle": "Pozivni kod organizacije",
@@ -127,7 +127,7 @@
     "teamSection": "Tim {{name}}",
     "empty": "Nema projekata",
     "createProject": "Izradite projekt",
-    "managerMustCreate": "Projekt mora izraditi voditelj.",
+    "managerMustCreate": "Zatražite projekt od administratora ili osobe koja ih može izraditi.",
     "archived": "Arhivirani projekti ({{count}})",
     "orgSection": "Tvrtka",
     "allTasks": "Svi zadaci",
@@ -359,7 +359,7 @@
     "labelsPick": "Odaberite oznake",
     "labelsCreate": "Izradi „{{name}}“",
     "labelsSearch": "Pretražite ili izradite…",
-    "labelsManagerOnly": "Samo voditelj može izraditi oznaku.",
+    "labelsManagerOnly": "Vaša uloga ne dopušta izradu oznake.",
     "historyTitle": "Povijest",
     "historyEmpty": "Nema zabilježenih promjena.",
     "historyStatus": "· status promijenjen",
@@ -383,7 +383,7 @@
     "namePlaceholder": "npr. Marketing",
     "color": "Boja",
     "colorAria": "Boja tima",
-    "noMember": "U vašem opsegu nema dostupnih članova.",
+    "noMember": "Nema dostupnih članova.",
     "creating": "Izrada...",
     "create": "Izradi tim",
     "closeForm": "Zatvori obrazac",
@@ -432,7 +432,7 @@
       "noOtherTeam": "Najprije izradite drugi tim kako biste u njega premjestili ove projekte i OKR-ove.",
       "targetLabel": "Premjesti u tim",
       "targetPlaceholder": "Odaberite tim…",
-      "newAudience": "Bit će vidljivi timu {{name}}, njegovim nadređenima i administratorima.",
+      "newAudience": "Bit će vidljivi timu {{name}}, nadređenima njegovih članova i administratorima.",
       "archiveProjects": "Također arhiviraj ove projekte",
       "deleting": "Brisanje…",
       "confirm": "Izbriši tim",
@@ -466,7 +466,7 @@
     "noCategory": "Bez kategorije",
     "wholeOrg": "Cijela tvrtka",
     "teamOption": "Tim {{name}}",
-    "teamHint": "Projekt će vidjeti samo članovi ovog tima (i hijerarhija iznad).",
+    "teamHint": "Projekt će vidjeti samo članovi ovog tima, njihovi nadređeni i administratori.",
     "addTask": "Dodajte zadatak…",
     "addTaskPickerTitle": "Dodajte zadatak u projekt",
     "addTaskPickerSearch": "Filtriraj po nazivu",
@@ -505,7 +505,7 @@
     "actionsAria": "Radnje za projekt {{name}}",
     "audienceDialog": {
       "title": "Promijeniti tim projekta „{{name}}“?",
-      "toTeam": "Projekt, njegovi zadaci i komentari bit će vidljivi timu {{team}}, njegovim nadređenima i administratorima. Osobe koje su ga vidjele preko trenutnog tima izgubit će pristup.",
+      "toTeam": "Projekt, njegovi zadaci i komentari bit će vidljivi timu {{team}}, nadređenima njegovih članova i administratorima. Osobe koje su ga vidjele preko trenutnog tima izgubit će pristup.",
       "toOrg_one": "Projekt, njegovi zadaci i komentari postat će vidljivi cijeloj tvrtki, odnosno {{count}} osobi.",
       "toOrg_few": "Projekt, njegovi zadaci i komentari postat će vidljivi cijeloj tvrtki, odnosno {{count}} osobe.",
       "toOrg_other": "Projekt, njegovi zadaci i komentari postat će vidljivi cijeloj tvrtki, odnosno {{count}} osoba.",
@@ -685,7 +685,7 @@
     "inviteToOrg": "Pozovi u moju tvrtku",
     "demoNotice": "U demo načinu pozivnice se ne šalju.",
     "noFriendYet": "Najprije dodajte kontakt iznad: možete pozvati samo osobe s kojima ste već povezani.",
-    "inviteHint": "Pozivnica stiže u njihovu pristiglu poštu. Pridružuju se bez mjesta u organigramu; administrator ih zatim smješta.",
+    "inviteHint": "Pozivnica stiže u njihovu pristiglu poštu. Prihvaćanjem se pridružuju tvrtki kao član.",
     "inviteCta": "Pozovi",
     "joinColTitle": "Pridružite se tvrtki",
     "codeLabel": "Kod tvrtke",
@@ -763,7 +763,7 @@
       },
       "member": {
         "invite": "Pozivanje članova",
-        "inviteHint": "Generiranje pozivne poveznice za položaj u organigramu."
+        "inviteHint": "Generiranje pozivne poveznice za tvrtku."
       },
       "report": {
         "org": "Pregled izvješća tvrtke",
@@ -776,7 +776,7 @@
         "manageHint": "Izrada, uređivanje i dodjela prilagođenih uloga na odabrano razdoblje. Pravo povjerenja: nositelj može dodijeliti prava koja sam nema."
       }
     },
-    "intro": "Ove postavke nadjačavaju prava izvedena iz organigrama. Redak ostavljen na „Zadano“ prati položaj člana u tvrtki."
+    "intro": "Ove postavke nadjačavaju uobičajena prava. Redak ostavljen na „Zadano“ prati ulogu člana u tvrtki."
   },
   "teamPage": {
     "addDescription": "Dodajte opis",
@@ -864,7 +864,7 @@
       "depsHint": "Označite zadatke projekta koji moraju završiti prije ovoga.",
       "depsSearch": "Potražite zadatak u projektu",
       "depsNone": "Nema otvorenih zadataka u ovom projektu.",
-      "depsReadOnly": "Ovisnosti postavlja samo voditelj. Pojavit će se ovdje kad zadatak bude postojao.",
+      "depsReadOnly": "Vaša uloga ne dopušta postavljanje ovisnosti. Pojavit će se ovdje kad zadatak bude postojao.",
       "depsNeedProject": "Najprije odaberite projekt na kartici Pojedinosti."
     },
     "history": {
@@ -980,13 +980,13 @@
       "assignCount_other": "Može dodjeljivati zadatke osobama: {{count}}."
     },
     "placement": {
-      "title": "Smjestite {{name}} u organigram",
+      "title": "Odaberite nadređenog za {{name}}",
       "directionAria": "Smjer smještanja",
       "up": "Nadređeni",
       "down": "Podređeni",
       "upHint": "Odaberite kome je {{name}} izravno podređen.",
       "downHint": "Smjestite nekoga tko je već u tvrtki ispod {{name}} ili pozovite nekoga novog.",
-      "unplaced": "Nije smješten",
+      "unplaced": "Bez nadređenog",
       "under": "Ispod {{name}}",
       "nobodyToPlace": "Nema nikoga koga možete smjestiti ovdje.",
       "inviteTitle": "Pozovite nekoga novog",
@@ -994,8 +994,8 @@
       "groupManagers": "Voditelji",
       "groupMembers": "Članovi",
       "confirm": "Potvrdi",
-      "summary": "{{person}} će biti podređen osobi {{manager}}",
-      "summaryDetach": "{{person}} će biti odvojen od organigrama",
+      "summary": "{{manager}} postaje nadređeni za {{person}}",
+      "summaryDetach": "{{person}} više neće imati nadređenog",
       "summaryEmpty": "Odaberite osobu",
       "searchToggle": "Pretraži",
       "inviteButton": "Pozovi"
@@ -1045,5 +1045,6 @@
     "pickerDone": "Gotovo",
     "pickerCount": "Odabrano: {{count}}",
     "removeFromList": "Ukloni {{name}}"
-  }
+  },
+  "orgNavGuide": "Vodič za tvrtku"
 }

@@ -1,44 +1,22 @@
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
-import { markOrgSeen, useOrgBadges } from '@/lib/hooks/use-org-notifications';
-import { useOrgShortcuts } from '@/components/organization/org-page.hooks';
+import { markOrgSeen } from '@/lib/hooks/use-org-notifications';
+import { useRecordRecentProject } from '@/components/organization/org-page.hooks';
 import { useAuth, type User } from '@/modules/auth/AuthContext';
-import {
-  useActiveOrganization,
-  useOrgMembers,
-  useMyOrgPermissions,
-  useOrgNotifications,
-  useOrgRoles,
-  type MyOrganization,
-  type OrgMember,
-  type OrgNotification,
-} from '@/modules/organizations';
-import { ENTERPRISE_BILLING_ENFORCED } from '@/modules/billing/premium-config';
-import { useOrgSubscription } from '@/modules/billing/org-billing.hooks';
-import { isQuotaReached, effectiveQuota, needsPaymentAttention, isOverQuota, membersOverQuota, sectionOpenWhileOverQuota } from '@/modules/billing/org-billing.logic';
+import { useActiveOrganization, useOrgRoles, type MyOrganization, type OrgMember } from '@/modules/organizations';
+import { isQuotaReached, effectiveQuota, needsPaymentAttention, membersOverQuota } from '@/modules/billing/org-billing.logic';
 import OrgPageHeader from '@/components/organization/OrgPageHeader';
 import { MobileHeader } from '@/components/mobile';
 import OrgNotificationsBell from '@/components/organization/OrgNotificationsBell';
-import OrgTabBadge from '@/components/organization/OrgTabBadge';
-import OrgSideNav from '@/components/organization/OrgSideNav';
-import { useOrgGuideDemoPhase } from '@/components/org-guide/guide-demo-signal';
+import { OrgGuideLauncher } from '@/components/org-guide/OrgGuideLauncher';
 import type { GuideViewer } from '@/components/org-guide/guide-types';
-import { useOrgNavMode, type OrgNavMode } from '@/components/organization/use-org-nav-mode';
 import OrgSectionSwitcher from '@/components/organization/OrgSectionSwitcher';
-import { ORG_SECTIONS, type OrgSection, type OrgNavItem } from '@/components/organization/org-sections';
-import { sectionNotificationBadges } from '@/components/organization/org-section-badges';
+import OrgTeamsViews from '@/components/organization/OrgTeamsViews';
+import { ORG_SECTIONS, type OrgSection } from '@/components/organization/org-sections';
 import { isOrgSectionSegment, legacyOrgTabRedirect, orgSectionPath } from '@/components/organization/deep-link.helpers';
 import { safeRedirectPath } from '@/lib/safe-redirect';
-import {
-  badgePreviewKey,
-  orgSectionBadge,
-  resolveOrgRoute,
-  resolveOrgTab,
-  visibleOrgSections,
-} from '@/components/organization/org-page.helpers';
-import { canSeeStats } from '@/components/organization/stats-scope.helpers';
-import { canSeeReports, reportAccess } from '@/components/organization/report-access.helpers';
-import { useOrgTeams, useOrgTeamMembers } from '@/modules/org-teams';
+import { lockedByQuota, resolveOrgRoute, resolveOrgTab } from '@/components/organization/org-page.helpers';
+import { useOrgAccess, type OrgAccess } from '@/components/organization/use-org-access';
 import MyWorkTab from '@/components/organization/MyWorkTab';
 import { MyWorkSkeleton, TeamTasksSkeleton, TeamOverviewSkeleton, OrgTabSkeleton } from '@/components/organization/OrgLoadingSkeletons';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
@@ -56,22 +34,24 @@ const TeamOverviewTab = lazyWithRetry(() => import('@/components/organization/Te
 const OrgBillingTab = lazyWithRetry(() => import('@/components/organization/OrgBillingTab'), ['org', 'orgAccount', 'orgAdmin', 'overlays']);
 const OrgPastDueBanner = lazyWithRetry(() => import('@/components/organization/OrgPastDueBanner'));
 const OrgOverQuotaLock = lazyWithRetry(() => import('@/components/organization/OrgOverQuotaLock'));
-// Membres, Équipes (et la page de chaque équipe) et Paramètres ont chacune leur
+// Personnes, Équipes (et la page de chaque équipe), Rapports et Paramètres ont chacun leur
 // adresse et leur chunk : seul qui ouvre `/entreprise/members` paie la section.
 const OrgMembersSection = lazyWithRetry(() => import('@/components/organization/OrgMembersSection'));
 const TeamsSection = lazyWithRetry(() => import('@/components/organization/TeamsSection'));
 const TeamPage = lazyWithRetry(() => import('@/components/organization/TeamPage'));
 // Rapports d'activité (mig. 202) : un chunk à part, payé par qui l'ouvre.
+const OrgReportsPage = lazyWithRetry(() => import('@/components/organization/OrgReportsPage'));
+// Menu « Créer » : le menu déroulant pèse, il n'entre pas dans ce chunk (plafonné).
+const OrgCreateMenu = lazyWithRetry(() => import('@/components/organization/OrgCreateMenu'));
 const OrgSettingsSection = lazyWithRetry(() => import('@/components/organization/OrgSettingsSection'), ['csv', 'okr', 'org', 'orgAccount', 'orgAdmin', 'overlays', 'portfolio', 'settings', 'tasks']);
 
-// Feuilles et dialogues : conditionnels au rendu ET au téléchargement. Glossaire et liens profonds (`?task=`) : UNE entrée paresseuse (`OrgPageOverlays`). Accueil membre et bouton flottant du guide : leur catalogue part avec eux.
-const OrgGuideFab = lazyWithRetry(() => import('@/components/org-guide/OrgGuideFab'), ['org', 'orgGuide', 'overlays']);
+// Feuilles et dialogues : conditionnels au rendu ET au téléchargement. Glossaire et liens profonds (`?task=`) : UNE entrée paresseuse (`OrgPageOverlays`).
 const OrgPageOverlays = lazyWithRetry(() => import('@/components/organization/OrgPageOverlays'), ['eventModal', 'org', 'orgAccount', 'orgAdmin', 'overlays', 'tasks']);
 
 type OrgTab = OrgSection;
 
 /**
- * Espace entreprise. Chaque section est une ROUTE (`/entreprise/projects`) ; navigation à droite (`OrgSideNav`) sur desktop, sélecteur (`OrgSectionSwitcher`) sur mobile. Réservé aux membres : un non-membre est redirigé vers le dashboard.
+ * Espace entreprise. Chaque section est une ROUTE (`/entreprise/projects`) ; barre de gauche (`OrgSidebar`, rendue par `Layout`) sur desktop, sélecteur (`OrgSectionSwitcher`) sur mobile. Réservé aux membres : un non-membre est redirigé vers le dashboard.
  */
 /** Squelette d'un onglet dont le chunk est en vol : le même que celui du chargement de DONNÉES des trois onglets qui en ont un. */
 const tabFallback = (tab: OrgTab, tOrgAdmin: (key: KeyOf<'orgAdmin'>) => string) => {
@@ -89,7 +69,7 @@ const openSearch = () => window.dispatchEvent(new CustomEvent('open-command-pale
  * le paramètre quitte l'URL pour qu'un rechargement ne le rouvre pas.
  */
 function useGuideOpenSignal(searchParams: URLSearchParams, setSearchParams: ReturnType<typeof useSearchParams>[1]) {
-  const [guideOpenSignal] = useState(() => (searchParams.get('guide') === '1' ? Date.now() : undefined));
+  const [openGuide] = useState(() => searchParams.get('guide') === '1');
   useEffect(() => {
     if (searchParams.get('guide') !== '1') return;
     setSearchParams((prev) => {
@@ -98,84 +78,16 @@ function useGuideOpenSignal(searchParams: URLSearchParams, setSearchParams: Retu
       return next;
     }, { replace: true });
   }, [searchParams, setSearchParams]);
-  return guideOpenSignal;
+  return openGuide;
 }
 
-/**
- * Navigation de droite (ouverte à l'arrivée, repliée, ou ressortie au
- * survol). Portée par la page : elle réserve la place de la carte ouverte à
- * l'arrivée, sinon elle recouvrirait la colonne de droite du contenu.
- * Démo du guide : visible pendant un changement de page (`peek` si elle était
- * repliée, sans réserver de place), masquée une fois la page atteinte pour que
- * le curseur ne clique jamais derrière elle (cf. guide-demo-signal).
- */
-function useSideNavMode(): [OrgNavMode, (mode: OrgNavMode) => void] {
-  const [navMode, setNavMode] = useOrgNavMode();
-  const guidePhase = useOrgGuideDemoPhase();
-  const sideNavMode: OrgNavMode =
-    guidePhase === 'hide' ? 'collapsed'
-    : guidePhase === 'nav' && navMode === 'collapsed' ? 'peek'
-    : navMode;
-  return [sideNavMode, setNavMode];
-}
-
-/**
- * Entrées de navigation (panneau desktop et sélecteur mobile), libellé traduit
- * et pastille construite. Projets et Membres ont un compteur dérivé ; les
- * autres comptent les notifications non lues de la boîte de réception.
- */
-function useOrgNavItems(
-  orgNotifications: OrgNotification[],
-  viewer: { canStats: boolean; isAdmin: boolean; isOwner: boolean; overQuota: boolean },
-  tab: OrgTab,
-): OrgNavItem[] {
+/** En-tête desktop : la section ouverte en titre, recherche, cloche, « Créer ». */
+function OrgDesktopHeader({ org, tab, actions }: { org: MyOrganization; tab: OrgTab; actions: ReactNode }) {
   const { t } = useT('org');
-  const { t: tOrgAdmin, tp: tpOrgAdmin } = useT('orgAdmin');
-  const badges = useOrgBadges();
-  const sectionBadges = sectionNotificationBadges(orgNotifications);
-  const kindLabel = (k: string) => tOrgAdmin(`notifSettings.kind.${k}` as KeyOf<'orgAdmin'>);
-  return visibleOrgSections(ORG_SECTIONS, viewer).map(({ id, labelKey, Icon, group }) => {
-    const { count: badgeCount, items } = orgSectionBadge(id, badges, sectionBadges, kindLabel);
-    const badgeAriaLabel = badgeCount > 0 ? tpOrgAdmin('page.badgeCount', badgeCount) : undefined;
-    return {
-      id,
-      label: t(labelKey),
-      Icon,
-      group,
-      badgeCount,
-      badgeAriaLabel,
-      badge: badgeCount > 0 ? (
-        <OrgTabBadge
-          count={badgeCount}
-          items={items}
-          title={tOrgAdmin(badgePreviewKey(id))}
-          ariaLabel={badgeAriaLabel ?? ''}
-          side="left"
-          onAccent={tab === id}
-        />
-      ) : undefined,
-    };
-  });
-}
-
-/**
- * En-tête desktop : l'organisation en fil d'Ariane (sélecteur si plusieurs),
- * la section ouverte en titre. Le profil se modifie dans Paramètres, qui est
- * une section. La cloche lit `org_notifications`, alimentée côté serveur.
- */
-function OrgDesktopHeader({ org, members, tab }: { org: MyOrganization; members: OrgMember[]; tab: OrgTab }) {
-  const { t } = useT('org');
-  const { tp: tpOrgAdmin } = useT('orgAdmin');
   const title = tab === 'billing'
     ? t('settingsCard.billing')
     : t(ORG_SECTIONS.find((s) => s.id === tab)?.labelKey ?? 'tabs.overview');
-  return (
-    <OrgPageHeader
-      title={title}
-      meta={`${tpOrgAdmin('page.memberCount', members.length)}${org.industry ? ` · ${org.industry}` : ''}`}
-      actions={<OrgNotificationsBell orgId={org.id} members={members} />}
-    />
-  );
+  return <OrgPageHeader title={title} orgName={org.name} onSearch={openSearch} actions={actions} />;
 }
 
 /** Bannières d'abonnement, au-dessus du contenu. */
@@ -225,8 +137,8 @@ interface OrgSectionContext {
   canEditDependencies: boolean;
   canCreateTeam: boolean;
   canStats: boolean;
-  /** Rapports ouverts, droits connus (jamais pendant le chargement). */
-  canReportsSettled: boolean;
+  /** Droits sur les rapports connus (jamais pendant le chargement). */
+  reportsKnown: boolean;
   /** Facturation active hors démo : le quota et le changement de forfait s'appliquent. */
   billingLive: boolean;
   subscriptionPending: boolean;
@@ -234,11 +146,11 @@ interface OrgSectionContext {
   seatsQuota: number | null;
   pastDue: boolean;
   teamId: string | null;
-  urlTab: OrgTab;
 }
 
 /** Le contenu de la section servie (les onglets sont exclusifs). */
 function OrgSectionContent({ tab, ctx, setTab }: { tab: OrgTab; ctx: OrgSectionContext; setTab: (id: OrgTab) => void }) {
+  const { t: tOrgAdmin } = useT('orgAdmin');
   const { org: myOrg, members, currentUserId, isOwner, isAdmin, canInvite, canEditDependencies, seatsFull, seatsQuota } = ctx;
   switch (tab) {
     case 'overview':
@@ -284,6 +196,10 @@ function OrgSectionContent({ tab, ctx, setTab }: { tab: OrgTab; ctx: OrgSectionC
           canCreateTeam={ctx.canCreateTeam}
         />
       );
+    case 'reports':
+      return ctx.reportsKnown
+        ? <OrgReportsPage orgId={myOrg.id} members={members} currentUserId={currentUserId} />
+        : <OrgTabSkeleton label={tOrgAdmin('page.tabLoading')} />;
     case 'settings':
       return (
         <OrgSettingsSection
@@ -296,8 +212,6 @@ function OrgSectionContent({ tab, ctx, setTab }: { tab: OrgTab; ctx: OrgSectionC
           seatsFull={seatsFull}
           seatsQuota={seatsQuota}
           pastDue={ctx.pastDue}
-          canReports={ctx.canReportsSettled}
-          initialPanel={ctx.urlTab === 'reports' ? 'reports' : undefined}
         />
       );
     default:
@@ -306,68 +220,30 @@ function OrgSectionContent({ tab, ctx, setTab }: { tab: OrgTab; ctx: OrgSectionC
 }
 
 /**
- * Ce que le visiteur peut voir et faire, et ce que l'abonnement impose : la
- * section servie, le verrou de quota, le contexte passé aux sections.
+ * La section servie, le verrou de quota et le contexte passé aux sections,
+ * tirés de `useOrgAccess` (partagé avec la barre de gauche).
  */
 function useOrgWorkspace(o: {
   org: MyOrganization;
+  access: OrgAccess;
   userId: string | undefined;
-  isOwner: boolean;
   urlTab: OrgTab;
   teamId: string | null;
-  isDemo: boolean;
 }) {
-  const { org: myOrg, isOwner, urlTab, teamId, isDemo } = o;
+  const { org: myOrg, access, urlTab, teamId } = o;
   const orgId = myOrg.id;
-  const { data: orgNotifications = [] } = useOrgNotifications(orgId);
+  const { members, permissions, subscription, isAdmin, isOwner, canStats, canReports, overQuota, billingLive } = access;
   // Badge nav (reco #7) : « vu » est marqué en QUITTANT la page ; au montage, `lastSeen` repasserait à `now` et les badges naîtraient à zéro.
   useEffect(() => {
     if (!orgId) return;
     return () => markOrgSeen(orgId);
   }, [orgId]);
-  // `live` : c'est LA page où l'on attend de voir un membre arriver.
-  const { data: members = [], isPending: membersPending } = useOrgMembers(orgId, { live: true });
-  // Droits explicites de l'utilisateur courant (mig. 115). Monté ici parce que
-  // plusieurs onglets s'en servent — le hook ne déclenche qu'une requête,
-  // partagée par React Query avec celles des composants enfants.
-  const myPermissions = useMyOrgPermissions(orgId);
-  // Guide entreprise : les rôles personnalisés (mig. 219) n'existent que si
-  // leur lecture réussit. Même requête que `useMyOrgPermissions`, partagée.
-  const { isError: rolesUnavailable } = useOrgRoles(orgId);
-  const { data: orgSubscription, isPending: subscriptionPending } = useOrgSubscription(orgId);
-  // Statistiques (M3) : ouvertes aussi aux responsables d'équipe, qui n'ont
-  // pas forcément de subordonné dans la pyramide.
-  const { data: teams = [], isLoading: teamsLoading } = useOrgTeams(orgId);
-  const { data: teamMembers = [] } = useOrgTeamMembers(orgId);
-  const isAdmin = myOrg.myRole === 'admin';
-  // La pyramide dit qui encadre qui, l'équipe qui travaille ensemble (M3). Rapports : droit `report.org` / `report.allTeams`, ou responsable d'une équipe ; tant que les équipes chargent, pas de renvoi vers l'aperçu (droit inconnu).
-  const canReports = teamsLoading || myPermissions.isLoading
-    || canSeeReports(reportAccess(myPermissions.can, teams, teamMembers, o.userId));
-  const canStats = teamsLoading || canSeeStats(teams, { members, teamMembers, currentUserId: o.userId, isAdmin });
-  const tab = resolveOrgTab(urlTab, { isOwner, canStats });
-  // Effectif au-dessus du quota (baisse de palier, abonnement tombé) : l'espace se verrouille, restent les sections qui permettent d'en sortir. Jamais avant d'avoir lu l'abonnement ET les membres (quota par défaut 5, le verrou clignoterait).
-  // ⚠️ Verrou d'interface : la base sert toujours les données (pas une frontière).
-  const subscription = orgSubscription ?? null;
-  const billingLive = !isDemo && ENTERPRISE_BILLING_ENFORCED;
-  const overQuota = billingLive && !membersPending && !subscriptionPending
-    && isOverQuota(members.length, subscription);
-  const sectionLocked = overQuota && !sectionOpenWhileOverQuota(tab, { isAdmin, isOwner });
-
-  // Quota de sièges bloquant : le gate serveur (`org_seats_allowed`, mig. 067) ne refuse que si le drapeau `enterprise_seat_limit` est actif ; le client annonce d'avance ce que le serveur appliquera.
-  // ⚠️ Le seuil est celui de l'ABONNEMENT, jamais `ORG_FREE_SEATS` en dur (palier « Département » = 20 sièges). `isQuotaReached` porte la règle de `org_seats_allowed()`.
-  const seatsQuota = effectiveQuota(subscription);
-  // Démo : pas de facturation réelle, la bannière n'appelle aucune action.
-  const seatsFull = billingLive && isQuotaReached(members.length, subscription);
-  const pastDue = needsPaymentAttention(subscription);
+  const tab = resolveOrgTab(urlTab, { isOwner, canStats, canReports });
 
   return {
     tab,
     overQuota,
-    sectionLocked,
-    orgNotifications,
-    myPermissions,
-    rolesUnavailable,
-    subscription,
+    sectionLocked: overQuota && lockedByQuota(tab, { isAdmin, isOwner }),
     org: myOrg,
     members,
     currentUserId: o.userId,
@@ -375,19 +251,20 @@ function useOrgWorkspace(o: {
     isAdmin,
     // Un seul grade, administrateur ; tout le reste passe par les rôles
     // personnalisés et la fiche (mig. 229). Encadrer quelqu'un n'ouvre plus rien.
-    canInvite: myPermissions.can['member.invite'],
+    canInvite: permissions.can['member.invite'],
     // Le graphe de dépendances d'une tâche suit le droit de modifier les tâches.
-    canEditDependencies: myPermissions.can['task.editAny'],
-    canCreateTeam: myPermissions.can['team.create'],
+    canEditDependencies: permissions.can['task.editAny'],
+    canCreateTeam: permissions.can['team.create'],
     canStats,
-    canReportsSettled: canReports && !teamsLoading && !myPermissions.isLoading,
+    reportsKnown: access.reportsKnown,
     billingLive,
-    subscriptionPending,
-    seatsFull,
-    seatsQuota,
-    pastDue,
+    subscriptionPending: access.subscriptionPending,
+    // Quota de sièges bloquant : le gate serveur (`org_seats_allowed`, mig. 067) ne refuse que si le drapeau `enterprise_seat_limit` est actif ; le client annonce d'avance ce que le serveur appliquera.
+    // ⚠️ Le seuil est celui de l'ABONNEMENT, jamais `ORG_FREE_SEATS` en dur (palier « Département » = 20 sièges). `isQuotaReached` porte la règle de `org_seats_allowed()`. Démo : pas de facturation réelle.
+    seatsFull: billingLive && isQuotaReached(members.length, subscription),
+    seatsQuota: effectiveQuota(subscription),
+    pastDue: needsPaymentAttention(subscription),
     teamId,
-    urlTab,
   };
 }
 
@@ -401,39 +278,38 @@ interface OrgWorkspaceProps {
   isDemo: boolean;
   /** Décidés à l'arrivée sur la page, une fois. */
   arrivedBare: boolean;
-  guideOpenSignal: number | undefined;
+  openGuide: boolean;
   hasEntityParam: boolean;
 }
 
 /** L'espace d'un membre : en-têtes, bannières, section servie, navigation, accueil, fiches. */
-function OrgWorkspace({ org: myOrg, user, urlTab, teamId, setTab, isDemo, arrivedBare, guideOpenSignal, hasEntityParam }: OrgWorkspaceProps) {
-  const { t } = useT('org');
+function OrgWorkspace({ org: myOrg, user, urlTab, teamId, setTab, isDemo, arrivedBare, openGuide, hasEntityParam }: OrgWorkspaceProps) {
   const { t: tOrgAdmin, tp: tpOrgAdmin } = useT('orgAdmin');
   const userId = user?.id;
-  const [searchParams] = useSearchParams();
-  const [sideNavMode, setNavMode] = useSideNavMode();
-  const { shortcuts, togglePin } = useOrgShortcuts(myOrg.id, userId, urlTab, searchParams);
-  const isOwner = user?.id === myOrg.ownerId;
-  const w = useOrgWorkspace({ org: myOrg, userId, isOwner, urlTab, teamId, isDemo });
-  const { members, isAdmin, canStats, tab, overQuota, sectionLocked, seatsFull, seatsQuota, pastDue, subscription } = w;
-  const navItems = useOrgNavItems(w.orgNotifications, { canStats, isAdmin, isOwner, overQuota }, tab);
-  const activeSection = ORG_SECTIONS.find((x) => x.id === tab);
-  const guideViewer: GuideViewer = {
-    can: w.myPermissions.can,
-    isAdmin,
-    isOwner,
-    customRolesAvailable: !w.rolesUnavailable,
-  };
+  const access = useOrgAccess(myOrg, userId);
+  const { isError: rolesUnavailable } = useOrgRoles(myOrg.id);
+  useRecordRecentProject(myOrg.id, userId, urlTab);
+  const w = useOrgWorkspace({ org: myOrg, access, userId, urlTab, teamId });
+  const { members, isAdmin, isOwner, tab, overQuota, sectionLocked, seatsFull, seatsQuota, pastDue } = w;
+  // Rôles personnalisés (mig. 219) : proposés par le guide si leur lecture réussit.
+  const guideViewer: GuideViewer = { can: access.permissions.can, isAdmin, isOwner, customRolesAvailable: !rolesUnavailable };
+  const headerActions = (compact: boolean) => (
+    <>
+      <OrgNotificationsBell orgId={myOrg.id} members={members} />
+      {/* Espace en pause (quota dépassé) : on n'y crée rien. */}
+      {!overQuota && (
+        <Suspense fallback={null}>
+          <OrgCreateMenu
+            compact={compact} can={access.permissions.can} org={myOrg} members={members}
+            currentUserId={userId} isAdmin={isAdmin} canInvite={w.canInvite} seatsFull={seatsFull}
+          />
+        </Suspense>
+      )}
+    </>
+  );
 
   return (
-    // `md:pr-[232px]` = carte (208) + ses deux marges (12 + 12). La transition
-    // suit la même courbe que la carte, pour que les deux bougent ensemble.
-    <div
-      className={`max-w-[1600px] mx-auto px-4 sm:px-6 py-6 md:transition-[padding] md:duration-300 motion-reduce:transition-none ${
-        sideNavMode === 'open' ? 'md:pr-[232px]' : ''
-      }`}
-      style={{ transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)' }}
-    >
+    <div className="max-w-[1600px] mx-auto px-4 sm:px-6 py-6 md:pt-0">
       {/* ── Mobile : en-tête canonique (cf. docs/MOBILE.md) ──
           L'avatar de l'organisation n'y est PAS repris : une vignette de 48 px
           dans une barre qui se compacte à 17 px ne tient pas, et la réduire
@@ -443,13 +319,10 @@ function OrgWorkspace({ org: myOrg, user, urlTab, teamId, setTab, isDemo, arrive
       <MobileHeader
         title={myOrg.name}
         subtitle={`${tpOrgAdmin('page.memberCount', members.length)}${myOrg.industry ? ` · ${myOrg.industry}` : ''}`}
-        // Maquette 236 : une seule icône, la cloche. Le crayon
-        // menait à Paramètres, qui est une section ; le glossaire passe dans
-        // la feuille des sections (`OrgSectionSwitcher`).
-        actions={<OrgNotificationsBell orgId={myOrg.id} members={members} />}
+        actions={headerActions(true)}
       />
 
-      <OrgDesktopHeader org={myOrg} members={members} tab={tab} />
+      <OrgDesktopHeader org={myOrg} tab={tab} actions={headerActions(false)} />
 
       <OrgSubscriptionBanners
         orgId={myOrg.id}
@@ -459,10 +332,10 @@ function OrgWorkspace({ org: myOrg, user, urlTab, teamId, setTab, isDemo, arrive
       />
 
       {/* Mobile : la section courante devient un sélecteur (maquette M1).
-          Desktop : la navigation vit à droite, dans `OrgSideNav`. */}
-      <OrgSectionSwitcher
-        fallbackActive={activeSection ? { label: t(activeSection.labelKey), Icon: activeSection.Icon } : undefined}
-        items={navItems} activeId={tab} shortcuts={shortcuts} onSearch={openSearch} />
+          Desktop : la navigation est la barre de gauche (`OrgSidebar`). */}
+      <OrgSectionSwitcher orgId={myOrg.id} userId={userId} access={access} activeId={tab} onSearch={openSearch} />
+
+      {!overQuota && !teamId && (tab === 'teams' || tab === 'members') && <OrgTeamsViews active={tab} />}
 
       {/* Contenu */}
       {/* Une seule frontière Suspense pour tout le contenu : les onglets sont
@@ -480,7 +353,7 @@ function OrgWorkspace({ org: myOrg, user, urlTab, teamId, setTab, isDemo, arrive
         <OrgOverQuotaLock
           memberCount={members.length}
           quota={seatsQuota ?? members.length}
-          excess={membersOverQuota(members.length, subscription)}
+          excess={membersOverQuota(members.length, access.subscription)}
           canManageMembers={isAdmin || isOwner}
           canChangePlan={isOwner}
           onManageMembers={() => setTab('members')}
@@ -492,23 +365,8 @@ function OrgWorkspace({ org: myOrg, user, urlTab, teamId, setTab, isDemo, arrive
       </Suspense>
       </OrgWelcomeGate>
 
-      {/* Desktop : la navigation vit à DROITE, hors de la zone qui défile.
-          Rendue par portail dans l'emplacement de `Layout`, donc sa place
-          dans cet arbre ne dit rien de sa place à l'écran. */}
-      {/* Guide entreprise : bouton flottant desktop, le reste arrive en lazy. */}
-      <Suspense fallback={null}>
-        <OrgGuideFab viewer={guideViewer} openSignal={guideOpenSignal} />
-      </Suspense>
-
-      <OrgSideNav
-        items={navItems}
-        activeId={tab}
-        mode={sideNavMode}
-        onModeChange={setNavMode}
-        shortcuts={shortcuts}
-        onTogglePin={togglePin}
-        onSearch={openSearch}
-      />
+      {/* Guide : ouvert depuis le menu du compte ou la feuille « Plus ». */}
+      <OrgGuideLauncher viewer={guideViewer} openAtMount={openGuide} />
 
       {/* Liens profonds : `?task=`, `?member=`, `?project=`, `?okr=`, `?team=`
           ouvrent leur fiche quelle que soit la section affichée. */}
@@ -533,7 +391,7 @@ const OrganizationPage = () => {
   const isDemo = useIsDemo();
   // Décidé À L'ARRIVÉE, une fois : l'accueil membre ne s'ouvre que si l'on ARRIVE sans paramètre d'adresse (relue à chaque rendu, elle s'ouvrirait par-dessus l'écran voulu). Même règle que `FirstRunSetup`.
   const [arrivedBare] = useState(() => searchParams.toString() === '');
-  const guideOpenSignal = useGuideOpenSignal(searchParams, setSearchParams);
+  const openGuide = useGuideOpenSignal(searchParams, setSearchParams);
   const { activeOrg: myOrg, isLoading } = useActiveOrganization();
 
   // `/entreprise?tab=X` → `/entreprise/X`, autres paramètres conservés. ⚠️ À GARDER POUR TOUJOURS : Stripe renvoie sur `?tab=billing&checkout=success`, les e-mails `renewal-notice` portent `?tab=billing`. Avant l'attente de l'organisation. Passe par `safeRedirectPath` (no-open-redirect.test.ts).
@@ -566,7 +424,7 @@ const OrganizationPage = () => {
       setTab={setTab}
       isDemo={isDemo}
       arrivedBare={arrivedBare}
-      guideOpenSignal={guideOpenSignal}
+      openGuide={openGuide}
       hasEntityParam={['task', 'member', 'project', 'okr', 'team'].some((k) => searchParams.has(k))}
     />
   );

@@ -23,21 +23,24 @@ export const ROLES_ACTIONS: GuideAction[] = [
   ] },
   // `pick-first` ouvre le menu « ⋮ » de la première ligne qui en a un.
   { id: 'role.assign', category: 'roles', requires: 'role.manage', needsCustomRoles: true, steps: [
-    { kind: 'goto', section: 'members', via: 'nav-members' },
+    { kind: 'goto', section: 'teams', via: 'nav-teams' },
+    { kind: 'goto', section: 'members', via: 'teams-view-people' },
     { kind: 'pick-first', target: 'members-directory', emptyKey: 'empty.noMember' },
     { kind: 'click', target: 'member-assign-role' },
     { kind: 'field', target: 'assign-role-select', bubbleKey: k('role.assign', 'b1') },
     { kind: 'field', target: 'assign-role-stack', bubbleKey: k('role.assign', 'b2') },
   ] },
   { id: 'role.assignTimed', category: 'roles', requires: 'role.manage', needsCustomRoles: true, steps: [
-    { kind: 'goto', section: 'members', via: 'nav-members' },
+    { kind: 'goto', section: 'teams', via: 'nav-teams' },
+    { kind: 'goto', section: 'members', via: 'teams-view-people' },
     { kind: 'pick-first', target: 'members-directory', emptyKey: 'empty.noMember' },
     { kind: 'click', target: 'member-assign-role' },
     { kind: 'field', target: 'assign-role-until', bubbleKey: k('role.assignTimed', 'b1') },
     { kind: 'field', target: 'assign-role-until-hint', bubbleKey: k('role.assignTimed', 'b2') },
   ] },
   { id: 'member.permissions', category: 'roles', requires: 'admin', steps: [
-    { kind: 'goto', section: 'members', via: 'nav-members' },
+    { kind: 'goto', section: 'teams', via: 'nav-teams' },
+    { kind: 'goto', section: 'members', via: 'teams-view-people' },
     { kind: 'pick-first', target: 'members-directory', emptyKey: 'empty.noMember' },
     { kind: 'click', target: 'member-open-permissions' },
     { kind: 'field', target: 'member-permissions-matrix', bubbleKey: k('member.permissions', 'b1') },

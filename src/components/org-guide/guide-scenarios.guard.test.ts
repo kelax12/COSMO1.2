@@ -41,7 +41,7 @@ const idLiteralsOf = (source: string): string[] => [
 ];
 
 const TEMPLATE_SUFFIXES: Record<string, (source: string) => string[]> = {
-  // Liens de section de `OrgSideNav` : une entrée par section non masquée.
+  // Liens de section de `OrgSidebar` : une entrée par section non masquée.
   'nav-': () => ORG_SECTIONS.filter((s) => !s.hidden).map((s) => s.id),
   // Rubriques de Paramètres (`OrgSettingsSection`) et onglets d'invitation (`InviteModeDialog`).
   'settings-panel-': idLiteralsOf,
@@ -136,7 +136,11 @@ describe('scénarios du guide entreprise', () => {
     expect(anchors.has('projects-new')).toBe(true);
     expect(anchors.has('task-detail-subtasks')).toBe(true);
     expect(anchors.has('nav-settings')).toBe(true);
+    expect(anchors.has('nav-reports')).toBe(true);
     expect(anchors.has('nav-stats')).toBe(false);
+    // Personnes est une vue d'Équipes, sans entrée à elle.
+    expect(anchors.has('nav-members')).toBe(false);
+    expect(anchors.has('teams-view-people')).toBe(true);
     expect(anchors.has('settings-panel-danger')).toBe(true);
     expect(anchors.has('settings-panel-nexistepas')).toBe(false);
   });

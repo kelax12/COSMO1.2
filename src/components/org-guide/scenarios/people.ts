@@ -13,7 +13,8 @@ export const PEOPLE_ACTIONS: GuideAction[] = [
   ] },
   // Le rôle d'arrivée se choisit APRÈS « Continuer » (bouton qui avance) : on s'arrête avant.
   { id: 'member.inviteEmail', category: 'people', requires: 'member.invite', steps: [
-    { kind: 'goto', section: 'members', via: 'nav-members' },
+    { kind: 'goto', section: 'teams', via: 'nav-teams' },
+    { kind: 'goto', section: 'members', via: 'teams-view-people' },
     { kind: 'click', target: 'members-invite' },
     { kind: 'click', target: 'invite-mode-email' },
     { kind: 'field', target: 'invite-email-addresses', bubbleKey: k('member.inviteEmail', 'b1') },
@@ -21,7 +22,8 @@ export const PEOPLE_ACTIONS: GuideAction[] = [
   ] },
   // Lien et code sont deux onglets de la même modale ; le lien n'a pas de réglage d'expiration.
   { id: 'member.inviteLink', category: 'people', requires: 'member.invite', steps: [
-    { kind: 'goto', section: 'members', via: 'nav-members' },
+    { kind: 'goto', section: 'teams', via: 'nav-teams' },
+    { kind: 'goto', section: 'members', via: 'teams-view-people' },
     { kind: 'click', target: 'members-invite' },
     { kind: 'click', target: 'invite-mode-link' },
     { kind: 'field', target: 'invite-link-card', bubbleKey: k('member.inviteLink', 'b1') },
@@ -44,7 +46,8 @@ export const PEOPLE_ACTIONS: GuideAction[] = [
   ] },
   // `pick-first` ouvre le menu « ⋮ » de la première ligne qui en a un (jamais la sienne).
   { id: 'member.offboard', category: 'people', requires: 'admin', steps: [
-    { kind: 'goto', section: 'members', via: 'nav-members' },
+    { kind: 'goto', section: 'teams', via: 'nav-teams' },
+    { kind: 'goto', section: 'members', via: 'teams-view-people' },
     { kind: 'pick-first', target: 'members-directory', emptyKey: 'empty.noMember' },
     { kind: 'click', target: 'member-lifecycle-offboard' },
     { kind: 'field', target: 'offboard-reassign', bubbleKey: k('member.offboard', 'b1') },

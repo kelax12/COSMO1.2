@@ -15,6 +15,7 @@ import {
   NOTIFICATION_FILTER_LABEL,
   type NotificationFilter,
 } from './notifications.helpers';
+import { useMarkTaskNotificationsRead } from '@/modules/organizations';
 import { useT } from '@/i18n/useT';
 import type { KeyOf } from '@/i18n/catalog';
 
@@ -60,6 +61,7 @@ const OrgNotificationsPanel = ({ notifications, members, onClose, onOpenSettings
   const { t } = useT('org');
   const { t: tOrgAdmin } = useT('orgAdmin');
   const navigate = useNavigate();
+  const markTaskRead = useMarkTaskNotificationsRead(notifications[0]?.orgId ?? '');
   const [filter, setFilter] = useState<NotificationFilter>('all');
   // Refuser un créneau posé par quelqu'un d'autre (mig. 162) : la personne
   // POSSÈDE l'événement, elle peut le retirer de son agenda. Audit des popups
@@ -93,6 +95,8 @@ const OrgNotificationsPanel = ({ notifications, members, onClose, onOpenSettings
 
   const openNotification = (notification: OrgNotification) => {
     onClose();
+    // Une mention reste non lue à l'ouverture de la cloche : c'est l'ouvrir qui la lit.
+    if (notification.kind === 'mention' && notification.taskId && !notification.readAt) markTaskRead.mutate(notification.taskId);
     if (notification.taskId) navigate(buildOrgLink('projects', { task: notification.taskId }));
     else if (notification.projectId) navigate(buildOrgLink('projects', { project: notification.projectId }));
     else if (notification.krId) navigate(buildOrgLink('okr'));

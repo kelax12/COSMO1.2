@@ -122,6 +122,28 @@ const InboxRow: React.FC<{ count: number; onClick: () => void }> = ({ count, onC
   );
 };
 
+/** Lignes d'une fenêtre de `Layout` ou de la page, demandée par évènement. */
+const EventRows: React.FC<{ rows: { label: string; event: string }[]; onPick: () => void }> = ({ rows, onPick }) => (
+  <>
+    {rows.map(({ label, event }) => (
+      <React.Fragment key={event}>
+        <button
+          type="button"
+          onClick={() => {
+            onPick();
+            window.dispatchEvent(new CustomEvent(event));
+          }}
+          className="w-full flex items-center gap-3 px-4 min-h-touch py-2.5 text-left active:bg-[rgb(var(--color-hover))] transition-colors"
+        >
+          <span className="flex-1 min-w-0 text-body font-medium text-[rgb(var(--color-text-primary))] leading-snug">{label}</span>
+          <ChevronRight size={16} className="text-[rgb(var(--color-text-muted))] shrink-0" />
+        </button>
+        <div className="h-px bg-[rgb(var(--color-border-muted))] ml-4" />
+      </React.Fragment>
+    ))}
+  </>
+);
+
 const MobileMoreSheetPanel: React.FC<MobileMoreSheetProps> = ({ open, onOpenChange }) => {
   const sheetMotion = useSheetMotion();
   const { t } = useT('common');
@@ -333,37 +355,15 @@ const MobileMoreSheetPanel: React.FC<MobileMoreSheetProps> = ({ open, onOpenChan
                   vivent dans Layout, on les demande par évènement. */}
               <GroupLabel>{t('nav.sheetOther')}</GroupLabel>
               <div className="bg-[rgb(var(--color-surface))] rounded-2xl overflow-hidden -mt-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    handleClose();
-                    window.dispatchEvent(new CustomEvent("open-invite-join"));
-                  }}
-                  className="w-full flex items-center gap-3 px-4 min-h-touch py-2.5 text-left active:bg-[rgb(var(--color-hover))] transition-colors"
-                >
-                  <span className="flex-1 min-w-0 text-body font-medium text-[rgb(var(--color-text-primary))] leading-snug">
-                    {tOrg('inviteJoin.navLabel')}
-                  </span>
-                  <ChevronRight size={16} className="text-[rgb(var(--color-text-muted))] shrink-0" />
-                </button>
-
-                <div className="h-px bg-[rgb(var(--color-border-muted))] ml-4" />
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    handleClose();
-                    window.dispatchEvent(new CustomEvent('open-bug-report'));
-                  }}
-                  className="w-full flex items-center gap-3 px-4 min-h-touch py-2.5 text-left active:bg-[rgb(var(--color-hover))] transition-colors"
-                >
-                  <span className="flex-1 min-w-0 text-body font-medium text-[rgb(var(--color-text-primary))] leading-snug">
-                    {t('nav.bugReport')}
-                  </span>
-                  <ChevronRight size={16} className="text-[rgb(var(--color-text-muted))] shrink-0" />
-                </button>
-
-                <div className="h-px bg-[rgb(var(--color-border-muted))] ml-4" />
+                <EventRows
+                  onPick={handleClose}
+                  rows={[
+                    // Le guide entreprise vit dans sa page : proposé seulement là où il s'ouvre.
+                    ...(myOrg && location.pathname.startsWith('/entreprise') ? [{ label: tOrg('orgNavGuide'), event: 'open-org-guide' }] : []),
+                    { label: tOrg('inviteJoin.navLabel'), event: 'open-invite-join' },
+                    { label: t('nav.bugReport'), event: 'open-bug-report' },
+                  ]}
+                />
 
                 {/* Maquette 94 : le SEUL rouge de la feuille. « Signaler un
                     bug » portait exactement la même tuile rouge, alors qu'il

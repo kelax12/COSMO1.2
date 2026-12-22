@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import type { MyOrganization, OrgMember } from '@/modules/organizations';
 import OrgSettingsSection from './OrgSettingsSection';
@@ -51,7 +51,6 @@ vi.mock('./MyPermissionsCard', () => ({ default: () => <div data-testid="my-righ
 const stub = (id: string) => ({ default: () => <div data-testid={id} /> });
 vi.mock('@/components/organization/OrgInviteSection', () => stub('invite'));
 vi.mock('@/components/organization/OrgTasksExportSection', () => stub('export'));
-vi.mock('@/components/organization/OrgReportsSection', () => stub('reports'));
 vi.mock('@/components/organization/OrgAuditLogSection', () => stub('audit'));
 vi.mock('@/components/organization/TeamCategoryTreeManager', () => stub('categories'));
 vi.mock('@/components/organization/OrgSettingsPermissions', () => stub('permissions'));
@@ -133,7 +132,7 @@ describe('OrgSettingsSection : membre simple', () => {
     expect(panel('profile')).toBeTruthy();
     expect(panel('invite')).toBeTruthy();
     expect(panel('notifications')).toBeTruthy();
-    ['security', 'audit', 'plan', 'categories', 'permissions', 'reports'].forEach((id) => expect(panel(id)).toBeNull());
+    ['security', 'audit', 'plan', 'categories', 'permissions'].forEach((id) => expect(panel(id)).toBeNull());
     expect(screen.queryByTestId('profile-form')).toBeNull();
     expect(screen.getByText(/Nova/)).toBeTruthy();
     expect(panel('profile')!.getAttribute('aria-current')).toBe('page');
@@ -180,15 +179,13 @@ describe('OrgSettingsSection : membre simple', () => {
 });
 
 describe('OrgSettingsSection : administrateur', () => {
-  it('profil editable, securite = partie de configuration, audit et rapports si droit', async () => {
-    renderSection({ isAdmin: true, canReports: true });
+  it('profil editable, securite = partie de configuration, audit', async () => {
+    renderSection({ isAdmin: true });
     expect(screen.getByTestId('profile-form')).toBeTruthy();
     go('security');
     expect(screen.getByTestId('config').textContent).toBe('security');
     go('audit');
     expect(await screen.findByTestId('audit')).toBeTruthy();
-    go('reports');
-    expect(await screen.findByTestId('reports')).toBeTruthy();
     go('export');
     expect(await screen.findByTestId('export')).toBeTruthy();
     go('myRights');
@@ -198,13 +195,8 @@ describe('OrgSettingsSection : administrateur', () => {
     expect(panel('plan')).toBeNull();
   });
 
-  it('une rubrique ouverte a l\'arrivee, et repli sur le profil si elle n\'est plus visible', async () => {
-    renderSection({ isAdmin: true, canReports: true, initialPanel: 'reports' });
-    expect(await screen.findByTestId('reports')).toBeTruthy();
-    expect(panel('reports')!.getAttribute('aria-current')).toBe('page');
-    cleanup();
-    renderSection({ initialPanel: 'reports' });
-    expect(panel('profile')!.getAttribute('aria-current')).toBe('page');
+  it('les rapports ont leur propre section : plus de rubrique ici', () => {
+    renderSection({ isAdmin: true });
     expect(panel('reports')).toBeNull();
   });
 

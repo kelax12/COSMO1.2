@@ -19,9 +19,6 @@ import type { GuideStep } from './guide-types';
  */
 export type GuideT = (key: string, vars?: Record<string, string | number>) => string;
 
-/** Phase de la démo, pour l'hôte qui doit adapter sa navigation (cf. guide-demo-signal). */
-export type GuideDemoPhase = 'off' | 'nav' | 'hide';
-
 export interface GuideDemoAction {
   id: string;
   steps: GuideStep<string>[];
@@ -52,7 +49,6 @@ interface Options {
   t: GuideT;
   /** Ouvre l'écran d'une section (`goto`, et « Ouvrir l'écran » en fin `missing`). */
   navigate: (section: string) => void;
-  onPhase?: (phase: GuideDemoPhase) => void;
   /** Appelé au lancement : l'hôte y ferme son tiroir. */
   onStart?: () => void;
 }
@@ -62,7 +58,7 @@ interface Options {
  * bulles, barre de contrôle, note de fin. Rien n'est saisi ni enregistré, la
  * garde des scénarios de chaque guide le vérifie sur le source.
  */
-export function useGuideDemo({ t, navigate, onPhase, onStart }: Options): { start: (action: GuideDemoAction) => Promise<void>; layer: ReactNode } {
+export function useGuideDemo({ t, navigate, onStart }: Options): { start: (action: GuideDemoAction) => Promise<void>; layer: ReactNode } {
   const reduce = useReducedMotion() ?? false;
   const [running, setRunning] = useState<GuideDemoAction | null>(null);
   const [step, setStep] = useState({ current: 0, total: 0 });
@@ -72,11 +68,9 @@ export function useGuideDemo({ t, navigate, onPhase, onStart }: Options): { star
   const [bubble, setBubble] = useState<{ text: string; at: CursorPoint | null } | null>(null);
   const [ending, setEnding] = useState<Ending | null>(null);
   const runRef = useRef<ReturnType<typeof createGuideRun> | null>(null);
-  const onPhaseRef = useRef(onPhase);
-  onPhaseRef.current = onPhase;
 
   // Quitter la page pendant une démo l'arrête : rien ne doit cliquer dans le vide.
-  useEffect(() => () => { runRef.current?.quit(); onPhaseRef.current?.('off'); setGuideDemoActive(false); }, []);
+  useEffect(() => () => { runRef.current?.quit(); setGuideDemoActive(false); }, []);
 
   const start = useCallback(async (action: GuideDemoAction) => {
     runRef.current?.quit();
@@ -87,14 +81,6 @@ export function useGuideDemo({ t, navigate, onPhase, onStart }: Options): { star
     setStep({ current: 0, total: action.steps.length });
     setRunning(action);
     setGuideDemoActive(true);
-    // Navigation de l'hôte : elle peut basculer (glisser 300 ms) à chaque
-    // changement de phase et décaler le contenu. Le curseur attend donc la fin
-    // de la bascule avant de mesurer sa cible.
-    let navSettledAt = 0;
-    const setNavPhase = (phase: 'nav' | 'hide') => {
-      onPhaseRef.current?.(phase);
-      navSettledAt = Date.now() + 350;
-    };
     const run = createGuideRun(action.steps, {
       reducedMotion: reduce,
       find: (id) => document.querySelector<HTMLElement>(`[data-guide-id="${CSS.escape(id)}"]`),
@@ -103,8 +89,6 @@ export function useGuideDemo({ t, navigate, onPhase, onStart }: Options): { star
         // On ne défile QUE si la cible sort de l'écran, et au plus court
         // (`nearest`) : centrer chaque champ faisait dérouler le formulaire
         // jusqu'en bas. Défilement instantané : la position se mesure APRÈS.
-        const settle = navSettledAt - Date.now();
-        if (settle > 0) await new Promise((res) => setTimeout(res, settle));
         const r = el.getBoundingClientRect();
         if (r.top < 0 || r.left < 0 || r.bottom > window.innerHeight || r.right > window.innerWidth) {
           el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'auto' });
@@ -119,10 +103,7 @@ export function useGuideDemo({ t, navigate, onPhase, onStart }: Options): { star
         dispatchGuideClick(el);
       },
       showBubble: (key, el) => setBubble(key ? { text: t(key), at: el ? center(el) : null } : null),
-      onStep: (i, n) => {
-        setStep({ current: i + 1, total: n });
-        setNavPhase(action.steps[i]?.kind === 'goto' ? 'nav' : 'hide');
-      },
+      onStep: (i, n) => setStep({ current: i + 1, total: n }),
     });
     runRef.current = run;
     let result: GuideRunResult;
@@ -131,7 +112,6 @@ export function useGuideDemo({ t, navigate, onPhase, onStart }: Options): { star
     } catch {
       result = { status: 'quit' };
     }
-    if (runRef.current === run) onPhaseRef.current?.('off');
     if (runRef.current !== run) return; // une autre démo a pris la main
     runRef.current = null;
     setGuideDemoActive(false);

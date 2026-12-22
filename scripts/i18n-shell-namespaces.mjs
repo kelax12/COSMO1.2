@@ -212,6 +212,10 @@ export const TAB_GATE_HOSTS = [
   'pages/LandingPage.tsx',
   // Accueil du premier compte : `onboarding` voyage avec lui (2026-10-03).
   'components/Layout.tsx',
+  // Barre de l'espace entreprise : ses catalogues voyagent avec elle.
+  'components/layout/SidebarSlot.tsx',
+  // Vidéo d'accueil entreprise : `onboarding` ne charge qu'avec elle.
+  'components/onboarding/enterprise/OrgWelcomeGate.tsx',
   // Guide perso (boussole du Layout desktop) : `persoGuide` voyage avec son tiroir (2026-10-19).
   'components/perso-guide/PersoGuideFab.tsx',
 ];

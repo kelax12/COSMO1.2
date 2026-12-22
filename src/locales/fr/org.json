@@ -71,7 +71,7 @@
     "personalLink": "Lien d'invitation personnalisé",
     "personalLinkHint": "Usage unique, valable 7 jours. Après création de son compte, la personne rejoint directement l'entreprise, rattachée à {{name}}.",
     "you": "vous",
-    "permanentCodeHint": "Code permanent, à partager largement. La personne demande à rejoindre l'entreprise et un administrateur valide sa demande (elle arrive non placée dans l'organigramme).",
+    "permanentCodeHint": "Code permanent, à partager largement. La personne demande à rejoindre l'entreprise et un administrateur valide sa demande.",
     "copyLinkAria": "Copier le lien d'invitation",
     "copyCodeAria": "Copier le code d'invitation",
     "orgCodeTitle": "Code d'invitation de l'entreprise",
@@ -127,7 +127,7 @@
     "teamSection": "Équipe {{name}}",
     "empty": "Aucun projet",
     "createProject": "Créer un projet",
-    "managerMustCreate": "Un manager doit créer un projet.",
+    "managerMustCreate": "Demandez un projet à un administrateur ou à une personne qui peut en créer.",
     "archived": "Projets archivés ({{count}})",
     "orgSection": "Entreprise",
     "allTasks": "Toutes les tâches",
@@ -359,7 +359,7 @@
     "labelsPick": "Choisir des labels",
     "labelsCreate": "Créer « {{name}} »",
     "labelsSearch": "Rechercher ou créer…",
-    "labelsManagerOnly": "Seul un manager peut créer un label.",
+    "labelsManagerOnly": "Votre rôle ne permet pas de créer un label.",
     "historyTitle": "Historique",
     "historyEmpty": "Aucune modification enregistrée.",
     "historyStatus": "a changé le statut",
@@ -383,13 +383,13 @@
     "namePlaceholder": "Ex : Marketing",
     "color": "Couleur",
     "colorAria": "Couleur de l'équipe",
-    "noMember": "Aucun membre disponible dans votre périmètre.",
+    "noMember": "Aucun membre disponible.",
     "creating": "Création...",
     "create": "Créer l'équipe",
     "closeForm": "Fermer le formulaire",
     "sectionTitle": "Équipes ({{count}})",
     "add": "Ajouter une équipe",
-    "emptyManager": "Aucune équipe. Créez-en une pour cloisonner des projets.",
+    "emptyManager": "Aucune équipe. Créez-en une pour réserver des projets à ses membres.",
     "empty": "Aucune équipe.",
     "deleteAria": "Supprimer l'équipe {{name}}",
     "optionsAria": "Options de l'équipe {{name}}",
@@ -432,7 +432,7 @@
       "noOtherTeam": "Créez d'abord une autre équipe pour lui réaffecter ces projets et OKR.",
       "targetLabel": "Réaffecter à l'équipe",
       "targetPlaceholder": "Choisir une équipe…",
-      "newAudience": "Ils seront visibles par l'équipe {{name}}, sa hiérarchie et les admins.",
+      "newAudience": "Ils seront visibles par l'équipe {{name}}, les responsables de ses membres et les admins.",
       "archiveProjects": "Archiver aussi ces projets",
       "deleting": "Suppression…",
       "confirm": "Supprimer l'équipe",
@@ -466,7 +466,7 @@
     "noCategory": "Aucune catégorie",
     "wholeOrg": "Toute l'entreprise",
     "teamOption": "Équipe {{name}}",
-    "teamHint": "Seuls les membres de cette équipe (et la hiérarchie au-dessus) verront le projet.",
+    "teamHint": "Seuls les membres de cette équipe, leurs responsables et les admins verront le projet.",
     "addTask": "Ajouter une tâche…",
     "addTaskPickerTitle": "Ajouter une tâche au projet",
     "addTaskPickerSearch": "Filtrer par nom",
@@ -505,7 +505,7 @@
     "actionsAria": "Actions du projet {{name}}",
     "audienceDialog": {
       "title": "Changer l'équipe de « {{name}} » ?",
-      "toTeam": "Le projet, ses tâches et ses commentaires seront visibles par l'équipe {{team}}, sa hiérarchie et les admins. Les personnes qui le voyaient par son équipe actuelle n'y auront plus accès.",
+      "toTeam": "Le projet, ses tâches et ses commentaires seront visibles par l'équipe {{team}}, les responsables de ses membres et les admins. Les personnes qui le voyaient par son équipe actuelle n'y auront plus accès.",
       "toOrg_one": "Le projet, ses tâches et ses commentaires deviendront visibles par toute l'entreprise, soit {{count}} personne.",
       "toOrg_other": "Le projet, ses tâches et ses commentaires deviendront visibles par toute l'entreprise, soit {{count}} personnes.",
       "toOrg_many": "Le projet, ses tâches et ses commentaires deviendront visibles par toute l'entreprise, soit {{count}} personnes.",
@@ -515,7 +515,7 @@
   },
   "consent": {
     "visibility": "Les membres voient votre nom, votre avatar et votre activité sur les projets d'équipe (tâches, commentaires).",
-    "agendaBefore": "Vos responsables (managers et admins) peuvent ",
+    "agendaBefore": "Vos responsables et les administrateurs peuvent ",
     "agendaBold": "consulter votre agenda",
     "agendaMiddle": " et y ajouter des événements, sauf ceux que vous marquez ",
     "agendaPrivate": "« Privé »",
@@ -674,7 +674,7 @@
   "roles": {
     "admin": "Administrateur",
     "adminShort": "Admin",
-    "manager": "Manager",
+    "manager": "Responsable",
     "member": "Membre"
   },
   "inviteJoin": {
@@ -685,7 +685,7 @@
     "inviteToOrg": "Inviter dans mon entreprise",
     "demoNotice": "Les invitations ne sont pas envoyées en mode démo.",
     "noFriendYet": "Ajoutez d'abord un contact ci-dessus : on n'invite dans une entreprise que des personnes déjà en contact.",
-    "inviteHint": "L'invitation arrive dans sa boîte de réception. Il entre non placé dans l'organigramme ; un administrateur le range ensuite.",
+    "inviteHint": "L'invitation arrive dans sa boîte de réception. En l'acceptant, la personne rejoint l'entreprise comme membre.",
     "inviteCta": "Inviter",
     "joinColTitle": "Rejoindre une entreprise",
     "codeLabel": "Code de l'entreprise",
@@ -763,7 +763,7 @@
       },
       "member": {
         "invite": "Inviter des membres",
-        "inviteHint": "Générer un lien d'invitation vers une place de l'organigramme."
+        "inviteHint": "Générer un lien d'invitation dans l'entreprise."
       },
       "report": {
         "org": "Voir le rapport de l'entreprise",
@@ -776,7 +776,7 @@
         "manageHint": "Créer, modifier et attribuer des rôles personnalisés, pour une durée choisie. Droit de confiance : son détenteur peut donner des droits qu'il n'a pas."
       }
     },
-    "intro": "Ces réglages remplacent les droits déduits de l'organigramme. Une ligne laissée sur « Par défaut » suit la position du membre dans l'entreprise."
+    "intro": "Ces réglages priment sur les droits habituels. Une ligne laissée sur « Par défaut » suit le rôle du membre dans l'entreprise."
   },
   "teamPage": {
     "addDescription": "Ajouter une description",
@@ -864,7 +864,7 @@
       "depsHint": "Cochez les tâches du projet qui doivent se terminer avant celle-ci.",
       "depsSearch": "Chercher une tâche du projet",
       "depsNone": "Aucune tâche ouverte dans ce projet.",
-      "depsReadOnly": "Seul un manager règle les dépendances. Elles se liront ici une fois la tâche créée.",
+      "depsReadOnly": "Votre rôle ne permet pas de régler les dépendances. Elles se liront ici une fois la tâche créée.",
       "depsNeedProject": "Choisissez d'abord un projet dans l'onglet Détails."
     },
     "history": {
@@ -899,9 +899,9 @@
       "audienceOrg_one": "Visible par toute l'entreprise, soit {{count}} personne.",
       "audienceOrg_many": "Visible par toute l'entreprise, soit {{count}} de personnes.",
       "audienceOrg_other": "Visible par toute l'entreprise, soit {{count}} personnes.",
-      "audienceTeam_one": "Visible par l'équipe {{team}}, sa hiérarchie et les admins, soit {{count}} personne.",
-      "audienceTeam_many": "Visible par l'équipe {{team}}, sa hiérarchie et les admins, soit {{count}} de personnes.",
-      "audienceTeam_other": "Visible par l'équipe {{team}}, sa hiérarchie et les admins, soit {{count}} personnes."
+      "audienceTeam_one": "Visible par l'équipe {{team}}, les responsables de ses membres et les admins, soit {{count}} personne.",
+      "audienceTeam_many": "Visible par l'équipe {{team}}, les responsables de ses membres et les admins, soit {{count}} de personnes.",
+      "audienceTeam_other": "Visible par l'équipe {{team}}, les responsables de ses membres et les admins, soit {{count}} personnes."
     },
     "assignSheet": {
       "project": "Projet",
@@ -951,7 +951,7 @@
       "noProject": "Ne pilote aucun projet et n'a aucune tâche ouverte.",
       "owner": "Responsable",
       "openTasks": "Tâches ouvertes : {{count}}",
-      "projectsPeerHint": "Projets dont la personne est responsable. Ses tâches ne sont visibles que par sa hiérarchie.",
+      "projectsPeerHint": "Projets dont la personne est responsable. Ses tâches ne sont visibles que par ses responsables.",
       "historyScope": "Ce que la personne a changé sur les tâches ces {{days}} derniers jours.",
       "historyEmpty": "Aucun changement sur les tâches ces {{days}} derniers jours.",
       "historyEntry": "A modifié : {{field}}, sur « {{task}} »",
@@ -980,22 +980,22 @@
       "assignCount_other": "Peut assigner des tâches à {{count}} personnes."
     },
     "placement": {
-      "title": "Placer {{name}} dans l'organigramme",
+      "title": "Choisir le responsable de {{name}}",
       "directionAria": "Sens du placement",
       "up": "Son responsable",
       "down": "Sous cette personne",
       "upHint": "Choisissez à qui {{name}} rend compte directement.",
       "downHint": "Rattachez sous {{name}} une personne déjà dans l'entreprise, ou invitez-en une nouvelle.",
-      "unplaced": "Non placé",
+      "unplaced": "Sans responsable",
       "under": "Sous {{name}}",
       "nobodyToPlace": "Personne que vous puissiez rattacher ici.",
       "inviteTitle": "Inviter une nouvelle personne",
       "titleSelf": "Placer quelqu'un sous vous",
-      "groupManagers": "Managers",
+      "groupManagers": "Responsables",
       "groupMembers": "Membres",
       "confirm": "Confirmer",
-      "summary": "{{person}} passera sous {{manager}}",
-      "summaryDetach": "{{person}} sera détaché(e) de l'organigramme",
+      "summary": "{{manager}} deviendra responsable de {{person}}",
+      "summaryDetach": "{{person}} n'aura plus de responsable",
       "summaryEmpty": "Sélectionnez une personne",
       "searchToggle": "Rechercher",
       "inviteButton": "Inviter"
@@ -1045,5 +1045,6 @@
     "pickerDone": "Terminer",
     "pickerCount": "{{count}} sélectionnée(s)",
     "removeFromList": "Retirer {{name}}"
-  }
+  },
+  "orgNavGuide": "Guide de l'entreprise"
 }

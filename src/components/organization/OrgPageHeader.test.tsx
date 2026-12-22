@@ -1,54 +1,20 @@
 // @vitest-environment jsdom
-// En-tête desktop de l'espace entreprise (piste B, 2026-12-15) : la section en
-// titre, l'organisation en fil d'Ariane. Garde les deux promesses qu'on ne
-// voit pas d'un coup d'œil :
-//   • le titre garde l'organisation dans son nom accessible (les e2e et les
-//     lecteurs d'écran le cherchent par `heading /nova studio/`) ;
-//   • le nom est toujours un sélecteur (même seul, il propose « Créer ou rejoindre »).
-import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+// En-tête desktop de l'espace entreprise : la section en titre, la recherche,
+// les actions. Le titre garde l'organisation dans son nom accessible (les e2e et
+// les lecteurs d'écran le cherchent par `heading /nova studio/`). Le sélecteur
+// d'organisation vit dans la barre : `OrgSidebar.test.tsx`.
+import { beforeAll, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { ensureNamespaces } from '@/i18n/catalog';
+import OrgPageHeader from './OrgPageHeader';
 
-const nova = { id: 'o1', name: 'Nova Studio', avatarUrl: null, myRole: 'admin' };
-const atelier = { id: 'o2', name: 'Atelier Nord', avatarUrl: null, myRole: 'member' };
-let organizations = [nova];
+beforeAll(async () => { await ensureNamespaces(['orgAdmin'], 'fr'); });
 
-vi.mock('@/modules/organizations', () => ({
-  useActiveOrganization: () => ({
-    activeOrg: nova, organizations, setActiveOrgId: vi.fn(), isLoading: false, wasOrgMember: true,
-  }),
-}));
-
-const { default: OrgPageHeader } = await import('./OrgPageHeader');
-
-const renderHeader = () =>
-  render(<MemoryRouter><OrgPageHeader title="Projets" meta="15 membres" /></MemoryRouter>);
-
-describe('OrgPageHeader', () => {
-  beforeAll(async () => {
-    await ensureNamespaces(['org'], 'fr');
-  });
-
-  beforeEach(() => {
-    organizations = [nova];
-  });
-
-  it('titre = section, nom accessible avec l’organisation', () => {
-    renderHeader();
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Projets, Nova Studio');
-    expect(screen.getByRole('heading', { name: /nova studio/i })).toBeTruthy();
-  });
-
-  it('une seule organisation : le sélecteur est là quand même', async () => {
-    renderHeader();
-    expect(await screen.findByRole('button', { name: "Nova Studio, changer d'entreprise" }, { timeout: 5000 })).toBeTruthy();
-    expect(screen.getByText('NS')).toBeTruthy();
-  });
-
-  it('plusieurs organisations : le sélecteur reste là', async () => {
-    organizations = [nova, atelier];
-    renderHeader();
-    expect(await screen.findByRole('button', { name: "Nova Studio, changer d'entreprise" }, { timeout: 5000 })).toBeTruthy();
-  });
+it('titre = section, nom accessible avec l’organisation, recherche et actions', () => {
+  const onSearch = vi.fn();
+  render(<OrgPageHeader title="Projets" orgName="Nova Studio" onSearch={onSearch} actions={<button>Créer</button>} />);
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Projets, Nova Studio');
+  fireEvent.click(screen.getByRole('button', { name: /rechercher/i }));
+  expect(onSearch).toHaveBeenCalledOnce();
+  expect(screen.getByRole('button', { name: 'Créer' })).toBeTruthy();
 });

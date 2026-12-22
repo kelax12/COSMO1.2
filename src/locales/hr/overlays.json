@@ -83,7 +83,7 @@
     "goOrgTasks": "Tvrtka · Zadaci",
     "goOrgProjects": "Tvrtka · Projekti",
     "goOrgOkr": "Tvrtka · OKR",
-    "goOrgMembers": "Tvrtka · Članovi",
+    "goOrgMembers": "Tvrtka · Timovi i osobe",
     "goOrgSettings": "Tvrtka · Postavke",
     "orgSearch": {
       "project": "Projekti",
@@ -107,7 +107,8 @@
         "blocked": "Blokirano",
         "done": "Završeno"
       }
-    }
+    },
+    "orgRecent": "Nedavni projekti"
   },
   "removeFriend": {
     "confirm": "Jeste li sigurni da želite ukloniti",

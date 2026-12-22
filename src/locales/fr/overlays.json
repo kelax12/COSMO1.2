@@ -83,7 +83,7 @@
     "goOrgTasks": "Entreprise · Tâches",
     "goOrgProjects": "Entreprise · Projets",
     "goOrgOkr": "Entreprise · OKR",
-    "goOrgMembers": "Entreprise · Membres",
+    "goOrgMembers": "Entreprise · Équipes et personnes",
     "goOrgSettings": "Entreprise · Paramètres",
     "orgSearch": {
       "project": "Projets",
@@ -107,7 +107,8 @@
         "blocked": "Bloquée",
         "done": "Terminée"
       }
-    }
+    },
+    "orgRecent": "Projets récents"
   },
   "removeFriend": {
     "confirm": "Êtes-vous sûr de vouloir retirer",

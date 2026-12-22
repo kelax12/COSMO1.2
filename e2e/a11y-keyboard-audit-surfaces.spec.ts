@@ -17,7 +17,7 @@
 // 2026-10-23, pas écrits de mémoire.
 // ═══════════════════════════════════════════════════════════════════
 
-import { test, expect, navTo, openOrgSection, dismissFirstSightBubble, gotoTolerant } from './fixtures';
+import { test, expect, navTo, openOrgPeople, openOrgSection, dismissFirstSightBubble, gotoTolerant } from './fixtures';
 import type { Page, Locator } from '@playwright/test';
 import {
   passerEnMobile, markTrigger, mesurerSurface, ouvrirAuClavier, ouvrirEntreprise, openTasksPage,
@@ -98,7 +98,8 @@ test('MESURE · WeeklyReviewSheet (« Revue de la semaine », statistiques d’�
 // ── Membres ─────────────────────────────────────────────────────────
 
 test('MESURE · InviteModeDialog (« Inviter », membres)', async ({ demoPage: page }) => {
-  await versSection(page, /^membres/i, /\/entreprise\/members/);
+  await ouvrirEntreprise(page);
+  await openOrgPeople(page);
   await ouvrirAuClavier(page, visible(page.locator('[data-guide-id="members-invite"]')));
   await mesurerSurface(page, 'InviteModeDialog', page.getByRole('dialog', { name: /^inviter$/i }));
 });
@@ -109,7 +110,8 @@ test('MESURE · InviteModeDialog (« Inviter », membres)', async ({ demoPage: p
  * droit de faire sur CE membre).
  */
 async function ouvrirDepuisMenuMembre(page: Page, item: (p: Page) => Locator): Promise<void> {
-  await versSection(page, /^membres/i, /\/entreprise\/members/);
+  await ouvrirEntreprise(page);
+  await openOrgPeople(page);
   // Un rôle fraîchement affiché ouvre sa définition d'elle-même, et le focus avec.
   await dismissFirstSightBubble(page);
   const triggers = page.getByRole('button', { name: /^actions pour (?!la liste )/i }).filter({ visible: true });
@@ -154,7 +156,8 @@ test('MESURE · OffboardMemberDialog (« Départ »)', async ({ demoPage: page }
 });
 
 test('MESURE · MemberBulkPicker (action groupée, « Sélectionner »)', async ({ demoPage: page }) => {
-  await versSection(page, /^membres/i, /\/entreprise\/members/);
+  await ouvrirEntreprise(page);
+  await openOrgPeople(page);
   await visible(page.getByRole('button', { name: /^sélectionner$/i })).press('Enter');
   const premiere = page.getByRole('checkbox').filter({ visible: true }).first();
   await expect(premiere).toBeVisible({ timeout: 20_000 });

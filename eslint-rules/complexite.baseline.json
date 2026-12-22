@@ -20,7 +20,7 @@
       "max-lines-per-function": [325]
     },
     "src/components/CommandPalette.tsx": {
-      "max-lines-per-function": [219]
+      "max-lines-per-function": [218]
     },
     "src/components/EventModal.tsx": {
       "complexity": [39, 23],
@@ -44,7 +44,7 @@
     },
     "src/components/Layout.tsx": {
       "complexity": [22],
-      "max-lines-per-function": [282]
+      "max-lines-per-function": [272]
     },
     "src/components/OKRDeadlineReviewModal.tsx": {
       "max-lines-per-function": [236]
@@ -85,9 +85,6 @@
       "complexity": [24],
       "max-lines-per-function": [369]
     },
-    "src/components/layout/MobileMoreSheet.tsx": {
-      "max-lines-per-function": [217]
-    },
     "src/components/layout/NavItemLink.tsx": {
       "complexity": [25]
     },
@@ -101,9 +98,6 @@
     },
     "src/components/onboarding/perso/PersoSteps.tsx": {
       "max-lines-per-function": [357]
-    },
-    "src/components/org-guide/guide-runner.ts": {
-      "complexity": [21]
     },
     "src/components/organization/AddWidgetPage.tsx": {
       "max-lines-per-function": [202]
@@ -188,8 +182,8 @@
       "max-lines-per-function": [376]
     },
     "src/components/organization/OrgSettingsSection.tsx": {
-      "complexity": [57],
-      "max-lines-per-function": [423]
+      "complexity": [52],
+      "max-lines-per-function": [403]
     },
     "src/components/organization/OrgTaskFilterBar.tsx": {
       "complexity": [37]

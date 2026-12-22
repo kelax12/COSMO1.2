@@ -68,7 +68,7 @@
     "personalLink": "Personal invitation link",
     "personalLinkHint": "Single-use, valid for 7 days. Once they create their account, the person joins the company directly, reporting to {{name}}.",
     "you": "you",
-    "permanentCodeHint": "A permanent code, to share widely. The person requests to join the company and an administrator approves it (they arrive unplaced in the org chart).",
+    "permanentCodeHint": "A permanent code, to share widely. The person requests to join the company and an administrator approves it.",
     "copyLinkAria": "Copy invitation link",
     "copyCodeAria": "Copy invitation code",
     "orgCodeTitle": "Organization invitation code",
@@ -120,7 +120,7 @@
     "teamSection": "{{name}} team",
     "empty": "No projects",
     "createProject": "Create a project",
-    "managerMustCreate": "A manager needs to create a project.",
+    "managerMustCreate": "Ask an administrator, or someone who can create projects, to add one.",
     "archived": "Archived projects ({{count}})",
     "orgSection": "Company",
     "allTasks": "All tasks",
@@ -342,7 +342,7 @@
     "labelsPick": "Pick labels",
     "labelsCreate": "Create \"{{name}}\"",
     "labelsSearch": "Search or create…",
-    "labelsManagerOnly": "Only a manager can create a label.",
+    "labelsManagerOnly": "Your role does not let you create a label.",
     "historyTitle": "History",
     "historyEmpty": "No changes recorded.",
     "historyStatus": "changed the status",
@@ -366,7 +366,7 @@
     "namePlaceholder": "e.g. Marketing",
     "color": "Color",
     "colorAria": "Team color",
-    "noMember": "No members available in your scope.",
+    "noMember": "No members available.",
     "creating": "Creating...",
     "create": "Create the team",
     "closeForm": "Close the form",
@@ -413,7 +413,7 @@
       "noOtherTeam": "Create another team first, to move these projects and OKRs to it.",
       "targetLabel": "Move to team",
       "targetPlaceholder": "Choose a team…",
-      "newAudience": "They will be visible to the {{name}} team, its management chain and admins.",
+      "newAudience": "They will be visible to the {{name}} team, its members' managers and admins.",
       "archiveProjects": "Also archive these projects",
       "deleting": "Deleting…",
       "confirm": "Delete team",
@@ -443,7 +443,7 @@
     "noCategory": "No category",
     "wholeOrg": "The whole company",
     "teamOption": "{{name}} team",
-    "teamHint": "Only members of this team (and the hierarchy above) will see the project.",
+    "teamHint": "Only members of this team, their managers and admins will see the project.",
     "addTask": "Add a task…",
     "addTaskPickerTitle": "Add a task to the project",
     "addTaskPickerSearch": "Filter by name",
@@ -478,7 +478,7 @@
     "actionsAria": "Actions for project {{name}}",
     "audienceDialog": {
       "title": "Change the team of “{{name}}”?",
-      "toTeam": "The project, its tasks and comments will be visible to the {{team}} team, its management chain and admins. People who saw it through its current team will lose access.",
+      "toTeam": "The project, its tasks and comments will be visible to the {{team}} team, its members' managers and admins. People who saw it through its current team will lose access.",
       "toOrg_one": "The project, its tasks and comments will become visible to the whole company, that is {{count}} person.",
       "toOrg_other": "The project, its tasks and comments will become visible to the whole company, that is {{count}} people.",
       "confirm": "Change team"
@@ -487,7 +487,7 @@
   },
   "consent": {
     "visibility": "Members see your name, your avatar and your activity on team projects (tasks, comments).",
-    "agendaBefore": "Your managers and admins can ",
+    "agendaBefore": "Your managers and administrators can ",
     "agendaBold": "view your calendar",
     "agendaMiddle": " and add events to it, except the ones you mark ",
     "agendaPrivate": "“Private”",
@@ -652,7 +652,7 @@
     "inviteToOrg": "Invite to my company",
     "demoNotice": "Invitations are not sent in demo mode.",
     "noFriendYet": "Add a contact above first: you can only invite people you are already connected with.",
-    "inviteHint": "The invitation lands in their inbox. They join unplaced in the org chart; an admin positions them afterwards.",
+    "inviteHint": "The invitation lands in their inbox. By accepting it, they join the company as a member.",
     "inviteCta": "Invite",
     "joinColTitle": "Join a company",
     "codeLabel": "Company code",
@@ -730,7 +730,7 @@
       },
       "member": {
         "invite": "Invite members",
-        "inviteHint": "Generate an invite link to a position in the org chart."
+        "inviteHint": "Generate an invite link to the company."
       },
       "report": {
         "org": "View the company report",
@@ -743,7 +743,7 @@
         "manageHint": "Create, edit and assign custom roles for a chosen period. A trust right: its holder can grant rights they do not hold."
       }
     },
-    "intro": "These settings override the rights inferred from the org chart. A row left on “Default” follows the member's position in the company."
+    "intro": "These settings override the usual rights. A row left on “Default” follows the member's role in the company."
   },
   "teamPage": {
     "addDescription": "Add a description",
@@ -827,7 +827,7 @@
       "depsHint": "Tick the project tasks that must finish before this one.",
       "depsSearch": "Search for a task in the project",
       "depsNone": "No open task in this project.",
-      "depsReadOnly": "Only a manager sets dependencies. They will show here once the task exists.",
+      "depsReadOnly": "Your role does not let you set dependencies. They will show here once the task exists.",
       "depsNeedProject": "Pick a project in the Details tab first."
     },
     "history": {
@@ -935,13 +935,13 @@
       "assignCount_other": "Can assign tasks to {{count}} people."
     },
     "placement": {
-      "title": "Place {{name}} in the org chart",
+      "title": "Choose {{name}}'s manager",
       "directionAria": "Placement direction",
       "up": "Their manager",
       "down": "Below them",
       "upHint": "Choose who {{name}} reports to directly.",
       "downHint": "Place someone already in the company below {{name}}, or invite someone new.",
-      "unplaced": "Not placed",
+      "unplaced": "No manager",
       "under": "Under {{name}}",
       "nobodyToPlace": "Nobody you can place here.",
       "inviteTitle": "Invite someone new",
@@ -949,8 +949,8 @@
       "groupManagers": "Managers",
       "groupMembers": "Members",
       "confirm": "Confirm",
-      "summary": "{{person}} will report to {{manager}}",
-      "summaryDetach": "{{person}} will be detached from the org chart",
+      "summary": "{{manager}} will become {{person}}'s manager",
+      "summaryDetach": "{{person}} will no longer have a manager",
       "summaryEmpty": "Select a person",
       "searchToggle": "Search",
       "inviteButton": "Invite"
@@ -999,5 +999,6 @@
     "pickerDone": "Done",
     "pickerCount": "{{count}} selected",
     "removeFromList": "Remove {{name}}"
-  }
+  },
+  "orgNavGuide": "Company guide"
 }

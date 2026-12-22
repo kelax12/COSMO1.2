@@ -245,7 +245,13 @@ describe('garde — supprimer une entreprise est un geste de PROPRIETAIRE (C-39)
     // `isOwner={isOwner}`, un `toContain` sur toute la page passerait seul.
     const bloc = page.match(/<OrgSettingsSection[\s\S]*?\/>/)?.[0] ?? '';
     expect(bloc).toContain('isOwner={isOwner}');
-    expect(page).toContain('const isOwner = user?.id === myOrg.ownerId;');
+    // Calculé une fois, dans le hook que la page et la barre partagent.
+    const access = readFileSync(
+      join(process.cwd(), 'src/components/organization/use-org-access.ts'),
+      'utf-8',
+    );
+    expect(page).toContain('useOrgAccess(');
+    expect(access).toContain('const isOwner = !!userId && userId === org.ownerId;');
   });
 
   it('le dialogue dit ce qu il advient de l abonnement et des preuves', () => {

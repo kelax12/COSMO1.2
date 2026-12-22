@@ -14,9 +14,8 @@ import { useT } from '@/i18n/useT';
 import { OrgMark } from './OrgMark';
 
 /**
- * Menu du fil d'Ariane entreprise : changer d'organisation, en créer ou en
- * rejoindre une. Chargé à part (`lazy` dans `OrgPageHeader`) : le chunk
- * `OrganizationPage` a un plafond propre, le menu n'y entre pas.
+ * Sélecteur d'organisation, en haut de la barre entreprise (`OrgSidebar`) :
+ * changer d'organisation, en créer ou en rejoindre une.
  */
 const OrgSwitcherMenu: React.FC<{ triggerClassName: string; children: React.ReactNode }> = ({ triggerClassName, children }) => {
   const { t: tOrg } = useT('org');

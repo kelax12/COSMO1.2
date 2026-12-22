@@ -23,7 +23,7 @@
 // donc devenues des assertions, sur les MÊMES détecteurs que le témoin Radix.
 // ═══════════════════════════════════════════════════════════════════
 
-import { test, expect, navTo, openOrgSection } from './fixtures';
+import { test, expect, navTo, openOrgPeople, openOrgSection } from './fixtures';
 import type { Page, Locator } from '@playwright/test';
 import {
   passerEnMobile, describeFocus, focusInside, markTrigger, measureFocus, assertModalTrapsFocus,
@@ -489,7 +489,7 @@ test('MESURE — ShareListSheet (partage d\'une liste manuelle)', async ({ demoP
 /** Ouvre `AssignRoleDialog` au clavier sur le premier membre qui le propose. */
 async function ouvrirAttribuerUnRole(page: Page): Promise<Locator> {
   await ouvrirEntreprise(page);
-  await openOrgSection(page, /^membres/i);
+  await openOrgPeople(page);
   const triggers = page.getByRole('button', { name: /^actions pour (?!la liste )/i }).filter({ visible: true });
   await expect(triggers.first()).toBeVisible({ timeout: 20_000 });
   const item = page.locator('[data-guide-id="member-assign-role"]');

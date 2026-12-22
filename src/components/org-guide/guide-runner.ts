@@ -21,7 +21,7 @@ export type GuideRunResult =
 
 const POLL_MS = 100;
 const TARGET_TIMEOUT_MS = 3000;
-/** Une étape `optional` attend moins : son absence est un cas prévu. */
+/** Une étape `optional` ou `goto` attend moins : son absence est un cas prévu. */
 const OPTIONAL_TIMEOUT_MS = 1000;
 const FIELD_DWELL_MS = 4200;
 const STEP_GAP_MS = 1100;
@@ -61,6 +61,15 @@ export const createGuideRun = (steps: GuideStep<string>[], deps: GuideRunDeps) =
     return null;
   };
 
+  /** Cible introuvable : la fin de la démo, ou `null` pour passer à la suite. */
+  const onMissing = (step: GuideStep<string>, id: string): GuideRunResult | null => {
+    // Mobile, ou barre sans cette entrée : aucun lien à montrer, on ouvre l'écran.
+    if (step.kind === 'goto') { deps.navigate(step.section); return null; }
+    if (step.kind === 'click' && step.optional) return null;
+    if ((step.kind === 'click' || step.kind === 'field') && step.emptyKey) return { status: 'empty', emptyKey: step.emptyKey };
+    return { status: 'missing', target: id };
+  };
+
   const run = async (): Promise<GuideRunResult> => {
     try {
       for (let i = 0; i < steps.length; i++) {
@@ -69,14 +78,13 @@ export const createGuideRun = (steps: GuideStep<string>[], deps: GuideRunDeps) =
         deps.onStep(i, steps.length);
         if (step.kind === 'handoff') { deps.showBubble(step.bubbleKey, null); continue; }
         const id = step.kind === 'goto' ? step.via : step.target;
-        const optional = step.kind === 'click' && step.optional === true;
-        const target = await waitFor(id, optional ? OPTIONAL_TIMEOUT_MS : TARGET_TIMEOUT_MS);
+        const brief = step.kind === 'goto' || (step.kind === 'click' && step.optional === true);
+        const target = await waitFor(id, brief ? OPTIONAL_TIMEOUT_MS : TARGET_TIMEOUT_MS);
         if (!target) {
-          if (optional) continue;
-          if ((step.kind === 'click' || step.kind === 'field') && step.emptyKey) {
-            return { status: 'empty', emptyKey: step.emptyKey };
-          }
-          return { status: 'missing', target: id };
+          const end = onMissing(step, id);
+          if (end) return end;
+          if (step.kind === 'goto') await sleep(STEP_GAP_MS);
+          continue;
         }
         await deps.moveCursor(target);
         await gate();

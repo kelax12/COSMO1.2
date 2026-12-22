@@ -72,7 +72,9 @@ const CHART_COLORS = {
 import NavItemLink from './layout/NavItemLink';
 import AccountMenu from './layout/AccountMenu';
 import { AccountOverlays } from './layout/AccountOverlays';
-import { PAGE_RIGHT_RAIL_ID } from './layout/page-right-rail';
+import { useBracketShortcut } from './layout/use-bracket-shortcut';
+import SidebarSlot from './layout/SidebarSlot';
+import { sidebarKind } from './layout/sidebar-kind';
 // Titres d'onglet par route (#15) — « Tâches – Cosmo » plutôt qu'un titre
 // statique : retrouvable parmi les onglets du navigateur.
 //
@@ -106,7 +108,10 @@ const ORG_SECTION_TITLE_KEYS: Record<string, KeyOf<'org'>> = {
   '/entreprise/okr': 'tabs.okr',
   '/entreprise/stats': 'tabs.stats',
   '/entreprise/pyramid': 'tabs.pyramid',
-  '/entreprise/members': 'tabs.members',
+  '/entreprise/members': 'tabs.teams',
+  '/entreprise/teams': 'tabs.teams',
+  '/entreprise/reports': 'tabs.reports',
+  '/entreprise/settings': 'tabs.settings',
 };
 
 /**
@@ -202,22 +207,13 @@ const Layout: React.FC = () => {
     safeSetItem('sidebar-labels', JSON.stringify(showLabels));
   }, [showLabels]);
 
-  // Raccourci « [ » : affiche/masque les libellés de la sidebar (#14).
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      const el = e.target as HTMLElement | null;
-      const editable = el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
-      if (e.key === '[' && !e.metaKey && !e.ctrlKey && !e.altKey && !editable) {
-        setShowLabels((prev: boolean) => !prev);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
-
   // Mémorise la page courante : à la prochaine ouverture, l'app rouvre ici
   // (RootRoute lit cette valeur) au lieu de toujours retomber sur le dashboard.
   const location = useLocation();
+  // Un seul monde à la fois : sur `/entreprise`, la barre est celle de l'organisation.
+  const sidebar = sidebarKind(isMobile, showOrgEntry, location.pathname);
+  // Raccourci « [ » : affiche/masque les libellés (#14) ; la barre d'entreprise a le sien.
+  useBracketShortcut(() => setShowLabels((prev) => !prev), sidebar === 'perso');
   const { setLastVisitedPage } = useLastVisitedPage();
   useEffect(() => {
     setLastVisitedPage(location.pathname);
@@ -440,6 +436,7 @@ const NavItems = () =>
           nav, état de sync, signalement de bug). */}
       <SkipLink targetId={MAIN_CONTENT_ID} label={t('nav.skipToContent')} />
       {/* Sidebar */}
+      <SidebarSlot org={sidebar === 'org'}>
       <aside
         className={`${isCollapsed ? (showLabels ? 'w-[90px]' : 'w-20') : 'w-[205px]'} relative transition-all duration-300 ease-in-out nav-container border-r flex flex-col group`}>
 
@@ -484,6 +481,7 @@ const NavItems = () =>
           </div>
         </div>
       </aside>
+      </SidebarSlot>
 
       {/* Main content */}
       <div className="flex-1 flex flex-col overflow-hidden">
@@ -499,13 +497,8 @@ const NavItems = () =>
         </main>
       </div>
 
-      {/* Navigation propre à une page, collée au bord droit de la fenêtre et
-          hors de la zone qui défile (cf. page-right-rail.ts). Vide, il ne
-          prend aucune place. */}
-      <div id={PAGE_RIGHT_RAIL_ID} className="flex shrink-0" />
-
-      {/* Guide perso (boussole), desktop seulement. `/entreprise` a le sien
-          au même endroit (`OrgGuideFab`) : deux boussoles s'y superposeraient. */}
+      {/* Guide perso (boussole), desktop seulement. Celui de l'entreprise s'ouvre
+          depuis le menu du compte (`OrgSidebar`). */}
       {!location.pathname.startsWith('/entreprise') && <PersoGuideFab />}
 
       {globalOverlays}

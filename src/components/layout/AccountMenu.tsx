@@ -32,6 +32,10 @@ import { accountAnchorRef } from './account-anchor';
 interface AccountMenuProps {
   /** Œil ouvert : le nom sous l'avatar (maquette 382). */
   showLabel: boolean;
+  /** Barre d'entreprise : avatar et nom sur une ligne. */
+  row?: boolean;
+  /** Entrées d'aide propres à l'espace entreprise (guide, raccourcis). */
+  help?: { label: string; onSelect: () => void }[];
 }
 
 const request = (name: 'open-inbox' | 'open-logout-confirm') => () => window.dispatchEvent(new CustomEvent(name));
@@ -47,7 +51,7 @@ const Count: React.FC<{ value: number; label: string }> = ({ value, label }) =>
     </span>
   ) : null;
 
-const AccountMenu: React.FC<AccountMenuProps> = ({ showLabel }) => {
+const AccountMenu: React.FC<AccountMenuProps> = ({ showLabel, row = false, help = [] }) => {
   const { t, tp } = useT('common');
   const inboxCount = useInboxPendingCount();
   const friendRequestCount = usePendingRequestCount();
@@ -67,7 +71,7 @@ const AccountMenu: React.FC<AccountMenuProps> = ({ showLabel }) => {
           role="button"
           tabIndex={0}
           title={showLabel ? undefined : name}
-          className={`sidebar-item cursor-pointer justify-center px-0 ${showLabel ? 'flex-col !gap-1' : ''}`}
+          className={`sidebar-item cursor-pointer ${row && showLabel ? '!px-2 !py-1.5' : `justify-center px-0 ${showLabel ? 'flex-col !gap-1' : ''}`}`}
           onMouseEnter={() => prefetchRoute('/settings')}
         >
           {/* Nom accessible par le contenu, pas par `aria-label` : un
@@ -90,7 +94,7 @@ const AccountMenu: React.FC<AccountMenuProps> = ({ showLabel }) => {
               </span>
             )}
           </div>
-          {showLabel && <span className="text-[10px] leading-tight truncate max-w-full">{name}</span>}
+          {showLabel && <span className={row ? 'text-sm truncate' : 'text-[10px] leading-tight truncate max-w-full'}>{name}</span>}
         </div>
       </DropdownMenuTrigger>
       <DropdownMenuContent side="right" align="end" sideOffset={8} className="w-60">
@@ -115,6 +119,10 @@ const AccountMenu: React.FC<AccountMenuProps> = ({ showLabel }) => {
         <DropdownMenuItem onSelect={() => go('/settings')} onMouseEnter={() => prefetchRoute('/settings')}>
           {t('nav.settings')}
         </DropdownMenuItem>
+        {help.length > 0 && <DropdownMenuSeparator />}
+        {help.map(({ label, onSelect }) => (
+          <DropdownMenuItem key={label} onSelect={onSelect}>{label}</DropdownMenuItem>
+        ))}
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={request('open-logout-confirm')} className="text-[rgb(var(--color-error))] focus:text-[rgb(var(--color-error))]">
           {isDemo ? t('nav.account.quitDemo') : t('nav.logout')}

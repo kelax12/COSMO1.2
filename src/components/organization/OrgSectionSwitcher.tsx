@@ -4,40 +4,44 @@ import { AnimatePresence } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import { useT } from '@/i18n/useT';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
-import { orgSectionPath } from './deep-link.helpers';
-import type { OrgNavItem, OrgShortcutGroup } from './org-sections';
+import { navEntryOf, ORG_SECTIONS } from './org-sections';
+import type { OrgAccess } from './use-org-access';
+import { useOrgNavItems } from './use-org-nav-items';
 
 // La feuille n'arrive qu'au premier toucher (budget de `OrganizationPage`).
 const SectionSheet = lazyWithRetry(() => import('./OrgSectionSheet'));
 
 interface Props {
-  items: OrgNavItem[];
+  orgId: string;
+  userId: string | undefined;
+  access: OrgAccess;
+  /** Section servie ; Personnes et Équipes partagent l'entrée « Équipes ». */
   activeId: string;
-  /** Même groupe « Épinglés / Récents » que le panneau desktop. */
-  shortcuts?: OrgShortcutGroup;
-  onSearch?: () => void;
-  /** Glossaire : il a quitté l'en-tête mobile (maquette 236). */
-  /** Section courante absente de `items` (section masquée, ex. Statistiques) :
-   *  sans elle, le bouton s'affichait VIDE (maquette 275). */
-  fallbackActive?: Pick<OrgNavItem, 'label' | 'Icon'>;
+  onSearch: () => void;
 }
 
 /**
  * Sélecteur de section de l'espace entreprise, sur MOBILE (sous `md`).
  *
- * Le panneau de droite (`OrgSideNav`) n'a pas sa place sur 375 px : il
- * mangerait le contenu. Ici, la section courante est un bouton pleine largeur
- * (« Projets ▾ ») qui ouvre une feuille du bas en grille (maquette M1 du
- * Il remplace la rangée de pilules défilante, où quatre
- * destinations sur sept étaient hors champ.
+ * Mêmes entrées et même ordre que la barre de gauche du desktop
+ * (`useOrgNavItems`). Ici, la section courante est un bouton pleine largeur
+ * (« Projets ▾ ») qui ouvre une feuille du bas en grille.
  *
  * La feuille (`OrgSectionSheet`) arrive en lazy au premier toucher.
  */
-const OrgSectionSwitcher: React.FC<Props> = ({ items, activeId, shortcuts, onSearch, fallbackActive }) => {
+const OrgSectionSwitcher: React.FC<Props> = ({ orgId, userId, access, activeId, onSearch }) => {
+  const { t } = useT('org');
   const { t: tOrgAdmin } = useT('orgAdmin');
+  const items = useOrgNavItems(access);
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
-  const active = items.find((item) => item.id === activeId) ?? fallbackActive;
+  const entryId = navEntryOf(activeId);
+  // Section masquée de la navigation (Statistiques) : son libellé vient du
+  // registre, sinon le bouton s'afficherait VIDE (maquette 275).
+  const hidden = ORG_SECTIONS.find((s) => s.id === activeId);
+  const active = items.find((item) => item.id === entryId)
+    ?? (hidden && { label: t(hidden.labelKey), Icon: hidden.Icon });
+  const go = (href: string) => { setOpen(false); navigate(href); };
 
   return (
     <div className="md:hidden mb-5">
@@ -54,10 +58,7 @@ const OrgSectionSwitcher: React.FC<Props> = ({ items, activeId, shortcuts, onSea
         <span className="flex-1 min-w-0 truncate text-body font-semibold text-[rgb(var(--color-text-primary))]">
           {active?.label}
         </span>
-        {/* Maquette 226 : plus de total ici. Le même écran
-            affichait 1 (onglet), 3 (cloche), 6 (ce bouton), 6 (« En attente
-            de moi ») : le nombre ne vit plus que dans la section qui le fait
-            baisser, et dans la feuille, section par section. */}
+        {/* Aucun nombre ici (maquette 226) : la seule pastille est sur Aperçu, dans la feuille. */}
         <ChevronDown size={18} aria-hidden="true" className="shrink-0 text-[rgb(var(--color-text-muted))]" />
       </button>
 
@@ -65,19 +66,13 @@ const OrgSectionSwitcher: React.FC<Props> = ({ items, activeId, shortcuts, onSea
         {open && (
           <Suspense key="org-section-sheet" fallback={null}>
             <SectionSheet
+              orgId={orgId}
+              userId={userId}
               items={items}
-              activeId={activeId}
-              shortcuts={shortcuts}
+              activeId={entryId}
               onClose={() => setOpen(false)}
-              onSelect={(id) => {
-                setOpen(false);
-                navigate(orgSectionPath(id));
-              }}
-              onGo={(href) => {
-                setOpen(false);
-                navigate(href);
-              }}
-              onSearch={onSearch ? () => { setOpen(false); onSearch(); } : undefined}
+              onGo={go}
+              onSearch={() => { setOpen(false); onSearch(); }}
             />
           </Suspense>
         )}

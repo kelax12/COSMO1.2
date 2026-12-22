@@ -1,9 +1,8 @@
 // Dérivations pures de `OrganizationPage` : adresse → redirection, section
-// demandée → section servie, sections visibles, badge d'une entrée. Sorties de
+// demandée → section servie, sections visibles. Sorties de
 // la page pour être testées seules (ARCHITECTURE § 3).
 import { sectionOpenWhileOverQuota } from '@/modules/billing/org-billing.logic';
 import type { OrgSection, OrgSectionDef } from './org-sections';
-import type { BadgeSection, sectionNotificationBadges } from './org-section-badges';
 import { isOrgSectionSegment, orgSectionPath, readTeamIdSegment } from './deep-link.helpers';
 
 export type OrgRoute =
@@ -25,56 +24,36 @@ export function resolveOrgRoute(section: string | undefined, entityId: string | 
 }
 
 /**
- * Section servie pour la section demandée. Sans droit sur `billing` ou
- * `stats`, retombée sur l'aperçu ; l'organigramme est masqué pour tous
- * (mig. 229) ; `reports` vit dans Paramètres.
+ * Section servie pour la section demandée. Sans droit sur `billing`, `stats`
+ * ou `reports`, retombée sur l'aperçu ; l'organigramme est masqué pour tous
+ * (mig. 229).
  */
-export function resolveOrgTab(urlTab: OrgSection, access: { isOwner: boolean; canStats: boolean }): OrgSection {
-  if ((urlTab === 'billing' && !access.isOwner) || urlTab === 'pyramid' || (urlTab === 'stats' && !access.canStats)) {
-    return 'overview';
-  }
-  return urlTab === 'reports' ? 'settings' : urlTab;
-}
-
-/** Entrées de navigation visibles : ni masquées, ni réservées, ni verrouillées par le quota. */
-export function visibleOrgSections<T extends Pick<OrgSectionDef, 'id' | 'hidden' | 'managerOnly'>>(
-  sections: readonly T[],
-  viewer: { canStats: boolean; isAdmin: boolean; isOwner: boolean; overQuota: boolean },
-): T[] {
-  const quotaViewer = { isAdmin: viewer.isAdmin, isOwner: viewer.isOwner };
-  return sections
-    .filter((item) => !item.hidden)
-    .filter((item) => (item.id === 'stats' ? viewer.canStats : !item.managerOnly || viewer.isAdmin))
-    .filter((item) => !viewer.overQuota || sectionOpenWhileOverQuota(item.id, quotaViewer));
-}
-
-export interface OrgNavBadgeCounts {
-  projects: number;
-  projectItems: string[];
-  members: number;
-  memberItems: string[];
+export function resolveOrgTab(
+  urlTab: OrgSection,
+  access: { isOwner: boolean; canStats: boolean; canReports: boolean },
+): OrgSection {
+  const refused = (urlTab === 'billing' && !access.isOwner)
+    || urlTab === 'pyramid'
+    || (urlTab === 'stats' && !access.canStats)
+    || (urlTab === 'reports' && !access.canReports);
+  return refused ? 'overview' : urlTab;
 }
 
 /**
- * Badge d'une entrée : Projets et Membres ont un compteur dérivé, les autres
- * comptent les notifications non lues de la boîte de réception.
+ * Section fermée par un effectif au-dessus du quota ? Rapports suit la règle de
+ * Paramètres, où il vivait ; l'entrée Équipes suit celle de sa vue Personnes.
  */
-export function orgSectionBadge(
-  id: OrgSection,
-  badges: OrgNavBadgeCounts,
-  sectionBadges: ReturnType<typeof sectionNotificationBadges>,
-  kindLabel: (kind: string) => string,
-): { count: number; items: string[] } {
-  const extra = (id in sectionBadges) ? sectionBadges[id as BadgeSection] : null;
-  const extraItems = extra ? extra.kinds.map(kindLabel) : [];
-  if (id === 'projects') return { count: badges.projects + (extra?.count ?? 0), items: [...badges.projectItems, ...extraItems] };
-  if (id === 'members') return { count: badges.members, items: badges.memberItems };
-  return { count: extra?.count ?? 0, items: extraItems };
+export function lockedByQuota(section: OrgSection, viewer: { isAdmin: boolean; isOwner: boolean }): boolean {
+  return !sectionOpenWhileOverQuota(section === 'reports' ? 'settings' : section, viewer);
 }
 
-/** Titre de l'aperçu d'un badge. */
-export function badgePreviewKey(id: OrgSection) {
-  if (id === 'members') return 'page.badgePreviewMembers' as const;
-  if (id === 'projects') return 'page.badgePreviewProjects' as const;
-  return 'page.badgePreviewSection' as const;
+/** Entrées de navigation visibles : ni masquées, ni réservées, ni verrouillées par le quota. */
+export function visibleOrgSections<T extends Pick<OrgSectionDef, 'id' | 'hidden'>>(
+  sections: readonly T[],
+  viewer: { canReports: boolean; isAdmin: boolean; isOwner: boolean; overQuota: boolean },
+): T[] {
+  return sections
+    .filter((item) => !item.hidden)
+    .filter((item) => item.id !== 'reports' || viewer.canReports)
+    .filter((item) => !viewer.overQuota || !lockedByQuota(item.id === 'teams' ? 'members' : item.id, viewer));
 }

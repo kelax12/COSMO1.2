@@ -403,8 +403,7 @@ const App: React.FC = () => {
               provider (motif shadcn v4), avec le MÊME `delayDuration = 0` :
               celui-ci était redondant, et il traînait tout `@radix-ui/react-tooltip`
               + `floating-ui` — 113 ko bruts — dans le chunk d'entrée, pour un
-              seul consommateur réel (`OrgTabBadge`, dans l'espace entreprise,
-              déjà lazy).
+              seul consommateur, déjà lazy.
               🔴 Ne pas le remettre « par sécurité » : un tooltip sans provider
               lève à l'affichage, ça se voit tout de suite. */}
           <>

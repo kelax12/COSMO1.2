@@ -486,17 +486,17 @@ export async function navTo(page: Page, name: RegExp, urlPattern: RegExp): Promi
 // 🔴 Depuis la navigation du 2026-09-23 (livrée sur main par b96aff02), une
 // section = une route, et on l'atteint
 // par DEUX composants distincts selon la largeur :
-//   - `md` et plus : `OrgSideNav`, un `<nav>` de LIENS à droite de la page ;
+//   - `md` et plus : `OrgSidebar`, un `<nav>` de LIENS dans la barre de gauche ;
 //   - en dessous : `OrgSectionSwitcher`, un bouton `[data-org-section-switcher]`
 //     qui ouvre une feuille `[data-org-section-sheet]` de BOUTONS.
 // Les specs entreprise ne connaissaient que les liens desktop : sous
-// `mobile-safari` (390 px), le `<nav>` n'est pas rendu du tout (il vit dans un
-// emplacement que `Layout` ne pose pas sur mobile), et chaque cas expirait à
+// `mobile-safari` (390 px), le `<nav>` n'est pas rendu du tout (`Layout`
+// ne monte aucune barre latérale sur mobile), et chaque cas expirait à
 // 2 min sur `getByRole('navigation').getByRole('link')` (run 36866415723 :
 // huit des neuf échecs entreprise propres à WebKit).
 //
-// ⚠️ Ancrer le libellé au DÉBUT (`/^projets/i`) : le badge de nouveautés entre
-// dans le nom accessible (« Projets 3 nouveautés »).
+// ⚠️ Ancrer le libellé au DÉBUT (`/^aperçu/i`) : le compteur de décisions entre
+// dans le nom accessible (« Aperçu 3 éléments attendent votre décision »).
 
 const ORG_NAV = /sections de l.entreprise/i;
 
@@ -515,14 +515,6 @@ async function orgNavKind(page: Page): Promise<'desktop' | 'mobile'> {
 export async function openOrgSection(page: Page, label: RegExp): Promise<void> {
   if ((await orgNavKind(page)) === 'desktop') {
     const nav = page.getByRole('navigation', { name: ORG_NAV });
-    // Visitée puis quittée, la carte se REPLIE hors de l'écran (comportement
-    // voulu du 2026-09-23) : ses liens restent « visibles » pour Playwright
-    // mais le clic tombe sur la page. On la rouvre par sa zone d'approche,
-    // le chemin clavier et tactile (`Afficher la navigation`).
-    if ((await nav.getAttribute('data-collapsed')) === 'true') {
-      await nav.getByRole('button', { name: /^afficher la navigation/i }).click();
-      await expect(nav).toHaveAttribute('data-collapsed', 'false');
-    }
     await nav.getByRole('link', { name: label }).click();
     return;
   }
@@ -561,6 +553,13 @@ export async function openOrgSection(page: Page, label: RegExp): Promise<void> {
     if (fermee) return;
   }
   await expect(sheet).toHaveCount(0, { timeout: 10_000 });
+}
+
+/** Ouvre l'annuaire : la vue « Personnes » de l'entrée « Équipes ». */
+export async function openOrgPeople(page: Page): Promise<void> {
+  await openOrgSection(page, /^équipes/i);
+  await page.locator('[data-guide-id="teams-view-people"]').click();
+  await page.waitForURL(/\/entreprise\/members/);
 }
 
 /**

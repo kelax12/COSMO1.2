@@ -35,6 +35,8 @@ describe('markOrgNotificationsRead', () => {
       { method: 'update', args: [{ read_at: NOW }] },
       { method: 'eq', args: ['org_id', 'org1'] },
       { method: 'is', args: ['read_at', null] },
+      // Une mention attend une réponse : ouvrir la cloche ne la lit pas.
+      { method: 'or', args: ['kind.neq.mention,task_id.is.null'] },
     ]);
     expect(supabaseMock.rpcCalls).toEqual([]);
   });

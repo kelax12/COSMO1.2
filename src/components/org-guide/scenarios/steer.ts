@@ -19,10 +19,9 @@ export const STEER_ACTIONS: GuideAction[] = [
     { kind: 'field', target: 'okr-kr-value', emptyKey: 'empty.noOkr', bubbleKey: k('kr.update', 'b1') },
     { kind: 'field', target: 'okr-kr-progress', bubbleKey: k('kr.update', 'b2') },
   ] },
-  // Les rapports sont une rubrique de Paramètres, lus par période (pas de liste à choisir).
+  // Les rapports sont lus par période (pas de liste à choisir).
   { id: 'report.view', category: 'steer', requires: 'report.org', steps: [
-    { kind: 'goto', section: 'settings', via: 'nav-settings' },
-    { kind: 'click', target: 'settings-panel-reports' },
+    { kind: 'goto', section: 'reports', via: 'nav-reports' },
     { kind: 'field', target: 'report-period', emptyKey: 'empty.noReport', bubbleKey: k('report.view', 'b1') },
     { kind: 'field', target: 'report-scope', bubbleKey: k('report.view', 'b2') },
   ] },

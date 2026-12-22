@@ -1,8 +1,4 @@
 {
-  "fab": {
-    "label": "Otvorite vodič za tvrtku",
-    "newBadge": "Novo"
-  },
   "drawer": {
     "title": "Vodič za tvrtku",
     "close": "Zatvorite vodič",

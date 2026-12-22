@@ -5,15 +5,19 @@ Règles transversales : [`../CLAUDE.md`](../CLAUDE.md).
 
 ## Navigation : une route par section
 
-`/entreprise/<section>` (`tasks`, `projects`, `okr`, `stats`, `pyramid`, `members`, `billing`, `teams`, `settings`) ; l'Aperçu reste `/entreprise`. Desktop : `OrgSideNav` monté par portail dans l'emplacement de `Layout` (`page-right-rail.ts`) ; mobile : `OrgSectionSwitcher`. Sections : `org-sections.ts` ; liens : `deep-link.helpers.ts` (`buildOrgLink`).
+`/entreprise/<section>` (`tasks`, `projects`, `okr`, `teams`, `members`, `reports`, `settings`, `billing`, `stats`, `pyramid`) ; l'Aperçu reste `/entreprise`. Desktop : `OrgSidebar`, rendue par `Layout` À LA PLACE de la barre perso (232 px, 64 repliée, choix mémorisé, touche « [ ») ; mobile : `OrgSectionSwitcher` + feuille. Mêmes entrées, même ordre : `useOrgNavItems`. Droits et quota : `useOrgAccess`, partagé par la barre et la page. Sections : `org-sections.ts` ; liens : `deep-link.helpers.ts` (`buildOrgLink`).
 
+- ✅ « Équipes » = une entrée, deux vues (`OrgTeamsViews`) : `teams` et `members` (Personnes). `navEntryOf` dit l'entrée allumée.
+- 🔴 UNE pastille dans la navigation, sur Aperçu : `useMyDecisionCount` (`use-my-decisions.ts`), mêmes helpers et mêmes clés de cache que « En attente de moi ». ❌ Un second calcul, ou une pastille ailleurs. Ouvrir la cloche ne lit pas les mentions (`markOrgNotificationsRead`) : elle ne doit pas faire baisser ce nombre.
+- ✅ « Créer » de l'en-tête (`OrgCreateMenu`) rouvre les fenêtres des écrans selon `creatableKinds`. ❌ Un formulaire propre à l'en-tête.
+- ✅ Guide : événement `open-org-guide` (menu du compte, feuille « Plus »), écouté par `OrgGuideLauncher`.
 - 🔴 Ne JAMAIS retirer la redirection `?tab=` (`legacyOrgTabRedirect`) : Stripe (`stripe-org-checkout`, `stripe-org-portal`) et les e-mails de `renewal-notice` pointent sur `/entreprise?tab=billing`, URLs hors dépôt.
 - ❌ Un lien entreprise écrit à la main : `buildOrgLink`.
 - ❌ Renommer le segment `members` (liens `?member=` et e-mails). Une seule route `entreprise/:section?/:entityId?` pour ne pas remonter la page.
 - ✅ `members` = annuaire ; `teams` = liste ; `teams/<id>` = `TeamPage` (id lu par `readTeamIdSegment`) ; `settings` = profil, organisations, forfait, invitations, zone de danger (`OrgSettingsSection` ; garde C-39 `org-deletion.guard.test.ts`).
 - ✅ Page d'équipe : fiche éditable (nom, couleur, description, mig. 163) par `can_manage_team` (admin, créateur, responsable) ; `org_id` et `created_by` figés par trigger.
 - 🔴 Retirer un membre passe TOUJOURS par l'assistant de départ (`OffboardMemberDialog`, `offboard_org_member`, mig. 161, `useMemberLifecycle`), annuaire comme pyramide. Un retrait nu laisse tâches, subordonnés, responsables et KR orphelins.
-- ✅ Épinglés / Récents du panneau (`org-pins.ts`) : préférence par personne et appareil, `localStorage`. Une ouverture `?project=` compte comme récente.
+- ✅ Épinglés (barre, feuille mobile) et récents (palette, `OrgRecentProjects`), `org-pins.ts` : préférence par personne et appareil, `localStorage`. Une ouverture `?project=` compte comme récente.
 
 ## Aperçu : lectures CIBLÉES
 

@@ -26,6 +26,10 @@ import { normalizeApiError } from '@/lib/normalizeApiError';
  * `.is('read_at', null)` n'est pas une optimisation : sans ce filtre, chaque
  * ouverture du panneau réécrirait tout l'historique et écraserait la date de
  * PREMIÈRE lecture, qui est la seule information que porte cette colonne.
+ *
+ * Les mentions sur une tâche restent non lues : elles attendent une réponse et
+ * comptent dans la pastille d'Aperçu (`use-my-decisions.ts`), qui ne doit pas
+ * baisser parce qu'on a ouvert la cloche. Ouvrir la tâche les lit.
  */
 export async function markOrgNotificationsRead(orgId: string): Promise<void> {
   if (!supabase) return;
@@ -33,7 +37,8 @@ export async function markOrgNotificationsRead(orgId: string): Promise<void> {
     .from('org_notifications')
     .update({ read_at: new Date().toISOString() })
     .eq('org_id', orgId)
-    .is('read_at', null);
+    .is('read_at', null)
+    .or('kind.neq.mention,task_id.is.null');
   if (error) throw normalizeApiError(error);
 }
 

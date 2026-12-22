@@ -75,30 +75,30 @@ test.describe('Espace entreprise (démo)', () => {
     await expect(page.locator('[data-sonner-toast][data-type="error"]')).toHaveCount(0);
   });
 
-  // Audit Membres du 2026-09-24 : « quatre pages en une ». La section des
-  // personnes garde l'annuaire ; Équipes et Paramètres (invitations, zone de
-  // danger) en sortent. Son libellé « Personnes » est devenu « Membres » le
-  // 2026-09-29 (de464b92, décision produit) ; la route reste `/members`.
-  test('Membres, Équipes, Paramètres : trois sections et une page d\'équipe', async ({ demoPage: page }) => {
+  // Équipes et Personnes sont deux vues d'une même entrée ; les adresses
+  // `/teams` et `/members` restent distinctes. Les invitations et la zone de
+  // danger vivent dans Paramètres.
+  test('Équipes et Personnes : deux vues, une page d\'équipe, puis Paramètres', async ({ demoPage: page }) => {
     await navTo(page, /entreprise/i, /\/entreprise/);
     await expect(page.getByRole('heading', { name: /nova studio/i })).toBeVisible({ timeout: 15_000 });
 
-    await openOrgSection(page, /^membres/i);
+    await openOrgSection(page, /^équipes/i);
+    await page.waitForURL(/\/entreprise\/teams$/);
+    const vues = page.getByRole('navigation', { name: /vues des équipes/i });
+    await vues.getByRole('link', { name: /^personnes$/i }).click();
     await page.waitForURL(/\/entreprise\/members/);
     await expect(page.getByRole('heading', { name: /annuaire/i })).toBeVisible({ timeout: 10_000 });
     await expect(page.getByText(/marie dupont/i).first()).toBeVisible();
     // Les invitations ne sont plus au-dessus de l'annuaire.
     await expect(page.getByText(/code d'invitation/i)).toHaveCount(0);
 
-    await openOrgSection(page, /^équipes/i);
+    await vues.getByRole('link', { name: /^équipes$/i }).click();
     await page.waitForURL(/\/entreprise\/teams$/);
     await page.getByRole('link', { name: /^design$/i }).click();
     await page.waitForURL(/\/entreprise\/teams\/team-design/);
     await expect(page.getByRole('heading', { name: /^design$/i })).toBeVisible({ timeout: 10_000 });
     await expect(page.getByRole('heading', { name: /responsables et membres/i })).toBeVisible();
 
-    // Par l'URL : après un clic dans la page, la carte de navigation s'est
-    // repliée (curseur sorti, comportement voulu du 2026-09-23).
     await page.goto('/entreprise/settings');
     // Rechargement complet : même délai que les autres arrivées par `goto`.
     await expect(page.getByRole('heading', { name: /nova studio/i })).toBeVisible({ timeout: 20_000 });
@@ -121,7 +121,7 @@ test.describe('Espace entreprise (démo)', () => {
 });
 
 // ═══════════════════════════════════════════════════════════════════
-// Navigation entreprise (2026-09-23) : panneau à droite sur desktop, sélecteur
+// Navigation entreprise : une seule barre, à gauche, sur desktop, sélecteur
 // + feuille sur mobile, et une route par section.
 //
 // La rangée d'onglets qu'elle remplace cachait quatre destinations sur sept à
@@ -138,46 +138,36 @@ test.describe('Espace entreprise · navigation', () => {
     await page.waitForURL(/\/entreprise\/members\?ref=e2e/, { timeout: 20_000 });
   });
 
-  test("desktop : ouverte à l'arrivée, repliée quand le curseur la quitte, ressortie au bord", async ({ demoPage: page }) => {
-    // Largeur posée par le cas lui-même, comme son homologue mobile plus bas :
-    // sous `mobile-safari` (390 px), ce panneau n'est pas rendu du tout, et le
-    // cas échouait sur une absence voulue.
+  test('desktop : une seule barre, sept entrées dans l\'ordre, repli mémorisé', async ({ demoPage: page }) => {
+    // Largeur posée par le cas lui-même : sous `mobile-safari` (390 px), la
+    // barre n'est pas rendue du tout.
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/entreprise/okr');
     const nav = page.getByRole('navigation', { name: /sections de l.entreprise/i });
-    const okr = nav.getByRole('link', { name: /^okr/i });
-    await expect(okr).toHaveAttribute('aria-current', 'page', { timeout: 20_000 });
-    const viewport = page.viewportSize()!;
+    await expect(nav.getByRole('link', { name: /^okr/i })).toHaveAttribute('aria-current', 'page', { timeout: 20_000 });
+    await expect(page.locator('aside')).toHaveCount(1);
+    await expect(nav.locator('[data-guide-id^="nav-"]')).toHaveText([
+      /^Aperçu/, /^Tâches/, /^Projets/, /^OKR/, /^Équipes/, /^Rapports/, /^Paramètres/,
+    ]);
 
-    // Ouverte à l'arrivée, et un mouvement AILLEURS ne la ferme pas : elle
-    // n'a pas encore été visitée.
-    await page.mouse.move(viewport.width / 3, viewport.height / 2);
-    await expect(nav).toHaveAttribute('data-collapsed', 'false');
-
-    // Visitée puis quittée : repliée, il n'en reste que 10 px au bord.
-    await okr.hover();
-    await page.mouse.move(viewport.width / 3, viewport.height / 2);
-    await expect(nav).toHaveAttribute('data-collapsed', 'true');
-    await expect
-      .poll(async () =>
-        nav.evaluate((el) => {
-          const card = el.lastElementChild as HTMLElement;
-          return Math.round(window.innerWidth - card.getBoundingClientRect().left);
-        }),
-      )
-      .toBeLessThanOrEqual(10);
-
-    // Le curseur touche le bord, en haut, hors de la hauteur de la carte :
-    // elle ressort. Puis il s'éloigne : elle se replie.
-    await page.mouse.move(viewport.width - 4, 10);
-    await expect(nav).toHaveAttribute('data-collapsed', 'false');
-    await expect(nav.getByRole('link', { name: /^membres/i })).toBeVisible();
-    await page.mouse.move(viewport.width / 3, 10);
-    await expect(nav).toHaveAttribute('data-collapsed', 'true');
-
-    // Chaque arrivée la rouvre, quel qu'ait été l'état au départ.
+    const barre = page.locator('[data-org-sidebar]');
+    await expect.poll(async () => (await barre.boundingBox())?.width).toBe(232);
+    await page.getByRole('button', { name: /^replier la navigation/i }).click();
+    await expect.poll(async () => (await barre.boundingBox())?.width).toBe(64);
+    // Repliée, chaque entrée garde son nom, et le choix survit au rechargement.
     await page.reload();
-    await expect(nav).toHaveAttribute('data-collapsed', 'false', { timeout: 20_000 });
+    await expect(barre).toHaveAttribute('data-folded', 'true', { timeout: 20_000 });
+    await nav.getByRole('link', { name: /^rapports/i }).click();
+    await page.waitForURL(/\/entreprise\/reports$/);
+  });
+
+  test('desktop : « Mon espace perso » rend la barre perso', async ({ demoPage: page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/entreprise');
+    await page.getByRole('link', { name: /mon espace perso/i }).click({ timeout: 20_000 });
+    await page.waitForURL(/\/dashboard/);
+    await expect(page.locator('[data-org-sidebar]')).toHaveCount(0);
+    await expect(page.locator('aside').getByRole('link', { name: /habitudes/i })).toBeVisible();
   });
 
   test('mobile : le sélecteur ouvre une feuille, choisir navigue', async ({ demoPage: page }) => {
@@ -188,7 +178,7 @@ test.describe('Espace entreprise · navigation', () => {
 
     const switcher = page.locator('[data-org-section-switcher]');
     await expect(switcher).toBeVisible({ timeout: 20_000 });
-    await expect(switcher).toContainText(/membres/i);
+    await expect(switcher).toContainText(/équipes/i);
 
     await switcher.click();
     const sheet = page.locator('[data-org-section-sheet]');

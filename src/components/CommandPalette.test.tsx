@@ -13,6 +13,7 @@ let habits: { id: string; name: string }[] = [];
 let events: { id: string; title: string; start: string }[] = [];
 let okrs: { id: string; title: string }[] = [];
 let orgResults: { kind: string; id: string; label: string; detail: string | null }[] = [];
+let recentProjects: { id: string; label: string; dotClass: string; href: string }[] = [];
 
 vi.mock('react-router', () => ({ useNavigate: () => navigate }));
 vi.mock('@/hooks/useDarkMode', () => ({ useDarkMode: () => ({ theme: 'light', setTheme }) }));
@@ -29,6 +30,9 @@ vi.mock('@/modules/events', () => ({ useEventsAroundToday: () => ({ data: events
 vi.mock('@/modules/okrs', () => ({ useOkrs: () => ({ data: okrs }) }));
 vi.mock('@/modules/organizations', () => ({
   useActiveOrganization: () => ({ activeOrg }),
+}));
+vi.mock('@/components/organization/org-page.hooks', () => ({
+  useProjectShortcuts: () => ({ recent: recentProjects }),
 }));
 vi.mock('@/modules/organizations/search.hooks', () => ({
   useOrgSearch: () => ({ data: orgResults }),
@@ -64,6 +68,7 @@ const pressCtrlK = () => fireEvent.keyDown(document, { key: 'k', ctrlKey: true }
 
 describe('CommandPalette', () => {
   beforeEach(() => {
+  recentProjects = [];
     navigate.mockClear();
     logout.mockClear();
     setTheme.mockClear();
@@ -201,6 +206,19 @@ describe('CommandPalette', () => {
     expect(navigate).toHaveBeenCalledTimes(1);
     expect(String(navigate.mock.calls[0][0])).toContain('/entreprise');
     expect(withOrg).toBeGreaterThan(10);
+  });
+
+  it('projets récents : en tête tant que rien n est tapé, jamais sans entreprise', async () => {
+    recentProjects = [{ id: 'p1', label: 'Refonte du site', dotClass: '', href: '/entreprise/projects?project=p1' }];
+    activeOrg = { id: 'org1' };
+    render(<CommandPalette />);
+    await open();
+    expect(screen.getAllByRole('option')[0].textContent).toBe('Refonte du site');
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'inviter' } });
+    expect(screen.queryByText('Refonte du site')).toBeNull();
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: '' } });
+    fireEvent.click(screen.getByText('Refonte du site'));
+    expect(navigate).toHaveBeenLastCalledWith('/entreprise/projects?project=p1');
   });
 
   it('résultats de recherche entreprise : un projet ouvre son lien', async () => {

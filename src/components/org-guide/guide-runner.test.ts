@@ -53,6 +53,18 @@ describe('createGuideRun', () => {
     expect(await done).toEqual({ status: 'missing', target: 'nope' });
   });
 
+  it('goto sans lien à montrer (mobile) : ouvre l\'écran et continue', async () => {
+    const deps = makeDeps({ 'teams-new': tag('new') });
+    const run = createGuideRun([
+      { kind: 'goto', section: 'teams', via: 'nav-teams' },
+      { kind: 'click', target: 'teams-new' },
+    ], deps);
+    const done = run.start();
+    await vi.runAllTimersAsync();
+    expect(await done).toEqual({ status: 'completed' });
+    expect(deps.log).toEqual(['step:1/2', 'nav:teams', 'step:2/2', 'move:new', 'click:new']);
+  });
+
   it('cible conditionnelle absente : fin empty avec sa clé, pas missing', async () => {
     const deps = makeDeps({});
     const run = createGuideRun([

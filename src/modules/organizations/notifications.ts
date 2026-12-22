@@ -141,7 +141,7 @@ export const useMarkNotificationsRead = (orgId: string) => {
         // chaque ouverture du panneau écraserait la date de première lecture.
         const now = new Date().toISOString();
         const next = readDemoNotifications().map((n) =>
-          n.orgId === orgId && n.readAt === null ? { ...n, readAt: now } : n,
+          n.orgId === orgId && n.readAt === null && !isPendingMention(n) ? { ...n, readAt: now } : n,
         );
         localStorage.setItem(ORG_NOTIFICATIONS_STORAGE_KEY, JSON.stringify(next));
         return;
@@ -179,6 +179,9 @@ export const useMarkTaskNotificationsRead = (orgId: string) => {
     },
   });
 };
+
+/** Mention sur une tâche : elle attend une réponse, ouvrir la cloche ne la lit pas. */
+const isPendingMention = (n: OrgNotification): boolean => n.kind === 'mention' && n.taskId !== null;
 
 /** Nombre de non-lues — alimente la pastille de navigation. */
 export const unreadCount = (notifications: OrgNotification[]): number =>

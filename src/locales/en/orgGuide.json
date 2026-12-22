@@ -1,8 +1,4 @@
 {
-  "fab": {
-    "label": "Open the company guide",
-    "newBadge": "New"
-  },
   "drawer": {
     "title": "Company guide",
     "close": "Close the guide",

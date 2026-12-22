@@ -36,6 +36,7 @@ import type { OrgSearchKind, OrgSearchResult } from '@/modules/organizations/gov
 import {
   ORG_SEARCH_ORDER, groupOrgResults, orgSearchLink, isProjectDetail, isTaskDetail, isDayKey,
 } from '@/components/organization/org-search.helpers';
+import OrgRecentProjects from '@/components/organization/OrgRecentProjects';
 import { buildOrgLink } from '@/components/organization/deep-link.helpers';
 import { formatDate } from '@/i18n/format';
 import { useT } from '@/i18n/useT';
@@ -254,7 +255,7 @@ export function CommandPalette() {
         { id: 'org-tasks', label: ov.t('palette.goOrgTasks'), group: org, icon: <CheckSquare size={16} />, run: nav(buildOrgLink('tasks')), keywords: ['entreprise', 'company', 'tâches', 'tasks'] },
         { id: 'org-projects', label: ov.t('palette.goOrgProjects'), group: org, icon: <FolderKanban size={16} />, run: nav(buildOrgLink('projects')), keywords: ['entreprise', 'company', 'projets', 'projects'] },
         { id: 'org-okr', label: ov.t('palette.goOrgOkr'), group: org, icon: <OkrIcon size={16} />, run: nav(buildOrgLink('okr')), keywords: ['entreprise', 'company', 'okr', 'objectifs'] },
-        { id: 'org-members', label: ov.t('palette.goOrgMembers'), group: org, icon: <UsersRound size={16} />, run: nav(buildOrgLink('members')), keywords: ['entreprise', 'company', 'membres', 'members', 'équipes', 'teams', 'inviter'] },
+        { id: 'org-members', label: ov.t('palette.goOrgMembers'), group: org, icon: <UsersRound size={16} />, run: nav(buildOrgLink('members')), keywords: ['entreprise', 'company', 'membres', 'members', 'équipes', 'teams', 'personnes', 'people', 'inviter'] },
         { id: 'org-settings', label: ov.t('palette.goOrgSettings'), group: org, icon: <SettingsIcon size={16} />, run: nav(buildOrgLink('settings')), keywords: ['entreprise', 'company', 'paramètres', 'settings', 'profil', 'quitter', 'supprimer'] },
       );
     }
@@ -410,9 +411,8 @@ export function CommandPalette() {
               />
               <CommandList className="max-h-none flex-1">
                 <CommandEmpty>{ov.t('palette.noResult')}</CommandEmpty>
-                {showDataResults && (
-                  <DataResults query={query} onDone={() => setIsOpen(false)} />
-                )}
+                {hasOrg && !query.trim() && <OrgRecentProjects onDone={() => setIsOpen(false)} />}
+                {showDataResults && <DataResults query={query} onDone={() => setIsOpen(false)} />}
                 {Object.entries(groupedCommands).map(([group, items]) => (
                   <CommandGroup key={group} heading={group}>
                     {items.map((cmd) => (

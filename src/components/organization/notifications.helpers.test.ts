@@ -82,13 +82,12 @@ describe('groupNotifications', () => {
   });
 });
 
-// ─── Filtres, libellés, pastilles de section (audit du 2026-09-24) ────
+// ─── Filtres, libellés (audit du 2026-09-24) ────
 import {
   availableFilters,
   filterNotifications,
   notificationLabelKey,
 } from './notifications.helpers';
-import { sectionNotificationBadges } from './org-section-badges';
 import type { OrgNotificationKind } from '@/modules/organizations';
 
 const of = (id: string, kind: OrgNotificationKind, readAt: string | null = null, meta: Record<string, unknown> | null = null) =>
@@ -118,18 +117,5 @@ describe('libellé de role_changed (mig. 164)', () => {
       .toBe('notifications.kindRoleNoLongerManager');
     expect(notificationLabelKey(of('3', 'role_changed'), 'notifications.title')).toBe('notifications.kindRoleManagerChanged');
     expect(notificationLabelKey(of('4', 'mention'), 'notifications.kindMention')).toBe('notifications.kindMention');
-  });
-});
-
-describe('pastilles de section', () => {
-  it('compte les NON LUES par section, sans jamais recompter task_assigned', () => {
-    const badges = sectionNotificationBadges([
-      of('1', 'mention'), of('2', 'mention', '2026-01-01'), of('3', 'task_assigned'),
-      of('4', 'kr_due'), of('5', 'project_archived'), of('6', 'role_changed'),
-    ]);
-    expect(badges.tasks).toEqual({ count: 1, kinds: ['mention'] });
-    expect(badges.okr.count).toBe(1);
-    expect(badges.projects).toEqual({ count: 1, kinds: ['project_archived'] });
-    expect(badges.pyramid.count).toBe(1);
   });
 });
