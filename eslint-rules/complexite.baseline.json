@@ -200,7 +200,7 @@
     },
     "src/components/organization/TeamCategoryTreeSelect.tsx": {
       "complexity": [31],
-      "max-lines-per-function": [394]
+      "max-lines-per-function": [376]
     },
     "src/components/organization/TeamEventDialog.tsx": {
       "complexity": [21],
@@ -232,9 +232,6 @@
     },
     "src/components/organization/TeamTaskDependencyPicker.tsx": {
       "max-lines-per-function": [386]
-    },
-    "src/components/organization/TeamTaskFields.tsx": {
-      "max-lines-per-function": [254]
     },
     "src/components/organization/TeamTasksTab.tsx": {
       "complexity": [42],

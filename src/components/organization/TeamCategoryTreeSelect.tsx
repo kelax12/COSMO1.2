@@ -57,7 +57,40 @@ interface TeamCategoryTreeSelectProps {
   /** Catégorie sélectionnée (id) — null/absent = aucune. */
   value: string | null | undefined;
   onChange: (categoryId: string | null) => void;
+  /** L'arbre seul, sans bouton ni popover : l'appelant le déplie lui-même. */
+  inline?: boolean;
 }
+
+/** Bouton + popover ; ou le contenu seul quand l'appelant le déplie lui-même. */
+const CategoryDisclosure = ({ inline, open, onOpenChange, label, children }: {
+  inline: boolean;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  label: string;
+  children: React.ReactNode;
+}) => (inline ? <>{children}</> : (
+  <Popover open={open} onOpenChange={onOpenChange}>
+    <PopoverTrigger asChild>
+      <button
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        className="w-full min-h-11 rounded-xl border px-3 text-left text-sm truncate text-[rgb(var(--color-text-primary))] border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))]"
+      >
+        {label}
+      </button>
+    </PopoverTrigger>
+    {/* z-[10000] : les modales entreprise maison (hors Radix) sont montées à
+        z-[9999] ; sans ce cran, le popover s'ouvrait DERRIÈRE elles. */}
+    <PopoverContent
+      align="start"
+      style={{ width: 'var(--radix-popover-trigger-width)' }}
+      className="z-[10000] max-h-80 overflow-y-auto p-2"
+    >
+      {children}
+    </PopoverContent>
+  </Popover>
+));
 
 // Palette hex (value === color) — les catégories d'entreprise stockent l'hex,
 // contrairement au mode perso qui stocke un NOM résolu par `getColorHex`.
@@ -69,7 +102,7 @@ type PendingForm =
   | { mode: 'rename'; id: string }
   | null;
 
-const TeamCategoryTreeSelect: React.FC<TeamCategoryTreeSelectProps> = ({ orgId, value, onChange }) => {
+const TeamCategoryTreeSelect: React.FC<TeamCategoryTreeSelectProps> = ({ orgId, value, onChange, inline = false }) => {
   const { t, tp } = useT('org');
   const { can } = useMyOrgPermissions(orgId);
   const canManage = can['category.manage'];
@@ -430,27 +463,7 @@ const TeamCategoryTreeSelect: React.FC<TeamCategoryTreeSelectProps> = ({ orgId, 
   };
 
   return (
-    <Popover open={open} onOpenChange={(next) => (next ? setOpen(true) : close())}>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          aria-haspopup="listbox"
-          aria-expanded={open}
-          className="w-full min-h-11 rounded-xl border px-3 text-left text-sm truncate text-[rgb(var(--color-text-primary))] border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))]"
-        >
-          {selectedPath || t('teamCategory.noCategory')}
-        </button>
-      </PopoverTrigger>
-      {/* z-[10000] : TeamTaskModal est une modale custom (hors Radix) montée à
-          z-[9999] — sans ce cran au-dessus, le popover s'ouvrait bien (état
-          `open` correct) mais rendait DERRIÈRE elle, donc invisible et
-          incliquable (même défaut que `DatePicker` dans TeamTaskFields, déjà
-          corrigé). */}
-      <PopoverContent
-        align="start"
-        style={{ width: 'var(--radix-popover-trigger-width)' }}
-        className="z-[10000] max-h-80 overflow-y-auto p-2"
-      >
+    <CategoryDisclosure inline={inline} open={open} onOpenChange={(next) => (next ? setOpen(true) : close())} label={selectedPath || t('teamCategory.noCategory')}>
         <div role="listbox" aria-label={t('teamCategory.picker')}>
           <NoCategoryOption selected={!value} onSelect={() => { onChange(null); close(); }} />
           <CascadeLevel>
@@ -506,8 +519,7 @@ const TeamCategoryTreeSelect: React.FC<TeamCategoryTreeSelectProps> = ({ orgId, 
             </button>
           )
         )}
-      </PopoverContent>
-    </Popover>
+    </CategoryDisclosure>
   );
 };
 

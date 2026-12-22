@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, ListChecks, Plus, X } from 'lucide-react';
+import { Check, Plus, X } from 'lucide-react';
 import { useCreateTeamList, useTeamLists } from '@/modules/team-lists';
 import { resolveListColor } from '@/pages/tasks/list-colors';
 import { InlineForm } from '@/components/add-to-list/shared';
@@ -12,10 +12,11 @@ interface TeamTaskListsFieldProps {
   /** Listes choisies DANS LA FICHE : écrites à l'enregistrement, pas au clic. */
   value: string[];
   onChange: (next: string[]) => void;
+  readOnly?: boolean;
 }
 
 /**
- * Listes d'une tâche d'équipe (mig. 203), onglet « Avancé » de la fiche.
+ * Listes d'une tâche d'équipe (mig. 203), « Plus de détails » de la fiche.
  * Refait sur le modèle de la popup « Ajouter à une liste » du
  * mode personnel (`DesktopAddToList`) : un bouton ouvre toutes les listes, on
  * coche, et les listes cochées s'affichent en pastilles sous le titre.
@@ -25,7 +26,7 @@ interface TeamTaskListsFieldProps {
  * compte dans « modifications non enregistrées ») ; créer une liste l'ajoute
  * à l'organisation tout de suite, et la coche.
  */
-const TeamTaskListsField = ({ orgId, value, onChange }: TeamTaskListsFieldProps) => {
+const TeamTaskListsField = ({ orgId, value, onChange, readOnly = false }: TeamTaskListsFieldProps) => {
   const { t } = useT('org');
   const { data: allLists = [], isLoading } = useTeamLists(orgId);
   const lists = allLists.filter((l) => l.type !== 'smart');
@@ -56,17 +57,14 @@ const TeamTaskListsField = ({ orgId, value, onChange }: TeamTaskListsFieldProps)
   return (
     <div>
       <div className="flex items-center justify-between gap-2 mb-2">
-        <span className="text-caption font-semibold uppercase tracking-wide text-[rgb(var(--color-text-secondary))]">
-          <ListChecks size={12} className="inline-block mr-1 align-[-1px]" aria-hidden="true" />
-          {t('teamLists.fieldTitle')}
-        </span>
-        <button
+        <h3 className="text-sm font-semibold text-[rgb(var(--color-text-primary))]">{t('teamLists.fieldTitle')}</h3>
+        {!readOnly && <button
           type="button"
           onClick={() => setOpen(true)}
-          className="inline-flex items-center gap-1 min-h-9 px-2.5 rounded-lg text-xs font-semibold text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/30 transition-colors"
+          className="inline-flex items-center gap-1 min-h-11 md:min-h-9 px-2.5 rounded-lg text-label font-semibold text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/30 transition-colors"
         >
           <Plus size={13} aria-hidden="true" /> {t('teamLists.addToList')}
-        </button>
+        </button>}
       </div>
 
       {chosen.length > 0 ? (
@@ -81,14 +79,14 @@ const TeamTaskListsField = ({ orgId, value, onChange }: TeamTaskListsFieldProps)
               >
                 <span className="w-2 h-2 rounded-full" style={{ backgroundColor: hex }} aria-hidden="true" />
                 {list.name}
-                <button
+                {readOnly ? <span className="w-1.5" /> : <button
                   type="button"
                   onClick={() => toggle(list.id)}
                   aria-label={t('teamLists.removeFromList', { name: list.name })}
                   className="w-6 h-6 rounded-full inline-flex items-center justify-center opacity-60 hover:opacity-100 hover:bg-black/5 dark:hover:bg-white/10"
                 >
                   <X size={12} aria-hidden="true" />
-                </button>
+                </button>}
               </span>
             );
           })}
