@@ -8,10 +8,18 @@
 
 import type { AccessSnapshot } from './org-mail-access.ts'
 
+export interface MailQuery {
+  select(columns: string): MailQuery
+  in(column: string, values: string[]): MailQuery
+  eq(column: string, value: string): MailQuery
+  order(column: string): MailQuery
+  range(from: number, to: number): PromiseLike<{ data: unknown; error: unknown }>
+  then: PromiseLike<{ data: unknown; error: unknown }>['then']
+}
+
 /** Le strict nécessaire du client Supabase. */
 export interface MailDb {
-  // deno-lint-ignore no-explicit-any
-  from: (table: string) => any
+  from(table: string): unknown
 }
 
 export const CHUNK = 100
@@ -50,7 +58,7 @@ export async function selectIn<T>(
   const out: T[] = []
   for (const part of chunks([...new Set(ids)])) {
     out.push(...await readAll<T>(() => {
-      const q = db.from(table).select(columns).in(column, part)
+      const q = (db.from(table) as MailQuery).select(columns).in(column, part)
       return (orgId ? q.eq('org_id', orgId) : q).order(column)
     }))
   }
@@ -83,7 +91,7 @@ export interface OrgPrefs {
 export async function loadOrgPrefs(db: MailDb, orgIds: string[]): Promise<Map<string, OrgPrefs>> {
   const out = new Map<string, OrgPrefs>()
   for (const part of chunks(orgIds)) {
-    const { data } = await db.from('org_settings').select('org_id, locale, timezone').in('org_id', part)
+    const { data } = await (db.from('org_settings') as MailQuery).select('org_id, locale, timezone').in('org_id', part)
     for (const s of (data ?? []) as { org_id: string; locale: string; timezone: string }[]) {
       out.set(s.org_id, { locale: s.locale, timezone: s.timezone || 'Europe/Paris' })
     }
