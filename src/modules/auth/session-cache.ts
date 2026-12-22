@@ -18,6 +18,8 @@
 // d'agrément ne doit pas empêcher l'application de démarrer.
 
 const PREFIX = 'cosmo:qcache:';
+/** Brouillons de la revue de la semaine : ils portent des noms de tâches et de personnes. */
+export const REVIEW_DRAFT_PREFIX = 'cosmo_weekly_review_draft_v1';
 const CACHE_MAX_AGE = 24 * 60 * 60 * 1000;
 
 export function readLocalCache<T>(userId: string, key: string): T | null {
@@ -58,7 +60,7 @@ export function purgeAllLocalCache(): void {
     const toRemove: string[] = [];
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
-      if (key && key.startsWith(PREFIX)) toRemove.push(key);
+      if (key && (key.startsWith(PREFIX) || key.startsWith(REVIEW_DRAFT_PREFIX))) toRemove.push(key);
     }
     toRemove.forEach((k) => localStorage.removeItem(k));
   } catch { /* ignore */ }

@@ -2,6 +2,7 @@
 // retouché, gardés sur l'appareil jusqu'à l'enregistrement. Une clé par
 // organisation, personne et périmètre ; périmé après sept jours.
 import { safeParse } from '@/lib/safe-json';
+import { REVIEW_DRAFT_PREFIX as PREFIX } from '@/modules/auth/session-cache';
 
 export interface ReviewDecision {
   taskId: string;
@@ -22,7 +23,6 @@ export interface ReviewDraft {
   savedAt: string;
 }
 
-const PREFIX = 'cosmo_weekly_review_draft_v1';
 const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
 export const EMPTY_DRAFT: ReviewDraft = { decisions: [], text: null, savedAt: '' };
@@ -38,8 +38,15 @@ const storage = (): Storage | null => {
 };
 
 export function readDraft(orgId: string, userId: string, scope: string, now = Date.now()): ReviewDraft {
-  const raw = safeParse<Partial<ReviewDraft>>(storage()?.getItem(keyOf(orgId, userId, scope)));
-  if (!raw?.savedAt || !Array.isArray(raw.decisions) || now - Date.parse(raw.savedAt) > MAX_AGE_MS) return EMPTY_DRAFT;
+  const key = keyOf(orgId, userId, scope);
+  const stored = storage()?.getItem(key);
+  if (!stored) return EMPTY_DRAFT;
+  const raw = safeParse<Partial<ReviewDraft>>(stored);
+  if (!raw?.savedAt || !Array.isArray(raw.decisions) || now - Date.parse(raw.savedAt) > MAX_AGE_MS) {
+    // Périmé ou illisible : il ne reste pas sur l'appareil.
+    storage()?.removeItem(key);
+    return EMPTY_DRAFT;
+  }
   return { decisions: raw.decisions, text: typeof raw.text === 'string' ? raw.text : null, savedAt: raw.savedAt };
 }
 
@@ -59,8 +66,9 @@ export function draftScope(orgId: string, userId: string): string | null {
   const store = storage();
   if (!store) return null;
   const prefix = keyOf(orgId, userId, '');
-  for (let i = 0; i < store.length; i += 1) {
-    const key = store.key(i);
+  // Clés relevées d'abord : la lecture peut en supprimer.
+  const keys = Array.from({ length: store.length }, (_, i) => store.key(i));
+  for (const key of keys) {
     if (!key?.startsWith(prefix)) continue;
     const scope = key.slice(prefix.length);
     if (readDraft(orgId, userId, scope).savedAt) return scope;

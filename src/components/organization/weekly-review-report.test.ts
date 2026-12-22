@@ -3,6 +3,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { composeReport } from './weekly-review-report';
 import { draftScope, readDraft, writeDraft, type ReviewDecision } from './weekly-review-draft';
+import { purgeAllLocalCache } from '@/modules/auth/session-cache';
 
 const more = (n: number) => `et ${n} autres`;
 const decision: ReviewDecision = {
@@ -42,8 +43,15 @@ describe('brouillon de la revue', () => {
     expect(draftScope('o', 'u')).toBeNull();
   });
 
-  it('ignore une valeur illisible', () => {
+  it('la déconnexion l’efface de l’appareil', () => {
+    writeDraft('o', 'u', 'base', { decisions: [decision], text: null });
+    purgeAllLocalCache();
+    expect(localStorage.length).toBe(0);
+  });
+
+  it('ignore et supprime une valeur illisible', () => {
     localStorage.setItem('cosmo_weekly_review_draft_v1:o:u:base', '{pas du json');
     expect(readDraft('o', 'u', 'base').decisions).toEqual([]);
+    expect(localStorage.length).toBe(0);
   });
 });
