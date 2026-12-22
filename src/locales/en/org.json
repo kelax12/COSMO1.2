@@ -454,6 +454,7 @@
     "create": "Create the project",
     "closeForm": "Close the form",
     "archivedBadge": "Archived",
+    "doneOf": "{{done}} of {{total}}",
     "doneRatio": "{{done}}/{{total}} tasks completed ({{percent}}%)",
     "teamBadge": "Team",
     "createFirstTask": "Create the first task",

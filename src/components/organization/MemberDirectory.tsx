@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ComponentProps, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import {
   useSetMemberRole,
@@ -72,6 +72,13 @@ interface MemberDirectoryProps {
 }
 
 const NO_PROJECTS: TeamProject[] = [];
+
+/** La barre de l'annuaire ; masquée, il ne reste que ses boutons, à droite. */
+const DirectoryBar = ({ visible, ...props }: { visible: boolean } & ComponentProps<typeof MemberDirectoryToolbar>) => {
+  if (visible) return <MemberDirectoryToolbar {...props} />;
+  const { inviteAction, planAction } = props;
+  return (inviteAction || planAction) ? <div className="mb-3 flex justify-end gap-2">{planAction}{inviteAction}</div> : null;
+};
 
 /**
  * Annuaire des membres. Clic sur une ligne → fiche profil (comme la pyramide,
@@ -261,24 +268,21 @@ const MemberDirectory = ({ orgId, ownerId, members, currentUserId, isAdmin, invi
     <>
       {/* La barre n'apparaît que si l'annuaire compte quelques membres, SAUF si
           un lien arrive déjà filtré : il faut pouvoir voir et retirer le filtre. */}
-      {(members.length > 3 || filteredMembers.length !== members.length) ? (
-        <MemberDirectoryToolbar
-          filters={filters}
-          onChange={setFilters}
-          teams={orgTeams}
-          customRoles={customRoles}
-          shown={filteredMembers.length}
-          total={members.length}
-          canSelect={bulk.canSelect}
-          selectMode={bulk.selectMode}
-          onToggleSelectMode={bulk.toggleSelectMode}
-          onExport={isAdmin ? exportCsv : undefined}
-          inviteAction={inviteAction}
-          planAction={planAction}
-        />
-      ) : (inviteAction || planAction) ? (
-        <div className="mb-3 flex justify-end gap-2">{planAction}{inviteAction}</div>
-      ) : null}
+      <DirectoryBar
+        visible={members.length > 3 || filteredMembers.length !== members.length}
+        filters={filters}
+        onChange={setFilters}
+        teams={orgTeams}
+        customRoles={customRoles}
+        shown={filteredMembers.length}
+        total={members.length}
+        canSelect={bulk.canSelect}
+        selectMode={bulk.selectMode}
+        onToggleSelectMode={bulk.toggleSelectMode}
+        onExport={isAdmin ? exportCsv : undefined}
+        inviteAction={inviteAction}
+        planAction={planAction}
+      />
 
       {filteredMembers.length === 0 ? (
         <p className="text-sm text-[rgb(var(--color-text-muted))] py-8 text-center">

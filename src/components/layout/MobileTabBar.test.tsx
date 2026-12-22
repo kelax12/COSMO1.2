@@ -32,6 +32,12 @@ vi.mock('@/lib/hooks/use-org-notifications', () => ({
   useOrgBadges: () => orgBadges,
   useOrgNotificationCount: () => orgBadges.total,
 }));
+// La pastille Entreprise lit « À décider » (chargée à la demande).
+let decisionCount = 0;
+vi.mock('@/components/organization/apercu-decisions.hooks', () => ({
+  useApercuDecisions: () => ({ items: [], count: decisionCount, isLoading: false }),
+}));
+vi.mock('@/modules/auth/AuthContext', () => ({ useAuth: () => ({ user: { id: 'me' } }) }));
 vi.mock('@/modules/friends', () => ({ usePendingRequestCount: () => 0 }));
 vi.mock('@/modules/tasks', () => ({ useTasks: () => ({ data: [] }) }));
 // La feuille « Plus » monte des providers dont ce test n'a pas besoin.
@@ -137,34 +143,34 @@ describe('MobileTabBar — badges de l’onglet Entreprise (maquette 84)', () =>
     orgBadges = { projects: 0, members: 0, total: 0, projectItems: [], memberItems: [] };
   });
 
-  it('demande d’adhésion en attente : un NOMBRE, parce qu’il faut trancher', () => {
-    orgBadges = { ...orgBadges, members: 2, total: 2 };
+  beforeEach(() => { decisionCount = 0; });
+
+  it('des décisions en attente : le nombre de « À décider », pas celui des adhésions', async () => {
+    decisionCount = 8;
+    orgBadges = { ...orgBadges, members: 1, total: 1 };
     render(<MemoryRouter><MobileTabBar /></MemoryRouter>);
-    expect(screen.getByLabelText(/2 demandes d’adhésion/i).textContent).toBe('2');
+    expect((await screen.findByLabelText(/8 décisions vous attendent/i)).textContent).toBe('8');
+    expect(screen.queryByText('1')).toBeNull();
   });
 
-  it('seulement du nouveau : un POINT, et aucun chiffre', () => {
+  it('seulement du nouveau : un POINT, et aucun chiffre', async () => {
     orgBadges = { ...orgBadges, projects: 4, total: 4 };
     render(<MemoryRouter><MobileTabBar /></MemoryRouter>);
-    const dot = screen.getByLabelText(/nouveautés/i);
-    expect(dot).toBeTruthy();
-    expect(dot.textContent).toBe('');
+    expect((await screen.findByLabelText(/nouveautés/i)).textContent).toBe('');
   });
 
-  it('les deux à la fois : la décision gagne, le point ne s’affiche pas', () => {
-    orgBadges = { ...orgBadges, members: 1, projects: 9, total: 10 };
+  it('les deux à la fois : la décision gagne, le point ne s’affiche pas', async () => {
+    decisionCount = 2;
+    orgBadges = { ...orgBadges, projects: 9, total: 9 };
     render(<MemoryRouter><MobileTabBar /></MemoryRouter>);
-    expect(screen.getByLabelText(/1 demande d’adhésion/i).textContent).toBe('1');
+    expect((await screen.findByLabelText(/2 décisions/i)).textContent).toBe('2');
     expect(screen.queryByLabelText(/nouveautés/i)).toBeNull();
-    // 🔴 Et surtout : le total (10) ne doit apparaître NULLE PART. C'est lui
-    // qui s'affichait avant, et il additionnait deux choses de nature
-    // différente pour produire un nombre que rien ne permettait d'expliquer.
-    expect(screen.queryByText('10')).toBeNull();
+    expect(screen.queryByText('9')).toBeNull();
   });
 
   it('rien en attente : aucune marque du tout', () => {
     render(<MemoryRouter><MobileTabBar /></MemoryRouter>);
-    expect(screen.queryByLabelText(/demande d’adhésion/i)).toBeNull();
+    expect(screen.queryByLabelText(/décision/i)).toBeNull();
     expect(screen.queryByLabelText(/nouveautés/i)).toBeNull();
   });
 });

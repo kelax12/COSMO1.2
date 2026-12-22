@@ -75,14 +75,14 @@ const ProjectPortfolioView = ({
       <table className="w-full text-sm" aria-label={pf('tableAria')}>
         <thead>
           <tr className="text-left text-caption font-semibold uppercase tracking-wide text-[rgb(var(--color-text-muted))] border-b border-[rgb(var(--color-border))]">
-            {selectMode && <th scope="col" className="px-3 py-2.5 w-8"><span className="sr-only">{ta('bulk.selectProjects')}</span></th>}
-            <th scope="col" className="px-3 py-2.5">{pf('col.project')}</th>
-            <th scope="col" className="px-3 py-2.5">{pf('attention.health')}</th>
-            <th scope="col" className="px-3 py-2.5">{pf('attention.colOverdue')}</th>
-            <th scope="col" className="px-3 py-2.5 hidden md:table-cell">{pf('attention.colNext')}</th>
-            <th scope="col" className="px-3 py-2.5 hidden md:table-cell">{pf('attention.colEnd')}</th>
-            <th scope="col" className="px-3 py-2.5 hidden lg:table-cell">{pf('col.owner')}</th>
-            <th scope="col" className="px-3 py-2.5 hidden lg:table-cell">{pf('col.progress')}</th>
+            {selectMode && <th scope="col" className="px-2 py-2.5 w-8"><span className="sr-only">{ta('bulk.selectProjects')}</span></th>}
+            <th scope="col" className="px-2 py-2.5">{pf('col.project')}</th>
+            <th scope="col" className="px-2 py-2.5">{pf('attention.health')}</th>
+            <th scope="col" className="px-2 py-2.5">{pf('attention.colOverdue')}</th>
+            <th scope="col" className="px-2 py-2.5 hidden md:table-cell">{pf('attention.colNext')}</th>
+            <th scope="col" className="px-2 py-2.5 hidden md:table-cell">{pf('attention.colEnd')}</th>
+            <th scope="col" className="px-2 py-2.5 hidden xl:table-cell">{pf('col.owner')}</th>
+            <th scope="col" className="px-2 py-2.5 hidden xl:table-cell">{pf('col.progress')}</th>
             <th scope="col" className="px-2 py-2.5 w-10"><span className="sr-only">{pf('actions.open')}</span></th>
           </tr>
         </thead>

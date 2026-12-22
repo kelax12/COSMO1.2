@@ -31,7 +31,7 @@ export const ProjectRowName = ({ project, team, blockers, invited, onOpenProject
   const blockedBy = pf('blockedBy', { names: blockers.map((b) => b.name).join(', ') });
   const shortDate = (d: string) => format(parseISO(d), 'd MMM', { locale: getDateLocale() });
   return (
-    <th scope="row" className="px-3 py-2.5 text-left font-normal max-w-[280px]">
+    <th scope="row" className="px-2 py-2.5 text-left font-normal max-w-[260px]">
       <button
         type="button"
         onClick={() => onOpenProject(project.id)}
@@ -42,7 +42,7 @@ export const ProjectRowName = ({ project, team, blockers, invited, onOpenProject
         <span className={`mt-1.5 w-2.5 h-2.5 rounded-full shrink-0 ${projectColor(project.color).dot}`} aria-hidden="true" />
         <span className="min-w-0 block font-semibold text-[rgb(var(--color-text-primary))] break-words hover:underline">{project.name}</span>
       </button>
-      <span className="flex flex-wrap items-center gap-x-2 gap-y-1 pl-[18px] text-caption text-[rgb(var(--color-text-muted))] md:flex-nowrap md:whitespace-nowrap">
+      <span className="flex flex-wrap items-center gap-x-2 gap-y-1 pl-[18px] text-caption text-[rgb(var(--color-text-muted))]">
         {status !== 'active' && (
           <span className={`font-semibold px-1.5 rounded-full ${PROJECT_STATUS_META[status].soft}`}>{pf(`status.${status}`)}</span>
         )}
@@ -106,7 +106,7 @@ export const ProjectRowEnd = ({ project, canEdit, open, onToggle }: {
     </span>
   ) : <span className="italic text-[rgb(var(--color-text-muted))]">{pf('attention.toSet')}</span>;
   return (
-    <td className="px-3 py-2.5 hidden md:table-cell text-xs text-[rgb(var(--color-text-secondary))] whitespace-nowrap">
+    <td className="px-2 py-2.5 hidden md:table-cell text-xs text-[rgb(var(--color-text-secondary))] whitespace-nowrap">
       {!project.dueDate && canEdit ? (
         <button type="button" className={valueBtn} aria-expanded={open} aria-label={pf('attention.setAria.due', { name: project.name })} onClick={onToggle}>
           {value}
@@ -126,7 +126,7 @@ export const ProjectRowOwner = ({ project, owner, canSet, open, onToggle }: {
   const { t: pf } = useT('portfolio');
   const unset = <span className="italic text-[rgb(var(--color-text-muted))]">{pf('attention.toSet')}</span>;
   return (
-    <td className="px-3 py-2.5 hidden lg:table-cell">
+    <td className="px-2 py-2.5 hidden xl:table-cell">
       {owner ? (
         <span className="inline-flex items-center gap-1.5 min-w-0 text-[rgb(var(--color-text-secondary))]">
           <MemberAvatar avatar={owner.avatar} name={owner.displayName} size={20} />

@@ -6,7 +6,7 @@ import OrgReportsSection from './OrgReportsSection';
 const OrgReportsPage = ({ orgId, members, currentUserId }: { orgId: string; members: OrgMember[]; currentUserId?: string }) => {
   const { t } = useT('orgAdmin');
   return (
-    <section className="max-w-5xl space-y-4">
+    <section className="space-y-4">
       <div>
         <h2 className="flex items-center gap-2 text-base font-bold text-[rgb(var(--color-text-primary))]">
           {t('reports.title')}

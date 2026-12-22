@@ -55,7 +55,7 @@ const ProjectPortfolioRow = ({
     <>
     <tr className="border-b last:border-b-0 border-[rgb(var(--color-border))] hover:bg-[rgb(var(--color-hover))]/60 transition-colors align-top">
       {selectMode && (
-        <td className="px-3 py-2.5">
+        <td className="px-2 py-2.5">
           <input
             type="checkbox"
             checked={selected}
@@ -66,15 +66,15 @@ const ProjectPortfolioRow = ({
         </td>
       )}
       <ProjectRowName project={project} team={team} blockers={blockers} invited={invited} onOpenProject={onOpenProject} />
-      <td className="px-3 py-2.5">
+      <td className="px-2 py-2.5">
         <ProjectRowHealth project={project} canEdit={canEdit} open={unfolded === 'checkin'} onToggle={() => unfold('checkin')} />
       </td>
-      <td className="px-3 py-2.5 tabular-nums">
+      <td className="px-2 py-2.5 tabular-nums">
         <span className={facts.overdue > 0 ? 'font-bold text-red-600 dark:text-red-400' : 'text-[rgb(var(--color-text-muted))]'}>
           {facts.overdue}
         </span>
       </td>
-      <td className="px-3 py-2.5 hidden md:table-cell text-xs text-[rgb(var(--color-text-secondary))] max-w-[200px]">
+      <td className="px-2 py-2.5 hidden md:table-cell text-xs text-[rgb(var(--color-text-secondary))] max-w-[160px]">
         {facts.next ? (
           <>
             {facts.next.name && <span className="block truncate" title={facts.next.name}>{facts.next.name}</span>}
@@ -84,9 +84,9 @@ const ProjectPortfolioRow = ({
       </td>
       <ProjectRowEnd project={project} canEdit={canEdit} open={unfolded === 'due'} onToggle={() => unfold('due')} />
       <ProjectRowOwner project={project} owner={owner} canSet={canOwner} open={unfolded === 'owner'} onToggle={() => unfold('owner')} />
-      <td className="px-3 py-2.5 hidden lg:table-cell">
+      <td className="px-2 py-2.5 hidden xl:table-cell">
         <span className="flex items-center gap-2" title={t('project.doneRatio', { done: progress.done, total: progress.total, percent: progress.percent })}>
-          <span className="w-16 h-1.5 rounded-full bg-[rgb(var(--color-hover))] overflow-hidden" aria-hidden="true">
+          <span className="hidden 2xl:block w-16 h-1.5 rounded-full bg-[rgb(var(--color-hover))] overflow-hidden" aria-hidden="true">
             <span className={`block h-full rounded-full ${projectColor(project.color).dot}`} style={{ width: `${progress.percent}%` }} />
           </span>
           <span className="text-xs tabular-nums text-[rgb(var(--color-text-muted))]">{progress.percent} %</span>

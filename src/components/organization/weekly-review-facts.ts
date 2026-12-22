@@ -24,10 +24,14 @@ export const comparisonLine = ({ t, tp }: ReviewT, review: WeeklyReview): string
 export const slippedLine = ({ t }: ReviewT, s: SlippedTask): string =>
   t('lot8Review.pushed', { name: s.name, from: dayLabel(s.from.slice(0, 10)), to: dayLabel(s.to.slice(0, 10)) });
 
-export const riskLine = ({ t, tp }: ReviewT, r: ProjectRisk): string =>
-  r.overdue > 0
-    ? tp('lot8Review.projectLate', r.overdue, { name: r.project.name })
-    : t('lot8Review.projectAtRisk', { name: r.project.name });
+/** Une santé ne s'écrit que si elle est DÉCLARÉE ; sinon le fait seul. */
+export const riskLine = ({ t, tp }: ReviewT, { project, overdue, endPassed }: ProjectRisk): string => {
+  const facts = [
+    project.health ? t(`lot8Review.declared.${project.health}`) : null,
+    overdue > 0 ? tp('lot8Review.lateTasks', overdue) : endPassed ? t('lot8Review.endPassed') : null,
+  ].filter(Boolean).join(', ');
+  return facts ? t('lot8Review.projectLine', { name: project.name, facts }) : project.name;
+};
 
 interface Facts {
   range: string;

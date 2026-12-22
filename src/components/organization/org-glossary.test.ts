@@ -1,40 +1,21 @@
 // @vitest-environment jsdom
-// Info-bulle au PREMIER affichage de chaque rôle (cohérence globale, 2026-09-25).
-import { beforeEach, describe, expect, it } from 'vitest';
+// La définition d'un rôle ne s'ouvre que sur un geste.
+import { beforeAll, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { claimFirstSight, releaseFirstSight, resetTermClaimsForTests, ROLE_TERMS, OBJECT_TERMS } from './org-glossary';
+import { createElement } from 'react';
+import { act, render, screen } from '@testing-library/react';
+import { ensureNamespaces } from '@/i18n/catalog';
+import { ROLE_TERMS, OBJECT_TERMS } from './org-glossary';
+import RoleTerm from './RoleTerm';
 
-describe('claimFirstSight', () => {
-  beforeEach(() => {
-    localStorage.clear();
-    resetTermClaimsForTests();
-  });
+describe('RoleTerm', () => {
+  beforeAll(async () => { await ensureNamespaces(['org'], 'fr'); });
 
-  it('vrai une seule fois par terme et par appareil', () => {
-    expect(claimFirstSight('manager')).toBe(true);
-    expect(claimFirstSight('manager')).toBe(false);
-    resetTermClaimsForTests(); // nouveau chargement de page
-    expect(claimFirstSight('manager')).toBe(false);
-  });
-
-  // TÉMOIN : cent badges « Membre » montés d'un coup n'ouvrent qu'UNE info-bulle.
-  it('une liste de cent badges ne revendique le terme qu une fois', () => {
-    const opened = Array.from({ length: 100 }, () => claimFirstSight('member')).filter(Boolean);
-    expect(opened).toHaveLength(1);
-  });
-
-  it('une seule bulle à la fois ; la suivante attend, sans être marquée vue', () => {
-    expect(claimFirstSight('admin')).toBe(true);
-    expect(claimFirstSight('teamLead')).toBe(false);
-    releaseFirstSight();
-    resetTermClaimsForTests();
-    expect(claimFirstSight('admin')).toBe(false); // déjà vue
-    expect(claimFirstSight('teamLead')).toBe(true); // son tour est venu
-  });
-
-  it('un stockage illisible ne rouvre jamais tout', () => {
-    localStorage.setItem('cosmo_org_terms_seen_v1', '{pas du json');
-    expect(claimFirstSight('owner')).toBe(false);
+  it('fermée au montage et au focus programmatique', () => {
+    render(createElement(RoleTerm, { term: 'admin', children: 'Admin' }));
+    act(() => screen.getByRole('button').focus());
+    expect(screen.getByRole('button').getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });
 

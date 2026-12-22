@@ -54,6 +54,9 @@ const Count: React.FC<{ value: number; label: string }> = ({ value, label }) =>
 const AccountMenu: React.FC<AccountMenuProps> = ({ showLabel, row = false, help = [] }) => {
   const { t, tp } = useT('common');
   const inboxCount = useInboxPendingCount();
+  // Monde entreprise : la boîte mêle amis et partages perso, l'avatar ne porte
+  // pas son nombre (l'entrée « Boîte de réception » du menu le garde).
+  const avatarCount = row ? 0 : inboxCount;
   const friendRequestCount = usePendingRequestCount();
   const { user, isDemo } = useAuth();
   const navigate = useNavigate();
@@ -80,17 +83,17 @@ const AccountMenu: React.FC<AccountMenuProps> = ({ showLabel, row = false, help 
               Les initiales et la pastille sont donc masquées, leur sens est
               dit en texte. */}
           <span className="sr-only">
-            {[t('nav.account.menuLabel'), inboxCount > 0 ? tp('nav.badge.inbox', inboxCount) : null]
+            {[t('nav.account.menuLabel'), avatarCount > 0 ? tp('nav.badge.inbox', avatarCount) : null]
               .filter(Boolean)
               .join(', ')}
           </span>
           <div className="relative" aria-hidden="true">
             <UserAvatar size={28} />
-            {inboxCount > 0 && (
+            {avatarCount > 0 && (
               <span
                 className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] rounded-full min-w-4 h-4 px-1 flex items-center justify-center ring-2 ring-[rgb(var(--nav-bg))]"
               >
-                {inboxCount > 9 ? '9+' : inboxCount}
+                {avatarCount > 9 ? '9+' : avatarCount}
               </span>
             )}
           </div>
