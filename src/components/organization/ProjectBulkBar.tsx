@@ -52,8 +52,9 @@ const ProjectBulkBar = ({ selected, members, canEdit, canArchive, onDone, onExit
     void execute(selected.filter((p) => p.status !== status), (p) => repo().updateProject(p.id, { status })).then(onDone);
 
   // État (même menu que les KR) : « Atteint » passe par le statut « Terminé ».
+  // La note du point précédent, souvent d'une autre personne, ne suit pas.
   const setHealth = (health: TeamProjectHealth) =>
-    void execute(selected.filter((p) => (p.health ?? null) !== health), (p) => repo().updateProject(p.id, { health })).then(onDone);
+    void execute(selected.filter((p) => (p.health ?? null) !== health), (p) => repo().updateProject(p.id, { health, healthNote: null })).then(onDone);
 
   const setOwner = (ownerId: string | null) =>
     void execute(selected.filter((p) => (p.ownerId ?? null) !== ownerId), (p) => repo().updateProject(p.id, { ownerId })).then(onDone);

@@ -3,7 +3,7 @@ import type { TeamProjectHealth, TeamProjectHealthPoint } from '@/modules/team-p
 import { healthWeeks } from './health-history.helpers';
 
 const point = (day: string, health: TeamProjectHealth): TeamProjectHealthPoint => ({
-  id: day, projectId: 'p', health, note: null, authorId: null, createdAt: `${day}T12:00:00`,
+  id: day, projectId: 'p', health, authorId: null, createdAt: `${day}T12:00:00`,
 });
 // Mardi 22 décembre 2026, semaine 52.
 const now = new Date(2026, 11, 22, 9);

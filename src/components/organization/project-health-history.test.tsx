@@ -19,6 +19,7 @@ vi.mock('@/modules/auth/AuthContext', async (importOriginal) => ({
 
 import TeamProjectsTab from './TeamProjectsTab';
 import OkrHealthControl from './OkrHealthControl';
+import ProjectBulkBar from './ProjectBulkBar';
 
 const portfolio = lazyT('portfolio');
 let members: OrgMember[] = [];
@@ -92,6 +93,18 @@ describe('portefeuille', () => {
       expect(table.getAllByText(portfolio.t(key)).length).toBeGreaterThan(0);
     }
     expect(table.queryByRole('button', { name: portfolio.t('attention.checkinAction') })).toBeNull();
+  });
+});
+
+describe('santé en masse', () => {
+  it('la note du point précédent ne passe pas sous le nom de qui change la santé', async () => {
+    const project = (await new LocalStorageTeamProjectsRepository().getProjects(ORG_ID)).find((p) => p.name === 'Refonte du site');
+    if (!project) throw new Error('projet de démo absent');
+    expect(project.healthNote).toBeTruthy();
+    renderApp(<ProjectBulkBar selected={[project]} members={members} canEdit canArchive={false} onDone={() => {}} onExit={() => {}} />);
+    fireEvent.keyDown(screen.getByRole('button', { name: portfolio.t('attention.health') }), { key: 'Enter' });
+    fireEvent.click(await screen.findByRole('menuitem', { name: portfolio.t('health.on_track') }));
+    await waitFor(() => expect(storedNote('Refonte du site')).toMatchObject({ health: 'on_track', healthNote: null }));
   });
 });
 
