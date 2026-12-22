@@ -39,6 +39,7 @@ import { applyDemoTaskRules } from './local.task-rules';
 import * as subtasks from './local.subtasks';
 import * as access from './local.access';
 import * as healthPoints from './local.health';
+import { reviewDecisionPatch } from './local.review';
 import {
   TEAM_PROJECTS_STORAGE_KEY, TEAM_TASKS_STORAGE_KEY, TEAM_TASK_COMMENTS_STORAGE_KEY,
   TEAM_TASK_ACTIVITY_STORAGE_KEY,
@@ -301,6 +302,11 @@ export class LocalStorageTeamProjectsRepository implements ITeamProjectsReposito
     const saved = applyDemoTaskRules(task, null);
     this.saveTasks([saved, ...tasks]);
     return saved;
+  }
+
+  async canDecideAsValidator(): Promise<boolean> { return true; }
+  async decideTaskReview(taskId: string, accept: boolean): Promise<void> {
+    await this.updateTask(taskId, reviewDecisionPatch(this.getTasksArray().find((x) => x.id === taskId), accept));
   }
 
   async updateTask(taskId: string, input: UpdateTeamTaskInput): Promise<TeamTask> {

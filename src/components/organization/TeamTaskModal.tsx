@@ -36,6 +36,7 @@ import type { Translator } from '@/i18n/useT';
 
 const TeamTaskTabPanels = lazyWithRetry(() => import('./TeamTaskTabPanels'));
 // Listes et « Suivre » : même raison, hors du premier affichage de la fiche.
+const TeamTaskReviewActions = lazyWithRetry(() => import('./TeamTaskReviewActions'), ['org', 'orgAdmin', 'overlays']);
 const TeamTaskListsField = lazyWithRetry(() => import('./TeamTaskListsField'));
 // Suivre (mig. 162) : chargé à part, catalogue compris (`TAB_GATE_HOSTS` : cette fiche déclare sa liste).
 const TaskDetailsExtras = lazyWithRetry(() => import('./TaskDetailsExtras'), ['org', 'overlays']);
@@ -296,6 +297,12 @@ function teamTaskTabs(
     { id: 'dependencies', label: counted(t('popups.task.tabDependencies'), o.draftDependencies) },
     ...(o.hasHistory ? [{ id: 'history' as const, label: t('popups.task.tabHistory') }] : []),
   ];
+}
+
+/** Décision du validateur. Masquée dès qu'une saisie attend : décider ferme la fiche. */
+function TeamTaskReviewSlot({ task, me, hasChanges, ...rest }: { orgId: string; task?: TeamTask; me?: string; hasChanges: boolean; onDone: () => void }) {
+  if (task?.status !== 'review' || task.validatorId !== me || hasChanges) return null;
+  return <Suspense fallback={null}><TeamTaskReviewActions task={task} {...rest} /></Suspense>;
 }
 
 /** Lecture seule (droit manquant) et erreur de validation, en tête du panneau. */
@@ -636,6 +643,7 @@ const TeamTaskModal = ({
   const { name, projectId, assigneeIds } = form;
   const [showAssignees, setShowAssignees] = useState(() => initialShowAssignees(isCreating, task, defaultAssigneeIds));
   const { user } = useAuth();
+  const me = user?.id;
 
   // Tâche créée EXPLICITEMENT par « Créer et commenter ». Une fois posée,
   // la fiche bascule en édition de CETTE tâche : « Créer » devient
@@ -761,6 +769,7 @@ const TeamTaskModal = ({
           style={{ backgroundColor: 'rgb(var(--color-background))' }}
         >
           <TeamTaskNotices editReason={editReason} error={error} />
+          <TeamTaskReviewSlot orgId={orgId} task={task} me={me} hasChanges={hasChanges} onDone={onClose} />
 
           {(tab === 'details' || tab === 'advanced') && (
             <TeamTaskFieldsPanel
@@ -769,7 +778,7 @@ const TeamTaskModal = ({
               projects={projects}
               members={members}
               liveTask={liveTask}
-              me={user?.id}
+              me={me}
               form={form}
               set={set}
               onStatusChange={(v) => {

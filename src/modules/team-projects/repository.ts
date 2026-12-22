@@ -83,6 +83,10 @@ export interface ITeamProjectsRepository {
   getTasks(orgId: string, filters?: TeamTaskFilters): Promise<TeamTask[]>;
   createTask(orgId: string, input: CreateTeamTaskInput): Promise<TeamTask>;
   updateTask(taskId: string, input: UpdateTeamTaskInput): Promise<TeamTask>;
+  /** Le validateur désigné peut-il décider sans autre droit (mig. 282) ? `false` : pas encore installé. */
+  canDecideAsValidator(): Promise<boolean>;
+  /** Valide (`done`) ou renvoie (`in_progress`) une tâche en revue dont JE suis le validateur. */
+  decideTaskReview(taskId: string, accept: boolean): Promise<void>;
   /**
    * Met la tâche à la CORBEILLE (mig. 152), jamais un DELETE : commentaires,
    * sous-tâches, étiquettes, dépendances et historique restent attachés, et
