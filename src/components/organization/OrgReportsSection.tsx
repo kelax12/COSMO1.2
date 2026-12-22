@@ -6,15 +6,10 @@ import { useMyOrgPermissions } from '@/modules/organizations';
 import { useOrgTeams, useOrgTeamMembers } from '@/modules/org-teams';
 import {
   aggregateReports,
-  eventMinutes,
   groupActivityByPerson,
-  periodBounds,
   shiftPeriod,
   fromDayKey,
-  addDays,
   toDayKey,
-  MAX_REPORT_DAYS,
-  type ReportPeriodKind,
   type ReportScope,
 } from '@/modules/org-reports';
 import { useT } from '@/i18n/useT';
@@ -23,8 +18,12 @@ import { projectColorHex } from './team-projects.helpers';
 import { reportAccess } from './report-access.helpers';
 import MenuSelect from '@/components/organization/MenuSelect';
 import { useReportDays } from './use-live-report-day';
+import { useReportInsights } from './use-report-insights';
+import { useReportPeriod } from './use-report-period';
+import ReportStuckBlock from './ReportStuckBlock';
+import ReportKpis from './ReportKpis';
+import { buildKpis, formatPeriod, readingOf, stuckBlocks } from './report-insights.text';
 import { toast } from '@/lib/toast';
-import type { ReportPdfModel } from './report-pdf';
 
 interface OrgReportsSectionProps {
   orgId: string;
@@ -79,7 +78,8 @@ const ProgressBar = ({ before, after }: { before: number; after: number }) => {
  * l'agrégat de ces journées.
  */
 const OrgReportsSection = ({ orgId, members, currentUserId, initialTeamId }: OrgReportsSectionProps) => {
-  const { t, tp, locale } = useT('orgAdmin');
+  const tr = useT('orgAdmin');
+  const { t, tp, locale } = tr;
   const { can, isLoading: permsLoading } = useMyOrgPermissions(orgId);
   const { data: teams = [], isLoading: teamsLoading } = useOrgTeams(orgId);
   const { data: teamMembers = [], isLoading: teamMembersLoading } = useOrgTeamMembers(orgId);
@@ -88,9 +88,6 @@ const OrgReportsSection = ({ orgId, members, currentUserId, initialTeamId }: Org
 
   // Aujourd'hui est consultable : sa journée se compte en direct.
   const lastDay = toDayKey(new Date());
-  const [kind, setKind] = useState<ReportPeriodKind>('week');
-  const [anchor, setAnchor] = useState(lastDay);
-  const [custom, setCustom] = useState({ from: addDays(lastDay, -13), to: lastDay });
   const [exporting, setExporting] = useState(false);
   const [pickedScope, setPickedScope] = useState<ReportScope | null>(initialTeamId ? { kind: 'team', teamId: initialTeamId } : null);
 
@@ -102,15 +99,12 @@ const OrgReportsSection = ({ orgId, members, currentUserId, initialTeamId }: Org
     return access.teams[0] ? { kind: 'team', teamId: access.teams[0].id } : null;
   }, [pickedScope, access]);
 
-  const { from, to } = useMemo(() => {
-    if (kind !== 'custom') return periodBounds(kind, anchor);
-    const a = custom.from <= custom.to ? custom.from : custom.to;
-    const b = custom.from <= custom.to ? custom.to : custom.from;
-    // Bornée à un an : au-delà, la requête couperait en silence.
-    return { from: a < addDays(b, -(MAX_REPORT_DAYS - 1)) ? addDays(b, -(MAX_REPORT_DAYS - 1)) : a, to: b };
-  }, [kind, anchor, custom]);
+  const period = useReportPeriod(orgId, scope, lastDay, members);
+  const { kind, anchor, custom, from, to, openedPrevious, setKind, setAnchor, setCustom } = period;
 
-  const { days, isLoading, isError, refetch } = useReportDays(orgId, scope, from, to, members);
+  const { days, isLoading: daysLoading, isError, refetch } = useReportDays(orgId, scope, from, to, members);
+  const isLoading = daysLoading || period.loading;
+  const insights = useReportInsights(orgId, scope, kind, { from, to }, lastDay, days);
   const report = useMemo(() => aggregateReports(days, from, to), [days, from, to]);
   const people = useMemo(() => groupActivityByPerson(report.tasks, report.events), [report.tasks, report.events]);
   const memberName = useMemo(() => new Map(members.map((m) => [m.userId, m.displayName])), [members]);
@@ -121,14 +115,7 @@ const OrgReportsSection = ({ orgId, members, currentUserId, initialTeamId }: Org
   const fmtDuration = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${String(m % 60).padStart(2, '0')}` : ''}` : `${m} min`);
   const multiDay = from !== to;
 
-  const periodLabel = kind === 'day'
-    ? fmtDay(from, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
-    : kind === 'month'
-      ? fmtDay(from, { month: 'long', year: 'numeric' })
-      : t(kind === 'week' ? 'reports.weekOf' : 'reports.rangeOf', {
-          from: fmtDay(from, { day: 'numeric', month: 'short' }),
-          to: fmtDay(to, { day: 'numeric', month: 'short', year: 'numeric' }),
-        });
+  const periodLabel = formatPeriod(tr, kind, from, to);
 
   if (accessLoading) {
     return <p className={`text-sm py-8 text-center ${muted}`}>{t('reports.loading')}</p>;
@@ -142,12 +129,11 @@ const OrgReportsSection = ({ orgId, members, currentUserId, initialTeamId }: Org
     if (access.teams.some((tm) => tm.id === teamId)) setPickedScope({ kind: 'team', teamId });
   };
 
-  const kpis = [
-    { label: t('reports.kpiTasks'), value: report.tasks.length },
-    { label: t('reports.kpiProjects'), value: report.projects.length },
-    { label: t('reports.kpiKrs'), value: report.krs.length },
-    { label: t('reports.kpiEvents'), value: report.events.length },
-  ];
+  const { comparison } = insights;
+  const kpis = buildKpis(tr, report, comparison);
+  const reading = readingOf(tr, kind, comparison, lastDay, report.daysCovered);
+  const blocks = stuckBlocks(tr, kind, insights);
+  const stuckWarning = insights.truncated ? t('lot12Reports.tooMany') : null;
   const nothing = report.tasks.length + report.projects.length + report.krs.length + report.events.length === 0;
   const segBtn = (active: boolean) =>
     `px-3 py-1.5 text-sm transition-colors ${active
@@ -155,60 +141,21 @@ const OrgReportsSection = ({ orgId, members, currentUserId, initialTeamId }: Org
       : `${primary} hover:bg-[rgb(var(--color-hover))]`}`;
   const input = 'px-2.5 py-1.5 text-sm rounded-lg border bg-[rgb(var(--color-surface))] border-[rgb(var(--color-border))] text-[rgb(var(--color-text-primary))] focus:outline-none focus:ring-2 focus:ring-[rgb(var(--color-accent))]';
 
-  /** Le PDF reprend l'écran tel quel : chiffres clés, projets, OKR, fiches par personne, équipes. */
+  /** Le PDF reprend l'écran tel quel : lecture, chiffres clés, ce qui coince, puis le détail. */
   const exportPdf = async () => {
     setExporting(true);
     try {
       const { downloadReportPdf } = await import('./report-pdf');
-      const scopeName = scope.kind === 'org'
-        ? t('reports.scopeOrg')
-        : access.teams.find((tm) => tm.id === scope.teamId)?.name ?? t('reports.scopeTeam');
-      const progressDetail = (before: number | null, after: number, done: boolean, doneLabel: string) =>
-        `${before !== null ? `${before} → ` : ''}${after} %${done ? ` · ${doneLabel}` : before !== null ? ` · ${t('reports.projectDelta', { count: after - before })}` : ''}`;
-      const model: ReportPdfModel = {
-        fileName: `rapport-${scope.kind === 'org' ? 'entreprise' : scopeName.toLowerCase().replace(/[^a-z0-9]+/gi, '-')}-${from}_${to}.pdf`,
-        title: t('reports.title'),
-        scopeLabel: scopeName,
-        periodLabel: periodLabel.charAt(0).toUpperCase() + periodLabel.slice(1),
-        generatedLabel: t('reports.pdfGenerated', { date: new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(new Date()) }),
-        pageLabel: (page, total) => t('reports.pdfPage', { page, total }),
-        summaryTitle: '',
-        summary: [],
-        kpis: kpis.map((k) => ({ label: k.label, value: String(k.value), trend: null, tone: null, series: [] })),
-        projectsTitle: t('reports.projectsTitle'),
-        projects: report.projects.map((p) => ({
-          name: p.name, before: p.before, after: p.after, badge: null,
-          detail: progressDetail(p.before, p.after, p.after >= 100, t('reports.projectDone')),
-        })),
-        krsTitle: t('reports.krsTitle'),
-        krs: report.krs.map((k) => ({
-          name: k.title, sub: k.okrTitle, before: k.before ?? k.after, after: k.after, badge: null,
-          detail: progressDetail(k.before, k.after, k.completed, t('reports.krCompleted')),
-        })),
-        peopleTitle: t('reports.peopleTitle'),
-        people: people.map((person) => ({
-          name: personName(person.userId, person.userName),
-          meta: `${tp('reports.groupCount', person.tasks.length)} · ${tp('reports.eventCount', person.events.length)}`,
-          tasksTitle: t('reports.colTasks'),
-          eventsTitle: t('reports.colEvents'),
-          noTasks: t('reports.noPersonTasks'),
-          noEvents: t('reports.noPersonEvents'),
-          tasks: person.tasks.map((task) => ({
-            text: task.name,
-            when: multiDay ? fmtDay(toDayKey(new Date(task.at)), { day: 'numeric', month: 'short' }) : '',
-          })),
-          events: person.events.map((e) => ({
-            text: `${e.title} · ${fmtDuration(eventMinutes(e))}`,
-            when: `${multiDay ? `${fmtDay(toDayKey(new Date(e.start)), { weekday: 'short', day: 'numeric' })} ` : ''}${fmtTime(e.start)}`,
-          })),
-        })),
-        teamsTitle: t('reports.teamsTitle'),
-        teams: scope.kind === 'org'
-          ? report.teams.map((tm) => ({ name: tm.name, color: hexOf(tm.color), value: tm.tasksDone, label: tp('reports.teamsTasks', tm.tasksDone) }))
-          : [],
-        footer: t('reports.footer'),
-      };
-      await downloadReportPdf(model);
+      const { buildReportModel } = await import('./report-model');
+      await downloadReportPdf(buildReportModel({
+        tr,
+        scope,
+        scopeName: scope.kind === 'org'
+          ? t('reports.scopeOrg')
+          : access.teams.find((tm) => tm.id === scope.teamId)?.name ?? t('reports.scopeTeam'),
+        from, to, periodLabel, report, people, personName, fmtDay, fmtTime, fmtDuration, hexOf,
+        kpis, reading, blocks, stuckWarning,
+      }));
     } catch {
       toast.error(t('reports.exportError'));
     } finally {
@@ -255,13 +202,13 @@ const OrgReportsSection = ({ orgId, members, currentUserId, initialTeamId }: Org
         {kind !== 'custom' && (
           <div className="flex items-center gap-1">
             <button type="button" aria-label={t('reports.prev')} onClick={() => setAnchor(shiftPeriod(kind, anchor, -1))}
-              className={`p-1.5 rounded-lg hover:bg-[rgb(var(--color-hover))] ${primary}`}>
+              className={`min-h-11 min-w-11 md:min-h-0 md:min-w-0 flex items-center justify-center p-1.5 rounded-lg hover:bg-[rgb(var(--color-hover))] ${primary}`}>
               <ChevronLeft size={18} aria-hidden="true" />
             </button>
             <span className={`text-sm font-semibold first-letter:uppercase min-w-0 ${primary}`} aria-live="polite">{periodLabel}</span>
             <button type="button" aria-label={t('reports.next')} disabled={to >= lastDay}
               onClick={() => setAnchor(shiftPeriod(kind, anchor, 1) > lastDay ? lastDay : shiftPeriod(kind, anchor, 1))}
-              className={`p-1.5 rounded-lg hover:bg-[rgb(var(--color-hover))] disabled:opacity-40 disabled:cursor-not-allowed ${primary}`}>
+              className={`min-h-11 min-w-11 md:min-h-0 md:min-w-0 flex items-center justify-center p-1.5 rounded-lg hover:bg-[rgb(var(--color-hover))] disabled:opacity-40 disabled:cursor-not-allowed ${primary}`}>
               <ChevronRight size={18} aria-hidden="true" />
             </button>
           </div>
@@ -295,6 +242,10 @@ const OrgReportsSection = ({ orgId, members, currentUserId, initialTeamId }: Org
         </button>
       </div>
 
+      {openedPrevious && (
+        <p role="status" className={`text-sm ${primary}`}>{t('lot12Reports.openedPrevious')}</p>
+      )}
+
       {isLoading ? (
         <p className={`text-sm py-8 text-center ${muted}`}>{t('reports.loading')}</p>
       ) : isError ? (
@@ -304,15 +255,7 @@ const OrgReportsSection = ({ orgId, members, currentUserId, initialTeamId }: Org
         </div>
       ) : (
         <>
-          {/* Chiffres clés */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            {kpis.map((k) => (
-              <div key={k.label} className="rounded-xl bg-[rgb(var(--color-hover))] p-3 md:p-4">
-                <div className={`text-xs ${muted}`}>{k.label}</div>
-                <div className={`text-2xl font-bold tabular-nums ${primary}`}>{k.value}</div>
-              </div>
-            ))}
-          </div>
+          <ReportKpis tr={tr} kind={kind} kpis={kpis} comparison={comparison} reading={reading} />
 
           {report.daysCovered === 0 ? (
             <p className={`text-sm py-6 text-center ${muted}`}>{t('reports.noReportYet')}</p>
@@ -321,6 +264,13 @@ const OrgReportsSection = ({ orgId, members, currentUserId, initialTeamId }: Org
           ) : null}
 
           {report.truncated && <p className={`text-xs ${muted}`}>{t('reports.truncated')}</p>}
+
+          <ReportStuckBlock
+            title={t('lot12Reports.stuckTitle')}
+            note={t('lot12Reports.stuckNote')}
+            blocks={blocks}
+            warning={stuckWarning}
+          />
 
           {/* Projets et OKR qui ont avancé, côte à côte */}
           {(report.projects.length > 0 || report.krs.length > 0) && (

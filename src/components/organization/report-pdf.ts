@@ -6,6 +6,10 @@
  * jsPDF pèse ~350 ko : il n'est chargé qu'au clic sur « Exporter ».
  */
 
+import { drawStuck, type PdfStuck } from './report-pdf-stuck';
+
+export type { PdfStuck };
+
 export interface PdfKpi {
   label: string;
   value: string;
@@ -46,6 +50,8 @@ export interface ReportPdfModel {
   summaryTitle: string;
   summary: string[];
   kpis: PdfKpi[];
+  /** « Ce qui coince », après les chiffres clés comme à l'écran. */
+  stuck?: PdfStuck;
   teamsTitle: string;
   teams: { name: string; color: string; value: number; label: string }[];
   projectsTitle: string;
@@ -176,6 +182,9 @@ export const downloadReportPdf = async (model: ReportPdfModel): Promise<void> =>
     }
   });
   y += kh + 6;
+
+  // Ce qui coince
+  drawStuck({ clean, font, color, sectionTitle, ensure, text, doc, getY: () => y, setY: (v) => { y = v; } }, model.stuck);
 
   // Projets et résultats clés
   const progressBlock = (title: string, items: PdfProgress[]) => {
