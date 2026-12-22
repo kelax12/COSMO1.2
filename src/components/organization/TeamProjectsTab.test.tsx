@@ -142,7 +142,7 @@ describe('TeamProjectsTab, ce qui demande l’attention', () => {
     await screen.findByRole('table', { name: portfolio.t('tableAria') });
     fireEvent.click(screen.getByRole('button', { name: portfolio.t('openProject', { name: 'Refonte du site' }) }));
 
-    const tab = (id: string) => screen.getByRole('tab', { name: new RegExp(`^${portfolio.t(`attention.tab.${id}`)}`) });
+    const tab = (id: 'overview' | 'discussion') => screen.getByRole('tab', { name: new RegExp(`^${portfolio.t(`attention.tab.${id}`)}`) });
     await waitFor(() => expect(tab('overview').getAttribute('aria-selected')).toBe('true'));
     fireEvent.click(tab('discussion'));
     await waitFor(() => expect(tab('discussion').getAttribute('aria-selected')).toBe('true'));

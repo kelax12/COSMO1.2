@@ -270,7 +270,7 @@ const WeeklyReviewSheet = ({ orgId, tasks: baseTasks, members: baseMembers, base
                         <AlertTriangle size={15} className="text-red-500 shrink-0" aria-hidden="true" />
                         <span className="text-sm text-[rgb(var(--color-text-primary))] flex-1 truncate">{task.name}</span>
                         <span className="text-caption font-semibold text-red-500 tabular-nums shrink-0">
-                          {shortDate(task.deadline)}
+                          {task.deadline && shortDate(task.deadline)}
                         </span>
                         <ArrowRight size={14} className="text-[rgb(var(--color-text-muted))] shrink-0" aria-hidden="true" />
                       </button>
