@@ -7,14 +7,28 @@ import { DEMO_USER_ID, TEAM_PROJECT_HEALTH_POINTS_STORAGE_KEY } from './constant
 import { DEMO_HEALTH_POINTS } from './local.seed';
 import type { TeamProject, TeamProjectHealthPoint, UpdateTeamProjectInput } from './types';
 
+const seedPoints = (): TeamProjectHealthPoint[] =>
+  DEMO_HEALTH_POINTS.map((p) => ({ ...p, note: p.note && seedText(p.note) }));
+
 const read = (): TeamProjectHealthPoint[] =>
-  readJsonArray<TeamProjectHealthPoint>(TEAM_PROJECT_HEALTH_POINTS_STORAGE_KEY)
-  ?? DEMO_HEALTH_POINTS.map((p) => ({ ...p, note: p.note && seedText(p.note) }));
+  readJsonArray<TeamProjectHealthPoint>(TEAM_PROJECT_HEALTH_POINTS_STORAGE_KEY) ?? seedPoints();
 
 export function getProjectHealthPoints(projectId: string): TeamProjectHealthPoint[] {
   return read()
     .filter((p) => p.projectId === projectId)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+/** Jeu de démo : la santé d'un projet est son dernier point, écrit une seule fois. */
+export function withSeedHealth(projects: TeamProject[]): TeamProject[] {
+  return projects.map((project) => {
+    const last = seedPoints()
+      .filter((p) => p.projectId === project.id)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+    return last
+      ? { ...project, health: last.health, healthNote: last.note, healthUpdatedAt: last.createdAt, healthUpdatedBy: last.authorId }
+      : project;
+  });
 }
 
 /** Applique la santé et la note à `project`, puis consigne le point. */

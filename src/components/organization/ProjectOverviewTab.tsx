@@ -14,13 +14,14 @@ interface ProjectOverviewTabProps {
   facts: ProjectFacts;
   openTasks: TeamTask[];
   editing: boolean;
+  focusOnOpen: boolean;
   onClose: () => void;
   invited: boolean;
   renderRow: (task: TeamTask) => ReactNode;
 }
 
 const ProjectOverviewTab = ({
-  project, members, facts, openTasks, editing, onClose, invited, renderRow,
+  project, members, facts, openTasks, editing, focusOnOpen, onClose, invited, renderRow,
 }: ProjectOverviewTabProps) => {
   const { t: pf } = useT('portfolio');
   const today = format(new Date(), 'yyyy-MM-dd');
@@ -33,7 +34,7 @@ const ProjectOverviewTab = ({
 
   return (
     <>
-      <ProjectHealthSection project={project} members={members} facts={facts} editing={editing} onClose={onClose} invited={invited} />
+      <ProjectHealthSection project={project} members={members} facts={facts} editing={editing} focusOnOpen={focusOnOpen} onClose={onClose} invited={invited} />
       {lists.map(([key, list]) => (
         <section key={key} aria-label={pf(key)} className="rounded-2xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] p-2">
           <h3 className="px-2 py-1.5 text-sm font-bold text-[rgb(var(--color-text-primary))]">

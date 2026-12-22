@@ -107,6 +107,7 @@ const ProjectDetailPage = ({
   const facts = projectFacts(project.id, allProjectTasks, stats);
   const canCheckin = canEdit && !archived;
   const invited = canCheckin && project.ownerId === currentUserId && isCheckinDue(project);
+  const editingCheckin = canCheckin && (checkin ?? invited);
   const startCheckin = () => { setCheckin(true); setTab('overview'); };
 
   const row = (task: TeamTask) => (
@@ -147,7 +148,7 @@ const ProjectDetailPage = ({
         onSaveTemplate={onSaveTemplate}
         onArchive={onArchive}
         onRestore={onRestore}
-        onCheckin={startCheckin}
+        onCheckin={!canCheckin || (editingCheckin && tab === 'overview') ? undefined : startCheckin}
         onManageRoles={() => setRolesOpen(true)}
         onAddPeople={setAddMode}
         viewers={viewers}
@@ -164,7 +165,8 @@ const ProjectDetailPage = ({
             members={members}
             facts={facts}
             openTasks={openTasks}
-            editing={canCheckin && (checkin ?? invited)}
+            editing={editingCheckin}
+            focusOnOpen={checkin === true}
             onClose={() => setCheckin(false)}
             invited={invited}
             renderRow={row}

@@ -521,6 +521,9 @@
     "notRestored_other": "{{count}} tasks not restored"
   },
   "lotSante": {
+    "factsDue": "due {{date}}",
+    "factsEndUnset": "end date to be set",
+    "checkinDue": "Check-in due",
     "okrHealthAria": "Health of objective {{title}}: {{health}}. Change",
     "declaredOn": "Declared on {{date}}",
     "history": "Health history",
