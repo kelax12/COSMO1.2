@@ -1,12 +1,12 @@
-// Le contenu du panneau « Filtres » de l'onglet Tâches : des choix posés à plat,
-// sans menu déroulant. Déplié sous la rangée de commandes (bureau), ou dans la
+// Le contenu du panneau « Filtres » de l'onglet Tâches : les personnes se cherchent
+// dans un champ, les autres choix sont posés à plat. Déplié sous la rangée de commandes (bureau), ou dans la
 // feuille du bas (mobile).
 
 import type { ReactNode } from 'react';
 import type { OrgMember } from '@/modules/organizations';
 import type { OrgTeam } from '@/modules/org-teams';
 import { useT } from '@/i18n/useT';
-import MemberAvatar from './MemberAvatar';
+import PeopleFilterField from './PeopleFilterField';
 import TeamColorDot from './TeamColorDot';
 import type { OrgTaskFilters } from './task-filters';
 
@@ -33,22 +33,17 @@ interface TeamTasksFilterPanelProps {
 
 const TeamTasksFilterPanel = ({ filters, setFilters, members, teams, currentUserId, lists, shortcuts, display }: TeamTasksFilterPanelProps) => {
   const { t } = useT('portfolio');
-  const people = [...members].sort((a, b) => Number(b.userId === currentUserId) - Number(a.userId === currentUserId));
   return (
     <div className="flex flex-col gap-2.5">
       {lists}
       <PanelSection label={t('lot7Tasks.person')}>
-        <div className="flex flex-wrap gap-1 max-md:gap-1.5 max-h-40 overflow-y-auto p-0.5">
-          <button type="button" className={chip} aria-pressed={filters.assignee === null} onClick={() => setFilters({ assignee: null })}>
-            {t('lot7Tasks.everyone')}
-          </button>
-          {people.map((m) => (
-            <button key={m.userId} type="button" className={chip} aria-pressed={filters.assignee === m.userId} onClick={() => setFilters({ assignee: m.userId })}>
-              <MemberAvatar avatar={m.avatar} name={m.displayName} size={18} />
-              {m.userId === currentUserId ? t('lot7Tasks.you') : m.displayName}
-            </button>
-          ))}
-        </div>
+        <PeopleFilterField
+          members={members}
+          value={filters.assignees}
+          onChange={(assignees) => setFilters({ assignees })}
+          currentUserId={currentUserId}
+          label={t('lot7Tasks.person')}
+        />
       </PanelSection>
       {teams.length > 0 && (
         <PanelSection label={t('lot7Tasks.team')}>

@@ -21,7 +21,7 @@ import type { TaskStatusFilter } from './team-projects.helpers';
 vi.mock('@/lib/hooks/use-mobile', () => ({ useIsMobile: () => false }));
 
 const base: OrgTaskFilters = {
-  team: '', assignee: null, project: null, status: 'all', q: '',
+  team: '', assignees: [], project: null, status: 'all', q: '',
   priorities: [], dueFrom: '', dueTo: '', noDue: false, category: null, group: 'deadline', blocked: false,
 };
 
@@ -56,7 +56,7 @@ describe('OrgTaskFilterBar — plus de pastilles d état', () => {
 
 describe("task-filters — l'état vit dans l'URL", () => {
   it('relit ce qu il écrit, sans toucher aux adresses d objet', () => {
-    const f: OrgTaskFilters = { ...base, team: 't1', assignee: 'u1', project: 'p1', status: 'overdue', q: 'devis' };
+    const f: OrgTaskFilters = { ...base, team: 't1', assignees: ['u1'], project: 'p1', status: 'overdue', q: 'devis' };
     const url = writeTaskFilters(new URLSearchParams('?project=pageProjet&task=x'), f, 'open');
     expect(readTaskFilters(url, 'open')).toEqual(f);
     expect(url.get('project')).toBe('pageProjet');
@@ -87,10 +87,10 @@ describe("task-filters — l'état vit dans l'URL", () => {
   it('matchesScope : équipe via le projet, « org » = projet sans équipe', () => {
     const teamOf = (id: string) => (id === 'pA' ? 't1' : null);
     const task = (projectId: string, assigneeIds: string[] = []) => ({ projectId, assigneeIds });
-    expect(matchesScope(task('pA'), { team: 't1', assignee: null }, teamOf)).toBe(true);
-    expect(matchesScope(task('pB'), { team: 't1', assignee: null }, teamOf)).toBe(false);
-    expect(matchesScope(task('pB'), { team: 'org', assignee: null }, teamOf)).toBe(true);
-    expect(matchesScope(task('pA', ['u1']), { team: '', assignee: 'u2' }, teamOf)).toBe(false);
+    expect(matchesScope(task('pA'), { team: 't1', assignees: [] }, teamOf)).toBe(true);
+    expect(matchesScope(task('pB'), { team: 't1', assignees: [] }, teamOf)).toBe(false);
+    expect(matchesScope(task('pB'), { team: 'org', assignees: [] }, teamOf)).toBe(true);
+    expect(matchesScope(task('pA', ['u1']), { team: '', assignees: ['u2'] }, teamOf)).toBe(false);
   });
 });
 

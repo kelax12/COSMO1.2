@@ -52,7 +52,7 @@ const TeamTasksControls = ({
 
   const viewPatch: Record<QuickView, Partial<OrgTaskFilters>> = {
     all: NEUTRAL_FILTERS,
-    mine: { ...NEUTRAL_FILTERS, assignee: currentUserId ?? null },
+    mine: { ...NEUTRAL_FILTERS, assignees: currentUserId ? [currentUserId] : [] },
     overdue: { ...NEUTRAL_FILTERS, status: 'overdue' },
   };
   const viewLabel: Record<QuickView, string> = {

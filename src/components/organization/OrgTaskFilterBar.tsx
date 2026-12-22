@@ -68,9 +68,11 @@ const OrgTaskFilterBar = ({
   // Catalogue `portfolio`, chargé avec les deux seuls onglets qui montrent cette
   // barre (Tâches, Projets) : `org` est payé par toute visite de /entreprise.
   const { t } = useT('portfolio');
-  const { team, assignee, project, status, q } = filters;
+  const { team, assignees, project, status, q } = filters;
 
-  const scopeIsAll = assignee === null && team === '';
+  // Cette barre (Projets) choisit une personne à la fois.
+  const assignee: string | undefined = assignees[0];
+  const scopeIsAll = !assignee && team === '';
   const assigneeMember = members.find((m) => m.userId === assignee);
   const scopeIsMember = !!assignee;
   const selectedTeam = teams.find((tm) => tm.id === team);
@@ -89,7 +91,7 @@ const OrgTaskFilterBar = ({
     chips.push({
       key: 'assignee',
       label: t('filters.chipAssignee', { name: assignee === currentUserId ? t('filters.you') : assigneeMember.displayName }),
-      clear: { assignee: null },
+      clear: { assignees: [] },
     });
   }
   if (team) chips.push({ key: 'team', label: t('filters.chipTeam', { name: teamLabel }), clear: { team: '' } });
@@ -101,13 +103,13 @@ const OrgTaskFilterBar = ({
   // : « Tout effacer » ne doit rien laisser filtrer en silence.
   // Le texte cherché est déjà DANS le champ : pas de pastille pour lui.
   const pills = chips.filter((chip) => chip.key !== 'q');
-  const clearAll = () => setFilters({ team: '', assignee: null, project: null, status: defaultStatus, q: '', ...CLEARED_ATTRIBUTE_FILTERS });
+  const clearAll = () => setFilters({ team: '', assignees: [], project: null, status: defaultStatus, q: '', ...CLEARED_ATTRIBUTE_FILTERS });
 
   const scope = (
         <div className="inline-flex rounded-lg border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] p-0.5 gap-0.5">
           <button
             type="button"
-            onClick={() => setFilters({ assignee: null, team: '' })}
+            onClick={() => setFilters({ assignees: [], team: '' })}
             aria-pressed={scopeIsAll}
             className={`${segBase} ${scopeIsAll ? segOn : segOff}`}
           >
@@ -133,12 +135,12 @@ const OrgTaskFilterBar = ({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-56 max-h-72 overflow-y-auto">
               <DropdownMenuLabel>{entity === 'projects' ? t('filters.seeProjectsOf') : t('filters.seeTasksOf')}</DropdownMenuLabel>
-              <DropdownMenuItem onClick={() => setFilters({ assignee: null })}>
+              <DropdownMenuItem onClick={() => setFilters({ assignees: [] })}>
                 <span className="text-[rgb(var(--color-text-muted))]">{t('filters.everyone')}</span>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               {members.map((m) => (
-                <DropdownMenuItem key={m.userId} onClick={() => setFilters({ assignee: m.userId })}>
+                <DropdownMenuItem key={m.userId} onClick={() => setFilters({ assignees: [m.userId] })}>
                   <MemberAvatar avatar={m.avatar} name={m.displayName} size={20} />
                   <span className="truncate">{m.userId === currentUserId ? t('filters.you') : m.displayName}</span>
                   {m.userId === assignee && (

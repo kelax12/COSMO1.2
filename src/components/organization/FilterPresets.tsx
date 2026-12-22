@@ -45,7 +45,7 @@ const ACTIF =
 /** État nu : ce que chaque preset patch au-dessus. Le regroupement (`group`) est un
  *  choix d'affichage, il survit au changement de preset. */
 const cleanState = (filters: OrgTaskFilters, defaultStatus: TaskStatusFilter): OrgTaskFilters => ({
-  team: '', assignee: null, project: null, status: defaultStatus, q: '',
+  team: '', assignees: [], project: null, status: defaultStatus, q: '',
   ...CLEARED_ATTRIBUTE_FILTERS,
   group: filters.group,
   blocked: false,
@@ -72,8 +72,8 @@ const PRESETS: Preset[] = [
     key: 'mine',
     labelKey: 'filterPresets.mine',
     icon: CheckSquare,
-    apply: (base, currentUserId) => ({ ...base, assignee: currentUserId ?? null }),
-    matches: (f, currentUserId) => !!currentUserId && f.assignee === currentUserId && f.team === '' && !f.blocked,
+    apply: (base, currentUserId) => ({ ...base, assignees: currentUserId ? [currentUserId] : [] }),
+    matches: (f, currentUserId) => !!currentUserId && f.assignees.length === 1 && f.assignees[0] === currentUserId && f.team === '' && !f.blocked,
     disabled: (currentUserId) => !currentUserId,
   },
   {
@@ -81,7 +81,7 @@ const PRESETS: Preset[] = [
     labelKey: 'filterPresets.overdue',
     icon: AlertTriangle,
     apply: (base) => ({ ...base, status: 'overdue' }),
-    matches: (f) => f.status === 'overdue' && f.assignee === null && f.team === '' && !f.blocked,
+    matches: (f) => f.status === 'overdue' && f.assignees.length === 0 && f.team === '' && !f.blocked,
   },
   {
     key: 'thisWeek',

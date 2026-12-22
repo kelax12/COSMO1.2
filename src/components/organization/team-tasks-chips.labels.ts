@@ -32,7 +32,9 @@ const dueLabel = ({ t, filters }: ChipLabelContext): string => {
 const LABELS: Record<ChipKind, (c: ChipLabelContext) => string> = {
   q: ({ t, filters }) => t('lot7Tasks.chipSearch', { value: filters.q.trim() }),
   assignee: ({ t, filters, currentUserId, members }) => t('lot7Tasks.chipPerson', {
-    name: filters.assignee === currentUserId ? t('lot7Tasks.you') : members.find((m) => m.userId === filters.assignee)?.displayName ?? t('lot7Tasks.notFound'),
+    name: filters.assignees
+      .map((id) => (id === currentUserId ? t('lot7Tasks.you') : members.find((m) => m.userId === id)?.displayName ?? t('lot7Tasks.notFound')))
+      .join(', '),
   }),
   team: ({ t, filters, teams }) => t('lot7Tasks.chipTeam', {
     name: filters.team === 'org' ? t('lot7Tasks.noTeam') : teams.find((x) => x.id === filters.team)?.name ?? t('lot7Tasks.notFound'),

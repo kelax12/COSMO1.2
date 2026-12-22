@@ -14,7 +14,7 @@ const task = (patch: Partial<TeamTask>): TeamTask => ({
 });
 
 const TODAY = '2026-09-27';
-const none = { assignee: null, status: 'all' as const, dueFrom: '', dueTo: '' };
+const none = { assignees: [], status: 'all' as const, dueFrom: '', dueTo: '' };
 
 describe('matchesProjectFilters', () => {
   it('sans filtre, tout projet passe', () => {
@@ -23,14 +23,14 @@ describe('matchesProjectFilters', () => {
 
   it('personne : responsable du projet ou assignée à une tâche ouverte', () => {
     const tasks = [task({ assigneeIds: ['bob'] })];
-    expect(matchesProjectFilters(project({ ownerId: 'ann' }), { ...none, assignee: 'ann' }, tasks, TODAY)).toBe(true);
-    expect(matchesProjectFilters(project({}), { ...none, assignee: 'bob' }, tasks, TODAY)).toBe(true);
-    expect(matchesProjectFilters(project({}), { ...none, assignee: 'eve' }, tasks, TODAY)).toBe(false);
+    expect(matchesProjectFilters(project({ ownerId: 'ann' }), { ...none, assignees: ['ann'] }, tasks, TODAY)).toBe(true);
+    expect(matchesProjectFilters(project({}), { ...none, assignees: ['bob'] }, tasks, TODAY)).toBe(true);
+    expect(matchesProjectFilters(project({}), { ...none, assignees: ['eve'] }, tasks, TODAY)).toBe(false);
   });
 
   it('une tâche d un AUTRE projet ne rend pas le projet « à moi »', () => {
     const tasks = [task({ projectId: 'autre', assigneeIds: ['bob'] })];
-    expect(matchesProjectFilters(project({}), { ...none, assignee: 'bob' }, tasks, TODAY)).toBe(false);
+    expect(matchesProjectFilters(project({}), { ...none, assignees: ['bob'] }, tasks, TODAY)).toBe(false);
   });
 
   it('plage d échéance : celle du projet ou celle d une tâche ouverte', () => {

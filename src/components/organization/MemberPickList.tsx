@@ -27,6 +27,8 @@ interface MemberPickListProps {
   lead?: { id: string; onChange: (userId: string) => void };
   /** Recherche affichée quel que soit l'effectif (sinon au-delà du seuil). */
   alwaysSearchable?: boolean;
+  /** Recherche tenue par l'appelant, dans son propre champ : la liste n'affiche pas le sien. */
+  query?: string;
   /** Ligne posée entre la recherche et la première personne (OKR : « Ajouter une équipe »). */
   afterSearch?: import('react').ReactNode;
 }
@@ -41,11 +43,12 @@ interface MemberPickListProps {
  * sélection : une personne cochée puis masquée reste choisie, et le compte
  * des cochés masqués est dit pour qu'elle ne disparaisse pas en silence.
  */
-const MemberPickList = ({ members, value, onChange, teamGroupsOrgId, currentUserId, label, lead, alwaysSearchable = false, afterSearch }: MemberPickListProps) => {
+const MemberPickList = ({ members, value, onChange, teamGroupsOrgId, currentUserId, label, lead, alwaysSearchable = false, query: outerQuery, afterSearch }: MemberPickListProps) => {
   const { t, tp } = useT('org');
-  const [query, setQuery] = useState('');
+  const [innerQuery, setQuery] = useState('');
+  const query = outerQuery ?? innerQuery;
   const [limit, setLimit] = useState(MEMBER_PICK_PAGE);
-  const searchable = alwaysSearchable || members.length > MEMBER_SEARCH_THRESHOLD;
+  const searchable = outerQuery !== undefined || alwaysSearchable || members.length > MEMBER_SEARCH_THRESHOLD;
   const found = searchable ? filterMembersByQuery(members, query) : members;
   const shown = found.slice(0, limit);
   const hiddenSelected = value.filter((id) => !shown.some((m) => m.userId === id) && members.some((m) => m.userId === id)).length;
@@ -55,7 +58,7 @@ const MemberPickList = ({ members, value, onChange, teamGroupsOrgId, currentUser
 
   return (
     <div role="group" aria-label={label}>
-      {searchable && (
+      {searchable && outerQuery === undefined && (
         <label className="relative block p-2 border-b border-[rgb(var(--color-border))]">
           <span className="sr-only">{t('assign.memberSearch')}</span>
           <Search size={15} className="absolute left-5 top-1/2 -translate-y-1/2 text-[rgb(var(--color-text-muted))]" aria-hidden="true" />

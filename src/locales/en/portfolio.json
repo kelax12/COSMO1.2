@@ -456,7 +456,7 @@
     "clearAll": "Clear all",
     "removeFilter": "Remove filter: {{name}}",
     "person": "Person",
-    "everyone": "Everyone",
+    "removePerson": "Remove {{name}} from the filter",
     "you": "You",
     "team": "Team",
     "allTeams": "All teams",
