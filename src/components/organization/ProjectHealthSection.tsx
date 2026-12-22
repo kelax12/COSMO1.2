@@ -4,20 +4,20 @@
 // le projet tiendra. Passer à « à risque » prévient le responsable, les
 // co-pilotes et les suiveurs (notification `project_at_risk`).
 
-import { format, parseISO } from 'date-fns';
-import { Activity } from 'lucide-react';
-import { getDateLocale } from '@/i18n/format';
 import type { TeamProject, TeamProjectHealth } from '@/modules/team-projects';
-import type { OrgMember } from '@/modules/organizations';
 import { useT } from '@/i18n/useT';
 import ProjectCheckin from './ProjectCheckin';
-import ProjectHealthHistory from './ProjectHealthHistory';
-import type { ProjectFacts } from './project-attention.helpers';
 
 const PROJECT_HEALTH_META: Record<TeamProjectHealth, { dot: string; soft: string }> = {
   on_track: { dot: 'bg-emerald-500', soft: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' },
   at_risk: { dot: 'bg-amber-500', soft: 'bg-amber-500/10 text-amber-700 dark:text-amber-400' },
   off_track: { dot: 'bg-red-500', soft: 'bg-red-500/10 text-red-600 dark:text-red-400' },
+};
+
+const HEALTH_TEXT: Record<TeamProjectHealth, string> = {
+  on_track: 'text-emerald-700 dark:text-emerald-400',
+  at_risk: 'text-amber-700 dark:text-amber-400',
+  off_track: 'text-[rgb(var(--color-danger-text))]',
 };
 
 /** Pastille de santé, réutilisée par la page projet et le portefeuille. */
@@ -34,50 +34,46 @@ export const ProjectHealthBadge = ({ health }: { health: TeamProjectHealth | nul
 
 interface ProjectHealthSectionProps {
   project: TeamProject;
-  members: OrgMember[];
-  facts: ProjectFacts;
-  /** Le point est-il déplié ? L'ouverture vient du bouton « Faire le point ». */
   editing: boolean;
-  focusOnOpen: boolean;
+  /** Absent sans le droit de déclarer la santé. */
+  onEdit?: () => void;
   onClose: () => void;
-  /** Le responsable n'a pas fait son point cette semaine. */
-  invited: boolean;
 }
 
-const ProjectHealthSection = ({ project, members, facts, editing, focusOnOpen, onClose, invited }: ProjectHealthSectionProps) => {
+const ProjectHealthSection = ({ project, editing, onEdit, onClose }: ProjectHealthSectionProps) => {
   const { t: pf } = useT('portfolio');
-  const author = project.healthUpdatedBy ? members.find((m) => m.userId === project.healthUpdatedBy) : undefined;
+  const label = project.health ? pf(`health.${project.health}`) : pf('attention.undeclared');
+  const tone = project.health ? HEALTH_TEXT[project.health] : 'text-[rgb(var(--color-text-muted))]';
 
   return (
-    <section aria-labelledby={`health-${project.id}`} className="rounded-2xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] p-4">
-      <h3 id={`health-${project.id}`} className="flex items-center gap-1.5 mb-2 text-sm font-bold text-[rgb(var(--color-text-primary))]">
-        <Activity size={14} aria-hidden="true" /> {editing ? pf('attention.checkinTitle') : pf('health.title')}
+    <section aria-labelledby={`health-${project.id}`} className="rounded-2xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] p-5">
+      <h3 id={`health-${project.id}`} className={editing ? 'mb-2 text-base font-semibold text-[rgb(var(--color-text-primary))]' : 'sr-only'}>
+        {pf('health.title')}
       </h3>
 
       {editing ? (
-        <>
-          {invited && <p className="mb-2 text-sm text-[rgb(var(--color-text-secondary))]">{pf('attention.invite')}</p>}
-          <ProjectCheckin project={project} facts={facts} onClose={onClose} focusOnOpen={focusOnOpen} />
-        </>
-      ) : project.health ? (
-        <div className="space-y-1.5 text-sm">
-          <ProjectHealthBadge health={project.health} />
-          {project.healthNote && (
-            <p className="whitespace-pre-line text-[rgb(var(--color-text-secondary))]">{project.healthNote}</p>
-          )}
-          {project.healthUpdatedAt && (
-            <p className="text-xs text-[rgb(var(--color-text-muted))]">
-              {pf('health.updatedBy', {
-                name: author?.displayName ?? pf('health.someone'),
-                date: format(parseISO(project.healthUpdatedAt), 'd MMM yyyy', { locale: getDateLocale() }),
-              })}
-            </p>
-          )}
-        </div>
+        <ProjectCheckin project={project} onClose={onClose} focusOnOpen />
       ) : (
-        <p className="text-xs text-[rgb(var(--color-text-muted))]">{pf('health.none')}</p>
+        <>
+          <div className="flex items-center justify-between gap-3">
+            <p className={`text-lg font-bold ${tone}`}>{label}</p>
+            {onEdit && (
+              <button
+                type="button"
+                onClick={onEdit}
+                aria-expanded={false}
+                aria-label={pf('attention.healthAria', { name: project.name, health: label })}
+                className="min-h-11 md:min-h-8 px-2 -mr-2 rounded-md text-sm font-semibold text-[rgb(var(--color-accent-text))] hover:bg-[rgb(var(--color-hover))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]"
+              >
+                {pf('attention.editHealth')}
+              </button>
+            )}
+          </div>
+          {project.healthNote && (
+            <p className="mt-1 whitespace-pre-line text-base text-[rgb(var(--color-text-primary))]">{project.healthNote}</p>
+          )}
+        </>
       )}
-      <ProjectHealthHistory projectId={project.id} />
     </section>
   );
 };

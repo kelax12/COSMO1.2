@@ -23,13 +23,13 @@ describe('projectPageRights', () => {
     expect(rights(null, { isAdmin: true }).canManageRoles).toBe(true);
   });
 
-  it('projet archivé : rien ne s’écrit, pas de point attendu', () => {
+  it('projet archivé : rien ne s’écrit', () => {
     const r = rights('lead', { isAdmin: true, project: project({ archivedAt: '2026-01-01', ownerId: 'me' }) });
-    expect([r.canAddTask, r.canManageRoles, r.canCheckin, r.invited]).toEqual([false, false, false, false]);
+    expect([r.canAddTask, r.canManageRoles, r.canCheckin]).toEqual([false, false, false]);
   });
 
-  it('le point est demandé au seul propriétaire', () => {
-    expect(rights(null, { project: project({ ownerId: 'me' }) }).invited).toBe(true);
-    expect(rights(null).invited).toBe(false);
+  it('la santé se déclare avec le droit de modifier le projet', () => {
+    expect(rights(null).canCheckin).toBe(true);
+    expect(rights('lead', { canEdit: false }).canCheckin).toBe(false);
   });
 });

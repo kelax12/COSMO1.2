@@ -14,7 +14,7 @@ import { Suspense, useMemo, useState } from 'react';
 import type { OrgMember } from '@/modules/organizations';
 import type { OrgTeam } from '@/modules/org-teams';
 import type {
-  TeamProject, TeamProjectDependency, TeamProjectMember, TeamProjectTaskStats, TeamTask,
+  TeamProject, TeamProjectMember, TeamProjectTaskStats, TeamTask,
 } from '@/modules/team-projects';
 import { sortOpenTasks } from './team-projects.helpers';
 import { progressFromStats, projectProgress } from './portfolio.helpers';
@@ -29,7 +29,6 @@ import { projectPageRights } from './project-page-rights';
 import { useVisibility } from './useVisibility';
 import TeamTaskRow from './TeamTaskRow';
 import { OrgBreadcrumb } from './OrgPagePrimitives';
-import { projectFacts } from './project-attention.helpers';
 import { TeamProjectsTimeline } from './team-projects.lazy';
 import { useT } from '@/i18n/useT';
 
@@ -50,8 +49,6 @@ interface ProjectDetailPageProps {
   canCreateTask: boolean;
   members: OrgMember[];
   teams: OrgTeam[];
-  dependencies: TeamProjectDependency[];
-  projects: TeamProject[];
   categoryName?: string;
   canEdit: boolean;
   canArchive: boolean;
@@ -59,7 +56,6 @@ interface ProjectDetailPageProps {
   /** `project.edit` : équipes associées (mig. 164). */
   canManageAudience?: boolean;
   onBack: () => void;
-  onOpenProject: (projectId: string) => void;
   onEdit: () => void;
   onDuplicate: () => void;
   onSaveTemplate: () => void;
@@ -87,20 +83,18 @@ const ProjectDetailPage = ({
   const [rolesOpen, setRolesOpen] = useState(false);
   const [addMode, setAddMode] = useState<'person' | 'team' | null>(null);
   const { tab, setTab } = useProjectTab();
-  /** `null` : pas de choix, le point s'ouvre seul quand il est attendu. */
-  const [checkin, setCheckin] = useState<boolean | null>(null);
+  const [checkin, setCheckin] = useState(false);
   const { people: viewers, teamIds: visibleTeamIds, directIds, memberships } = useVisibility({ orgId: project.orgId, teamIds: project.teamId ? [project.teamId] : [], projectId: project.id });
   // Équipes du projet (principale puis associées), puis « +x » : membres
   // directs du projet hors de ces équipes. La hiérarchie ne compte pas.
   const teamNames = visibleTeamIds.map((id) => teams.find((tm) => tm.id === id)?.name).filter(Boolean).join(', ');
   const inTeams = new Set(memberships.filter((m) => visibleTeamIds.includes(m.teamId)).map((m) => m.userId));
   const extraMembers = directIds.filter((id) => !inTeams.has(id)).length;
-  const { archived, canManageRoles, canAddTask, canCheckin, invited } = projectPageRights({
+  const { archived, canManageRoles, canAddTask, canCheckin } = projectPageRights({
     project, projectMembers, currentUserId, isAdmin, canEdit, canCreateTask,
   });
   const openTasks = useMemo(() => sortOpenTasks(tasks.filter((x) => !x.completed)), [tasks]);
-  const facts = projectFacts(project.id, allProjectTasks, stats);
-  const editingCheckin = canCheckin && (checkin ?? invited);
+  const editingCheckin = canCheckin && checkin;
   const startCheckin = () => { setCheckin(true); setTab('overview'); };
 
   const row = (task: TeamTask) => (
@@ -155,13 +149,10 @@ const ProjectDetailPage = ({
         {tab === 'overview' && (
           <ProjectOverviewTab
             project={project}
-            members={members}
-            facts={facts}
             openTasks={openTasks}
             editing={editingCheckin}
-            focusOnOpen={checkin === true}
+            onEdit={canCheckin ? startCheckin : undefined}
             onClose={() => setCheckin(false)}
-            invited={invited}
             renderRow={row}
           />
         )}

@@ -1003,15 +1003,14 @@
   "orgNavGuide": "Company guide",
   "lot6Teams": {
     "lead": "Lead: {{names}}",
-    "projects": "Active projects",
+    "projects": "Projects",
     "overdue": "Overdue tasks",
-    "okr": "OKR progress",
-    "noOkr": "No OKR",
+    "okr": "OKRs",
     "restricted": "Figures are visible to the team only.",
     "membersAria": "{{members}}, see the members of {{team}}",
     "projectsAria": "{{count}}, see the active projects of {{team}}",
     "overdueAria": "{{count}}, see the overdue tasks of {{team}}",
-    "okrAria": "{{count}}%, see the OKRs of {{team}}",
+    "okrAria": "{{count}} OKRs, {{percent}}% progress, see the OKRs of {{team}}",
     "rowOverdue": "{{count}} overdue",
     "rowOverdueAria": "See {{name}}'s overdue tasks: {{count}}",
     "rowNoTeam": "No team"

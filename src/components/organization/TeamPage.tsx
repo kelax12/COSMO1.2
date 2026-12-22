@@ -1,7 +1,6 @@
 import { Suspense, useMemo, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router';
-import { CalendarPlus, Pencil, Trash2, FolderKanban, ChevronRight, ChevronDown, ChevronUp, MoreHorizontal } from 'lucide-react';
-import { OkrIcon } from '@/components/icons/cosmo-icons';
+import { CalendarPlus, Pencil, Trash2, ChevronRight, ChevronDown, ChevronUp, MoreHorizontal } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { startOfDay, subDays } from 'date-fns';
 import { useOrgTeams, useOrgTeamMembers } from '@/modules/org-teams';
@@ -11,6 +10,8 @@ import { OrgBreadcrumb } from './OrgPagePrimitives';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import TeamMembersPanel from './TeamMembersPanel';
 import { EditTeamModal } from './CreateTeamModal';
+import TeamAvatars from './TeamAvatars';
+import TeamPageBlock from './TeamPageBlock';
 import TeamTasksSection from './TeamTasksSection';
 import TeamWorkloadSection from './TeamWorkloadSection';
 import DeleteTeamDialog from './DeleteTeamDialog';
@@ -44,11 +45,9 @@ const TeamEventDialog = lazyWithRetry(() => import('./TeamEventDialog'));
 
 const cardClass = 'rounded-2xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))]';
 const headingClass = 'text-base font-bold text-[rgb(var(--color-text-primary))]';
-const sectionLabelClass =
-  'flex items-center gap-2 px-5 pt-6 pb-2 text-sm font-semibold text-[rgb(var(--color-text-secondary))]';
 const rowClass = 'flex items-center gap-3 px-5 py-3 min-h-12 hover:bg-[rgb(var(--color-hover))]';
 /** Un trait entre deux projets, deux OKR. */
-const listClass = 'divide-y divide-[rgb(var(--color-border))] border-y border-[rgb(var(--color-border))]';
+const listClass = 'divide-y divide-[rgb(var(--color-border-muted))] pb-2';
 
 /** Chiffre en ligne : valeur puis libellé. */
 const StatInline = ({ label, value, tone, to }: { label: string; value: string; tone?: 'danger'; to: string }) => (
@@ -178,7 +177,10 @@ const TeamPage = ({ orgId, teamId, members, currentUserId, isAdmin }: TeamPagePr
               <div className="flex flex-wrap items-start gap-4">
                 <span className="mt-2.5 w-4 h-4 rounded-full shrink-0" style={{ backgroundColor: projectColorHex(team.color) }} aria-hidden="true" />
                 <div className="flex-1 min-w-0 md:min-w-[14rem]">
-                  <h2 className="text-2xl font-bold text-[rgb(var(--color-text-primary))] break-words">{team.name}</h2>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <h2 className="text-2xl font-bold tracking-tight text-[rgb(var(--color-text-primary))] break-words">{team.name}</h2>
+                    <TeamAvatars people={teamMembers} />
+                  </div>
                   <p className="mt-0.5 text-sm text-[rgb(var(--color-text-muted))]">
                     {tp('team.memberCount', teamMemberships.length)} · {tp('team.projectCount', activeProjects.length)}
                     {/* Maquette 294 : sur mobile, les chiffres dans la ligne de méta. */}
@@ -263,15 +265,10 @@ const TeamPage = ({ orgId, teamId, members, currentUserId, isAdmin }: TeamPagePr
             tasks={tasks}
             projects={activeProjects}
             members={members}
-            sectionLabelClass={sectionLabelClass}
             rowClass={rowClass}
           />
 
-          <section aria-labelledby="team-projects-title">
-            <h3 id="team-projects-title" className={sectionLabelClass}>
-              <FolderKanban size={16} aria-hidden="true" />
-              {t('teamPage.projectsTitle')}
-            </h3>
+          <TeamPageBlock id="projects" title={t('teamPage.projectsTitle')} count={activeProjects.length}>
             {activeProjects.length === 0 ? (
               <p className="px-5 py-3 text-sm text-[rgb(var(--color-text-muted))]">{t('teamPage.projectsEmpty')}</p>
             ) : (
@@ -295,13 +292,9 @@ const TeamPage = ({ orgId, teamId, members, currentUserId, isAdmin }: TeamPagePr
                 {tp('teamPage.archivedProjects', teamProjects.length - activeProjects.length)}
               </p>
             )}
-          </section>
+          </TeamPageBlock>
 
-          <section aria-labelledby="team-okr-title" className="pb-5">
-            <h3 id="team-okr-title" className={sectionLabelClass}>
-              <OkrIcon size={16} aria-hidden="true" />
-              {t('teamPage.okrTitle')}
-            </h3>
+          <TeamPageBlock id="okr" title={t('teamPage.okrTitle')} count={teamOkrs.length}>
             {teamOkrs.length === 0 ? (
               <p className="px-5 py-3 text-sm text-[rgb(var(--color-text-muted))]">{t('teamPage.okrEmpty')}</p>
             ) : (
@@ -373,7 +366,7 @@ const TeamPage = ({ orgId, teamId, members, currentUserId, isAdmin }: TeamPagePr
                 })}
               </ul>
             )}
-          </section>
+          </TeamPageBlock>
         </div>
 
         <aside className={`${cardClass} p-6`} aria-labelledby="team-people-title">

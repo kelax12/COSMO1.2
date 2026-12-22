@@ -30,7 +30,6 @@
   "noDates": "Non planifié",
   "dueOn": "Fin {{date}}",
   "late": "En retard",
-  "blockedBy": "Bloqué par {{names}}",
   "openProject": "Ouvrir le projet {{name}}",
   "tableAria": "Portefeuille de projets",
   "back": "Tous les projets",
@@ -208,20 +207,14 @@
     "on_track": "Dans les temps",
     "at_risk": "À risque",
     "off_track": "En difficulté",
-    "declare": "Déclarer",
-    "update": "Mettre à jour",
-    "none": "Pas encore déclarée. L'état dit si le projet tiendra ; l'avancement ne dit que ce qui est fait.",
-    "updatedBy": "Déclarée par {{name}} le {{date}}",
-    "someone": "un ancien membre",
     "noteLabel": "Note sur la santé du projet",
     "notePlaceholder": "Pourquoi ? Qu'est-ce qui débloquerait la situation ?",
     "notifyHint": "Le responsable, les co-pilotes et les personnes qui suivent le projet seront prévenus.",
-    "cancel": "Annuler",
-    "save": "Enregistrer"
+    "cancel": "Annuler"
   },
   "statusChange": "Statut : {{status}}. Cliquer pour le changer",
   "chat": {
-    "title": "Discussion du projet",
+    "title": "Conversation du projet",
     "empty": "Aucun message. Lancez la discussion.",
     "placeholder": "Écrire un message…",
     "send": "Envoyer",
@@ -275,7 +268,7 @@
     "saveProjects": "Enregistrer les projets reliés",
     "checkinTitle": "Nouveau point d'étape",
     "value": "Valeur (objectif : {{target}} {{unit}})",
-    "statusLabel": "État",
+    "statusLabel": "Santé",
     "noteLabel": "Note du point d'étape",
     "notePlaceholder": "Ce qui a avancé, ce qui bloque, ce qui vient.",
     "postCheckin": "Poser le point d'étape",
@@ -355,9 +348,9 @@
     "personAria": "Filtrer par personne qui porte un résultat clé",
     "anyone": "Tout le monde",
     "mine": "Moi",
-    "state": "État",
-    "stateAria": "Filtrer par état",
-    "anyState": "Tous les états",
+    "state": "Santé",
+    "stateAria": "Filtrer par santé",
+    "anyState": "Toutes",
     "stateOnTrack": "En bonne voie",
     "stateAtRisk": "À risque",
     "stateOffTrack": "Hors trajectoire",
@@ -401,11 +394,12 @@
     "more_other": "et {{count}} autres"
   },
   "healthMenu": {
-    "taskAria": "État de la tâche « {{name}} »",
+    "taskAria": "Santé de la tâche « {{name}} »",
     "projectAria": "Santé du projet « {{name}} »",
     "denied": "Vous n'avez pas le droit de modifier ce projet."
   },
   "attention": {
+    "editHealth": "Modifier",
     "health": "Santé",
     "colOverdue": "Retards",
     "colNext": "Prochaine échéance",
@@ -418,15 +412,10 @@
     "aTask": "une tâche",
     "undeclared": "Non déclarée",
     "nextLine": "Prochaine : {{name}}, {{date}}",
-    "neverChecked": "Aucun point",
-    "checkedToday": "Point aujourd'hui",
     "checkinAction": "Faire le point",
-    "checkinTitle": "Point de la semaine",
     "checkinAria": "Point de la semaine du projet {{name}}",
-    "invite": "Votre point de la semaine est attendu. Vérifiez la santé, puis publiez.",
     "publish": "Publier",
     "markDone": "Marquer comme atteint",
-    "factsLine": "Au {{date}} : {{facts}}.",
     "healthAria": "Santé du projet {{name}} : {{health}}. Faire le point",
     "startBeforeEnd": "Le début ne peut pas suivre la fin.",
     "pick": {
@@ -449,7 +438,7 @@
       "overview": "Vue d'ensemble",
       "tasks": "Tâches",
       "planning": "Planning",
-      "discussion": "Échanges"
+      "discussion": "Conversation"
     },
     "lateTasks": "En retard",
     "nextTasks": "Prochaines échéances",
@@ -458,13 +447,7 @@
     "legendCritical": "Anneau : retarde la fin du projet",
     "overdue_one": "{{count}} retard",
     "overdue_many": "{{count}} de retards",
-    "overdue_other": "{{count}} retards",
-    "doneLately_one": "{{count}} tâche terminée en 7 jours",
-    "doneLately_many": "{{count}} de tâches terminées en 7 jours",
-    "doneLately_other": "{{count}} tâches terminées en 7 jours",
-    "checkedAgo_one": "Point il y a {{count}} jour",
-    "checkedAgo_many": "Point il y a {{count}} de jours",
-    "checkedAgo_other": "Point il y a {{count}} jours"
+    "overdue_other": "{{count}} retards"
   },
   "lot6Okr": {
     "periodAria": "Filtrer par période",
@@ -546,15 +529,8 @@
     "notRestored_other": "{{count}} tâches non rétablies"
   },
   "lotSante": {
-    "factsDue": "fin {{date}}",
-    "factsEndUnset": "fin à fixer",
-    "checkinDue": "Point attendu",
     "okrHealthAria": "Santé de l'objectif {{title}} : {{health}}. Modifier",
     "declaredOn": "Déclarée le {{date}}",
-    "history": "Historique de santé",
-    "noPoint": "Aucun point",
-    "weekOf": "Semaine du {{date}} :",
-    "weekShort": "S{{week}}",
     "unread_one": "{{count}} message non lu",
     "unread_many": "{{count}} de messages non lus",
     "unread_other": "{{count}} messages non lus",

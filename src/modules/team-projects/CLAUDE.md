@@ -17,7 +17,7 @@ La classe `SupabaseTeamProjectsRepository` délègue en une ligne par méthode (
 | Statut propre au projet, automatisations | triggers en base | `local.task-rules.ts` | 197, 198 |
 | Suivre une tâche ou un projet | `follows.supabase.repository.ts` | `follows.local.repository.ts` (interface `follows.repository.ts`) | 162 |
 | Chat d'un projet | `messages.supabase.repository.ts` | `messages.local.repository.ts` (interface `messages.repository.ts`) | 220, non-lus 274 |
-| Historique de santé | `supabase.health.ts` | `local.health.ts` | 274 (différée) |
+| Santé d'un projet | `supabase.repository.ts` | `local.health.ts` | 190 |
 | Décision du validateur | `supabase.review.ts` | `local.review.ts` | 282 (différée) |
 | Seeds démo (« Nova Studio ») | | `local.seed.ts` | |
 
@@ -31,9 +31,10 @@ La classe `SupabaseTeamProjectsRepository` délègue en une ligne par méthode (
 - ❌ Réexporter le dépôt démo ou les schémas zod depuis `index.ts` (chunk d'entrée) : fabrique `src/lib/demo-repositories.ts`, `@/lib/validation/lazy`.
 - ❌ Seeds avec `Math.random()` ; français de référence, anglais en recouvrement ([`src/i18n/CLAUDE.md`](../../i18n/CLAUDE.md)).
 - ❌ Restaurer un commentaire par recréation : `restore-comment.hooks.ts` (id d'origine, R-08).
-- ⚠️ Mig. `274` non appliquée : `getProjectHealthPoints` et `getUnreadCount` rendent `null` (« indisponible », jamais « vide »), l'écran masque frise et repère, et `ProjectCheckin` commence la note par les faits datés, car la mig. 190 ne date que les changements. Appliquée : chaque point est daté et gardé par la base (santé, date, auteur), la note ne porte que le commentaire.
+- ✅ La fiche montre la santé ACTUELLE et sa note, modifiables, jamais d'historique (décision d'Axel) : rien ne lit `team_project_health_points` (mig. `274`). ❌ Une ligne de faits ajoutée à la note.
+- ⚠️ Mig. `274` non appliquée : `getUnreadCount` rend `null` (« indisponible », jamais « vide ») et l'écran masque le repère de non-lus.
 - ❌ Jamais changer `health` sans envoyer `healthNote` (`null` pour l'effacer) : la note d'une autre personne resterait sous la nouvelle santé.
-- ❌ Jamais écrire un point de santé depuis le client : il naît de `updateProject` (trigger). Seuls `42P01`, `PGRST205`, `42883`, `PGRST202` valent « absent » (`schema-missing.ts`).
+- Seuls `42P01`, `PGRST205`, `42883`, `PGRST202` valent « absent » (`schema-missing.ts`).
 - 🔴 Le validateur désigné décide par `decideTaskReview` (RPC `decide_team_task_review`), jamais par `updateTask` : la policy ne le connaît pas. Mig. `282` non appliquée : `canDecideAsValidator` rend `false`, l'écran garde « Voir la fiche ». ❌ Élargir `team_tasks_update` à `validator_id` (ouvrirait titre, échéance, assignés).
 - ⚠️ Étiquettes (mig. 093) : retirées de l'interface, tables conservées. Ne pas les recâbler sans décision.
 
