@@ -1,7 +1,7 @@
 // Une propriété de la fiche de tâche : au repos on lit la valeur, un clic déplie
 // les choix JUSTE DESSOUS. Aucun menu flottant : rien à empiler au-dessus de la
 // fiche, et le même geste sur téléphone (ligne à toucher) et sur grand écran.
-import { useId, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { Check, ChevronRight } from 'lucide-react';
 
 interface TaskPropertyProps {
@@ -27,7 +27,17 @@ const FOCUS = 'transition-colors hover:bg-[rgb(var(--color-hover))] focus-visibl
 const TaskProperty = ({ id, guideId, label, value, open, onToggle, readOnly = false, variant = 'row', children }: TaskPropertyProps) => {
   const panelId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
   const header = variant === 'header';
+  // Un clic ailleurs dans la fiche replie, en gardant le choix. `click` et non
+  // `pointerdown` : replier avant la fin du geste déplacerait la cible sous le doigt.
+  useEffect(() => {
+    const dialog = open ? boxRef.current?.closest('[role="dialog"]') : null;
+    if (!dialog) return;
+    const onClick = (e: Event) => { if (!boxRef.current?.contains(e.target as Node)) onToggle(); };
+    dialog.addEventListener('click', onClick, true);
+    return () => dialog.removeEventListener('click', onClick, true);
+  }, [open, onToggle]);
   const close = () => {
     onToggle();
     buttonRef.current?.focus();
@@ -42,7 +52,7 @@ const TaskProperty = ({ id, guideId, label, value, open, onToggle, readOnly = fa
   );
   const box = header ? HEADER : ROW;
   return (
-    <div data-guide-id={guideId} className={header ? 'min-w-0' : 'border-b border-[rgb(var(--color-border))] md:border-0'}>
+    <div ref={boxRef} data-guide-id={guideId} className={header ? 'min-w-0' : 'border-b border-[rgb(var(--color-border))] md:border-0'}>
       {readOnly ? <div className={box}>{content}</div> : (
         <button ref={buttonRef} id={id} type="button" aria-expanded={open} aria-controls={open ? panelId : undefined} onClick={onToggle} className={`${box} ${FOCUS}`}>
           {content}

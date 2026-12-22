@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { TeamKeyResult, TeamOKR } from '@/modules/team-okrs';
-import { filterOkrs, okrState, okrCarriers, EMPTY_OKR_FILTERS, okrInPeriod, okrsForPeriod, okrTiming, quarterBounds } from './okr-filters.helpers';
+import { filterOkrs, okrState, okrCarriers, EMPTY_OKR_FILTERS, lateOkrsFirst, okrTiming } from './okr-filters.helpers';
 
 const kr = (over: Partial<TeamKeyResult> = {}): TeamKeyResult => ({
   id: Math.random().toString(36).slice(2), okrId: 'o', orgId: 'org', title: 'kr',
@@ -47,36 +47,8 @@ describe('filterOkrs', () => {
   });
 });
 
-describe('période des OKR (H1)', () => {
+describe('dates des OKR', () => {
   const today = '2026-02-15';
-
-  it('borne le trimestre civil, année suivante comprise', () => {
-    expect(quarterBounds(today)).toEqual({ start: '2026-01-01', end: '2026-03-31' });
-    expect(quarterBounds('2026-12-22', 1)).toEqual({ start: '2027-01-01', end: '2027-03-31' });
-  });
-
-  it('montre dans les deux trimestres un OKR à cheval', () => {
-    const okr = { startDate: '2026-03-15', endDate: '2026-04-15' };
-    expect(okrInPeriod(okr, 'current', today)).toBe(true);
-    expect(okrInPeriod(okr, 'next', today)).toBe(true);
-  });
-
-  it('écarte un OKR fini avant le trimestre ou pas encore commencé, sauf sur « Tous »', () => {
-    const past = { startDate: '2025-10-01', endDate: '2025-12-31' };
-    const later = { startDate: '2026-07-01', endDate: '2026-09-30' };
-    for (const okr of [past, later]) {
-      expect(okrInPeriod(okr, 'current', today)).toBe(false);
-      expect(okrInPeriod(okr, 'next', today)).toBe(false);
-      expect(okrInPeriod(okr, 'all', today)).toBe(true);
-    }
-  });
-
-  it('garde toujours un OKR sans date, et laisse ouvert le côté sans borne', () => {
-    expect(okrInPeriod({}, 'current', today)).toBe(true);
-    expect(okrInPeriod({}, 'next', today)).toBe(true);
-    expect(okrInPeriod({ startDate: '2025-01-01' }, 'next', today)).toBe(true);
-    expect(okrInPeriod({ endDate: '2025-12-31' }, 'current', today)).toBe(false);
-  });
 
   it('un inachevé dont la fin est passée reste visible, en premier, le plus ancien d abord', () => {
     const ended = (id: string, endDate: string, currentValue = 0): TeamOKR => ({ ...okr(id, [kr({ currentValue })]), endDate });
@@ -84,10 +56,7 @@ describe('période des OKR (H1)', () => {
       ended('cours', '2026-03-31'), ended('recent', '2026-02-01'), ended('fini', '2025-12-31', 10),
       ended('ancien', '2025-11-30'), ended('finiCeTrimestre', '2026-01-31', 10),
     ];
-    const ids = (period: 'current' | 'next' | 'all') => okrsForPeriod(list, period, today, [], none).map((o) => o.id);
-    expect(ids('current')).toEqual(['ancien', 'recent', 'cours', 'finiCeTrimestre']);
-    expect(ids('next')).toEqual([]);
-    expect(ids('all')).toEqual(list.map((o) => o.id));
+    expect(lateOkrsFirst(list, today, [], none).map((o) => o.id)).toEqual(['ancien', 'recent', 'cours', 'fini', 'finiCeTrimestre']);
   });
 
   it('compte les jours restants ou écoulés', () => {

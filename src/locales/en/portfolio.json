@@ -426,7 +426,7 @@
       "overview": "Overview",
       "tasks": "Tasks",
       "planning": "Timeline",
-      "discussion": "Conversation"
+      "discussion": "Chat"
     },
     "lateTasks": "Overdue",
     "nextTasks": "Coming up",
@@ -437,16 +437,9 @@
     "overdue_other": "{{count}} overdue"
   },
   "lot6Okr": {
-    "periodAria": "Filter by period",
-    "periodCurrent": "This quarter",
-    "periodNext": "Next quarter",
-    "periodAll": "All",
-    "showAll": "Show all",
     "noDate": "No date",
     "noEnd": "No end date",
     "endsToday": "Ends {{date}}, today",
-    "outOfPeriod_one": "{{count}} objective outside this period.",
-    "outOfPeriod_other": "{{count}} objectives outside this period.",
     "endsIn_one": "Ends {{date}}, in {{count}} day",
     "endsIn_other": "Ends {{date}}, in {{count}} days",
     "endedSince_one": "Ended {{count}} day ago",

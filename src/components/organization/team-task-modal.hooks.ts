@@ -86,7 +86,7 @@ function useTaskTeamListsDraft(orgId: string, task: TeamTask | undefined, defaul
   const syncLists = (taskId: string) =>
     sameSet(listIds, baseListIds ?? []) ? Promise.resolve()
       : setTaskLists.mutateAsync({ taskId, before: baseListIds ?? [], after: listIds }).catch(() => undefined);
-  return { listIds, setListIds, baseListIds, setBaseListIds, syncLists };
+  return { listIds, setListIds, baseListIds, syncLists };
 }
 
 /**
@@ -155,8 +155,8 @@ function useCompletion(status: TeamTaskStatus, onStatus: (s: TeamTaskStatus) => 
 }
 
 /**
- * Enregistrer et « Créer et commenter ». Une création applique ensuite le
- * brouillon (sous-tâches, dépendances) et les listes ; un échec est déjà
+ * Enregistrer. Une création applique ensuite le
+ * brouillon (sous-tâches, dépendances, commentaire) et les listes ; un échec est déjà
  * notifié par le hook de mutation (toast), la fiche reste ouverte.
  */
 function useTeamTaskSubmit(o: {
@@ -169,12 +169,10 @@ function useTeamTaskSubmit(o: {
   syncLists: (taskId: string) => Promise<unknown>;
   applyDraft: (taskId: string) => Promise<void>;
   onInvalid: () => void;
-  onCreatedForComment: (created: TeamTask) => void;
 }) {
   const { t } = useT('org');
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const [pendingCommentDraft, setPendingCommentDraft] = useState<string | null>(null);
   const { form, creating, liveTask } = o;
   const { projectId } = form;
 
@@ -210,23 +208,7 @@ function useTeamTaskSubmit(o: {
     }
   };
 
-  // « Créer et commenter » : création EXPLICITE (le bouton le dit), puis le
-  // commentaire part dès que `TaskCommentsSection` monte avec le vrai id.
-  const createAndComment = (body: string) => {
-    if (pending || !validate()) return;
-    setError(null);
-    setPending(true);
-    setPendingCommentDraft(body);
-    void createWithDraft()
-      .then((created) => {
-        if (!created) { setPendingCommentDraft(null); return; }
-        o.onCreatedForComment(created);
-      })
-      .catch(() => setPendingCommentDraft(null))
-      .finally(() => setPending(false));
-  };
-
-  return { pending, error, setError, pendingCommentDraft, setPendingCommentDraft, handleSave, createAndComment };
+  return { pending, error, setError, handleSave };
 }
 
 /**
@@ -249,7 +231,7 @@ function canSaveTeamTask(o: { pending: boolean; name: string; hasChanges: boolea
   return !(o.pending || !o.name.trim() || (!o.hasChanges && !o.creating) || !!o.editReason);
 }
 
-const EMPTY_DRAFT: TeamTaskDraft = { subtasks: [], blockedBy: [], blocks: [] };
+const EMPTY_DRAFT: TeamTaskDraft = { subtasks: [], blockedBy: [], blocks: [], comment: '' };
 
 /** Tout ce que la fiche sait faire : saisie, droits, brouillons et enregistrement. */
 export function useTeamTaskEditor({
@@ -261,16 +243,13 @@ export function useTeamTaskEditor({
   // présélectionnée, catégorie du projet d'ouverture en création).
   const [initial] = useState(() => initialTeamTaskForm({ task, projects, defaultProjectId, defaultAssigneeIds, defaultStatus, requireProjectChoice }));
   const { form, set } = useTeamTaskFormState(initial);
-  const { name, projectId, assigneeIds } = form;
+  const { name, assigneeIds } = form;
   const { user } = useAuth();
   const me = user?.id;
   const { disclosure, setOpen } = useDisclosure();
   const completion = useCompletion(form.status, set.status);
 
-  // Tâche créée EXPLICITEMENT par « Créer et commenter ». Une fois posée,
-  // la fiche bascule en édition de CETTE tâche.
-  const [draftTask, setDraftTask] = useState<TeamTask | null>(null);
-  const liveTask = task ?? draftTask;
+  const liveTask = task ?? null;
   const creating = isCreating && !liveTask;
 
   // Éléments qui ont besoin de l'id de la tâche (appliqués après création).
@@ -279,7 +258,7 @@ export function useTeamTaskEditor({
   const { orgId, can, canAssign, existingTask, editReason, deleteReason } = useTeamTaskAccess(task, isCreating, projects);
   const readOnly = !!editReason;
   const applyDraft = useApplyTeamTaskDraft(orgId);
-  const { listIds, setListIds, baseListIds, setBaseListIds, syncLists } = useTaskTeamListsDraft(orgId, task, defaultListIds);
+  const { listIds, setListIds, baseListIds, syncLists } = useTaskTeamListsDraft(orgId, task, defaultListIds);
 
   useMarkTaskReadOnOpen(orgId, task);
 
@@ -292,26 +271,17 @@ export function useTeamTaskEditor({
   );
 
   const {
-    pending, error, setError, pendingCommentDraft, setPendingCommentDraft, handleSave, createAndComment,
+    pending, error, setError, handleSave,
   } = useTeamTaskSubmit({
     form, creating, liveTask, onCreate, onUpdate, onClose, syncLists,
     applyDraft: (taskId) => {
-      if (draft.subtasks.length + draft.blockedBy.length + draft.blocks.length === 0) return Promise.resolve();
+      const comment = draft.comment.trim();
+      if (draft.subtasks.length + draft.blockedBy.length + draft.blocks.length === 0 && !comment) return Promise.resolve();
       // La tâche existe : un échec partiel est dit par le hook, il n'annule rien.
-      return applyDraft.mutateAsync({ taskId, draft: { subtasks: draft.subtasks, blockedByIds: draft.blockedBy, blocksIds: draft.blocks } })
+      return applyDraft.mutateAsync({ taskId, draft: { subtasks: draft.subtasks, blockedByIds: draft.blockedBy, blocksIds: draft.blocks, comment: comment ? { body: comment, mentions: members.filter((m) => comment.includes(`@${m.displayName}`)).map((m) => m.userId) } : undefined } })
         .then(() => undefined, () => undefined);
     },
     onInvalid: () => { if (name.trim()) setOpen('project'); },
-    onCreatedForComment: (created) => {
-      setDraftTask(created);
-      setBaseListIds(listIds);
-      setDraft(EMPTY_DRAFT);
-      // Ce que la création a complété (priorité par défaut, espaces ôtés) :
-      // sans quoi la fiche se croirait modifiée.
-      set.name(created.name);
-      set.description(created.description ?? '');
-      set.priority(created.priority);
-    },
   });
   const canSave = canSaveTeamTask({ pending, name, hasChanges, creating, editReason });
 
@@ -333,9 +303,9 @@ export function useTeamTaskEditor({
 
   return {
     form, set, me, orgId, liveTask, creating, existingTask, editReason, deleteReason, readOnly,
-    created: !!draftTask, canCreateProject: can['project.create'], assignableMembers,
+    canCreateProject: can['project.create'], assignableMembers,
     hasChanges, canSave, pending, error, disclosure, setOpen, completion,
     listIds, setListIds, draft, patchDraft: (patch: Partial<TeamTaskDraft>) => setDraft((d) => ({ ...d, ...patch })),
-    pendingCommentDraft, setPendingCommentDraft, handleSave, createAndComment, rename, pickProject, submit,
+    handleSave, rename, pickProject, submit,
   };
 }

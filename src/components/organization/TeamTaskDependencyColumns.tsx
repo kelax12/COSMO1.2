@@ -1,7 +1,7 @@
-import { ArrowRight, Lock, Plus, X } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
 import type { TeamTask } from '@/modules/team-projects';
 import type { DependencyDirection } from '@/lib/dependency-graph';
-import { STATUS_META } from './team-projects.helpers';
+import TaskDetailRow from './TaskDetailRow';
 import { useT } from '@/i18n/useT';
 
 interface TeamTaskDependencyColumnsProps {
@@ -14,9 +14,9 @@ interface TeamTaskDependencyColumnsProps {
 }
 
 /**
- * Dépendances en deux blocs : d'abord ce qui
+ * Dépendances en deux lignes : d'abord ce qui
  * bloque la tâche (« puis-je commencer ? »), puis ce qu'elle bloque
- * (« qui je retarde si je glisse ? »). Chaque bloc a son propre « + »,
+ * (« qui je retarde si je glisse ? »). Chaque ligne a son propre « + »,
  * qui ouvre le sélecteur déjà orienté dans le bon sens.
  *
  * Composant PRÉSENTATIONNEL : la fiche enregistrée (`TeamTaskDependenciesSection`)
@@ -25,66 +25,44 @@ interface TeamTaskDependencyColumnsProps {
 const TeamTaskDependencyColumns = ({ blockedBy, blocks, canEdit, onAdd, onRemove }: TeamTaskDependencyColumnsProps) => {
   const { t } = useT('org');
 
-  const column = (direction: DependencyDirection, items: TeamTask[]) => {
-    const blocking = direction === 'blockedBy';
-    const Icon = blocking ? Lock : ArrowRight;
+  const row = (direction: DependencyDirection, items: TeamTask[]) => {
+    const label = direction === 'blockedBy' ? t('projects.blockedBy') : t('projects.blocks');
     return (
-      <section aria-label={blocking ? t('projects.blockedBy') : t('projects.blocks')} className="min-w-0">
-        <h4 className="flex items-center gap-1.5 mb-2 text-caption font-semibold text-[rgb(var(--color-text-muted))]">
-          <Icon size={12} aria-hidden="true" />
-          {blocking ? t('projects.blockedBy') : t('projects.blocks')}
-          <span className="tabular-nums">· {items.length}</span>
-        </h4>
-        {items.length === 0 ? (
-          <p className="text-xs text-[rgb(var(--color-text-muted))] py-2">{blocking ? t('projects.noBlockers') : t('projects.noBlocked')}</p>
-        ) : (
-          <ul className="space-y-1.5">
-            {items.map((item) => {
-              const meta = STATUS_META[item.status];
-              return (
-                <li
-                  key={item.id}
-                  className="flex items-center gap-2 min-h-11 pl-3 pr-1 rounded-lg border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))]"
+      <section aria-label={label}>
+        <TaskDetailRow label={label}>
+          {items.map((item) => (
+            <span key={item.id} className="inline-flex min-w-0 max-w-full items-center">
+              <span className={`truncate text-sm font-medium ${item.completed ? 'line-through text-[rgb(var(--color-text-muted))]' : 'text-[rgb(var(--color-text-primary))]'}`}>{item.name}</span>
+              {canEdit && (
+                <button
+                  type="button"
+                  onClick={() => onRemove(item, direction)}
+                  aria-label={`${t('projects.removeDependency')} : ${item.name}`}
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-[rgb(var(--color-text-muted))] hover:text-red-500 md:h-7 md:w-7"
                 >
-                  <span className={`w-2 h-2 rounded-full shrink-0 ${meta.dot}`} aria-hidden="true" />
-                  <span className={`flex-1 min-w-0 truncate text-sm ${item.completed ? 'line-through text-[rgb(var(--color-text-muted))]' : 'text-[rgb(var(--color-text-primary))]'}`}>
-                    {item.name}
-                  </span>
-                  <span className="shrink-0 text-caption px-2 py-0.5 rounded-full bg-[rgb(var(--color-hover))] text-[rgb(var(--color-text-secondary))]">
-                    {t(meta.labelKey as Parameters<typeof t>[0])}
-                  </span>
-                  {canEdit && (
-                    <button
-                      type="button"
-                      onClick={() => onRemove(item, direction)}
-                      aria-label={t('projects.removeDependency')}
-                      className="shrink-0 w-11 h-11 md:w-9 md:h-9 rounded-md inline-flex items-center justify-center text-[rgb(var(--color-text-muted))] hover:text-red-500 hover:bg-[rgb(var(--color-hover))] transition-colors"
-                    >
-                      <X size={14} aria-hidden="true" />
-                    </button>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-        {canEdit && (
-          <button
-            type="button"
-            onClick={() => onAdd(direction)}
-            className="mt-2 inline-flex items-center gap-1 min-h-11 md:min-h-9 px-1 text-label font-semibold text-blue-600 dark:text-blue-400 hover:underline"
-          >
-            <Plus size={13} aria-hidden="true" /> {blocking ? t('projects.addBlocker') : t('projects.addBlocked')}
-          </button>
-        )}
+                  <X size={14} aria-hidden="true" />
+                </button>
+              )}
+            </span>
+          ))}
+          {canEdit ? (
+            <button
+              type="button"
+              onClick={() => onAdd(direction)}
+              className="inline-flex min-h-11 items-center gap-1 text-label font-semibold text-[rgb(var(--color-accent))] hover:underline md:min-h-9"
+            >
+              <Plus size={14} aria-hidden="true" /> {t('projects.addBlocker')}
+            </button>
+          ) : items.length === 0 && <span className="text-sm text-[rgb(var(--color-text-muted))]">{t('popups.history.none')}</span>}
+        </TaskDetailRow>
       </section>
     );
   };
 
   return (
-    <div className="space-y-4">
-      {column('blockedBy', blockedBy)}
-      {column('blocks', blocks)}
+    <div>
+      {row('blockedBy', blockedBy)}
+      {row('blocks', blocks)}
     </div>
   );
 };

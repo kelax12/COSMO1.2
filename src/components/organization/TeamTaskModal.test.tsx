@@ -117,7 +117,7 @@ describe('TeamTaskModal, une tâche existante', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: new RegExp(`^${org.t('popups.task.moreDetails')}`) }));
     expect(await within(dialog).findByLabelText(org.t('taskModal.estimatedTime'))).toBeTruthy();
     expect(within(dialog).getByRole('checkbox', { name: org.t('taskModal.validation.required') })).toBeTruthy();
-    expect(await within(dialog).findByRole('button', { name: org.t('projects.addBlocker') })).toBeTruthy();
+    expect(within(await within(dialog).findByRole('region', { name: org.t('projects.blockedBy') })).getByRole('button', { name: org.t('projects.addBlocker') })).toBeTruthy();
   });
 
   it('sans le droit de modifier : tout se lit, rien ne s’édite', async () => {
@@ -157,19 +157,36 @@ describe('TeamTaskModal, une création', () => {
     expect(onCreate).toHaveBeenCalledWith(expect.objectContaining({ name: 'Nouvelle', projectId: projects[0].id }));
   });
 
-  it('« Créer et commenter » crée une fois, publie le commentaire et ne se dit pas modifiée', async () => {
+  it('« Créer » publie aussi le commentaire écrit', async () => {
     const { dialog, onCreate, onClose } = openCreation();
     fireEvent.change(within(dialog).getByLabelText(org.t('taskModal.name')), { target: { value: 'Avec commentaire' } });
     fireEvent.click(property(dialog, org.t('taskModal.project').replace(/\W+$/, '')));
     fireEvent.click(within(dialog).getByRole('button', { name: projects[0].name }));
     fireEvent.click(within(dialog).getByRole('button', { name: org.t('popups.task.moreDetails') }));
     fireEvent.change(await within(dialog).findByLabelText(org.t('comments.placeholder')), { target: { value: 'Bonjour' } });
-    fireEvent.click(within(dialog).getByRole('button', { name: org.t('popups.task.createAndComment') }));
-
-    expect(await within(dialog).findByText('Bonjour')).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole('button', { name: org.t('taskModal.create') }));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(onCreate).toHaveBeenCalledTimes(1);
+    const created = await onCreate.mock.results[0].value as TeamTask;
+    const comments = await new LocalStorageTeamProjectsRepository().getComments(created.id);
+    expect(comments.map((c) => c.body)).toEqual(['Bonjour']);
+  });
+
+  it('un clic ailleurs replie la liste des responsables et garde les choix, sans fermer la fiche', () => {
+    const { dialog, onClose } = openCreation();
+    const assignees = property(dialog, org.t('popups.task.assignee'));
+    fireEvent.click(assignees);
+    const boxes = within(within(dialog).getByRole('group', { name: org.t('taskModal.assignTask') })).getAllByRole('button').filter((b) => b.hasAttribute('aria-pressed'));
+    fireEvent.click(boxes[0]);
+    fireEvent.click(boxes[1]);
+    expect(assignees.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.click(dialog.parentElement!);
+    expect(assignees.getAttribute('aria-expanded')).toBe('false');
+    expect(assignees.textContent).toContain('+1');
     expect(onClose).not.toHaveBeenCalled();
-    expect(within(dialog).getByText(org.t('popups.task.saved'))).toBeTruthy();
-    expect(save(dialog)).toBeNull();
+
+    fireEvent.click(assignees);
+    fireEvent.click(within(dialog).getByLabelText(org.t('taskModal.name')));
+    expect(assignees.getAttribute('aria-expanded')).toBe('false');
   });
 });

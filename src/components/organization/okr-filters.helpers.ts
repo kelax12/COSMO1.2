@@ -71,34 +71,9 @@ export function filterOkrs(
   });
 }
 
-// ─── Période (H1) ─────────────────────────────────────────────────────
-
-/** `current` est le défaut : l'écran s'ouvre sur le trimestre en cours. */
-export type OkrPeriod = 'current' | 'next' | 'all';
-export const OKR_PERIODS: readonly OkrPeriod[] = ['current', 'next', 'all'];
+// ─── Dates ───────────────────────────────────────────────────────────
 
 type OkrDates = Pick<TeamOKR, 'startDate' | 'endDate'>;
-
-/** Bornes du trimestre civil, `offset` trimestres après celui de `today` ('YYYY-MM-DD'). */
-export function quarterBounds(today: string, offset = 0): { start: string; end: string } {
-  const [year, month] = today.split('-').map(Number);
-  const first = Math.floor((month - 1) / 3) * 3 + offset * 3;
-  const iso = (d: Date) => d.toISOString().slice(0, 10);
-  return { start: iso(new Date(Date.UTC(year, first, 1))), end: iso(new Date(Date.UTC(year, first + 3, 0))) };
-}
-
-/**
- * L'objectif recouvre-t-il la période ? Un objectif à cheval sur deux
- * trimestres est dans les deux ; une borne absente laisse ce côté ouvert, donc
- * un objectif sans aucune date reste toujours visible.
- */
-export function okrInPeriod(okr: OkrDates, period: OkrPeriod, today: string): boolean {
-  if (period === 'all') return true;
-  const q = quarterBounds(today, period === 'next' ? 1 : 0);
-  const start = deadlineDayKey(okr.startDate);
-  const end = deadlineDayKey(okr.endDate);
-  return (!start || start <= q.end) && (!end || end >= q.start);
-}
 
 export type OkrTiming =
   | { kind: 'noDate' }
@@ -115,19 +90,13 @@ export function okrTiming(okr: OkrDates, today: string): OkrTiming {
   return { kind: delta > 0 ? 'upcoming' : delta < 0 ? 'ended' : 'today', end, days: Math.abs(delta) };
 }
 
-/**
- * Objectifs de la période. Sur le trimestre en cours, un objectif INACHEVÉ dont
- * la fin est passée reste visible et passe en premier, le plus ancien d'abord :
- * il attend une décision. Achevé, il sort avec sa période.
- */
-export function okrsForPeriod(
+/** Un objectif INACHEVÉ dont la fin est passée vient en tête, le plus ancien d'abord : il attend une décision. */
+export function lateOkrsFirst(
   okrs: TeamOKR[],
-  period: OkrPeriod,
   today: string,
   links: KRProjectLink[],
   statsById: Map<string, TeamProjectTaskStats>,
 ): TeamOKR[] {
-  if (period !== 'current') return okrs.filter((o) => okrInPeriod(o, period, today));
   const lateBy = (o: TeamOKR) => {
     const timing = okrTiming(o, today);
     return timing.kind === 'ended' && okrRatioPercent(o.keyResults, links, statsById) < 100 ? timing.days : 0;
@@ -138,5 +107,5 @@ export function okrsForPeriod(
     .sort((a, b) => b.days - a.days)
     .map((x) => x.okr);
   const lateSet = new Set(late);
-  return [...late, ...okrs.filter((o) => !lateSet.has(o) && okrInPeriod(o, period, today))];
+  return [...late, ...okrs.filter((o) => !lateSet.has(o))];
 }

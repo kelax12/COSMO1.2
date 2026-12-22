@@ -1,4 +1,4 @@
-import { Activity, CalendarRange, ChevronDown, Tag, UserRound, Users, X } from 'lucide-react';
+import { Activity, Tag, UserRound, Users, X } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -11,7 +11,7 @@ import type { OrgTeam } from '@/modules/org-teams';
 import { useT } from '@/i18n/useT';
 import MemberAvatar from './MemberAvatar';
 import TeamColorDot from './TeamColorDot';
-import { OKR_PERIODS, OKR_STATES, type OkrFilters, type OkrPeriod, type OkrState } from './okr-filters.helpers';
+import { OKR_STATES, type OkrFilters, type OkrState } from './okr-filters.helpers';
 
 interface OkrFilterBarProps {
   filters: OkrFilters;
@@ -23,8 +23,6 @@ interface OkrFilterBarProps {
   categories?: { id: string; name: string; color: string; depth: number }[];
   category?: string;
   setCategory?: (id: string) => void;
-  period: OkrPeriod;
-  setPeriod: (period: OkrPeriod) => void;
 }
 
 const trigger = 'inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]/60';
@@ -39,35 +37,8 @@ const STATE_DOT: Record<OkrState, string> = {
   done: 'bg-blue-500',
 };
 
-/** La période s'applique toujours : sa valeur se lit au repos. */
-const PeriodMenu = ({ period, setPeriod }: { period: OkrPeriod; setPeriod: (period: OkrPeriod) => void }) => {
-  const { t } = useT('portfolio');
-  const label: Record<OkrPeriod, string> = {
-    current: t('lot6Okr.periodCurrent'),
-    next: t('lot6Okr.periodNext'),
-    all: t('lot6Okr.periodAll'),
-  };
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger aria-label={`${t('lot6Okr.periodAria')} : ${label[period]}`} className={`${trigger} max-md:min-h-touch ${period === 'current' ? off : on}`}>
-        <CalendarRange size={13} aria-hidden="true" className="max-md:hidden" />
-        {label[period]}
-        <ChevronDown size={13} aria-hidden="true" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-52">
-        {OKR_PERIODS.map((p) => (
-          <DropdownMenuItem key={p} onClick={() => setPeriod(p)}>
-            {label[p]}
-            {p === period && <span className="ml-auto text-xs" aria-hidden="true">✓</span>}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-};
-
 /** Filtres équipe · porteur · état de l'onglet OKR (audit). */
-const OkrFilterBar = ({ filters, setFilters, teams, members, currentUserId, categories = [], category = '', setCategory, period, setPeriod }: OkrFilterBarProps) => {
+const OkrFilterBar = ({ filters, setFilters, teams, members, currentUserId, categories = [], category = '', setCategory }: OkrFilterBarProps) => {
   const { t } = useT('portfolio');
   const stateLabel: Record<OkrState, string> = {
     on_track: t('okrFilters.stateOnTrack'),
@@ -80,12 +51,10 @@ const OkrFilterBar = ({ filters, setFilters, teams, members, currentUserId, cate
   const person = members.find((m) => m.userId === filters.person);
   const personName = (m: OrgMember) => (m.userId === currentUserId ? t('taskTable.you') : m.displayName);
   const cat = categories.find((c) => c.id === category);
-  const active = [filters.team, filters.person, filters.state, category].some(Boolean) || period !== 'current';
+  const active = [filters.team, filters.person, filters.state, category].some(Boolean);
 
   return (
     <div className="flex items-center gap-1.5 flex-wrap" role="group" aria-label={t('okrFilters.barAria')}>
-      <PeriodMenu period={period} setPeriod={setPeriod} />
-
       {setCategory && categories.length > 0 && (
         <DropdownMenu>
           <DropdownMenuTrigger aria-label={t('okrFilters.categoryAria')} className={`${trigger} ${category ? on : off}`}>
@@ -169,7 +138,7 @@ const OkrFilterBar = ({ filters, setFilters, teams, members, currentUserId, cate
       {active && (
         <button
           type="button"
-          onClick={() => { setFilters({ team: '', person: '', state: '' }); setCategory?.(''); setPeriod('current'); }}
+          onClick={() => { setFilters({ team: '', person: '', state: '' }); setCategory?.(''); }}
           className="inline-flex items-center gap-1 h-8 px-2 rounded-lg text-xs text-[rgb(var(--color-text-muted))] hover:text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))]"
         >
           <X size={12} aria-hidden="true" /> {t('filters.clearAll')}

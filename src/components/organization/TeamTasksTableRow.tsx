@@ -33,7 +33,6 @@ import CosmoTooltip from '@/components/ui/cosmo-tooltip';
 import { TeamBlockedLock } from '@/components/task-table/BlockedLock';
 import TaskSelectCheckbox from './TaskSelectCheckbox';
 import type { TaskColumnId } from './team-tasks-table.helpers';
-import type { TaskSortCriterion } from './task-filters';
 import { cardCell } from './task-row-styles';
 
 export interface TeamTasksRowHandlers {
@@ -85,7 +84,6 @@ interface TeamTasksTableRowProps {
   first: boolean;
   last: boolean;
   /** Critère de tri : ce que la marge dit déjà ne se répète pas sur la ligne. */
-  sort: TaskSortCriterion;
 }
 
 /** Visible au survol et au clavier ; toujours visible sans souris. */
@@ -310,15 +308,12 @@ const HealthSubmenu = ({ task, disabledReason, onSetHealth }: { task: TeamTask; 
 
 const TeamTasksTableRow = forwardRef<HTMLTableRowElement, TeamTasksTableRowProps>(({
   task, project, columns, memberById, currentUserId, categoryName, projectStatuses, unreadComments,
-  selectMode, selected, blocked, handlers, index, margin, first, last, sort,
+  selectMode, selected, blocked, handlers, index, margin, first, last,
 }, ref) => {
   const { t } = useT('org');
   const pf = useT('portfolio');
   const color = project ? projectColor(project.color) : projectColor('blue');
   const cell = cardCell(first, last, selected);
-  const quietDeadline = sort === 'deadline' && !isOverdue(task.deadline, task.completed);
-  // Seules les priorités hautes s'annoncent ; les autres se règlent au survol.
-  const quietPriority = sort === 'priority' || task.priority > 2;
   const editReason = handlers.editReason(task);
   const deleteReason = handlers.deleteReason(task);
   const show = (c: TaskColumnId) => columns.includes(c);
@@ -365,7 +360,7 @@ const TeamTasksTableRow = forwardRef<HTMLTableRowElement, TeamTasksTableRowProps
       <NameColumn cell={cell} task={task} project={show('project') ? undefined : project} blocked={blocked} unreadComments={unreadComments} handlers={handlers} />
       {show('deadline') && (
         <td onClick={(e) => e.stopPropagation()} className={cell}>
-          <div className={quietDeadline ? QUIET : ''}><DeadlineCell task={task} disabledReason={editReason} onChange={(d) => handlers.setDeadline(task, d)} /></div>
+          <DeadlineCell task={task} disabledReason={editReason} onChange={(d) => handlers.setDeadline(task, d)} />
         </td>
       )}
       {show('project') && (
@@ -388,7 +383,7 @@ const TeamTasksTableRow = forwardRef<HTMLTableRowElement, TeamTasksTableRowProps
       )}
       {show('priority') && (
         <td onClick={(e) => e.stopPropagation()} className={cell}>
-          <div className={quietPriority ? QUIET : ''}><PriorityCell task={task} disabledReason={editReason} onPick={(p) => handlers.setPriority(task, p)} /></div>
+          <PriorityCell task={task} disabledReason={editReason} onPick={(p) => handlers.setPriority(task, p)} />
         </td>
       )}
       {show('duration') && (

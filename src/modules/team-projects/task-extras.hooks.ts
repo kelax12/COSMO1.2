@@ -35,11 +35,13 @@ export interface TeamTaskDraftExtras {
   blockedByIds: string[];
   /** Tâches que la nouvelle bloque (« bloque »). */
   blocksIds?: string[];
+  /** Premier commentaire. */
+  comment?: { body: string; mentions: string[] };
 }
 
 /**
  * Applique le brouillon d'une fiche en création, une fois la tâche créée :
- * sous-tâches, dépendances. Audit des popups : ces
+ * sous-tâches, dépendances, commentaire. Audit des popups : ces
  * éléments n'existaient qu'en édition, il fallait créer, fermer,
  * rouvrir. Chaque écriture est indépendante : un échec n'annule pas les
  * autres, et il est dit (la tâche, elle, existe déjà).
@@ -53,6 +55,7 @@ export const useApplyTeamTaskDraft = (orgId: string) => {
         ...draft.subtasks.map((title, position) => repository.createSubtask({ taskId, title, position })),
         ...draft.blockedByIds.map((dependsOnId) => repository.addTaskDependency(taskId, dependsOnId, orgId)),
         ...(draft.blocksIds ?? []).map((blockedId) => repository.addTaskDependency(blockedId, taskId, orgId)),
+        ...(draft.comment ? [repository.addComment({ taskId, ...draft.comment })] : []),
       ]);
       const failed = results.find((r): r is PromiseRejectedResult => r.status === 'rejected');
       if (failed) throw failed.reason instanceof Error ? failed.reason : new Error(String(failed.reason));

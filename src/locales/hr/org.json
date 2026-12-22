@@ -169,10 +169,7 @@
     "dependenciesTitle": "Ovisnosti",
     "blockedBy": "Blokira ga",
     "blocks": "Blokira",
-    "addBlocker": "Dodaj preduvjet",
-    "addBlocked": "Dodaj sljedeći zadatak",
-    "noBlockers": "Nema preduvjeta.",
-    "noBlocked": "Nijedan zadatak ne čeka ovaj.",
+    "addBlocker": "Dodaj zadatak",
     "addDependency": "Dodaj ovisnost",
     "noDependencies": "Nema ovisnosti. Ovaj zadatak može početi odmah.",
     "removeDependency": "Ukloni ovu ovisnost",
@@ -320,8 +317,6 @@
     "priority": "Prioritet",
     "deadline": "Rok",
     "estimatedTime": "Procijenjeno vrijeme (min)",
-    "estimatedTimeDecrease": "Smanji za 5 minuta",
-    "estimatedTimeIncrease": "Povećaj za 5 minuta",
     "creating": "Izrada...",
     "saving": "Spremanje...",
     "create": "Izradi zadatak",
@@ -339,8 +334,7 @@
     "assignTask": "Dodijeli zadatak",
     "validation": {
       "required": "Zahtijeva odobrenje",
-      "validator": "Odobrava",
-      "hint": "Kad ga netko drugi obavi, zadatak ide ovoj osobi na odobrenje."
+      "validator": "Odobrava"
     },
     "nameRequired": "Naziv zadatka je obavezan",
     "projectRequired": "Odaberite projekt",
@@ -844,14 +838,9 @@
       "moreDetails": "Više pojedinosti",
       "saved": "Spremljeno",
       "seeHistory": "Prikaži povijest",
-      "created": "Zadatak je izrađen",
-      "commentsTitle": "Komentari",
-      "createAndComment": "Izradi i komentiraj",
-      "createAndCommentHint": "Objavom ovog komentara izrađuje se zadatak s ispunjenim poljima."
+      "commentsTitle": "Komentari"
     },
     "draft": {
-      "subtasksHint": "Ovi koraci bit će dodani kad se zadatak izradi.",
-      "depsHint": "Označite zadatke projekta koji moraju završiti prije ovoga.",
       "depsSearch": "Potražite zadatak u projektu",
       "depsNone": "Nema otvorenih zadataka u ovom projektu.",
       "depsReadOnly": "Vaša uloga ne dopušta postavljanje ovisnosti. Pojavit će se ovdje kad zadatak bude postojao.",
@@ -1041,7 +1030,7 @@
     "lead": "Voditelj: {{names}}",
     "projects": "Projekti",
     "overdue": "Zadaci u kašnjenju",
-    "okr": "OKR",
+    "okr": "OKR-ovi",
     "restricted": "Brojke su vidljive samo timu.",
     "membersAria": "{{members}}, prikaži članove tima {{team}}",
     "projectsAria": "{{count}}, prikaži aktivne projekte tima {{team}}",

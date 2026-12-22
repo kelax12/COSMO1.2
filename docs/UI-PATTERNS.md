@@ -137,7 +137,7 @@ En prod sans ligne au ledger : `supabase/migration/CLAUDE.md`.
 ### Popups entreprise
 
 - ❌ Un 4ᵉ sélecteur de plusieurs personnes : `MemberPickList` (recherche au-delà de `MEMBER_SEARCH_THRESHOLD`, groupes d'équipe, tranches de 50 ; une personne cochée puis masquée reste choisie, le compte des cochés masqués s'affiche). Utilisé par la fiche de tâche, « Attribuer à quelqu'un », la création d'équipe.
-- ❌ Recréer une tâche EN SILENCE : le premier commentaire d'une fiche en création passe par « Créer et commenter » ; ensuite « Annuler » devient « Fermer ».
+- ❌ Créer une tâche EN SILENCE : le premier commentaire d'une fiche en création est un brouillon, publié par « Créer » avec la tâche.
 - ❌ Une création d'équipe ou de projet DANS une autre fiche (tâche, OKR) : équipe vide ou projet visible par toute l'entreprise.
 - ✅ Sous-tâches, dépendances (« bloquée par ») et étiquettes se saisissent dès la création : brouillon appliqué par `useApplyTeamTaskDraft` une fois l'id connu. Étiquettes (mig. 093) et historique (mig. 094) : `task-extras.hooks.ts`, la jonction se lit PAR TÂCHE (`eq('task_id')`), jamais pour toute l'organisation.
 - ✅ Audience d'un projet et portée d'un droit : `audience.helpers.ts` (`projectAudience`, `memberReach`), miroir d'affichage de `can_access_team_project` ; la RLS reste la frontière.

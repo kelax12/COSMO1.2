@@ -68,7 +68,6 @@ const TeamTaskValidationField = ({ members: all, task, me, value, onChange, disc
               </div>
             )}
           </TaskProperty>
-          <p className="mt-1 text-xs text-[rgb(var(--color-text-muted))]">{t('taskModal.validation.hint')}</p>
         </>
       )}
     </div>
