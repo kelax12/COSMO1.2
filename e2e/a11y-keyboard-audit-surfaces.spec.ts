@@ -17,7 +17,7 @@
 // 2026-10-23, pas écrits de mémoire.
 // ═══════════════════════════════════════════════════════════════════
 
-import { test, expect, navTo, openOrgPeople, openOrgSection, dismissFirstSightBubble, gotoTolerant } from './fixtures';
+import { test, expect, navTo, openOrgPeople, openOrgSection, gotoTolerant } from './fixtures';
 import type { Page, Locator } from '@playwright/test';
 import {
   passerEnMobile, markTrigger, mesurerSurface, ouvrirAuClavier, ouvrirEntreprise, openTasksPage,
@@ -101,8 +101,6 @@ test('MESURE · InviteModeDialog (« Inviter », membres)', async ({ demoPage: p
 async function ouvrirDepuisMenuMembre(page: Page, item: (p: Page) => Locator): Promise<void> {
   await ouvrirEntreprise(page);
   await openOrgPeople(page);
-  // Un rôle fraîchement affiché ouvre sa définition d'elle-même, et le focus avec.
-  await dismissFirstSightBubble(page);
   const triggers = page.getByRole('button', { name: /^actions pour (?!la liste )/i }).filter({ visible: true });
   await expect(triggers.first()).toBeVisible({ timeout: 30_000 });
   const n = await triggers.count();

@@ -477,6 +477,7 @@
     "create": "Créer le projet",
     "closeForm": "Fermer le formulaire",
     "archivedBadge": "Archivé",
+    "doneOf": "{{done}} sur {{total}}",
     "doneRatio": "{{done}}/{{total}} tâches terminées ({{percent}} %)",
     "teamBadge": "Équipe",
     "createFirstTask": "Créer la première tâche",

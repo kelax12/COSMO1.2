@@ -43,7 +43,8 @@ const OrgCreateMenu = ({ can, compact = false, ...context }: OrgCreateMenuProps)
           data-org-create=""
           className={compact
             ? 'size-11 rounded-xl flex items-center justify-center text-[rgb(var(--color-text-primary))] active:bg-[rgb(var(--color-hover))]'
-            : 'inline-flex items-center gap-1.5 h-9 px-3 rounded-lg text-sm font-semibold bg-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-accent-solid-foreground))] hover:bg-[rgb(var(--color-accent-solid-hover))] transition-colors'}
+            // Contour : le seul bouton plein de création d'un écran est celui de la page.
+            : 'inline-flex items-center gap-1.5 h-9 px-3 rounded-lg text-sm font-semibold border border-[rgb(var(--color-border-strong))] text-[rgb(var(--color-text-primary))] hover:bg-[rgb(var(--color-hover))] transition-colors'}
         >
           <Plus size={compact ? 22 : 16} aria-hidden="true" />
           {!compact && t('orgNav.create')}

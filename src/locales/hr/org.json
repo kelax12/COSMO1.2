@@ -477,6 +477,7 @@
     "create": "Izradi projekt",
     "closeForm": "Zatvori obrazac",
     "archivedBadge": "Arhivirano",
+    "doneOf": "{{done}} od {{total}}",
     "doneRatio": "Obavljeno zadataka: {{done}}/{{total}} ({{percent}}%)",
     "teamBadge": "Tim",
     "createFirstTask": "Izradite prvi zadatak",
