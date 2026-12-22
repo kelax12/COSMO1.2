@@ -43,7 +43,7 @@ test.describe('Entreprise — correctifs de session (démo)', () => {
 
     await openOrgSection(page, /^tâches/i);
     await page.waitForURL(/\/entreprise\/tasks/);
-    await expect(page.getByRole('columnheader', { name: 'PROJET', exact: true })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('columnheader', { name: /nom de la tâche/i })).toBeVisible({ timeout: 15_000 });
 
     // Ouvre la première tâche (clic sur la ligne, hors cases à stopPropagation).
     await page.locator('tbody tr td:nth-child(3)').filter({ visible: true }).first().click();
@@ -88,7 +88,7 @@ test.describe('Entreprise — correctifs de session (démo)', () => {
 
     await openOrgSection(page, /^tâches/i);
     await page.waitForURL(/\/entreprise\/tasks/);
-    await expect(page.getByRole('columnheader', { name: 'PROJET', exact: true })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('columnheader', { name: /nom de la tâche/i })).toBeVisible({ timeout: 15_000 });
 
     const actionsBtn = page.getByRole('button', { name: /^Actions pour (?!la liste )/ }).first();
     const ariaLabel = await actionsBtn.getAttribute('aria-label');

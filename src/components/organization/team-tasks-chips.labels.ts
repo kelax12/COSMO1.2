@@ -32,17 +32,17 @@ const dueLabel = ({ t, filters }: ChipLabelContext): string => {
 const LABELS: Record<ChipKind, (c: ChipLabelContext) => string> = {
   q: ({ t, filters }) => t('lot7Tasks.chipSearch', { value: filters.q.trim() }),
   assignee: ({ t, filters, currentUserId, members }) => t('lot7Tasks.chipPerson', {
-    name: filters.assignee === currentUserId ? t('lot7Tasks.you') : members.find((m) => m.userId === filters.assignee)?.displayName ?? '—',
+    name: filters.assignee === currentUserId ? t('lot7Tasks.you') : members.find((m) => m.userId === filters.assignee)?.displayName ?? t('lot7Tasks.notFound'),
   }),
   team: ({ t, filters, teams }) => t('lot7Tasks.chipTeam', {
-    name: filters.team === 'org' ? t('lot7Tasks.noTeam') : teams.find((x) => x.id === filters.team)?.name ?? '—',
+    name: filters.team === 'org' ? t('lot7Tasks.noTeam') : teams.find((x) => x.id === filters.team)?.name ?? t('lot7Tasks.notFound'),
   }),
-  project: ({ t, filters, projects }) => t('lot7Tasks.chipProject', { name: projects.find((p) => p.id === filters.project)?.name ?? '—' }),
+  project: ({ t, filters, projects }) => t('lot7Tasks.chipProject', { name: projects.find((p) => p.id === filters.project)?.name ?? t('lot7Tasks.notFound') }),
   status: ({ t, filters }) => (filters.status === 'doneThisWeek' ? t('lot7Tasks.chipDoneThisWeek') : t('lot7Tasks.chipAllStatuses')),
   priorities: ({ t, filters }) => t('lot7Tasks.chipPriority', { value: filters.priorities.map(priorityWordsOf).join(', ') }),
   due: dueLabel,
   noDue: ({ t }) => t('lot7Tasks.chipNoDue'),
-  category: ({ t, filters, categoryNameOf }) => t('lot7Tasks.chipCategory', { name: categoryNameOf(filters.category as string) ?? '—' }),
+  category: ({ t, filters, categoryNameOf }) => t('lot7Tasks.chipCategory', { name: categoryNameOf(filters.category as string) ?? t('lot7Tasks.notFound') }),
   blocked: ({ t }) => t('lot7Tasks.chipBlocked'),
 };
 

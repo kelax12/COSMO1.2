@@ -151,7 +151,7 @@ const TeamTasksActionBar = ({ orgId, bulk, members, projects }: TeamTasksActionB
           {count > 0 ? tp('projects.selected', count) : org('projects.selectHint')}
         </span>
         {opener('deadline', t('lot7Tasks.postpone'), <CalendarClock size={15} />)}
-        {opener('assign', t('lot7Tasks.reassign'), <UserPlus size={15} />)}
+        {opener('assign', t('lot7Tasks.assign'), <UserPlus size={15} />)}
         {opener('status', t('lot7Tasks.status'), <CircleDot size={15} />)}
         {opener('more', t('lot7Tasks.more'), <MoreHorizontal size={15} />)}
         <button type="button" className={`${action} min-w-11 md:min-w-9`} aria-label={org('projects.selectExit')} title={org('projects.selectExit')} onClick={bulk.exitSelectMode}>

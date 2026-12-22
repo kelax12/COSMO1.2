@@ -34,7 +34,7 @@ describe('groupTasks', () => {
   });
 });
 
-describe('groupTasks — échéance', () => {
+describe('groupTasks, par échéance', () => {
   it('range en retard / cette semaine / plus tard / sans date, dans cet ordre', () => {
     const groups = groupTasks([
       task('later', { deadline: '2026-09-20' }),

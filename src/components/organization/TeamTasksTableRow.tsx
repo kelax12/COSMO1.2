@@ -283,7 +283,7 @@ const TeamTasksTableRow = forwardRef<HTMLTableRowElement, TeamTasksTableRowProps
     >
       <td className="px-2 py-1 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
         <div className="flex justify-center">
-          <TaskSelectCheckbox name={task.name} checked={selected} onToggle={() => handlers.toggleSelect(task)} />
+          <TaskSelectCheckbox square name={task.name} checked={selected} onToggle={() => handlers.toggleSelect(task)} />
         </div>
       </td>
       <td className="px-2 py-1 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
