@@ -227,6 +227,18 @@ const EXPORTS = {
       expiry_notified_at: "Marque technique du job d'expiration (notification envoyée), pas une donnée fournie.",
     },
   },
+  // Mig. 275. La policy SELECT rend aussi les dates des collègues : le filtre
+  // sur la personne vit dans `getMyAbsences`.
+  org_absences: {
+    fonction: 'exportOrgAbsencesCSV',
+    exporte: { org_id: 'organization', start_day: 'start', end_day: 'end' },
+    exclu: {
+      id: "Identifiant technique de l'absence.",
+      user_id: 'Identifiant interne du compte : toutes les lignes du fichier sont les siennes.',
+      cover_requested_at: "Marque d'état : une demande de relais attend un administrateur. Pas un contenu.",
+      created_at: 'Métadonnée technique.',
+    },
+  },
   categories: {
     fonction: 'exportCategoriesCSV',
     exporte: { id: 'id', name: 'name', color: 'color', parent_id: 'parent', visibility: 'visibility' },

@@ -253,5 +253,11 @@
     "labels": "Labels: {{list}}",
     "originalDue": "Original due date: {{value}}",
     "empty": "No tasks to import in these files."
+  },
+  "lot9Absences": {
+    "label": "Organization absences",
+    "exported": "Absences exported: {{count}}",
+    "allCount": "{{count}} items across 11 CSV files",
+    "allFiles": "Eleven CSV files: tasks, task dependencies, habits, calendar, OKRs, key result history, organization roles, organization absences, categories, lists, profile"
   }
 }

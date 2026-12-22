@@ -27,7 +27,7 @@ const SECTIONS: LegalSection<KeyOf<'legalPrivacy'>>[] = [
         items: [
           'privacy.s2.li1', 'privacy.s2.li2', 'privacy.s2.li3',
           'privacy.s2.li4', 'privacy.s2.li5', 'privacy.s2.li6', 'privacy.s2.li7',
-          'privacy.s2.li8', 'privacy.s2.li9',
+          'privacy.s2.li8', 'privacy.s2.li9', 'privacy.s2.li10',
         ],
       },
       { kind: 'p', key: 'privacy.s2.p1' },
@@ -74,7 +74,7 @@ const SECTIONS: LegalSection<KeyOf<'legalPrivacy'>>[] = [
         items: [
           'privacy.s6.li1', 'privacy.s6.li2', 'privacy.s6.li3',
           'privacy.s6.li4', 'privacy.s6.li5', 'privacy.s6.li6',
-          'privacy.s6.li7', 'privacy.s6.li8', 'privacy.s6.li9', 'privacy.s6.li10',
+          'privacy.s6.li7', 'privacy.s6.li8', 'privacy.s6.li9', 'privacy.s6.li10', 'privacy.s6.li11',
         ],
       },
       { kind: 'note', key: 'privacy.s6.note' },

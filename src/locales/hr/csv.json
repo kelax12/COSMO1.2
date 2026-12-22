@@ -13,7 +13,8 @@
     "lists": "cosmo-popisi",
     "taskDependencies": "cosmo-ovisnosti",
     "krCompletions": "cosmo-okr-povijest",
-    "orgRoles": "cosmo-uloge"
+    "orgRoles": "cosmo-uloge",
+    "orgAbsences": "cosmo-odsutnosti"
   },
   "col": {
     "id": "ID",

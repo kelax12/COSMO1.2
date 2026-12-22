@@ -258,5 +258,11 @@
     "labels": "Oznake: {{list}}",
     "originalDue": "Izvorni rok: {{value}}",
     "empty": "U ovim datotekama nema zadataka za uvoz."
+  },
+  "lot9Absences": {
+    "label": "Odsutnosti u organizaciji",
+    "exported": "Izvezeno odsutnosti: {{count}}",
+    "allCount": "Stavki: {{count}}, u 11 CSV datoteka",
+    "allFiles": "Jedanaest CSV datoteka: zadaci, ovisnosti zadataka, navike, kalendar, OKR, povijest ključnih rezultata, uloge u organizaciji, odsutnosti u organizaciji, kategorije, popisi, profil"
   }
 }

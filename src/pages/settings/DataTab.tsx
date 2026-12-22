@@ -13,6 +13,7 @@ import { useCategories } from '@/modules/categories';
 import { useLists } from '@/modules/lists';
 import { useKRCompletionsExport } from '@/modules/kr-completions';
 import { useMyOrgRoleAssignments } from '@/modules/organizations/roles.queries';
+import { useMyAbsences } from '@/modules/org-absences';
 import { useAuth } from '@/modules/auth/AuthContext';
 import {
   exportTasksCSV,
@@ -25,6 +26,7 @@ import {
   exportProfileCSV,
   exportKRCompletionsCSV,
   exportOrgRolesCSV,
+  exportOrgAbsencesCSV,
   exportAllCSV,
 } from '@/lib/csv-export';
 import { toast } from '@/lib/toast';
@@ -61,6 +63,7 @@ export function DataTab() {
   // reçus dans une organisation : déclarés non exportés.
   const { data: krCompletions = [] } = useKRCompletionsExport();
   const { data: orgRoles = [] } = useMyOrgRoleAssignments();
+  const { data: orgAbsences = [] } = useMyAbsences();
   const { user } = useAuth();
   const localizedPath = useLocalizedPath();
   const [importOpen, setImportOpen] = useState(false);
@@ -88,17 +91,18 @@ export function DataTab() {
     { label: t('data.lists'), icon: FileSpreadsheet, count: lists.length, run: () => { exportListsCSV(lists); toast.success(t('data.listsExported', { count: lists.length })); } },
     { label: t('data.krCompletions'), icon: FileSpreadsheet, count: krCompletions.length, run: () => { exportKRCompletionsCSV(krCompletions); toast.success(t('data.krCompletionsExported', { count: krCompletions.length })); } },
     { label: t('data.orgRoles'), icon: FileSpreadsheet, count: orgRoles.length, run: () => { exportOrgRolesCSV(orgRoles); toast.success(t('data.orgRolesExported', { count: orgRoles.length })); } },
+    { label: t('lot9Absences.label'), icon: FileSpreadsheet, count: orgAbsences.length, run: () => { exportOrgAbsencesCSV(orgAbsences); toast.success(t('lot9Absences.exported', { count: orgAbsences.length })); } },
     { label: t('data.profile'), icon: FileSpreadsheet, count: 1, run: () => { exportProfileCSV(profile); toast.success(t('data.profileExported')); } },
   ];
 
   const handleExportAll = async () => {
     const [tasks, allEvents, allHabits] = await Promise.all([loadAllTasks(), loadAllEvents(), loadAllHabits()]);
-    exportAllCSV({ tasks, taskDependencies, habits: allHabits, events: allEvents, okrs, categories, lists, krCompletions, orgRoles, profile });
+    exportAllCSV({ tasks, taskDependencies, habits: allHabits, events: allEvents, okrs, categories, lists, krCompletions, orgRoles, orgAbsences, profile });
     toast.success(t('data.exportingAll'), {
-      description: t('data.exportingAllHint', {
+      description: t('lot9Absences.allCount', {
         count:
           tasks.length + taskDependencies.length + allHabits.length + allEvents.length + okrs.length
-          + categories.length + lists.length + krCompletions.length + orgRoles.length,
+          + categories.length + lists.length + krCompletions.length + orgRoles.length + orgAbsences.length,
       }),
     });
   };
@@ -139,7 +143,7 @@ export function DataTab() {
             {t('data.exportAll')}
           </div>
           <p className="text-sm text-[rgb(var(--color-text-secondary))] mt-0.5">
-            {t('data.exportAllHint')}
+            {t('lot9Absences.allFiles')}
           </p>
         </div>
       </button>

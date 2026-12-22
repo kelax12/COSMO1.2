@@ -13,7 +13,8 @@
     "lists": "cosmo-listes",
     "taskDependencies": "cosmo-dependances",
     "krCompletions": "cosmo-okr-historique",
-    "orgRoles": "cosmo-roles"
+    "orgRoles": "cosmo-roles",
+    "orgAbsences": "cosmo-absences"
   },
   "col": {
     "id": "ID",

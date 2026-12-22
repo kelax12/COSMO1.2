@@ -25,7 +25,8 @@
       "li8": "**Pozivnice e-poštom:** kad vas član organizacije pozove, vaša se e-adresa koristi za slanje poveznice za pozivnicu u ime te organizacije. Neprihvaćena poveznica istječe nakon 7 dana i briše se 30 dana kasnije",
       "p4": "**Podrijetlo vaše registracije:** ako to prihvatite u natpisu, Cosmo 30 dana u lokalnoj pohrani vašeg preglednika pamti kanal koji vas je doveo (parametar „ref“ ili „utm“ poveznice kampanje ili „demo“), a zatim ga bilježi na vaš račun ako ga stvorite. Služi samo da bismo znali koji kanali donose registracije. Bez vaše privole ništa se ne pohranjuje niti bilježi.",
       "p5": "**Isprobavanje dema:** ako to prihvatite, pri pokretanju dema pohranjuje se nasumični identifikator uređaja i posjet se broji. Ako zatim s istog uređaja stvorite račun, posjet se povezuje s vašim računom kako bismo izmjerili koliko isprobavanja završi registracijom. Bez vaše privole demo radi jednako i ništa se ne broji.",
-      "li9": "**Društveni profil:** korisničko ime (`@korisnicko_ime`), prekidač „Javni profil” (isključen prema zadanim postavkama) i postavka vidljivosti svake stavke (Privatno, Prijatelji ili Javno, prema zadanim postavkama Privatno). Ako svoj profil učinite javnim, ono što postavite na Javno (navike, ciljevi, zadaci, tjedna statistika, odrađeno vrijeme) može pročitati bilo tko na adresi `thecosmo.app/@korisnicko_ime` i mogu ga indeksirati tražilice; pregled poveznice na vaš profil prikazuje samo vaše ime, avatar i korisničko ime. Ako prijavite profil, čuvamo odabrani razlog, prijavljeni profil i vaš račun"
+      "li9": "**Društveni profil:** korisničko ime (`@korisnicko_ime`), prekidač „Javni profil” (isključen prema zadanim postavkama) i postavka vidljivosti svake stavke (Privatno, Prijatelji ili Javno, prema zadanim postavkama Privatno). Ako svoj profil učinite javnim, ono što postavite na Javno (navike, ciljevi, zadaci, tjedna statistika, odrađeno vrijeme) može pročitati bilo tko na adresi `thecosmo.app/@korisnicko_ime` i mogu ga indeksirati tražilice; pregled poveznice na vaš profil prikazuje samo vaše ime, avatar i korisničko ime. Ako prijavite profil, čuvamo odabrani razlog, prijavljeni profil i vaš račun",
+      "li10": "**Odsutnosti u organizaciji:** datumi početka i završetka koje unesete vi ili administrator vaše organizacije. Vidljivi su članovima te organizacije. Razlog se nikad ne traži niti pohranjuje"
     },
     "s3": {
       "title": "3. Načini autentifikacije",
@@ -65,7 +66,8 @@
       "li7": "**Podrijetlo registracije** (samo ako ste prihvatili): čuva se na vašem profilu dok račun postoji",
       "li8": "**Prijave grešaka**: primljene e-poruke čuvaju se najviše 12 mjeseci nakon obrade",
       "li9": "**Sigurnosne kopije baze**: šifrirane, čuvaju se 30 dana, a zatim se automatski zamjenjuju",
-      "li10": "**Prijave profila**: čuvaju se do obrade, zatim još **1 godinu**, a brišu se zajedno s računom autora ili prijavljenog profila"
+      "li10": "**Prijave profila**: čuvaju se do obrade, zatim još **1 godinu**, a brišu se zajedno s računom autora ili prijavljenog profila",
+      "li11": "**Odsutnosti u organizaciji**: brišu se 30 dana nakon datuma završetka ili čim napustite organizaciju"
     },
     "s7": {
       "title": "7. Dijeljenje podataka",

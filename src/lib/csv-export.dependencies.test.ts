@@ -92,6 +92,7 @@ describe('export des dépendances entre tâches (mig. 132)', () => {
       lists: [],
       krCompletions: [],
       orgRoles: [],
+      orgAbsences: [],
       profile: { id: 'u1', name: 'A', email: 'a@example.com' },
     });
     vi.runAllTimers();
