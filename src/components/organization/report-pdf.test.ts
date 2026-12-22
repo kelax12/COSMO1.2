@@ -150,6 +150,23 @@ describe('downloadReportPdf', () => {
     expect(calls.texts).toContain(`Page ${calls.pages}/${calls.pages}`);
   });
 
+  it('écrit « Ce qui coince » avec les mêmes lignes que l’écran', async () => {
+    const model = baseModel();
+    model.stuck = {
+      title: 'Ce qui coince',
+      note: 'En ce moment',
+      warning: null,
+      blocks: [{
+        title: 'Tâches bloquées', value: '1', detail: null,
+        items: [{ text: 'Audit', meta: 'depuis 3 j' }], more: 'et 2 autres',
+      }],
+    };
+    await downloadReportPdf(model);
+    for (const expected of ['Ce qui coince', 'En ce moment', 'Tâches bloquées', 'Audit (depuis 3 j)', 'et 2 autres']) {
+      expect(calls.texts).toContain(expected);
+    }
+  });
+
   it('sans résumé, ni équipes, ni personnes : le document reste valide', async () => {
     const model = baseModel();
     model.summary = [];

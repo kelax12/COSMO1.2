@@ -13,6 +13,7 @@ import {
   session, fakeAuth, ORG_ID, MEMBER_ID,
 } from '@/test/org-ui-harness';
 import type { OrgMember } from '@/modules/organizations';
+import { addDays, normalizePayload, toDayKey } from '@/modules/org-reports';
 
 vi.mock('@/modules/auth/AuthContext', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/modules/auth/AuthContext')>()),
@@ -110,6 +111,24 @@ describe('OrgReportsSection, états de la période', () => {
     expect(screen.getByText('Résultat clé Beta')).toBeTruthy();
     expect(screen.getAllByText('Réunion Delta').length).toBeGreaterThan(0);
     expect(screen.queryByText(t.t('reports.noReportYet'))).toBeNull();
+    // Une semaine qui a quelque chose reste la semaine en cours.
+    expect(screen.queryByText(t.t('lot12Reports.openedPrevious'))).toBeNull();
+  });
+
+  it('compare à la période précédente et montre ce qui coince', async () => {
+    reports.getReports.mockImplementation(async (_org, _scope, from: string, to: string) => {
+      const out = [];
+      for (let day = from; day <= to; day = addDays(day, 1)) {
+        if (day < toDayKey(new Date())) out.push({ day, payload: normalizePayload({}) });
+      }
+      return out;
+    });
+    renderReports();
+    fireEvent.click(await screen.findByRole('button', { name: t.t('reports.periodMonth') }, { timeout: 8000 }));
+
+    expect(await screen.findByText(t.t('lot12Reports.stuckTitle'), {}, { timeout: 8000 })).toBeTruthy();
+    expect(await screen.findByText(t.t('lot12Reports.blockedTitle'), {}, { timeout: 8000 })).toBeTruthy();
+    expect((await screen.findAllByText(new RegExp(t.t('lot12Reports.refMonth')))).length).toBeGreaterThan(0);
   });
 });
 
@@ -127,14 +146,27 @@ describe('OrgReportsSection, période et périmètre', () => {
     expect(screen.queryByRole('button', { name: t.t('reports.prev') })).toBeNull();
   });
 
+  const nextButton = () => screen.getByRole('button', { name: t.t('reports.next') }) as HTMLButtonElement;
+
+  it('semaine en cours vide : ouvre sur la dernière semaine complète, le dit, et laisse revenir', async () => {
+    renderReports();
+
+    expect(await screen.findByText(t.t('lot12Reports.openedPrevious'), {}, { timeout: 8000 })).toBeTruthy();
+    expect(nextButton().disabled).toBe(false);
+
+    fireEvent.click(nextButton());
+    await waitFor(() => expect(nextButton().disabled).toBe(true));
+    expect(screen.queryByText(t.t('lot12Reports.openedPrevious'))).toBeNull();
+  });
+
   it('recule d’une période puis ré-avance : « suivante » est grisée sur la dernière période', async () => {
     renderReports();
     await screen.findByText(t.t('reports.noReportYet'), {}, { timeout: 8000 });
+    fireEvent.click(screen.getByRole('button', { name: t.t('reports.periodDay') }));
 
-    const next = screen.getByRole('button', { name: t.t('reports.next') }) as HTMLButtonElement;
-    expect(next.disabled).toBe(true);
+    await waitFor(() => expect(nextButton().disabled).toBe(true));
     fireEvent.click(screen.getByRole('button', { name: t.t('reports.prev') }));
-    await waitFor(() => expect((screen.getByRole('button', { name: t.t('reports.next') }) as HTMLButtonElement).disabled).toBe(false));
+    await waitFor(() => expect(nextButton().disabled).toBe(false));
   });
 
   it('refuse l’accès à un membre sans droit de rapport', async () => {

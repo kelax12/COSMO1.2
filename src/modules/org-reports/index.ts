@@ -34,3 +34,25 @@ export {
 } from './aggregate';
 export { eventMinutes } from './insights';
 export { useActivityReports } from './hooks';
+export {
+  comparePeriods,
+  comparisonWindows,
+  previousBounds,
+  daysBetween,
+  type DayRange,
+  type Delta,
+  type PeriodComparison,
+  type ComparisonWindows,
+} from './compare';
+export {
+  IDLE_DAYS,
+  median,
+  lateness,
+  openTasksInScope,
+  blockedTasks,
+  pendingValidations,
+  idleTasks,
+  type Lateness,
+  type StuckItem,
+  type Journal,
+} from './stuck';
