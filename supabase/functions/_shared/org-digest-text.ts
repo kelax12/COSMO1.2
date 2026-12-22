@@ -398,9 +398,10 @@ export function composeDigest(input: DigestInput): OrgMail {
   const info = items.filter((i) => !isAction(i))
   const blocks = []
   if (actions.length > 0) {
-    blocks.push({ sections: [{ heading: t.waiting, lines: actionLines(actions, input) }] })
+    blocks.push({ label: t.waiting, sections: [{ heading: '', lines: actionLines(actions, input) }] })
   }
-  if (info.length > 0) blocks.push({ label: t.info, sections: infoSections(info, input) })
+  // Sans demande au-dessus, « Pour information » n'oppose rien : pas de bandeau.
+  if (info.length > 0) blocks.push({ label: actions.length > 0 ? t.info : undefined, sections: infoSections(info, input) })
   const subject = digestSubject(input)
   return renderOrgMail({
     lang: locale,

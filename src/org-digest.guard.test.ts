@@ -53,8 +53,8 @@ describe('K4 : « Attend votre réponse » puis « Pour information »', () => {
   const mail = composeDigest(input([item(), review, mention]));
 
   it('les demandes d abord, avec leur bouton', () => {
-    expect(mail.text.indexOf('Attend votre réponse')).toBeGreaterThan(-1);
-    expect(mail.text.indexOf('Attend votre réponse')).toBeLessThan(mail.text.indexOf('POUR INFORMATION'));
+    expect(mail.text.indexOf('ATTEND VOTRE RÉPONSE')).toBeGreaterThan(-1);
+    expect(mail.text.indexOf('ATTEND VOTRE RÉPONSE')).toBeLessThan(mail.text.indexOf('POUR INFORMATION'));
     expect(mail.text).toContain('- Marie demande votre validation · Maquettes · Site');
     expect(mail.text).toContain('Valider : https://thecosmo.app/entreprise/tasks?task=t2');
     expect(mail.text).toContain('Répondre : https://thecosmo.app/entreprise/tasks?task=t3');
@@ -63,7 +63,7 @@ describe('K4 : « Attend votre réponse » puis « Pour information »', () => {
 
   it('sans demande, pas de bandeau « Attend » ; une mention illisible reste une information', () => {
     const only = composeDigest(input([item({ kind: 'mention', task: null, project: null })]));
-    expect(only.text).not.toContain('Attend votre réponse');
+    expect(only.text).not.toMatch(/attend votre réponse|pour information/i);
     expect(only.text).toContain('- Vous avez été mentionné · Par Marie');
   });
 

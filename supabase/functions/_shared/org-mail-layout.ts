@@ -72,7 +72,7 @@ function renderText(c: OrgMailContent): string {
     if (b.label) out.push(b.label.toUpperCase(), '')
     for (const s of b.sections) {
       const url = safe(s.headingHref)
-      out.push(url ? `${s.heading} : ${url}` : s.heading)
+      if (s.heading) out.push(url ? `${s.heading} : ${url}` : s.heading)
       for (const l of s.lines) {
         const parts = [l.title, l.status?.label, l.detail].filter(Boolean).join(' · ')
         const link = safe(l.action?.href) ?? safe(l.href)
@@ -117,7 +117,7 @@ export function renderOrgMail(c: OrgMailContent): OrgMail {
       : ''
     const sections = b.sections.map((s) =>
       `<tr><td style="padding:14px 24px 0"><div style="border-top:1px solid ${LINE};padding-top:12px">`
-      + `<h3 style="margin:0;font-size:14px;font-weight:600">${anchor(s.headingHref, s.heading, `color:${s.headingHref ? LINK : INK};text-decoration:none`)}</h3>`
+      + (s.heading ? `<h3 style="margin:0;font-size:14px;font-weight:600">${anchor(s.headingHref, s.heading, `color:${s.headingHref ? LINK : INK};text-decoration:none`)}</h3>` : '')
       + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${s.lines.map(renderLine).join('')}</table>`
       + `</div></td></tr>`,
     ).join('')
