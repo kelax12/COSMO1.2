@@ -1,7 +1,7 @@
 # Fonctions écrites, pas encore en service
 
 > **Quand lire** : au moment d'activer le point du lundi et les rapports programmés.
-> **Fait foi** : le code. Ce dossier n'est ni déployé, ni compté, ni appelé ; ses imports `../_shared/` valent après le déplacement. Les règles pures qu'il utilise sont déjà dans `supabase/functions/_shared/` (`org-schedule`, `org-monday`, `org-report-mail`), testées par `src/org-scheduled-mail.guard.test.ts`.
+> **Fait foi** : le code. Ce dossier n'est ni déployé, ni compté, ni appelé ; ses imports `../_shared/` valent après le déplacement. Les règles pures qu'il utilise sont déjà dans `supabase/functions/_shared/` (`org-schedule`, `org-monday`, `org-report-mail`), testées par `src/org-scheduled-mail.test.ts`.
 
 ## Mettre en service, dans cet ordre
 

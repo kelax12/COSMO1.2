@@ -1,6 +1,6 @@
 // ═══════════════════════════════════════════════════════════════════
 // Le point du lundi d'un administrateur : chiffres, puis texte (K1).
-// Module PUR : exécuté par vitest (`src/org-scheduled-mail.guard.test.ts`).
+// Module PUR : exécuté par vitest (`src/org-scheduled-mail.test.ts`).
 // ═══════════════════════════════════════════════════════════════════
 //
 // 🔴 Les règles de chiffres sont celles de l'application, recopiées parce

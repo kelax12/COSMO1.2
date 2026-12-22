@@ -1,11 +1,10 @@
 // ═══════════════════════════════════════════════════════════════════
 // E-mails programmés (K1 lundi, J3 rapport) : horaire, chiffres, droits,
 // texte, désinscription. Les points d'entrée attendent dans
-// `supabase/functions-differees/` : leurs refus sont vérifiés sur la source.
+// `supabase/functions-differees/` : leurs refus sont vérifiés sur la source par
+// `org-edge-functions.guard.test.ts`.
 // ═══════════════════════════════════════════════════════════════════
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { isProjectAtRisk as appIsProjectAtRisk } from './components/organization/project-risk.helpers';
 import { loadPercent as appLoadPercent, weekLoad } from './components/organization/my-work.helpers';
 import type { TeamTask } from './modules/team-projects';
@@ -17,7 +16,6 @@ import {
 import { canReceiveReport, composeReport, summarizeReport, type ReportDay } from '../supabase/functions/_shared/org-report-mail';
 import unsubscribe from '../supabase/functions-differees/vercel-unsubscribe';
 
-const read = (p: string) => readFileSync(join(process.cwd(), p), 'utf8');
 const PARIS = 'Europe/Paris';
 const at = (iso: string) => Date.parse(iso);
 
@@ -165,7 +163,7 @@ describe('J3 : rapport programmé', () => {
   });
 });
 
-describe('désinscription et non-activation', () => {
+describe('désinscription', () => {
   const url = 'https://thecosmo.app/api/unsubscribe';
   const token = '8b1f0b7e-2c2a-4a55-9d0f-3a0a7f6f9c11';
 
@@ -181,19 +179,5 @@ describe('désinscription et non-activation', () => {
   it('sans adresse de base, le POST échoue et le dit : jamais un faux succès', async () => {
     const res = await unsubscribe(new Request(`${url}?token=${token}`, { method: 'POST' }));
     expect(res.status).toBe(503);
-  });
-
-  it('l envoi échoue fermé, réserve la période AVANT d envoyer et la rend en cas de refus', () => {
-    const src = read('supabase/functions-differees/org-scheduled-mail/index.ts');
-    expect(src).toMatch(/if \(!CRON_SECRET\)[\s\S]{0,200}503/);
-    expect(src).toContain("req.headers.get('x-cron-secret') !== CRON_SECRET");
-    expect(src.indexOf("from('org_mail_sends').insert")).toBeLessThan(src.indexOf('await fetch('));
-    expect(src).toContain('if (!delivered) await release()');
-    expect(src).toContain('List-Unsubscribe=One-Click');
-  });
-
-  it('les migrations restent hors de toute base rejouée', () => {
-    expect(read('supabase/migration-differee/280_org_mail_subscriptions.sql')).toContain('unsubscribe_token UUID NOT NULL DEFAULT gen_random_uuid()');
-    expect(read('supabase/schema.sql')).not.toContain('org_mail_subscriptions');
   });
 });

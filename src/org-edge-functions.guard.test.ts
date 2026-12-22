@@ -8,6 +8,7 @@
 // ═══════════════════════════════════════════════════════════════════
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import {
   slackText, slackEscape, txtMatches, webhookHostOf, ipIsPublic, addressesArePublic,
@@ -95,5 +96,33 @@ describe('verify-org-domain', () => {
   it('une lecture qui décide d une autorisation ne se devine pas : 503', () => {
     expect(verify).toMatch(/memberError\) return json\(\{ error: 'lookup_failed' \}, 503/);
     expect(verify).toMatch(/'23505'[\s\S]{0,80}domain_taken/);
+  });
+});
+
+describe('e-mails d activité : droits recopiés du SQL (`_shared/org-mail-access.ts`)', () => {
+  it('témoin : la règle SQL recopiée n a pas changé', () => {
+    // Si ce test rougit, `my_team_project_ids` a changé : reporter tout
+    // RÉTRÉCISSEMENT dans `_shared/org-mail-access.ts`, puis mettre l'empreinte à jour.
+    const schema = readFileSync(join(process.cwd(), 'supabase/schema.sql'), 'utf8').replace(/\r/g, '');
+    const start = schema.indexOf('CREATE FUNCTION public.my_team_project_ids(');
+    const body = schema.slice(start, schema.indexOf('$$;', start)).replace(/\s+/g, ' ').trim();
+    expect(start).toBeGreaterThan(0);
+    expect(createHash('sha256').update(body).digest('hex')).toBe('46f77fd4fcff80ab324215abd82556c03c54cf491044c160eb989b2b5002432a');
+  });
+});
+
+describe('e-mails programmés (écrits, non activés)', () => {
+  it('l envoi échoue fermé, réserve la période AVANT d envoyer et la rend en cas de refus', () => {
+    const src = read('supabase/functions-differees/org-scheduled-mail/index.ts');
+    expect(src).toMatch(/if \(!CRON_SECRET\)[\s\S]{0,200}503/);
+    expect(src).toContain("req.headers.get('x-cron-secret') !== CRON_SECRET");
+    expect(src.indexOf("from('org_mail_sends').insert")).toBeLessThan(src.indexOf('await fetch('));
+    expect(src).toContain('if (!delivered) await release()');
+    expect(src).toContain('List-Unsubscribe=One-Click');
+  });
+
+  it('les migrations restent hors de toute base rejouée', () => {
+    expect(read('supabase/migration-differee/280_org_mail_subscriptions.sql')).toContain('unsubscribe_token UUID NOT NULL DEFAULT gen_random_uuid()');
+    expect(read('supabase/schema.sql')).not.toContain('org_mail_subscriptions');
   });
 });

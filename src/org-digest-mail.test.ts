@@ -3,9 +3,6 @@
 // l'envoi (`_shared/org-digest-*`, `org-mail-*`, modules purs exécutés ici).
 // ═══════════════════════════════════════════════════════════════════
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { createHash } from 'node:crypto';
 import { buildOrgLink } from './components/organization/deep-link.helpers';
 import {
   composeDigest, digestSubject, digestTime, projectUrl, taskUrl, toDigestLocale,
@@ -148,16 +145,6 @@ describe('droits au moment de l envoi', () => {
   it('sans équipe : le projet ouvert seulement', () => {
     const s = { ...snapshot, teamMembers: [], projectMembers: [] };
     expect([...readableProjectIds('dev', s, NOW)]).toEqual(['open']);
-  });
-
-  it('témoin : la règle SQL recopiée n a pas changé', () => {
-    // Si ce test rougit, `my_team_project_ids` a changé : reporter tout
-    // RÉTRÉCISSEMENT dans `_shared/org-mail-access.ts`, puis mettre l'empreinte à jour.
-    const schema = readFileSync(join(process.cwd(), 'supabase/schema.sql'), 'utf8').replace(/\r/g, '');
-    const start = schema.indexOf('CREATE FUNCTION public.my_team_project_ids(');
-    const body = schema.slice(start, schema.indexOf('$$;', start)).replace(/\s+/g, ' ').trim();
-    expect(start).toBeGreaterThan(0);
-    expect(createHash('sha256').update(body).digest('hex')).toBe('46f77fd4fcff80ab324215abd82556c03c54cf491044c160eb989b2b5002432a');
   });
 });
 

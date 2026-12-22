@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════════════════════════════
 // Composition du courriel `org-digest`, dans la LANGUE et le FUSEAU réglés
 // par l'organisation (mig. 195, `hr` admis par la mig. 263). Module PUR :
-// testé par vitest (`src/org-digest.guard.test.ts`).
+// testé par vitest (`src/org-digest-mail.test.ts`).
 // ═══════════════════════════════════════════════════════════════════
 //
 // Deux familles : « Attend votre réponse » (mention, validation demandée),

@@ -1,6 +1,6 @@
 // ═══════════════════════════════════════════════════════════════════
 // Quand un e-mail programmé est dû, dans le fuseau de l'organisation.
-// Module PUR : exécuté par vitest (`src/org-scheduled-mail.guard.test.ts`).
+// Module PUR : exécuté par vitest (`src/org-scheduled-mail.test.ts`).
 // ═══════════════════════════════════════════════════════════════════
 //
 // La fenêtre se juge en heure LOCALE : 7 h 30 reste 7 h 30 de part et d'autre

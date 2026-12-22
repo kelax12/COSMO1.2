@@ -1,6 +1,6 @@
 // ═══════════════════════════════════════════════════════════════════
 // Ce qu'un destinataire d'e-mail a le DROIT de lire, au moment de l'envoi.
-// Module PUR : exécuté par vitest (`src/org-mail-access.guard.test.ts`).
+// Module PUR : exécuté par vitest (`src/org-digest-mail.test.ts`).
 // ═══════════════════════════════════════════════════════════════════
 //
 // Les fonctions lisent en service_role : ni la RLS ni `auth.uid()` ne les
@@ -11,7 +11,7 @@
 // subordonnés » n'est pas reprise. Une erreur dans ce sens retire un nom d'un
 // e-mail ; l'erreur inverse le divulguerait. Une règle élargie en base ne
 // casse donc rien ; une règle RÉTRÉCIE doit être reportée ici (le témoin
-// compare le corps de la fonction SQL).
+// de `org-edge-functions.guard.test.ts` compare le corps SQL).
 
 import { membershipIsActive, type MembershipState } from './org-membership.ts'
 
