@@ -1751,6 +1751,8 @@
     "delayTitle": "Median delay over the period",
     "delayDetail_one": "{{count}} late task out of {{dated}} completed with a due date",
     "delayDetail_other": "{{count}} late tasks out of {{dated}} completed with a due date",
+    "daysMore": "{{value}} d more than",
+    "daysLess": "{{value}} d less than",
     "noDelay": "No task completed late.",
     "blockedTitle": "Blocked tasks",
     "validationTitle": "Awaiting approval",

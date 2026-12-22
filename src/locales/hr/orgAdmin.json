@@ -1854,6 +1854,8 @@
     "delayDetail_one": "{{count}} zadatak kasni od {{dated}} dovršenih s rokom",
     "delayDetail_few": "{{count}} zadatka kasne od {{dated}} dovršenih s rokom",
     "delayDetail_other": "{{count}} zadataka kasni od {{dated}} dovršenih s rokom",
+    "daysMore": "{{value}} d više nego",
+    "daysLess": "{{value}} d manje nego",
     "noDelay": "Nijedan zadatak nije dovršen sa zakašnjenjem.",
     "blockedTitle": "Blokirani zadaci",
     "validationTitle": "Čeka odobrenje",

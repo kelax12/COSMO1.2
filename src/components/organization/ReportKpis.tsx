@@ -30,7 +30,7 @@ const ReportKpis = ({ tr, kind, kpis, comparison, reading }: ReportKpisProps) =>
           <div className={`text-xs ${muted}`}>{k.label}</div>
           <div className={`text-2xl font-bold tabular-nums ${primary}`}>{k.value}</div>
           {k.change && comparison && (
-            <div className={`text-xs mt-0.5 ${muted}`}>{deltaText(tr, kind, comparison, k.change)}</div>
+            <div className={`text-xs mt-0.5 first-letter:uppercase ${muted}`}>{deltaText(tr, kind, comparison, k.change)}</div>
           )}
         </div>
       ))}

@@ -37,6 +37,14 @@ export const deltaText = (tr: Tr, kind: ReportPeriodKind, cmp: PeriodComparison,
   return `${change} ${reference(tr, kind, cmp.windows.days)}`;
 };
 
+/** « 1 j de plus que la semaine précédente » : un écart en jours, pas en tâches. */
+const delayChangeText = (tr: Tr, kind: ReportPeriodKind, cmp: PeriodComparison, d: Delta): string => {
+  const change = d.delta > 0 ? tr.t('lot12Reports.daysMore', { value: num(tr, d.delta) })
+    : d.delta < 0 ? tr.t('lot12Reports.daysLess', { value: num(tr, -d.delta) })
+      : tr.t('lot12Reports.same');
+  return `${change} ${reference(tr, kind, cmp.windows.days)}`;
+};
+
 /** Ce qui rend la comparaison lisible quand la période n'est pas finie. */
 const windowNote = (tr: Tr, kind: ReportPeriodKind, cmp: PeriodComparison, today: string): string | null => {
   if (kind === 'day') return cmp.windows.current.to === today ? tr.t('lot12Reports.dayRunning') : null;
@@ -115,7 +123,7 @@ export const stuckBlocks = (
       ? tr.t('lot12Reports.noDelay')
       : [
           tr.tp('lot12Reports.delayDetail', current.late, { dated: current.dated }),
-          change ? `${deltaText(tr, kind, comparison!, change)}` : null,
+          change && comparison ? delayChangeText(tr, kind, comparison, change) : null,
         ].filter(Boolean).join(' · ');
     blocks.push({
       key: 'delay',

@@ -1854,6 +1854,8 @@
     "delayDetail_one": "{{count}} tâche en retard sur {{dated}} terminées avec échéance",
     "delayDetail_many": "{{count}} tâches en retard sur {{dated}} terminées avec échéance",
     "delayDetail_other": "{{count}} tâches en retard sur {{dated}} terminées avec échéance",
+    "daysMore": "{{value}} j de plus que",
+    "daysLess": "{{value}} j de moins que",
     "noDelay": "Aucune tâche terminée en retard.",
     "blockedTitle": "Tâches bloquées",
     "validationTitle": "Validations en attente",
