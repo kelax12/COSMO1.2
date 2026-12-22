@@ -6,7 +6,7 @@
 - **Titre** : absences d'un membre et relais de son travail
 - **Auteur** et **date** : Axel avec Claude, 2026-12-22
 - **Estimation** : 6 jours, à la louche, contrôle des écrans et preuve SQL compris
-- **Statut** : proposée
+- **Statut** : proposée (D1 à D5 acceptées par Axel le 2026-12-22, D6 refusée)
 
 ## 1. Problème
 
@@ -33,12 +33,16 @@ Elles ne montrent pas : le mobile, la modification et la suppression d'une absen
 
 ## 5. Mesure d'activation
 
+> Refusée par Axel (D6), à remplacer ou à retirer. Le texte ci-dessous n'engage plus rien.
+
 - **Action clé** : déclarer une absence.
 - **Part visée** : 30 % des organisations actives d'au moins 3 membres ont une absence déclarée.
 - **Comment c'est mesuré** : comptage dans `org_absences` lancé par Axel, sans script tiers (ADR 0007). La purge à 30 jours limite la lecture aux absences récentes ou à venir. Le nombre de relais validés n'est pas mesuré : il faudrait stocker une donnée de plus.
 - **Date de lecture** : 2027-04-30, à condition que le lot soit en production avant fin février.
 
 ## 6. Critère d'abandon
+
+> Refusé par Axel (D6), même remarque.
 
 - **Seuil** : moins de 10 % à la date de lecture. Avec moins de 5 organisations concernées, le pourcentage ne dit rien : Axel décide sur retours directs.
 - **Ce que le retrait emporte** : `src/modules/org-absences/`, `src/components/organization/absences/`, la table, ses fonctions et sa purge (nouvelle migration), les clés `lot9Absences`, l'export et les lignes RGPD.
@@ -206,7 +210,7 @@ Motif, solde de congés, validation d'une absence, demi-journées, jours férié
 
 ## Décision et suite
 
-Décisions attendues d'Axel, chacune avec la recommandation :
+Réponse d'Axel le 2026-12-22 : **D1 à D5 acceptées** telles que recommandées, **D6 refusée**.
 
 | # | Question | Recommandation |
 |---|---|---|
@@ -217,4 +221,4 @@ Décisions attendues d'Axel, chacune avec la recommandation :
 | D5 | Prévenir la personne à qui l'on confie un projet ? | Oui, par un nouveau type de notification, valable partout dans l'app. |
 | D6 | Mesure : 30 % visés, retrait sous 10 %, lecture le 2027-04-30 ? | Oui. |
 
-Go ou no-go : à remplir par Axel.
+Reste à trancher : ce qui remplace la D6 (rubriques 5 et 6). L'ADR 0013 demande qu'elles soient réglées avant le premier commit de code.
