@@ -21,6 +21,7 @@
 // ═══════════════════════════════════════════════════════════════════
 import type {
   TeamProject,
+  TeamProjectHealthPoint,
   TeamTask,
   TeamTaskStatus,
   TeamTaskComment,
@@ -31,6 +32,8 @@ import type {
   TeamProjectDependency,
 } from './types';
 import { DEMO_USER_ID } from './constants';
+import type { SeedText } from '@/lib/seed-i18n';
+import type { TeamProjectMessage } from './messages.repository';
 
 export const DEMO_ORG_ID = 'org-demo-1';
 // Défini dans `./constants` (lu aussi par `messages.repository.ts`, hors démo).
@@ -87,6 +90,56 @@ export const DEMO_PROJECTS_EN: Record<string, Partial<TeamProject>> = {
   'tproj-4': { name: 'Acquisition campaign', description: 'Paid and organic acquisition: SEO, ads, partnerships and newsletter.' },
   'tproj-5': { name: 'Mobile app', description: 'First release of the iOS and Android app: sign-in, sync, notifications.' },
 };
+
+/** Une note de seed se traduit à la lecture (`seedText`). */
+type SeedHealthPoint = Omit<TeamProjectHealthPoint, 'note'> & { note: SeedText | null };
+
+// Points de santé (mig. 274). La santé affichée d'un projet est son dernier
+// point (`local.health.ts`). `tproj-5` n'en a aucun : l'état « Non déclarée » ;
+// `tproj-1` attend celui de la semaine ; `tproj-2` et `tproj-4` ont des
+// semaines sans point.
+export const DEMO_HEALTH_POINTS: SeedHealthPoint[] = [
+  {
+    id: 'hpoint-seed-1', projectId: 'tproj-1', health: 'on_track', authorId: DEMO_USER_ID, createdAt: iso(-22),
+    note: null,
+  },
+  {
+    id: 'hpoint-seed-2', projectId: 'tproj-1', health: 'on_track', authorId: DEMO_USER_ID, createdAt: iso(-15),
+    note: null,
+  },
+  {
+    id: 'hpoint-seed-3', projectId: 'tproj-1', health: 'at_risk', authorId: DEMO_USER_ID, createdAt: iso(-8),
+    note: { fr: 'L’intégration a pris une semaine de retard.', en: 'Integration is running a week late.', hr: 'Integracija kasni tjedan dana.' },
+  },
+  {
+    id: 'hpoint-seed-4', projectId: 'tproj-2', health: 'on_track', authorId: 'friend-2', createdAt: iso(-24),
+    note: null,
+  },
+  {
+    id: 'hpoint-seed-5', projectId: 'tproj-2', health: 'at_risk', authorId: 'friend-2', createdAt: iso(-10),
+    note: { fr: 'La démonstration dépend du nouveau site.', en: 'The demo depends on the new site.', hr: 'Demonstracija ovisi o novoj stranici.' },
+  },
+  {
+    id: 'hpoint-seed-6', projectId: 'tproj-2', health: 'off_track', authorId: 'friend-2', createdAt: iso(-3),
+    note: { fr: 'La date de lancement ne tient plus sans le site.', en: 'The launch date no longer holds without the site.', hr: 'Datum lansiranja više ne drži bez stranice.' },
+  },
+  {
+    id: 'hpoint-seed-7', projectId: 'tproj-3', health: 'on_track', authorId: 'friend-1', createdAt: iso(-12),
+    note: null,
+  },
+  {
+    id: 'hpoint-seed-8', projectId: 'tproj-3', health: 'on_track', authorId: 'friend-1', createdAt: iso(-2),
+    note: null,
+  },
+  {
+    id: 'hpoint-seed-9', projectId: 'tproj-4', health: 'at_risk', authorId: 'user-manon', createdAt: iso(-18),
+    note: { fr: 'Budget publicitaire pas encore validé.', en: 'Ad budget not approved yet.', hr: 'Proračun za oglase još nije odobren.' },
+  },
+  {
+    id: 'hpoint-seed-10', projectId: 'tproj-4', health: 'on_track', authorId: 'user-manon', createdAt: iso(-3),
+    note: null,
+  },
+];
 
 // Le lancement attend le nouveau site : `tproj-2` est BLOQUÉ par `tproj-1`.
 export const DEMO_PROJECT_DEPENDENCIES: TeamProjectDependency[] = [
@@ -273,6 +326,18 @@ export const DEMO_COMMENTS_EN: Record<string, Partial<TeamTaskComment>> = {
   'comment-seed-3': { body: 'The press schedule is locked in, budget still needs approval.' },
   'comment-seed-4': { body: 'I need your input on the schedule before Friday, can you take a look?' },
 };
+
+/** Discussion d'un projet (mig. 220) : deux messages que la personne n'a pas lus. */
+export const DEMO_PROJECT_MESSAGES: (Omit<TeamProjectMessage, 'body'> & { body: SeedText })[] = [
+  {
+    id: 'pmsg-seed-1', projectId: 'tproj-1', authorId: 'friend-1', createdAt: iso(-2),
+    body: { fr: 'Les maquettes de la page tarifs sont prêtes à relire.', en: 'The pricing page mockups are ready for review.', hr: 'Skice stranice s cijenama spremne su za pregled.' },
+  },
+  {
+    id: 'pmsg-seed-2', projectId: 'tproj-1', authorId: 'friend-2', createdAt: iso(-1),
+    body: { fr: 'Je les intègre jeudi si tout est validé.', en: 'I will build them on Thursday if everything is approved.', hr: 'Ugradit ću ih u četvrtak ako sve bude odobreno.' },
+  },
+];
 
 /**
  * Sous-tâches de démo (mig. 092).

@@ -11,6 +11,7 @@ import type { TeamProject, TeamProjectHealth } from '@/modules/team-projects';
 import type { OrgMember } from '@/modules/organizations';
 import { useT } from '@/i18n/useT';
 import ProjectCheckin from './ProjectCheckin';
+import ProjectHealthHistory from './ProjectHealthHistory';
 import type { ProjectFacts } from './project-attention.helpers';
 
 const PROJECT_HEALTH_META: Record<TeamProjectHealth, { dot: string; soft: string }> = {
@@ -37,12 +38,13 @@ interface ProjectHealthSectionProps {
   facts: ProjectFacts;
   /** Le point est-il déplié ? L'ouverture vient du bouton « Faire le point ». */
   editing: boolean;
+  focusOnOpen: boolean;
   onClose: () => void;
   /** Le responsable n'a pas fait son point cette semaine. */
   invited: boolean;
 }
 
-const ProjectHealthSection = ({ project, members, facts, editing, onClose, invited }: ProjectHealthSectionProps) => {
+const ProjectHealthSection = ({ project, members, facts, editing, focusOnOpen, onClose, invited }: ProjectHealthSectionProps) => {
   const { t: pf } = useT('portfolio');
   const author = project.healthUpdatedBy ? members.find((m) => m.userId === project.healthUpdatedBy) : undefined;
 
@@ -55,7 +57,7 @@ const ProjectHealthSection = ({ project, members, facts, editing, onClose, invit
       {editing ? (
         <>
           {invited && <p className="mb-2 text-sm text-[rgb(var(--color-text-secondary))]">{pf('attention.invite')}</p>}
-          <ProjectCheckin project={project} facts={facts} onClose={onClose} />
+          <ProjectCheckin project={project} facts={facts} onClose={onClose} focusOnOpen={focusOnOpen} />
         </>
       ) : project.health ? (
         <div className="space-y-1.5 text-sm">
@@ -75,6 +77,7 @@ const ProjectHealthSection = ({ project, members, facts, editing, onClose, invit
       ) : (
         <p className="text-xs text-[rgb(var(--color-text-muted))]">{pf('health.none')}</p>
       )}
+      <ProjectHealthHistory projectId={project.id} />
     </section>
   );
 };

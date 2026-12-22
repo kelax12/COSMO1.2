@@ -2,6 +2,7 @@
 // TEAM-OKRS MODULE - Repository Interface
 // ═══════════════════════════════════════════════════════════════════
 
+import type { ProjectHealth } from './execution.types';
 import type {
   TeamOKR,
   CreateTeamOKRInput,
@@ -15,6 +16,8 @@ export interface ITeamOKRsRepository {
   getAll(orgId: string): Promise<TeamOKR[]>;
   create(orgId: string, input: CreateTeamOKRInput): Promise<TeamOKR>;
   update(okrId: string, input: UpdateTeamOKRInput): Promise<void>;
+  /** Déclare la santé (mig. 273) : même droit que `update`. La date vient du serveur. */
+  setHealth(okrId: string, health: ProjectHealth): Promise<void>;
   /**
    * Met l'objectif à la CORBEILLE (mig. 193), jamais un DELETE : ses KR, points
    * d'étape et liens de projets disparaissent avec lui et reviennent avec

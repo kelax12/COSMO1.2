@@ -1,7 +1,7 @@
 // Cellules d'une ligne du portefeuille.
 
 import { format, parseISO } from 'date-fns';
-import { Link2 } from 'lucide-react';
+import { ChevronDown, Link2 } from 'lucide-react';
 import { getDateLocale } from '@/i18n/format';
 import type { OrgTeam } from '@/modules/org-teams';
 import type { TeamProject } from '@/modules/team-projects';
@@ -17,8 +17,10 @@ import { useT } from '@/i18n/useT';
 const valueBtn =
   'inline-flex items-center gap-1.5 min-h-11 md:min-h-8 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))] enabled:hover:underline disabled:cursor-default';
 
-export const ProjectRowName = ({ project, team, blockers, onOpenProject }: {
+export const ProjectRowName = ({ project, team, blockers, invited, onOpenProject }: {
   project: TeamProject;
+  /** Le point de la semaine de la personne connectée manque : dit sans ajouter de ligne. */
+  invited: boolean;
   team?: OrgTeam;
   blockers: TeamProject[];
   onOpenProject: (projectId: string) => void;
@@ -26,6 +28,7 @@ export const ProjectRowName = ({ project, team, blockers, onOpenProject }: {
   const { t: pf, tp: tpf } = useT('portfolio');
   const status = project.status ?? 'active';
   const days = daysSinceCheckin(project);
+  const blockedBy = pf('blockedBy', { names: blockers.map((b) => b.name).join(', ') });
   const shortDate = (d: string) => format(parseISO(d), 'd MMM', { locale: getDateLocale() });
   return (
     <th scope="row" className="px-3 py-2.5 text-left font-normal max-w-[280px]">
@@ -39,22 +42,22 @@ export const ProjectRowName = ({ project, team, blockers, onOpenProject }: {
         <span className={`mt-1.5 w-2.5 h-2.5 rounded-full shrink-0 ${projectColor(project.color).dot}`} aria-hidden="true" />
         <span className="min-w-0 block font-semibold text-[rgb(var(--color-text-primary))] break-words hover:underline">{project.name}</span>
       </button>
-      <span className="flex flex-wrap items-center gap-x-2 gap-y-1 pl-[18px] text-caption text-[rgb(var(--color-text-muted))]">
+      <span className="flex flex-wrap items-center gap-x-2 gap-y-1 pl-[18px] text-caption text-[rgb(var(--color-text-muted))] md:flex-nowrap md:whitespace-nowrap">
         {status !== 'active' && (
           <span className={`font-semibold px-1.5 rounded-full ${PROJECT_STATUS_META[status].soft}`}>{pf(`status.${status}`)}</span>
         )}
         {team && <span className="inline-flex items-center gap-1"><TeamColorDot color={team.color} size={6} />{team.name}</span>}
         {expectsCheckin(project) && (
-          <span>{days === null ? pf('attention.neverChecked') : days === 0 ? pf('attention.checkedToday') : tpf('attention.checkedAgo', days)}</span>
+          <span className={invited ? 'font-semibold text-[rgb(var(--color-accent))]' : undefined}>{invited ? pf('lotSante.checkinDue') : days === null ? pf('attention.neverChecked') : days === 0 ? pf('attention.checkedToday') : tpf('attention.checkedAgo', days)}</span>
         )}
         {/* Sur téléphone, les colonnes masquées se lisent ici. */}
         <span className="md:hidden">
           {project.dueDate ? pf('dueOn', { date: shortDate(project.dueDate) }) : pf('attention.endUnset')}
         </span>
         {blockers.length > 0 && (
-          <span className="inline-flex items-center gap-0.5 text-amber-700 dark:text-amber-400">
-            <Link2 size={10} aria-hidden="true" />
-            {pf('blockedBy', { names: blockers.map((b) => b.name).join(', ') })}
+          <span className="inline-flex min-w-0 items-center gap-0.5 text-amber-700 dark:text-amber-400" title={blockedBy}>
+            <Link2 size={10} className="shrink-0" aria-hidden="true" />
+            <span className="min-w-0 md:truncate">{blockedBy}</span>
           </span>
         )}
       </span>
@@ -62,42 +65,30 @@ export const ProjectRowName = ({ project, team, blockers, onOpenProject }: {
   );
 };
 
-export const ProjectRowHealth = ({ project, canEdit, invited, open, onToggle }: {
+export const ProjectRowHealth = ({ project, canEdit, open, onToggle }: {
   project: TeamProject;
   canEdit: boolean;
-  invited: boolean;
   open: boolean;
   onToggle: () => void;
 }) => {
   const { t: pf } = useT('portfolio');
   return (
-    <>
-      <button
-        type="button"
-        className={`${valueBtn} whitespace-nowrap text-caption`}
-        disabled={!canEdit}
-        aria-expanded={canEdit ? open : undefined}
-        aria-label={canEdit ? pf('attention.healthAria', {
-          name: project.name,
-          health: project.health ? pf(`health.${project.health}`) : pf('attention.undeclared'),
-        }) : undefined}
-        onClick={onToggle}
-      >
-        {project.health
-          ? <ProjectHealthBadge health={project.health} />
-          : <span className="italic text-[rgb(var(--color-text-muted))]">{pf('attention.undeclared')}</span>}
-      </button>
-      {invited && !open && (
-        <button
-          type="button"
-          onClick={onToggle}
-          aria-expanded={false}
-          className="mt-1 block min-h-11 md:min-h-7 px-2 rounded-md text-caption font-semibold border border-[rgb(var(--color-accent))] text-[rgb(var(--color-accent))] hover:bg-[rgb(var(--color-hover))]"
-        >
-          {pf('attention.checkinAction')}
-        </button>
-      )}
-    </>
+    <button
+      type="button"
+      className={`${valueBtn} whitespace-nowrap text-caption`}
+      disabled={!canEdit}
+      aria-expanded={canEdit ? open : undefined}
+      aria-label={canEdit ? pf('attention.healthAria', {
+        name: project.name,
+        health: project.health ? pf(`health.${project.health}`) : pf('attention.undeclared'),
+      }) : undefined}
+      onClick={onToggle}
+    >
+      {project.health
+        ? <ProjectHealthBadge health={project.health} />
+        : <span className="italic text-[rgb(var(--color-text-muted))]">{pf('attention.undeclared')}</span>}
+      {canEdit && <ChevronDown size={12} className={`shrink-0 text-[rgb(var(--color-text-muted))] ${open ? 'rotate-180' : ''}`} aria-hidden="true" />}
+    </button>
   );
 };
 

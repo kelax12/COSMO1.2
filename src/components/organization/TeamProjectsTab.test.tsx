@@ -120,7 +120,7 @@ describe('TeamProjectsTab, ce qui demande l’attention', () => {
   it('publie le point de la semaine depuis la liste et le date', async () => {
     renderTab();
     await screen.findByRole('table', { name: portfolio.t('tableAria') });
-    const name = 'Refonte du site';
+    const name = 'Application mobile';
     fireEvent.click(screen.getByRole('button', {
       name: portfolio.t('attention.healthAria', { name, health: portfolio.t('attention.undeclared') }),
     }));

@@ -147,7 +147,8 @@ export const useUpdateTeamProject = (orgId: string) => {
       const valid = await validateAsync('teamProject.update', input);
       return repository.updateProject(projectId, valid as UpdateTeamProjectInput);
     },
-    onSuccess: (_project, { input }) => {
+    onSuccess: (_project, { projectId, input }) => {
+      if (input.health !== undefined) queryClient.invalidateQueries({ queryKey: teamProjectKeys.healthPoints(projectId) });
       // Archiver ne toaste PLUS ici : l'écran qui archive montre un toast
       // « Annuler » (audit Projets), et deux toasts pour un geste
       // en feraient un de trop.

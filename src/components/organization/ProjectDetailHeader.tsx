@@ -35,7 +35,7 @@ interface ProjectDetailHeaderProps {
   onSaveTemplate: () => void;
   onArchive: () => void;
   onRestore: () => void;
-  onCheckin: () => void;
+  onCheckin?: () => void;
   onManageRoles: () => void;
   onAddPeople: (mode: 'person' | 'team') => void;
 }

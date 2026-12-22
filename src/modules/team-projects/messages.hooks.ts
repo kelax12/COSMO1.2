@@ -42,3 +42,22 @@ export const useDeleteProjectMessage = (projectId: string) => {
     onError: (error: Error) => toast.error(translator('errors').t('mutation.deleteComment', { message: error.message })),
   });
 };
+
+/** Nombre de messages non lus ; `null` si le suivi de lecture n'existe pas en base. */
+export const useProjectUnread = (projectId: string) =>
+  useQuery({
+    queryKey: teamProjectKeys.unread(projectId),
+    queryFn: () => getProjectMessagesRepository().getUnreadCount(projectId),
+    // Suivi indisponible : ne pas redemander de la session.
+    staleTime: (query) => (query.state.data === null ? Infinity : 1000 * 10),
+    refetchOnWindowFocus: true,
+  });
+
+/** Sans toast : un repère de lecture qui échoue n'interrompt personne. */
+export const useMarkProjectRead = (projectId: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (upTo: string) => getProjectMessagesRepository().markRead(projectId, upTo),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: teamProjectKeys.unread(projectId) }),
+  });
+};

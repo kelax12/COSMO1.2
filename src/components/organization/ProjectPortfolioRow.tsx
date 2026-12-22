@@ -65,9 +65,9 @@ const ProjectPortfolioRow = ({
           />
         </td>
       )}
-      <ProjectRowName project={project} team={team} blockers={blockers} onOpenProject={onOpenProject} />
+      <ProjectRowName project={project} team={team} blockers={blockers} invited={invited} onOpenProject={onOpenProject} />
       <td className="px-3 py-2.5">
-        <ProjectRowHealth project={project} canEdit={canEdit} invited={invited} open={unfolded === 'checkin'} onToggle={() => unfold('checkin')} />
+        <ProjectRowHealth project={project} canEdit={canEdit} open={unfolded === 'checkin'} onToggle={() => unfold('checkin')} />
       </td>
       <td className="px-3 py-2.5 tabular-nums">
         <span className={facts.overdue > 0 ? 'font-bold text-red-600 dark:text-red-400' : 'text-[rgb(var(--color-text-muted))]'}>
@@ -77,7 +77,7 @@ const ProjectPortfolioRow = ({
       <td className="px-3 py-2.5 hidden md:table-cell text-xs text-[rgb(var(--color-text-secondary))] max-w-[200px]">
         {facts.next ? (
           <>
-            {facts.next.name && <span className="block break-words">{facts.next.name}</span>}
+            {facts.next.name && <span className="block truncate" title={facts.next.name}>{facts.next.name}</span>}
             <span className="block text-[rgb(var(--color-text-muted))]">{shortDate(facts.next.date)}</span>
           </>
         ) : <span className="text-[rgb(var(--color-text-muted))]">{pf('attention.none')}</span>}
