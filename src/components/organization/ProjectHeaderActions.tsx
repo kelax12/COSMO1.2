@@ -28,7 +28,8 @@ export interface ProjectHeaderActionsProps {
   onSaveTemplate: () => void;
   onArchive: () => void;
   onRestore: () => void;
-  onCheckin: () => void;
+  /** Absent sans le droit de faire le point, ou si le formulaire est déjà à l'écran. */
+  onCheckin?: () => void;
 }
 
 const ProjectHeaderActions = ({
@@ -47,7 +48,7 @@ const ProjectHeaderActions = ({
 
   return (
     <div className="flex items-center gap-2 flex-wrap">
-      {editable && (
+      {onCheckin && (
         <button type="button" onClick={onCheckin} className="inline-flex items-center gap-1.5 h-11 md:h-9 px-3 rounded-lg text-sm font-semibold bg-[rgb(var(--color-accent-solid))] hover:bg-[rgb(var(--color-accent-solid-hover))] text-[rgb(var(--color-accent-solid-foreground))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))] focus-visible:ring-offset-2">
           <ClipboardCheck size={14} aria-hidden="true" /> {pf('attention.checkinAction')}
         </button>

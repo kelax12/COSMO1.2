@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { format, parseISO } from 'date-fns';
 import { SendHorizontal, Trash2 } from 'lucide-react';
 import {
-  useProjectMessages, useAddProjectMessage, useDeleteProjectMessage,
+  useProjectMessages, useAddProjectMessage, useDeleteProjectMessage, useMarkProjectRead, useProjectUnread,
   type TeamProject, type TeamProjectMember,
 } from '@/modules/team-projects';
 import type { OrgMember } from '@/modules/organizations';
@@ -39,6 +39,14 @@ const ProjectChat = ({ project, projectMembers, members, currentUserId, readOnly
     const el = listRef.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [messages.length]);
+
+  // Lu jusqu'au dernier message AFFICHÉ : un message arrivé depuis reste non lu.
+  const { data: unread } = useProjectUnread(project.id);
+  const { mutate: markRead } = useMarkProjectRead(project.id);
+  const lastAt = messages.at(-1)?.createdAt;
+  useEffect(() => {
+    if (unread && lastAt) markRead(lastAt);
+  }, [unread, lastAt, markRead]);
 
   const send = () => {
     const body = draft.trim();

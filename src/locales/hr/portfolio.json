@@ -542,5 +542,20 @@
     "notRestored_one": "{{count}} zadatak nije vraćen",
     "notRestored_few": "{{count}} zadatka nisu vraćena",
     "notRestored_other": "{{count}} zadataka nije vraćeno"
+  },
+  "lotSante": {
+    "factsDue": "rok {{date}}",
+    "factsEndUnset": "kraj treba odrediti",
+    "checkinDue": "Čeka se osvrt",
+    "okrHealthAria": "Stanje cilja {{title}}: {{health}}. Promijeni",
+    "declaredOn": "Prijavljeno {{date}}",
+    "history": "Povijest stanja",
+    "noPoint": "Nema osvrta",
+    "weekOf": "Tjedan od {{date}}:",
+    "weekShort": "T{{week}}",
+    "unread_one": "{{count}} nepročitana poruka",
+    "unread_few": "{{count}} nepročitane poruke",
+    "unread_other": "{{count}} nepročitanih poruka",
+    "unreadMax": "Više od 99 nepročitanih poruka"
   }
 }

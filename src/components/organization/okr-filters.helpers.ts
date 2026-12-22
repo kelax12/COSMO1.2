@@ -16,9 +16,9 @@ export type OkrState = 'done' | 'on_track' | 'at_risk' | 'off_track' | 'no_check
 export const OKR_STATES: readonly OkrState[] = ['on_track', 'at_risk', 'off_track', 'no_checkin', 'done'];
 
 /**
- * État d'un objectif : atteint (100 %), sinon le PIRE état déclaré parmi ses KR
- * ouverts (un seul KR hors trajectoire suffit à alerter), sinon « sans point
- * d'étape ». Un état n'est jamais inventé : l'absence de déclaration se dit.
+ * État d'un objectif : atteint (100 %), sinon la santé déclarée sur l'objectif
+ * (mig. 273), sinon le PIRE état déclaré parmi ses KR ouverts (un seul KR hors
+ * trajectoire suffit à alerter), sinon « sans point d'étape ». Un état n'est jamais inventé : l'absence de déclaration se dit.
  */
 export function okrState(
   okr: TeamOKR,
@@ -26,6 +26,7 @@ export function okrState(
   statsById: Map<string, TeamProjectTaskStats>,
 ): OkrState {
   if (okr.keyResults.length > 0 && okrRatioPercent(okr.keyResults, links, statsById) >= 100) return 'done';
+  if (okr.health) return okr.health;
   const open = okr.keyResults.filter((k) => !k.completed);
   if (open.some((k) => k.health === 'off_track')) return 'off_track';
   if (open.some((k) => k.health === 'at_risk')) return 'at_risk';
@@ -112,4 +113,30 @@ export function okrTiming(okr: OkrDates, today: string): OkrTiming {
   if (!end) return { kind: deadlineDayKey(okr.startDate) ? 'noEnd' : 'noDate' };
   const delta = dayNumber(end) - dayNumber(today);
   return { kind: delta > 0 ? 'upcoming' : delta < 0 ? 'ended' : 'today', end, days: Math.abs(delta) };
+}
+
+/**
+ * Objectifs de la période. Sur le trimestre en cours, un objectif INACHEVÉ dont
+ * la fin est passée reste visible et passe en premier, le plus ancien d'abord :
+ * il attend une décision. Achevé, il sort avec sa période.
+ */
+export function okrsForPeriod(
+  okrs: TeamOKR[],
+  period: OkrPeriod,
+  today: string,
+  links: KRProjectLink[],
+  statsById: Map<string, TeamProjectTaskStats>,
+): TeamOKR[] {
+  if (period !== 'current') return okrs.filter((o) => okrInPeriod(o, period, today));
+  const lateBy = (o: TeamOKR) => {
+    const timing = okrTiming(o, today);
+    return timing.kind === 'ended' && okrRatioPercent(o.keyResults, links, statsById) < 100 ? timing.days : 0;
+  };
+  const late = okrs
+    .map((okr) => ({ okr, days: lateBy(okr) }))
+    .filter((x) => x.days > 0)
+    .sort((a, b) => b.days - a.days)
+    .map((x) => x.okr);
+  const lateSet = new Set(late);
+  return [...late, ...okrs.filter((o) => !lateSet.has(o) && okrInPeriod(o, period, today))];
 }

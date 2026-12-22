@@ -2,6 +2,7 @@
 // TEAM-OKRS MODULE - Supabase Repository
 // ═══════════════════════════════════════════════════════════════════
 
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 import { warnIfTruncated } from '@/lib/pagination.warning';
 import { fetchAllPages } from '@/lib/fetch-all-pages';
@@ -19,6 +20,7 @@ import {
   SyncTeamKRInput,
   TrashedTeamOKR,
 } from './types';
+import type { ProjectHealth } from './execution.types';
 import type { DbPatch } from '@/lib/db-contract';
 
 interface OkrRow {
@@ -34,6 +36,9 @@ interface OkrRow {
   parent_okr_id?: string | null;
   /** Mig. 205. */
   audience?: string | null;
+  /** Mig. 273, différée : clé absente de la ligne tant qu'elle n'est pas appliquée. */
+  health?: string | null;
+  health_updated_at?: string | null;
 }
 
 interface KrRow {
@@ -72,6 +77,9 @@ const krFieldsToDb = (n: NormalizedTeamKR) => ({
   completed: n.completed,
 });
 
+const toHealth = (raw: string | null | undefined): ProjectHealth | null =>
+  raw === 'on_track' || raw === 'at_risk' || raw === 'off_track' ? raw : null;
+
 const mapKr = (r: KrRow): TeamKeyResult => ({
   id: r.id,
   okrId: r.okr_id,
@@ -88,7 +96,7 @@ const mapKr = (r: KrRow): TeamKeyResult => ({
   estimatedTime: Number(r.estimated_time) > 0 ? Number(r.estimated_time) : 30,
   progressMode: r.progress_mode === 'tasks' ? 'tasks' : 'manual',
   contributorIds: r.contributor_ids ?? [],
-  health: r.health === 'on_track' || r.health === 'at_risk' || r.health === 'off_track' ? r.health : null,
+  health: toHealth(r.health),
   healthUpdatedAt: r.health_updated_at ?? null,
 });
 
@@ -180,6 +188,8 @@ export class SupabaseTeamOKRsRepository implements ITeamOKRsRepository {
       memberIds: membersByOkr.get(o.id) ?? [],
       keyResults: krsByOkr.get(o.id) ?? [],
       parentOkrId: o.parent_okr_id ?? null,
+      // « Colonne absente » et « santé non déclarée » sont deux choses.
+      ...(o.health !== undefined ? { health: toHealth(o.health), healthUpdatedAt: o.health_updated_at ?? null } : {}),
     }));
   }
 
@@ -309,6 +319,17 @@ export class SupabaseTeamOKRsRepository implements ITeamOKRsRepository {
       const { error } = await supabase.from('team_okrs').update({ audience: 'org' }).eq('id', okrId);
       if (error) throw normalizeApiError(error);
     }
+  }
+
+  async setHealth(okrId: string, health: ProjectHealth): Promise<void> {
+    if (!supabase) throw new Error('Supabase not configured');
+    // La mig. 273 n'est pas dans `database.types.ts` : client sans schéma, à
+    // retirer dès que les types la portent.
+    const { data, error } = await (supabase as unknown as SupabaseClient)
+      .from('team_okrs').update({ health }).eq('id', okrId).select('id');
+    if (error) throw normalizeApiError(error);
+    // Sous RLS, une écriture refusée touche 0 ligne SANS erreur.
+    if (!data || data.length === 0) throw makeApiError('not_allowed');
   }
 
   async remove(okrId: string): Promise<void> {

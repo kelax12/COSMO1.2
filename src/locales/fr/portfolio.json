@@ -542,5 +542,20 @@
     "notRestored_one": "{{count}} tâche non rétablie",
     "notRestored_many": "{{count}} de tâches non rétablies",
     "notRestored_other": "{{count}} tâches non rétablies"
+  },
+  "lotSante": {
+    "factsDue": "fin {{date}}",
+    "factsEndUnset": "fin à fixer",
+    "checkinDue": "Point attendu",
+    "okrHealthAria": "Santé de l'objectif {{title}} : {{health}}. Modifier",
+    "declaredOn": "Déclarée le {{date}}",
+    "history": "Historique de santé",
+    "noPoint": "Aucun point",
+    "weekOf": "Semaine du {{date}} :",
+    "weekShort": "S{{week}}",
+    "unread_one": "{{count}} message non lu",
+    "unread_many": "{{count}} de messages non lus",
+    "unread_other": "{{count}} messages non lus",
+    "unreadMax": "Plus de 99 messages non lus"
   }
 }

@@ -2,6 +2,8 @@
 // TEAM-OKRS MODULE - Types (OKR d'équipe)
 // ═══════════════════════════════════════════════════════════════════
 
+import type { ProjectHealth } from './execution.types';
+
 export interface TeamKeyResult {
   id: string;
   okrId: string;
@@ -63,6 +65,12 @@ export interface TeamOKR {
   keyResults: TeamKeyResult[];
   /** Objectif auquel celui-ci CONTRIBUE (un objectif d'entreprise, le plus souvent). */
   parentOkrId?: string | null;
+  /**
+   * Santé déclarée (mig. 273). `null` : pas encore déclarée. ABSENTE : la
+   * colonne n'existe pas en base, l'écran ne montre alors rien de la santé.
+   */
+  health?: ProjectHealth | null;
+  healthUpdatedAt?: string | null;
 }
 
 export interface CreateTeamKRInput {

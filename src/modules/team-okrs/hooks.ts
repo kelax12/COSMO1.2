@@ -7,6 +7,7 @@ import { toast } from '@/lib/toast';
 import { getTeamOKRsRepository } from '@/lib/repository.factory';
 import { validateAsync } from '@/lib/validation/lazy';
 import { teamOkrKeys } from './constants';
+import type { ProjectHealth } from './execution.types';
 import type {
   CreateTeamOKRInput,
   UpdateTeamOKRInput,
@@ -114,6 +115,17 @@ export const useEditTeamOKR = (orgId: string) => {
       toast.success(translator('errors').t('success.objectiveUpdated'));
       queryClient.invalidateQueries({ queryKey: teamOkrKeys.list(orgId) });
     },
+    onError: (error: Error) => toast.error(translator('errors').t('mutation.updateObjective', { message: error.message })),
+  });
+};
+
+/** Santé déclarée d'un objectif (mig. 273). */
+export const useSetTeamOKRHealth = (orgId: string) => {
+  const queryClient = useQueryClient();
+  const repository = useRepo();
+  return useMutation({
+    mutationFn: ({ okrId, health }: { okrId: string; health: ProjectHealth }) => repository.setHealth(okrId, health),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: teamOkrKeys.list(orgId) }),
     onError: (error: Error) => toast.error(translator('errors').t('mutation.updateObjective', { message: error.message })),
   });
 };
