@@ -154,10 +154,10 @@ export const TasksCompact = ({ size, open, projectById, onToggle, onOpenTask, on
                 <button
                   type="button"
                   onClick={() => onOpenTask(task)}
-                  className="flex-1 min-w-0 flex items-center gap-2.5 text-left rounded-lg hover:bg-[rgb(var(--color-hover))] px-1.5 py-1.5"
+                  className="flex-1 min-w-0 flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2.5 text-left rounded-lg hover:bg-[rgb(var(--color-hover))] px-1.5 py-1.5"
                 >
-                  <span className="flex-1 min-w-0">
-                    <span className="block truncate text-sm font-semibold text-[rgb(var(--color-text-primary))]">{task.name}</span>
+                  <span className="w-full sm:w-auto sm:flex-1 min-w-0">
+                    <span className="line-clamp-2 sm:line-clamp-1 break-words text-sm font-semibold text-[rgb(var(--color-text-primary))]">{task.name}</span>
                     {project && <span className="block truncate text-xs text-[rgb(var(--color-text-muted))]">{project.name}</span>}
                   </span>
                   <DeadlinePill deadline={task.deadline} />

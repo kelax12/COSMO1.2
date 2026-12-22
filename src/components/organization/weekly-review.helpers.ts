@@ -10,7 +10,7 @@
 // des chiffres. Le reste sert à savoir de quoi on parle avant d'arbitrer.
 // ═══════════════════════════════════════════════════════════════════
 
-import { startOfWeek, subWeeks, parseISO, isValid } from 'date-fns';
+import { startOfWeek, subWeeks, parseISO, isValid, format } from 'date-fns';
 import type { TeamTask, TeamTaskActivity } from '@/modules/team-projects';
 import type { OrgMember } from '@/modules/organizations';
 import { comparisonWindows, periodBounds, toDayKey } from '@/modules/org-reports';
@@ -106,11 +106,17 @@ export const overdueTasks = (tasks: TeamTask[], now: Date = new Date()): TeamTas
 export interface ProjectRisk {
   project: TeamProject;
   overdue: number;
+  /** Date de fin dépassée. */
+  endPassed: boolean;
 }
+
+const DECLARED_RANK = { off_track: 0, at_risk: 1, on_track: 2 } as const;
+const rank = (r: ProjectRisk) => (r.project.health ? DECLARED_RANK[r.project.health] : 2);
 
 /**
  * Projets non terminés et non archivés, séparés par LA règle `isProjectAtRisk` :
- * ceux qui dérapent (le plus de retards d'abord), et combien tiennent.
+ * ceux qui dérapent (en difficulté, puis à risque, puis par retards), et
+ * combien tiennent.
  */
 export function projectRisks(
   projects: TeamProject[],
@@ -122,9 +128,9 @@ export function projectRisks(
   for (const project of live) {
     const open = tasks.filter((t) => t.projectId === project.id && !t.completed);
     const overdue = open.filter((t) => isTaskOverdue(t, now)).length;
-    if (isProjectAtRisk(project, { open: open.length, overdue }, now)) atRisk.push({ project, overdue });
+    if (isProjectAtRisk(project, { open: open.length, overdue }, now)) atRisk.push({ project, overdue, endPassed: !!project.dueDate && project.dueDate < format(now, 'yyyy-MM-dd') });
   }
-  atRisk.sort((a, b) => b.overdue - a.overdue);
+  atRisk.sort((a, b) => rank(a) - rank(b) || b.overdue - a.overdue);
   return { atRisk, holding: live.length - atRisk.length };
 }
 

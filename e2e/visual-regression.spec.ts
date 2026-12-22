@@ -239,13 +239,6 @@ test.describe('C-95 — espace entreprise', () => {
     await demoPage.goto('/entreprise');
     await expect(demoPage.getByRole('heading', { name: /nova studio/i })).toBeVisible({ timeout: 30_000 });
     await demoPage.waitForLoadState('networkidle');
-    // La bulle de premier affichage d'un rôle s'ouvre par-dessus l'écran :
-    // elle n'est pas l'Aperçu, et elle fige une capture sur un instant.
-    const bulle = demoPage.locator('[data-slot="popover-content"]');
-    if (await bulle.first().isVisible()) {
-      await demoPage.keyboard.press('Escape');
-      await expect(bulle).toHaveCount(0, { timeout: 5_000 });
-    }
     await poserTheme(demoPage, 'light');
     await demoPage.waitForTimeout(400);
     await capturer(demoPage, 'entreprise-apercu-light');

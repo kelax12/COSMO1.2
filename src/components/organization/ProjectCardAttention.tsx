@@ -30,7 +30,9 @@ export const ProjectCardFacts = ({ project, facts, ownerName }: {
       <span className={facts.overdue > 0 ? 'font-bold text-red-600 dark:text-red-400' : undefined}>
         {tpf('attention.overdue', facts.overdue)}
       </span>
-      <span className={late ? 'font-semibold text-red-600 dark:text-red-400' : undefined}>
+      {/* Téléphone : santé et retards, puis prochaine échéance et fin. */}
+      <span className="basis-full md:hidden" aria-hidden="true" />
+      <span className={`max-md:order-last ${late ? 'font-semibold text-red-600 dark:text-red-400' : ''}`}>
         {project.dueDate
           ? `${pf('dueOn', { date: shortDate(project.dueDate) })}${late ? ` · ${pf('attention.passed')}` : ''}`
           : pf('attention.endUnset')}
@@ -38,9 +40,9 @@ export const ProjectCardFacts = ({ project, facts, ownerName }: {
       {facts.next && (
         <span>{pf('attention.nextLine', { name: facts.next.name ?? pf('attention.aTask'), date: shortDate(facts.next.date) })}</span>
       )}
-      <span>{pf('col.owner')} : {ownerName ?? pf('attention.toSet')}</span>
+      <span className="max-md:hidden">{pf('col.owner')} : {ownerName ?? pf('attention.toSet')}</span>
       {expectsCheckin(project) && (
-        <span className="text-[rgb(var(--color-text-muted))]">
+        <span className="max-md:hidden text-[rgb(var(--color-text-muted))]">
           {days === null ? pf('attention.neverChecked') : days === 0 ? pf('attention.checkedToday') : tpf('attention.checkedAgo', days)}
         </span>
       )}

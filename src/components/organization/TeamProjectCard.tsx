@@ -26,6 +26,7 @@ import MemberAvatar from './MemberAvatar';
 import TeamTaskRow from './TeamTaskRow';
 import { useTeamCategories } from '@/modules/team-categories';
 import { useT } from '@/i18n/useT';
+import ProjectCardTitle from './ProjectCardTitle';
 import { ProjectCardActions, ProjectCardFacts } from './ProjectCardAttention';
 import { projectFacts } from './project-attention.helpers';
 import TeamColorDot from './TeamColorDot';
@@ -139,14 +140,10 @@ const TeamProjectCard = ({
 
   return (
     <div className="space-y-3">
-    {/* Le nom du projet titre le groupe, au-dessus de la carte :
-        il n'est plus répété dans l'en-tête, sauf pendant un renommage. */}
-    <h3 className="flex items-center gap-2 text-base font-semibold text-[rgb(var(--color-text-primary))] px-1 pt-1 break-words">
-      <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${color.dot}`} aria-hidden="true" />
-      {project.name}
-    </h3>
+    <ProjectCardTitle name={project.name} dot={color.dot} />
     <section className={`rounded-2xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] overflow-hidden ${archived ? 'opacity-70' : ''}`}>
       {/* Header */}
+      <ProjectCardTitle name={project.name} dot={color.dot} inCard />
       <div className="flex items-center gap-2 px-2 py-1.5">
         <button
           type="button"
@@ -175,7 +172,7 @@ const TeamProjectCard = ({
           {teamName && (
             // Couleur de l'ÉQUIPE, pas du projet : c'était la couleur du projet
             // qui habillait le nom de l'équipe (cohérence globale).
-            <span className="inline-flex items-center gap-1 text-caption font-semibold px-1.5 py-0.5 rounded-full shrink-0 bg-[rgb(var(--color-hover))] text-[rgb(var(--color-text-secondary))]">
+            <span className="inline-flex items-center gap-1 text-caption font-semibold px-1.5 py-0.5 rounded-full shrink-0 max-md:hidden bg-[rgb(var(--color-hover))] text-[rgb(var(--color-text-secondary))]">
               <TeamColorDot color={projectTeam?.color} size={6} /> {teamName}
             </span>
           )}
@@ -203,15 +200,16 @@ const TeamProjectCard = ({
           )}
           {restEstimated > 0 && !archived && (
             <span
-              className="inline-flex items-center gap-1 text-caption text-[rgb(var(--color-text-muted))] shrink-0"
+              className="inline-flex max-md:hidden items-center gap-1 text-caption text-[rgb(var(--color-text-muted))] shrink-0"
               title={t('project.restEstimated', { duration: formatDuration(restEstimated) })}
             >
               <Clock size={10} aria-hidden="true" /> {formatDuration(restEstimated)}
             </span>
           )}
 
-          {/* Contributeurs (avatars empilés + charge au survol) */}
-          <span className="ml-auto max-md:ml-6 max-md:basis-full flex items-center gap-2 shrink-0">
+          {/* Contributeurs (avatars empilés + charge au survol). Sur téléphone,
+              avatars et avancement se lisent dans la fiche. */}
+          <span className="ml-auto max-md:hidden flex items-center gap-2 shrink-0">
             {owner && (
               <span className="hidden sm:inline-flex rounded-full ring-2 ring-[rgb(var(--color-border-strong))]" title={`${pf('col.owner')} : ${owner.displayName}`}>
                 <MemberAvatar avatar={owner.avatar} name={owner.displayName} size={20} />

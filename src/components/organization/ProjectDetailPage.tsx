@@ -25,11 +25,11 @@ import ProjectDetailTabs from './ProjectDetailTabs';
 import { useProjectTab } from './project-tabs.helpers';
 import { ProjectRolesDialog, ProjectAddDialog } from './ProjectPeopleDialogs';
 import ProjectChat from './ProjectChat';
-import { projectFunctionOf } from './project-function';
+import { projectPageRights } from './project-page-rights';
 import { useVisibility } from './useVisibility';
 import TeamTaskRow from './TeamTaskRow';
 import { OrgBreadcrumb } from './OrgPagePrimitives';
-import { isCheckinDue, projectFacts } from './project-attention.helpers';
+import { projectFacts } from './project-attention.helpers';
 import { TeamProjectsTimeline } from './team-projects.lazy';
 import { useT } from '@/i18n/useT';
 
@@ -95,18 +95,11 @@ const ProjectDetailPage = ({
   const teamNames = visibleTeamIds.map((id) => teams.find((tm) => tm.id === id)?.name).filter(Boolean).join(', ');
   const inTeams = new Set(memberships.filter((m) => visibleTeamIds.includes(m.teamId)).map((m) => m.userId));
   const extraMembers = directIds.filter((id) => !inTeams.has(id)).length;
-  const archived = !!project.archivedAt;
-  // Rôle de projet (mig. 190) : le lecteur ne crée pas ; le contributeur crée
-  // même sans `task.create`. Miroir de la policy et du trigger, pour ne pas
-  // proposer un bouton que la base refuserait.
-  const myRole = projectMembers.find((m) => m.userId === currentUserId)?.role;
-  // Seuls les responsables (propriétaire, `lead`) et un admin changent les fonctions.
-  const canManageRoles = !archived && (isAdmin || projectFunctionOf(currentUserId, project, projectMembers) === 'lead');
-  const canAddTask = isAdmin || (myRole !== 'viewer' && (canCreateTask || myRole === 'lead' || myRole === 'contributor'));
+  const { archived, canManageRoles, canAddTask, canCheckin, invited } = projectPageRights({
+    project, projectMembers, currentUserId, isAdmin, canEdit, canCreateTask,
+  });
   const openTasks = useMemo(() => sortOpenTasks(tasks.filter((x) => !x.completed)), [tasks]);
   const facts = projectFacts(project.id, allProjectTasks, stats);
-  const canCheckin = canEdit && !archived;
-  const invited = canCheckin && project.ownerId === currentUserId && isCheckinDue(project);
   const editingCheckin = canCheckin && (checkin ?? invited);
   const startCheckin = () => { setCheckin(true); setTab('overview'); };
 
@@ -180,7 +173,7 @@ const ProjectDetailPage = ({
             openTasks={openTasks}
             selectable={selectable}
             onStartSelect={onStartSelect}
-            onAddTask={!archived && canAddTask ? onAddTask : undefined}
+            onAddTask={canAddTask ? onAddTask : undefined}
             renderRow={row}
           />
         )}

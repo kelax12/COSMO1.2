@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import { NavLink } from 'react-router';
 import {
   LayoutDashboard,
@@ -22,6 +22,7 @@ import { markViewTransition } from '@/lib/view-nav';
 import { useT } from '@/i18n/useT';
 import type { KeyOf } from '@/i18n/catalog';
 import { isDueToday } from '@/lib/deadline';
+import { OrgTabBadge } from './SidebarSlot';
 
 interface TabConfig {
   to?: string;
@@ -87,7 +88,8 @@ const tabLabelClasses = 'leading-tight max-w-full text-center hyphens-auto [over
  * Deux niveaux de signal, et un seul par onglet :
  *
  * - **Nombre en rouge** — quelque chose T'ATTEND et ne se résoudra pas sans
- *   toi : une demande d'ami, une demande d'adhésion qu'un admin doit trancher.
+ *   toi : une demande d'ami, ou sur « Entreprise » le nombre de « À décider »
+ *   (`useApercuDecisions`, la même source que la barre latérale).
  *   Le nombre a un sens parce qu'on peut le faire tomber en agissant.
  * - **Point discret** — il y a du NOUVEAU, rien à trancher : une tâche qu'on
  *   t'a assignée, une notification d'équipe non lue. Le compte n'apprend rien
@@ -137,9 +139,8 @@ const MobileTabBar: React.FC = () => {
   // Badge neutre « tâches restantes aujourd'hui » sur l'onglet Tâches (#49).
   const { data: allTasks = [] } = useTasks();
   const { activeOrg, isLoading: orgLoading, wasOrgMember } = useActiveOrganization();
-  // Maquette 84 : la pastille entreprise se lit VENTILÉE, pas en total.
-  // `members` (demandes d'adhésion) attend une décision → nombre rouge ;
-  // `projects` (assignations, notifications non lues) est du nouveau → point.
+  // Maquette 84 : sans décision en attente, le nouveau (`projects` :
+  // assignations, notifications non lues) se signale par un point.
   const orgBadges = useOrgBadges();
   // `wasOrgMember` : la barre du bas ne doit pas changer d'identité sous le
   // doigt. Sans l'indice, elle affichait « Habitudes » le temps de la requête,
@@ -231,14 +232,16 @@ const MobileTabBar: React.FC = () => {
                       {/* Entreprise — la décision d'abord, la nouveauté sinon.
                           Jamais les deux : deux marques sur une icône de 24 px
                           se chevauchent, et la plus urgente perdrait. */}
-                      {to === '/entreprise' && orgBadges.members > 0 && (
-                        <BlockingBadge
-                          count={orgBadges.members}
-                          label={tp('nav.badge.orgJoinRequest', orgBadges.members)}
-                        />
-                      )}
-                      {to === '/entreprise' && orgBadges.members === 0 && orgBadges.projects > 0 && (
-                        <NewsDot label={t('nav.badge.orgNews')} />
+                      {to === '/entreprise' && activeOrg && (
+                        <Suspense fallback={null}>
+                          <OrgTabBadge
+                            orgId={activeOrg.id}
+                            render={(count) => {
+                              if (count > 0) return <BlockingBadge count={count} label={tp('nav.badge.decision', count)} />;
+                              return orgBadges.projects > 0 ? <NewsDot label={t('nav.badge.orgNews')} /> : null;
+                            }}
+                          />
+                        </Suspense>
                       )}
                       {to === '/tasks' && tasksDueTodayCount > 0 && (
                         <span
