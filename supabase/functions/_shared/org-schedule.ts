@@ -64,6 +64,15 @@ export function zonedDayStart(day: string, timeZone: string): number {
   return wall - offset(first)
 }
 
+/**
+ * L'instant où la fenêtre du jour s'est ouverte (7 h 30 local). Exact : aucun
+ * changement d'heure ne tombe entre 7 h 30 et midi.
+ */
+export function windowOpenedAt(ms: number, timeZone: string): number {
+  const minutes = localNow(ms, timeZone).minutes
+  return Math.floor(ms / 60_000) * 60_000 - (minutes - SEND_FROM_MINUTES) * 60_000
+}
+
 /** La période à envoyer MAINTENANT, ou `null`. */
 export function duePeriod(kind: MailKind, ms: number, timeZone: string): Period | null {
   const now = localNow(ms, timeZone)

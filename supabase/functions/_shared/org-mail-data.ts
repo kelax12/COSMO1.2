@@ -54,12 +54,15 @@ export async function selectIn<T>(
   column: string,
   ids: string[],
   orgId?: string,
+  /** Seconde clé quand `column` n'est pas unique : sinon une page peut sauter une ligne. */
+  tieBreak?: string,
 ): Promise<T[]> {
   const out: T[] = []
   for (const part of chunks([...new Set(ids)])) {
     out.push(...await readAll<T>(() => {
       const q = (db.from(table) as MailQuery).select(columns).in(column, part)
-      return (orgId ? q.eq('org_id', orgId) : q).order(column)
+      const ordered = (orgId ? q.eq('org_id', orgId) : q).order(column)
+      return tieBreak ? ordered.order(tieBreak) : ordered
     }))
   }
   return out
@@ -76,9 +79,9 @@ export async function loadAccess(
   return {
     projects,
     members: await selectIn(db, 'organization_members', 'user_id, role, suspended_at, access_expires_at', 'user_id', userIds, orgId),
-    teamMembers: await selectIn(db, 'org_team_members', 'team_id, user_id', 'user_id', userIds, orgId),
-    projectTeams: await selectIn(db, 'team_project_teams', 'project_id, team_id', 'project_id', projectIds, orgId),
-    projectMembers: await selectIn(db, 'team_project_members', 'project_id, user_id', 'project_id', projectIds, orgId),
+    teamMembers: await selectIn(db, 'org_team_members', 'team_id, user_id', 'user_id', userIds, orgId, 'team_id'),
+    projectTeams: await selectIn(db, 'team_project_teams', 'project_id, team_id', 'project_id', projectIds, orgId, 'team_id'),
+    projectMembers: await selectIn(db, 'team_project_members', 'project_id, user_id', 'project_id', projectIds, orgId, 'user_id'),
   }
 }
 

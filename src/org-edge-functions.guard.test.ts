@@ -112,12 +112,14 @@ describe('e-mails d activité : droits recopiés du SQL (`_shared/org-mail-acces
 });
 
 describe('e-mails programmés (écrits, non activés)', () => {
-  it('l envoi échoue fermé, réserve la période AVANT d envoyer et la rend en cas de refus', () => {
+  it('l envoi échoue fermé, réserve la période AVANT d envoyer, avec une clé stable', () => {
     const src = read('supabase/functions-differees/org-scheduled-mail/index.ts');
     expect(src).toMatch(/if \(!CRON_SECRET\)[\s\S]{0,200}503/);
     expect(src).toContain("req.headers.get('x-cron-secret') !== CRON_SECRET");
-    expect(src.indexOf("from('org_mail_sends').insert")).toBeLessThan(src.indexOf('await fetch('));
-    expect(src).toContain('if (!delivered) await release()');
+    expect(src).toContain("from('org_mail_sends').insert");
+    expect(src.indexOf("from('org_mail_sends').insert")).toBeLessThan(src.indexOf("fetch('https://api.resend.com"));
+    expect(src).toContain("'Idempotency-Key': scheduledMailKey(sub.id, period.key)");
+    expect(src).toContain('release: () => mine(');
     expect(src).toContain('List-Unsubscribe=One-Click');
   });
 

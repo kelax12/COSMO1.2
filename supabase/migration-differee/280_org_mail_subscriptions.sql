@@ -13,6 +13,8 @@
 -- Le droit est revérifié à l'ENVOI par `org-scheduled-mail` ; la policy
 -- d'insertion n'est que la première barrière.
 --
+-- Preuve : `supabase/proofs/280.proof.sql`.
+--
 -- ⚠️ Non appliquée. Le jour de l'application : la déplacer dans
 --    `supabase/migration/`, régénérer `schema.sql` et les types, inscrire la
 --    ligne au ledger. Additive : rien d'existant n'est modifié.
@@ -44,13 +46,21 @@ CREATE INDEX IF NOT EXISTS idx_org_mail_subscriptions_member
 CREATE INDEX IF NOT EXISTS idx_org_mail_subscriptions_team
   ON public.org_mail_subscriptions (team_id);
 
+DROP TRIGGER IF EXISTS org_mail_subscriptions_prevent_user_id_change ON public.org_mail_subscriptions;
+CREATE TRIGGER org_mail_subscriptions_prevent_user_id_change
+  BEFORE UPDATE ON public.org_mail_subscriptions
+  FOR EACH ROW EXECUTE FUNCTION public.prevent_user_id_change();
+
 -- Une période ne s'envoie qu'une fois : la ligne est posée AVANT l'envoi (la
--- clé primaire arbitre deux passages), retirée si l'envoi échoue.
+-- clé primaire arbitre deux passages), retirée sur un refus net du fournisseur.
+-- Ni `sent_at` ni `skipped_at` : issue inconnue, signalée une fois (`alerted_at`).
 CREATE TABLE IF NOT EXISTS public.org_mail_sends (
   subscription_id UUID NOT NULL REFERENCES public.org_mail_subscriptions(id) ON DELETE CASCADE,
   period_key      TEXT NOT NULL CHECK (char_length(period_key) <= 40),
   claimed_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
   sent_at         TIMESTAMPTZ,
+  skipped_at      TIMESTAMPTZ,
+  alerted_at      TIMESTAMPTZ,
   PRIMARY KEY (subscription_id, period_key)
 );
 

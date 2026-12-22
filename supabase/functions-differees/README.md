@@ -5,7 +5,9 @@
 
 ## Mettre en service, dans cet ordre
 
-1. Appliquer `migration-differee/280_org_mail_subscriptions.sql` (preuve d'abord), la déplacer dans `migration/`, régénérer le contrat.
+1. Jouer `supabase/proofs/280.proof.sql` (attendu : « PREUVE-ANNULEE 0 ECHEC »), appliquer `migration-differee/280_org_mail_subscriptions.sql`, la déplacer dans `migration/`, régénérer le contrat. Dans le même commit, écrire les deux décisions que les gardes exigent :
+   - `scripts/check-erasure-coverage.mjs`, `DECISIONS` : `org_mail_subscriptions: { decision: 'cascade', via: 'organization_members' }` (la ligne part par sa clé composite, avec le compte) ;
+   - `scripts/check-portability-export.mjs`, `TABLES_NON_EXPORTEES` : `org_mail_subscriptions` (réglage d'abonnement aux e-mails d'une organisation, comme `org_notification_settings`). À rouvrir si l'export doit restituer les réglages.
 2. Déplacer `org-scheduled-mail/` et `org-mail-unsubscribe/` dans `supabase/functions/`, et `vercel-unsubscribe.ts` en `api/unsubscribe.ts`.
 3. `supabase/config.toml` : `[functions.org-scheduled-mail]` et `[functions.org-mail-unsubscribe]`, `verify_jwt = false`.
 4. `scripts/check-edge-smoke.mjs` : une sonde par fonction (refus 401 ou 503 pour l'envoi, 400 sans jeton pour la désinscription), et le compte de `scripts/gardes-posture.guard.test.mjs`.

@@ -33,7 +33,6 @@ export interface MondayProject {
   status: string
   health: string | null
   due_date: string | null
-  health_updated_at: string | null
 }
 
 export interface MondayData {
@@ -81,7 +80,6 @@ export interface Decision {
 export interface MondaySummary {
   done: number
   doneBefore: number
-  healthChanges: number
   decisions: Decision[]
   atRisk: { id: string; name: string; offTrack: boolean }[]
   onTrack: number
@@ -139,7 +137,6 @@ export function summarizeMonday(userId: string, d: MondayData, period: Period, t
   return {
     done: done(period.from, period.to),
     doneBefore: done(addDays(period.from, -7), addDays(period.from, -1)),
-    healthChanges: d.projects.filter((p) => between(p.health_updated_at, period.from, period.to)).length,
     decisions,
     atRisk: risky,
     onTrack,
@@ -169,7 +166,6 @@ const TEXTS = {
     more: (n: number) => `${n} de plus que la précédente`,
     less: (n: number) => `${n} de moins que la précédente`,
     same: 'autant que la précédente',
-    health: { one: '# projet a changé d\'état', other: '# projets ont changé d\'état' },
     decide: 'À décider',
     nothing: 'Aucune décision en attente.',
     blocking: (n: number) => plural('fr', n, { one: 'Retient # tâche', other: 'Retient # tâches' }),
@@ -203,7 +199,6 @@ const TEXTS = {
     more: (n: number) => `${n} more than the week before`,
     less: (n: number) => `${n} fewer than the week before`,
     same: 'as many as the week before',
-    health: { one: '# project changed status', other: '# projects changed status' },
     decide: 'To decide',
     nothing: 'No pending decision.',
     blocking: (n: number) => plural('en', n, { one: 'Holding up # task', other: 'Holding up # tasks' }),
@@ -237,7 +232,6 @@ const TEXTS = {
     more: (n: number) => `${n} više nego tjedan prije`,
     less: (n: number) => `${n} manje nego tjedan prije`,
     same: 'jednako kao tjedan prije',
-    health: { one: '# projekt promijenio je stanje', few: '# projekta promijenila su stanje', other: '# projekata promijenilo je stanje' },
     decide: 'Za odlučiti',
     nothing: 'Nema odluka na čekanju.',
     blocking: (n: number) => plural('hr', n, { one: 'Zadržava # zadatak', few: 'Zadržava # zadatka', other: 'Zadržava # zadataka' }),
@@ -284,10 +278,7 @@ export function composeMonday(input: MondayMailInput): OrgMail {
 
   const week: OrgMailSection = {
     heading: t.lastWeek,
-    lines: [
-      { title: `${plural(locale, s.done, t.done)}, ${compare}.` },
-      ...(s.healthChanges > 0 ? [{ title: `${plural(locale, s.healthChanges, t.health)}.` }] : []),
-    ],
+    lines: [{ title: `${plural(locale, s.done, t.done)}, ${compare}.` }],
   }
   const actions = { blocking: t.unblock, review: t.validate, mention: t.reply, join: t.answer }
   const decide: OrgMailSection = {

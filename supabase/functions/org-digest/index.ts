@@ -18,9 +18,10 @@
 //
 // ── IDEMPOTENCE ────────────────────────────────────────────────────
 //
-// `emailed_at` est posé APRÈS l'envoi, destinataire par destinataire. Une
-// panne au milieu du lot renvoie au plus un doublon au passage suivant, jamais
-// une notification perdue.
+// `emailed_at` est posé APRÈS l'envoi, destinataire par destinataire : une
+// panne ne perd pas de notification. Le même lot retenté porte la même
+// `Idempotency-Key` (gardée 24 heures par Resend) et ne part pas deux fois ;
+// une notification arrivée entre-temps change la clé.
 //
 // ❌ Pas d'expéditeur par défaut, pas de garde conditionnée à son propre
 //    secret, pas de corps de fournisseur relayé (mêmes règles que
@@ -31,6 +32,7 @@ import { opsAlert } from '../_shared/alert.ts'
 import { composeDigest, toDigestLocale } from '../_shared/org-digest-text.ts'
 import { buildItems, loadDigestContext, type DigestSourceRow } from '../_shared/org-digest-build.ts'
 import { chunks, loadOrgPrefs } from '../_shared/org-mail-data.ts'
+import { digestMailKey } from '../_shared/org-mail-send.ts'
 import { withCronLease } from '../_shared/cron-lease.ts'
 
 const APP_URL = Deno.env.get('APP_URL') ?? 'https://thecosmo.app'
@@ -123,7 +125,11 @@ Deno.serve(async (req) => {
           try {
             const res = await fetch('https://api.resend.com/emails', {
               method: 'POST',
-              headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+              headers: {
+                Authorization: `Bearer ${apiKey}`,
+                'Content-Type': 'application/json',
+                'Idempotency-Key': await digestMailKey(orgId, first.user_id, ids),
+              },
               body: JSON.stringify({ from: MAIL_FROM, to: [first.email], ...mail }),
               signal: AbortSignal.timeout(15000),
             })

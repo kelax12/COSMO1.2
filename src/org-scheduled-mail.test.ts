@@ -14,6 +14,9 @@ import {
   type MondayData, type MondayProject, type MondayTask,
 } from '../supabase/functions/_shared/org-monday';
 import { canReceiveReport, composeReport, summarizeReport, type ReportDay } from '../supabase/functions/_shared/org-report-mail';
+import {
+  claimKey, digestMailKey, dueSubscriptions, scheduledMailKey, sendClaimed, shuffled, windowClosing,
+} from '../supabase/functions/_shared/org-mail-send';
 import unsubscribe from '../supabase/functions-differees/vercel-unsubscribe';
 
 const PARIS = 'Europe/Paris';
@@ -76,7 +79,7 @@ const task = (over: Partial<MondayTask> & { id: string }): MondayTask => ({
   deadline: null, estimated_time: null, assignee_ids: [], validator_id: null, ...over,
 });
 const project = (over: Partial<MondayProject> & { id: string }): MondayProject => ({
-  name: over.id, status: 'active', health: null, due_date: null, health_updated_at: null, ...over,
+  name: over.id, status: 'active', health: null, due_date: null, ...over,
 });
 const data: MondayData = {
   projects: [project({ id: 'int', name: 'Interne', health: 'off_track', health_updated_at: '2026-12-23T09:00:00Z' }), project({ id: 'ok', name: 'Site' })],
@@ -99,7 +102,7 @@ const summary = summarizeMonday('boss', data, period, '2026-12-28', PARIS);
 
 describe('K1 : le point du lundi', () => {
   it('semaine, décisions, projets, charge ; les projets archivés ne comptent pas', () => {
-    expect(summary).toMatchObject({ done: 1, doneBefore: 2, healthChanges: 1, onTrack: 1 });
+    expect(summary).toMatchObject({ done: 1, doneBefore: 2, onTrack: 1 });
     expect(summary.decisions.map((d) => d.kind)).toEqual(['blocking', 'review', 'join', 'mention']);
     expect(summary.atRisk).toEqual([{ id: 'int', name: 'Interne', offTrack: true }]);
     expect(summary.overloaded).toEqual([{ name: 'Jean', percent: 117 }]);
@@ -179,5 +182,59 @@ describe('désinscription', () => {
   it('sans adresse de base, le POST échoue et le dit : jamais un faux succès', async () => {
     const res = await unsubscribe(new Request(`${url}?token=${token}`, { method: 'POST' }));
     expect(res.status).toBe(503);
+  });
+});
+
+describe('une seule fois', () => {
+  const run = async (send: () => Promise<{ ok: boolean; status: number }>, prepare: () => Promise<string | null> = async () => 'm') => {
+    const done: string[] = [];
+    const step = (name: string) => async () => { done.push(name); };
+    const outcome = await sendClaimed({ prepare, send, release: step('release'), markSent: step('sent'), markSkipped: step('skipped') });
+    return { outcome, done };
+  };
+  const answers = (status: number) => async () => ({ ok: status < 300, status });
+
+  it('délai dépassé ou coupure : la réservation reste', async () => {
+    expect(await run(async () => { throw new Error('timeout'); })).toEqual({ outcome: 'failed', done: [] });
+    expect(await run(answers(409))).toEqual({ outcome: 'failed', done: [] });
+  });
+
+  it('refus net ou erreur avant l appel : la réservation est rendue', async () => {
+    expect(await run(answers(422))).toEqual({ outcome: 'failed', done: ['release'] });
+    expect(await run(answers(200), async () => { throw new Error('read'); })).toEqual({ outcome: 'failed', done: ['release'] });
+  });
+
+  it('envoyé, ou rien à dire : deux traces distinctes', async () => {
+    expect(await run(answers(200))).toEqual({ outcome: 'sent', done: ['sent'] });
+    expect(await run(answers(200), async () => null)).toEqual({ outcome: 'skipped', done: ['skipped'] });
+  });
+
+  it('clés stables, moins de 256 caractères', async () => {
+    expect(scheduledMailKey('s', 'W:2026-12-21')).toBe('s:W:2026-12-21');
+    const key = await digestMailKey('o', 'u', ['b', 'a']);
+    expect(key).toBe(await digestMailKey('o', 'u', ['a', 'b']));
+    expect(key).not.toBe(await digestMailKey('o', 'u', ['a']));
+    expect(key.length).toBeLessThan(256);
+  });
+});
+
+describe('qui servir à ce passage', () => {
+  const NOW = at('2026-12-28T07:00:00Z'); // lundi 8 h à Paris
+  const row = (id: string, created_at: string) => ({ id, kind: 'monday' as const, created_at });
+  const ids = (claimed: string[] = []) => dueSubscriptions(
+    [row('old', '2026-12-01T00:00:00Z'), row('before', '2026-12-28T06:29:00Z'), row('after', '2026-12-28T06:31:00Z')],
+    new Set(claimed), NOW, () => PARIS,
+  ).map((d) => d.sub.id);
+
+  it('pas un abonnement posé après 7 h 30, ni une période déjà réservée', () => {
+    expect(ids()).toEqual(['old', 'before']);
+    expect(ids([claimKey('old', 'W:2026-12-21')])).toEqual(['before']);
+  });
+
+  it('au-delà du plafond, l ordre change d un passage à l autre et ne perd personne', () => {
+    expect(shuffled([1, 2, 3], () => 0)).toEqual([2, 3, 1]);
+    expect(shuffled([1, 2, 3], () => 0.999)).toEqual([1, 2, 3]);
+    expect(windowClosing(at('2026-12-28T10:32:00Z'), PARIS)).toBe(true);
+    expect(windowClosing(NOW, PARIS)).toBe(false);
   });
 });
