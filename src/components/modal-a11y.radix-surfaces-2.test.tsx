@@ -96,8 +96,8 @@ const qc = () => new QueryClient({ defaultOptions: { queries: { retry: false } }
 const wrap = (node: React.ReactNode) => <QueryClientProvider client={qc()}>{node}</QueryClientProvider>;
 
 const SURFACES: Surface[] = [
-  ['AssignMembersDialog', () => (
-    <WithTrigger>{(close) => <AssignMembersDialog orgId="o1" task={task} members={[member]} onSave={noop} onClose={close} />}</WithTrigger>
+  ['AssignMembersDialog', () => wrap(
+    <WithTrigger>{(close) => <AssignMembersDialog orgId="o1" task={task} members={[member]} onSave={noop} onClose={close} />}</WithTrigger>,
   )],
   ['TeamTrashDialog', () => <TeamTrashDialog orgId="o1" projects={[project]} members={[member]} />, true],
   ['ProjectRolesDialog', () => (
@@ -105,8 +105,8 @@ const SURFACES: Surface[] = [
       <ProjectRolesDialog open onOpenChange={(o) => { if (!o) close(); }} project={project} projectMembers={[]} viewers={[member]} canManage currentUserId="u1" />
     )}</WithTrigger>
   )],
-  ['ProjectAddDialog', () => (
-    <WithTrigger>{(close) => <ProjectAddDialog mode="person" onClose={close} project={project} projectMembers={[]} orgMembers={[member]} teams={[team]} />}</WithTrigger>
+  ['ProjectAddDialog', () => wrap(
+    <WithTrigger>{(close) => <ProjectAddDialog mode="person" onClose={close} project={project} projectMembers={[]} orgMembers={[member]} teams={[team]} />}</WithTrigger>,
   )],
   ['TeamEventDialog', () => (
     <WithTrigger>{(close) => <TeamEventDialog open onClose={close} members={[member]} currentUserId="u1" isAdmin />}</WithTrigger>

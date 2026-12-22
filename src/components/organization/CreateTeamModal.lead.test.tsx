@@ -5,6 +5,7 @@
 // le responsable lui retire la couronne.
 import { describe, it, expect, beforeAll, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ensureNamespaces } from '@/i18n/catalog';
 import type { OrgMember } from '@/modules/organizations';
 import { CreateTeamForm } from './CreateTeamModal';
@@ -14,7 +15,11 @@ const members = [member('me', 'Moi'), member('marie', 'Marie Dupont'), member('j
 
 const setup = () => {
   const onSubmit = vi.fn().mockResolvedValue(undefined);
-  render(<CreateTeamForm members={members} currentUserId="me" isAdmin onSubmit={onSubmit} onClose={() => {}} />);
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <CreateTeamForm members={members} currentUserId="me" isAdmin onSubmit={onSubmit} onClose={() => {}} />
+    </QueryClientProvider>,
+  );
   fireEvent.change(screen.getByLabelText(/Nom de l'équipe/), { target: { value: 'Marketing' } });
   return onSubmit;
 };
