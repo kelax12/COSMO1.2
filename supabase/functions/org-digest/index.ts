@@ -21,7 +21,8 @@
 // `emailed_at` est posé APRÈS l'envoi, destinataire par destinataire : une
 // panne ne perd pas de notification. Le même lot retenté porte la même
 // `Idempotency-Key` (gardée 24 heures par Resend) et ne part pas deux fois ;
-// une notification arrivée entre-temps change la clé.
+// une notification arrivée entre-temps change la clé. Clé déjà servie avec un
+// autre contenu (409) : le courriel est parti, `emailed_at` est posé (`sendDigest`).
 //
 // ❌ Pas d'expéditeur par défaut, pas de garde conditionnée à son propre
 //    secret, pas de corps de fournisseur relayé (mêmes règles que
@@ -32,7 +33,7 @@ import { opsAlert } from '../_shared/alert.ts'
 import { composeDigest, toDigestLocale } from '../_shared/org-digest-text.ts'
 import { buildItems, loadDigestContext, type DigestSourceRow } from '../_shared/org-digest-build.ts'
 import { chunks, loadOrgPrefs } from '../_shared/org-mail-data.ts'
-import { digestMailKey } from '../_shared/org-mail-send.ts'
+import { digestMailKey, sendDigest } from '../_shared/org-mail-send.ts'
 import { withCronLease } from '../_shared/cron-lease.ts'
 
 const APP_URL = Deno.env.get('APP_URL') ?? 'https://thecosmo.app'
@@ -123,18 +124,19 @@ Deno.serve(async (req) => {
             appUrl: APP_URL,
           })
           try {
-            const res = await fetch('https://api.resend.com/emails', {
+            const key = await digestMailKey(orgId, first.user_id, ids)
+            const outcome = await sendDigest(async () => await fetch('https://api.resend.com/emails', {
               method: 'POST',
               headers: {
                 Authorization: `Bearer ${apiKey}`,
                 'Content-Type': 'application/json',
-                'Idempotency-Key': await digestMailKey(orgId, first.user_id, ids),
+                'Idempotency-Key': key,
               },
               body: JSON.stringify({ from: MAIL_FROM, to: [first.email], ...mail }),
               signal: AbortSignal.timeout(15000),
-            })
-            if (!res.ok) { failed++; continue }
-            sent++
+            }))
+            if (outcome === 'failed') { failed++; continue }
+            if (outcome === 'sent') sent++
             for (const part of chunks(ids)) {
               const { error: markError } = await admin.from('org_notifications')
                 .update({ emailed_at: new Date().toISOString() })

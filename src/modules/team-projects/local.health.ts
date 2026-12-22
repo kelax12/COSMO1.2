@@ -1,5 +1,5 @@
 // TEAM-PROJECTS · Santé d'un projet en démo : miroir des triggers des mig. 190
-// et 274. Chaque point est daté et consigné, même à l'identique.
+// et 274. Chaque point est daté et consigné, sauf l'écriture rejouée.
 import { makeApiError } from '@/lib/normalizeApiError';
 import { readJsonArray, writeJsonOrThrow } from '@/lib/safe-json';
 import { seedText } from '@/lib/seed-i18n';
@@ -7,8 +7,11 @@ import { DEMO_USER_ID, TEAM_PROJECT_HEALTH_POINTS_STORAGE_KEY } from './constant
 import { DEMO_HEALTH_POINTS } from './local.seed';
 import type { TeamProject, TeamProjectHealthPoint, UpdateTeamProjectInput } from './types';
 
+/** Même fenêtre que `record_team_project_health`. */
+const REPLAY_MS = 30_000;
+
 const seedPoints = (): TeamProjectHealthPoint[] =>
-  DEMO_HEALTH_POINTS.map((p) => ({ ...p, note: p.note && seedText(p.note) }));
+  DEMO_HEALTH_POINTS.map(({ id, projectId, health, authorId, createdAt }) => ({ id, projectId, health, authorId, createdAt }));
 
 const read = (): TeamProjectHealthPoint[] =>
   readJsonArray<TeamProjectHealthPoint>(TEAM_PROJECT_HEALTH_POINTS_STORAGE_KEY) ?? seedPoints();
@@ -22,11 +25,11 @@ export function getProjectHealthPoints(projectId: string): TeamProjectHealthPoin
 /** Jeu de démo : la santé d'un projet est son dernier point, écrit une seule fois. */
 export function withSeedHealth(projects: TeamProject[]): TeamProject[] {
   return projects.map((project) => {
-    const last = seedPoints()
+    const last = DEMO_HEALTH_POINTS
       .filter((p) => p.projectId === project.id)
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
     return last
-      ? { ...project, health: last.health, healthNote: last.note, healthUpdatedAt: last.createdAt, healthUpdatedBy: last.authorId }
+      ? { ...project, health: last.health, healthNote: last.note && seedText(last.note), healthUpdatedAt: last.createdAt, healthUpdatedBy: last.authorId }
       : project;
   });
 }
@@ -45,9 +48,11 @@ export function applyHealth(project: TeamProject, input: UpdateTeamProjectInput)
   project.healthUpdatedAt = now;
   project.healthUpdatedBy = DEMO_USER_ID;
   if (!health) return;
+  const last = getProjectHealthPoints(project.id)[0];
+  if (last?.health === health && last.authorId === DEMO_USER_ID && Date.parse(now) - Date.parse(last.createdAt) < REPLAY_MS) return;
   writeJsonOrThrow(TEAM_PROJECT_HEALTH_POINTS_STORAGE_KEY, [
     ...read(),
-    { id: crypto.randomUUID(), projectId: project.id, health, note, authorId: DEMO_USER_ID, createdAt: now },
+    { id: crypto.randomUUID(), projectId: project.id, health, authorId: DEMO_USER_ID, createdAt: now },
   ]);
 }
 

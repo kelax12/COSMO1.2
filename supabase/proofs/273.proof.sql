@@ -1,7 +1,7 @@
 -- Preuve de la mig. 273 (santé déclarée d'un objectif), acteur par acteur.
 --
 -- Même forme que `275.proof.sql` : un bloc `DO` toujours annulé, migration
--- embarquée, à jouer en préproduction AVANT application.
+-- embarquée (sans BEGIN ni COMMIT), à jouer en préproduction AVANT application.
 --   → « PREUVE-ANNULEE 0 ECHEC | ok 01 … »
 -- Passe témoin : retirer l'`EXECUTE $mig$`, 01 échoue (colonne absente).
 --
@@ -42,7 +42,10 @@ BEGIN
 --     l'identique.
 --
 -- Ordre : indifférent par rapport au front, qui masque la santé tant que la
--- colonne manque. Idempotente.
+-- colonne manque. Idempotente. Une attente de verrou de plus de 5 s annule tout.
+
+
+SET LOCAL lock_timeout = '5s';
 
 ALTER TABLE public.team_okrs
   ADD COLUMN IF NOT EXISTS health            TEXT,

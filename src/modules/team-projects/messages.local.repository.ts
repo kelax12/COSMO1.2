@@ -1,11 +1,14 @@
 // TEAM-PROJECTS · Chat d'un projet : dépôt démo (localStorage). Interface : `messages.repository.ts`.
 
 import { makeApiError } from '@/lib/normalizeApiError';
-import { readJson, writeJsonOrThrow } from '@/lib/safe-json';
+import { readJson, readJsonArray, writeJsonOrThrow } from '@/lib/safe-json';
 import { seedText } from '@/lib/seed-i18n';
-import { DEMO_USER_ID, PROJECT_MESSAGE_MAX } from './constants';
+import { ORG_MEMBERS_STORAGE_KEY } from '@/modules/organizations/constants';
+import type { OrgMember } from '@/modules/organizations/types';
+import { DEMO_USER_ID, PROJECT_MESSAGE_MAX, TEAM_PROJECTS_STORAGE_KEY } from './constants';
 import { DEMO_PROJECT_MESSAGES } from './local.seed';
 import type { IProjectMessagesRepository, TeamProjectMessage } from './messages.repository';
+import type { TeamProject } from './types';
 
 /** Préfixe `cosmo_` : balayé par `clearDemoStorage` au prochain `loginDemo()`. */
 export const TEAM_PROJECT_MESSAGES_STORAGE_KEY = 'cosmo_team_project_messages';
@@ -17,6 +20,13 @@ const readReads = (): Record<string, string> => readJson<Record<string, string>>
 const readDemo = (): TeamProjectMessage[] =>
   readJson<TeamProjectMessage[]>(TEAM_PROJECT_MESSAGES_STORAGE_KEY)
   ?? DEMO_PROJECT_MESSAGES.map((m) => ({ ...m, body: seedText(m.body) }));
+
+/** Arrivée dans l'organisation du projet : rien d'antérieur n'est « non lu ». */
+const joinedAt = (projectId: string): string => {
+  const orgId = readJsonArray<TeamProject>(TEAM_PROJECTS_STORAGE_KEY)?.find((p) => p.id === projectId)?.orgId;
+  return readJsonArray<OrgMember>(ORG_MEMBERS_STORAGE_KEY)
+    ?.find((m) => m.orgId === orgId && m.userId === DEMO_USER_ID)?.joinedAt ?? '';
+};
 
 export class LocalStorageProjectMessagesRepository implements IProjectMessagesRepository {
   async getProjectMessages(projectId: string): Promise<TeamProjectMessage[]> {
@@ -40,9 +50,10 @@ export class LocalStorageProjectMessagesRepository implements IProjectMessagesRe
 
   // Mêmes règles que les fonctions de la mig. 274.
   async getUnreadCount(projectId: string): Promise<number> {
-    const since = readReads()[projectId] ?? '';
+    const [since] = [readReads()[projectId] ?? '', joinedAt(projectId)].sort().reverse();
+    const now = new Date().toISOString();
     const unread = readDemo().filter((m) =>
-      m.projectId === projectId && m.authorId !== DEMO_USER_ID && m.createdAt > since);
+      m.projectId === projectId && m.authorId !== DEMO_USER_ID && m.createdAt > since && m.createdAt <= now);
     return Math.min(unread.length, 100);
   }
 

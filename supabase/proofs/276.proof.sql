@@ -37,8 +37,10 @@ BEGIN
 -- rien (`pg_trigger_depth()`, règle W-3, comme la mig. 207).
 -- Pas de `meta.name` : le nom se relit selon les droits du destinataire.
 --
--- Ordre : après 275, et après le client qui porte le libellé de
--- `project_assigned` (sans lui, l'écran affiche un texte vague). Idempotente.
+-- Ordre : après 275, JUSTE AVANT de déployer le client qui porte le libellé de
+-- `project_assigned` : aucun déploiement ne passe tant qu'une migration de ce
+-- dossier manque en production. Entre les deux, l'ancien écran affiche un texte
+-- vague, sans panne. Idempotente.
 
 ALTER TABLE public.org_notifications
   DROP CONSTRAINT IF EXISTS org_notifications_kind_check;
