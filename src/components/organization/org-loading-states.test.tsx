@@ -12,7 +12,8 @@
 // libellés d'état vide, pas sur la présence du placeholder seul.
 // ═══════════════════════════════════════════════════════════════════
 import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
 import { ensureNamespaces } from '@/i18n/catalog';
 
@@ -47,6 +48,8 @@ vi.mock('@/modules/organizations/governance.hooks', () => ({
 vi.mock('@/modules/organizations', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/modules/organizations')>()),
   useOrgNotifications: () => ({ data: [] }),
+  useOrgMembers: () => ({ data: [] }),
+  useOrgJoinRequests: () => ({ data: [] }),
   useMyOrgPermissions: () => ({ can: {}, canAssign: () => true }),
 }));
 
@@ -58,7 +61,11 @@ const MEMBERS = [
   { orgId: 'o1', userId: 'u1', role: 'admin' as const, managerId: null, joinedAt: '2026-01-01', displayName: 'Vous', email: 'a@b.c' },
 ];
 
-const renderIn = (ui: React.ReactElement) => render(<MemoryRouter>{ui}</MemoryRouter>);
+const renderIn = (ui: React.ReactElement) => render(
+  <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+    <MemoryRouter>{ui}</MemoryRouter>
+  </QueryClientProvider>,
+);
 
 describe('onglets entreprise — aucune affirmation pendant le chargement', () => {
   // `org` n'est pas eager depuis le découpage des catalogues : sans ça, `t()`
@@ -91,10 +98,8 @@ describe('onglets entreprise — aucune affirmation pendant le chargement', () =
     // `getAllBy` : l'écran vide et la checklist de démarrage le disent tous deux.
     // Les blocs peints arrivent dans leur propre chunk (`MyWorkSections`) : on
     // attend qu'il soit là, sinon on lirait le squelette de son Suspense.
-    await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
-    // Aperçu en widgets (2026-10-19) : un admin arrive sur le modèle
-    // administrateur, dont les états vides sont ceux de SES widgets.
-    expect(screen.getAllByText(/Rien ne coince|Aucun projet pour l.instant|Aucune invitation/i).length).toBeGreaterThan(0);
+    // Pas d'attente sur `status` : « À décider » garde sa zone d'annonce montée.
+    expect(await screen.findByText(/Rien à décider/)).toBeTruthy();
   });
 
   it('Statistiques : aucun chiffre affiché tant que les requêtes chargent', () => {

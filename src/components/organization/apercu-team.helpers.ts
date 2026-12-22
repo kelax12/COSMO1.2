@@ -3,6 +3,7 @@ import { deadlineDayKey } from '@/lib/deadline';
 import type { TeamOKR } from '@/modules/team-okrs';
 import type { TeamProject, TeamTask } from '@/modules/team-projects';
 import type { OrgMember } from '@/modules/organizations';
+import type { OrgTeamMember } from '@/modules/org-teams';
 import { loadPercent, weekLoad } from './my-work.helpers';
 import { effectiveKrRatio, okrRatioPercent, type OkrExec } from './okr-execution.helpers';
 import { isProjectAtRisk } from './project-risk.helpers';
@@ -21,12 +22,19 @@ export const isTaskOverdue = (task: TeamTask, now: Date = new Date()): boolean =
 };
 
 /**
- * « Mon équipe » : mes subordonnés directs. Sans subordonné (admin, chef
- * déclaré sans organigramme), tout le monde sauf moi : le widget reste utile.
+ * « Mon équipe » : les membres des équipes dont je suis responsable, moi exclu.
+ * Responsable d'aucune (admin), tout le monde sauf moi.
  */
-export function myTeam(members: readonly OrgMember[], me: string): OrgMember[] {
-  const reports = members.filter((m) => m.managerId === me);
-  return reports.length > 0 ? reports : members.filter((m) => m.userId !== me);
+export function myTeam(
+  members: readonly OrgMember[],
+  me: string,
+  teamMembers: readonly OrgTeamMember[] = [],
+): OrgMember[] {
+  const others = members.filter((m) => m.userId !== me);
+  const led = new Set(teamMembers.filter((t) => t.userId === me && t.isLead).map((t) => t.teamId));
+  if (led.size === 0) return others;
+  const mine = new Set(teamMembers.filter((t) => led.has(t.teamId)).map((t) => t.userId));
+  return others.filter((m) => mine.has(m.userId));
 }
 
 export interface MemberLoad {

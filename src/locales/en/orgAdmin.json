@@ -1468,7 +1468,7 @@
         "note": "A personal memo, kept in this browser.",
         "teamLoad": "Who's overloaded and who's free this week.",
         "teamOverdue": "Your team's overdue tasks, person by person.",
-        "orgHealth": "Projects at risk, late OKRs, orphan tasks: everything that is stuck.",
+        "orgHealth": "At-risk or off-track projects, overdue or blocked tasks.",
         "riskProjects": "All projects, the ones with the most overdue tasks first.",
         "companyOkrs": "Progress on objectives, company-wide or by team: you pick the default view.",
         "unassigned": "Tasks nobody owns.",
@@ -1594,7 +1594,7 @@
         "notSent": "not sent yet",
         "resend": "Resend",
         "strugglingProjects": "struggling projects",
-        "blockedTasks": "struggling tasks"
+        "blockedTasks": "blocked tasks"
       },
       "tpl": {
         "button": "Templates",
@@ -1726,5 +1726,57 @@
     },
     "badgesAria": "Roles: {{names}}",
     "sheetBanner": "The roles {{names}} override this form while they are active. These settings will apply once they end."
+  },
+  "decisions": {
+    "title": "To decide",
+    "empty": "Nothing to decide",
+    "position": "{{current}} of {{total}}",
+    "previous": "Previous",
+    "next": "Next",
+    "showAll": "See all ({{count}})",
+    "showLess": "See less",
+    "approve": "Approve",
+    "refuse": "Refuse",
+    "accept": "Accept",
+    "unblock": "Unblock",
+    "reassign": "Reassign",
+    "postpone": "Postpone",
+    "reply": "Reply",
+    "markRead": "Mark as read",
+    "undo": "Undo",
+    "undone": "Action undone.",
+    "failed": "Action refused. The line is back.",
+    "undoFailed": "Could not undo.",
+    "lateSince": "overdue since {{date}}",
+    "dueOn": "due {{date}}",
+    "kind": {
+      "review": "To approve",
+      "blocking": "Blocking {{names}}",
+      "join": "Asks to join the company",
+      "mention": "{{name}} mentioned you"
+    },
+    "aria": {
+      "approve": "Approve “{{name}}”",
+      "reject": "Refuse “{{name}}”",
+      "accept": "Accept the request from {{name}}",
+      "refuse": "Refuse the request from {{name}}",
+      "unblock": "Unblock: complete “{{name}}”",
+      "reassign": "Reassign “{{name}}”",
+      "postpone": "Postpone “{{name}}”",
+      "reply": "Reply on “{{name}}”",
+      "markRead": "Mark as read: “{{name}}”"
+    },
+    "done": {
+      "approved": "“{{name}}” is approved.",
+      "rejected": "“{{name}}” is refused and back in progress.",
+      "accepted": "{{name}} joined the company.",
+      "refused": "The request from {{name}} is refused.",
+      "read": "Mention read: “{{name}}”.",
+      "replied": "Reply sent to {{name}}.",
+      "unblocked": "“{{name}}” is complete.",
+      "sentToReview": "“{{name}}” is sent for approval.",
+      "reassigned": "“{{name}}” is assigned to {{person}}.",
+      "postponed": "“{{name}}” is postponed to {{date}}."
+    }
   }
 }

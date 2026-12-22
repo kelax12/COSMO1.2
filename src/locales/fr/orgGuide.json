@@ -7,7 +7,7 @@
     "title": "Guide entreprise",
     "close": "Fermer le guide",
     "searchPlaceholder": "Inviter, rôle, projet…",
-    "noResult": "Aucune action ne correspond. Essaie un autre mot.",
+    "noResult": "Aucune action ne correspond. Essayez un autre mot.",
     "badgeAdmin": "Admin",
     "badgeManager": "Gestion",
     "badgeOwner": "Propriétaire"
@@ -20,7 +20,7 @@
   },
   "denied": {
     "title": "Droit manquant",
-    "body": "Il te faut le droit « {{right}} ». Un admin de l'entreprise peut te l'accorder.",
+    "body": "Il vous faut le droit « {{right}} ». Un admin de l'entreprise peut vous l'accorder.",
     "seeAdmins": "Voir les admins",
     "rights": {
       "admin": "Administrateur",
@@ -54,12 +54,12 @@
     "openDirect": "Ouvrir l'écran"
   },
   "empty": {
-    "noTask": "Il te faut d'abord une tâche.",
-    "noProject": "Il te faut d'abord un projet.",
-    "noTeam": "Il te faut d'abord une équipe.",
-    "noMember": "Il n'y a encore personne d'autre que toi.",
+    "noTask": "Il vous faut d'abord une tâche.",
+    "noProject": "Il vous faut d'abord un projet.",
+    "noTeam": "Il vous faut d'abord une équipe.",
+    "noMember": "Il n'y a encore personne d'autre que vous.",
     "noRole": "Aucun rôle personnalisé pour l'instant.",
-    "noOkr": "Il te faut d'abord un OKR.",
+    "noOkr": "Il vous faut d'abord un OKR.",
     "noReport": "Aucun rapport pour l'instant : rien n'a encore été terminé sur la période.",
     "noRequest": "Aucune demande en attente.",
     "noTrash": "La corbeille est vide : rien à restaurer pour l'instant.",
@@ -80,14 +80,14 @@
       "fromTemplate": {
         "label": "Créer un projet depuis un modèle",
         "synonyms": "modèle, template, projet type, dupliquer, gabarit",
-        "b1": "Choisis le modèle qui ressemble le plus au projet à lancer.",
-        "b2": "Les tâches du modèle s'ajoutent ici ; tu peux en retirer avant de créer."
+        "b1": "Choisissez le modèle qui ressemble le plus au projet à lancer.",
+        "b2": "Les tâches du modèle s'ajoutent ici ; vous pouvez en retirer avant de créer."
       },
       "audience": {
         "label": "Gérer la visibilité d'un projet",
         "synonyms": "visibilité, audience, confidentiel, accès, privé",
         "b1": "Les personnes ajoutées au projet le voient, avec leur rôle : responsable, membre ou lecteur.",
-        "b2": "Ajoute une personne ou une équipe ; ouvrir le projet à une équipe demande une confirmation."
+        "b2": "Ajoutez une personne ou une équipe ; ouvrir le projet à une équipe demande une confirmation."
       }
     },
     "task": {
@@ -102,12 +102,12 @@
         "label": "Assigner une tâche",
         "synonyms": "assigner, attribuer, déléguer, affecter, responsable",
         "b1": "Les assignés sont les personnes qui doivent réaliser la tâche.",
-        "b2": "« Suivre » t'envoie ses changements de statut sans t'assigner la tâche."
+        "b2": "« Suivre » vous envoie ses changements de statut sans vous assigner la tâche."
       },
       "subtaskDependency": {
         "label": "Ajouter une sous-tâche ou une dépendance",
         "synonyms": "sous-tâche, dépendance, bloquant, étape, découper",
-        "b1": "Ajoute une sous-tâche pour découper le travail en étapes courtes.",
+        "b1": "Ajoutez une sous-tâche pour découper le travail en étapes courtes.",
         "b2": "Une tâche bloquante doit être terminée avant que celle-ci puisse avancer."
       }
     },
@@ -132,12 +132,12 @@
         "label": "Créer une équipe",
         "synonyms": "nouvelle équipe, groupe, service, département, squad",
         "b1": "Le nom de l'équipe apparaît partout où elle est mentionnée.",
-        "b2": "Coche les membres de départ ; la couronne désigne le responsable, qui gère l'équipe."
+        "b2": "Cochez les membres de départ ; la couronne désigne le responsable, qui gère l'équipe."
       },
       "addMembers": {
         "label": "Ajouter des membres à une équipe",
         "synonyms": "ajouter, membres, équipe, rattacher, composer",
-        "b1": "Coche plusieurs personnes d'un coup pour les ajouter ensemble."
+        "b1": "Cochez plusieurs personnes d'un coup pour les ajouter ensemble."
       },
       "workload": {
         "label": "Voir la charge de l'équipe",
@@ -150,26 +150,26 @@
       "inviteEmail": {
         "label": "Inviter par email",
         "synonyms": "inviter, email, mail, ajouter une personne, recruter",
-        "b1": "Saisis une ou plusieurs adresses, séparées par une virgule ou un retour.",
+        "b1": "Saisissez une ou plusieurs adresses, séparées par une virgule ou un retour.",
         "b2": "Chaque adresse reçoit un lien personnel ; l'étape suivante fixe le rôle d'arrivée."
       },
       "inviteLink": {
         "label": "Partager un lien ou un code",
         "synonyms": "lien, code, rejoindre, partager, invitation",
-        "b1": "Génère un lien d'invitation, puis copie-le pour l'envoyer par le canal de ton choix.",
+        "b1": "Générez un lien d'invitation, puis copiez-le pour l'envoyer par le canal de votre choix.",
         "b2": "Le code permet de rejoindre à la main, sans ouvrir de lien."
       },
       "joinRequest": {
         "label": "Accepter une demande d'adhésion",
         "synonyms": "demande, adhésion, accepter, refuser, rejoindre",
-        "b1": "Vérifie qui demande à rejoindre avant de répondre.",
+        "b1": "Vérifiez qui demande à rejoindre avant de répondre.",
         "b2": "Accepter ouvre l'accès à l'entreprise ; refuser clôt la demande."
       },
       "offboard": {
         "label": "Retirer un membre",
         "synonyms": "retirer, départ, offboarding, supprimer un membre, exclure",
-        "b1": "Ce bloc liste ce que la personne laisse ; pour chaque point, tu choisis qui le reprend.",
-        "b2": "Choisis ensuite la suite : transmettre seulement, suspendre ou retirer de l'entreprise."
+        "b1": "Ce bloc liste ce que la personne laisse ; pour chaque point, vous choisissez qui le reprend.",
+        "b2": "Choisissez ensuite la suite : transmettre seulement, suspendre ou retirer de l'entreprise."
       },
       "permissions": {
         "label": "Régler les permissions d'un membre",
@@ -182,7 +182,7 @@
       "create": {
         "label": "Créer un rôle personnalisé",
         "synonyms": "rôle, permissions, droits, profil, personnalisé",
-        "b1": "Donne au rôle un nom que toute l'équipe comprendra.",
+        "b1": "Donnez au rôle un nom que toute l'équipe comprendra.",
         "b2": "La matrice des droits liste ce que le rôle permet de faire.",
         "b3": "La couleur aide à repérer le rôle dans les listes de membres."
       },
@@ -195,7 +195,7 @@
       "assign": {
         "label": "Attribuer un rôle",
         "synonyms": "attribuer, donner un rôle, assigner un rôle, droits, affecter",
-        "b1": "Choisis le rôle à donner à ce membre.",
+        "b1": "Choisissez le rôle à donner à ce membre.",
         "b2": "Les rôles déjà actifs restent : plusieurs rôles s'additionnent."
       },
       "assignTimed": {
@@ -209,15 +209,15 @@
       "permissions": {
         "label": "Voir mes propres droits",
         "synonyms": "mes droits, mes permissions, ce que je peux faire, accès, rôle",
-        "b1": "Les droits actifs listent ce que tu peux faire dans l'entreprise.",
-        "b2": "Chaque droit indique d'où il vient : statut d'admin, défaut de ton rôle ou réglage décidé pour toi."
+        "b1": "Les droits actifs listent ce que vous pouvez faire dans l'entreprise.",
+        "b2": "Chaque droit indique d'où il vient : statut d'admin, défaut de votre rôle ou réglage décidé pour vous."
       }
     },
     "org": {
       "transferOwnership": {
         "label": "Transférer la propriété",
         "synonyms": "propriétaire, transfert, céder, owner, passer la main",
-        "b1": "Choisis la personne qui deviendra propriétaire de l'entreprise.",
+        "b1": "Choisissez la personne qui deviendra propriétaire de l'entreprise.",
         "b2": "La facturation passe au nouveau propriétaire ; seul lui pourra ensuite transférer à nouveau."
       },
       "profile": {
@@ -250,7 +250,7 @@
         "label": "Consulter un rapport d'activité",
         "synonyms": "rapport, activité, bilan, historique",
         "b1": "La période indique les dates couvertes par ce rapport.",
-        "b2": "Le périmètre choisit l'entreprise entière ou une de tes équipes."
+        "b2": "Le périmètre choisit l'entreprise entière ou une de vos équipes."
       }
     },
     "tasks": {

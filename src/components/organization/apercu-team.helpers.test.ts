@@ -22,16 +22,21 @@ describe('modèles', () => {
   });
   it('choisit le modèle selon le rôle', () => {
     expect(templateForRole(true)).toBe('admin');
-    // Encadrer quelqu'un ne choisit plus de modèle (mig. 229).
     expect(templateForRole(false)).toBe('member');
+    expect(templateForRole(false, true)).toBe('manager');
+    expect(templateForRole(true, true)).toBe('admin');
   });
 });
 
 describe('équipe', () => {
   const members = [member('me'), member('a', 'me'), member('b', 'me'), member('c')];
-  it('mon équipe = mes subordonnés, sinon tout le monde sauf moi', () => {
-    expect(myTeam(members, 'me').map((m) => m.userId)).toEqual(['a', 'b']);
-    expect(myTeam(members, 'c').map((m) => m.userId)).toEqual(['me', 'a', 'b']);
+  const inTeam = (teamId: string, userId: string, isLead = false) => ({ teamId, orgId: 'o', userId, isLead });
+  const teams = [inTeam('t1', 'me', true), inTeam('t1', 'a'), inTeam('t1', 'b'), inTeam('t2', 'c')];
+  it('mon équipe = les membres des équipes dont je suis responsable, sinon tous sauf moi', () => {
+    // `managerId` dort : il ne compte plus.
+    expect(myTeam(members, 'me', teams).map((m) => m.userId)).toEqual(['a', 'b']);
+    expect(myTeam(members, 'c', teams).map((m) => m.userId)).toEqual(['me', 'a', 'b']);
+    expect(myTeam(members, 'me').map((m) => m.userId)).toEqual(['a', 'b', 'c']);
   });
   it('charge : minutes sur sept jours, retards comptés, plus chargé en tête', () => {
     const open = [
@@ -39,7 +44,7 @@ describe('équipe', () => {
       task('t2', { assigneeIds: ['b'], deadline: '2026-10-21', estimatedTime: 2400 }),
       task('t3', { assigneeIds: ['b'], deadline: '2026-11-30', estimatedTime: 999 }),
     ];
-    const load = teamLoad(myTeam(members, 'me'), open, NOW);
+    const load = teamLoad(myTeam(members, 'me', teams), open, NOW);
     expect(load.map((l) => [l.member.userId, l.minutes, l.overdue])).toEqual([['b', 2400, 0], ['a', 600, 1]]);
   });
   it('retards regroupés par personne', () => {

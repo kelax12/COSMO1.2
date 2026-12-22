@@ -19,7 +19,6 @@ export const WIDGET_SIZES: readonly WidgetSize[] = ['small', 'medium', 'large'];
 
 export type WidgetId =
   | 'kpi'
-  | 'waiting'
   | 'tasks'
   | 'load'
   | 'agenda'
@@ -49,7 +48,6 @@ export interface WidgetDef {
 /** Le catalogue. L'ordre est celui de la page « Ajouter un widget ». */
 export const WIDGET_DEFS: readonly WidgetDef[] = [
   { id: 'kpi', sizes: ['small', 'medium', 'large'] },
-  { id: 'waiting', sizes: ['small', 'medium', 'large'] },
   { id: 'tasks', sizes: ['small', 'medium', 'large'] },
   { id: 'load', sizes: ['small', 'medium'] },
   { id: 'agenda', sizes: ['small', 'medium', 'large'] },
@@ -87,9 +85,11 @@ export interface PlacedWidget {
 }
 
 /** Reprend l'Aperçu d'avant les widgets, dans le même ordre de lecture. */
+// « En attente de moi » n'est plus un widget : « À décider » (`ApercuDecisions`)
+// reste en tête. `sanitizeLayout` écarte l'ancien id, le reste de la disposition
+// d'une personne est gardé.
 export const DEFAULT_LAYOUT: readonly PlacedWidget[] = [
   { id: 'kpi', size: 'large' },
-  { id: 'waiting', size: 'medium' },
   { id: 'load', size: 'medium' },
   { id: 'tasks', size: 'medium' },
   { id: 'agenda', size: 'medium' },
