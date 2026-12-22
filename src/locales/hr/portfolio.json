@@ -4,6 +4,7 @@
   "searchAria": "Pretražite projekte po nazivu, timu, kategoriji ili vlasniku",
   "sortLabel": "Poredaj",
   "sort": {
+    "severity": "Hitnost",
     "recent": "Najnoviji",
     "name": "Naziv",
     "dueDate": "Rok",
@@ -401,5 +402,66 @@
     "taskAria": "Stanje zadatka „{{name}}“",
     "projectAria": "Stanje projekta „{{name}}“",
     "denied": "Nemate dopuštenje za uređivanje ovog projekta."
+  },
+  "attention": {
+    "health": "Stanje",
+    "colOverdue": "Kašnjenja",
+    "colNext": "Sljedeći rok",
+    "colStart": "Početak",
+    "colEnd": "Kraj",
+    "toSet": "Treba odrediti",
+    "endUnset": "Kraj treba odrediti",
+    "passed": "istekao",
+    "none": "Nema",
+    "aTask": "zadatak",
+    "undeclared": "Nije prijavljeno",
+    "nextLine": "Sljedeće: {{name}}, {{date}}",
+    "neverChecked": "Još nema osvrta",
+    "checkedToday": "Osvrt danas",
+    "checkinAction": "Napravite osvrt",
+    "checkinTitle": "Tjedni osvrt",
+    "checkinAria": "Tjedni osvrt projekta {{name}}",
+    "invite": "Očekuje se vaš tjedni osvrt. Provjerite stanje, zatim objavite.",
+    "publish": "Objavi",
+    "markDone": "Označi kao ostvareno",
+    "factsLine": "Na dan {{date}}: {{facts}}.",
+    "healthAria": "Stanje projekta {{name}}: {{health}}. Napravite osvrt",
+    "startBeforeEnd": "Početak ne može biti nakon kraja.",
+    "pick": {
+      "owner": "Odaberite voditelja za {{name}}",
+      "start": "Odaberite početak za {{name}}",
+      "due": "Odaberite kraj za {{name}}"
+    },
+    "setAria": {
+      "owner": "Odredite voditelja za {{name}}",
+      "start": "Odredite početak za {{name}}",
+      "due": "Odredite kraj za {{name}}"
+    },
+    "setAction": {
+      "owner": "Odredite voditelja",
+      "start": "Odredite početak",
+      "due": "Odredite kraj"
+    },
+    "tabsAria": "Odjeljci projekta",
+    "tab": {
+      "overview": "Pregled",
+      "tasks": "Zadaci",
+      "planning": "Planer",
+      "discussion": "Rasprava"
+    },
+    "lateTasks": "Kasni",
+    "nextTasks": "Sljedeći rokovi",
+    "legendOverdue": "Kasni",
+    "legendDone": "Dovršeno",
+    "legendCritical": "Prsten: odgađa kraj projekta",
+    "overdue_one": "{{count}} kašnjenje",
+    "overdue_few": "{{count}} kašnjenja",
+    "overdue_other": "{{count}} kašnjenja",
+    "doneLately_one": "{{count}} zadatak dovršen u 7 dana",
+    "doneLately_few": "{{count}} zadatka dovršena u 7 dana",
+    "doneLately_other": "{{count}} zadataka dovršeno u 7 dana",
+    "checkedAgo_one": "Osvrt prije {{count}} dan",
+    "checkedAgo_few": "Osvrt prije {{count}} dana",
+    "checkedAgo_other": "Osvrt prije {{count}} dana"
   }
 }

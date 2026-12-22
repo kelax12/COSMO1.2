@@ -4,6 +4,7 @@
   "searchAria": "Search projects by name, team, category or owner",
   "sortLabel": "Sort",
   "sort": {
+    "severity": "Severity",
     "recent": "Newest",
     "name": "Name",
     "dueDate": "Due date",
@@ -389,5 +390,63 @@
     "taskAria": "Health of task “{{name}}”",
     "projectAria": "Health of project “{{name}}”",
     "denied": "You're not allowed to edit this project."
+  },
+  "attention": {
+    "health": "Health",
+    "colOverdue": "Overdue",
+    "colNext": "Next deadline",
+    "colStart": "Start",
+    "colEnd": "End",
+    "toSet": "To be set",
+    "endUnset": "End date to be set",
+    "passed": "passed",
+    "none": "None",
+    "aTask": "a task",
+    "undeclared": "Not declared",
+    "nextLine": "Next: {{name}}, {{date}}",
+    "neverChecked": "No check-in yet",
+    "checkedToday": "Checked in today",
+    "checkinAction": "Check in",
+    "checkinTitle": "Weekly check-in",
+    "checkinAria": "Weekly check-in for project {{name}}",
+    "invite": "Your weekly check-in is due. Review the health, then publish.",
+    "publish": "Publish",
+    "markDone": "Mark as done",
+    "factsLine": "As of {{date}}: {{facts}}.",
+    "healthAria": "Health of project {{name}}: {{health}}. Check in",
+    "startBeforeEnd": "The start date cannot be after the end date.",
+    "pick": {
+      "owner": "Choose the lead of {{name}}",
+      "start": "Choose the start date of {{name}}",
+      "due": "Choose the end date of {{name}}"
+    },
+    "setAria": {
+      "owner": "Set the lead of {{name}}",
+      "start": "Set the start date of {{name}}",
+      "due": "Set the end date of {{name}}"
+    },
+    "setAction": {
+      "owner": "Set the lead",
+      "start": "Set the start date",
+      "due": "Set the end date"
+    },
+    "tabsAria": "Project sections",
+    "tab": {
+      "overview": "Overview",
+      "tasks": "Tasks",
+      "planning": "Timeline",
+      "discussion": "Discussion"
+    },
+    "lateTasks": "Overdue",
+    "nextTasks": "Coming up",
+    "legendOverdue": "Overdue",
+    "legendDone": "Done",
+    "legendCritical": "Ring: delays the project end",
+    "overdue_one": "{{count}} overdue",
+    "overdue_other": "{{count}} overdue",
+    "doneLately_one": "{{count}} task done in 7 days",
+    "doneLately_other": "{{count}} tasks done in 7 days",
+    "checkedAgo_one": "Checked in {{count}} day ago",
+    "checkedAgo_other": "Checked in {{count}} days ago"
   }
 }

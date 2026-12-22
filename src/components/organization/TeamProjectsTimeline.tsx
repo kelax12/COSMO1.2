@@ -16,6 +16,8 @@ import { projectColor, PRIORITY_META, priorityLabelOf } from './team-projects.he
 import MemberAvatar from './MemberAvatar';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { useT } from '@/i18n/useT';
+import TimelineLegend from './TimelineLegend';
+import { useIsMobile } from '@/lib/hooks/use-mobile';
 
 interface TeamProjectsTimelineProps {
   projects: TeamProject[];
@@ -78,6 +80,8 @@ const TeamProjectsTimeline = ({
   const { t } = useT('org');
   const { t: pf, tp: tpf } = useT('portfolio');
   const [zoom, setZoom] = useState<TimelineZoom>('default');
+  const isMobile = !!useIsMobile();
+  const labelCol = isMobile ? 0 : LABEL_COL_PX;
   const [openUnscheduled, setOpenUnscheduled] = useState<string | null>(null);
   const [hoverTaskId, setHoverTaskId] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -190,7 +194,9 @@ const TeamProjectsTimeline = ({
     }));
   }, [groupBy, windowedTasks, projects, range, memberById, pf]);
 
-  const minWidthPx = Math.max(MIN_WIDTH_PX, weeks.length * PX_PER_WEEK);
+  const minWidthPx = isMobile ? 0 : Math.max(MIN_WIDTH_PX, weeks.length * PX_PER_WEEK);
+  // Une date de semaine sur `step` : quatre au plus tiennent sur un téléphone.
+  const weekStep = isMobile ? Math.ceil(weeks.length / 4) : 1;
 
   // Cadrage initial sur aujourd'hui : au zoom « Tout », une échéance lointaine
   // ne doit pas laisser la fenêtre ouverte loin d'aujourd'hui sans defiler.
@@ -221,9 +227,7 @@ const TeamProjectsTimeline = ({
   return (
     <div className="rounded-2xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] p-4">
       <div className="flex items-center justify-between gap-3 flex-wrap mb-3">
-        {/* Légende et chemin critique retirés de l'en-tête : l'anneau
-            reste sur les points, son explication est dans leur card de survol. */}
-        <span />
+        <TimelineLegend />
         {/* Zoom : la fenêtre par défaut est bornée à 8 semaines autour
             d'aujourd'hui (cf. timeline.helpers.ts) — ces boutons l'élargissent.
             Aucun n'est actif tant que rien n'a été choisi : le défaut n'est
@@ -252,8 +256,8 @@ const TeamProjectsTimeline = ({
       <div ref={scrollRef} className="overflow-x-auto">
         <div className="relative" style={{ minWidth: `${minWidthPx}px` }}>
           {/* Bandeau mensuel — seulement au-delà de ~6 semaines de fenêtre. */}
-          {months.length > 0 && (
-            <div className="relative h-4 mb-1" style={{ marginLeft: LABEL_COL_PX }}>
+          {months.length > 0 && !isMobile && (
+            <div className="relative h-4 mb-1" style={{ marginLeft: labelCol }}>
               {months.map((month) => (
                 <span
                   key={month.label}
@@ -267,8 +271,8 @@ const TeamProjectsTimeline = ({
           )}
 
           {/* En-tête des semaines */}
-          <div className="relative h-6 mb-2" style={{ marginLeft: LABEL_COL_PX }}>
-            {weeks.map((week) => (
+          <div className="relative h-6 mb-2" style={{ marginLeft: labelCol }}>
+            {weeks.filter((_, i) => i % weekStep === 0).map((week) => (
               <span
                 key={week.start.toISOString()}
                 className="absolute top-0 text-caption text-[rgb(var(--color-text-muted))] whitespace-nowrap"
@@ -284,7 +288,7 @@ const TeamProjectsTimeline = ({
               les lignes — un trait par ligne se serait décalé des autres au
               moindre écart d'arrondi. */}
           <div className="relative">
-            <div className="pointer-events-none absolute inset-0" style={{ marginLeft: LABEL_COL_PX }} aria-hidden="true">
+            <div className="pointer-events-none absolute inset-0" style={{ marginLeft: labelCol }} aria-hidden="true">
               {weeks.map((week) => (
                 <span
                   key={week.start.toISOString()}
@@ -303,8 +307,8 @@ const TeamProjectsTimeline = ({
 
             <ul className="space-y-2 relative">
               {rows.map((row) => (
-                <li key={row.key} className="flex items-center gap-0" style={{ minHeight: '2rem' }}>
-                  <span className="shrink-0 flex flex-col gap-1 min-w-0 pr-3" style={{ width: LABEL_COL_PX }}>
+                <li key={row.key} className={isMobile ? 'flex flex-col items-stretch gap-1' : 'flex items-center gap-0'} style={{ minHeight: '2rem' }}>
+                  <span className="shrink-0 flex flex-col gap-1 min-w-0 pr-3" style={{ width: isMobile ? '100%' : LABEL_COL_PX }}>
                     <span className="flex items-center gap-1.5 min-w-0">
                       {row.dotClass && <span className={`w-2 h-2 rounded-full shrink-0 ${row.dotClass}`} aria-hidden="true" />}
                       {groupBy === 'assignee' && (
@@ -320,14 +324,12 @@ const TeamProjectsTimeline = ({
                         <button
                           type="button"
                           onClick={() => onOpenProject(row.key)}
-                          className="text-sm font-semibold text-[rgb(var(--color-text-primary))] truncate text-left hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))] rounded"
+                          className="text-sm font-semibold text-[rgb(var(--color-text-primary))] break-words min-w-0 max-md:min-h-11 text-left hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))] rounded"
                         >
                           {row.label}
                         </button>
                       ) : (
-                        <span className="text-xs text-[rgb(var(--color-text-primary))] truncate">
-                          {row.label}
-                        </span>
+                        <span className="text-xs text-[rgb(var(--color-text-primary))] break-words min-w-0">{row.label}</span>
                       )}
                     </span>
 
@@ -377,7 +379,7 @@ const TeamProjectsTimeline = ({
                     )}
                   </span>
 
-                  <span className="relative flex-1 h-8 rounded-lg bg-[rgb(var(--color-hover))]/60">
+                  <span className="relative flex-1 min-h-8 h-8 rounded-lg bg-[rgb(var(--color-hover))]/60">
                     {/* Bandeau du projet (mig. 153) : de son début à sa fin,
                         SOUS les tâches. Seulement s'il a ses deux dates. */}
                     {row.span && (
@@ -404,7 +406,7 @@ const TeamProjectsTimeline = ({
                       const next = row.markers[i + 1];
                       const gapBefore = prev ? marker.offsetPercent - prev.offsetPercent : Infinity;
                       const gapAfter = next ? next.offsetPercent - marker.offsetPercent : Infinity;
-                      const showLabel = Math.min(gapBefore, gapAfter) >= LABEL_GAP_PERCENT;
+                      const showLabel = !isMobile && Math.min(gapBefore, gapAfter) >= LABEL_GAP_PERCENT;
                       const flipLeft = marker.offsetPercent > 80;
                       const priority = PRIORITY_META[marker.task.priority] ?? PRIORITY_META[3];
                       const onCriticalPath = criticalIds.has(marker.task.id);
@@ -441,10 +443,10 @@ const TeamProjectsTimeline = ({
                                 aria-label={
                                   selectable
                                     ? t('projects.selectTask', { name: marker.task.name })
-                                    : pf('timeline.marker', {
+                                    : `${pf('timeline.marker', {
                                         name: marker.task.name,
                                         date: format(deadline, 'd MMMM', { locale: getDateLocale() }),
-                                      })
+                                      })}${marker.overdue ? `, ${pf('attention.legendOverdue')}` : ''}`
                                 }
                                 // Le chemin critique se signale par un ANNEAU,
                                 // pas par une couleur de pastille : la couleur

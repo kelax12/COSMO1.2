@@ -29,4 +29,5 @@ La classe `SupabaseTeamProjectsRepository` délègue en une ligne par méthode (
 - ❌ Réexporter le dépôt démo ou les schémas zod depuis `index.ts` (chunk d'entrée) : fabrique `src/lib/demo-repositories.ts`, `@/lib/validation/lazy`.
 - ❌ Seeds avec `Math.random()` ; français de référence, anglais en recouvrement ([`src/i18n/CLAUDE.md`](../../i18n/CLAUDE.md)).
 - ❌ Restaurer un commentaire par recréation : `restore-comment.hooks.ts` (id d'origine, R-08).
+- ⚠️ `health_updated_at` ne bouge que si la santé ou la note change (trigger mig. 190, miroir démo) : le point hebdomadaire (`ProjectCheckin`) commence sa note par les faits datés. Aucun historique des points en base.
 - ⚠️ Étiquettes (mig. 093) : retirées de l'interface, tables conservées. Ne pas les recâbler sans décision.

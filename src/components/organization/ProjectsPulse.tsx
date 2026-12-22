@@ -55,7 +55,7 @@ export const ProjectsPulse = ({ projectCount, totalEstimated }: {
   );
 };
 
-const SORTS: PortfolioSort[] = ['recent', 'name', 'dueDate', 'progress', 'status'];
+const SORTS: PortfolioSort[] = ['severity', 'recent', 'name', 'dueDate', 'progress', 'status'];
 
 /**
  * Ligne de droite de l'onglet Projets : sélection multiple, puis tri.

@@ -33,6 +33,12 @@ const switchView = async (page: Page, name: 'Liste' | 'Tableau' | 'Planning') =>
     if (await feuille.isVisible().catch(() => false)) await page.keyboard.press('Escape');
     await expect(feuille).toBeHidden({ timeout: 5_000 });
   }
+  // Sur téléphone, les cartes de la Liste arrivent repliées.
+  if (dansFeuille && name === 'Liste') {
+    const repliees = page.locator('[data-guide-id="projects-list"] button[aria-expanded="false"]');
+    await expect(repliees.first()).toBeVisible({ timeout: 10_000 });
+    while (await repliees.count()) await repliees.first().click();
+  }
 };
 
 /**

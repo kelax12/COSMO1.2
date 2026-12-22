@@ -75,11 +75,13 @@ function useProjectParam() {
   const openProject = (projectId: string) => {
     const next = new URLSearchParams(searchParams);
     next.set('project', projectId);
+    next.delete('ptab');
     setSearchParams(next);
   };
   const closeProject = () => {
     const next = new URLSearchParams(searchParams);
     next.delete('project');
+    next.delete('ptab');
     setSearchParams(next);
   };
   return { projectParam, openProject, closeProject };
@@ -101,6 +103,7 @@ function useProjectsView(o: {
   prefs: ReturnType<typeof useProjectsUiPrefs>['prefs'];
   sortDesc: boolean;
   statsById: ReturnType<typeof useProjectAccess>['statsById'];
+  isMobile: boolean;
 }) {
   const { allProjects, allTasks, teams, categories, members, filters, prefs, sortDesc, statsById } = o;
   const { team: teamFilter, q: query } = filters;
@@ -117,7 +120,9 @@ function useProjectsView(o: {
   // Le Tableau (kanban) est passé dans l'onglet Tâches : une préférence
   // enregistrée « kanban » retombe sur la liste.
   const storedView = prefs.view === 'kanban' ? 'list' : prefs.view;
-  const view = prefs.viewChosen ? storedView : manyProjects ? 'portfolio' : storedView;
+  const desktopView = prefs.viewChosen ? storedView : manyProjects ? 'portfolio' : storedView;
+  // Téléphone : la liste par projet, sauf choix fait SUR téléphone.
+  const view = !o.isMobile ? desktopView : prefs.mobileViewChosen ? prefs.mobileView : 'list';
 
   const shownProjects = useMemo(() => {
     const teamName = (id?: string | null) => teams.find((tm) => tm.id === id)?.name;
@@ -280,6 +285,7 @@ function ProjectDetailRoute({ ctx, projectParam, closeProject, statsById, projec
     <Suspense fallback={<ProjectsSkeleton />}>
       {detailProject ? (
         <ProjectDetailPage
+          key={detailProject.id}
           project={detailProject}
           tasks={allTasks.filter((t) => t.projectId === detailProject.id)}
           allProjectTasks={allTasks.filter((t) => t.projectId === detailProject.id)}
@@ -458,8 +464,10 @@ function ProjectsContent({ ctx, projectsView, query, prefs, updatePrefs, timelin
             dependencies={projectDeps}
             allProjects={ctx.allProjects}
             onOpenProject={ctx.openProject}
+            currentUserId={ctx.currentUserId}
             rowActions={{
               canEdit: ctx.canEditProjectFor,
+              canChangeOwner: can['project.edit'],
               canCreate: can['project.create'],
               canArchive: can['project.delete'],
               onEdit: (p) => ctx.setEditProjectId(p.id),
@@ -555,7 +563,8 @@ const TeamProjectsTab = ({ orgId, members, currentUserId, canEditDependencies, i
   const canEditProjectFor = (p: TeamProject) =>
     can['project.edit'] || (!!currentUserId && p.ownerId === currentUserId) || isLeadOf(p);
 
-  const projectsView = useProjectsView({ allProjects, allTasks, teams, categories, members, filters, prefs, sortDesc, statsById });
+  const isMobile = !!useIsMobile();
+  const projectsView = useProjectsView({ allProjects, allTasks, teams, categories, members, filters, prefs, sortDesc, statsById, isMobile });
   const { activeProjects, manyProjects, view, shownProjects, statsTasks, visibleTasks, totalEstimated } = projectsView;
   const tasksByProject = (projectId: string) => statsTasks.filter((t) => t.projectId === projectId);
 
@@ -581,9 +590,11 @@ const TeamProjectsTab = ({ orgId, members, currentUserId, canEditDependencies, i
   // les sections (cohérence globale).
 
   // Au-delà de 20 projets, les cartes s'ouvrent REPLIÉES (sauf décision).
-  const isCollapsed = (projectId: string) => collapsed[projectId] ?? manyProjects;
+  // Sur téléphone aussi : une carte repliée dit santé, retards et échéance.
+  const collapsedByDefault = manyProjects || isMobile;
+  const isCollapsed = (projectId: string) => collapsed[projectId] ?? collapsedByDefault;
   const toggleCollapse = (projectId: string) =>
-    updatePrefs((prev) => ({ collapsed: { ...prev.collapsed, [projectId]: !(prev.collapsed[projectId] ?? manyProjects) } }));
+    updatePrefs((prev) => ({ collapsed: { ...prev.collapsed, [projectId]: !(prev.collapsed[projectId] ?? collapsedByDefault) } }));
 
   if (loadingProjects) return <ProjectsSkeleton />;
 
@@ -600,6 +611,9 @@ const TeamProjectsTab = ({ orgId, members, currentUserId, canEditDependencies, i
       members={members}
       teams={teams}
       canEditProject={canEditProjectFor(project)}
+      canChangeOwner={can['project.edit']}
+      stats={statsById?.get(project.id)}
+      currentUserId={currentUserId}
       canCreateProject={can['project.create']}
       canArchiveProject={can['project.delete']}
       onOpenProject={() => openProject(project.id)}
@@ -677,7 +691,7 @@ const TeamProjectsTab = ({ orgId, members, currentUserId, canEditDependencies, i
       effectiveView={view}
       onStartSelect={onStartSelect}
       sortControl={showSort ? (
-        <ProjectsSearchBar sort={sort} onSortChange={(s) => updatePrefs({ sort: s })} sortDesc={sortDesc} onToggleSortDirection={() => setSortDesc((d) => !d)} />
+        <ProjectsSearchBar sort={sort} onSortChange={(s) => updatePrefs({ sort: s, sortChosen: true })} sortDesc={sortDesc} onToggleSortDirection={() => setSortDesc((d) => !d)} />
       ) : undefined}
     />
   );

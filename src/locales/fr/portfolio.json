@@ -4,6 +4,7 @@
   "searchAria": "Rechercher un projet par nom, équipe, catégorie ou responsable",
   "sortLabel": "Trier",
   "sort": {
+    "severity": "Gravité",
     "recent": "Plus récents",
     "name": "Nom",
     "dueDate": "Échéance",
@@ -203,7 +204,7 @@
     "statusAll": "Tout"
   },
   "health": {
-    "title": "État",
+    "title": "Santé",
     "on_track": "Dans les temps",
     "at_risk": "À risque",
     "off_track": "En difficulté",
@@ -399,7 +400,68 @@
   },
   "healthMenu": {
     "taskAria": "État de la tâche « {{name}} »",
-    "projectAria": "État du projet « {{name}} »",
+    "projectAria": "Santé du projet « {{name}} »",
     "denied": "Vous n'avez pas le droit de modifier ce projet."
+  },
+  "attention": {
+    "health": "Santé",
+    "colOverdue": "Retards",
+    "colNext": "Prochaine échéance",
+    "colStart": "Début",
+    "colEnd": "Fin",
+    "toSet": "À fixer",
+    "endUnset": "Fin à fixer",
+    "passed": "dépassée",
+    "none": "Aucune",
+    "aTask": "une tâche",
+    "undeclared": "Non déclarée",
+    "nextLine": "Prochaine : {{name}}, {{date}}",
+    "neverChecked": "Aucun point",
+    "checkedToday": "Point aujourd'hui",
+    "checkinAction": "Faire le point",
+    "checkinTitle": "Point de la semaine",
+    "checkinAria": "Point de la semaine du projet {{name}}",
+    "invite": "Votre point de la semaine est attendu. Vérifiez la santé, puis publiez.",
+    "publish": "Publier",
+    "markDone": "Marquer comme atteint",
+    "factsLine": "Au {{date}} : {{facts}}.",
+    "healthAria": "Santé du projet {{name}} : {{health}}. Faire le point",
+    "startBeforeEnd": "Le début ne peut pas suivre la fin.",
+    "pick": {
+      "owner": "Choisir le responsable de {{name}}",
+      "start": "Choisir le début de {{name}}",
+      "due": "Choisir la fin de {{name}}"
+    },
+    "setAria": {
+      "owner": "Fixer le responsable de {{name}}",
+      "start": "Fixer le début de {{name}}",
+      "due": "Fixer la fin de {{name}}"
+    },
+    "setAction": {
+      "owner": "Fixer le responsable",
+      "start": "Fixer le début",
+      "due": "Fixer la fin"
+    },
+    "tabsAria": "Sections du projet",
+    "tab": {
+      "overview": "Vue d'ensemble",
+      "tasks": "Tâches",
+      "planning": "Planning",
+      "discussion": "Discussion"
+    },
+    "lateTasks": "En retard",
+    "nextTasks": "Prochaines échéances",
+    "legendOverdue": "En retard",
+    "legendDone": "Terminée",
+    "legendCritical": "Anneau : retarde la fin du projet",
+    "overdue_one": "{{count}} retard",
+    "overdue_many": "{{count}} de retards",
+    "overdue_other": "{{count}} retards",
+    "doneLately_one": "{{count}} tâche terminée en 7 jours",
+    "doneLately_many": "{{count}} de tâches terminées en 7 jours",
+    "doneLately_other": "{{count}} tâches terminées en 7 jours",
+    "checkedAgo_one": "Point il y a {{count}} jour",
+    "checkedAgo_many": "Point il y a {{count}} de jours",
+    "checkedAgo_other": "Point il y a {{count}} jours"
   }
 }
