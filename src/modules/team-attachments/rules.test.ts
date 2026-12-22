@@ -37,7 +37,7 @@ describe('normalizeUrl', () => {
   it('la contrainte de la mig. 285 accepte et refuse les mêmes', () => {
     const sql = readFileSync('supabase/migration-differee/285_team_attachments.sql', 'utf8');
     const source = /CHECK \(url ~\* '(.+)'\)/.exec(sql)?.[1] ?? '';
-    const re = new RegExp(source.replaceAll('[:space:]', '\\s').replaceAll('[:cntrl:]', '\\x00-\\x1f\\x7f'), 'i');
+    const re = new RegExp(source.split('[:space:]').join('\\s').split('[:cntrl:]').join('\\x00-\\x1f\\x7f'), 'i');
     for (const url of ACCEPTED) expect(re.test(ok(url)), url).toBe(true);
     for (const url of [...REFUSED, 'figma.com/x', 'https://pirate.test\\@figma.com']) expect(re.test(url), url).toBe(false);
   });

@@ -24,7 +24,7 @@ interface OrgHealthProps {
   size: WidgetSize;
   /** Projets à risque au sens de `isProjectAtRisk`. */
   atRiskProjects: number;
-  /** Projets déclarés « hors piste ». */
+  /** Projets déclarés « en difficulté ». */
   struggling: number;
   overdue: number;
   /** Tâches au statut « bloquée ». */

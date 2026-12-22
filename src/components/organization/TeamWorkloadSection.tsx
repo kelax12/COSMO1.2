@@ -180,11 +180,11 @@ const TeamWorkloadSection = ({ orgId, tasks, projectIds, members, currentUserId 
                 }}
                 className={`rounded-xl bg-[rgb(var(--color-hover))] p-4 flex flex-col gap-2.5 min-w-0 transition-shadow ${drag && overCol === row.userId && drag.from !== row.userId ? 'ring-2 ring-[rgb(var(--color-accent))]' : ''}`}
               >
-                <p className="flex items-center gap-2 text-sm font-semibold text-[rgb(var(--color-text-primary))]">
+                <div className="flex items-center gap-2 text-sm font-semibold text-[rgb(var(--color-text-primary))]">
                   {avatarOf(row.userId, 28)}
                   <span className="truncate">{nameOf(row.userId)}</span>
                   <span className="text-[rgb(var(--color-text-muted))] font-normal">· {row.total}</span>
-                </p>
+                </div>
                 <ul className="flex flex-col gap-2">
                   {row.tasks.slice(0, TASKS_PER_COLUMN).map((task) => (
                     <li
