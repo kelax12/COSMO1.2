@@ -1045,5 +1045,9 @@
     "pickerDone": "Gotovo",
     "pickerCount": "Odabrano: {{count}}",
     "removeFromList": "Ukloni {{name}}"
+  },
+  "lot9Absences": {
+    "away": "Odsutnost od {{start}} do {{end}}",
+    "awayDay": "Odsutnost {{day}}"
   }
 }

@@ -13,7 +13,7 @@ import type { CalendarEvent } from '@/modules/events';
 import type { OKR } from '@/modules/okrs';
 import type { KRCompletion } from '@/modules/kr-completions';
 import type { MyOrgRoleAssignment } from '@/modules/organizations/roles.types';
-import type { OrgAbsence } from '@/modules/org-absences';
+import type { OrgAbsence } from '@/modules/org-absences/types';
 import type { Category } from '@/modules/categories';
 import type { TaskList } from '@/modules/lists';
 import { translator } from '@/i18n/useT';

@@ -5,7 +5,7 @@ import { firstWorkDayAfter, rankReplacements, type CoverChoice, type CoverItem, 
 import MemberAvatar from '../MemberAvatar';
 import MemberPickList from '../MemberPickList';
 import { useT } from '@/i18n/useT';
-import { dayLabel } from './absence-labels';
+import { dayLabel } from './day-label';
 
 interface AbsenceCoverRowProps {
   item: CoverItem;

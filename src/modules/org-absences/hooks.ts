@@ -7,27 +7,11 @@ import { todayKeyInTz } from '@/lib/timezone';
 import { toast } from '@/lib/toast';
 import { translator } from '@/i18n/useT';
 import { orgAbsenceKeys } from './constants';
+import { useOrgAbsences } from './queries';
 import { getOrgAbsencesRepository } from './repository.instance';
 import type { OrgAbsence, SaveAbsenceInput } from './types';
 
 const NONE: OrgAbsence[] = [];
-
-/** Absences de l'entreprise. Un échec de lecture ne bloque aucun écran : personne n'est dit absent. */
-export const useOrgAbsences = (orgId: string | undefined) =>
-  useQuery({
-    queryKey: orgAbsenceKeys.list(orgId ?? ''),
-    queryFn: () => getOrgAbsencesRepository().getAbsences(orgId as string),
-    enabled: !!orgId,
-    staleTime: 1000 * 60 * 5,
-  });
-
-/** Mes absences, pour l'export de mes données. */
-export const useMyAbsences = () =>
-  useQuery({
-    queryKey: orgAbsenceKeys.mine(),
-    queryFn: () => getOrgAbsencesRepository().getMyAbsences(),
-    staleTime: 1000 * 60 * 5,
-  });
 
 /** Demandes de relais en attente, pour un administrateur : la plus proche d'abord. */
 export function useAbsenceCoverRequests(orgId: string | undefined): OrgAbsence[] {

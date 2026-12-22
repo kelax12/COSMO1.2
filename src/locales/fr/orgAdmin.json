@@ -1849,8 +1849,6 @@
     "tooLong": "Une absence dure un an au plus.",
     "period": "du {{start}} au {{end}}",
     "periodDay": "le {{day}}",
-    "away": "Absent du {{start}} au {{end}}",
-    "awayDay": "Absent le {{day}}",
     "calendar": "Absent",
     "requested": "Relais demandé aux administrateurs",
     "chooseCover": "Choisir un relais",

@@ -3,4 +3,5 @@ export type { CoverChange, CoverItem, OrgAbsence, SaveAbsenceInput } from './typ
 export type { IOrgAbsencesRepository } from './repository';
 export { absenceOn, coverItems, firstWorkDayAfter, isValidPeriod, nextAbsence, overlaps, type Period } from './cover';
 export { initialChoices, rankReplacements, referenceDay, type CoverChoice, type ReplacementContext } from './replacement';
-export { useAbsenceCoverRequests, useDeleteAbsence, useMyAbsences, useOpenTaskCounts, useOrgAbsences, useSaveAbsence } from './hooks';
+export { useAbsenceCoverRequests, useDeleteAbsence, useOpenTaskCounts, useSaveAbsence } from './hooks';
+export { useMyAbsences, useOrgAbsences } from './queries';

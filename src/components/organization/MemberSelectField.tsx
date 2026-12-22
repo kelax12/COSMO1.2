@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import type { OrgMember } from '@/modules/organizations';
 import MenuSelect from '@/components/organization/MenuSelect';
-import { useAwayLabel } from './absences/absence-labels';
+import { useAwayLabel } from './absences/away-label';
 
 interface MemberSelectFieldProps {
   label: string;

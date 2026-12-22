@@ -1045,5 +1045,9 @@
     "pickerDone": "Terminer",
     "pickerCount": "{{count}} sélectionnée(s)",
     "removeFromList": "Retirer {{name}}"
+  },
+  "lot9Absences": {
+    "away": "Absent du {{start}} au {{end}}",
+    "awayDay": "Absent le {{day}}"
   }
 }

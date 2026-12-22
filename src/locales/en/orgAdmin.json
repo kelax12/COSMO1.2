@@ -1752,8 +1752,6 @@
     "tooLong": "An absence lasts one year at most.",
     "period": "from {{start}} to {{end}}",
     "periodDay": "on {{day}}",
-    "away": "Away from {{start}} to {{end}}",
-    "awayDay": "Away on {{day}}",
     "calendar": "Away",
     "requested": "Cover requested from administrators",
     "chooseCover": "Choose cover",

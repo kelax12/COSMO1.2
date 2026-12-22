@@ -13,7 +13,7 @@ import { useCategories } from '@/modules/categories';
 import { useLists } from '@/modules/lists';
 import { useKRCompletionsExport } from '@/modules/kr-completions';
 import { useMyOrgRoleAssignments } from '@/modules/organizations/roles.queries';
-import { useMyAbsences } from '@/modules/org-absences';
+import { useMyAbsences } from '@/modules/org-absences/queries';
 import { useAuth } from '@/modules/auth/AuthContext';
 import {
   exportTasksCSV,

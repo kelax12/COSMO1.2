@@ -1849,8 +1849,6 @@
     "tooLong": "Odsutnost traje najviše godinu dana.",
     "period": "od {{start}} do {{end}}",
     "periodDay": "{{day}}",
-    "away": "Odsutnost od {{start}} do {{end}}",
-    "awayDay": "Odsutnost {{day}}",
     "calendar": "Odsutnost",
     "requested": "Zamjena zatražena od administratora",
     "chooseCover": "Odaberi zamjenu",
