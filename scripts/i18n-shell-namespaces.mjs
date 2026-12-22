@@ -192,8 +192,7 @@ export function namespacesForEntry(entryRelative, stopAt = gatedModules()) {
  * catalogues, chargés avec lui, et la route parente n'a plus à les déclarer.
  * Un appel sans liste reste couvert par la route, comme avant.
  *
- * Premier cas : l'onglet Projets et le namespace `portfolio`, qui dans `org`
- * était payé par toute visite de /entreprise.
+ * Premier cas : `portfolio`, que toute visite de /entreprise payait dans `org`.
  */
 export const TAB_GATE_HOSTS = [
   'pages/OrganizationPage.tsx',
@@ -207,6 +206,7 @@ export const TAB_GATE_HOSTS = [
   // Configuration d'entreprise (mig. 195-199) : `orgConfig` voyage avec ses écrans.
   'components/organization/org-config.lazy.ts',
   'components/organization/TeamTaskModal.tsx',
+  'components/team-attachments/TeamLinks.tsx',
   // 2026-10-03 : le texte du parcours entreprise de la landing (`landingEnterprise`)
   // charge avec le parcours, plus avec toute visite de `/`.
   'pages/LandingPage.tsx',

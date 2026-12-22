@@ -55,6 +55,7 @@
     "okr_parent_cycle": "Ovaj cilj ne može doprinositi jednom od vlastitih podciljeva.",
     "cannot_restrict_owner": "Pristup vlasnika tvrtke ne može se suspendirati: najprije prenesite vlasništvo.",
     "invalid_target": "Osoba odabrana da preuzme ovaj posao nije u tvrtki.",
+    "attachment_limit": "Ova stavka već ima 20 poveznica. Uklonite jednu da biste dodali novu.",
     "absence_overlap": "Odsutnost je već planirana na te datume.",
     "absence_changed": "Ova se odsutnost u međuvremenu promijenila. Otvorite je ponovno da biste krenuli od ažuriranih datuma.",
     "absence_target_blind": "Odabrana osoba ne vidi ovaj projekt. Odaberite nekog drugog.",

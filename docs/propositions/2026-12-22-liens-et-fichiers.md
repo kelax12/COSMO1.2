@@ -105,6 +105,8 @@ Trois migrations, écrites sans être appliquées. Le lot 11 commence à `288`.
 
 ### `285` : la table et les liens
 
+> Livré autrement : `supabase/migration-differee/285_team_attachments.sql` fait foi. Pas de `kind` (une seule valeur possible), `title` facultatif, auteur posé par la base, lecteur du projet sans droit d'ajout.
+
 ```sql
 CREATE TABLE public.team_attachments (
   id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),

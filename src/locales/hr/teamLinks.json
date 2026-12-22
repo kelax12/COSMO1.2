@@ -1,0 +1,29 @@
+{
+  "title": "Poveznice",
+  "you": "Vi",
+  "add": "Dodaj poveznicu",
+  "submit": "Dodaj",
+  "close": "Zatvori",
+  "urlLabel": "Adresa poveznice",
+  "urlPlaceholder": "Zalijepite adresu",
+  "titleLabel": "Naslov (neobavezno)",
+  "empty": "Još nema poveznica.",
+  "full": "Najviše {{max}} poveznica. Uklonite jednu da biste dodali novu.",
+  "newTab": "(nova kartica)",
+  "remove": "Ukloni poveznicu {{name}}",
+  "removed": "Poveznica je uklonjena.",
+  "removedHint": "Poveznica je uklonjena. Imate 8 sekundi za poništavanje.",
+  "undo": "Poništi",
+  "undoAria": "Poništi uklanjanje poveznice {{name}}",
+  "restored": "Poveznica je vraćena.",
+  "added": "Poveznica je dodana.",
+  "removeFailed": "Poveznica nije uklonjena. Pokušajte ponovno.",
+  "loadFailed": "Poveznice se nisu mogle učitati.",
+  "retry": "Pokušaj ponovno",
+  "refusal": {
+    "invalid": "Ova adresa nije valjana. Počinje s https:// ili http://.",
+    "tooLong": "Ova adresa ima više od 2000 znakova.",
+    "full": "Najviše {{max}} poveznica. Uklonite jednu da biste dodali novu.",
+    "failed": "Poveznica nije dodana. Pokušajte ponovno."
+  }
+}

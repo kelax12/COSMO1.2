@@ -14,7 +14,8 @@
     "taskDependencies": "cosmo-dependances",
     "krCompletions": "cosmo-okr-historique",
     "orgRoles": "cosmo-roles",
-    "orgAbsences": "cosmo-absences"
+    "orgAbsences": "cosmo-absences",
+    "teamLinks": "cosmo-liens"
   },
   "col": {
     "id": "ID",
@@ -82,6 +83,10 @@
     "roleName": "Rôle",
     "permissions": "Droits accordés",
     "startsAt": "Début",
-    "endsAt": "Fin"
+    "endsAt": "Fin",
+    "project": "Projet (ID)",
+    "task": "Tâche (ID)",
+    "url": "Adresse",
+    "addedAt": "Ajouté le"
   }
 }
