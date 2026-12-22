@@ -32,6 +32,7 @@ export {
   useTeamOKRsAcrossOrgs,
   useCreateTeamOKR,
   useEditTeamOKR,
+  useSetTeamOKRHealth,
   useDeleteTeamOKR,
   useTeamOKRTrash,
   useRestoreTeamOKR,

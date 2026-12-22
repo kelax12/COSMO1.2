@@ -4,10 +4,11 @@
 // catégories ; la carte, la lecture d'UN objectif.
 
 import { useEffect, useState } from 'react';
-import { Trash2, Pencil, CornerLeftUp } from 'lucide-react';
+import { Clock, Trash2, Pencil, CornerLeftUp } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { OkrIcon } from '@/components/icons/cosmo-icons';
 import HealthStateMenu from './HealthStateMenu';
+import OkrHealthControl from './OkrHealthControl';
 import type { KRProjectLink, ProjectHealth, TeamKeyResult, TeamOKR } from '@/modules/team-okrs';
 import type { TeamProjectTaskStats } from '@/modules/team-projects';
 import type { OrgMember } from '@/modules/organizations';
@@ -161,11 +162,18 @@ interface TeamOKRCardProps {
 }
 
 /** « Se termine le 31 mars, dans 12 jours », « Terminé depuis 3 jours » ou « Sans date ». */
-const OkrTimingLabel = ({ timing, today }: { timing: OkrTiming; today: string }) => {
+const OkrTimingLabel = ({ timing, today, unfinished }: { timing: OkrTiming; today: string; unfinished: boolean }) => {
   const { t: pf, tp: tpf } = useT('portfolio');
   if (timing.kind === 'noDate') return <span>{pf('lot6Okr.noDate')}</span>;
   if (timing.kind === 'noEnd') return <span>{pf('lot6Okr.noEnd')}</span>;
-  if (timing.kind === 'ended') return <span>{tpf('lot6Okr.endedSince', timing.days)}</span>;
+  if (timing.kind === 'ended') {
+    return (
+      <span className={unfinished ? 'inline-flex items-center gap-1 font-semibold text-amber-700 dark:text-amber-400' : undefined}>
+        {unfinished && <Clock size={12} aria-hidden="true" />}
+        {tpf('lot6Okr.endedSince', timing.days)}
+      </span>
+    );
+  }
   const sameYear = timing.end.slice(0, 4) === today.slice(0, 4);
   const date = format(parseISO(timing.end), sameYear ? 'd MMMM' : 'd MMMM yyyy', { locale: getDateLocale() });
   return <span>{timing.kind === 'today' ? pf('lot6Okr.endsToday', { date }) : tpf('lot6Okr.endsIn', timing.days, { date })}</span>;
@@ -213,7 +221,7 @@ const TeamOKRCard = ({
                 </span>
               ))
             )}
-            <OkrTimingLabel timing={okrTiming(okr, today)} today={today} />
+            <OkrTimingLabel timing={okrTiming(okr, today)} today={today} unfinished={avg < 100} />
             {parent && (
               <button
                 type="button"
@@ -228,6 +236,7 @@ const TeamOKRCard = ({
           {okr.description && (
             <p className="text-sm text-[rgb(var(--color-text-muted))] mt-1">{okr.description}</p>
           )}
+          <OkrHealthControl okr={okr} canEdit={!editDeniedReason} />
         </div>
         <div className="text-right shrink-0">
           <span className="text-lg max-md:text-base tabular-nums font-bold text-[rgb(var(--color-accent))]">{avg}%</span>

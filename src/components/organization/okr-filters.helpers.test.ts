@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { TeamKeyResult, TeamOKR } from '@/modules/team-okrs';
-import { filterOkrs, okrState, okrCarriers, EMPTY_OKR_FILTERS, okrInPeriod, okrTiming, quarterBounds } from './okr-filters.helpers';
+import { filterOkrs, okrState, okrCarriers, EMPTY_OKR_FILTERS, okrInPeriod, okrsForPeriod, okrTiming, quarterBounds } from './okr-filters.helpers';
 
 const kr = (over: Partial<TeamKeyResult> = {}): TeamKeyResult => ({
   id: Math.random().toString(36).slice(2), okrId: 'o', orgId: 'org', title: 'kr',
@@ -18,6 +18,10 @@ describe('okrState', () => {
   });
   it('aucune déclaration : « sans point d étape », jamais « en bonne voie » par défaut', () => {
     expect(okrState(okr('c', [kr()]), [], none)).toBe('no_checkin');
+  });
+  it('la santé déclarée sur l objectif prime sur celle de ses KR', () => {
+    expect(okrState({ ...okr('e', [kr({ health: 'off_track' })]), health: 'on_track' }, [], none)).toBe('on_track');
+    expect(okrState({ ...okr('f', [kr({ health: 'off_track' })]), health: null }, [], none)).toBe('off_track');
   });
   it('un objectif à 100 % est atteint, même avec un vieux « à risque »', () => {
     expect(okrState(okr('d', [kr({ currentValue: 10, health: 'at_risk' })]), [], none)).toBe('done');
@@ -72,6 +76,18 @@ describe('période des OKR (H1)', () => {
     expect(okrInPeriod({}, 'next', today)).toBe(true);
     expect(okrInPeriod({ startDate: '2025-01-01' }, 'next', today)).toBe(true);
     expect(okrInPeriod({ endDate: '2025-12-31' }, 'current', today)).toBe(false);
+  });
+
+  it('un inachevé dont la fin est passée reste visible, en premier, le plus ancien d abord', () => {
+    const ended = (id: string, endDate: string, currentValue = 0): TeamOKR => ({ ...okr(id, [kr({ currentValue })]), endDate });
+    const list = [
+      ended('cours', '2026-03-31'), ended('recent', '2026-02-01'), ended('fini', '2025-12-31', 10),
+      ended('ancien', '2025-11-30'), ended('finiCeTrimestre', '2026-01-31', 10),
+    ];
+    const ids = (period: 'current' | 'next' | 'all') => okrsForPeriod(list, period, today, [], none).map((o) => o.id);
+    expect(ids('current')).toEqual(['ancien', 'recent', 'cours', 'finiCeTrimestre']);
+    expect(ids('next')).toEqual([]);
+    expect(ids('all')).toEqual(list.map((o) => o.id));
   });
 
   it('compte les jours restants ou écoulés', () => {

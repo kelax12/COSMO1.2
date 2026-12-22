@@ -22,6 +22,7 @@ export type {
   TeamTrashedTask,
   TeamProjectStatus,
   TeamProjectHealth,
+  TeamProjectHealthPoint,
   TeamProjectRole,
   TeamProjectMember,
   TeamProjectTaskStats,
@@ -110,5 +111,9 @@ export {
 // Suivre une tâche ou un projet (mig. 162, M14).
 export { useMyFollows, useToggleFollow, type FollowTarget, type MyFollows } from './follows.hooks';
 // Chat de projet (mig. 220).
-export { useProjectMessages, useAddProjectMessage, useDeleteProjectMessage } from './messages.hooks';
+export {
+  useProjectMessages, useAddProjectMessage, useDeleteProjectMessage, useProjectUnread, useMarkProjectRead,
+} from './messages.hooks';
+// Historique de santé d'un projet (mig. 274).
+export { useProjectHealthPoints } from './health.hooks';
 export type { TeamProjectMessage } from './messages.repository';

@@ -15,6 +15,8 @@ export const DEMO_OKRS: TeamOKR[] = [
   {
     id: 'tokr-1',
     orgId: DEMO_ORG_ID,
+    health: 'on_track',
+    healthUpdatedAt: new Date(Date.now() - 2 * 86400000).toISOString(),
     title: 'Réussir le lancement produit',
     description: 'Faire du lancement un succès mesurable sur le trimestre.',
     categoryId: 'teamcat-croissance',
@@ -64,6 +66,8 @@ export const DEMO_OKRS: TeamOKR[] = [
   {
     id: 'tokr-4',
     orgId: DEMO_ORG_ID,
+    health: 'at_risk',
+    healthUpdatedAt: new Date(Date.now() - 4 * 86400000).toISOString(),
     title: 'Doubler le trafic qualifié',
     description: 'Faire croître l\'acquisition sans faire exploser le coût par lead.',
     categoryId: 'teamcat-croissance',

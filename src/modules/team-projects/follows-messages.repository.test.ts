@@ -18,6 +18,8 @@ const MESSAGES = {
   getProjectMessages: true,
   addProjectMessage: true,
   deleteProjectMessage: true,
+  getUnreadCount: true,
+  markRead: true,
 } satisfies Record<keyof IProjectMessagesRepository, true>;
 
 const SUITES = [
