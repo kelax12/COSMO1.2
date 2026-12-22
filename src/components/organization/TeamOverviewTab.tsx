@@ -20,7 +20,7 @@ import {
 import TeamWorkloadCard from './TeamWorkloadCard';
 import PeriodCompareCard from './PeriodCompareCard';
 import TruncatedDataNotice from './TruncatedDataNotice';
-import WeeklyReviewSheet from './WeeklyReviewSheet';
+import { reviewPath } from './weekly-review.links';
 import { buildOrgLink } from './deep-link.helpers';
 import { TeamOverviewSkeleton } from './OrgLoadingSkeletons';
 import StatsScopeSelect from './StatsScopeSelect';
@@ -108,7 +108,6 @@ const TeamOverviewTab = ({ orgId, members, isAdmin, currentUserId }: TeamOvervie
   const { data: allOkrs = [], isLoading: loadingOkrs } = useTeamOKRs(orgId);
   const isLoading = loadingTasks || loadingProjects || loadingOkrs;
   const truncated = allTasks.length >= TEAM_TASKS_READ_LIMIT;
-  const [reviewOpen, setReviewOpen] = useState(false);
   const navigate = useNavigate();
   const { data: teams = [] } = useOrgTeams(orgId);
   const { data: teamMembers = [] } = useOrgTeamMembers(orgId);
@@ -121,7 +120,7 @@ const TeamOverviewTab = ({ orgId, members, isAdmin, currentUserId }: TeamOvervie
   const [chosenScope, setChosenScope] = useState<StatsScope | null>(null);
   const scope = chosenScope ?? defaultScope(teams, scopeCtx);
 
-  // Revue hebdomadaire (#26) : elle sert à arbitrer la charge d'AUTRES
+  // Revue de la semaine : elle sert à arbitrer la charge d'AUTRES
   // personnes. Réservée à l'admin depuis que la hiérarchie n'ouvre plus rien
   // (mig. 229).
   const canReview = isAdmin;
@@ -257,8 +256,9 @@ const TeamOverviewTab = ({ orgId, members, isAdmin, currentUserId }: TeamOvervie
           {canReview && (
             <button
               type="button"
-              onClick={() => setReviewOpen(true)}
-              data-guide-id="overview-weekly-review"
+              onClick={() => navigate(reviewPath(
+                scope.kind === 'team' ? `team:${scope.teamId}` : scope.kind === 'project' ? `project:${scope.projectId}` : 'base',
+              ))}
               // Maquette 277 : sur mobile, un lien, plus un bloc violet sur trois lignes.
               className="max-md:order-last max-md:basis-full max-md:justify-start max-md:px-0 max-md:text-[rgb(var(--color-accent))] max-md:bg-transparent inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl text-white bg-indigo-600 hover:bg-indigo-700 transition-colors whitespace-nowrap"
             >
@@ -483,22 +483,6 @@ const TeamOverviewTab = ({ orgId, members, isAdmin, currentUserId }: TeamOvervie
       )}
 
       </>
-      )}
-
-      {reviewOpen && (
-        <WeeklyReviewSheet
-          orgId={orgId}
-          // Meme perimetre que les statistiques affichees au-dessus : la revue
-          // ne doit pas montrer une equipe plus large que l'onglet qui la porte.
-          tasks={scopedTasks}
-          members={scopedMembers}
-          baseScope={isAdmin ? 'org' : 'subtree'}
-          onOpenTask={(taskId) => {
-            setReviewOpen(false);
-            navigate(buildOrgLink('projects', { task: taskId }));
-          }}
-          onClose={() => setReviewOpen(false)}
-        />
       )}
     </div>
   );

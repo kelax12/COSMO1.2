@@ -15,6 +15,7 @@ import { useIsMobile } from '@/lib/hooks/use-mobile';
 import { useT } from '@/i18n/useT';
 import { DECISIONS_PREVIEW } from './apercu-decisions';
 import { BUTTON, SECONDARY } from './apercu-decisions.styles';
+import WeeklyReviewEntry from './WeeklyReviewEntry';
 import ApercuDecisionRow, { type DecisionApi, type DecisionPanel } from './ApercuDecisionRow';
 import { restoreDecision, settleDecision, useApercuDecisions } from './apercu-decisions.hooks';
 import { CARD, TITLE } from './MyWorkCards';
@@ -37,6 +38,9 @@ interface Props {
 const ApercuDecisions = ({ orgId, currentUserId, members, onOpenTask }: Props) => {
   const { t } = useT('orgAdmin');
   const me = currentUserId ?? '';
+  // La revue reste à l'administrateur (mig. 229).
+  const reviewEntry = members.some((m) => m.userId === me && m.role === 'admin')
+    && <WeeklyReviewEntry orgId={orgId} userId={me} />;
   const { items, count, isLoading } = useApercuDecisions(orgId, currentUserId);
   const updateTask = useUpdateTeamTask(orgId);
   const respond = useRespondJoinRequest();
@@ -135,15 +139,19 @@ const ApercuDecisions = ({ orgId, currentUserId, members, onOpenTask }: Props) =
   return (
     <section className={CARD} aria-labelledby="apercu-decisions-title" data-guide-id="apercu-decisions">
       {empty ? (
-        <h2 id="apercu-decisions-title" className="flex items-center gap-2 text-sm text-[rgb(var(--color-text-secondary))]">
-          <CircleCheckBig size={16} className="text-emerald-500" aria-hidden="true" />
-          {t('decisions.empty')}
-        </h2>
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 id="apercu-decisions-title" className="flex items-center gap-2 text-sm text-[rgb(var(--color-text-secondary))]">
+            <CircleCheckBig size={16} className="text-emerald-500" aria-hidden="true" />
+            {t('decisions.empty')}
+          </h2>
+          {reviewEntry}
+        </div>
       ) : (
         <>
-          <div className="flex items-center gap-2 mb-3">
+          <div className="flex flex-wrap items-center gap-2 mb-3">
             <h2 id="apercu-decisions-title" className={TITLE}>{t('decisions.title')}</h2>
             {count > 0 && <span className="px-2 py-0.5 rounded-full text-xs font-bold tabular-nums bg-[rgb(var(--color-hover))] text-[rgb(var(--color-text-secondary))]">{count}</span>}
+            {reviewEntry}
           </div>
           <ul className="divide-y divide-[rgb(var(--color-border))]" {...(isMobile ? swipe : {})}>
             {shown.map((d) => (

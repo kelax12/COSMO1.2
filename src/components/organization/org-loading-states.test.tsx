@@ -44,6 +44,8 @@ vi.mock('@/modules/events', () => ({ useUpcomingEvents: () => [] }));
 // Widget « Invitations en attente » du modèle administrateur (Aperçu en widgets, 2026-10-19).
 vi.mock('@/modules/organizations/governance.hooks', () => ({
   useEmailInvitations: () => q([]),
+  // « Faire la revue », dans « À décider » : date de la dernière revue.
+  useWeeklyReviews: () => q([]),
   useResendInvitation: () => ({ mutate: vi.fn() }),
 }));
 vi.mock('@/modules/organizations', async (importOriginal) => ({

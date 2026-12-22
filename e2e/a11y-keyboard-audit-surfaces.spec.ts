@@ -84,17 +84,6 @@ test('MESURE · AddWidgetPage (« Ajouter un widget » de l\'Aperçu)', async ({
   await mesurerSurface(page, 'AddWidgetPage', page.getByRole('dialog', { name: /^ajouter un widget$/i }));
 });
 
-test('MESURE · WeeklyReviewSheet (« Revue de la semaine », statistiques d’équipe)', async ({ demoPage: page }) => {
-  // ⚠️ SEULE exception de ce fichier au déclencheur clavier de la NAVIGATION : la
-  // section « Statistiques » est masquée de la barre latérale (`hidden`, code et
-  // route conservés), on y arrive donc par son adresse. Le déclencheur de la
-  // surface, lui, est actionné au clavier.
-  await ouvrirEntreprise(page);
-  await page.goto('/entreprise/stats');
-  await ouvrirAuClavier(page, visible(page.getByRole('button', { name: /^revue de la semaine$/i })));
-  await mesurerSurface(page, 'WeeklyReviewSheet', page.getByRole('dialog', { name: /^revue de la semaine$/i }));
-});
-
 // ── Membres ─────────────────────────────────────────────────────────
 
 test('MESURE · InviteModeDialog (« Inviter », membres)', async ({ demoPage: page }) => {

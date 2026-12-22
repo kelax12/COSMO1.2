@@ -9,6 +9,7 @@ Règles transversales : [`../CLAUDE.md`](../CLAUDE.md).
 
 - ✅ « Équipes » = une entrée, deux vues (`OrgTeamsViews`) : `teams` et `members` (Personnes). `navEntryOf` dit l'entrée allumée.
 - 🔴 UNE pastille dans la navigation, sur Aperçu : `useApercuDecisions(...).count` (`apercu-decisions.hooks.ts`), mêmes helpers et mêmes clés de cache que « En attente de moi ». ❌ Un second calcul, ou une pastille ailleurs. Ouvrir la cloche ne lit pas les mentions (`markOrgNotificationsRead`) : elle ne doit pas faire baisser ce nombre.
+- ✅ Revue de la semaine : page `/entreprise/review` (`components/organization/WeeklyReviewPage`), administrateur seul, ouverte depuis « À décider » (et Statistiques). ❌ Une entrée de navigation. Brouillon en `localStorage`, compte rendu dans `org_weekly_reviews.note` (2 000 caractères) sans nommer les personnes en tension, envoyé à personne.
 - ✅ « Créer » de l'en-tête (`OrgCreateMenu`) rouvre les fenêtres des écrans selon `creatableKinds`. ❌ Un formulaire propre à l'en-tête.
 - ✅ Guide : événement `open-org-guide` (menu du compte, feuille « Plus »), écouté par `OrgGuideLauncher`.
 - 🔴 Ne JAMAIS retirer la redirection `?tab=` (`legacyOrgTabRedirect`) : Stripe (`stripe-org-checkout`, `stripe-org-portal`) et les e-mails de `renewal-notice` pointent sur `/entreprise?tab=billing`, URLs hors dépôt.

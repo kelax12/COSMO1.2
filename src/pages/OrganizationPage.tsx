@@ -41,6 +41,7 @@ const TeamsSection = lazyWithRetry(() => import('@/components/organization/Teams
 const TeamPage = lazyWithRetry(() => import('@/components/organization/TeamPage'));
 // Rapports d'activité (mig. 202) : un chunk à part, payé par qui l'ouvre.
 const OrgReportsPage = lazyWithRetry(() => import('@/components/organization/OrgReportsPage'));
+const WeeklyReviewPage = lazyWithRetry(() => import('@/components/organization/WeeklyReviewPage'), ['org', 'orgAdmin', 'overlays', 'tasks']);
 // Menu « Créer » : le menu déroulant pèse, il n'entre pas dans ce chunk (plafonné).
 const OrgCreateMenu = lazyWithRetry(() => import('@/components/organization/OrgCreateMenu'));
 const OrgSettingsSection = lazyWithRetry(() => import('@/components/organization/OrgSettingsSection'), ['csv', 'okr', 'org', 'orgAccount', 'orgAdmin', 'overlays', 'portfolio', 'settings', 'tasks']);
@@ -157,6 +158,8 @@ function OrgSectionContent({ tab, ctx, setTab }: { tab: OrgTab; ctx: OrgSectionC
       return <MyWorkTab orgId={myOrg.id} members={members} currentUserId={currentUserId} canEditDependencies={canEditDependencies} />;
     case 'stats':
       return ctx.canStats ? <TeamOverviewTab orgId={myOrg.id} members={members} isAdmin={isAdmin} currentUserId={currentUserId} /> : null;
+    case 'review':
+      return <WeeklyReviewPage orgId={myOrg.id} members={members} currentUserId={currentUserId} />;
     case 'tasks':
       return <TeamTasksTab orgId={myOrg.id} members={members} currentUserId={currentUserId} canEditDependencies={canEditDependencies} isAdmin={isAdmin} />;
     case 'projects':

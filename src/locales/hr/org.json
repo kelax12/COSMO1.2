@@ -660,6 +660,7 @@
     "deleteOkrImpactHistory": "Napredak i povijest se gube, bez koša za smeće."
   },
   "tabs": {
+    "review": "Tjedni pregled",
     "overview": "Pregled",
     "reports": "Izvješća",
     "pyramid": "Organigram",

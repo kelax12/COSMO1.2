@@ -103,7 +103,6 @@ const MESUREES: Record<string, string> = {
   'components/organization/MemberPermissionsSheet.tsx': 'MESURE · MemberPermissionsSheet',
   'components/organization/MemberSheet.tsx': 'MESURE · MemberSheet',
   'components/organization/OffboardMemberDialog.tsx': 'MESURE · OffboardMemberDialog',
-  'components/organization/WeeklyReviewSheet.tsx': 'MESURE · WeeklyReviewSheet',
   'components/organization/OrgSectionSheet.tsx': 'MESURE · OrgSectionSheet',
   'components/BugReportModal.tsx': 'MESURE · BugReportModal',
   'components/CollaborativeTasks.tsx': 'MESURE · CollaborativeTasks',
@@ -248,7 +247,7 @@ describe('C-96 — couverture clavier des surfaces modales', () => {
     expect(muettes).toEqual([]);
   });
 
-  it('L ECART, CHIFFRE · 58 mesurees au 2026-11-25', () => {
+  it('L ECART, CHIFFRE · 57 mesurees au 2026-12-22', () => {
     // 🔴 Ce cas n'est pas décoratif : il est le seul endroit du dépôt où le
     // chiffre existe. Il change quand le produit change, et c'est voulu — on
     // le relit alors, au lieu de recopier « 10 sur 53 » d'un document plus
@@ -266,10 +265,12 @@ describe('C-96 — couverture clavier des surfaces modales', () => {
     // « Placer » ne s'ouvre plus. Une surface retirée n'est pas une couverture perdue.
     // 58 le 2026-11-25 : le check-in hebdo OKR est retiré de l'Aperçu et déplacé
     // dans code-mort/ (demande d'Axel), sa surface mesurée avec lui.
+    // 57 le 2026-12-22 : la revue de la semaine n'est plus une fenêtre mais une
+    // page (`/entreprise/review`), sa surface mesurée avec elle.
     expect(
       mesurees,
       `Couverture clavier en BAISSE : ${mesurees} surfaces mesurées sur ${total}.`,
-    ).toBeGreaterThanOrEqual(58);
+    ).toBeGreaterThanOrEqual(57);
     // …et le chiffre est imprimé, pour qu'il soit lisible sans ouvrir ce fichier.
     console.log(
       `::notice title=c96::${mesurees} surface(s) modale(s) mesurée(s) au clavier sur `

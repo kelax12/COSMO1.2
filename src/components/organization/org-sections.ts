@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { BarChart3, FileText, FolderKanban, LayoutDashboard, ListTodo, Network, Settings, Users, UsersRound } from 'lucide-react';
+import { BarChart3, ClipboardCheck, FileText, FolderKanban, LayoutDashboard, ListTodo, Network, Settings, Users, UsersRound } from 'lucide-react';
 import { OkrIcon } from '@/components/icons/cosmo-icons';
 import type { KeyOf } from '@/i18n/catalog';
 import type { OrgSectionSegment } from './deep-link.helpers';
@@ -39,12 +39,14 @@ export const ORG_SECTIONS: OrgSectionDef[] = [
   { id: 'settings', labelKey: 'tabs.settings', Icon: Settings },
   // Statistiques collectives : hors de la navigation, code et route conservés.
   { id: 'stats', labelKey: 'tabs.stats', Icon: BarChart3, hidden: true },
+  // Revue de la semaine : aucune entrée de navigation, on y vient par « À décider ».
+  { id: 'review', labelKey: 'tabs.review', Icon: ClipboardCheck, hidden: true },
   // Organigramme retiré (mig. 229) : `/entreprise/pyramid` renvoie sur l'Aperçu. Code conservé, non monté.
   { id: 'pyramid', labelKey: 'tabs.pyramid', Icon: Network, hidden: true },
 ];
 
 /** L'entrée de navigation allumée quand cette section est servie (Personnes vit sous Équipes). */
-export const navEntryOf = (section: string): string => (section === 'members' ? 'teams' : section);
+export const navEntryOf = (section: string): string => (section === 'members' ? 'teams' : section === 'review' ? 'overview' : section);
 
 /** Une entrée prête à peindre (`useOrgNavItems`), libellé traduit. */
 export interface OrgNavItem {

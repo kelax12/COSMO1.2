@@ -627,6 +627,7 @@
     "deleteOkrImpactHistory": "Progress and history are lost, with no trash."
   },
   "tabs": {
+    "review": "Weekly review",
     "overview": "Overview",
     "reports": "Reports",
     "pyramid": "Org chart",

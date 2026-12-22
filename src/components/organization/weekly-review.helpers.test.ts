@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import type { TeamTask, TeamTaskActivity } from '@/modules/team-projects';
 import type { OrgMember } from '@/modules/organizations';
-import { buildWeeklyReview, reviewWindow } from './weekly-review.helpers';
+import { buildWeeklyReview, projectRisks, reviewWindow } from './weekly-review.helpers';
+import type { TeamProject } from '@/modules/team-projects';
 
 // Mercredi 15 juillet 2026, midi. La semaine courante va donc du lundi 13 au
 // dimanche 19 ; la précédente du lundi 6 au dimanche 12.
@@ -47,32 +48,18 @@ describe('reviewWindow', () => {
   });
 });
 
-describe('buildWeeklyReview — vélocité (lue sur les tâches terminées)', () => {
+describe('buildWeeklyReview — avancée (lue sur les tâches terminées)', () => {
   it('compte les tâches terminées de chaque semaine', () => {
-    const r = buildWeeklyReview([done('a', 1), done('b', 2), done('c', 5)], members, [], NOW);
+    const r = buildWeeklyReview([done('a', 1), done('b', 2), done('c', 7)], members, [], NOW);
     expect(r.completedThisWeek).toBe(2);
     expect(r.completedLastWeek).toBe(1);
-    expect(r.velocityChange).toBe(100);
   });
 
-  it("vaut null — ni 0 ni Infinity — quand la semaine précédente est à 0", () => {
-    // Une équipe qui passe de 0 à 5 n'a pas fait « +∞ % » : il n'y a pas de
-    // variation calculable, et afficher 0 % mentirait dans l'autre sens.
-    const r = buildWeeklyReview([done('a', 1)], members, [], NOW);
-    expect(r.completedLastWeek).toBe(0);
-    expect(r.velocityChange).toBeNull();
-  });
-
-  it('vaut 0 quand les deux semaines sont à 0', () => {
-    const r = buildWeeklyReview([task({})], members, [], NOW);
-    expect(r.velocityChange).toBeNull();
-  });
-
-  it('rend une variation négative quand la vélocité baisse', () => {
-    const r = buildWeeklyReview([done('a', 1), done('b', 5), done('c', 6), done('d', 7)], members, [], NOW);
+  // NOW est un mercredi : lundi à mercredi des deux semaines, rien de plus.
+  it('compare une semaine commencée au même nombre de jours de la précédente', () => {
+    const r = buildWeeklyReview([done('a', 1), done('lundi', 9), done('mercredi', 7), done('jeudi', 6), done('vendredi', 5)], members, [], NOW);
     expect(r.completedThisWeek).toBe(1);
-    expect(r.completedLastWeek).toBe(3);
-    expect(r.velocityChange).toBe(-67);
+    expect(r.completedLastWeek).toBe(2);
   });
 
   // Même définition que les Rapports : le journal ne compte pas.
@@ -165,7 +152,6 @@ describe('buildWeeklyReview — tension et arbitrages', () => {
     expect(r).toEqual({
       completedThisWeek: 0,
       completedLastWeek: 0,
-      velocityChange: null,
       slipped: [],
       overloaded: [],
       needsArbitration: [],
@@ -205,5 +191,21 @@ describe('scopeReview — revue par équipe ou par projet', () => {
   it('le résumé enregistré ne contient que des nombres', () => {
     const summary = reviewSummary(buildWeeklyReview(tasks, members, [], NOW));
     expect(Object.values(summary).every((v) => typeof v === 'number')).toBe(true);
+  });
+});
+
+describe('projectRisks — la règle unique « à risque »', () => {
+  const project = (id: string, over: Partial<TeamProject> = {}) =>
+    ({ id, name: id, status: 'in_progress', ...over }) as TeamProject;
+
+  it('sépare ceux qui dérapent de ceux qui tiennent, sans les projets finis ni archivés', () => {
+    const late = [1, 2].map((n) => task({ id: `l${n}`, projectId: 'p1', deadline: '2026-07-01' }));
+    const out = projectRisks(
+      [project('p1'), project('p2'), project('fini', { status: 'done' }), project('vieux', { archivedAt: iso(30) })],
+      late,
+      NOW,
+    );
+    expect(out.atRisk.map((r) => [r.project.id, r.overdue])).toEqual([['p1', 2]]);
+    expect(out.holding).toBe(1);
   });
 });
