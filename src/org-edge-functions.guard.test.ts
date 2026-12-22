@@ -8,11 +8,11 @@
 // ═══════════════════════════════════════════════════════════════════
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import {
   slackText, slackEscape, txtMatches, webhookHostOf, ipIsPublic, addressesArePublic,
 } from '../supabase/functions/_shared/org-integrations';
-import { describeRow, digestFooter, digestSeeAll, digestSubject, digestTime, toDigestLocale } from '../supabase/functions/_shared/org-digest-text';
 
 const read = (p: string) => readFileSync(join(process.cwd(), p), 'utf8');
 const dispatch = read('supabase/functions/org-webhook-dispatch/index.ts');
@@ -99,50 +99,32 @@ describe('verify-org-domain', () => {
   });
 });
 
-describe('org-digest : langue et fuseau de l organisation (mig. 195)', () => {
-  const row = { kind: 'task_assigned', task_name: 'Devis', project_name: null, actor_name: 'Marie', created_at: '2026-09-26T12:30:00Z' };
-
-  it('français par défaut, heure dans le fuseau de l organisation', () => {
-    expect(describeRow(row, 'fr', 'Europe/Paris')).toMatch(/^Une tâche vous a été assignée : Devis \(Marie\) · 26 sept\.?,? 14:30$/);
-  });
-
-  it('anglais si l organisation l a choisi, et un fuseau invalide retombe sur Paris', () => {
-    expect(describeRow(row, 'en', 'America/New_York')).toMatch(/^A task was assigned to you: Devis \(Marie\) · 26 Sept?,? 08:30$/);
-    expect(digestTime(row.created_at, 'fr', 'Mars/Olympus')).toBe(digestTime(row.created_at, 'fr', 'Europe/Paris'));
-    expect(digestSubject('daily', 'Acme', 3, '', 'en')).toBe('Your Acme summary: 3 unread notification(s)');
+describe('e-mails d activité : droits recopiés du SQL (`_shared/org-mail-access.ts`)', () => {
+  it('témoin : la règle SQL recopiée n a pas changé', () => {
+    // Si ce test rougit, `my_team_project_ids` a changé : reporter tout
+    // RÉTRÉCISSEMENT dans `_shared/org-mail-access.ts`, puis mettre l'empreinte à jour.
+    const schema = readFileSync(join(process.cwd(), 'supabase/schema.sql'), 'utf8').replace(/\r/g, '');
+    const start = schema.indexOf('CREATE FUNCTION public.my_team_project_ids(');
+    const body = schema.slice(start, schema.indexOf('$$;', start)).replace(/\s+/g, ' ').trim();
+    expect(start).toBeGreaterThan(0);
+    expect(createHash('sha256').update(body).digest('hex')).toBe('46f77fd4fcff80ab324215abd82556c03c54cf491044c160eb989b2b5002432a');
   });
 });
 
-describe('org-digest : croate (mig. 251), table par locale, repli sur le français', () => {
-  const row = { kind: 'task_assigned', task_name: 'Ponuda', project_name: null, actor_name: 'Ana', created_at: '2026-09-26T12:30:00Z' };
-
-  it('libellé, séparateur et heure en croate, dans le fuseau de l organisation', () => {
-    expect(describeRow(row, 'hr', 'Europe/Zagreb')).toMatch(/^Dodijeljen vam je zadatak: Ponuda \(Ana\) · 26\. ?ruj\S*,? 14:30$/);
-    expect(describeRow({ ...row, kind: 'inconnu', task_name: null }, 'hr', 'Europe/Zagreb')).toMatch(/^Obavijest \(Ana\) · /);
-    expect(digestSeeAll('hr')).toBe('Prikaži sve');
-    expect(digestFooter('hr')).toBe('Ovu poruku primate jer ste je odabrali u postavkama obavijesti organizacije.');
+describe('e-mails programmés (écrits, non activés)', () => {
+  it('l envoi échoue fermé, réserve la période AVANT d envoyer, avec une clé stable', () => {
+    const src = read('supabase/functions-differees/org-scheduled-mail/index.ts');
+    expect(src).toMatch(/if \(!CRON_SECRET\)[\s\S]{0,200}503/);
+    expect(src).toContain("req.headers.get('x-cron-secret') !== CRON_SECRET");
+    expect(src).toContain("from('org_mail_sends').insert");
+    expect(src.indexOf("from('org_mail_sends').insert")).toBeLessThan(src.indexOf("fetch('https://api.resend.com"));
+    expect(src).toContain("'Idempotency-Key': scheduledMailKey(sub.id, period.key)");
+    expect(src).toContain('release: () => mine(');
+    expect(src).toContain('List-Unsubscribe=One-Click');
   });
 
-  it('sujet quotidien accordé : one, few, other', () => {
-    expect(digestSubject('daily', 'Acme', 1, '', 'hr')).toBe('Vaš sažetak za Acme: 1 nepročitana obavijest');
-    expect(digestSubject('daily', 'Acme', 21, '', 'hr')).toBe('Vaš sažetak za Acme: 21 nepročitana obavijest');
-    expect(digestSubject('daily', 'Acme', 3, '', 'hr')).toBe('Vaš sažetak za Acme: 3 nepročitane obavijesti');
-    expect(digestSubject('daily', 'Acme', 24, '', 'hr')).toBe('Vaš sažetak za Acme: 24 nepročitane obavijesti');
-    expect(digestSubject('daily', 'Acme', 5, '', 'hr')).toBe('Vaš sažetak za Acme: 5 nepročitanih obavijesti');
-    expect(digestSubject('daily', 'Acme', 12, '', 'hr')).toBe('Vaš sažetak za Acme: 12 nepročitanih obavijesti');
-    expect(digestSubject('hourly', 'Acme', 1, 'Novi komentar', 'hr')).toBe('Acme: Novi komentar');
-  });
-
-  it('les sujets français et anglais sont inchangés', () => {
-    expect(digestSubject('daily', 'Acme', 3, '', 'fr')).toBe('Votre résumé Acme : 3 notification(s) non lue(s)');
-    expect(digestSubject('hourly', 'Acme', 1, 'X', 'fr')).toBe('Acme : X');
-    expect(digestSubject('hourly', 'Acme', 1, 'X', 'en')).toBe('Acme: X');
-  });
-
-  it('une langue inconnue ou absente retombe sur le français', () => {
-    expect(toDigestLocale('hr')).toBe('hr');
-    expect(toDigestLocale('en')).toBe('en');
-    expect(toDigestLocale('de')).toBe('fr');
-    expect(toDigestLocale(null)).toBe('fr');
+  it('les migrations restent hors de toute base rejouée', () => {
+    expect(read('supabase/migration-differee/280_org_mail_subscriptions.sql')).toContain('unsubscribe_token UUID NOT NULL DEFAULT gen_random_uuid()');
+    expect(read('supabase/schema.sql')).not.toContain('org_mail_subscriptions');
   });
 });

@@ -9,11 +9,19 @@
 // La sélection est faite en base (`org_notifications_to_email`, service_role
 // seulement) : non lues, pas encore envoyées, moins de deux jours.
 //
+// ── DROITS ─────────────────────────────────────────────────────────
+//
+// La sélection rend des noms sans vérifier qui peut les lire : ils ne sont
+// PAS repris. Chaque nom et chaque lien sont relus puis filtrés au moment de
+// l'envoi (`_shared/org-digest-build.ts`). Lecture en échec : rien ne part
+// pour cette organisation, le passage suivant retente.
+//
 // ── IDEMPOTENCE ────────────────────────────────────────────────────
 //
-// `emailed_at` est posé APRÈS l'envoi, destinataire par destinataire. Une
-// panne au milieu du lot renvoie au plus un doublon au passage suivant, jamais
-// une notification perdue.
+// `emailed_at` est posé APRÈS l'envoi, destinataire par destinataire : une
+// panne ne perd pas de notification. Le même lot retenté porte la même
+// `Idempotency-Key` (gardée 24 heures par Resend) et ne part pas deux fois ;
+// une notification arrivée entre-temps change la clé.
 //
 // ❌ Pas d'expéditeur par défaut, pas de garde conditionnée à son propre
 //    secret, pas de corps de fournisseur relayé (mêmes règles que
@@ -21,28 +29,20 @@
 // ═══════════════════════════════════════════════════════════════════
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { opsAlert } from '../_shared/alert.ts'
-import { describeRow, digestFooter, digestSeeAll, digestSubject, toDigestLocale, type DigestLocale } from '../_shared/org-digest-text.ts'
+import { composeDigest, toDigestLocale } from '../_shared/org-digest-text.ts'
+import { buildItems, loadDigestContext, type DigestSourceRow } from '../_shared/org-digest-build.ts'
+import { chunks, loadOrgPrefs } from '../_shared/org-mail-data.ts'
+import { digestMailKey } from '../_shared/org-mail-send.ts'
 import { withCronLease } from '../_shared/cron-lease.ts'
 
 const APP_URL = Deno.env.get('APP_URL') ?? 'https://thecosmo.app'
 const MAIL_FROM = Deno.env.get('BUG_REPORT_FROM')
 const CRON_SECRET = Deno.env.get('CRON_SECRET')
 
-interface Row {
-  notification_id: string
+interface Row extends DigestSourceRow {
   org_id: string
   org_name: string
-  user_id: string
   email: string
-  kind: string
-  task_name: string | null
-  project_name: string | null
-  actor_name: string | null
-  created_at: string
-}
-
-function escapeHtml(s: string): string {
-  return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string)
 }
 
 function json(body: unknown, status: number): Response {
@@ -86,57 +86,70 @@ Deno.serve(async (req) => {
       }
 
       // Un courriel par destinataire et par organisation.
-      const batches = new Map<string, Row[]>()
+      const orgs = new Map<string, Map<string, Row[]>>()
       for (const r of (data ?? []) as Row[]) {
-        const key = `${r.user_id}:${r.org_id}`
-        const arr = batches.get(key)
+        const batches = orgs.get(r.org_id) ?? new Map<string, Row[]>()
+        orgs.set(r.org_id, batches)
+        const arr = batches.get(r.user_id)
         if (arr) arr.push(r)
-        else batches.set(key, [r])
+        else batches.set(r.user_id, [r])
       }
+      const orgPrefs = await loadOrgPrefs(admin, [...orgs.keys()])
 
-      // Langue et fuseau de chaque organisation (mig. 195). Table absente (mig.
-      // non appliquée) ou lecture en échec : français et Europe/Paris, le courriel
-      // d'avant. Un réglage d'affichage n'empêche jamais l'envoi.
-      const orgIds = [...new Set([...batches.values()].map((rows) => rows[0].org_id))]
-      const orgPrefs = new Map<string, { locale: DigestLocale; timezone: string }>()
-      if (orgIds.length > 0) {
-        const { data: settings } = await admin.from('org_settings').select('org_id, locale, timezone').in('org_id', orgIds)
-        for (const s of (settings ?? []) as { org_id: string; locale: string; timezone: string }[]) {
-          orgPrefs.set(s.org_id, { locale: toDigestLocale(s.locale), timezone: s.timezone || 'Europe/Paris' })
-        }
-      }
-
+      let recipients = 0
       let sent = 0
       let failed = 0
-      for (const rows of batches.values()) {
-        const first = rows[0]
-        const { locale, timezone } = orgPrefs.get(first.org_id) ?? { locale: 'fr' as DigestLocale, timezone: 'Europe/Paris' }
-        const lines = rows.map((r) => describeRow(r, locale, timezone))
-        const link = `${APP_URL}/entreprise`
-        const subject = digestSubject(mode, first.org_name, rows.length, lines[0], locale)
-        const text = [...lines.map((l) => `- ${l}`), '', `${digestSeeAll(locale)} : ${link}`, '', digestFooter(locale)].join('\n')
-        const html = `<ul>${lines.map((l) => `<li>${escapeHtml(l)}</li>`).join('')}</ul>`
-          + `<p><a href="${link}">${digestSeeAll(locale)}</a></p>`
-          + `<p style="color:#666;font-size:12px">${escapeHtml(digestFooter(locale))}</p>`
+      let unmarked = 0
+      for (const [orgId, batches] of orgs) {
+        recipients += batches.size
+        let context
         try {
-          const res = await fetch('https://api.resend.com/emails', {
-            method: 'POST',
-            headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ from: MAIL_FROM, to: [first.email], subject, text, html }),
-            signal: AbortSignal.timeout(15000),
-          })
-          if (!res.ok) { failed++; continue }
-          await admin.from('org_notifications')
-            .update({ emailed_at: new Date().toISOString() })
-            .in('id', rows.map((r) => r.notification_id))
-          sent++
+          context = await loadDigestContext(admin, orgId, [...batches.values()].flat())
         } catch {
-          failed++
+          failed += batches.size
+          continue
+        }
+        const prefs = orgPrefs.get(orgId)
+        for (const rows of batches.values()) {
+          const first = rows[0]
+          const { items, ids } = buildItems(rows, context, Date.now())
+          if (items.length === 0) continue
+          const mail = composeDigest({
+            mode,
+            orgName: first.org_name,
+            items,
+            locale: toDigestLocale(prefs?.locale),
+            timeZone: prefs?.timezone ?? 'Europe/Paris',
+            appUrl: APP_URL,
+          })
+          try {
+            const res = await fetch('https://api.resend.com/emails', {
+              method: 'POST',
+              headers: {
+                Authorization: `Bearer ${apiKey}`,
+                'Content-Type': 'application/json',
+                'Idempotency-Key': await digestMailKey(orgId, first.user_id, ids),
+              },
+              body: JSON.stringify({ from: MAIL_FROM, to: [first.email], ...mail }),
+              signal: AbortSignal.timeout(15000),
+            })
+            if (!res.ok) { failed++; continue }
+            sent++
+            for (const part of chunks(ids)) {
+              const { error: markError } = await admin.from('org_notifications')
+                .update({ emailed_at: new Date().toISOString() })
+                .in('id', part)
+              if (markError) unmarked++
+            }
+          } catch {
+            failed++
+          }
         }
       }
 
-      if (failed > 0) await opsAlert('org-digest', `${failed} courriel(s) de notification non envoye(s) sur ${batches.size} (${mode})`)
-      return json({ mode, recipients: batches.size, sent, failed }, 200)
+      if (failed > 0) await opsAlert('org-digest', `${failed} courriel(s) de notification non envoye(s) sur ${recipients} (${mode})`)
+      if (unmarked > 0) await opsAlert('org-digest', `envoi non trace (emailed_at) : ${unmarked} paquet(s), doublon possible au prochain passage (${mode})`)
+      return json({ mode, recipients, sent, failed }, 200)
     },
   })
 })
