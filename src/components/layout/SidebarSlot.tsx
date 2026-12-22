@@ -1,10 +1,10 @@
 import { Suspense, type ReactNode } from 'react';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
-import { orgNavWidth, readOrgNavFolded } from '../organization/use-org-nav-fold';
+import { orgNavWidth, readOrgNavFolded } from '@/components/organization/use-org-nav-fold';
 
 // Ses catalogues voyagent avec elle (hôte déclaré dans
 // `scripts/i18n-shell-namespaces.mjs`).
-const OrgSidebar = lazyWithRetry(() => import('../organization/OrgSidebar'), ['org', 'orgAdmin', 'overlays', 'tasks']);
+const OrgSidebar = lazyWithRetry(() => import('@/components/organization/OrgSidebar'), ['org', 'orgAdmin', 'overlays', 'tasks']);
 
 /**
  * La barre latérale montée : UNE à la fois. Celle de l'entreprise sur

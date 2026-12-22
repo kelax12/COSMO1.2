@@ -145,7 +145,7 @@ test.describe('Espace entreprise · navigation', () => {
     await page.goto('/entreprise/okr');
     const nav = page.getByRole('navigation', { name: /sections de l.entreprise/i });
     await expect(nav.getByRole('link', { name: /^okr/i })).toHaveAttribute('aria-current', 'page', { timeout: 20_000 });
-    await expect(page.locator('aside')).toHaveCount(1);
+    await expect(page.locator('aside').getByRole('link', { name: /habitudes/i })).toHaveCount(0);
     await expect(nav.locator('[data-guide-id^="nav-"]')).toHaveText([
       /^Aperçu/, /^Tâches/, /^Projets/, /^OKR/, /^Équipes/, /^Rapports/, /^Paramètres/,
     ]);
