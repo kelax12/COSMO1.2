@@ -41,6 +41,7 @@ import * as portfolio from './supabase.portfolio';
 const activity = () => import('./supabase.activity');
 const access = () => import('./supabase.access');
 const health = () => import('./supabase.health');
+const review = () => import('./supabase.review');
 
 const audience = () => import('./audience.repository');
 import {
@@ -279,6 +280,9 @@ export class SupabaseTeamProjectsRepository implements ITeamProjectsRepository {
     if (error) throw normalizeApiError(error);
     return mapTask(data as TaskRow);
   }
+
+  async canDecideAsValidator(): Promise<boolean> { return (await review()).canDecideAsValidator(); }
+  async decideTaskReview(taskId: string, accept: boolean): Promise<void> { return (await review()).decideTaskReview(taskId, accept); }
 
   async updateTask(taskId: string, input: UpdateTeamTaskInput): Promise<TeamTask> {
     if (!supabase) throw new Error('Supabase not configured');

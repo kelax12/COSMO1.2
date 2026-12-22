@@ -41,6 +41,7 @@
     "out_of_scope": "Cette action ne peut viser que les membres de votre équipe.",
     "own_link": "Vous ne pouvez pas utiliser votre propre lien d'invitation.",
     "rate_limit_exceeded": "Trop de requêtes. Veuillez patienter un instant.",
+    "review_not_pending": "Cette tâche n'attend plus de validation.",
     "seat_limit_reached": "Cette entreprise a atteint son nombre de places. Un administrateur doit faire évoluer l'abonnement pour ajouter un membre.",
     "storage_full": "L'espace de stockage de ce navigateur est plein. Libérez de la place, puis réessayez.",
     "storage_unavailable": "Ce navigateur refuse d'enregistrer les données du mode démo. Vérifiez qu'il n'est pas en navigation privée stricte.",

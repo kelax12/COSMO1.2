@@ -41,6 +41,7 @@
     "out_of_scope": "This action can only target members of your team.",
     "own_link": "You cannot use your own invitation link.",
     "rate_limit_exceeded": "Too many requests. Please wait a moment.",
+    "review_not_pending": "This task is no longer awaiting approval.",
     "seat_limit_reached": "This company has reached its seat limit. An administrator needs to upgrade the plan before adding a member.",
     "storage_full": "This browser's storage is full. Free some space, then try again.",
     "storage_unavailable": "This browser refuses to store demo data. Check that it isn't in strict private browsing mode.",

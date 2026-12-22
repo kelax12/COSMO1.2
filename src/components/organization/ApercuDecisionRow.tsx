@@ -25,6 +25,8 @@ export interface DecisionApi {
   /** `task.editAny` : garde « Annuler » après une réassignation. */
   editAny: boolean;
   update: (task: TeamTask, input: UpdateTeamTaskInput) => Promise<unknown>;
+  /** Décision du validateur sans autre droit (mig. 282). */
+  decide: (task: TeamTask, accept: boolean) => Promise<unknown>;
   respond: (requestId: string, accept: boolean) => Promise<unknown>;
   markRead: (taskId: string) => Promise<unknown>;
   run: (key: string, apply: () => Promise<unknown>, done: string, undo?: () => Promise<unknown>) => void;
@@ -120,8 +122,10 @@ const ApercuDecisionRow = ({ decision: d, api, panel, onToggle }: Props) => {
           ),
         };
       }
-      // Annuler remet la tâche en validation.
-      const back = () => update(task, { status: 'review' });
+      // Annuler remet la tâche en validation : il faut pouvoir l'écrire.
+      const back = d.asValidator ? undefined : () => update(task, { status: 'review' });
+      const decide = (accept: boolean) =>
+        d.asValidator ? api.decide(task, accept) : update(task, accept ? { completed: true, status: 'done' } : { status: 'in_progress' });
       return {
         title: name,
         detail: join([t('decisions.kind.review'), who, dueText]),
@@ -129,10 +133,10 @@ const ApercuDecisionRow = ({ decision: d, api, panel, onToggle }: Props) => {
         choices: null,
         actions: (
           <>
-            <button type="button" className={PRIMARY} aria-label={t('decisions.aria.approve', { name })} onClick={() => run(d.key, () => update(task, { completed: true, status: 'done' }), t('decisions.done.approved', { name }), back)}>
+            <button type="button" className={PRIMARY} aria-label={t('decisions.aria.approve', { name })} onClick={() => run(d.key, () => decide(true), t('decisions.done.approved', { name }), back)}>
               {t('decisions.approve')}
             </button>
-            <button type="button" className={SECONDARY} aria-label={t('decisions.aria.reject', { name })} onClick={() => run(d.key, () => update(task, { status: 'in_progress' }), t('decisions.done.rejected', { name }), back)}>
+            <button type="button" className={SECONDARY} aria-label={t('decisions.aria.reject', { name })} onClick={() => run(d.key, () => decide(false), t('decisions.done.rejected', { name }), back)}>
               {t('decisions.refuse')}
             </button>
           </>

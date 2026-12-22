@@ -50,6 +50,8 @@ export const teamProjectKeys = {
   // Points de santé et messages non lus (mig. 274).
   healthPoints: (projectId: string) => [...teamProjectKeys.all, 'health-points', projectId] as const,
   unread: (projectId: string) => [...teamProjectKeys.all, 'unread', projectId] as const,
+  /** Le validateur peut-il décider (mig. 282) ? Une réponse par base, pas par tâche. */
+  validatorRight: ['team-projects', 'validator-right'] as const,
   orgActivity: (orgId: string, since: string) =>
     [...teamProjectKeys.all, 'org-activity', orgId, since] as const,
 };

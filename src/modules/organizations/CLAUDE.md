@@ -35,7 +35,7 @@ Garde : `components/organization/org-figures.consistency.test.ts` (deux écrans,
 - ✅ « Terminée dans la période » = `completed` + `completedAt` (Revue, Rapports, Statistiques), jamais le journal.
 - ✅ Rapports : journées closes figées par le serveur, journée en cours comptée en direct (`useReportDays`, `buildDayPayload`), sans les événements et sur ce que le lecteur peut lire.
 - ✅ « Projet à risque » : `isProjectAtRisk` (`project-risk.helpers.ts`), nulle part ailleurs.
-- ✅ Retards d'une équipe : `teamOverdueCount` (serveur, projets actifs) ; d'une personne (annuaire) : `overdueByAssignee`, même lecture que la liste Tâches ouverte au clic (projets actifs), admin seul ; ❌ jamais `get_team_member_workload` pour ce chiffre (il compte les projets archivés). Être validateur ne donne aucun droit d'écriture : « À décider » juge avec `canDecideReview`. Totaux d'équipe : `canReadTeamFigures`. Période des OKR : `okrInPeriod`, ce qu'elle écarte est annoncé.
+- ✅ Retards d'une équipe : `teamOverdueCount` (serveur, projets actifs) ; d'une personne (annuaire) : `overdueByAssignee`, même lecture que la liste Tâches ouverte au clic (projets actifs), admin seul ; ❌ jamais `get_team_member_workload` pour ce chiffre (il compte les projets archivés). Être validateur ne donne aucun droit d'écriture : « À décider » juge avec `canDecideReview`, puis avec le droit de décider de la mig. `282`. Totaux d'équipe : `canReadTeamFigures`. Période des OKR : `okrInPeriod`, ce qu'elle écarte est annoncé.
 - ❌ `project.color` / `team.color` posé tel quel en CSS (un nom comme `blue`) : `projectColorHex`.
 
 ## Rapports (mig. 202)

@@ -36,6 +36,13 @@ describe('listDecisions', () => {
     expect(d).toMatchObject({ kind: 'review', actionable: false });
   });
 
+  it('laisse décider le validateur à ce seul titre quand la base le permet', () => {
+    const at = (canReview: boolean) =>
+      listDecisions({ ...sources, toValidate: [review], canReview: () => canReview, validatorRight: true })[0];
+    expect(at(false)).toMatchObject({ actionable: true, asValidator: true });
+    expect(at(true)).toMatchObject({ actionable: true, asValidator: false });
+  });
+
   it('compte une ligne par demande de relais, et plus rien une fois traitée', () => {
     const absence = { id: 'a1', orgId: 'o1', userId: 'u2', startDay: '2026-12-28', endDay: '2026-12-31', coverRequestedAt: '2026-12-20T10:00:00Z' };
     expect(listDecisions({ ...sources, coverRequests: [absence] }).map((d) => d.key)).toEqual(['absence:a1']);

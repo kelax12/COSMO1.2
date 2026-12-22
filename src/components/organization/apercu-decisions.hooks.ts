@@ -2,7 +2,7 @@
 // ailleurs (navigation), elle ne relit rien de plus sur cet écran.
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from 'react';
 import { startOfDay, subDays } from 'date-fns';
-import { useTeamProjectMembers, useTeamProjects, useTeamTaskDependencies, useTeamTaskSlice, type TeamTask } from '@/modules/team-projects';
+import { useCanDecideAsValidator, useTeamProjectMembers, useTeamProjects, useTeamTaskDependencies, useTeamTaskSlice, type TeamTask } from '@/modules/team-projects';
 import { useMyOrgPermissions, useOrgJoinRequests, useOrgMembers, useOrgNotifications } from '@/modules/organizations';
 import { useAbsenceCoverRequests } from '@/modules/org-absences';
 import { canDecideReview, listDecisions, type Decision } from './apercu-decisions';
@@ -63,6 +63,7 @@ export function useApercuDecisions(orgId: string, currentUserId: string | undefi
     me, isAdmin, editAny,
     projectRole: projectMembers?.find((m) => m.projectId === task.projectId && m.userId === me)?.role,
   }), [me, isAdmin, editAny, projectMembers]);
+  const validatorRight = useCanDecideAsValidator(!loadingRoles && toValidate.some((task) => !canReview(task)));
 
   const myOpen = useMemo(() => {
     const active = new Set(projects.filter((p) => !p.archivedAt).map((p) => p.id));
@@ -85,10 +86,10 @@ export function useApercuDecisions(orgId: string, currentUserId: string | undefi
 
   const all = useMemo(
     () => listDecisions({
-      me, myOpen, toValidate, deps, notifications, joinRequests, coverRequests, canReview,
+      me, myOpen, toValidate, deps, notifications, joinRequests, coverRequests, canReview, validatorRight,
       known: [...mine, ...toValidate, ...byIds],
     }),
-    [me, myOpen, toValidate, deps, notifications, joinRequests, coverRequests, canReview, mine, byIds],
+    [me, myOpen, toValidate, deps, notifications, joinRequests, coverRequests, canReview, validatorRight, mine, byIds],
   );
   const hidden = useSyncExternalStore(subscribe, snapshot, snapshot);
   const items = useMemo(() => all.filter((d) => !hidden.has(d.key)), [all, hidden]);

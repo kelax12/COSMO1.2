@@ -18,6 +18,7 @@ La classe `SupabaseTeamProjectsRepository` délègue en une ligne par méthode (
 | Suivre une tâche ou un projet | `follows.supabase.repository.ts` | `follows.local.repository.ts` (interface `follows.repository.ts`) | 162 |
 | Chat d'un projet | `messages.supabase.repository.ts` | `messages.local.repository.ts` (interface `messages.repository.ts`) | 220, non-lus 274 |
 | Historique de santé | `supabase.health.ts` | `local.health.ts` | 274 (différée) |
+| Décision du validateur | `supabase.review.ts` | `local.review.ts` | 282 (différée) |
 | Seeds démo (« Nova Studio ») | | `local.seed.ts` | |
 
 ## Règles
@@ -32,4 +33,5 @@ La classe `SupabaseTeamProjectsRepository` délègue en une ligne par méthode (
 - ❌ Restaurer un commentaire par recréation : `restore-comment.hooks.ts` (id d'origine, R-08).
 - ⚠️ Mig. `274` non appliquée : `getProjectHealthPoints` et `getUnreadCount` rendent `null` (« indisponible », jamais « vide »), l'écran masque frise et repère, et `ProjectCheckin` commence la note par les faits datés, car la mig. 190 ne date que les changements. Appliquée : chaque point est daté et gardé par la base, la note ne porte que le commentaire.
 - ❌ Jamais écrire un point de santé depuis le client : il naît de `updateProject` (trigger). Seuls `42P01`, `PGRST205`, `42883`, `PGRST202` valent « absent » (`schema-missing.ts`).
+- 🔴 Le validateur désigné décide par `decideTaskReview` (RPC `decide_team_task_review`), jamais par `updateTask` : la policy ne le connaît pas. Mig. `282` non appliquée : `canDecideAsValidator` rend `false`, l'écran garde « Voir la fiche ». ❌ Élargir `team_tasks_update` à `validator_id` (ouvrirait titre, échéance, assignés).
 - ⚠️ Étiquettes (mig. 093) : retirées de l'interface, tables conservées. Ne pas les recâbler sans décision.

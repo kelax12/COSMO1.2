@@ -22,8 +22,8 @@ interface Base {
 }
 
 export type Decision = Base & (
-  /** J'en suis le validateur et elle est en revue. `actionable` : la base me laisse l'écrire. */
-  | { kind: 'review'; task: TeamTask; actionable: boolean }
+  /** J'en suis le validateur et elle est en revue. `actionable` : la base me laisse décider ; `asValidator` : à ce seul titre (mig. 282). */
+  | { kind: 'review'; task: TeamTask; actionable: boolean; asValidator: boolean }
   /** Ma tâche, encore ouverte, en retient d'autres. */
   | { kind: 'blocking'; task: TeamTask; waiting: TeamTask[] }
   /** Demande d'adhésion (administrateur). */
@@ -47,11 +47,14 @@ export interface DecisionSources {
   coverRequests?: OrgAbsence[];
   /** Puis-je valider ou refuser cette tâche ? Absent : oui. */
   canReview?: (task: TeamTask) => boolean;
+  /** Le validateur peut décider sans autre droit (mig. 282 appliquée). */
+  validatorRight?: boolean;
 }
 
 /**
  * Miroir de `team_tasks_update` (mig. 190) et de `enforce_team_task_project_role` :
- * être validateur ne donne AUCUN droit d'écriture à lui seul.
+ * être validateur ne donne aucun droit d'écriture sur la tâche. Il décide par
+ * `decide_team_task_review` (mig. 282, `validatorRight`).
  */
 export function canDecideReview(
   task: TeamTask,
@@ -86,8 +89,9 @@ export function listDecisions(s: DecisionSources, now: Date = new Date()): Decis
   const out: Decision[] = [];
 
   for (const task of reviewsForMe(s.toValidate, s.me)) {
-    const actionable = s.canReview?.(task) ?? true;
-    out.push({ kind: 'review', key: `review:${task.id}`, task, actionable, due: earliest([task]), since: task.createdAt });
+    const canWrite = s.canReview?.(task) ?? true;
+    const asValidator = !canWrite && !!s.validatorRight;
+    out.push({ kind: 'review', key: `review:${task.id}`, task, actionable: canWrite || asValidator, asValidator, due: earliest([task]), since: task.createdAt });
   }
   // Une de mes tâches déjà en validation n'attend plus rien de moi.
   const mine = s.myOpen.filter((t) => t.status !== 'review');
