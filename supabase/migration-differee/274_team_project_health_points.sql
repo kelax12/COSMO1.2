@@ -5,22 +5,31 @@
 --
 -- Preuve : `supabase/proofs/274.proof.sql`.
 --
---   · `team_project_health_points` : une ligne par point, écrite par le SERVEUR
---     quand la santé ou la note est écrite, même à l'identique. Lisible par qui
+--   · `team_project_health_points` : une ligne par point (santé, date, auteur),
+--     écrite par le SERVEUR quand la santé ou la note est écrite. Lisible par qui
 --     voit le projet ; aucune écriture pour un client, ni à la main ni par RPC.
+--     🔴 Jamais la note : elle vit sur le projet, où son auteur peut l'effacer.
+--     Ici personne ne pourrait la corriger.
 --   · `team_project_message_reads` : jusqu'où chacun a lu la discussion. Chacun
---     ne lit et n'écrit que sa ligne : personne ne sait qui a lu quoi.
+--     ne lit et n'écrit que sa ligne : personne ne sait qui a lu quoi. Rien
+--     n'est « non lu » avant l'application de cette migration, ni avant
+--     l'arrivée de la personne.
 --   · RGPD : le projet supprimé emporte les deux ; le compte supprimé emporte
 --     ses lectures et anonymise ses points (`author_id` NULL, comme les
 --     messages de la mig. 220).
 --
 -- Ordre : indifférent par rapport au front, qui masque la frise et le repère
--- tant que ces objets manquent. Idempotente.
+-- tant que ces objets manquent. Idempotente. À appliquer hors heures de travail :
+-- une attente de verrou de plus de 5 s annule tout.
 --
 -- Au rangement dans `supabase/migration/`, dans le même commit que le contrat
 -- régénéré : `team_project_message_reads` en `cascade` dans les DECISIONS de
 -- `check-erasure-coverage.mjs`, et sa décision d'export dans
 -- `check-portability-export.mjs` ; les deux tables dans la matrice RLS.
+
+BEGIN;
+
+SET LOCAL lock_timeout = '5s';
 
 -- ── 1. L'historique ────────────────────────────────────────────────
 
@@ -28,7 +37,6 @@ CREATE TABLE IF NOT EXISTS public.team_project_health_points (
   id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   project_id UUID NOT NULL REFERENCES public.team_projects(id) ON DELETE CASCADE,
   health     TEXT NOT NULL CHECK (health IN ('on_track', 'at_risk', 'off_track')),
-  note       TEXT CHECK (note IS NULL OR char_length(note) <= 1000),
   author_id  UUID REFERENCES auth.users(id) ON DELETE SET NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -82,6 +90,10 @@ CREATE TRIGGER trg_team_project_health_stamp_point
 -- est donc exécutable par `authenticated` : hors trigger elle ne fait rien
 -- (`pg_trigger_depth()`, règle W-3, comme les mig. 207 et 276). AFTER : la
 -- policy UPDATE de `team_projects` a déjà jugé l'auteur.
+--
+-- Une écriture rejouée après une coupure (`src/lib/query-retry.ts`) n'ajoute
+-- rien : le DERNIER point du projet, s'il a moins de 30 secondes, le même auteur
+-- et la même santé, est ce point-là. Un aller-retour rapide garde ses points.
 CREATE OR REPLACE FUNCTION public.record_team_project_health(p_project uuid)
 RETURNS void
 LANGUAGE plpgsql
@@ -92,10 +104,20 @@ BEGIN
   IF pg_trigger_depth() = 0 THEN
     RETURN;
   END IF;
-  INSERT INTO public.team_project_health_points (project_id, health, note, author_id)
-  SELECT p.id, p.health, p.health_note, (SELECT auth.uid())
+  INSERT INTO public.team_project_health_points (project_id, health, author_id)
+  SELECT p.id, p.health, (SELECT auth.uid())
     FROM public.team_projects p
-   WHERE p.id = p_project AND p.health IS NOT NULL AND NOT p.is_template;
+   WHERE p.id = p_project AND p.health IS NOT NULL AND NOT p.is_template
+     AND NOT EXISTS (
+       SELECT 1 FROM (
+         SELECT h.health, h.author_id, h.created_at
+           FROM public.team_project_health_points h
+          WHERE h.project_id = p.id
+          ORDER BY h.created_at DESC
+          LIMIT 1) dernier
+        WHERE dernier.health = p.health
+          AND dernier.author_id IS NOT DISTINCT FROM (SELECT auth.uid())
+          AND dernier.created_at > now() - interval '30 seconds');
 END;
 $function$;
 
@@ -125,8 +147,8 @@ CREATE TRIGGER trg_team_project_health_point
 
 -- Reprise : la dernière déclaration connue ouvre l'historique. Rien d'autre
 -- n'est reconstitué, les points plus anciens n'ont laissé aucune trace.
-INSERT INTO public.team_project_health_points (project_id, health, note, author_id, created_at)
-SELECT p.id, p.health, p.health_note, p.health_updated_by, p.health_updated_at
+INSERT INTO public.team_project_health_points (project_id, health, author_id, created_at)
+SELECT p.id, p.health, p.health_updated_by, p.health_updated_at
   FROM public.team_projects p
  WHERE p.health IS NOT NULL AND p.health_updated_at IS NOT NULL AND NOT p.is_template
    AND NOT EXISTS (SELECT 1 FROM public.team_project_health_points h WHERE h.project_id = p.id);
@@ -153,7 +175,7 @@ CREATE TRIGGER trg_team_project_message_reads_user_id_immutable
 DROP POLICY IF EXISTS "team_project_message_reads_select" ON public.team_project_message_reads;
 CREATE POLICY "team_project_message_reads_select" ON public.team_project_message_reads FOR SELECT
   TO authenticated
-  USING (user_id = (SELECT auth.uid()));
+  USING (user_id = (SELECT auth.uid()) AND public.can_access_team_project(project_id));
 
 DROP POLICY IF EXISTS "team_project_message_reads_insert" ON public.team_project_message_reads;
 CREATE POLICY "team_project_message_reads_insert" ON public.team_project_message_reads FOR INSERT
@@ -171,12 +193,16 @@ GRANT SELECT ON public.team_project_message_reads TO authenticated;
 GRANT INSERT (project_id, user_id, last_read_at) ON public.team_project_message_reads TO authenticated;
 GRANT UPDATE (last_read_at) ON public.team_project_message_reads TO authenticated;
 
--- Reprise : qui a écrit un message a lu jusqu'à lui.
+-- Reprise : tout ce qui précède l'application est lu, pour chaque membre et
+-- chaque projet qui a déjà des messages. Une seule fois : rejouée plus tard, elle
+-- marquerait lus de vrais messages. Une ligne sur un projet que la personne ne
+-- voit pas lui reste cachée (policy de lecture ci-dessus).
 INSERT INTO public.team_project_message_reads (project_id, user_id, last_read_at)
-SELECT m.project_id, m.author_id, max(m.created_at)
-  FROM public.team_project_messages m
- WHERE m.author_id IS NOT NULL
- GROUP BY m.project_id, m.author_id
+SELECT p.id, m.user_id, now()
+  FROM public.team_projects p
+  JOIN public.organization_members m ON m.org_id = p.org_id
+ WHERE EXISTS (SELECT 1 FROM public.team_project_messages x WHERE x.project_id = p.id)
+   AND NOT EXISTS (SELECT 1 FROM public.team_project_message_reads)
 ON CONFLICT (project_id, user_id) DO NOTHING;
 
 -- `p_upto` : date du dernier message AFFICHÉ, pour qu'un message arrivé
@@ -197,7 +223,10 @@ $function$;
 REVOKE ALL ON FUNCTION public.mark_team_project_read(uuid, timestamptz) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.mark_team_project_read(uuid, timestamptz) TO authenticated;
 
--- Messages des autres depuis ma dernière lecture, comptés jusqu'à 100.
+-- Messages des autres depuis la plus tardive de ma dernière lecture et de mon
+-- arrivée dans l'organisation, comptés jusqu'à 100. Un message daté du futur
+-- (`created_at` est libre à l'insertion) ne compte pas : `mark_team_project_read`
+-- ne pourrait jamais l'effacer. `GREATEST` ignore un NULL.
 CREATE OR REPLACE FUNCTION public.team_project_unread_count(p_project uuid)
 RETURNS integer
 LANGUAGE sql
@@ -210,13 +239,20 @@ AS $function$
       FROM public.team_project_messages m
      WHERE m.project_id = p_project
        AND m.author_id IS DISTINCT FROM (SELECT auth.uid())
-       AND m.created_at > COALESCE(
-         (SELECT r.last_read_at FROM public.team_project_message_reads r
-           WHERE r.project_id = p_project AND r.user_id = (SELECT auth.uid())),
-         '-infinity'::timestamptz)
+       AND m.created_at <= now()
+       AND m.created_at > (
+         SELECT GREATEST(om.joined_at, r.last_read_at)
+           FROM public.team_projects p
+           JOIN public.organization_members om
+             ON om.org_id = p.org_id AND om.user_id = (SELECT auth.uid())
+           LEFT JOIN public.team_project_message_reads r
+             ON r.project_id = p.id AND r.user_id = om.user_id
+          WHERE p.id = p_project)
      LIMIT 100
   ) unread;
 $function$;
 
 REVOKE ALL ON FUNCTION public.team_project_unread_count(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.team_project_unread_count(uuid) TO authenticated;
+
+COMMIT;

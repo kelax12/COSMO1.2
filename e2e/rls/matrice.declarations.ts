@@ -163,6 +163,11 @@ export const DECLARATIONS: Record<string, Declaration> = {
     valeurs: { role: 'admin' },
   }),
   organization_join_requests: partagee("demande d'adhésion", `demandeur et ${ORG_ADMIN}`),
+  // Mig. 275 : la graine sème une absence d'aujourd'hui, donc visible des membres.
+  org_absences: partagee(
+    'dates d’absence, sans motif, pour prévoir un relais',
+    'personne absente et administrateurs ; membres actifs de l’organisation jusqu’au lendemain de la fin ; aucun accès hors organisation',
+  ),
   org_activity_reports: partagee('rapports d’activité', `${ORG} ; ${ORG_TESTS}`),
   org_audit_log: partagee("journal d'audit", `${ORG_ADMIN}`),
   org_billing_contacts: partagee('contacts de facturation', `${ORG_ADMIN}`),

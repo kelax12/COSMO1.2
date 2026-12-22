@@ -12,7 +12,11 @@
 --     l'identique.
 --
 -- Ordre : indifférent par rapport au front, qui masque la santé tant que la
--- colonne manque. Idempotente.
+-- colonne manque. Idempotente. Une attente de verrou de plus de 5 s annule tout.
+
+BEGIN;
+
+SET LOCAL lock_timeout = '5s';
 
 ALTER TABLE public.team_okrs
   ADD COLUMN IF NOT EXISTS health            TEXT,
@@ -44,3 +48,5 @@ DROP TRIGGER IF EXISTS trg_team_okr_health_stamp ON public.team_okrs;
 CREATE TRIGGER trg_team_okr_health_stamp
   BEFORE INSERT OR UPDATE OF health, health_updated_at ON public.team_okrs
   FOR EACH ROW EXECUTE FUNCTION public.team_okr_health_stamp();
+
+COMMIT;

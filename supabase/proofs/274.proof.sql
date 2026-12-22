@@ -2,13 +2,15 @@
 -- discussion), acteur par acteur.
 --
 -- Même forme que `275.proof.sql` : un bloc `DO` toujours annulé, migration
--- embarquée, à jouer en préproduction AVANT application.
+-- embarquée (sans BEGIN ni COMMIT), à jouer en préproduction AVANT application.
 --   → « PREUVE-ANNULEE 0 ECHEC | ok 01 … »
 -- Passe témoin : retirer l'`EXECUTE $mig$`, tout échoue (tables absentes).
 --
 -- Acteurs de O : A admin · R responsable de P1 et P2, membre de EQ · C membre
 --   hors de EQ · S suspendu · X admin d'une AUTRE organisation · anon.
--- P1 ouvert à toute l'entreprise ; P2 réservé à l'équipe EQ ; M un modèle.
+-- P1 ouvert à toute l'entreprise ; P2 réservé à l'équipe EQ ; MO un modèle ;
+-- P0 ouvert, avec un message ANTÉRIEUR à la migration. `now()` est figé dans la
+-- transaction : un point se vieillit à la main pour simuler le temps.
 
 DO $proof$
 DECLARE
@@ -22,6 +24,7 @@ DECLARE
   O   constant uuid := '10000000-0000-0000-0000-000000000274';
   O2  constant uuid := '10000000-0000-0000-0000-000000001274';
   EQ  constant uuid := '20000000-0000-0000-0000-000000000274';
+  P0  constant uuid := '30000000-0000-0000-0000-000000003274';
   P1  constant uuid := '30000000-0000-0000-0000-000000000274';
   P2  constant uuid := '30000000-0000-0000-0000-000000001274';
   MO  constant uuid := '30000000-0000-0000-0000-000000002274';
@@ -31,6 +34,25 @@ DECLARE
   n   int;
   n2  int;
 BEGIN
+  INSERT INTO auth.users(id,email)
+    SELECT u, 'u' || right(u::text, 8) || '@p274.invalid' FROM unnest(ARRAY[A,R,C,S,X]) u;
+  INSERT INTO public.profiles(id,email,display_name)
+    SELECT id,email,split_part(email,'@',1) FROM auth.users WHERE email LIKE '%@p274.invalid'
+    ON CONFLICT (id) DO NOTHING;
+  INSERT INTO public.organizations(id,name,join_code,owner_id) VALUES (O,'P274','P274J',A),(O2,'P274B','P274K',X);
+  INSERT INTO public.organization_members(org_id,user_id,role,manager_id,joined_at) VALUES
+    (O,A,'admin',NULL,now()),(O,R,'member',A,now() - interval '1 day'),(O,C,'member',A,now() - interval '1 day'),
+    (O,S,'member',A,now()),(O2,X,'admin',NULL,now())
+    ON CONFLICT DO NOTHING;
+  INSERT INTO public.org_member_permissions(org_id,user_id,can_edit_project) VALUES (O,R,false),(O,C,false)
+    ON CONFLICT (org_id,user_id) DO UPDATE SET can_edit_project = EXCLUDED.can_edit_project;
+  UPDATE public.organization_members SET suspended_at = now() WHERE org_id = O AND user_id = S;
+  INSERT INTO public.org_teams(id,org_id,name) VALUES (EQ,O,'EQ');
+  INSERT INTO public.org_team_members(team_id,org_id,user_id) VALUES (EQ,O,R);
+  INSERT INTO public.team_projects(id,org_id,name,team_id,created_by,owner_id,is_template) VALUES
+    (P0,O,'P0',NULL,A,R,false),(P1,O,'P1',NULL,A,R,false),(P2,O,'P2',EQ,A,R,false),(MO,O,'Modele',NULL,A,A,true);
+  INSERT INTO public.team_project_messages(project_id,org_id,author_id,body,created_at) VALUES (P0,O,R,'ancien',t0);
+
   EXECUTE $mig$
 -- ═══════════════════════════════════════════════════════════════════
 -- 274 · Historique des points de santé d'un projet, et dernière lecture
@@ -39,22 +61,30 @@ BEGIN
 --
 -- Preuve : `supabase/proofs/274.proof.sql`.
 --
---   · `team_project_health_points` : une ligne par point, écrite par le SERVEUR
---     quand la santé ou la note est écrite, même à l'identique. Lisible par qui
+--   · `team_project_health_points` : une ligne par point (santé, date, auteur),
+--     écrite par le SERVEUR quand la santé ou la note est écrite. Lisible par qui
 --     voit le projet ; aucune écriture pour un client, ni à la main ni par RPC.
+--     🔴 Jamais la note : elle vit sur le projet, où son auteur peut l'effacer.
+--     Ici personne ne pourrait la corriger.
 --   · `team_project_message_reads` : jusqu'où chacun a lu la discussion. Chacun
---     ne lit et n'écrit que sa ligne : personne ne sait qui a lu quoi.
+--     ne lit et n'écrit que sa ligne : personne ne sait qui a lu quoi. Rien
+--     n'est « non lu » avant l'application de cette migration, ni avant
+--     l'arrivée de la personne.
 --   · RGPD : le projet supprimé emporte les deux ; le compte supprimé emporte
 --     ses lectures et anonymise ses points (`author_id` NULL, comme les
 --     messages de la mig. 220).
 --
 -- Ordre : indifférent par rapport au front, qui masque la frise et le repère
--- tant que ces objets manquent. Idempotente.
+-- tant que ces objets manquent. Idempotente. À appliquer hors heures de travail :
+-- une attente de verrou de plus de 5 s annule tout.
 --
 -- Au rangement dans `supabase/migration/`, dans le même commit que le contrat
 -- régénéré : `team_project_message_reads` en `cascade` dans les DECISIONS de
 -- `check-erasure-coverage.mjs`, et sa décision d'export dans
 -- `check-portability-export.mjs` ; les deux tables dans la matrice RLS.
+
+
+SET LOCAL lock_timeout = '5s';
 
 -- ── 1. L'historique ────────────────────────────────────────────────
 
@@ -62,7 +92,6 @@ CREATE TABLE IF NOT EXISTS public.team_project_health_points (
   id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   project_id UUID NOT NULL REFERENCES public.team_projects(id) ON DELETE CASCADE,
   health     TEXT NOT NULL CHECK (health IN ('on_track', 'at_risk', 'off_track')),
-  note       TEXT CHECK (note IS NULL OR char_length(note) <= 1000),
   author_id  UUID REFERENCES auth.users(id) ON DELETE SET NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -116,6 +145,10 @@ CREATE TRIGGER trg_team_project_health_stamp_point
 -- est donc exécutable par `authenticated` : hors trigger elle ne fait rien
 -- (`pg_trigger_depth()`, règle W-3, comme les mig. 207 et 276). AFTER : la
 -- policy UPDATE de `team_projects` a déjà jugé l'auteur.
+--
+-- Une écriture rejouée après une coupure (`src/lib/query-retry.ts`) n'ajoute
+-- rien : le DERNIER point du projet, s'il a moins de 30 secondes, le même auteur
+-- et la même santé, est ce point-là. Un aller-retour rapide garde ses points.
 CREATE OR REPLACE FUNCTION public.record_team_project_health(p_project uuid)
 RETURNS void
 LANGUAGE plpgsql
@@ -126,10 +159,20 @@ BEGIN
   IF pg_trigger_depth() = 0 THEN
     RETURN;
   END IF;
-  INSERT INTO public.team_project_health_points (project_id, health, note, author_id)
-  SELECT p.id, p.health, p.health_note, (SELECT auth.uid())
+  INSERT INTO public.team_project_health_points (project_id, health, author_id)
+  SELECT p.id, p.health, (SELECT auth.uid())
     FROM public.team_projects p
-   WHERE p.id = p_project AND p.health IS NOT NULL AND NOT p.is_template;
+   WHERE p.id = p_project AND p.health IS NOT NULL AND NOT p.is_template
+     AND NOT EXISTS (
+       SELECT 1 FROM (
+         SELECT h.health, h.author_id, h.created_at
+           FROM public.team_project_health_points h
+          WHERE h.project_id = p.id
+          ORDER BY h.created_at DESC
+          LIMIT 1) dernier
+        WHERE dernier.health = p.health
+          AND dernier.author_id IS NOT DISTINCT FROM (SELECT auth.uid())
+          AND dernier.created_at > now() - interval '30 seconds');
 END;
 $function$;
 
@@ -159,8 +202,8 @@ CREATE TRIGGER trg_team_project_health_point
 
 -- Reprise : la dernière déclaration connue ouvre l'historique. Rien d'autre
 -- n'est reconstitué, les points plus anciens n'ont laissé aucune trace.
-INSERT INTO public.team_project_health_points (project_id, health, note, author_id, created_at)
-SELECT p.id, p.health, p.health_note, p.health_updated_by, p.health_updated_at
+INSERT INTO public.team_project_health_points (project_id, health, author_id, created_at)
+SELECT p.id, p.health, p.health_updated_by, p.health_updated_at
   FROM public.team_projects p
  WHERE p.health IS NOT NULL AND p.health_updated_at IS NOT NULL AND NOT p.is_template
    AND NOT EXISTS (SELECT 1 FROM public.team_project_health_points h WHERE h.project_id = p.id);
@@ -187,7 +230,7 @@ CREATE TRIGGER trg_team_project_message_reads_user_id_immutable
 DROP POLICY IF EXISTS "team_project_message_reads_select" ON public.team_project_message_reads;
 CREATE POLICY "team_project_message_reads_select" ON public.team_project_message_reads FOR SELECT
   TO authenticated
-  USING (user_id = (SELECT auth.uid()));
+  USING (user_id = (SELECT auth.uid()) AND public.can_access_team_project(project_id));
 
 DROP POLICY IF EXISTS "team_project_message_reads_insert" ON public.team_project_message_reads;
 CREATE POLICY "team_project_message_reads_insert" ON public.team_project_message_reads FOR INSERT
@@ -205,12 +248,16 @@ GRANT SELECT ON public.team_project_message_reads TO authenticated;
 GRANT INSERT (project_id, user_id, last_read_at) ON public.team_project_message_reads TO authenticated;
 GRANT UPDATE (last_read_at) ON public.team_project_message_reads TO authenticated;
 
--- Reprise : qui a écrit un message a lu jusqu'à lui.
+-- Reprise : tout ce qui précède l'application est lu, pour chaque membre et
+-- chaque projet qui a déjà des messages. Une seule fois : rejouée plus tard, elle
+-- marquerait lus de vrais messages. Une ligne sur un projet que la personne ne
+-- voit pas lui reste cachée (policy de lecture ci-dessus).
 INSERT INTO public.team_project_message_reads (project_id, user_id, last_read_at)
-SELECT m.project_id, m.author_id, max(m.created_at)
-  FROM public.team_project_messages m
- WHERE m.author_id IS NOT NULL
- GROUP BY m.project_id, m.author_id
+SELECT p.id, m.user_id, now()
+  FROM public.team_projects p
+  JOIN public.organization_members m ON m.org_id = p.org_id
+ WHERE EXISTS (SELECT 1 FROM public.team_project_messages x WHERE x.project_id = p.id)
+   AND NOT EXISTS (SELECT 1 FROM public.team_project_message_reads)
 ON CONFLICT (project_id, user_id) DO NOTHING;
 
 -- `p_upto` : date du dernier message AFFICHÉ, pour qu'un message arrivé
@@ -231,7 +278,10 @@ $function$;
 REVOKE ALL ON FUNCTION public.mark_team_project_read(uuid, timestamptz) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.mark_team_project_read(uuid, timestamptz) TO authenticated;
 
--- Messages des autres depuis ma dernière lecture, comptés jusqu'à 100.
+-- Messages des autres depuis la plus tardive de ma dernière lecture et de mon
+-- arrivée dans l'organisation, comptés jusqu'à 100. Un message daté du futur
+-- (`created_at` est libre à l'insertion) ne compte pas : `mark_team_project_read`
+-- ne pourrait jamais l'effacer. `GREATEST` ignore un NULL.
 CREATE OR REPLACE FUNCTION public.team_project_unread_count(p_project uuid)
 RETURNS integer
 LANGUAGE sql
@@ -244,10 +294,15 @@ AS $function$
       FROM public.team_project_messages m
      WHERE m.project_id = p_project
        AND m.author_id IS DISTINCT FROM (SELECT auth.uid())
-       AND m.created_at > COALESCE(
-         (SELECT r.last_read_at FROM public.team_project_message_reads r
-           WHERE r.project_id = p_project AND r.user_id = (SELECT auth.uid())),
-         '-infinity'::timestamptz)
+       AND m.created_at <= now()
+       AND m.created_at > (
+         SELECT GREATEST(om.joined_at, r.last_read_at)
+           FROM public.team_projects p
+           JOIN public.organization_members om
+             ON om.org_id = p.org_id AND om.user_id = (SELECT auth.uid())
+           LEFT JOIN public.team_project_message_reads r
+             ON r.project_id = p.id AND r.user_id = om.user_id
+          WHERE p.id = p_project)
      LIMIT 100
   ) unread;
 $function$;
@@ -256,37 +311,46 @@ REVOKE ALL ON FUNCTION public.team_project_unread_count(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.team_project_unread_count(uuid) TO authenticated;
 $mig$;
 
-  INSERT INTO auth.users(id,email)
-    SELECT u, 'u' || right(u::text, 8) || '@p274.invalid' FROM unnest(ARRAY[A,R,C,S,X]) u;
-  INSERT INTO public.profiles(id,email,display_name)
-    SELECT id,email,split_part(email,'@',1) FROM auth.users WHERE email LIKE '%@p274.invalid'
-    ON CONFLICT (id) DO NOTHING;
-  INSERT INTO public.organizations(id,name,join_code,owner_id) VALUES (O,'P274','P274J',A),(O2,'P274B','P274K',X);
-  INSERT INTO public.organization_members(org_id,user_id,role,manager_id) VALUES
-    (O,A,'admin',NULL),(O,R,'member',A),(O,C,'member',A),(O,S,'member',A),(O2,X,'admin',NULL)
-    ON CONFLICT DO NOTHING;
-  INSERT INTO public.org_member_permissions(org_id,user_id,can_edit_project) VALUES (O,R,false),(O,C,false)
-    ON CONFLICT (org_id,user_id) DO UPDATE SET can_edit_project = EXCLUDED.can_edit_project;
-  UPDATE public.organization_members SET suspended_at = now() WHERE org_id = O AND user_id = S;
-  INSERT INTO public.org_teams(id,org_id,name) VALUES (EQ,O,'EQ');
-  INSERT INTO public.org_team_members(team_id,org_id,user_id) VALUES (EQ,O,R);
-  INSERT INTO public.team_projects(id,org_id,name,team_id,created_by,owner_id,is_template) VALUES
-    (P1,O,'P1',NULL,A,R,false),(P2,O,'P2',EQ,A,R,false),(MO,O,'Modele',NULL,A,A,true);
-
-  -- 01 · deux points identiques = deux lignes, auteur posé par le serveur
+  -- 00 · le jour de l'application, un ancien message n'est non lu pour personne
+  SELECT count(*) INTO n FROM public.team_project_message_reads WHERE project_id = P0;
   EXECUTE 'SET LOCAL ROLE authenticated';
+  PERFORM set_config('request.jwt.claim.sub', C::text, true);
+  n2 := public.team_project_unread_count(P0);
+  IF n = 4 AND n2 = 0 THEN res := res || 'ok 00 anciens messages lus'::text;
+  ELSE ko := ko+1; res := res || format('ECHEC 00 %s reperes, %s non lus', n, n2); END IF;
+
+  -- 01 · l'écriture rejouée n'ajoute rien ; un vrai second point compte
   PERFORM set_config('request.jwt.claim.sub', R::text, true);
   UPDATE public.team_projects SET health = 'at_risk', health_note = NULL WHERE id = P1;
   UPDATE public.team_projects SET health = 'at_risk', health_note = NULL WHERE id = P1;
+  SELECT count(*) INTO n FROM public.team_project_health_points WHERE project_id = P1;
+  EXECUTE 'RESET ROLE';
+  UPDATE public.team_project_health_points SET created_at = now() - interval '31 seconds' WHERE project_id = P1;
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  UPDATE public.team_projects SET health = 'at_risk', health_note = NULL WHERE id = P1;
+  SELECT count(*) INTO n2 FROM public.team_project_health_points WHERE project_id = P1 AND health = 'at_risk' AND author_id = R;
+  IF n = 1 AND n2 = 2 THEN res := res || 'ok 01 rejeu sans effet, point suivant compte'::text;
+  ELSE ko := ko+1; res := res || format('ECHEC 01 %s puis %s', n, n2); END IF;
+
+  -- 01b · aller-retour en moins de 30 secondes : trois points, le dernier est juste
   UPDATE public.team_projects SET health = 'on_track', health_note = 'ok' WHERE id = P2;
-  SELECT count(*) INTO n FROM public.team_project_health_points WHERE project_id = P1 AND health = 'at_risk' AND author_id = R;
-  IF n = 2 THEN res := res || 'ok 01 chaque point compte, meme identique'::text;
-  ELSE ko := ko+1; res := res || ('ECHEC 01 ' || n); END IF;
+  EXECUTE 'RESET ROLE';
+  UPDATE public.team_project_health_points SET created_at = now() - interval '20 seconds' WHERE project_id = P2;
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  UPDATE public.team_projects SET health = 'at_risk' WHERE id = P2;
+  EXECUTE 'RESET ROLE';
+  UPDATE public.team_project_health_points SET created_at = now() - interval '10 seconds' WHERE project_id = P2 AND health = 'at_risk';
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  UPDATE public.team_projects SET health = 'on_track' WHERE id = P2;
+  SELECT count(*) INTO n FROM public.team_project_health_points WHERE project_id = P2;
+  IF n = 3 THEN res := res || 'ok 01b aller-retour garde'::text;
+  ELSE ko := ko+1; res := res || ('ECHEC 01b ' || n); END IF;
 
   -- 02 · republier à l'identique redate le projet ; 03 · autre champ : aucun point
   EXECUTE 'RESET ROLE';
   ALTER TABLE public.team_projects DISABLE TRIGGER trg_team_project_health_stamp;
   UPDATE public.team_projects SET health_updated_at = t0 WHERE id = P1;
+  UPDATE public.team_project_health_points SET created_at = created_at - interval '1 minute' WHERE project_id = P1;
   ALTER TABLE public.team_projects ENABLE TRIGGER trg_team_project_health_stamp;
   EXECUTE 'SET LOCAL ROLE authenticated';
   UPDATE public.team_projects SET description = 'autre' WHERE id = P1;
@@ -315,7 +379,7 @@ $mig$;
     SELECT count(*) FILTER (WHERE project_id = P1), count(*) FILTER (WHERE project_id = P2)
       INTO n, n2 FROM public.team_project_health_points;
     EXECUTE 'RESET ROLE';
-    IF (n, n2) = (CASE WHEN v_who IN (A,R,C) THEN 3 ELSE 0 END, CASE WHEN v_who IN (A,R) THEN 1 ELSE 0 END)
+    IF (n, n2) = (CASE WHEN v_who IN (A,R,C) THEN 3 ELSE 0 END, CASE WHEN v_who IN (A,R) THEN 3 ELSE 0 END)
     THEN res := res || ('ok 05 lecture ' || right(v_who::text, 5));
     ELSE ko := ko+1; res := res || format('ECHEC 05 %s lit %s et %s', right(v_who::text, 5), n, n2); END IF;
   END LOOP;
@@ -337,7 +401,7 @@ $mig$;
   -- 07 · la fonction d'écriture, appelée à la main, ne fait rien
   PERFORM public.record_team_project_health(P2);
   SELECT count(*) INTO n FROM public.team_project_health_points WHERE project_id = P2;
-  IF n = 1 THEN res := res || 'ok 07 appel direct : rien'::text;
+  IF n = 3 THEN res := res || 'ok 07 appel direct : rien'::text;
   ELSE ko := ko+1; res := res || ('ECHEC 07 ' || n); END IF;
 
   -- 08 · qui ne peut pas modifier le projet n'écrit aucun point
@@ -348,9 +412,10 @@ $mig$;
   IF n = 3 THEN res := res || 'ok 08 simple lecteur : aucun point'::text;
   ELSE ko := ko+1; res := res || ('ECHEC 08 ' || n); END IF;
 
-  -- 09 · non lus : ceux des autres, pas les siens
+  -- 09 · non lus : ceux des autres, pas les siens, jamais un message daté du futur
   INSERT INTO public.team_project_messages(project_id,org_id,author_id,body,created_at) VALUES
-    (P1,O,R,'un',t0),(P1,O,R,'deux',t0 + interval '1 hour'),(P1,O,C,'trois',t0 + interval '30 minutes');
+    (P1,O,R,'un',t0),(P1,O,R,'deux',t0 + interval '1 hour'),(P1,O,C,'trois',t0 + interval '30 minutes'),
+    (P1,O,R,'futur',now() + interval '70 years');
   EXECUTE 'SET LOCAL ROLE authenticated';
   PERFORM set_config('request.jwt.claim.sub', C::text, true);
   n := public.team_project_unread_count(P1);
@@ -358,6 +423,13 @@ $mig$;
   n2 := public.team_project_unread_count(P1);
   IF n = 2 AND n2 = 1 THEN res := res || 'ok 09 non lus : les autres, jusqu au dernier affiche'::text;
   ELSE ko := ko+1; res := res || format('ECHEC 09 %s puis %s', n, n2); END IF;
+
+  -- 09b · arrivé après ces messages (A vient d'arriver) : rien n'est non lu
+  PERFORM set_config('request.jwt.claim.sub', A::text, true);
+  n := public.team_project_unread_count(P1);
+  PERFORM set_config('request.jwt.claim.sub', C::text, true);
+  IF n = 0 THEN res := res || 'ok 09b nouvel arrivant : zero'::text;
+  ELSE ko := ko+1; res := res || ('ECHEC 09b ' || n); END IF;
 
   -- 10 · jamais en arrière ni dans le futur
   PERFORM public.mark_team_project_read(P1, now() + interval '1 year');
@@ -369,7 +441,7 @@ $mig$;
 
   -- 11 · la lecture d'un autre ne se lit pas (même admin), ne s'écrit pas
   PERFORM set_config('request.jwt.claim.sub', A::text, true);
-  SELECT count(*) INTO n FROM public.team_project_message_reads;
+  SELECT count(*) INTO n FROM public.team_project_message_reads WHERE user_id <> A;
   UPDATE public.team_project_message_reads SET last_read_at = t0 WHERE user_id = C;
   GET DIAGNOSTICS n2 = ROW_COUNT;
   IF n = 0 AND n2 = 0 THEN res := res || 'ok 11 lecture d autrui invisible et intouchable'::text;

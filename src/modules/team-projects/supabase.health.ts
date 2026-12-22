@@ -14,7 +14,6 @@ interface PointRow {
   id: string;
   project_id: string;
   health: TeamProjectHealth;
-  note: string | null;
   author_id: string | null;
   created_at: string;
 }
@@ -26,13 +25,13 @@ export async function getProjectHealthPoints(projectId: string): Promise<TeamPro
   // que les types la portent.
   const { data, error } = await (supabase as unknown as SupabaseClient)
     .from('team_project_health_points')
-    .select('id, project_id, health, note, author_id, created_at')
+    .select('id, project_id, health, author_id, created_at')
     .eq('project_id', projectId)
     .order('created_at', { ascending: false })
     .limit(POINTS_LIMIT);
   if (isMissingFromSchema(error)) return null;
   if (error) throw normalizeApiError(error);
   return ((data ?? []) as PointRow[]).map((r) => ({
-    id: r.id, projectId: r.project_id, health: r.health, note: r.note, authorId: r.author_id, createdAt: r.created_at,
+    id: r.id, projectId: r.project_id, health: r.health, authorId: r.author_id, createdAt: r.created_at,
   }));
 }
