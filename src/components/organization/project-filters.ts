@@ -30,12 +30,12 @@ const inRange = (date: string | null | undefined, from: string, to: string): boo
 /** Le projet passe-t-il les filtres de portée, d'état et d'échéance ? */
 export const matchesProjectFilters = (
   project: TeamProject,
-  filters: Pick<OrgTaskFilters, 'assignee' | 'status' | 'dueFrom' | 'dueTo'>,
+  filters: Pick<OrgTaskFilters, 'assignees' | 'status' | 'dueFrom' | 'dueTo'>,
   allTasks: TeamTask[],
   today = todayLocal(),
 ): boolean => {
   const projectTasks = allTasks.filter((t) => t.projectId === project.id);
-  if (filters.assignee && !isMyProject(project, filters.assignee, projectTasks)) return false;
+  if (filters.assignees.length > 0 && !filters.assignees.some((id) => isMyProject(project, id, projectTasks))) return false;
   if (filters.status === 'overdue' && !isProjectOverdue(project, projectTasks, today)) return false;
   if (filters.dueFrom || filters.dueTo) {
     const dueInRange = inRange(project.dueDate, filters.dueFrom, filters.dueTo)

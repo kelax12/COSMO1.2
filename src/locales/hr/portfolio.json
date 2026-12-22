@@ -471,7 +471,7 @@
     "clearAll": "Očisti sve",
     "removeFilter": "Ukloni filtar: {{name}}",
     "person": "Osoba",
-    "everyone": "Svi",
+    "removePerson": "Ukloni osobu {{name}} iz filtra",
     "you": "Vi",
     "team": "Tim",
     "allTeams": "Svi timovi",

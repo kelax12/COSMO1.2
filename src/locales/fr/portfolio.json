@@ -471,7 +471,7 @@
     "clearAll": "Tout effacer",
     "removeFilter": "Retirer le filtre : {{name}}",
     "person": "Personne",
-    "everyone": "Tout le monde",
+    "removePerson": "Retirer {{name}} du filtre",
     "you": "Vous",
     "team": "Équipe",
     "allTeams": "Toutes les équipes",

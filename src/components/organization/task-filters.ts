@@ -25,8 +25,8 @@ export const TASK_STATUS_FILTERS: readonly TaskStatusFilter[] = ['open', 'overdu
 export interface OrgTaskFilters {
   /** '' = toutes les équipes, 'org' = sans équipe, sinon un id d'équipe. */
   team: string;
-  /** Assigné filtré, ou null pour tout le monde. */
-  assignee: string | null;
+  /** Personnes filtrées (l'une OU l'autre), [] pour tout le monde. */
+  assignees: string[];
   /** Projet filtré (onglet Tâches), ou null. */
   project: string | null;
   status: TaskStatusFilter;
@@ -82,7 +82,7 @@ export function deadlineGroupOf(deadline: string | undefined, todayIso: string):
 
 export const TASK_FILTER_PARAMS = {
   team: 'fTeam',
-  assignee: 'fAssignee',
+  assignees: 'fAssignee',
   project: 'fProject',
   status: 'fStatus',
   q: 'fQ',
@@ -98,6 +98,7 @@ export const TASK_FILTER_PARAMS = {
 const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 const MAX_QUERY = 100;
 const idOrNull = (raw: string | null): string | null => (raw && ID_RE.test(raw) ? raw : null);
+const parseIds = (raw: string | null): string[] => [...new Set((raw ?? '').split(',').filter((id) => ID_RE.test(id)))];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const dateOrEmpty = (raw: string | null): string => (raw && DATE_RE.test(raw) ? raw : '');
 const parsePriorities = (raw: string | null): number[] =>
@@ -113,7 +114,7 @@ export function readTaskFilters(params: URLSearchParams, defaultStatus: TaskStat
   const rawStatus = params.get(TASK_FILTER_PARAMS.status);
   return {
     team: rawTeam === 'org' ? 'org' : idOrNull(rawTeam) ?? '',
-    assignee: idOrNull(params.get(TASK_FILTER_PARAMS.assignee)),
+    assignees: parseIds(params.get(TASK_FILTER_PARAMS.assignees)),
     project: idOrNull(params.get(TASK_FILTER_PARAMS.project)),
     status: TASK_STATUS_FILTERS.includes(rawStatus as TaskStatusFilter) ? (rawStatus as TaskStatusFilter) : defaultStatus,
     q: (params.get(TASK_FILTER_PARAMS.q) ?? '').slice(0, MAX_QUERY),
@@ -148,7 +149,7 @@ export function writeTaskFilters(
     else next.delete(key);
   };
   set(TASK_FILTER_PARAMS.team, filters.team || null);
-  set(TASK_FILTER_PARAMS.assignee, filters.assignee);
+  set(TASK_FILTER_PARAMS.assignees, filters.assignees.join(',') || null);
   set(TASK_FILTER_PARAMS.project, filters.project);
   set(TASK_FILTER_PARAMS.status, filters.status === defaultStatus ? null : filters.status);
   set(TASK_FILTER_PARAMS.q, filters.q.trim() ? filters.q.slice(0, MAX_QUERY) : null);
@@ -164,7 +165,7 @@ export function writeTaskFilters(
 
 /** Un filtre (hors défaut) est-il actif ? */
 export const hasActiveTaskFilter = (f: OrgTaskFilters, defaultStatus: TaskStatusFilter): boolean =>
-  f.team !== '' || f.assignee !== null || f.project !== null || f.status !== defaultStatus || f.q.trim() !== ''
+  f.team !== '' || f.assignees.length > 0 || f.project !== null || f.status !== defaultStatus || f.q.trim() !== ''
   || f.blocked || hasAttributeFilter(f);
 
 /** Un filtre sur les attributs de la tâche (priorité, échéance, catégorie) est-il actif ? */
@@ -204,10 +205,10 @@ export const matchesAttributes = (
 /** Tâche dans le périmètre équipe (via son projet) et assigné. */
 export const matchesScope = (
   task: { assigneeIds: string[]; projectId: string },
-  filters: Pick<OrgTaskFilters, 'team' | 'assignee'>,
+  filters: Pick<OrgTaskFilters, 'team' | 'assignees'>,
   teamOfProject: (projectId: string) => string | null | undefined,
 ): boolean => {
-  if (filters.assignee && !task.assigneeIds.includes(filters.assignee)) return false;
+  if (filters.assignees.length > 0 && !filters.assignees.some((id) => task.assigneeIds.includes(id))) return false;
   if (!filters.team) return true;
   const teamId = teamOfProject(task.projectId) ?? null;
   return filters.team === 'org' ? teamId === null : teamId === filters.team;

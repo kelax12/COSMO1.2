@@ -52,7 +52,7 @@ interface TeamProjectsKanbanProps {
    *  `assignee`, réduit les colonnes à la seule personne filtrée : sinon le
    *  Tableau réaffichait TOUTES les colonnes (toutes vides sauf une), rendant
    *  le filtre actif illisible à côté d'un mur de colonnes non pertinentes. */
-  assigneeFilter?: string | null;
+  assigneeFilter?: string[];
 }
 
 export const KANBAN_UNASSIGNED = '__unassigned__';
@@ -101,13 +101,13 @@ const TeamProjectsKanban = ({
         member: null as OrgMember | null,
       }));
     }
-    // Une personne filtrée (ProjectsToolbar) : une seule colonne, la sienne.
-    // `tasks` est déjà réduit à cette personne en amont (visibleTasks) — sans
+    // Des personnes filtrées : leurs colonnes seulement.
+    // `tasks` est déjà réduit à ces personnes en amont (visibleTasks) — sans
     // ce court-circuit, toutes les autres colonnes restaient affichées, mais
-    // vides, à côté de l'unique colonne pertinente.
-    if (assigneeFilter) {
-      const member = members.find((m) => m.userId === assigneeFilter) ?? null;
-      return [{ id: assigneeFilter, label: member?.displayName ?? assigneeFilter, member }];
+    // vides, à côté des colonnes pertinentes.
+    if (assigneeFilter?.length) {
+      const byId = new Map(members.map((m) => [m.userId, m]));
+      return assigneeFilter.map((id) => ({ id, label: byId.get(id)?.displayName ?? id, member: byId.get(id) ?? null }));
     }
     const counts = new Map<string, number>();
     for (const t of openTasks) {

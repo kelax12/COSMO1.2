@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
-  readTaskFilters, writeTaskFilters, hasActiveTaskFilter, TASK_FILTER_PARAMS, type OrgTaskFilters,
+  readTaskFilters, writeTaskFilters, hasActiveTaskFilter, matchesScope, TASK_FILTER_PARAMS, type OrgTaskFilters,
 } from './task-filters';
 
 const BASE: OrgTaskFilters = {
-  team: '', assignee: null, project: null, status: 'open', q: '',
+  team: '', assignees: [], project: null, status: 'open', q: '',
   priorities: [], dueFrom: '', dueTo: '', noDue: false, category: null,
   group: 'deadline', blocked: false,
 };
@@ -37,5 +37,24 @@ describe('task-filters — filtre « bloquée » (fBlocked)', () => {
   it('compte comme un filtre actif', () => {
     expect(hasActiveTaskFilter({ ...BASE, blocked: true }, 'open')).toBe(true);
     expect(hasActiveTaskFilter(BASE, 'open')).toBe(false);
+  });
+});
+
+describe('task-filters, plusieurs personnes (fAssignee)', () => {
+  it('lit une ancienne adresse à une seule personne, et plusieurs sans doublon ni valeur hostile', () => {
+    expect(readTaskFilters(new URLSearchParams('fAssignee=u1'), 'open').assignees).toEqual(['u1']);
+    expect(readTaskFilters(new URLSearchParams('fAssignee=u1,u2,u1,<b>,'), 'open').assignees).toEqual(['u1', 'u2']);
+  });
+
+  it('aller-retour fidèle, et rien dans l’adresse quand personne n’est choisi', () => {
+    const f = { ...BASE, assignees: ['u1', 'u2'] };
+    expect(readTaskFilters(writeTaskFilters(new URLSearchParams(), f, 'open'), 'open')).toEqual(f);
+    expect(writeTaskFilters(new URLSearchParams('fAssignee=u1'), BASE, 'open').get('fAssignee')).toBeNull();
+  });
+
+  it('retient une tâche dès qu’une des personnes choisies y est assignée', () => {
+    const scope = { team: '', assignees: ['u1', 'u2'] };
+    expect(matchesScope({ assigneeIds: ['u2'], projectId: 'p' }, scope, () => null)).toBe(true);
+    expect(matchesScope({ assigneeIds: ['u3'], projectId: 'p' }, scope, () => null)).toBe(false);
   });
 });

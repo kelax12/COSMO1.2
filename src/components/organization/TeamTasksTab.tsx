@@ -429,7 +429,7 @@ const TeamTasksTab = ({ orgId, members, currentUserId, canEditDependencies, isAd
               setTaskModal({ mode: 'create', assigneeIds: memberId ? [memberId] : [], status })}
             groupBy={kanbanGroupBy}
             onSetStatus={setStatus}
-            assigneeFilter={filters.assignee}
+            assigneeFilter={filters.assignees}
             selectable={bulk.selectMode}
             selectedIds={bulk.selectedIds}
             onToggleSelect={bulk.toggleSelect}

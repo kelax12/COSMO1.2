@@ -8,15 +8,15 @@ import { CLEARED_ATTRIBUTE_FILTERS, type OrgTaskFilters } from './task-filters';
 export type QuickView = 'all' | 'mine' | 'overdue';
 
 export const quickViewOf = (f: OrgTaskFilters, me?: string): QuickView | null => {
-  if (f.status === 'overdue') return f.assignee === null ? 'overdue' : null;
+  if (f.status === 'overdue') return f.assignees.length === 0 ? 'overdue' : null;
   if (f.status !== 'open') return null;
-  if (f.assignee === null) return 'all';
-  return f.assignee === me ? 'mine' : null;
+  if (f.assignees.length === 0) return 'all';
+  return f.assignees.length === 1 && f.assignees[0] === me ? 'mine' : null;
 };
 
 /** Tout effacer : périmètre, état et attributs. Le tri, lui, reste. */
 export const NEUTRAL_FILTERS: Partial<OrgTaskFilters> = {
-  team: '', assignee: null, project: null, status: 'open', q: '', blocked: false, ...CLEARED_ATTRIBUTE_FILTERS,
+  team: '', assignees: [], project: null, status: 'open', q: '', blocked: false, ...CLEARED_ATTRIBUTE_FILTERS,
 };
 
 export type ChipKind =
@@ -33,7 +33,7 @@ export function activeFilterChips(f: OrgTaskFilters, me?: string): FilterChip[] 
   const chips: FilterChip[] = [];
   const add = (kind: ChipKind, clear: Partial<OrgTaskFilters>) => chips.push({ kind, clear });
   if (f.q.trim()) add('q', { q: '' });
-  if (f.assignee && view !== 'mine') add('assignee', { assignee: null });
+  if (f.assignees.length > 0 && view !== 'mine') add('assignee', { assignees: [] });
   if (f.team) add('team', { team: '' });
   if (f.project) add('project', { project: null });
   if (f.status !== 'open' && view !== 'overdue') add('status', { status: 'open' });
