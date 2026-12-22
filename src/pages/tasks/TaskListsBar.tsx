@@ -75,8 +75,8 @@ interface TaskListsBarProps {
   cancelChipLongPress: () => void;
   /** Chemin clavier du menu d'actions d'une liste (mobile), sans appui long : `chipMenuKeyProps`. */
   openListActions?: (listId: string) => void;
-  /** Entreprise : moitié moins d'espace entre « Listes » et les pastilles. */
-  compactTop?: boolean;
+  /** Dans un panneau de filtres : resserrée, sans animation d'apparition. */
+  embedded?: boolean;
   /**
    * Ouvre le partage de la liste (bottom-sheet ShareListSheet). Absent = pas
    * de bouton : une liste d'entreprise est déjà partagée par toute l'organisation.
@@ -145,6 +145,10 @@ const ListActionsMenu: React.FC<ListActionsMenuProps> = ({
   );
 };
 
+/** Sur la page, ou dans un panneau de filtres (`embedded`) : resserrée, sans animation. */
+const PAGE_LOOK = { initial: { opacity: 0, y: 10 }, root: 'mb-2 sm:mb-8', block: 'mb-1 sm:mb-2', row: 'gap-3 sm:pt-3 -mx-3 px-3 sm:mx-0 sm:px-0', animateAdd: true };
+const EMBEDDED_LOOK = { initial: false as const, root: undefined, block: undefined, row: 'gap-1.5 sm:pt-1.5', animateAdd: false };
+
 const TaskListsBar: React.FC<TaskListsBarProps> = ({
   lists, orderedLists, tasksCountByListId, isMobile, colorOptions, resolveListColor,
   chipLongPressFired,
@@ -156,9 +160,9 @@ const TaskListsBar: React.FC<TaskListsBarProps> = ({
   createListMutation, deleteListMutation,
   clearListFilter, handleListSelect, startSelectingTasks, confirmAddTasksToList, cancelSelectingTasks,
   startEditList, cancelEditList, submitEditList, handleToggleDefault, handleReorderLists, commitReorderLists,
-  handleCreateSmartList, startChipLongPress, cancelChipLongPress, openListActions, compactTop = true,
-  onShareList,
+  handleCreateSmartList, startChipLongPress, cancelChipLongPress, openListActions, embedded = false, onShareList,
 }) => {
+  const look = embedded ? EMBEDDED_LOOK : PAGE_LOOK;
   const { t, tp } = useT('tasks');
   // Liste dont le menu « ⋯ » est ouvert : garde l'icône visible quand la
   // souris quitte la pastille pour aller dans le menu (rendu en portail).
@@ -179,13 +183,13 @@ const TaskListsBar: React.FC<TaskListsBarProps> = ({
 
   return (
                 <motion.div
-                  initial={{ opacity: 0, y: 10 }}
+                  initial={look.initial}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.5 }}
-                  className="mb-2 sm:mb-8"
+                  className={look.root}
                   data-tutorial-id="tasks-lists"
                 >
-                  <div className="mb-1 sm:mb-2">
+                  <div className={look.block}>
                     {/* Libellé court « Listes » partout, sans marge sous le titre : le
                         `pt-*` des chips suffit. */}
                     {/* Maquette 142 : sur mobile, le titre « Listes »
@@ -215,7 +219,7 @@ const TaskListsBar: React.FC<TaskListsBarProps> = ({
                         (gap « Liste » → chips jugé trop grand). */}
                     {/* 🔴 `overflow-y-hidden` + `pb-1` : la zone tactile de 44 px
                         débordait de 4 px, la rangée défilait en Y et volait le geste à la page. */}
-                    <div className={`flex sm:flex-wrap gap-3 pt-2 pb-1 ${compactTop ? 'sm:pt-3' : 'sm:pt-8'} sm:pb-0 overflow-x-auto overflow-y-hidden sm:overflow-visible -mx-3 px-3 sm:mx-0 sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_right,black_calc(100%-16px),transparent)] sm:[mask-image:none]`}>
+                    <div className={`flex sm:flex-wrap pt-2 pb-1 sm:pb-0 overflow-x-auto overflow-y-hidden sm:overflow-visible ${look.row} [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_right,black_calc(100%-16px),transparent)] sm:[mask-image:none]`}>
                       <motion.button
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
@@ -473,7 +477,7 @@ const TaskListsBar: React.FC<TaskListsBarProps> = ({
 
                       {/* Bouton + nouvelle liste — desktop uniquement inline dans le scroll */}
                       <div className="hidden sm:contents">
-                        <AnimatePresence mode="wait">
+                        <AnimatePresence mode="wait" initial={look.animateAdd}>
                           {!showCreateList ? (
                             <motion.button
                               key="add-btn"
