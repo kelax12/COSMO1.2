@@ -1,12 +1,12 @@
 # Proposition de fonctionnalité · Liens et fichiers (mode entreprise)
 
 > Gabarit : [`GABARIT.md`](./GABARIT.md), règles : [ADR 0013](../adr/0013-validation-d-usage-avant-toute-fonctionnalite-longue.md), [ADR 0020](../adr/0020-definition-of-done-et-gel-fonctionnel.md).
-> ❌ Aucun code ni migration avant l'accord d'Axel. Les points « Décision Dn » sont les seuls à trancher, listés en fin de fichier.
+> Les points « Décision Dn » sont tranchés, voir en fin de fichier. ❌ Pas de code avant la maquette complète (rubrique 3).
 
 - **Titre** : des liens, puis des fichiers, sur les tâches et les projets d'entreprise
 - **Auteur** et **date** : Axel avec Claude, 2026-12-22
 - **Estimation** : 9 jours, à la louche : 3 pour les liens, 6 pour les fichiers
-- **Statut** : proposée
+- **Statut** : validée par Axel le 2026-12-22 pour les **liens** ; les fichiers se décident après lecture de la mesure (D8)
 
 ## En bref
 
@@ -34,7 +34,7 @@ Comportement proposé :
 
 ## 4. Test auprès de N utilisateurs
 
-- **N** : 0, aucun test fait. L'ADR 0013 en demande au moins 5 : à faire, ou dispense d'Axel (**Décision D7**).
+- **N** : 0, aucun test fait. Axel en dispense les liens, exception assumée à l'ADR 0013 (**Décision D7**). Le test à 5 utilisateurs reste dû avant les fichiers.
 - **Tâche à donner** : « Rattachez à cette tâche le document dont l'équipe a besoin, puis retrouvez-le depuis un autre compte. »
 - **Réussites, blocages** : rien à rapporter.
 
@@ -49,7 +49,7 @@ Comportement proposé :
 
 - **Seuil** : sous 20 %, les fichiers ne se construisent pas. Sous 5 %, les liens se retirent aussi.
 - **Ce que le retrait emporte** : `src/modules/team-attachments/`, `src/components/organization/attachments/`, la table, le bucket, les deux fonctions Edge, la tâche planifiée, les clés `lot10Fichiers`, les lignes RGPD.
-- **Qui décide** : Axel, qui peut écarter mesure et seuil comme pour le lot 9 (**Décision D7**).
+- **Qui décide** : Axel. Mesure et seuil sont gardés (**Décision D7**).
 
 ## Ce que l'offre gratuite permet
 
@@ -240,6 +240,8 @@ Connexion à Drive ou OneDrive, dossiers, versions, recherche dans les fichiers,
 
 ## Décision et suite
 
+Réponse d'Axel le 2026-12-22 : **D1 à D8 acceptées** telles que recommandées.
+
 | # | Question | Recommandation |
 |---|---|---|
 | D1 | Qui ajoute, qui retire ? | Ajoute : quiconque voit l'élément. Retire : l'auteur, un responsable du projet, un administrateur. |
@@ -251,4 +253,4 @@ Connexion à Drive ou OneDrive, dossiers, versions, recherche dans les fichiers,
 | D7 | Test à 5 utilisateurs, mesure et seuil ? | Garder la mesure : elle décide des 6 jours de fichiers. Dispenser du test pour les liens seulement. |
 | D8 | S'arrêter après les liens ? | Oui : les mettre en ligne, lire la mesure 30 jours plus tard, puis décider des fichiers. |
 
-**Go / no-go** : en attente d'Axel.
+**Go** le 2026-12-22 pour les liens (étapes 1 à 4), après la maquette. Les fichiers (étapes 5 à 7) attendent la mesure et un nouvel accord. Migrations et mise en ligne restent des accords séparés.
