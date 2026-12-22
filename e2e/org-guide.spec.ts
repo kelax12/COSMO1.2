@@ -38,6 +38,11 @@ test.describe('Guide entreprise (démo)', () => {
       ['cosmo_org_teams', 'cosmo_org_team_members', 'cosmo_org_roles', 'cosmo_org_member_roles'],
       { timeout: 15_000 },
     );
+    // Les absences ne sont lues (donc semées) que par le choix des membres d'un
+    // formulaire : on l'ouvre une fois ici, sinon le semis du formulaire ouvert
+    // par le guide passerait pour une écriture.
+    await page.getByRole('button', { name: /^ajouter une équipe$/i }).filter({ visible: true }).first().click();
+    await page.waitForFunction(() => localStorage.getItem('cosmo_org_absences') !== null, undefined, { timeout: 15_000 });
     await page.goto('/entreprise');
     await expect(page.getByRole('heading', { name: /nova studio/i })).toBeVisible({ timeout: 15_000 });
 

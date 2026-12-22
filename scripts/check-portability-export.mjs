@@ -24,17 +24,6 @@
 //   · ÉTAT D'INTERFACE (`review_dismissed_at`) — une case fermée n'est pas
 //     une donnée.
 //
-// ── CE QUE CETTE GARDE A TROUVÉ À SA POSE, le 2026-09-20 ────────────
-//
-// 🔴 TROIS colonnes SAISIES et absentes de l'export, toutes depuis longtemps :
-//   · `habits.icon`          — l'icône choisie pour chaque habitude ;
-//   · `categories.parent_id` — l'ARBRE des catégories (mig. 143). Sans lui
-//     l'export rendait une liste plate : l'organisation était perdue ;
-//   · `key_results.estimated_time` et `weight` — la durée estimée, qui porte
-//     tout le temps investi sur les OKR (C-77), et la pondération choisie.
-// Les quatre sont entrées dans l'export le même jour. Aucune n'avait été vue
-// par une relecture ; c'est la confrontation au schéma qui les a nommées.
-//
 // ❌ NE JAMAIS DÉCLARER UNE COLONNE EXCLUE POUR FAIRE PASSER LA CI. La
 //    question à se poser est celle de l'article 20 : « la personne
 //    l'a-t-elle fournie ? » Si oui, elle s'exporte.
@@ -227,8 +216,6 @@ const EXPORTS = {
       expiry_notified_at: "Marque technique du job d'expiration (notification envoyée), pas une donnée fournie.",
     },
   },
-  // Mig. 275. La policy SELECT rend aussi les dates des collègues : le filtre
-  // sur la personne vit dans `getMyAbsences`.
   org_absences: {
     fonction: 'exportOrgAbsencesCSV',
     exporte: { org_id: 'organization', start_day: 'start', end_day: 'end' },

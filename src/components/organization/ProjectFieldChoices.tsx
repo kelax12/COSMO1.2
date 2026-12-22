@@ -1,15 +1,17 @@
 // Responsable ou date d'un projet, réglés sur place : les choix se déplient
 // sous la valeur, sans menu qui recouvre la liste.
 
-import { Suspense } from 'react';
+import { Suspense, type ComponentProps } from 'react';
+import type { DateCalendarPanel as PanelType } from '@/components/ui/date-picker';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
-import type { OrgMember } from '@/modules/organizations';
+import { isMemberActive, type OrgMember } from '@/modules/organizations';
 import { useUpdateTeamProject, type TeamProject } from '@/modules/team-projects';
 import { useT } from '@/i18n/useT';
 import MemberAvatar from './MemberAvatar';
 
 // Le calendrier ne pèse que pour qui fixe une date (budget du chunk de l'onglet).
-const DateCalendarPanel = lazyWithRetry(() => import('@/components/ui/date-picker').then((m) => ({ default: m.DateCalendarPanel })));
+const DateCalendarPanel = lazyWithRetry<ComponentProps<typeof PanelType>>(() =>
+  import('@/components/ui/date-picker').then((m) => ({ default: m.DateCalendarPanel })));
 
 export type ProjectField = 'owner' | 'start' | 'due';
 
@@ -33,7 +35,7 @@ const ProjectFieldChoices = ({ project, field, members, onClose }: ProjectFieldC
     <div role="group" aria-label={label} className="space-y-2 whitespace-normal text-left">
       {field === 'owner' ? (
         <div className="flex flex-wrap gap-1.5">
-          {members.filter((m) => m.status === 'active').map((m) => (
+          {members.filter((m) => isMemberActive(m)).map((m) => (
             <button
               key={m.userId}
               type="button"

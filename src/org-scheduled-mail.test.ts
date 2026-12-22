@@ -82,7 +82,7 @@ const project = (over: Partial<MondayProject> & { id: string }): MondayProject =
   name: over.id, status: 'active', health: null, due_date: null, ...over,
 });
 const data: MondayData = {
-  projects: [project({ id: 'int', name: 'Interne', health: 'off_track', health_updated_at: '2026-12-23T09:00:00Z' }), project({ id: 'ok', name: 'Site' })],
+  projects: [project({ id: 'int', name: 'Interne', health: 'off_track' }), project({ id: 'ok', name: 'Site' })],
   tasks: [
     task({ id: 'audit', name: 'Audit WCAG', assignee_ids: ['boss'] }),
     task({ id: 'attend', assignee_ids: ['jean'], deadline: '2026-12-30', estimated_time: 2460 }),

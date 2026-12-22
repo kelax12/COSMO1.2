@@ -124,15 +124,15 @@
     },
     "src/components/organization/MemberAgendaBody.tsx": {
       "complexity": [21],
-      "max-lines-per-function": [360]
+      "max-lines-per-function": [359]
     },
     "src/components/organization/MemberDirectory.tsx": {
-      "complexity": [33],
+      "complexity": [32],
       "max-lines-per-function": [305]
     },
     "src/components/organization/MemberDirectoryRow.tsx": {
-      "complexity": [40],
-      "max-lines-per-function": [230]
+      "complexity": [39],
+      "max-lines-per-function": [227]
     },
     "src/components/organization/MemberDirectoryToolbar.tsx": {
       "complexity": [32],
@@ -142,11 +142,11 @@
       "max-lines-per-function": [248]
     },
     "src/components/organization/MyWorkSections.tsx": {
-      "complexity": [26],
-      "max-lines-per-function": [222]
+      "complexity": [25],
+      "max-lines-per-function": [221]
     },
     "src/components/organization/MyWorkTab.tsx": {
-      "complexity": [27]
+      "complexity": [25]
     },
     "src/components/organization/MyWorkTeamWidgets.tsx": {
       "complexity": [21]
@@ -155,7 +155,7 @@
       "complexity": [35]
     },
     "src/components/organization/OkrFilterBar.tsx": {
-      "complexity": [26]
+      "complexity": [24]
     },
     "src/components/organization/OrgBillingContactCard.tsx": {
       "complexity": [23]
@@ -178,8 +178,8 @@
       "complexity": [21]
     },
     "src/components/organization/OrgReportsSection.tsx": {
-      "complexity": [37],
-      "max-lines-per-function": [376]
+      "complexity": [36],
+      "max-lines-per-function": [326]
     },
     "src/components/organization/OrgSettingsSection.tsx": {
       "complexity": [52],
@@ -192,16 +192,11 @@
       "complexity": [24]
     },
     "src/components/organization/ProjectDetailPage.tsx": {
-      "complexity": [49],
-      "max-lines-per-function": [310]
+      "complexity": [22]
     },
     "src/components/organization/ProjectEditDialog.tsx": {
       "complexity": [39, 39],
       "max-lines-per-function": [280]
-    },
-    "src/components/organization/ProjectPortfolioView.tsx": {
-      "complexity": [24],
-      "max-lines-per-function": [201]
     },
     "src/components/organization/TeamCategoryTreeManager.tsx": {
       "max-lines-per-function": [213]
@@ -221,22 +216,22 @@
     },
     "src/components/organization/TeamOverviewTab.tsx": {
       "complexity": [26],
-      "max-lines-per-function": [361]
+      "max-lines-per-function": [360]
     },
     "src/components/organization/TeamPage.tsx": {
-      "complexity": [31],
-      "max-lines-per-function": [317]
+      "complexity": [30],
+      "max-lines-per-function": [310]
     },
     "src/components/organization/TeamProjectCard.tsx": {
-      "complexity": [48],
-      "max-lines-per-function": [321]
+      "complexity": [45],
+      "max-lines-per-function": [312]
     },
     "src/components/organization/TeamProjectsKanban.tsx": {
       "complexity": [22],
       "max-lines-per-function": [218]
     },
     "src/components/organization/TeamProjectsTimeline.tsx": {
-      "max-lines-per-function": [395, 202]
+      "max-lines-per-function": [394]
     },
     "src/components/organization/TeamTaskDependencyPicker.tsx": {
       "max-lines-per-function": [386]
@@ -245,15 +240,14 @@
       "max-lines-per-function": [254]
     },
     "src/components/organization/TeamTasksTab.tsx": {
-      "complexity": [43],
-      "max-lines-per-function": [416]
+      "complexity": [42],
+      "max-lines-per-function": [371]
     },
     "src/components/organization/TeamTasksTableRow.tsx": {
-      "complexity": [34],
-      "max-lines-per-function": [233]
+      "complexity": [29]
     },
     "src/components/organization/TeamsSection.tsx": {
-      "max-lines-per-function": [250]
+      "max-lines-per-function": [237]
     },
     "src/components/organization/WeeklyReviewSheet.tsx": {
       "complexity": [25],
