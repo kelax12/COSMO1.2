@@ -7,7 +7,6 @@ import { startOfDay, subDays } from 'date-fns';
 import { useOrgTeams, useOrgTeamMembers } from '@/modules/org-teams';
 import type { OrgMember } from '@/modules/organizations';
 import { useTeamProjects, useTeamTaskWorkingSet } from '@/modules/team-projects';
-import { useTeamOKRs } from '@/modules/team-okrs';
 import { OrgBreadcrumb } from './OrgPagePrimitives';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import TeamMembersPanel from './TeamMembersPanel';
@@ -17,7 +16,9 @@ import TeamWorkloadSection from './TeamWorkloadSection';
 import DeleteTeamDialog from './DeleteTeamDialog';
 import { OrgTabSkeleton } from './OrgLoadingSkeletons';
 import { buildOrgLink, orgSectionPath } from './deep-link.helpers';
-import { krProgress, okrProgress } from './team-stats.helpers';
+import { effectiveKrRatio, okrRatioPercent } from './okr-execution.helpers';
+import { useOkrsWithExecution } from './use-okr-execution';
+import { projectColorHex } from './team-projects.helpers';
 import {
   TEAM_STATS_WINDOW_DAYS,
   canManageTeam,
@@ -69,7 +70,7 @@ const TeamPage = ({ orgId, teamId, members, currentUserId, isAdmin }: TeamPagePr
   const { data: teams = [], isLoading: loadingTeams } = useOrgTeams(orgId);
   const { data: memberships = [] } = useOrgTeamMembers(orgId);
   const { data: projects = [] } = useTeamProjects(orgId);
-  const { data: okrs = [] } = useTeamOKRs(orgId);
+  const { okrs, okrExec } = useOkrsWithExecution(orgId);
   // Ensemble de travail : ouvertes + terminées depuis le début de la fenêtre.
   // Stable sur la durée de la visite, sinon la clé de cache changerait à
   // chaque rendu.
@@ -139,7 +140,7 @@ const TeamPage = ({ orgId, teamId, members, currentUserId, isAdmin }: TeamPagePr
         <div className={`${cardClass} overflow-hidden`}>
             <header className="p-6 border-b border-[rgb(var(--color-border))]">
               <div className="flex items-start gap-4">
-                <span className="mt-2.5 w-4 h-4 rounded-full shrink-0" style={{ backgroundColor: team.color }} aria-hidden="true" />
+                <span className="mt-2.5 w-4 h-4 rounded-full shrink-0" style={{ backgroundColor: projectColorHex(team.color) }} aria-hidden="true" />
                 <div className="flex-1 min-w-0">
                   <h2 className="text-2xl font-bold text-[rgb(var(--color-text-primary))] break-words">{team.name}</h2>
                   <p className="mt-0.5 text-sm text-[rgb(var(--color-text-muted))]">
@@ -253,7 +254,7 @@ const TeamPage = ({ orgId, teamId, members, currentUserId, isAdmin }: TeamPagePr
                 {activeProjects.map((p) => (
                   <li key={p.id}>
                     <Link to={buildOrgLink('projects', { project: p.id })} className={rowClass}>
-                      <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: p.color }} aria-hidden="true" />
+                      <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: projectColorHex(p.color) }} aria-hidden="true" />
                       <span className="flex-1 truncate text-[15px] font-medium text-[rgb(var(--color-text-primary))]">{p.name}</span>
                       <span className="text-sm text-[rgb(var(--color-text-muted))] shrink-0">
                         {tp('teamPage.openTasks', openByProject.get(p.id) ?? 0)}
@@ -281,7 +282,7 @@ const TeamPage = ({ orgId, teamId, members, currentUserId, isAdmin }: TeamPagePr
             ) : (
               <ul className={listClass}>
                 {teamOkrs.map((o) => {
-                  const pct = Math.round(okrProgress(o) * 100);
+                  const pct = okrRatioPercent(o.keyResults, okrExec.links, okrExec.statsById);
                   const open = openKrs.has(o.id);
                   const krListId = `team-okr-krs-${o.id}`;
                   return (
@@ -296,7 +297,7 @@ const TeamPage = ({ orgId, teamId, members, currentUserId, isAdmin }: TeamPagePr
                           aria-valuemax={100}
                           aria-label={t('teamPage.okrProgressAria', { title: o.title })}
                         >
-                          <div className="h-full rounded-full bg-[rgb(var(--color-accent-solid))] md:bg-[var(--tc)]" style={{ width: `${pct}%`, '--tc': team.color } as CSSProperties} />
+                          <div className="h-full rounded-full bg-[rgb(var(--color-accent-solid))] md:bg-[var(--tc)]" style={{ width: `${pct}%`, '--tc': projectColorHex(team.color) } as CSSProperties} />
                         </div>
                         <span className="w-12 text-right text-sm font-medium tabular-nums text-[rgb(var(--color-text-muted))] shrink-0">{pct} %</span>
                       </Link>
@@ -318,7 +319,7 @@ const TeamPage = ({ orgId, teamId, members, currentUserId, isAdmin }: TeamPagePr
                             <li className="pl-10 pr-5 py-2 text-sm text-[rgb(var(--color-text-muted))]">{t('teamPage.krEmpty')}</li>
                           ) : (
                             o.keyResults.map((kr) => {
-                              const krPct = Math.round(krProgress(kr) * 100);
+                              const krPct = Math.round(effectiveKrRatio(kr, okrExec.links, okrExec.statsById) * 100);
                               return (
                                 <li key={kr.id} className="flex items-center gap-3 pl-10 pr-5 py-2">
                                   <span className="flex-1 truncate text-sm text-[rgb(var(--color-text-secondary))]">{kr.title}</span>
@@ -330,7 +331,7 @@ const TeamPage = ({ orgId, teamId, members, currentUserId, isAdmin }: TeamPagePr
                                     aria-valuemax={100}
                                     aria-label={t('teamPage.okrProgressAria', { title: kr.title })}
                                   >
-                                    <div className="h-full rounded-full opacity-60" style={{ width: `${krPct}%`, backgroundColor: team.color }} />
+                                    <div className="h-full rounded-full opacity-60" style={{ width: `${krPct}%`, backgroundColor: projectColorHex(team.color) }} />
                                   </div>
                                   <span className="w-20 text-right text-sm tabular-nums text-[rgb(var(--color-text-muted))] shrink-0">
                                     {kr.currentValue} / {kr.targetValue}

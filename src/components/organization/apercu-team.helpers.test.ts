@@ -5,7 +5,7 @@ import type { OrgMember } from '@/modules/organizations';
 import { TEMPLATES, TEMPLATE_IDS, templateForRole } from './apercu-templates';
 import { sanitizeLayout } from './apercu-widgets';
 import {
-  isOkrBehind, myTeam, okrProgress, okrRows, projectsByOverdue, riskyProjects, teamLoad, teamOverdue, unassignedTasks,
+  isOkrBehind, myTeam, okrRows, projectsByOverdue, riskyProjects, teamLoad, teamOverdue, unassignedTasks,
 } from './apercu-team.helpers';
 
 const NOW = new Date(2026, 9, 19, 10);
@@ -49,17 +49,14 @@ describe('équipe', () => {
 });
 
 describe('OKR', () => {
-  it('progression moyenne, cible nulle = 0', () => {
-    expect(okrProgress(okr('o', [kr(5, 10), kr(1, 0), kr(0, 1, true)]))).toBe(50);
-    expect(okrProgress(okr('o', []))).toBe(0);
-  });
+  const exec = { links: [], statsById: new Map() };
   it('en retard : échéance passée, ou temps écoulé > avancement + 20', () => {
-    expect(isOkrBehind(okr('o', [kr(1, 10)], { endDate: '2026-10-01' }), NOW)).toBe(true);
-    expect(isOkrBehind(okr('o', [kr(1, 10)], { startDate: '2026-09-01', endDate: '2026-11-08' }), NOW)).toBe(true);
-    expect(isOkrBehind(okr('o', [kr(9, 10)], { startDate: '2026-09-01', endDate: '2026-11-08' }), NOW)).toBe(false);
+    expect(isOkrBehind(okr('o', [kr(1, 10)], { endDate: '2026-10-01' }), exec, NOW)).toBe(true);
+    expect(isOkrBehind(okr('o', [kr(1, 10)], { startDate: '2026-09-01', endDate: '2026-11-08' }), exec, NOW)).toBe(true);
+    expect(isOkrBehind(okr('o', [kr(9, 10)], { startDate: '2026-09-01', endDate: '2026-11-08' }), exec, NOW)).toBe(false);
   });
   it('lignes : rattachées à une équipe si demandé, en retard d’abord', () => {
-    const rows = okrRows([okr('ok', [kr(9, 10)], { teamIds: ['t'] }), okr('late', [kr(1, 10)], { endDate: '2026-10-01', teamIds: ['t'] }), okr('solo', [kr(0, 1)])], true, NOW);
+    const rows = okrRows([okr('ok', [kr(9, 10)], { teamIds: ['t'] }), okr('late', [kr(1, 10)], { endDate: '2026-10-01', teamIds: ['t'] }), okr('solo', [kr(0, 1)])], true, exec, NOW);
     expect(rows.map((r) => r.okr.id)).toEqual(['late', 'ok']);
   });
 });
@@ -72,7 +69,7 @@ describe('administration', () => {
     { id: 'p4', name: 'p4', archivedAt: 'x', health: 'off_track' },
   ] as TeamProject[];
   it('projets à risque : santé déclarée ou retards, hors archivés', () => {
-    const open = [task('t1', { projectId: 'p1', deadline: '2026-10-01' })];
+    const open = [task('t1', { projectId: 'p1', deadline: '2026-10-01' }), task('t2', { projectId: 'p1', deadline: '2026-10-02' })];
     expect(riskyProjects(projects, open, NOW).map((r) => r.project.id)).toEqual(['p2', 'p1']);
   });
   it('projets : tous les actifs, le plus de retards d’abord', () => {

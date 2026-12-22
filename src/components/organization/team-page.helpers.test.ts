@@ -74,13 +74,14 @@ describe('teamProjectsOf / teamOkrsOf', () => {
 
 describe('averageOkrProgress', () => {
   it('null sans OKR, moyenne arrondie sinon', () => {
-    expect(averageOkrProgress([])).toBeNull();
+    const exec = { links: [], statsById: new Map() };
+    expect(averageOkrProgress([], exec)).toBeNull();
     const kr = (current: number, target: number) => ({ currentValue: current, targetValue: target, weight: 1 });
     const okrs = [
       { keyResults: [kr(5, 10)] },
       { keyResults: [kr(10, 10)] },
     ] as unknown as TeamOKR[];
-    expect(averageOkrProgress(okrs)).toBe(75);
+    expect(averageOkrProgress(okrs, exec)).toBe(75);
   });
 });
 

@@ -256,6 +256,15 @@ export const activityDigest = (
 /** Semaine de référence : 35 h, la durée légale du travail en France. */
 export const WEEK_CAPACITY_MINUTES = 35 * 60;
 
+/** Part de la semaine de 35 h, en pourcentage (non bornée). */
+export const loadPercent = (minutes: number): number => Math.round((minutes / WEEK_CAPACITY_MINUTES) * 100);
+
+/** Seuils uniques de la charge : au-delà de 35 h « over », au-delà de 80 % « high ». */
+export type WorkloadTone = 'normal' | 'high' | 'over';
+
+export const workloadTone = (percent: number): WorkloadTone =>
+  percent > 100 ? 'over' : percent > 80 ? 'high' : 'normal';
+
 export interface WeekLoad {
   /** Minutes estimées des tâches ouvertes en retard ou dues sous sept jours. */
   minutes: number;

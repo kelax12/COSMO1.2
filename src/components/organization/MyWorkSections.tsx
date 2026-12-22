@@ -26,10 +26,11 @@ import { recentItems } from './apercu-activity.helpers';
 import { MentionsWidget, NoteWidget } from './MyWorkSocialWidgets';
 import { OkrsWidget, TeamLoadWidget, TeamOverdueWidget } from './MyWorkTeamWidgets';
 import { InvitationsWidget, OrgHealthWidget, RiskProjectsWidget, UnassignedWidget } from './MyWorkAdminWidgets';
-import { isTaskOverdue, myTeam, okrRows, projectsByOverdue, riskyProjects as riskyProjectsOf, teamLoad as teamLoadOf, teamOverdue as teamOverdueOf, unassignedTasks } from './apercu-team.helpers';
+import { isTaskOverdue, myTeam, projectsByOverdue, riskyProjects as riskyProjectsOf, teamLoad as teamLoadOf, teamOverdue as teamOverdueOf, unassignedTasks } from './apercu-team.helpers';
 import { KpiStrip } from './MyWorkKpiStrip';
 import { AgendaEventsCard } from './MyWorkAgendaCard';
 import { useTeamTasksBulk } from './use-team-tasks-bulk';
+import { useCompanyOkrRows } from './use-okr-figures';
 import { TeamTasksBulkLayer } from './team-tasks-bulk.lazy';
 import {
   computeBlocking,
@@ -183,7 +184,7 @@ const MyWorkSections = ({
   const team = useMemo(() => myTeam(members, me), [members, me]);
   const teamLoads = useMemo(() => teamLoadOf(team, teamOpen), [team, teamOpen]);
   const teamLate = useMemo(() => teamOverdueOf(team, teamOpen), [team, teamOpen]);
-  const companyOkrRows = useMemo(() => okrRows(okrs, false), [okrs]);
+  const companyOkrRows = useCompanyOkrRows(orgId, okrs);
   const risky = useMemo(() => riskyProjectsOf(projects, teamOpen), [projects, teamOpen]);
   const allProjects = useMemo(() => projectsByOverdue(projects, teamOpen), [projects, teamOpen]);
   const orphans = useMemo(() => unassignedTasks(teamOpen, activeProjectIds), [teamOpen, activeProjectIds]);

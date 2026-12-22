@@ -10,8 +10,10 @@ import {
 import { getDateLocale } from '@/i18n/format';
 import type { TeamTask } from '@/modules/team-projects';
 import type { TeamProject } from '@/modules/team-projects';
-import type { TeamOKR, TeamKeyResult } from '@/modules/team-okrs';
+import type { TeamOKR } from '@/modules/team-okrs';
 import type { OrgMember } from '@/modules/organizations';
+import { loadPercent, weekLoad } from './my-work.helpers';
+import { averageOkrPercent, okrRatioPercent, type OkrExec } from './okr-execution.helpers';
 
 // ─── Période ──────────────────────────────────────────────────────────
 
@@ -99,28 +101,6 @@ export const isOverdue = (t: TeamTask, now: Date = new Date()): boolean => {
   return startOfDay(d) < startOfDay(now);
 };
 
-// ─── OKR (progression pondérée) ───────────────────────────────────────
-
-export const krProgress = (kr: TeamKeyResult): number => {
-  if (kr.completed) return 1;
-  if (kr.targetValue <= 0) return 0; // garde B17
-  return Math.max(0, Math.min(1, kr.currentValue / kr.targetValue));
-};
-
-/** Coefficient d'importance effectif : entier borné [1, 10], défaut 1. */
-export const krWeight = (kr: TeamKeyResult): number => {
-  const w = Math.round(Number(kr.weight));
-  if (!Number.isFinite(w) || w < 1) return 1;
-  return Math.min(w, 10);
-};
-
-/** Progression pondérée d'un OKR (0..1) à partir de ses KR. */
-export function okrProgress(okr: TeamOKR): number {
-  const total = okr.keyResults.reduce((s, kr) => s + krWeight(kr), 0);
-  if (total <= 0) return 0;
-  return okr.keyResults.reduce((s, kr) => s + krProgress(kr) * krWeight(kr), 0) / total;
-}
-
 // ─── Synthèse (cartes) ────────────────────────────────────────────────
 
 export interface StatsSummary {
@@ -142,13 +122,8 @@ export function summarize(tasks: TeamTask[], now: Date = new Date()): StatsSumma
   };
 }
 
-/** Progression OKR moyenne pondérée sur l'ensemble des objectifs (0..100). */
-export function overallOkrProgress(okrs: TeamOKR[]): number {
-  const krs = okrs.flatMap((o) => o.keyResults);
-  const total = krs.reduce((s, kr) => s + krWeight(kr), 0);
-  if (total <= 0) return 0;
-  return Math.round((krs.reduce((s, kr) => s + krProgress(kr) * krWeight(kr), 0) / total) * 100);
-}
+/** Progression OKR moyenne (0..100) : la moyenne des cartes. */
+export const overallOkrProgress = (okrs: TeamOKR[], exec: OkrExec): number => averageOkrPercent(okrs, exec);
 
 // ─── Par membre (charge + complétion) ─────────────────────────────────
 
@@ -219,115 +194,40 @@ export interface MemberWorkload {
   open: number;
   /** Dont en retard. */
   overdue: number;
-  /** Minutes estimées restantes (tâches ouvertes uniquement). */
+  /** Minutes estimées des tâches ouvertes en retard ou dues sous sept jours. */
   estimatedMinutes: number;
-  /**
-   * Charge relative à la MÉDIANE de l'équipe (1 = dans la norme).
-   * 0 quand aucune estimation n'existe — on ne prétend pas mesurer une charge
-   * qu'on n'a pas.
-   */
-  loadRatio: number;
+  /** Part de la semaine de 35 h occupée par `estimatedMinutes`. */
+  loadPercent: number;
+  /** Au moins une tâche ouverte est estimée, quelle que soit son échéance. */
+  hasEstimate: boolean;
 }
 
-/** Médiane d'une liste de nombres (0 si vide). */
-const median = (values: number[]): number => {
-  if (values.length === 0) return 0;
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = Math.floor(sorted.length / 2);
-  return sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
-};
-
 /**
- * Charge par membre : combien de tâches ouvertes, combien en retard, combien de
- * temps estimé restant, et où cela se situe par rapport au reste de l'équipe.
- *
- * La référence est la MÉDIANE, pas la moyenne : dans une petite équipe, une
- * seule personne écrasée tire la moyenne vers le haut et fait passer tous les
- * autres pour sous-chargés — exactement le contresens qu'un manager ne doit
- * pas lire ici. Une tâche multi-assignée compte pour chacun de ses assignés :
- * elle occupe bien deux personnes.
+ * Charge par membre : tâches ouvertes, retards, et heures de la semaine
+ * comparées à 35 h. MÊME calcul que l'Aperçu (`weekLoad`) : une tâche
+ * multi-assignée compte pour chacun de ses assignés.
  */
 export function memberWorkload(
   tasks: TeamTask[],
   members: OrgMember[],
   now: Date = new Date(),
 ): MemberWorkload[] {
-  const open = new Map<string, number>();
-  const overdue = new Map<string, number>();
-  const minutes = new Map<string, number>();
-
-  for (const t of tasks) {
-    if (t.completed) continue;
-    const late = isOverdue(t, now);
-    for (const uid of t.assigneeIds) {
-      open.set(uid, (open.get(uid) ?? 0) + 1);
-      if (late) overdue.set(uid, (overdue.get(uid) ?? 0) + 1);
-      minutes.set(uid, (minutes.get(uid) ?? 0) + (t.estimatedTime ?? 0));
-    }
-  }
-
-  const rows = members.map((m) => ({
-    userId: m.userId,
-    name: firstName(m.displayName),
-    open: open.get(m.userId) ?? 0,
-    overdue: overdue.get(m.userId) ?? 0,
-    estimatedMinutes: minutes.get(m.userId) ?? 0,
-    loadRatio: 0,
-  }));
-  return rankWorkload(rows);
+  return members
+    .map((m) => {
+      const mine = tasks.filter((t) => !t.completed && t.assigneeIds.includes(m.userId));
+      const { minutes } = weekLoad(mine, now);
+      return {
+        userId: m.userId,
+        name: firstName(m.displayName),
+        open: mine.length,
+        overdue: mine.filter((t) => isOverdue(t, now)).length,
+        estimatedMinutes: minutes,
+        loadPercent: loadPercent(minutes),
+        hasEstimate: mine.some((t) => !!t.estimatedTime),
+      };
+    })
+    .sort((a, b) => b.estimatedMinutes - a.estimatedMinutes || b.open - a.open);
 }
-
-/**
- * Même charge, à partir des chiffres COMPTÉS PAR LE SERVEUR (mig. 191) sur
- * toutes les tâches ouvertes : le calcul local ci-dessus ne voit que l'extrait
- * que le client a pu lire.
- */
-export function memberWorkloadFromServer(
-  server: { userId: string; openTasks: number; overdue: number; estimatedMinutes: number }[],
-  members: OrgMember[],
-): MemberWorkload[] {
-  const byUser = new Map(server.map((w) => [w.userId, w]));
-  return rankWorkload(members.map((m) => {
-    const w = byUser.get(m.userId);
-    return {
-      userId: m.userId,
-      name: firstName(m.displayName),
-      open: w?.openTasks ?? 0,
-      overdue: w?.overdue ?? 0,
-      estimatedMinutes: w?.estimatedMinutes ?? 0,
-      loadRatio: 0,
-    };
-  }));
-}
-
-function rankWorkload(rows: MemberWorkload[]): MemberWorkload[] {
-  // La médiane ne porte que sur les personnes qui ont effectivement de la
-  // charge estimée : inclure les zéros ferait passer la médiane à 0 dès qu'une
-  // moitié de l'équipe n'a rien, et tout le monde deviendrait « en surcharge ».
-  const withLoad = rows.map((r) => r.estimatedMinutes).filter((v) => v > 0);
-  const ref = median(withLoad);
-  if (ref > 0) {
-    for (const row of rows) row.loadRatio = row.estimatedMinutes / ref;
-  }
-
-  return rows.sort(
-    (a, b) => b.estimatedMinutes - a.estimatedMinutes || b.open - a.open,
-  );
-}
-
-/** Qualification d'une charge relative — seuils volontairement larges. */
-export type WorkloadTone = 'under' | 'normal' | 'over';
-
-/**
- * `0` renvoie 'normal' et non 'under' : un ratio nul signifie « aucune donnée
- * d'estimation dans l'équipe », pas « cette personne n'a rien à faire ».
- */
-export const workloadTone = (ratio: number): WorkloadTone => {
-  if (ratio <= 0) return 'normal';
-  if (ratio > 1.5) return 'over';
-  if (ratio < 0.5) return 'under';
-  return 'normal';
-};
 
 // ─── Par projet ───────────────────────────────────────────────────────
 
@@ -452,13 +352,13 @@ export function scopeOkrs(okrs: TeamOKR[], scopedIds: Set<string>, isAdmin: bool
 
 export interface OkrStat { id: string; title: string; progress: number; krCount: number; }
 
-/** Avancement pondéré par objectif (0..100), trié du moins avancé au plus avancé. */
-export function okrBreakdown(okrs: TeamOKR[]): OkrStat[] {
+/** Avancement par objectif (0..100, celui de la carte OKR), trié du moins avancé au plus avancé. */
+export function okrBreakdown(okrs: TeamOKR[], exec: OkrExec): OkrStat[] {
   return okrs
     .map((o) => ({
       id: o.id,
       title: o.title,
-      progress: Math.round(okrProgress(o) * 100),
+      progress: okrRatioPercent(o.keyResults, exec.links, exec.statsById),
       krCount: o.keyResults.length,
     }))
     .sort((a, b) => a.progress - b.progress);

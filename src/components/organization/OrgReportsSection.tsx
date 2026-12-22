@@ -8,13 +8,11 @@ import {
   aggregateReports,
   eventMinutes,
   groupActivityByPerson,
-  lastReportDay,
   periodBounds,
   shiftPeriod,
   fromDayKey,
   addDays,
   toDayKey,
-  useActivityReports,
   MAX_REPORT_DAYS,
   type ReportPeriodKind,
   type ReportScope,
@@ -24,6 +22,7 @@ import { DatePicker } from '@/components/ui/date-picker';
 import { projectColorHex } from './team-projects.helpers';
 import { reportAccess } from './report-access.helpers';
 import MenuSelect from '@/components/organization/MenuSelect';
+import { useReportDays } from './use-live-report-day';
 import { toast } from '@/lib/toast';
 import type { ReportPdfModel } from './report-pdf';
 
@@ -75,8 +74,9 @@ const ProgressBar = ({ before, after }: { before: number; after: number }) => {
 
 /**
  * Rapports d'activité (mig. 202) : ce que l'entreprise, ou une équipe, a FAIT
- * sur une période. Chaque journée est figée par le serveur à minuit ; semaine,
- * mois et période libre sont l'agrégat de ces journées.
+ * sur une période. Chaque journée close est figée par le serveur à minuit, la
+ * journée en cours est comptée en direct ; semaine, mois et période libre sont
+ * l'agrégat de ces journées.
  */
 const OrgReportsSection = ({ orgId, members, currentUserId, initialTeamId }: OrgReportsSectionProps) => {
   const { t, tp, locale } = useT('orgAdmin');
@@ -86,7 +86,8 @@ const OrgReportsSection = ({ orgId, members, currentUserId, initialTeamId }: Org
   const accessLoading = permsLoading || teamsLoading || teamMembersLoading;
   const access = useMemo(() => reportAccess(can, teams, teamMembers, currentUserId), [can, teams, teamMembers, currentUserId]);
 
-  const lastDay = lastReportDay();
+  // Aujourd'hui est consultable : sa journée se compte en direct.
+  const lastDay = toDayKey(new Date());
   const [kind, setKind] = useState<ReportPeriodKind>('week');
   const [anchor, setAnchor] = useState(lastDay);
   const [custom, setCustom] = useState({ from: addDays(lastDay, -13), to: lastDay });
@@ -109,7 +110,7 @@ const OrgReportsSection = ({ orgId, members, currentUserId, initialTeamId }: Org
     return { from: a < addDays(b, -(MAX_REPORT_DAYS - 1)) ? addDays(b, -(MAX_REPORT_DAYS - 1)) : a, to: b };
   }, [kind, anchor, custom]);
 
-  const { data: days = [], isLoading, isError, refetch } = useActivityReports(orgId, scope, from, to);
+  const { days, isLoading, isError, refetch } = useReportDays(orgId, scope, from, to, members);
   const report = useMemo(() => aggregateReports(days, from, to), [days, from, to]);
   const people = useMemo(() => groupActivityByPerson(report.tasks, report.events), [report.tasks, report.events]);
   const memberName = useMemo(() => new Map(members.map((m) => [m.userId, m.displayName])), [members]);

@@ -1,5 +1,6 @@
 import { AlertTriangle } from 'lucide-react';
-import { workloadTone, type MemberWorkload } from './team-stats.helpers';
+import type { MemberWorkload } from './team-stats.helpers';
+import { workloadTone } from './my-work.helpers';
 import { formatDuration } from './team-projects.helpers';
 import MemberAvatar from './MemberAvatar';
 import type { OrgMember } from '@/modules/organizations';
@@ -9,10 +10,6 @@ interface TeamWorkloadCardProps {
   rows: MemberWorkload[];
   members: OrgMember[];
 }
-
-/** Largeur de barre : plafonnée à 100 % pour que la surcharge ne déborde pas. */
-const barWidth = (minutes: number, max: number): string =>
-  max > 0 ? `${Math.min(100, Math.round((minutes / max) * 100))}%` : '0%';
 
 /**
  * « Qui est en surcharge ? » — la question du lundi matin d'un manager, à
@@ -30,8 +27,7 @@ const TeamWorkloadCard = ({ rows, members }: TeamWorkloadCardProps) => {
   // Personnes réellement concernées : sans tâche ouverte, on n'occupe pas une
   // ligne pour rien.
   const active = rows.filter((r) => r.open > 0);
-  const maxMinutes = Math.max(0, ...active.map((r) => r.estimatedMinutes));
-  const anyEstimate = active.some((r) => r.estimatedMinutes > 0);
+  const anyEstimate = active.some((r) => r.hasEstimate);
 
   return (
     <div className="rounded-2xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] p-4">
@@ -52,19 +48,14 @@ const TeamWorkloadCard = ({ rows, members }: TeamWorkloadCardProps) => {
         <ul className="space-y-2.5 mt-3">
           {active.map((row) => {
             const member = memberById.get(row.userId);
-            const tone = workloadTone(row.loadRatio);
+            const tone = workloadTone(row.loadPercent);
             const barClass =
               tone === 'over'
                 ? 'bg-red-500'
-                : tone === 'under'
-                  ? 'bg-[rgb(var(--color-text-muted))]'
+                : tone === 'high'
+                  ? 'bg-amber-500'
                   : 'bg-[rgb(var(--color-accent))]';
-            const toneLabel =
-              tone === 'over'
-                ? tOrgAdmin('overview.workloadOver')
-                : tone === 'under'
-                  ? tOrgAdmin('overview.workloadUnder')
-                  : tOrgAdmin('overview.workloadNormal');
+            const toneLabel = tone === 'over' ? tOrgAdmin('overview.workloadOver') : tOrgAdmin('overview.workloadNormal');
             return (
               <li key={row.userId} className="flex items-center gap-3">
                 {member && (
@@ -81,8 +72,8 @@ const TeamWorkloadCard = ({ rows, members }: TeamWorkloadCardProps) => {
                       </span>
                     )}
                     <span className="ml-auto text-xs text-[rgb(var(--color-text-muted))] shrink-0 tabular-nums">
-                      {row.estimatedMinutes > 0
-                        ? formatDuration(row.estimatedMinutes)
+                      {row.hasEstimate
+                        ? formatDuration(row.estimatedMinutes) || '0 min'
                         : tOrgAdmin('overview.workloadNoEstimate')}
                     </span>
                   </div>
@@ -93,7 +84,7 @@ const TeamWorkloadCard = ({ rows, members }: TeamWorkloadCardProps) => {
                   >
                     <div
                       className={`h-full rounded-full ${barClass} transition-all`}
-                      style={{ width: barWidth(row.estimatedMinutes, maxMinutes) }}
+                      style={{ width: `${Math.min(100, row.loadPercent)}%` }}
                     />
                   </div>
                   <div className="flex items-center gap-2 mt-0.5">

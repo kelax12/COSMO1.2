@@ -6,6 +6,7 @@ import { getDateLocale } from '@/i18n/format';
 import { useT } from '@/i18n/useT';
 import { deadlineDayKey } from '@/lib/deadline';
 import type { WidgetSize } from './apercu-widgets';
+import { projectColorHex } from './team-projects.helpers';
 import type { RiskyProject } from './apercu-team.helpers';
 import { ItemAction, WidgetEmpty, WidgetShell } from './WidgetShell';
 import { TONE_BADGE, TONE_TEXT, lateDays, usePager } from './widget-shell.helpers';
@@ -21,7 +22,7 @@ const PER_PAGE: Record<WidgetSize, number> = { small: 1, medium: 3, large: 6 };
 
 interface OrgHealthProps {
   size: WidgetSize;
-  /** Même compte que le widget « Projets à risque » : santé déclarée OU tâches en retard. */
+  /** Projets à risque au sens de `isProjectAtRisk`. */
   atRiskProjects: number;
   /** Projets déclarés « hors piste ». */
   struggling: number;
@@ -47,7 +48,7 @@ export const OrgHealthWidget = ({ size, atRiskProjects, struggling, overdue, blo
   const issues = tiles.reduce((n, x) => n + x.value, 0);
   const shown = size === 'small' ? tiles.filter((x) => x.value > 0).slice(0, 2) : tiles;
   return (
-    <WidgetShell icon={Activity} title={t('apercu.widgets.names.orgHealth')} count={issues}>
+    <WidgetShell icon={Activity} title={t('apercu.widgets.names.orgHealth')}>
       {issues === 0 ? (
         <p className={`font-semibold ${TONE_TEXT.success}`}>{t('apercu.widgets.a.allGood')}</p>
       ) : (
@@ -84,7 +85,7 @@ export const RiskProjectsWidget = ({ size, rows, onOpen }: { size: WidgetSize; r
           {pager.slice.map(({ project, overdue, open, health }) => (
             <li key={project.id} className="py-2.5 first:pt-0 last:pb-0 min-w-0">
               <div className="flex items-center gap-2.5 min-w-0">
-                <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: project.color }} aria-hidden="true" />
+                <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: projectColorHex(project.color) }} aria-hidden="true" />
                 <span className="flex-1 min-w-0 truncate text-base font-semibold text-[rgb(var(--color-text-primary))]">{project.name}</span>
                 {healthLabel(health) && (
                   <span className={`shrink-0 px-2.5 py-0.5 rounded-md text-sm font-bold ${TONE_BADGE[health === 'off_track' ? 'danger' : 'warning']}`}>{healthLabel(health)}</span>

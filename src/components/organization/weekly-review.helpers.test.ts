@@ -22,9 +22,9 @@ const entry = (over: Partial<TeamTaskActivity>): TeamTaskActivity => ({
   ...over,
 });
 
-/** Complétion journalisée (mig. 094) : c'est elle que compte la revue. */
-const done = (taskId: string, daysAgo: number): TeamTaskActivity =>
-  entry({ id: `d-${taskId}-${daysAgo}`, taskId, field: 'status', oldValue: 'in_progress', newValue: 'done', createdAt: iso(daysAgo) });
+/** Tâche terminée il y a `daysAgo` jours : c'est `completedAt` que compte la revue. */
+const done = (id: string, daysAgo: number): TeamTask =>
+  task({ id, completed: true, status: 'done', completedAt: iso(daysAgo) });
 
 const members: OrgMember[] = [
   { userId: 'u1', displayName: 'Marie Dupont', role: 'member', managerId: null } as OrgMember,
@@ -47,9 +47,9 @@ describe('reviewWindow', () => {
   });
 });
 
-describe('buildWeeklyReview — vélocité (lue dans le journal)', () => {
+describe('buildWeeklyReview — vélocité (lue sur les tâches terminées)', () => {
   it('compte les tâches terminées de chaque semaine', () => {
-    const r = buildWeeklyReview([], members, [done('a', 1), done('b', 2), done('c', 5)], NOW);
+    const r = buildWeeklyReview([done('a', 1), done('b', 2), done('c', 5)], members, [], NOW);
     expect(r.completedThisWeek).toBe(2);
     expect(r.completedLastWeek).toBe(1);
     expect(r.velocityChange).toBe(100);
@@ -58,7 +58,7 @@ describe('buildWeeklyReview — vélocité (lue dans le journal)', () => {
   it("vaut null — ni 0 ni Infinity — quand la semaine précédente est à 0", () => {
     // Une équipe qui passe de 0 à 5 n'a pas fait « +∞ % » : il n'y a pas de
     // variation calculable, et afficher 0 % mentirait dans l'autre sens.
-    const r = buildWeeklyReview([], members, [done('a', 1)], NOW);
+    const r = buildWeeklyReview([done('a', 1)], members, [], NOW);
     expect(r.completedLastWeek).toBe(0);
     expect(r.velocityChange).toBeNull();
   });
@@ -69,22 +69,16 @@ describe('buildWeeklyReview — vélocité (lue dans le journal)', () => {
   });
 
   it('rend une variation négative quand la vélocité baisse', () => {
-    const r = buildWeeklyReview([], members, [done('a', 1), done('b', 5), done('c', 6), done('d', 7)], NOW);
+    const r = buildWeeklyReview([done('a', 1), done('b', 5), done('c', 6), done('d', 7)], members, [], NOW);
     expect(r.completedThisWeek).toBe(1);
     expect(r.completedLastWeek).toBe(3);
     expect(r.velocityChange).toBe(-67);
   });
 
-  it('une tâche terminée, rouverte puis re-terminée compte UNE fois, à sa dernière complétion', () => {
-    const r = buildWeeklyReview([], members, [done('a', 5), done('a', 1)], NOW);
-    expect(r.completedThisWeek).toBe(1);
-    expect(r.completedLastWeek).toBe(0);
-  });
-
-  // TÉMOIN : une seule source. Un `completedAt` sans ligne de journal ne compte pas.
-  it("n'invente aucune complétion hors du journal", () => {
-    const r = buildWeeklyReview([task({ id: 'a', completed: true, completedAt: iso(1) })], members, [], NOW);
-    expect(r.completedThisWeek).toBe(0);
+  // Même définition que les Rapports : le journal ne compte pas.
+  it('une tâche rouverte ne compte plus, même journalisée', () => {
+    const log = [entry({ field: 'status', oldValue: 'in_progress', newValue: 'done' })];
+    expect(buildWeeklyReview([task({})], members, log, NOW).completedThisWeek).toBe(0);
   });
 });
 
@@ -140,7 +134,7 @@ describe('buildWeeklyReview — dérapages', () => {
 describe('buildWeeklyReview — tension et arbitrages', () => {
   it('ne retient que les membres en surcharge', () => {
     const tasks = [
-      task({ id: 'a', assigneeIds: ['u1'], estimatedTime: 600 }),
+      task({ id: 'a', assigneeIds: ['u1'], estimatedTime: 36 * 60, deadline: '2026-07-16' }),
       task({ id: 'b', assigneeIds: ['u2'], estimatedTime: 60 }),
       task({ id: 'c', assigneeIds: ['u2'], estimatedTime: 60 }),
     ];

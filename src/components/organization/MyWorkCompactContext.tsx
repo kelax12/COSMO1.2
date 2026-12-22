@@ -1,3 +1,4 @@
+import { projectColorHex } from './team-projects.helpers';
 import { format, parseISO } from 'date-fns';
 import { Activity, CalendarClock, ExternalLink, FolderKanban, Hourglass } from 'lucide-react';
 import { OkrIcon } from '@/components/icons/cosmo-icons';
@@ -83,7 +84,7 @@ export const ProjectsCompact = ({ size, summaries, onOpen, onSeeAll }: {
           {pager.slice.map(({ project, open, overdue, nextDeadline }) => (
             <li key={project.id} className="py-2 first:pt-0">
               <button type="button" onClick={() => onOpen(project.id)} className="w-full flex items-center gap-2.5 text-left rounded-lg hover:bg-[rgb(var(--color-hover))] px-1 -mx-1 min-w-0">
-                <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: project.color }} aria-hidden="true" />
+                <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: projectColorHex(project.color) }} aria-hidden="true" />
                 <span className="flex-1 min-w-0">
                   <span className="block truncate text-sm font-semibold text-[rgb(var(--color-text-primary))]">{project.name}</span>
                   <span className="block truncate text-xs text-[rgb(var(--color-text-muted))]">

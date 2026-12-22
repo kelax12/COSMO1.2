@@ -21,6 +21,17 @@ Règles transversales : [`../CLAUDE.md`](../CLAUDE.md).
 - ✅ Fil d'activité : `team_task_activity` (mig. 094), UPDATE seulement ; les créations viennent des tâches récentes. Dérivations pures : `my-work.helpers.ts`. `canEditDependencies` vient de la PAGE.
 - ✅ L'Aperçu est une grille de widgets ([`src/components/CLAUDE.md`](../../components/CLAUDE.md)) : les tâches sont lues dans `MyWorkTab` / `MyWorkSections` et passées aux widgets ; un widget lit une source ÉTROITE (invitations, commentaires d'une tâche), jamais l'ensemble.
 
+## Chiffres : une seule règle par mesure
+
+Garde : `components/organization/org-figures.consistency.test.ts` (deux écrans, même valeur).
+
+- ❌ Recalculer un avancement OKR : `okrRatioPercent` (celui de la carte : poids et projets reliés), moyenne = `averageOkrPercent` (moyenne des cartes). Les liens se lisent par `useOkrExecution`.
+- ❌ Une charge relative à l'équipe : `weekLoad` (retards et sept jours) rapporté à 35 h (`loadPercent`, `workloadTone` : au-delà de 100 % surcharge, de 80 % orange).
+- ✅ « Terminée dans la période » = `completed` + `completedAt` (Revue, Rapports, Statistiques), jamais le journal.
+- ✅ Rapports : journées closes figées par le serveur, journée en cours comptée en direct (`useReportDays`, `buildDayPayload`), sans les événements et sur ce que le lecteur peut lire.
+- ✅ « Projet à risque » : `isProjectAtRisk` (`project-risk.helpers.ts`), nulle part ailleurs.
+- ❌ `project.color` / `team.color` posé tel quel en CSS (un nom comme `blue`) : `projectColorHex`.
+
 ## Rapports (mig. 202)
 
 - ✅ Droits `report.org` / `report.allTeams` : admin seul par défaut. ❌ Attribution, modification, création ou événement `is_private` dans un rapport.

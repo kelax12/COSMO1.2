@@ -5,11 +5,12 @@ import type { OrgMember } from '@/modules/organizations';
 import {
   periodStart, isCreatedWithin, filterByPeriod, isOverdue,
   isActiveWithin, filterByActivity, scopeOkrs,
-  summarize, overallOkrProgress, okrProgress,
+  summarize, overallOkrProgress,
   memberLoad, overdueByMember, projectBreakdown,
   velocityByWeek, completionTrend, okrBreakdown,
-  memberWorkload, workloadTone,
+  memberWorkload,
 } from './team-stats.helpers';
+import { workloadTone } from './my-work.helpers';
 
 const NOW = new Date('2026-07-18T12:00:00Z');
 const iso = (daysAgo: number) => new Date(NOW.getTime() - daysAgo * 86400000).toISOString();
@@ -150,33 +151,20 @@ describe('summarize', () => {
 });
 
 describe('OKR progress', () => {
+  const NO_EXEC = { links: [], statsById: new Map() };
   const okr = (over: Partial<TeamOKR>): TeamOKR => ({
     id: 'o1', orgId: 'o', title: 'Obj', createdBy: 'u1', createdAt: iso(10),
     teamIds: [], keyResults: [], ...over,
   });
-  it('progression pondérée par le coefficient', () => {
-    const o = okr({
-      keyResults: [
-        { id: 'k1', okrId: 'o1', orgId: 'o', title: 'A', currentValue: 10, targetValue: 10, completed: false, weight: 3 },
-        { id: 'k2', okrId: 'o1', orgId: 'o', title: 'B', currentValue: 0, targetValue: 10, completed: false, weight: 1 },
-      ],
-    });
-    // (1*3 + 0*1) / 4 = 0.75
-    expect(okrProgress(o)).toBeCloseTo(0.75);
-  });
-  it('targetValue 0 → 0 (garde B17)', () => {
-    const o = okr({ keyResults: [{ id: 'k', okrId: 'o1', orgId: 'o', title: 'X', currentValue: 5, targetValue: 0, completed: false }] });
-    expect(okrProgress(o)).toBe(0);
-  });
   it('overallOkrProgress agrège plusieurs objectifs', () => {
     const o1 = okr({ id: 'o1', keyResults: [{ id: 'k', okrId: 'o1', orgId: 'o', title: 'X', currentValue: 10, targetValue: 10, completed: true }] });
     const o2 = okr({ id: 'o2', keyResults: [{ id: 'k2', okrId: 'o2', orgId: 'o', title: 'Y', currentValue: 0, targetValue: 10, completed: false }] });
-    expect(overallOkrProgress([o1, o2])).toBe(50);
+    expect(overallOkrProgress([o1, o2], NO_EXEC)).toBe(50);
   });
   it('okrBreakdown trie du moins avancé au plus avancé', () => {
     const o1 = okr({ id: 'o1', title: 'Avancé', keyResults: [{ id: 'k', okrId: 'o1', orgId: 'o', title: 'X', currentValue: 10, targetValue: 10, completed: true }] });
     const o2 = okr({ id: 'o2', title: 'Retard', keyResults: [{ id: 'k2', okrId: 'o2', orgId: 'o', title: 'Y', currentValue: 0, targetValue: 10, completed: false }] });
-    const b = okrBreakdown([o1, o2]);
+    const b = okrBreakdown([o1, o2], NO_EXEC);
     expect(b.map((x) => x.title)).toEqual(['Retard', 'Avancé']);
     expect(b[1].progress).toBe(100);
   });
@@ -266,9 +254,9 @@ describe('memberWorkload', () => {
   it('somme les minutes estimées des tâches ouvertes par membre', () => {
     const rows = memberWorkload(
       [
-        task({ id: 'a', assigneeIds: ['u1'], estimatedTime: 60 }),
-        task({ id: 'b', assigneeIds: ['u1'], estimatedTime: 30 }),
-        task({ id: 'c', assigneeIds: ['u2'], estimatedTime: 30 }),
+        task({ id: 'a', assigneeIds: ['u1'], estimatedTime: 60, deadline: dateStr(1) }),
+        task({ id: 'b', assigneeIds: ['u1'], estimatedTime: 30, deadline: dateStr(1) }),
+        task({ id: 'c', assigneeIds: ['u2'], estimatedTime: 30, deadline: dateStr(1) }),
       ],
       members,
       NOW,
@@ -281,7 +269,7 @@ describe('memberWorkload', () => {
     const rows = memberWorkload(
       [
         task({ id: 'a', assigneeIds: ['u1'], estimatedTime: 60, completed: true, completedAt: iso(1) }),
-        task({ id: 'b', assigneeIds: ['u1'], estimatedTime: 30 }),
+        task({ id: 'b', assigneeIds: ['u1'], estimatedTime: 30, deadline: dateStr(1) }),
       ],
       members,
       NOW,
@@ -291,7 +279,7 @@ describe('memberWorkload', () => {
 
   it('compte une tâche multi-assignée pour chaque assigné', () => {
     const rows = memberWorkload(
-      [task({ id: 'a', assigneeIds: ['u1', 'u2'], estimatedTime: 60 })],
+      [task({ id: 'a', assigneeIds: ['u1', 'u2'], estimatedTime: 60, deadline: dateStr(1) })],
       members,
       NOW,
     );
@@ -313,34 +301,27 @@ describe('memberWorkload', () => {
     expect(u1?.open).toBe(2);
   });
 
-  it('calcule un ratio relatif à la médiane de l\'équipe', () => {
-    // u1 = 120 min, u2 = 60 min → médiane 90 → ratios 1.33 et 0.67.
+  it('ne compte que les retards et les échéances sous sept jours', () => {
     const rows = memberWorkload(
       [
-        task({ id: 'a', assigneeIds: ['u1'], estimatedTime: 120 }),
-        task({ id: 'b', assigneeIds: ['u2'], estimatedTime: 60 }),
+        task({ id: 'a', assigneeIds: ['u1'], estimatedTime: 60, deadline: dateStr(-3) }),
+        task({ id: 'b', assigneeIds: ['u1'], estimatedTime: 30, deadline: dateStr(6) }),
+        task({ id: 'c', assigneeIds: ['u1'], estimatedTime: 600, deadline: dateStr(20) }),
       ],
       members,
       NOW,
     );
-    expect(rows.find((r) => r.userId === 'u1')?.loadRatio).toBeCloseTo(1.33, 1);
-    expect(rows.find((r) => r.userId === 'u2')?.loadRatio).toBeCloseTo(0.67, 1);
-  });
-
-  it('donne un ratio de 0 quand personne n\'a d\'estimation', () => {
-    const rows = memberWorkload(
-      [task({ id: 'a', assigneeIds: ['u1'], estimatedTime: undefined })],
-      members,
-      NOW,
-    );
-    expect(rows.every((r) => r.loadRatio === 0)).toBe(true);
+    const u1 = rows.find((r) => r.userId === 'u1');
+    expect(u1?.estimatedMinutes).toBe(90);
+    expect(u1?.loadPercent).toBe(4);
+    expect(u1?.hasEstimate).toBe(true);
   });
 
   it('trie du plus chargé au moins chargé', () => {
     const rows = memberWorkload(
       [
-        task({ id: 'a', assigneeIds: ['u2'], estimatedTime: 200 }),
-        task({ id: 'b', assigneeIds: ['u1'], estimatedTime: 10 }),
+        task({ id: 'a', assigneeIds: ['u2'], estimatedTime: 200, deadline: dateStr(1) }),
+        task({ id: 'b', assigneeIds: ['u1'], estimatedTime: 10, deadline: dateStr(1) }),
       ],
       members,
       NOW,
@@ -358,20 +339,11 @@ describe('memberWorkload', () => {
 });
 
 describe('workloadTone', () => {
-  it('signale une surcharge au-delà de 1.5x la médiane', () => {
-    expect(workloadTone(1.6)).toBe('over');
-  });
-
-  it('signale une sous-charge en dessous de 0.5x', () => {
-    expect(workloadTone(0.3)).toBe('under');
-  });
-
-  it('considère le reste comme normal', () => {
-    expect(workloadTone(1)).toBe('normal');
-    expect(workloadTone(1.4)).toBe('normal');
-  });
-
-  it('ne qualifie pas une équipe sans estimation', () => {
+  it('juge la part d’une semaine de 35 h', () => {
+    expect(workloadTone(101)).toBe('over');
+    expect(workloadTone(100)).toBe('high');
+    expect(workloadTone(81)).toBe('high');
+    expect(workloadTone(80)).toBe('normal');
     expect(workloadTone(0)).toBe('normal');
   });
 });

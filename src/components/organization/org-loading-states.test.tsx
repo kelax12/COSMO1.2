@@ -23,6 +23,7 @@ const q = <T,>(data: T) => ({ data, isLoading: loading });
 
 vi.mock('@/modules/team-projects', () => ({
   useTeamProjects: () => q([]),
+  useTeamProjectTaskStats: () => q([]),
   useTeamTasks: () => q([]),
   useTeamTaskWorkingSet: () => q([]),
   // Lectures ciblées de l'Aperçu (2026-09-24).
@@ -35,7 +36,7 @@ vi.mock('@/modules/team-projects', () => ({
   useDeleteTeamTask: () => ({ mutate: vi.fn() }),
   useRestoreTeamTask: () => ({ mutate: vi.fn() }),
 }));
-vi.mock('@/modules/team-okrs', () => ({ useTeamOKRs: () => q([]) }));
+vi.mock('@/modules/team-okrs', () => ({ useTeamOKRs: () => q([]), useKRProjects: () => q([]) }));
 vi.mock('@/modules/org-teams', () => ({ useOrgTeams: () => q([]), useOrgTeamMembers: () => q([]) }));
 vi.mock('@/modules/events', () => ({ useUpcomingEvents: () => [] }));
 // Widget « Invitations en attente » du modèle administrateur (Aperçu en widgets, 2026-10-19).

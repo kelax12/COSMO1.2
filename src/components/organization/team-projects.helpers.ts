@@ -50,7 +50,7 @@ export const PROJECT_COLOR_HEX: Record<string, string> = {
 };
 
 export const projectColorHex = (color: string): string =>
-  PROJECT_COLOR_HEX[color] ?? PROJECT_COLOR_HEX.blue;
+  color.startsWith('#') ? color : PROJECT_COLOR_HEX[color] ?? PROJECT_COLOR_HEX.blue;
 
 /**
  * Couleur d'un projet tirée de sa catégorie (décision d'Axel :

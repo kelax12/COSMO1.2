@@ -189,9 +189,6 @@ export const addDays = (key: string, n: number): string => {
   return toDayKey(d);
 };
 
-/** Dernière journée générée : hier (le rapport du jour part à minuit). */
-export const lastReportDay = (now: Date = new Date()): string => addDays(toDayKey(now), -1);
-
 /** Bornes de la période contenant `anchor`. Semaine du lundi au dimanche. */
 export const periodBounds = (kind: Exclude<ReportPeriodKind, 'custom'>, anchor: string): { from: string; to: string } => {
   if (kind === 'day') return { from: anchor, to: anchor };

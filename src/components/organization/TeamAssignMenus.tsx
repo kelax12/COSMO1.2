@@ -1,3 +1,4 @@
+import { projectColorHex } from './team-projects.helpers';
 import { useState } from 'react';
 import { FolderKanban, ClipboardList, Plus, ListChecks } from 'lucide-react';
 import {
@@ -105,7 +106,7 @@ const TeamAssignMenus = ({ orgId, team, projects, onNewProject, onNewTask }: Tea
               {otherProjects.length === 0 && empty(t('team.menu.noProjectToAssign'))}
               {otherProjects.slice(0, LIST_LIMIT).map((p) => (
                 <DropdownMenuItem key={p.id} onClick={() => assignProject(p)}>
-                  <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: p.color }} aria-hidden="true" />
+                  <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: projectColorHex(p.color) }} aria-hidden="true" />
                   <span className={itemClass}>{p.name}</span>
                 </DropdownMenuItem>
               ))}

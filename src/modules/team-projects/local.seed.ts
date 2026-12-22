@@ -353,9 +353,9 @@ export const DEMO_ACTIVITY: TeamTaskActivity[] = [
   act('act-seed-6', 'ttask-4', DEMO_USER_ID, 'assignees', 'user-lucas', 'user-lucas,user-camille', -3),
   act('act-seed-7', 'ttask-10', DEMO_USER_ID, 'name', null, null, -2),
   act('act-seed-8', 'ttask-18', 'friend-3', 'status', 'todo', 'blocked', -2),
-  act('act-seed-9', 'ttask-6', 'friend-1', 'status', 'review', 'done', -1),
+  act('act-seed-9', 'ttask-6', 'friend-1', 'status', 'review', 'done', -2),
   act('act-seed-10', 'ttask-28', 'user-paul', 'status', 'todo', 'in_progress', -3),
   act('act-seed-11', 'ttask-32', 'user-lea', 'status', 'in_progress', 'blocked', -2),
-  act('act-seed-12', 'ttask-35', 'user-lucas', 'status', 'in_progress', 'done', -1),
+  act('act-seed-12', 'ttask-35', 'user-lucas', 'status', 'in_progress', 'done', -2),
   act('act-seed-13', 'ttask-21', 'user-chloe', 'status', 'todo', 'in_progress', -1),
 ];
