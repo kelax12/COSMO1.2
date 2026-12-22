@@ -44,6 +44,10 @@ export interface PromiseProof {
   re?: string;
   /** Sous-chaîne qui ne doit PAS s'y trouver. */
   lacks?: string;
+  /** Drapeau booléen de ce fichier qui doit valoir `true` (fonction affichée). */
+  flagOn?: string;
+  /** Section d'`org-sections.ts` qui ne doit pas être `hidden`. */
+  visibleSection?: string;
 }
 
 export interface PromiseAnchor {

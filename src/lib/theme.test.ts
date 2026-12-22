@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { applyTheme, defaultTheme, isTheme, resolveInitialTheme } from './theme';
+import { applyTheme, defaultTheme, enterWithDefaultTheme, isTheme, resolveInitialTheme, THEME_STORAGE_KEY } from './theme';
 
 /** jsdom ne fournit pas matchMedia — on le stubbe par test. */
 function stubViewport({ width, prefersDark }: { width: number; prefersDark: boolean }) {
@@ -121,5 +121,17 @@ describe('applyTheme', () => {
     expect(root.getAttribute('data-boot-theme')).toBe('noir');
     applyTheme(root, 'light');
     expect(root.getAttribute('data-boot-theme')).toBe('light');
+  });
+});
+
+describe('enterWithDefaultTheme (démo entreprise)', () => {
+  it('ouvre en clair qui n’a rien choisi, respecte un thème enregistré', () => {
+    localStorage.removeItem(THEME_STORAGE_KEY);
+    enterWithDefaultTheme('light');
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
+
+    localStorage.setItem(THEME_STORAGE_KEY, 'gris');
+    enterWithDefaultTheme('light');
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('gris');
   });
 });

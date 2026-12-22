@@ -5,7 +5,6 @@
 ## Démarrer
 
 - Créer une organisation en quelques clics, gratuite jusqu'à 5 membres, sans carte bancaire.
-- Assistant de démarrage : premières invitations, première équipe, premier projet.
 - Démo entreprise complète, ouverte sans inscription (organisation fictive « Nova Studio »).
 - Guide entreprise toujours disponible (bouton flottant) : catalogue d'actions (créer un projet, modifier un rôle…), avec un curseur qui fait la démonstration à l'écran.
 - Application en français et en anglais, sur ordinateur et sur mobile.
@@ -17,7 +16,7 @@
 - Demandes d'adhésion à valider par un admin.
 - Accès à durée limitée (par exemple un prestataire pour 30 jours), qui s'arrête tout seul.
 - Annuaire des membres : recherche, filtres, actions groupées, export CSV.
-- Fiche membre : profil, travail en cours, agenda, statistiques.
+- Fiche membre : profil, travail en cours, contribution, agenda (selon les droits).
 - Assistant de départ : transmet les tâches, les responsabilités et les résultats clés de la personne qui s'en va, pour que rien ne reste orphelin.
 - Suspension d'un accès sans retirer la personne.
 - Transfert de propriété de l'organisation.
@@ -50,8 +49,6 @@
 - Membres d'un projet et rôles par projet.
 - Dépendances entre projets : le portefeuille affiche « bloqué par ».
 - Santé d'un projet (en bonne voie, à risque…).
-- Modèles de projet et duplication d'un projet avec ses tâches.
-- Statuts personnalisés par projet (vos propres colonnes).
 - Chat de projet.
 - Suivre un projet pour en recevoir les nouvelles.
 - Archivage (réversible).
@@ -84,9 +81,8 @@
 ## Pilotage et statistiques
 
 - Aperçu : page d'accueil faite de widgets que chacun dispose à sa façon (mes tâches, échéances, revues à faire, activité de l'équipe…).
-- Statistiques par équipe ou pour toute l'entreprise, avec comparaison entre deux périodes.
+- Page d'équipe : tâches ouvertes, retards et charge de chaque membre.
 - Rapports d'activité calculés chaque nuit : tâches terminées, projets et OKR qui ont avancé, événements tenus, détail par personne. Par jour, semaine ou mois. Exportables en PDF.
-- Revue hebdomadaire.
 - Fil d'activité de l'équipe.
 - Recherche globale (Ctrl K) : projets, tâches, objectifs, personnes, en ne montrant que ce que l'on a le droit de voir.
 
@@ -94,21 +90,19 @@
 
 - Boîte de réception et cloche de notifications.
 - Réglage type par type : dans l'application ou par e-mail.
-- Résumé quotidien par e-mail de ce qui n'a pas été lu.
+- Résumé quotidien par e-mail de ce qui n'a pas été lu, à activer (éteint par défaut).
 
-## Automatisations et intégrations
+## Exports et import
 
-- Automatisations : « quand une tâche est créée ou change de statut, alors assigner, changer la priorité, changer le statut, ou prévenir quelqu'un ».
-- Envoi vers Slack, ou vers votre propre service (webhooks JSON signés). Sans e-mail ni description dans ce qui est envoyé.
-- Export CSV complet : projets, tâches, objectifs, équipes, membres.
+- Export CSV des tâches, de l'annuaire des membres et du journal d'audit.
+- Import de tâches depuis Paramètres.
 
 ## Sécurité et gouvernance
 
 - Règles d'accès appliquées dans la base de données : une requête modifiée à la main ne permet pas de les contourner.
-- Vie privée : les tâches, habitudes et agenda personnels d'un membre ne sont jamais visibles par l'entreprise.
+- Vie privée : les tâches, habitudes et événements de l'espace personnel d'un membre restent privés. Les événements posés depuis l'espace entreprise sont visibles des administrateurs.
 - Journal d'audit : chaque action de gouvernance (membres, équipes, projets, droits) est enregistrée et conservée un an, consultable et exportable par les admins.
-- Domaines vérifiés (par DNS), avec la possibilité de n'accepter que des invitations à ces adresses.
-- Double authentification, activée par chaque personne pour son propre compte.
+- Domaines vérifiés (par DNS), avec la possibilité de refuser les invitations vers une autre adresse (le code d'accès reste ouvert, sur validation).
 - Données non revendues, suppression de compte réelle, hébergement chez Supabase, conformité RGPD documentée.
 - Suppression de l'organisation et départs gérés en libre-service, sans passer par le support.
 
@@ -143,5 +137,7 @@ Fait foi : `ENTERPRISE_PRICING_TIERS` dans `src/modules/billing/premium-config.t
 
 - ❌ SSO, SAML et SCIM n'existent pas.
 - ❌ Il n'y a plus de grade « manager » : tout passe par les rôles personnalisés ; encadrer quelqu'un ne donne aucun droit sur son travail.
-- ❌ L'organigramme est masqué : ne pas le présenter, même si la page d'accueil entreprise en parle.
-- ⚠️ La page d'accueil annonce « treize droits » : le bon chiffre est 14.
+- ❌ L'organigramme est masqué : ne pas le présenter. La page « Pour les équipes » (`src/content/use-cases.mjs`) en parle encore : à réécrire.
+- ❌ Masqués, donc non disponibles : automatisations, Slack et webhooks, duplication de projet, modèles de projet, statuts personnalisés, section Statistiques et sa revue hebdomadaire.
+- ❌ Pas d'assistant de démarrage ni de double authentification pour les comptes clients.
+- ✅ La garde `landing-promises.guard.test.ts` refuse ces promesses dans le parcours entreprise (portes : `landing-promises.gates.ts`).

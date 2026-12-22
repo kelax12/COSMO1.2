@@ -5,7 +5,7 @@ import ScrollHighlight from './ScrollHighlight';
 import { MORE_FEATURE_GROUPS } from './data';
 
 /**
- * Section « Plus » : treize fonctionnalités que les cinq étapes ne montrent
+ * Section « Plus » : les fonctionnalités que les cinq étapes ne montrent
  * pas, rangées par MOMENT d'usage (la semaine, le suivi, les arrivées et
  * départs, la mémoire), pas par famille technique.
  *

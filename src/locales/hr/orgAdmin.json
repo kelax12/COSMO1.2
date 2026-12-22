@@ -1027,6 +1027,7 @@
     "navRoles": "Uloge"
   },
   "page": {
+    "demoVideoLink": "Pogledajte uvodni video",
     "seatsUnlimited": "Neograničen broj mjesta s vašim paketom.",
     "seatsUsed_one": "{{count}} član od najviše {{quota}} mjesta u vašem paketu.",
     "seatsUsed_few": "{{count}} člana od najviše {{quota}} mjesta u vašem paketu.",
@@ -1066,8 +1067,6 @@
     "badgePreviewMore_other": "i još {{count}}",
     "tabLoading": "Učitavanje kartice…",
     "managerToast": "Sada ste nadređeni osobama {{names}}: odjeljci Statistika i Organigram su dostupni.",
-    "launchFree": "COSMO za tvrtke je besplatan",
-    "launchFreeRest": " do 1. kolovoza: uživajte u njemu s cijelim timom, bez ograničenja.",
     "badgePreviewSection": "Nepročitano u ovom odjeljku",
     "tasksTabLoading": "Učitavanje zadataka…"
   },

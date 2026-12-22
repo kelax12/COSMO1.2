@@ -44,7 +44,7 @@ import { MyWorkSkeleton, TeamTasksSkeleton, TeamOverviewSkeleton, OrgTabSkeleton
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import { useT } from '@/i18n/useT';
 import { useIsDemo } from '@/lib/app-mode.store';
-import { joinedSinceWelcome, markMemberWelcomeSeen, readMemberWelcomeSeen } from '@/components/onboarding/enterprise/ent-onboarding';
+import OrgWelcomeGate from '@/components/onboarding/enterprise/OrgWelcomeGate';
 import type { KeyOf } from '@/i18n/catalog';
 
 // ── Onglets chargés à la demande : un chunk par onglet. `MyWorkTab` reste EAGER (onglet par défaut, ses blocs sont préchargés : `MyWorkSections`).
@@ -66,7 +66,6 @@ const OrgSettingsSection = lazyWithRetry(() => import('@/components/organization
 
 // Feuilles et dialogues : conditionnels au rendu ET au téléchargement. Glossaire et liens profonds (`?task=`) : UNE entrée paresseuse (`OrgPageOverlays`). Accueil membre et bouton flottant du guide : leur catalogue part avec eux.
 const OrgGuideFab = lazyWithRetry(() => import('@/components/org-guide/OrgGuideFab'), ['org', 'orgGuide', 'overlays']);
-const OrgWelcomeVideo = lazyWithRetry(() => import('@/components/onboarding/enterprise/OrgWelcomeVideo'), ['onboarding']);
 const OrgPageOverlays = lazyWithRetry(() => import('@/components/organization/OrgPageOverlays'), ['eventModal', 'org', 'orgAccount', 'orgAdmin', 'overlays', 'tasks']);
 
 type OrgTab = OrgSection;
@@ -307,22 +306,6 @@ function OrgSectionContent({ tab, ctx, setTab }: { tab: OrgTab; ctx: OrgSectionC
 }
 
 /**
- * Premier passage dans CETTE entreprise (créateur comme membre) : la vidéo
- * d'accueil, seulement à une arrivée sans paramètre : qui arrive par un lien
- * (fiche, réglages, retour de paiement) vient pour cet écran, pas pour une
- * visite. En démo aussi : le visiteur démo est un prospect, la vidéo lui fait
- * le tour. La date d'arrivée n'y compte pas (membres seedés), le drapeau « vu »
- * tombe avec le reste des clés `cosmo_*` à chaque nouvelle démo.
- */
-function shouldShowWelcome(o: {
-  arrivedBare: boolean; welcomeClosed: boolean; hasEntityParam: boolean; isDemo: boolean;
-  members: OrgMember[]; orgId: string; userId: string;
-}): boolean {
-  if (!o.arrivedBare || o.welcomeClosed || o.hasEntityParam) return false;
-  return (o.isDemo || joinedSinceWelcome(o.members, o.userId)) && !readMemberWelcomeSeen(o.orgId, o.userId);
-}
-
-/**
  * Ce que le visiteur peut voir et faire, et ce que l'abonnement impose : la
  * section servie, le verrou de quota, le contexte passé aux sections.
  */
@@ -430,8 +413,6 @@ function OrgWorkspace({ org: myOrg, user, urlTab, teamId, setTab, isDemo, arrive
   const [searchParams] = useSearchParams();
   const [sideNavMode, setNavMode] = useSideNavMode();
   const { shortcuts, togglePin } = useOrgShortcuts(myOrg.id, userId, urlTab, searchParams);
-  // Fermé pendant cette visite ; le drapeau, lui, est posé par entreprise.
-  const [welcomeClosed, setWelcomeClosed] = useState(false);
   const isOwner = user?.id === myOrg.ownerId;
   const w = useOrgWorkspace({ org: myOrg, userId, isOwner, urlTab, teamId, isDemo });
   const { members, isAdmin, canStats, tab, overQuota, sectionLocked, seatsFull, seatsQuota, pastDue, subscription } = w;
@@ -476,6 +457,14 @@ function OrgWorkspace({ org: myOrg, user, urlTab, teamId, setTab, isDemo, arrive
         showPastDue={isOwner && !isDemo && pastDue}
         showSeatsFull={seatsFull && !overQuota}
       />
+
+      {/* Vidéo d'accueil : d'elle-même en entreprise réelle, sur lien en démo. */}
+      {userId && (
+        <OrgWelcomeGate
+          orgId={myOrg.id} orgName={myOrg.name} userId={userId} members={members} isDemo={isDemo}
+          arrivedBare={arrivedBare} hasEntityParam={hasEntityParam} onOverview={tab === 'overview' && !sectionLocked}
+        />
+      )}
 
       {/* Mobile : la section courante devient un sélecteur (maquette M1).
           Desktop : la navigation vit à droite, dans `OrgSideNav`. */}
@@ -522,19 +511,6 @@ function OrgWorkspace({ org: myOrg, user, urlTab, teamId, setTab, isDemo, arrive
         onTogglePin={togglePin}
         onSearch={openSearch}
       />
-
-      {/* Accueil membre : cf. `shouldShowWelcome`. */}
-      {userId && shouldShowWelcome({ arrivedBare, welcomeClosed, hasEntityParam, isDemo, members, orgId: myOrg.id, userId }) && (
-        <Suspense fallback={null}>
-          <OrgWelcomeVideo
-            orgName={myOrg.name}
-            onClose={() => {
-              markMemberWelcomeSeen(myOrg.id, userId);
-              setWelcomeClosed(true);
-            }}
-          />
-        </Suspense>
-      )}
 
       {/* Liens profonds : `?task=`, `?member=`, `?project=`, `?okr=`, `?team=`
           ouvrent leur fiche quelle que soit la section affichée. */}

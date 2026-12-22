@@ -960,6 +960,7 @@
     "navRoles": "Roles"
   },
   "page": {
+    "demoVideoLink": "Watch the introduction video",
     "seatsUnlimited": "Unlimited seats with your plan.",
     "seatsUsed_one": "{{count}} member out of {{quota}} seats maximum on your plan.",
     "seatsUsed_other": "{{count}} members out of {{quota}} seats maximum on your plan.",
@@ -993,8 +994,6 @@
     "badgePreviewMore_other": "and {{count}} more",
     "tabLoading": "Loading tab…",
     "managerToast": "You now manage {{names}}: the Statistics and Org chart sections are available.",
-    "launchFree": "COSMO for Companies is free",
-    "launchFreeRest": " until August 1: enjoy it with your whole team, with no limits.",
     "badgePreviewSection": "Unread in this section",
     "tasksTabLoading": "Loading tasks…"
   },

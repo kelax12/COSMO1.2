@@ -252,8 +252,8 @@
       "entreprise": {
         "kicker": "Cosmo za tvrtke",
         "title": "Za moju organizaciju",
-        "desc": "Projekti, OKR-ovi i izvješća o aktivnosti, strukturirani prema vašem organigramu.",
-        "f1": "Organigram i opsezi",
+        "desc": "Projekti, OKR-ovi i izvješća o aktivnosti, organizirani po timovima.",
+        "f1": "Timovi, uloge i prava",
         "f2": "Projekti, OKR-ovi i opterećenje tima",
         "f3": "Izvješća o aktivnosti po timu",
         "aria": "Prikaži predstavljanje načina rada za tvrtke"

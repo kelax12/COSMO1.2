@@ -1027,6 +1027,7 @@
     "navRoles": "Rôles"
   },
   "page": {
+    "demoVideoLink": "Voir la vidéo de présentation",
     "seatsUnlimited": "Places illimitées avec votre forfait.",
     "seatsUsed_one": "{{count}} membre sur {{quota}} places maximum avec votre forfait.",
     "seatsUsed_many": "{{count}} de membres sur {{quota}} places maximum avec votre forfait.",
@@ -1066,8 +1067,6 @@
     "badgePreviewMore_many": "et {{count}} d'autres",
     "tabLoading": "Chargement de l’onglet…",
     "managerToast": "Vous encadrez maintenant {{names}} : les sections Statistiques et Organigramme sont disponibles.",
-    "launchFree": "COSMO Entreprise est gratuit",
-    "launchFreeRest": " jusqu'au 1er août, profitez-en avec toute votre équipe, sans limite.",
     "badgePreviewSection": "Non lu dans cette section",
     "tasksTabLoading": "Chargement des tâches…"
   },

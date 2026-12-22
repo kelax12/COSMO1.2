@@ -252,8 +252,8 @@
       "entreprise": {
         "kicker": "Cosmo for Companies",
         "title": "For my organization",
-        "desc": "Projects, OKRs and activity reports, structured by your org chart.",
-        "f1": "Org chart and scopes",
+        "desc": "Projects, OKRs and activity reports, organised by team.",
+        "f1": "Teams, roles and permissions",
         "f2": "Projects, OKRs and team workload",
         "f3": "Activity reports per team",
         "aria": "Show the company mode presentation"

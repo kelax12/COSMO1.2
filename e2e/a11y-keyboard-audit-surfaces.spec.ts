@@ -457,12 +457,9 @@ test('MESURE · DeleteCategoryDialog (« Supprimer la catégorie »)', async ({ 
 });
 
 test('MESURE · OrgWelcomeVideo (vidéo d\'accueil entreprise, première arrivée)', async ({ demoPage: page }) => {
-  // La fixture pose le drapeau « vue » pour que la vidéo ne recouvre pas les autres
-  // parcours : on le retire, la vidéo s'ouvre à la première arrivée sur /entreprise.
-  await page.evaluate(() => {
-    try { localStorage.removeItem('cosmo_org_welcome_seen_org-demo-1_demo-user'); } catch { /* ignore */ }
-  });
+  // En démo la vidéo ne s'ouvre jamais seule : un lien de l'Aperçu la lance.
   await navTo(page, /entreprise/i, /\/entreprise/);
+  await ouvrirAuClavier(page, page.getByRole('button', { name: /^voir la vidéo de présentation$/i }));
   const dialog = page.getByRole('dialog', { name: /^bienvenue dans l.espace entreprise$/i });
   await expect(dialog).toBeVisible({ timeout: 45_000 });
   // Focus d'entrée sur l'action (`initialFocusRef`), pas sur la croix.

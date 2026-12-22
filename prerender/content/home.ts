@@ -43,7 +43,7 @@ export const HOME_FR = `<h1>Cosmo, l'application to do list gratuite pour vos t�
         <h2>Combien ça coûte ?</h2>
         <p>Les fonctionnalités principales (tâches, habitudes, agenda, OKR, statistiques, partage) sont gratuites, sans carte bancaire ni essai limité dans le temps. Vos données sont stockées sur Supabase avec Row Level Security : personne d'autre que vous n'y accède. En mode démo, rien ne quitte votre navigateur.</p>
         <h2>Et pour une organisation ?</h2>
-        <p>Cosmo existe aussi en mode entreprise : votre pyramide managériale y structure les projets, les OKR et les statistiques d'équipe, et le périmètre de chacun découle de la hiérarchie réelle plutôt que de partages faits à la main. Chaque collaborateur conserve le Cosmo personnel décrit ci-dessus. C'est gratuit jusqu'à 5 membres, <a href="/entreprise-presentation">découvrir Cosmo Entreprise</a>.</p>
+        <p>Cosmo existe aussi en mode entreprise : les tâches, les projets, les OKR et les équipes de votre organisation au même endroit, avec des rôles qui fixent les droits de chacun. Chaque collaborateur conserve le Cosmo personnel décrit ci-dessus. C'est gratuit jusqu'à 5 membres, <a href="/entreprise-presentation">découvrir Cosmo Entreprise</a>.</p>
         <p><a href="/signup">Créer un compte gratuit</a> · <a href="/guide">Guide d'utilisation</a> · <a href="/blog">Le blog Cosmo</a></p>`;
 
 export const HOME_EN = `<h1>Cosmo, a task, habit and OKR manager</h1>
@@ -77,7 +77,7 @@ export const HOME_EN = `<h1>Cosmo, a task, habit and OKR manager</h1>
         <h2>What does it cost?</h2>
         <p>The main features (tasks, habits, calendar, OKRs, statistics, sharing) are free, with no credit card and no time-limited trial. Your data is stored on Supabase with Row Level Security: nobody but you can reach it. In demo mode, nothing leaves your browser.</p>
         <h2>And for an organisation?</h2>
-        <p>Cosmo also exists in company mode: your management pyramid structures the projects, the OKRs and the team statistics, and everyone's scope follows from the real hierarchy rather than from shares made by hand. Each colleague keeps the personal Cosmo described above. It is free up to 5 members, <a href="/en/for-companies">discover Cosmo for companies</a>.</p>
+        <p>Cosmo also exists in company mode: your organisation's tasks, projects, OKRs and teams in one place, with roles that set each person's permissions. Each colleague keeps the personal Cosmo described above. It is free up to 5 members, <a href="/en/for-companies">discover Cosmo for companies</a>.</p>
         <p><a href="/en/signup">Create a free account</a> · <a href="/en/guide">User guide</a> · <a href="/en/blog">The Cosmo blog</a></p>`;
 
 export const HOME_HR = `<h1>Cosmo, upravitelj zadataka, navika i OKR-ova</h1>
@@ -111,5 +111,5 @@ export const HOME_HR = `<h1>Cosmo, upravitelj zadataka, navika i OKR-ova</h1>
         <h2>Koliko košta?</h2>
         <p>Glavne funkcije (zadaci, navike, kalendar, OKR-ovi, statistika, dijeljenje) su besplatne, bez kartice i bez vremenski ograničenog probnog razdoblja. Vaši podaci pohranjeni su na Supabaseu s Row Level Securityjem: nitko osim vas im ne pristupa. U demo načinu ništa ne napušta vaš preglednik.</p>
         <h2>A za organizaciju?</h2>
-        <p>Cosmo postoji i u načinu rada za tvrtke: vaša upravljačka piramida strukturira projekte, OKR-ove i statistiku tima, a opseg svakoga proizlazi iz stvarne hijerarhije umjesto iz ručnih dijeljenja. Svaki suradnik zadržava gore opisani osobni Cosmo. Besplatno je do 5 članova, <a href="/hr/za-tvrtke">upoznajte Cosmo za tvrtke</a>.</p>
+        <p>Cosmo postoji i u načinu rada za tvrtke: zadaci, projekti, OKR-ovi i timovi vaše organizacije na jednom mjestu, s ulogama koje određuju prava svakoga. Svaki suradnik zadržava gore opisani osobni Cosmo. Besplatno je do 5 članova, <a href="/hr/za-tvrtke">upoznajte Cosmo za tvrtke</a>.</p>
         <p><a href="/hr/signup">Izradite besplatni račun</a> · <a href="/hr/guide">Vodič za korištenje</a> · <a href="/hr/blog">Cosmo blog</a></p>`;

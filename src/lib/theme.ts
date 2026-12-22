@@ -27,8 +27,8 @@ export function isTheme(value: unknown): value is Theme {
  * système (`dark` générique) — c'est ce défaut qui s'applique aussi à la
  * landing publique (`resolveInitialTheme()` tourne avant même le routing,
  * dans `main.tsx`), donc il ne doit pas imposer une DA produit spécifique.
- * Le thème `noir` reste un choix explicite de l'utilisateur (`ThemeToggle`)
- * ou d'un point d'entrée précis (démo entreprise, cf. `LandingPage.tsx`).
+ * Le thème `noir` n'est plus proposé (`VISIBLE_THEMES`) : il ne vaut que
+ * pour qui l'a déjà enregistré.
  */
 export function defaultTheme(): Theme {
   if (typeof window === 'undefined') return 'light';
@@ -61,7 +61,7 @@ export function resolveInitialTheme(): Theme {
 }
 
 /**
- * Thème imposé par un point d'entrée (démo perso en clair, démo entreprise en noir) :
+ * Thème imposé par un point d'entrée (démo perso, inscription, outils : en clair) :
  * appliqué tout de suite et enregistré, pour que l'app s'ouvre dessus.
  */
 export function enterWithTheme(theme: Theme): void {
@@ -71,6 +71,19 @@ export function enterWithTheme(theme: Theme): void {
   } catch {
     /* localStorage inaccessible : le thème vaut pour la session en cours */
   }
+}
+
+/**
+ * Comme `enterWithTheme`, mais un thème déjà enregistré est respecté : le point
+ * d'entrée ne propose son thème qu'à qui n'en a pas (démo entreprise, en clair).
+ */
+export function enterWithDefaultTheme(theme: Theme): void {
+  try {
+    if (isTheme(localStorage.getItem(THEME_STORAGE_KEY))) return;
+  } catch {
+    /* localStorage inaccessible : rien à respecter */
+  }
+  enterWithTheme(theme);
 }
 
 /**

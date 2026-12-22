@@ -17,7 +17,7 @@ export const PROMISES_SUITE: LandingPromise[] = [
     id: 'entreprise-alertes-resume',
     kind: 'produit',
     claim: 'Résumé quotidien par e-mail, alertes réglables par type.',
-    anchors: [{ key: `${MORE}.f2d`, includes: 'Un e-mail par jour' }],
+    anchors: [{ key: `${MORE}.f2d`, includes: 'un e-mail par jour' }],
     proofs: [{ file: 'supabase/functions/org-digest/index.ts', re: 'Deno.serve' }],
   },
   {
@@ -28,28 +28,11 @@ export const PROMISES_SUITE: LandingPromise[] = [
     proofs: [{ file: 'src/components/CommandPalette.tsx', re: 'export' }],
   },
   {
-    id: 'entreprise-automatisations',
-    kind: 'produit',
-    claim: 'Des automatisations préviennent quand une tâche est en retard ou change de statut.',
-    anchors: [{ key: `${MORE}.f4d`, includes: 'Cosmo prévient la bonne personne' }],
-    proofs: [
-      { file: 'src/components/organization/config/AutomationsEditor.tsx', re: 'export' },
-      { file: 'supabase/migration/096_automation_overdue_reminder.sql', re: 'overdue' },
-    ],
-  },
-  {
     id: 'entreprise-actions-groupees',
     kind: 'produit',
     claim: 'Actions groupées sur les tâches.',
     anchors: [{ key: `${MORE}.f5d`, includes: 'Sélectionnez, assignez, terminez' }],
     proofs: [{ file: 'src/components/organization/BulkActionsBar.tsx', re: 'export' }],
-  },
-  {
-    id: 'entreprise-slack-webhooks',
-    kind: 'produit',
-    claim: 'Les changements de tâches partent vers Slack.',
-    anchors: [{ key: `${MORE}.f6d`, includes: 'arrive dans votre canal' }],
-    proofs: [{ file: 'src/modules/org-config/types.ts', re: 'slack' }],
   },
   {
     id: 'entreprise-depart-suspension',
@@ -68,9 +51,12 @@ export const PROMISES_SUITE: LandingPromise[] = [
   {
     id: 'entreprise-domaines-verifies',
     kind: 'produit',
-    claim: 'Domaine vérifié, puis seules ses adresses peuvent rejoindre.',
-    anchors: [{ key: `${MORE}.f9d`, includes: 'Vérifiez votre domaine' }],
-    proofs: [{ file: 'supabase/functions/verify-org-domain/index.ts', re: 'Deno.serve' }],
+    claim: 'Domaine vérifié, puis les invitations vers une autre adresse peuvent être refusées.',
+    anchors: [{ key: `${MORE}.f9d`, includes: 'refusez les invitations vers toute autre adresse' }],
+    proofs: [
+      { file: 'supabase/functions/verify-org-domain/index.ts', re: 'Deno.serve' },
+      { file: 'supabase/migration/210_invite_domain_only_closes_open_links.sql', has: "RAISE EXCEPTION 'email_domain_not_allowed';" },
+    ],
   },
   {
     id: 'entreprise-discussion-projet',
@@ -104,9 +90,13 @@ export const PROMISES_SUITE: LandingPromise[] = [
   {
     id: 'entreprise-export-csv',
     kind: 'produit',
-    claim: 'Export CSV complet.',
-    anchors: [{ key: `${MORE}.f13d`, includes: 'Exportez tout en CSV' }],
-    proofs: [{ file: 'src/components/organization/config/OrgIntegrationsCard.tsx', re: 'csv|Csv|CSV' }],
+    claim: 'Export CSV des tâches, de l’annuaire et du journal d’audit.',
+    anchors: [{ key: `${MORE}.f13d`, includes: "s'exportent en CSV" }],
+    proofs: [
+      { file: 'src/components/organization/OrgTasksExportSection.tsx', has: 'downloadCSV(' },
+      { file: 'src/components/organization/MemberDirectory.tsx', has: 'buildDirectoryCsv' },
+      { file: 'src/components/organization/OrgAuditLogSection.tsx', has: 'downloadCSV(' },
+    ],
   },
 
   // ─── Récits, méthode et structure du texte ──────────────────────────

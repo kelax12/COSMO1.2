@@ -252,8 +252,8 @@
       "entreprise": {
         "kicker": "Cosmo Entreprise",
         "title": "Pour mon organisation",
-        "desc": "Projets, OKR et rapports d'activité, structurés par votre organigramme.",
-        "f1": "Organigramme et périmètres",
+        "desc": "Projets, OKR et rapports d'activité, organisés par équipes.",
+        "f1": "Équipes, rôles et droits",
         "f2": "Projets, OKR et charge d'équipe",
         "f3": "Rapports d'activité par équipe",
         "aria": "Afficher la présentation du mode entreprise"

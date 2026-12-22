@@ -50,12 +50,13 @@ export const SHOTS: Record<string, AppShotRef> = {
 export const HERO_SHOTS = [SHOTS.projects, SHOTS.okr, SHOTS.members];
 
 /**
- * Les treize fonctionnalités de la section « Plus », par moment d'usage.
+ * Les fonctionnalités de la section « Plus », par moment d'usage.
  *
  * Uniquement ce que les cinq étapes ne montrent PAS, et uniquement ce qui est
  * atteignable dans le produit aujourd'hui (preuves : `landing-promises.suite.ts`).
  * Une fonctionnalité qu'on retire du produit sort d'ici le même jour.
- * Les clés sont `enterprise.more.f{n}t` / `f{n}d`.
+ * Les clés sont `enterprise.more.f{n}t` / `f{n}d` (les numéros 4 et 6,
+ * automatisations et Slack, ont été retirés : fonctions masquées).
  */
 export interface MoreFeatureGroup {
   titleKey: KeyOf<'landingEnterprise'>;
@@ -64,8 +65,8 @@ export interface MoreFeatureGroup {
 
 export const MORE_FEATURE_GROUPS: MoreFeatureGroup[] = [
   { titleKey: 'enterprise.more.g1', features: [1, 2, 3] },
-  { titleKey: 'enterprise.more.g2', features: [4, 5, 6] },
-  { titleKey: 'enterprise.more.g3', features: [7, 8, 9] },
+  { titleKey: 'enterprise.more.g2', features: [5, 8] },
+  { titleKey: 'enterprise.more.g3', features: [7, 9] },
   { titleKey: 'enterprise.more.g4', features: [10, 11, 12, 13] },
 ];
 

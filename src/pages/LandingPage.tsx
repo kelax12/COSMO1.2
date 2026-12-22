@@ -15,7 +15,7 @@ import { flatAnchors } from './landing/anchors';
 import { useT } from '@/i18n/useT';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import { useLandingSeoMeta } from '@/lib/useSeoMeta';
-import { enterWithTheme } from '@/lib/theme';
+import { enterWithDefaultTheme, enterWithTheme } from '@/lib/theme';
 import { prerenderHeroShown } from '@/lib/prerender-hero';
 
 // Le track entreprise est un parcours entier (10 sections, un shader WebGL) que
@@ -190,11 +190,10 @@ const LandingPage: React.FC = () => {
 
   useFaqSchema();
 
-  // La démo s'ouvre dans la DA de son parcours, quel que soit le thème du
-  // visiteur : clair pour le perso, Gris pour l'entreprise (graphite et bleu
-  // COSMO, comme sa landing), pas une préférence système.
+  // La démo s'ouvre en clair, pas sur la préférence système. Côté entreprise,
+  // un thème déjà enregistré par le visiteur est respecté.
   const handleDemo = () => {
-    enterWithTheme(isEnterprise ? 'gris' : 'light');
+    (isEnterprise ? enterWithDefaultTheme : enterWithTheme)('light');
     loginDemo();
     setTimeout(() => navigate(isEnterprise ? '/entreprise' : '/dashboard'), 0);
   };

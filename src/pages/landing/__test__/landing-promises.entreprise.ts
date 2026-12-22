@@ -122,7 +122,8 @@ export const PROMISES_ENTREPRISE: LandingPromise[] = [
     claim: 'Une personne peut être dans plusieurs équipes ; un projet n’est visible que par ses équipes ; les rôles personnalisés règlent les droits.',
     anchors: [
       { key: 'enterprise.pyramid.g3d', includes: 'Une personne peut appartenir à plusieurs équipes' },
-      { key: 'enterprise.pyramid.g3d', includes: "Un projet n'est visible que par ses équipes" },
+      { key: 'enterprise.pyramid.g3d', includes: "Le projet d'une équipe reste réservé à ses membres" },
+      { key: 'enterprise.pyramid.g3d', includes: 'Chaque équipe a son responsable' },
       { key: 'enterprise.pyramid.g2d', includes: 'cochez leurs droits' },
       { key: 'enterprise.pyramid.g1d', includes: "le rôle par défaut" },
     ],
@@ -131,6 +132,7 @@ export const PROMISES_ENTREPRISE: LandingPromise[] = [
       { file: 'supabase/migration/243_regle_unique_projet_equipe.sql', re: 'my_team_project_ids' },
       { file: 'src/modules/organizations/roles.types.ts', has: 'grantedKeys: OrgPermissionKey[];' },
       { file: 'src/modules/organizations/CLAUDE.md', has: 'default_role_id' },
+      { file: 'src/components/organization/CreateTeamModal.lead.test.tsx', re: 'lead' },
     ],
   },
   {
@@ -160,12 +162,14 @@ export const PROMISES_ENTREPRISE: LandingPromise[] = [
   {
     id: 'entreprise-vie-privee-perso',
     kind: 'produit',
-    claim: 'La hiérarchie ne voit jamais les tâches, habitudes et agenda personnels.',
+    claim: 'Les tâches, habitudes et événements personnels d’un membre restent privés, administrateurs compris.',
     anchors: [
-      { key: 'enterprise.faq.a2', includes: 'ne sont jamais exposés à sa hiérarchie' },
+      { key: 'enterprise.faq.a2', includes: "créés dans l'espace personnel d'un membre restent privés" },
+      { key: 'enterprise.security.s2d', includes: 'les événements personnels' },
     ],
     proofs: [
-      { file: 'supabase/migration/081_event_privacy_owner_transfer.sql', re: 'private' },
+      { file: 'supabase/migration/244_select_permissive_unique.sql', has: 'NOT is_private AND user_id = ANY (public.my_managed_user_ids())' },
+      { file: 'src/components/EventModal.tsx', has: 'const isPrivate = !enterprisePublic;' },
       { file: 'CLAUDE.md', has: '**jamais** les modules perso réutilisés' },
     ],
   },
@@ -205,6 +209,16 @@ export const PROMISES_ENTREPRISE: LandingPromise[] = [
     anchors: [{ key: 'usecase.teams.html', includes: 'organisation fictive de six personnes' }],
     proofs: [{ file: 'src/modules/organizations/local.seed.ts', has: '15 membres au total' }],
     figures: { '6': ['usecase.teams.html'] },
+  },
+
+  {
+    id: 'usecase-equipes-organigramme',
+    kind: 'produit',
+    claim: 'La page « Pour les équipes » vend un organigramme qui ouvre des droits.',
+    verdict: 'fausse',
+    constat: 'L’organigramme est masqué (`org-sections.ts`) et la hiérarchie n’ouvre plus aucun droit (mig. 229). Page à réécrire.',
+    anchors: [{ key: 'usecase.teams.html', includes: "L'organigramme sert enfin à quelque chose" }],
+    proofs: [{ file: 'src/components/organization/org-sections.ts', re: "id: 'pyramid',.*hidden: true" }],
   },
 
   // ─── Entreprise : exécution, objectifs, rapports ────────────────────
