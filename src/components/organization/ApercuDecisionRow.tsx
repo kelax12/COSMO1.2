@@ -8,22 +8,17 @@ import { getDateLocale } from '@/i18n/format';
 import { useT } from '@/i18n/useT';
 import type { Decision } from './apercu-decisions';
 import { PRIMARY, SECONDARY } from './apercu-decisions.styles';
-import { DateChoices, PersonChoices, ReplyBox } from './ApercuDecisionChoices';
+import { ReplyBox } from './ApercuDecisionChoices';
 import { localDay } from './my-work.helpers';
 import { usePeriodLabel } from './absences/absence-labels';
 
 const AbsenceCoverDialog = lazy(() => import('./absences/AbsenceCoverDialog'));
 
-export type DecisionPanel = 'assign' | 'postpone' | 'reply';
+export type DecisionPanel = 'reply';
 
 /** Ce que le bloc prête à ses lignes : mutations, droits et fenêtres existants. */
 export interface DecisionApi {
-  me: string;
   members: OrgMember[];
-  assignableMembers: OrgMember[];
-  canEditTask: (task: TeamTask) => boolean;
-  /** `task.editAny` : garde « Annuler » après une réassignation. */
-  editAny: boolean;
   update: (task: TeamTask, input: UpdateTeamTaskInput) => Promise<unknown>;
   /** Décision du validateur sans autre droit (mig. 282). */
   decide: (task: TeamTask, accept: boolean) => Promise<unknown>;
@@ -43,8 +38,8 @@ interface Props {
 const shortDay = (day: string) => format(parseISO(day), 'd MMM', { locale: getDateLocale() });
 
 const ApercuDecisionRow = ({ decision: d, api, panel, onToggle }: Props) => {
-  const { t, tp } = useT('orgAdmin');
-  const { me, members, assignableMembers, canEditTask, update, run, onOpenTask } = api;
+  const { t } = useT('orgAdmin');
+  const { members, update, run, onOpenTask } = api;
   const nameOf = (id?: string | null) =>
     members.find((m) => m.userId === id)?.displayName ?? t('activity.someMember');
   const periodLabel = usePeriodLabel();
@@ -144,82 +139,23 @@ const ApercuDecisionRow = ({ decision: d, api, panel, onToggle }: Props) => {
       };
     }
 
-    if (d.kind === 'mention') {
-      const actor = d.notification.actorId;
-      const read = () => api.markRead(task.id);
-      return {
-        title: name,
-        detail: join([t('decisions.kind.mention', { name: nameOf(actor) }), dueText]),
-        open,
-        actions: (
-          <>
-            {disclosure('reply', t('decisions.reply'), t('decisions.aria.reply', { name }))}
-            <button type="button" className={SECONDARY} aria-label={t('decisions.aria.markRead', { name })} onClick={() => run(d.key, read, t('decisions.done.read', { name }))}>
-              {t('decisions.markRead')}
-            </button>
-          </>
-        ),
-        choices: opened('reply') && (
-          <ReplyBox taskId={task.id} authorId={actor} name={nameOf(actor)} onSent={() => run(d.key, read, t('decisions.done.replied', { name: nameOf(actor) }))} />
-        ),
-      };
-    }
-
-    const waiting = [...new Set(d.waiting.flatMap((w) => w.assigneeIds))].map(nameOf);
-    const detail = join([
-      waiting.length > 0
-        ? t('decisions.kind.blocking', { names: waiting.slice(0, 2).join(', ') })
-        : tp('waiting.blockingTasks', d.waiting.length),
-      dueText,
-    ]);
-    if (!canEditTask(task)) return { title: name, detail, open, actions: null, choices: null };
-
-    const previous = { status: task.status, assigneeIds: task.assigneeIds, deadline: task.deadline };
-    const toValidator = !!task.validatorId && task.validatorId !== me;
-    const people = assignableMembers.filter((m) => m.userId !== me && !task.assigneeIds.includes(m.userId));
-    // Annuler une réassignation suppose de pouvoir encore écrire la tâche après
-    // l'avoir confiée à quelqu'un d'autre.
-    const keepsAccess = api.editAny || task.createdBy === me;
+    const actor = d.notification.actorId;
+    const read = () => api.markRead(task.id);
     return {
       title: name,
-      detail,
+      detail: join([t('decisions.kind.mention', { name: nameOf(actor) }), dueText]),
       open,
       actions: (
         <>
-          <button
-            type="button"
-            className={PRIMARY}
-            aria-label={t('decisions.aria.unblock', { name })}
-            onClick={() => run(d.key, () => update(task, { completed: true }), t(toValidator ? 'decisions.done.sentToReview' : 'decisions.done.unblocked', { name }), () => update(task, { status: previous.status }))}
-          >
-            {t('decisions.unblock')}
+          {disclosure('reply', t('decisions.reply'), t('decisions.aria.reply', { name }))}
+          <button type="button" className={SECONDARY} aria-label={t('decisions.aria.markRead', { name })} onClick={() => run(d.key, read, t('decisions.done.read', { name }))}>
+            {t('decisions.markRead')}
           </button>
-          {people.length > 0 && disclosure('assign', t('decisions.reassign'), t('decisions.aria.reassign', { name }))}
-          {disclosure('postpone', t('decisions.postpone'), t('decisions.aria.postpone', { name }))}
         </>
       ),
-      choices: opened('assign') ? (
-        <PersonChoices
-          people={people}
-          label={t('decisions.aria.reassign', { name })}
-          onPick={(m) => run(
-            d.key,
-            () => update(task, { assigneeIds: [...task.assigneeIds.filter((id) => id !== me), m.userId] }),
-            t('decisions.done.reassigned', { name, person: m.displayName }),
-            keepsAccess ? () => update(task, { assigneeIds: previous.assigneeIds }) : undefined,
-          )}
-        />
-      ) : opened('postpone') ? (
-        <DateChoices
-          value={task.deadline}
-          onPick={(day) => run(
-            d.key,
-            () => update(task, { deadline: day }),
-            t('decisions.done.postponed', { name, date: shortDay(day) }),
-            previous.deadline ? () => update(task, { deadline: previous.deadline }) : undefined,
-          )}
-        />
-      ) : null,
+      choices: opened('reply') && (
+        <ReplyBox taskId={task.id} authorId={actor} name={nameOf(actor)} onSent={() => run(d.key, read, t('decisions.done.replied', { name: nameOf(actor) }))} />
+      ),
     };
   };
 

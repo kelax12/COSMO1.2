@@ -7,7 +7,6 @@ import { ChevronLeft, ChevronRight, CircleCheckBig, Undo2 } from 'lucide-react';
 import { useDecideTeamTaskReview, useUpdateTeamTask, type TeamTask } from '@/modules/team-projects';
 import {
   useMarkTaskNotificationsRead,
-  useMyOrgPermissions,
   useRespondJoinRequest,
   type OrgMember,
 } from '@/modules/organizations';
@@ -46,7 +45,6 @@ const ApercuDecisions = ({ orgId, currentUserId, members, onOpenTask }: Props) =
   const decideReview = useDecideTeamTaskReview(orgId);
   const respond = useRespondJoinRequest();
   const markRead = useMarkTaskNotificationsRead(orgId);
-  const { can, canEditTask, assignableMembers } = useMyOrgPermissions(orgId);
   const isMobile = useIsMobile();
 
   const [panel, setPanel] = useState<{ key: string; type: DecisionPanel } | null>(null);
@@ -99,11 +97,7 @@ const ApercuDecisions = ({ orgId, currentUserId, members, onOpenTask }: Props) =
     setPanel((p) => (p?.key === key && p.type === type ? null : { key, type }));
 
   const api: DecisionApi = {
-    me,
     members,
-    assignableMembers,
-    canEditTask,
-    editAny: can['task.editAny'],
     update: (task, input) => updateTask.mutateAsync({ taskId: task.id, input }),
     decide: (task, accept) => decideReview.mutateAsync({ taskId: task.id, accept }),
     respond: (requestId, accept) => respond.mutateAsync({ requestId, accept }),
