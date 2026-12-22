@@ -71,15 +71,14 @@ interface TeamCardFiguresProps {
   /** `null` : pas encore lu. */
   projectCount: number | null;
   overdue: number | null;
-  /** `undefined` : pas encore lu ; `null` : aucun OKR. */
-  okrPercent: number | null | undefined;
+  /** `null` : pas encore lu. */
+  okrs: { count: number; percent: number | null } | null;
 }
 
-/** Projets actifs, tâches en retard, avancement des OKR : chacun mène à sa liste. */
-const TeamCardFigures = ({ team, visible, projectCount, overdue, okrPercent }: TeamCardFiguresProps) => {
+/** Projets actifs, tâches en retard, OKR de l'équipe et leur avancement : chacun mène à sa liste. */
+const TeamCardFigures = ({ team, visible, projectCount, overdue, okrs }: TeamCardFiguresProps) => {
   const { t } = useT('org');
   if (!visible) return <p className="mt-3 text-xs text-[rgb(var(--color-text-muted))]">{t('lot6Teams.restricted')}</p>;
-  const okrText = okrPercent === undefined ? '…' : okrPercent === null ? t('lot6Teams.noOkr') : `${okrPercent} %`;
   return (
     <dl className="mt-3 space-y-1 text-xs">
       <Figure
@@ -97,9 +96,9 @@ const TeamCardFigures = ({ team, visible, projectCount, overdue, okrPercent }: T
       />
       <Figure
         label={t('lot6Teams.okr')}
-        value={okrText}
-        to={okrPercent == null ? undefined : buildOrgLink('okr', undefined, { oTeam: team.id, oPeriod: 'all' })}
-        aria={t('lot6Teams.okrAria', { count: okrPercent ?? 0, team: team.name })}
+        value={!okrs ? '…' : okrs.count === 0 ? '0' : `${okrs.count} · ${okrs.percent} %`}
+        to={!okrs?.count ? undefined : buildOrgLink('okr', undefined, { oTeam: team.id, oPeriod: 'all' })}
+        aria={t('lot6Teams.okrAria', { count: okrs?.count ?? 0, percent: okrs?.percent ?? 0, team: team.name })}
       />
     </dl>
   );
@@ -114,15 +113,17 @@ const TeamTaskModal = lazyWithRetry(() => import('./TeamTaskModal'));
  * responsables, membres, projets, OKR, statistiques. La gestion des membres
  * vit sur cette page (`TeamMembersPanel`), plus dans la liste.
  */
+/** Nombre d'OKR d'une équipe et leur avancement moyen. */
+const okrFigures = (own: Parameters<typeof averageOkrProgress>[0], exec: Parameters<typeof averageOkrProgress>[1]) => ({ count: own.length, percent: averageOkrProgress(own, exec) });
+
 const TeamsSection = ({ orgId, members, currentUserId, isAdmin, canCreateTeam }: TeamsSectionProps) => {
   const { t, tp } = useT('org');
   const { t: ta } = useT('orgAdmin');
   const create = useOrgCreate();
   const hints = usePermissionHints(orgId);
 
-  // C-40 — sans `isLoading`, l'ecran AFFIRME une absence qu'il ne connait pas
-  // encore : le premier rendu arrive avant la reponse, et la valeur par defaut
-  // `[]` est indistinguable d'un compte reellement vide.
+  // C-40 : sans `isLoading`, l'écran affirme une absence qu'il ne connaît pas encore
+  // (la valeur par défaut `[]` se lit comme un compte vide).
   const { data: teams = [], isLoading: loadingTeams } = useOrgTeams(orgId);
   const { data: memberships = [] } = useOrgTeamMembers(orgId);
   const { data: projects = [], isLoading: loadingProjects } = useTeamProjects(orgId);
@@ -310,7 +311,7 @@ const TeamsSection = ({ orgId, members, currentUserId, isAdmin, canCreateTeam }:
                     visible={canReadTeamFigures(teamMemberships, currentUserId, isAdmin)}
                     projectCount={loadingProjects ? null : projectCount}
                     overdue={taskStats && !loadingProjects ? teamOverdueCount(team, projects, taskStats) : null}
-                    okrPercent={okrs ? averageOkrProgress(teamOkrsOf(team, okrs), okrExec) : undefined}
+                    okrs={okrs ? okrFigures(teamOkrsOf(team, okrs), okrExec) : null}
                   />
                 </li>
               );

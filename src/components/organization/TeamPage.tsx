@@ -11,6 +11,7 @@ import { OrgBreadcrumb } from './OrgPagePrimitives';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import TeamMembersPanel from './TeamMembersPanel';
 import { EditTeamModal } from './CreateTeamModal';
+import TeamPageBlock from './TeamPageBlock';
 import TeamTasksSection from './TeamTasksSection';
 import TeamWorkloadSection from './TeamWorkloadSection';
 import DeleteTeamDialog from './DeleteTeamDialog';
@@ -44,11 +45,9 @@ const TeamEventDialog = lazyWithRetry(() => import('./TeamEventDialog'));
 
 const cardClass = 'rounded-2xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))]';
 const headingClass = 'text-base font-bold text-[rgb(var(--color-text-primary))]';
-const sectionLabelClass =
-  'flex items-center gap-2 px-5 pt-6 pb-2 text-sm font-semibold text-[rgb(var(--color-text-secondary))]';
 const rowClass = 'flex items-center gap-3 px-5 py-3 min-h-12 hover:bg-[rgb(var(--color-hover))]';
 /** Un trait entre deux projets, deux OKR. */
-const listClass = 'divide-y divide-[rgb(var(--color-border))] border-y border-[rgb(var(--color-border))]';
+const listClass = 'divide-y divide-[rgb(var(--color-border))] border-t border-[rgb(var(--color-border))]';
 
 /** Chiffre en ligne : valeur puis libellé. */
 const StatInline = ({ label, value, tone, to }: { label: string; value: string; tone?: 'danger'; to: string }) => (
@@ -263,15 +262,10 @@ const TeamPage = ({ orgId, teamId, members, currentUserId, isAdmin }: TeamPagePr
             tasks={tasks}
             projects={activeProjects}
             members={members}
-            sectionLabelClass={sectionLabelClass}
             rowClass={rowClass}
           />
 
-          <section aria-labelledby="team-projects-title">
-            <h3 id="team-projects-title" className={sectionLabelClass}>
-              <FolderKanban size={16} aria-hidden="true" />
-              {t('teamPage.projectsTitle')}
-            </h3>
+          <TeamPageBlock id="projects" icon={<FolderKanban size={16} aria-hidden="true" />} title={t('teamPage.projectsTitle')} count={activeProjects.length}>
             {activeProjects.length === 0 ? (
               <p className="px-5 py-3 text-sm text-[rgb(var(--color-text-muted))]">{t('teamPage.projectsEmpty')}</p>
             ) : (
@@ -295,13 +289,9 @@ const TeamPage = ({ orgId, teamId, members, currentUserId, isAdmin }: TeamPagePr
                 {tp('teamPage.archivedProjects', teamProjects.length - activeProjects.length)}
               </p>
             )}
-          </section>
+          </TeamPageBlock>
 
-          <section aria-labelledby="team-okr-title" className="pb-5">
-            <h3 id="team-okr-title" className={sectionLabelClass}>
-              <OkrIcon size={16} aria-hidden="true" />
-              {t('teamPage.okrTitle')}
-            </h3>
+          <TeamPageBlock id="okr" icon={<OkrIcon size={16} aria-hidden="true" />} title={t('teamPage.okrTitle')} count={teamOkrs.length}>
             {teamOkrs.length === 0 ? (
               <p className="px-5 py-3 text-sm text-[rgb(var(--color-text-muted))]">{t('teamPage.okrEmpty')}</p>
             ) : (
@@ -373,7 +363,7 @@ const TeamPage = ({ orgId, teamId, members, currentUserId, isAdmin }: TeamPagePr
                 })}
               </ul>
             )}
-          </section>
+          </TeamPageBlock>
         </div>
 
         <aside className={`${cardClass} p-6`} aria-labelledby="team-people-title">

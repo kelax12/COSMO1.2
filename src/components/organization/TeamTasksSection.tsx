@@ -5,6 +5,7 @@ import { ListChecks } from 'lucide-react';
 import type { OrgMember } from '@/modules/organizations';
 import type { TeamProject, TeamTask } from '@/modules/team-projects';
 import MemberAvatar from './MemberAvatar';
+import TeamPageBlock from './TeamPageBlock';
 import { projectColorHex } from './team-projects.helpers';
 import { useT } from '@/i18n/useT';
 
@@ -18,7 +19,6 @@ interface TeamTasksSectionProps {
   tasks: TeamTask[];
   projects: TeamProject[];
   members: OrgMember[];
-  sectionLabelClass: string;
   rowClass: string;
 }
 
@@ -28,7 +28,7 @@ interface TeamTasksSectionProps {
  * plus urgentes d'abord, sans date en dernier. Un clic ouvre sa fiche sur
  * place (`?task=`, OrgDeepLinkHost).
  */
-const TeamTasksSection = ({ tasks, projects, members, sectionLabelClass, rowClass }: TeamTasksSectionProps) => {
+const TeamTasksSection = ({ tasks, projects, members, rowClass }: TeamTasksSectionProps) => {
   const { t, tp, locale } = useT('org');
   const [expanded, setExpanded] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -65,11 +65,7 @@ const TeamTasksSection = ({ tasks, projects, members, sectionLabelClass, rowClas
   };
 
   return (
-    <section aria-labelledby="team-tasks-title">
-      <h3 id="team-tasks-title" className={sectionLabelClass}>
-        <ListChecks size={16} aria-hidden="true" />
-        {t('teamPage.tasksTitle')}
-      </h3>
+    <TeamPageBlock id="tasks" icon={<ListChecks size={16} aria-hidden="true" />} title={t('teamPage.tasksTitle')} count={open.length}>
       {open.length === 0 ? (
         <p className="px-5 py-3 text-sm text-[rgb(var(--color-text-muted))]">{t('teamPage.tasksEmpty')}</p>
       ) : (
@@ -114,7 +110,7 @@ const TeamTasksSection = ({ tasks, projects, members, sectionLabelClass, rowClas
           {expanded ? t('teamPage.tasksFewer') : tp('teamPage.loadMore', open.length - TASKS_SHOWN)}
         </button>
       )}
-    </section>
+    </TeamPageBlock>
   );
 };
 
