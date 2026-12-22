@@ -1855,7 +1855,7 @@
     "requested": "Zamjena zatražena od administratora",
     "chooseCover": "Odaberi zamjenu",
     "coverTitle": "Tko preuzima?",
-    "coverIntro": "{{name}}, odsutnost {{period}}. Ništa se ne mijenja prije klika na „Potvrdi”.",
+    "coverIntro": "{{name}}: odsutnost {{period}}, ništa se ne mijenja prije klika na „Potvrdi”.",
     "coverEmpty": "Nema ničega za pokriti na te datume.",
     "due": "Rok {{day}}",
     "overdue": "Kasni od {{day}}",
