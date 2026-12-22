@@ -1,12 +1,12 @@
 # Proposition de fonctionnalité · Messages de personne à personne (mode entreprise)
 
 > Gabarit : [`GABARIT.md`](./GABARIT.md), règles : [ADR 0013](../adr/0013-validation-d-usage-avant-toute-fonctionnalite-longue.md), [ADR 0020](../adr/0020-definition-of-done-et-gel-fonctionnel.md).
-> ❌ Aucun code ni migration avant l'accord d'Axel. Les points « Décision Dn » sont les seuls à trancher, listés en fin de fichier.
+> ❌ Aucun code ni migration avant la fin du lot 9 et le résultat du test (§ 4). Les décisions sont listées en fin de fichier.
 
 - **Titre** : messages entre deux membres d'une organisation, avec tâche liée et fichier
 - **Auteur** et **date** : Axel avec Claude, 2026-12-22
 - **Estimation** : 8 jours, à la louche, preuve SQL et contrôle des écrans compris, pièce jointe non comprise
-- **Statut** : proposée
+- **Statut** : proposée (décisions D1 à D8 acceptées par Axel le 2026-12-22 ; test à cinq personnes à faire avant tout code)
 
 ## 1. Problème
 
@@ -28,7 +28,7 @@ Elle ne montre pas : le mobile (liste, puis conversation en plein écran), la ph
 
 - **N** : 0. Aucun test n'a eu lieu : au sens de l'ADR 0013, la fonctionnalité est proposée, pas validée.
 - **Tâche prévue** : « Demandez à un collègue où en est cette tâche, sans que l'équipe le lise. »
-- **Suite** : cinq personnes sur la démo, ou une exception assumée comme pour les absences (**Décision D8**).
+- **Suite** : cinq personnes, sur une maquette cliquable puisque rien n'est codé (**Décision D8**). Résultat à écrire ici avant le premier commit de code.
 
 ## 5. Mesure d'activation
 
@@ -88,9 +88,9 @@ Aucune clé étrangère vers `organization_members` : sinon un administrateur ef
 
 ## Base de données
 
-Le lot 10 n'a pas encore fixé ses numéros. **290** et **291** lui laissent 285 à 289 ; à recaler sur sa proposition, puis sur le ledger. Écrites, jamais appliquées par ce lot.
+Le lot 10 prend `285` à `287`. Celui-ci prend **288** et **289**, puis **290** pour la pièce jointe. À revérifier sur le ledger. Écrites, jamais appliquées par ce lot.
 
-### `290` : tables, RLS, fonctions, purge
+### `288` : tables, RLS, fonctions, purge
 
 ```sql
 CREATE TABLE public.org_direct_messages (
@@ -132,14 +132,14 @@ CREATE POLICY org_direct_messages_select ON public.org_direct_messages
 
 Un destinataire inexistant, parti ou d'une autre organisation donne la même erreur : pas d'oracle. `REVOKE` pour `PUBLIC` et `anon` partout.
 
-### `291` : temps réel et non lus
+### `289` : temps réel et non lus
 
 - `org_direct_messages` rejoint la publication `supabase_realtime`.
 - `get_my_org_inbox()` reçoit une section `unread_conversations` (par organisation, un nombre). 🔴 Repartir du corps lu au catalogue le jour même : une autre migration peut avoir réécrit cette fonction.
 
 ### Preuves
 
-`supabase/proofs/290.proof.sql` et `291.proof.sql`, acteur par acteur : expéditeur, destinataire, collègue, **administrateur**, **propriétaire**, membre suspendu, membre parti, autre organisation, `anon`. Plus la cascade du compte et de l'organisation. À jouer en préproduction par Axel.
+`supabase/proofs/288.proof.sql` et `289.proof.sql`, acteur par acteur : expéditeur, destinataire, collègue, **administrateur**, **propriétaire**, membre suspendu, membre parti, autre organisation, `anon`. Plus la cascade du compte et de l'organisation. À jouer en préproduction par Axel.
 
 ## Tâche liée (Décision D5)
 
@@ -151,14 +151,16 @@ Un destinataire inexistant, parti ou d'une autre organisation donne la même err
 
 ## Fichier joint (dépend du lot 10)
 
-La proposition du lot 10 (fichiers, branche `ent-b/l10-fichiers`) n'est pas écrite à ce jour. Stockage, taille, types refusés et quota lui appartiennent. **Les messages partent sans fichier, le trombone arrive en dernière étape.** Ce lot pose quatre exigences :
+Stockage, taille, types refusés et quota appartiennent à la proposition du lot 10 (branche `ent-b/l10-fichiers`), qui attend l'accord d'Axel. Elle prévoit une seule table, `team_attachments`, à laquelle ce lot ajoute un parent. **Les messages partent sans pièce, le trombone arrive en dernière étape** : un lien dès que `285` est en ligne, un fichier seulement si le lot 10 construit les fichiers.
 
-1. un fichier joint à un message n'est lisible que par les deux personnes, jamais par l'administrateur, même si le lot 10 lui ouvre les fichiers de projet ;
-2. il est effacé avec le message : suppression, purge, compte, organisation. Une cascade SQL n'efface pas l'objet stocké ;
-3. il compte dans le quota de l'organisation, sans que l'administrateur voie son nom ;
-4. aucun lien public durable.
+Migration `290` :
 
-Si le lot 10 ne peut pas tenir le point 1, le trombone n'existe pas : on joint le fichier à la tâche, et on lie la tâche.
+1. colonne `message_id`, en cascade avec le message, et un troisième parent possible ;
+2. voir : les deux personnes, sous la RLS du message. Ajouter : l'expéditeur seul. Jamais l'administrateur ni un responsable, même s'ils peuvent retirer une pièce de tâche ;
+3. 🔴 supprimer un message est un UPDATE : la cascade ne part pas. `delete_org_direct_message` doit effacer elle-même la ligne de la pièce ;
+4. compte supprimé, purge des 12 mois ou organisation supprimée : la cascade emporte la ligne, donc la pièce disparaît pour les deux. C'est la réponse à la question laissée ouverte par le lot 10.
+
+Dans tous les cas, le fichier lui-même s'efface au nettoyage nocturne du lot 10, sous 48 heures. Il compte dans les 100 Mo de l'organisation : l'administrateur voit le total, jamais le détail.
 
 ## Temps réel et non lus (Décision D6)
 
@@ -190,16 +192,16 @@ Un commit par étape, dans cet ordre.
 
 | # | Étape | Fichiers |
 |---|---|---|
-| 1 | Migrations et preuves, non appliquées ; test de la liste fermée | `supabase/migration/290_*.sql`, `291_*.sql`, `supabase/proofs/`, `src/org-messages-privacy.guard.test.ts` |
+| 1 | Migrations et preuves, non appliquées ; test de la liste fermée | `supabase/migration/288_*.sql`, `289_*.sql`, `supabase/proofs/`, `src/org-messages-privacy.guard.test.ts` |
 | 2 | Repositories et hooks, deux modes | `src/modules/org-messages/` (`types.ts`, `repository.ts`, `local.repository.ts`, `supabase.repository.ts`, `hooks.ts`, `index.ts`), `src/lib/demo-repositories.ts`, `src/lib/repository.factory.ts` |
 | 3 | Écran, bureau et mobile | `src/components/organization/messages/` : page, liste, conversation, champ, carte de tâche ; personnes par `MemberPickList` |
 | 4 | Temps réel et non lus | `useOrgInboxRealtime.ts`, `inbox.ts`, `repository.ts`, `supabase.repository.ts` et `local.repository.ts` de `src/modules/organizations/`, `src/lib/hooks/use-org-notifications.ts` |
 | 5 | Export, RGPD, CGU, traductions fr/en/hr | `src/lib/csv-export.ts`, `src/pages/settings/DataTab.tsx`, décisions de `check-erasure-coverage.mjs` et `check-portability-export.mjs`, `docs/RGPD.md`, `docs/RGPD-REGISTRE.md` (T4), `legalPrivacy.json`, `legalTerms.json`, `src/locales/` (objet `lot11Messages`) |
-| 6 | Pièce jointe, après le lot 10 | selon sa proposition |
+| 6 | Pièce jointe, après le lot 10 | `supabase/migration/290_*.sql` et sa preuve, `src/modules/team-attachments/`, `supabase/functions/team-files/` (parent `message`), le champ et la bulle de `messages/` |
 
 - Axel relit les textes légaux et la phrase de confidentialité.
 - `schema.sql`, `rpc-inventory.md` et `database.types.ts` se régénèrent avec Docker ou par une poussée sur `noyau/` : à l'assemblage. Le test de l'étape 1 n'est probant qu'après.
-- 🔴 Ordre de mise en ligne : `290` et `291` en production, **puis** le front.
+- 🔴 Ordre de mise en ligne : `288` et `289` en production, **puis** le front.
 
 ### À raccorder à l'assemblage, sans y toucher dans ce lot
 
@@ -218,7 +220,9 @@ Groupes, externes, modification d'un message, réactions, réponses citées, « 
 
 ## Décision et suite
 
-Aucune décision prise à ce jour. Le lot 9 est déjà « en cours » : selon l'ADR 0020, celui-ci ne démarre pas avant sa fin.
+Réponse d'Axel le 2026-12-22 : **D1 à D8 acceptées** telles que recommandées.
+
+Ce n'est pas encore un go pour coder. Il reste : la fin du lot 9, déjà « en cours » (ADR 0020), et le test à cinq personnes gardé par D8. Migrations et mise en ligne sont des accords séparés.
 
 | # | Question | Recommandation |
 |---|---|---|
@@ -229,4 +233,4 @@ Aucune décision prise à ce jour. Le lot 9 est déjà « en cours » : selon l'
 | D5 | Tâche liée que l'autre ne peut pas voir ? | Envoi permis, titre jamais montré, aucun droit donné. |
 | D6 | Prévenir comment ? | Compteur de conversations non lues, ni cloche ni e-mail. |
 | D7 | Abus ? | 30 messages par minute, 500 par jour, sourdine, pas de signalement à l'administrateur. |
-| D8 | Test à cinq personnes, mesure et seuil de retrait ? | Les garder : aucune preuve d'usage n'existe. Sinon, exception écrite ici, comme pour les absences. |
+| D8 | Test à cinq personnes, mesure et seuil de retrait ? | Les garder : aucune preuve d'usage n'existe. |
