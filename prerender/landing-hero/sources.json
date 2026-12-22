@@ -1,5 +1,5 @@
 {
-  "src/pages/LandingPage.tsx": "eaed31b1b8001bbe",
+  "src/pages/LandingPage.tsx": "d8d8a4eeb49704c5",
   "src/pages/landing/TrackSwitcher.tsx": "0e67aad036fdcc9f",
   "src/pages/landing/TrackAnchors.tsx": "c59957dc289b7508",
   "src/pages/landing/anchors.ts": "8155900b8a027902",
@@ -10,12 +10,12 @@
   "src/pages/landing/hero-modules.ts": "e0d5ae73d1896351",
   "src/pages/landing/HeroIconScatter.tsx": "a7ef0153ac5be1ab",
   "src/pages/landing/hero-tuiles.ts": "5baff3eaeb9524fe",
-  "src/locales/fr/landing.json": "5ad2ebd649b1d7de",
-  "src/locales/en/landing.json": "26a9f883b223b3e8",
+  "src/locales/fr/landing.json": "a62ad43e19d14231",
+  "src/locales/en/landing.json": "37e41a6bec238ac7",
   "src/pages/landing/entreprise/EnterpriseTrack.tsx": "e1eb383bf28329b1",
   "src/pages/landing/entreprise/EnterpriseHero.tsx": "16d88c4b0c475539",
   "src/pages/landing/entreprise/HeroStack.tsx": "a43fed39f94f639c",
   "src/pages/landing/entreprise/free-offer.ts": "a2c663f26b9b51df",
-  "src/locales/fr/landingEnterprise.json": "53df7d6c09f9dfaf",
-  "src/locales/en/landingEnterprise.json": "004007207f543965"
+  "src/locales/fr/landingEnterprise.json": "86cc4f66f5f86741",
+  "src/locales/en/landingEnterprise.json": "4327231826d5ce64"
 }
