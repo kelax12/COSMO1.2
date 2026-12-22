@@ -116,4 +116,6 @@ export {
 } from './messages.hooks';
 // Historique de santé d'un projet (mig. 274).
 export { useProjectHealthPoints } from './health.hooks';
+// Décision du validateur désigné (mig. 282).
+export { useCanDecideAsValidator, useDecideTeamTaskReview } from './review.hooks';
 export type { TeamProjectMessage } from './messages.repository';
