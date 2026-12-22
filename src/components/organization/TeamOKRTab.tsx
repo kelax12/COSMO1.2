@@ -21,7 +21,7 @@ import TeamOKRModal from './TeamOKRModal';
 import DeleteTeamOkrConfirm from './DeleteTeamOkrConfirm';
 import TeamOKRCard from './TeamOKRCard';
 import TeamTrashDialog from './TeamTrashDialog';
-import { filterOkrs, okrsForPeriod, OKR_PERIODS, OKR_STATES, type OkrPeriod, type OkrState } from './okr-filters.helpers';
+import { filterOkrs, lateOkrsFirst, OKR_STATES, type OkrState } from './okr-filters.helpers';
 import OkrFilterBar from './OkrFilterBar';
 import { useUrlFilters, anId, oneOf } from './use-url-filters';
 import { useAuth } from '@/modules/auth/AuthContext';
@@ -42,25 +42,10 @@ const OKR_FILTER_SPECS = {
   team: { param: 'oTeam', defaultValue: '', parse: (raw: string) => (raw === 'org' ? 'org' : anId('')(raw) ?? '') },
   person: { param: 'oPerson', defaultValue: '', parse: (raw: string) => anId('')(raw) ?? '' },
   state: { param: 'oState', defaultValue: '' as OkrState | '', parse: oneOf<OkrState | ''>(['', ...OKR_STATES], '') },
-  period: { param: 'oPeriod', defaultValue: 'current' as OkrPeriod, parse: oneOf<OkrPeriod>(OKR_PERIODS, 'current') },
 };
 
 // Résout une couleur : hex tel quel, sinon nom → hex (parité mode perso).
 const resolveColor = (color: string) => (color.startsWith('#') ? color : getColorHex(color));
-
-/** Ce que la période écarte est annoncé : rien ne disparaît sans qu'on le sache. */
-const OutOfPeriodNotice = ({ count, onShowAll }: { count: number; onShowAll: () => void }) => {
-  const { t, tp } = useT('portfolio');
-  if (count === 0) return null;
-  return (
-    <p className="flex flex-wrap items-center justify-center gap-x-2 text-xs text-[rgb(var(--color-text-muted))]" role="status">
-      {tp('lot6Okr.outOfPeriod', count)}
-      <button type="button" onClick={onShowAll} className="max-md:min-h-touch font-semibold text-[rgb(var(--color-accent))] hover:underline">
-        {t('lot6Okr.showAll')}
-      </button>
-    </p>
-  );
-};
 
 const TeamOKRTab = ({ orgId }: TeamOKRTabProps) => {
   const { can } = useMyOrgPermissions(orgId);
@@ -142,16 +127,10 @@ const TeamOKRTab = ({ orgId }: TeamOKRTabProps) => {
     const byCategory = activeCategoryIds.size === 0 ? okrs : okrs.filter((o) => !!o.categoryId && activeCategoryIds.has(o.categoryId));
     return filterOkrs(byCategory, okrFilters, krLinks, statsById);
   }, [okrs, activeCategoryIds, okrFilters, krLinks, statsById]);
-  // La période se compte à part : ce qu'elle écarte est ANNONCÉ sous la liste,
-  // un objectif ne disparaît jamais sans qu'on le sache.
-  const visibleOKRs = useMemo(
-    () => okrsForPeriod(matchingOKRs, okrFilters.period, today, krLinks, statsById),
-    [matchingOKRs, okrFilters.period, today, krLinks, statsById],
-  );
-  const outOfPeriod = matchingOKRs.length - visibleOKRs.length;
-  const clearFilters = (period: OkrPeriod) => {
+  const visibleOKRs = useMemo(() => lateOkrsFirst(matchingOKRs, today, krLinks, statsById), [matchingOKRs, today, krLinks, statsById]);
+  const clearFilters = () => {
     setCategoryFilter('');
-    setOkrFilters({ team: '', person: '', state: '', period });
+    setOkrFilters({ team: '', person: '', state: '' });
   };
 
   // L'objectif demandé par l'URL : un filtre de catégorie qui le cacherait est
@@ -161,7 +140,7 @@ const TeamOKRTab = ({ orgId }: TeamOKRTabProps) => {
   useEffect(() => {
     if (!focusedHidden) return;
     setCategoryFilter('');
-    setOkrFilters({ team: '', person: '', state: '', period: 'all' });
+    setOkrFilters({ team: '', person: '', state: '' });
   }, [focusedHidden, setOkrFilters]);
   useEffect(() => {
     if (!focusedLoaded || focusedHidden) return;
@@ -187,8 +166,6 @@ const TeamOKRTab = ({ orgId }: TeamOKRTabProps) => {
           categories={categoryOptions}
           category={categoryFilter}
           setCategory={setCategoryFilter}
-          period={okrFilters.period}
-          setPeriod={(period) => setOkrFilters({ period })}
         />
         <div className="shrink-0 flex items-center gap-2">
           <TeamTrashDialog orgId={orgId} projects={allProjects} members={members} />
@@ -227,7 +204,7 @@ const TeamOKRTab = ({ orgId }: TeamOKRTabProps) => {
           <p className="text-sm font-semibold text-[rgb(var(--color-text-primary))]">{tOrgAdmin('okrTab.emptyCategory')}</p>
           <button
             type="button"
-            onClick={() => clearFilters('all')}
+            onClick={clearFilters}
             className="mt-2 text-xs font-semibold text-blue-500 hover:text-blue-600"
           >
             {tOrgAdmin('okrTab.seeAll')}
@@ -256,8 +233,6 @@ const TeamOKRTab = ({ orgId }: TeamOKRTabProps) => {
           />
         ))
       )}
-
-      <OutOfPeriodNotice count={outOfPeriod} onShowAll={() => setOkrFilters({ period: 'all' })} />
 
       {showCreate && (
         <TeamOKRModal orgId={orgId} onClose={() => setShowCreate(false)} />

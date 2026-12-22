@@ -450,17 +450,9 @@
     "overdue_other": "{{count}} kašnjenja"
   },
   "lot6Okr": {
-    "periodAria": "Filtriraj po razdoblju",
-    "periodCurrent": "Ovo tromjesečje",
-    "periodNext": "Sljedeće tromjesečje",
-    "periodAll": "Sve",
-    "showAll": "Prikaži sve",
     "noDate": "Bez datuma",
     "noEnd": "Bez datuma završetka",
     "endsToday": "Završava {{date}}, danas",
-    "outOfPeriod_one": "{{count}} cilj izvan ovog razdoblja.",
-    "outOfPeriod_few": "{{count}} cilja izvan ovog razdoblja.",
-    "outOfPeriod_other": "{{count}} ciljeva izvan ovog razdoblja.",
     "endsIn_one": "Završava {{date}}, za {{count}} dan",
     "endsIn_few": "Završava {{date}}, za {{count}} dana",
     "endsIn_other": "Završava {{date}}, za {{count}} dana",

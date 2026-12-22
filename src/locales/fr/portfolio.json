@@ -450,17 +450,9 @@
     "overdue_other": "{{count}} retards"
   },
   "lot6Okr": {
-    "periodAria": "Filtrer par période",
-    "periodCurrent": "Ce trimestre",
-    "periodNext": "Trimestre suivant",
-    "periodAll": "Tous",
-    "showAll": "Tout afficher",
     "noDate": "Sans date",
     "noEnd": "Sans date de fin",
     "endsToday": "Se termine le {{date}}, aujourd'hui",
-    "outOfPeriod_one": "{{count}} objectif hors de cette période.",
-    "outOfPeriod_many": "{{count}} objectifs hors de cette période.",
-    "outOfPeriod_other": "{{count}} objectifs hors de cette période.",
     "endsIn_one": "Se termine le {{date}}, dans {{count}} jour",
     "endsIn_many": "Se termine le {{date}}, dans {{count}} jours",
     "endsIn_other": "Se termine le {{date}}, dans {{count}} jours",

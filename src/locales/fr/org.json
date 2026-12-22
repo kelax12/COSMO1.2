@@ -169,10 +169,7 @@
     "dependenciesTitle": "Dépendances",
     "blockedBy": "Bloquée par",
     "blocks": "Bloque",
-    "addBlocker": "Ajouter un prérequis",
-    "addBlocked": "Ajouter une tâche suivante",
-    "noBlockers": "Aucun prérequis.",
-    "noBlocked": "Aucune tâche n'attend celle-ci.",
+    "addBlocker": "Ajouter une tâche",
     "addDependency": "Ajouter une dépendance",
     "noDependencies": "Aucune dépendance. Cette tâche peut démarrer dès maintenant.",
     "removeDependency": "Retirer cette dépendance",
@@ -320,8 +317,6 @@
     "priority": "Priorité",
     "deadline": "Échéance",
     "estimatedTime": "Temps estimé (min)",
-    "estimatedTimeDecrease": "Diminuer de 5 minutes",
-    "estimatedTimeIncrease": "Augmenter de 5 minutes",
     "creating": "Création...",
     "saving": "Sauvegarde...",
     "create": "Créer la tâche",
@@ -339,8 +334,7 @@
     "assignTask": "Assigner la tâche",
     "validation": {
       "required": "Nécessite une validation",
-      "validator": "Validée par",
-      "hint": "Terminée par quelqu'un d'autre, la tâche lui reviendra à valider."
+      "validator": "Validée par"
     },
     "nameRequired": "Le nom de la tâche est requis",
     "projectRequired": "Choisissez un projet",
@@ -844,14 +838,9 @@
       "moreDetails": "Plus de détails",
       "saved": "Enregistré",
       "seeHistory": "Voir l'historique",
-      "created": "Tâche créée",
-      "commentsTitle": "Commentaires",
-      "createAndComment": "Créer et commenter",
-      "createAndCommentHint": "Publier ce commentaire crée la tâche avec les champs saisis."
+      "commentsTitle": "Commentaires"
     },
     "draft": {
-      "subtasksHint": "Les étapes seront ajoutées à la création de la tâche.",
-      "depsHint": "Cochez les tâches du projet qui doivent se terminer avant celle-ci.",
       "depsSearch": "Chercher une tâche du projet",
       "depsNone": "Aucune tâche ouverte dans ce projet.",
       "depsReadOnly": "Votre rôle ne permet pas de régler les dépendances. Elles se liront ici une fois la tâche créée.",

@@ -20,6 +20,7 @@ const inputClass =
 export const DraftSubtasksEditor = ({ value, onChange }: { value: string[]; onChange: (next: string[]) => void }) => {
   const { t } = useT('org');
   const [draft, setDraft] = useState('');
+  const [adding, setAdding] = useState(false);
   const add = () => {
     const title = draft.trim();
     if (!title) return;
@@ -27,19 +28,17 @@ export const DraftSubtasksEditor = ({ value, onChange }: { value: string[]; onCh
     setDraft('');
   };
   return (
-    <div>
-      <p className="text-xs text-[rgb(var(--color-text-muted))] mb-3">{t('popups.draft.subtasksHint')}</p>
+    <>
       {value.length > 0 && (
-        <ul className="space-y-1.5 mb-2">
+        <ul>
           {value.map((title, i) => (
-            <li key={`${i}-${title}`} className="flex items-center gap-2 px-3 py-2 rounded-lg border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))]">
-              <span className="w-4 h-4 rounded border border-[rgb(var(--color-border))] shrink-0" aria-hidden="true" />
-              <span className="flex-1 min-w-0 truncate text-sm text-[rgb(var(--color-text-primary))]">{title}</span>
+            <li key={`${i}-${title}`} className="group flex items-center rounded-lg hover:bg-[rgb(var(--color-hover))]">
+              <span className="min-w-0 flex-1 break-words py-1.5 text-sm text-[rgb(var(--color-text-primary))]">{title}</span>
               <button
                 type="button"
                 onClick={() => onChange(value.filter((_, idx) => idx !== i))}
                 aria-label={t('taskModal.subtasksDelete', { title })}
-                className="w-11 h-11 -my-2 -mr-2 rounded-md flex items-center justify-center text-[rgb(var(--color-text-muted))] hover:text-red-500 hover:bg-red-500/10 shrink-0"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[rgb(var(--color-text-muted))] hover:text-red-500 focus-visible:opacity-100 md:h-9 md:w-9 md:opacity-0 md:group-hover:opacity-100"
               >
                 <Trash2 size={14} aria-hidden="true" />
               </button>
@@ -47,28 +46,33 @@ export const DraftSubtasksEditor = ({ value, onChange }: { value: string[]; onCh
           ))}
         </ul>
       )}
-      <div className="flex items-center gap-2">
+      {adding ? (
         <input
           type="text"
+          autoFocus
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }}
+          onKeyDown={(e) => {
+            if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
+            e.preventDefault();
+            add();
+          }}
+          onBlur={() => { add(); setAdding(false); }}
           placeholder={t('taskModal.subtasksPlaceholder')}
           aria-label={t('taskModal.subtasksPlaceholder')}
-          maxLength={300}
-          className={inputClass}
+          maxLength={200}
+          className="h-11 w-full bg-[rgb(var(--color-surface))] px-3 text-sm text-[rgb(var(--color-text-primary))] md:h-10"
         />
+      ) : (
         <button
           type="button"
-          onClick={add}
-          disabled={!draft.trim()}
-          aria-label={t('taskModal.subtasksAdd')}
-          className="w-11 h-11 rounded-lg flex items-center justify-center border border-[rgb(var(--color-border))] text-[rgb(var(--color-text-primary))] hover:bg-[rgb(var(--color-hover))] disabled:opacity-40 shrink-0"
+          onClick={() => setAdding(true)}
+          className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-label font-semibold text-[rgb(var(--color-accent))] hover:bg-[rgb(var(--color-hover))] md:min-h-9"
         >
-          <Plus size={16} aria-hidden="true" />
+          <Plus size={14} aria-hidden="true" /> {t('taskModal.subtasksAdd')}
         </button>
-      </div>
-    </div>
+      )}
+    </>
   );
 };
 
@@ -88,8 +92,8 @@ interface DraftDependenciesEditorProps {
 /**
  * Une tâche neuve n'a aucune arête : elle peut être bloquée par des tâches
  * existantes ET en bloquer d'autres sans jamais former de cycle, tant qu'une
- * même tâche n'est pas des deux côtés (exclue de l'autre colonne). Même vue en
- * deux colonnes qu'en édition (`TeamTaskDependencyColumns`).
+ * même tâche n'est pas des deux côtés (exclue de l'autre colonne). Mêmes
+ * lignes qu'en édition (`TeamTaskDependencyColumns`).
  */
 export const DraftDependenciesEditor = ({ orgId, projectId, value, onChange, blocks, onBlocksChange, canEdit }: DraftDependenciesEditorProps) => {
   const { t } = useT('org');
@@ -126,7 +130,6 @@ export const DraftDependenciesEditor = ({ orgId, projectId, value, onChange, blo
       />
       {adding && (
     <div>
-      <p className="text-xs text-[rgb(var(--color-text-muted))] mb-3">{adding === 'blocks' ? t('projects.addBlocked') : t('popups.draft.depsHint')}</p>
       <label className="relative block mb-2">
         <span className="sr-only">{t('popups.draft.depsSearch')}</span>
         <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[rgb(var(--color-text-muted))]" aria-hidden="true" />

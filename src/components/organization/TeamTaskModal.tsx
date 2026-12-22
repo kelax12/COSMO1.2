@@ -1,6 +1,6 @@
 import { Suspense, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { X, AlertCircle, CheckCircle2, ChevronRight, Loader2 } from 'lucide-react';
+import { X, AlertCircle, ChevronRight, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import TeamLinks from '@/components/team-attachments/TeamLinks';
 import type { OrgMember } from '@/modules/organizations';
@@ -25,8 +25,6 @@ const TeamTaskReviewActions = lazyWithRetry(() => import('./TeamTaskReviewAction
 const TeamSubtasksSection = lazyWithRetry(() => import('./TeamSubtasksSection'));
 const TeamTaskMoreDetails = lazyWithRetry(() => import('./TeamTaskMoreDetails'));
 const TeamTaskHistoryPanel = lazyWithRetry(() => import('./TeamTaskHistoryPanel'));
-// Le brouillon « Créer et commenter » part au MONTAGE de la section, qui attend
-// simplement son module.
 const TaskCommentsSection = lazyWithRetry(() => import('./TaskCommentsSection'));
 
 /** Bouton « Plus de détails », avec ce qu'il cache de déjà rempli. */
@@ -99,40 +97,25 @@ function teamTaskModalLabel(t: Translator<'org'>['t'], isCreating: boolean, task
   return isCreating ? t('taskModal.newAria') : t('taskModal.editAria', { name: task?.name ?? '' });
 }
 
-/**
- * Commentaires : ceux de la tâche dès qu'elle existe ; avant, le compositeur
- * « Créer et commenter » (création EXPLICITE, le bouton le dit).
- */
-function TeamTaskComments({ liveTask, members, pendingCommentDraft, onAutoSubmitted, onCreateAndComment, pending, canSubmit }: {
+/** Commentaires : ceux de la tâche dès qu'elle existe ; avant, un brouillon publié par « Créer ». */
+function TeamTaskComments({ liveTask, members, draft, onDraftChange }: {
   liveTask: TeamTask | null;
   members: OrgMember[];
-  pendingCommentDraft: string | null;
-  onAutoSubmitted: () => void;
-  onCreateAndComment: (body: string) => void;
-  pending: boolean;
-  canSubmit: boolean;
+  draft: string;
+  onDraftChange: (body: string) => void;
 }) {
   const { user } = useAuth();
   return liveTask ? (
     <Suspense fallback={null}>
-      <TaskCommentsSection
-        taskId={liveTask.id}
-        members={members}
-        currentUserId={user?.id}
-        autoSubmitDraft={pendingCommentDraft}
-        onAutoSubmitted={onAutoSubmitted}
-      />
+      <TaskCommentsSection taskId={liveTask.id} members={members} currentUserId={user?.id} />
     </Suspense>
-  ) : (
-    <PreCreateCommentComposer onSubmit={onCreateAndComment} pending={pending} canSubmit={canSubmit} />
-  );
+  ) : <PreCreateCommentComposer value={draft} onChange={onDraftChange} />;
 }
 
 /** Barre du haut : le projet, « … » et la croix (à gauche sur téléphone). */
-function TeamTaskModalHeader({ isWide, project, created, menu, pending, onClose }: {
+function TeamTaskModalHeader({ isWide, project, menu, pending, onClose }: {
   isWide: boolean;
   project: ReactNode;
-  created: boolean;
   menu: ReactNode;
   pending: boolean;
   onClose: () => void;
@@ -153,11 +136,6 @@ function TeamTaskModalHeader({ isWide, project, created, menu, pending, onClose 
     <div className="flex shrink-0 items-start gap-1 px-2 pt-2 md:pl-6 md:pr-3 md:pt-3">
       {!isWide && cross}
       <div className="min-w-0 flex-1">{isWide && project}</div>
-      {created && (
-        <span className="inline-flex min-h-11 shrink-0 items-center gap-1 text-xs font-medium text-emerald-700 dark:text-emerald-400" role="status">
-          <CheckCircle2 size={14} aria-hidden="true" /> {t('popups.task.created')}
-        </span>
-      )}
       {menu}
       {isWide && cross}
     </div>
@@ -165,9 +143,8 @@ function TeamTaskModalHeader({ isWide, project, created, menu, pending, onClose 
 }
 
 /** Pied : présent seulement quand il y a quelque chose à créer ou à enregistrer. */
-function TeamTaskModalFooter({ pending, created, creating, saveDisabled, onClose, onSave }: {
+function TeamTaskModalFooter({ pending, creating, saveDisabled, onClose, onSave }: {
   pending: boolean;
-  created: boolean;
   creating: boolean;
   saveDisabled: boolean;
   onClose: () => void;
@@ -184,10 +161,8 @@ function TeamTaskModalFooter({ pending, created, creating, saveDisabled, onClose
       <p role="status" className="min-w-0 flex-1 truncate text-label text-[rgb(var(--color-text-muted))]">
         {!creating && t('taskModal.unsaved')}
       </p>
-      {/* La tâche créée par « Créer et commenter » existe : il n'y a plus
-          rien à annuler, et le bouton ne doit pas prétendre le contraire. */}
       <Button type="button" variant="ghost" size="lg" onClick={onClose} disabled={pending} className="min-h-11">
-        {created ? t('common.close') : t('common.cancel')}
+        {t('common.cancel')}
       </Button>
       <Button
         type="button"
@@ -216,11 +191,8 @@ function TeamTaskContent({ editor, members, canEditDependencies, onOpenTask }: {
     <TeamTaskComments
       liveTask={liveTask}
       members={members}
-      pendingCommentDraft={editor.pendingCommentDraft}
-      onAutoSubmitted={() => editor.setPendingCommentDraft(null)}
-      onCreateAndComment={editor.createAndComment}
-      pending={editor.pending}
-      canSubmit={!!form.name.trim() && !!form.projectId}
+      draft={editor.draft.comment}
+      onDraftChange={(comment) => editor.patchDraft({ comment })}
     />
   );
   const summary = [
@@ -271,8 +243,7 @@ function TeamTaskContent({ editor, members, canEditDependencies, onOpenTask }: {
  *
  *   • les CHAMPS sont un brouillon, écrit par « Sauvegarder » ; étapes, liens,
  *     dépendances, commentaires et suivi s'écrivent tout de suite ;
- *   • pas de création SILENCIEUSE au premier commentaire : le bouton dit
- *     « Créer et commenter », puis « Annuler » devient « Fermer » ;
+ *   • en création, le premier commentaire est un brouillon : « Créer » le publie ;
  *   • la tâche attendue s'ouvre PAR-DESSUS : le brouillon de celle-ci reste.
  */
 const TeamTaskModal = (props: TeamTaskModalProps) => {
@@ -282,7 +253,7 @@ const TeamTaskModal = (props: TeamTaskModalProps) => {
   const [awaited, setAwaited] = useState<TeamTask | null>(null);
   const editor = useTeamTaskEditor(props);
   const {
-    form, set, me, orgId, liveTask, created, creating, existingTask, editReason, deleteReason, readOnly,
+    form, set, me, orgId, liveTask, creating, existingTask, editReason, deleteReason, readOnly,
     hasChanges, canSave, pending, error, disclosure, setOpen, handleSave,
   } = editor;
 
@@ -317,7 +288,8 @@ const TeamTaskModal = (props: TeamTaskModalProps) => {
     <OrgCreateBoundary orgId={orgId}>
       <div
         className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 backdrop-blur-sm md:p-4"
-        onClick={pending ? undefined : onClose}
+        // Un choix déplié se referme d'abord, en gardant ce qui est coché.
+        onClick={pending ? undefined : () => (disclosure.open ? setOpen(null) : onClose())}
       >
         <div
           className="flex h-[100dvh] w-full flex-col overflow-hidden bg-[rgb(var(--color-surface))] pt-[env(safe-area-inset-top)] md:h-[min(720px,88vh)] md:max-w-[840px] md:rounded-2xl md:pt-0 md:shadow-2xl"
@@ -328,7 +300,6 @@ const TeamTaskModal = (props: TeamTaskModalProps) => {
           <TeamTaskModalHeader
             isWide={isWide}
             project={project}
-            created={created}
             menu={existingTask && (
               <Suspense fallback={<span className="h-11 w-11 shrink-0" />}>
                 <TeamTaskMenu
@@ -385,7 +356,6 @@ const TeamTaskModal = (props: TeamTaskModalProps) => {
           {hasChanges && !readOnly && (
             <TeamTaskModalFooter
               pending={pending}
-              created={created}
               creating={creating}
               saveDisabled={!canSave}
               onClose={onClose}

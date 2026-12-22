@@ -104,7 +104,7 @@ const TeamCardFigures = ({ team, visible, projectCount, overdue, okrs }: TeamCar
       <Figure
         label={t('lot6Teams.okr')}
         value={okrs ? String(okrs.count) : '…'}
-        to={!okrs?.count ? undefined : buildOrgLink('okr', undefined, { oTeam: team.id, oPeriod: 'all' })}
+        to={!okrs?.count ? undefined : buildOrgLink('okr', undefined, { oTeam: team.id })}
         aria={t('lot6Teams.okrAria', { count: okrs?.count ?? 0, percent: okrs?.percent ?? 0, team: team.name })}
       />
     </dl>

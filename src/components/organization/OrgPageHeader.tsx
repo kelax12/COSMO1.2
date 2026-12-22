@@ -17,7 +17,7 @@ interface OrgPageHeaderProps {
  * gauche (`OrgSidebar`). La recherche s'ouvre par Ctrl K, sans bouton.
  */
 const OrgPageHeader: React.FC<OrgPageHeaderProps> = ({ title, subtitle, orgName, actions }) => (
-  <header data-org-header="" className="hidden md:flex items-center gap-2 min-h-14 mb-4">
+  <header data-org-header="" className={`hidden md:flex items-center gap-2 min-h-14 mb-4 ${subtitle ? 'pt-5' : ''}`}>
     {/* Nom accessible « Aperçu, Nova Studio » : le titre garde
         l'organisation pour qui n'en lit que le titre. */}
     <div className="mr-auto min-w-0">

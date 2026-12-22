@@ -159,10 +159,7 @@
     "dependenciesTitle": "Dependencies",
     "blockedBy": "Blocked by",
     "blocks": "Blocks",
-    "addBlocker": "Add a prerequisite",
-    "addBlocked": "Add a next task",
-    "noBlockers": "No prerequisites.",
-    "noBlocked": "No task waits on this one.",
+    "addBlocker": "Add a task",
     "addDependency": "Add a dependency",
     "noDependencies": "No dependencies. This task can start right away.",
     "removeDependency": "Remove this dependency",
@@ -303,8 +300,6 @@
     "priority": "Priority",
     "deadline": "Due date",
     "estimatedTime": "Estimated time (min)",
-    "estimatedTimeDecrease": "Decrease by 5 minutes",
-    "estimatedTimeIncrease": "Increase by 5 minutes",
     "creating": "Creating...",
     "saving": "Saving...",
     "create": "Create task",
@@ -322,8 +317,7 @@
     "assignTask": "Assign task",
     "validation": {
       "required": "Requires approval",
-      "validator": "Approved by",
-      "hint": "When someone else completes it, the task goes to this person for approval."
+      "validator": "Approved by"
     },
     "nameRequired": "The task name is required",
     "projectRequired": "Choose a project",
@@ -807,14 +801,9 @@
       "moreDetails": "More details",
       "saved": "Saved",
       "seeHistory": "View history",
-      "created": "Task created",
-      "commentsTitle": "Comments",
-      "createAndComment": "Create and comment",
-      "createAndCommentHint": "Posting this comment creates the task with the fields filled in."
+      "commentsTitle": "Comments"
     },
     "draft": {
-      "subtasksHint": "These steps will be added when the task is created.",
-      "depsHint": "Tick the project tasks that must finish before this one.",
       "depsSearch": "Search for a task in the project",
       "depsNone": "No open task in this project.",
       "depsReadOnly": "Your role does not let you set dependencies. They will show here once the task exists.",

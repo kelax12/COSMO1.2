@@ -21,7 +21,6 @@ import { useScrollVirtualizer } from '@/lib/hooks/use-scroll-virtualizer';
 import TeamTasksTableRow, { type TeamTasksRowHandlers } from './TeamTasksTableRow';
 import { marginRows, type TaskColumnId, type TaskTableLine } from './team-tasks-table.helpers';
 import type { TaskGroupLabel } from './task-group-labels';
-import type { TaskSortCriterion } from './task-filters';
 import { cardCell } from './task-row-styles';
 
 interface TeamTasksTableProps {
@@ -44,7 +43,6 @@ interface TeamTasksTableProps {
   onToggleGroup: (key: string) => void;
   /** Sans groupe (tri par nom ou durée), le tableau n'a pas de marge. */
   grouped: boolean;
-  sort: TaskSortCriterion;
 }
 
 const ROW_HEIGHT = { gap: 18, group: 58, task: 60 } as const;
@@ -52,7 +50,7 @@ const NO_STATUSES: ProjectStatus[] = [];
 
 const TeamTasksTable = ({
   lines, columns, projectById, memberById, categoryNameOf, statusesByProject, currentUserId, unreadCommentsByTask,
-  selectMode, selectedIds, blockedTaskIds, handlers, groupLabel, onToggleGroup, grouped, sort,
+  selectMode, selectedIds, blockedTaskIds, handlers, groupLabel, onToggleGroup, grouped,
 }: TeamTasksTableProps) => {
   const { t } = useT('org');
   const pf = useT('portfolio');
@@ -141,7 +139,6 @@ const TeamTasksTable = ({
                 margin={marginCell(row.lead)}
                 first={row.first}
                 last={row.last}
-                sort={sort}
                 task={task}
                 project={projectById.get(task.projectId)}
                 columns={columns}

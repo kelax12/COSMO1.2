@@ -465,7 +465,6 @@ const TeamTasksTab = ({ orgId, members, currentUserId, canEditDependencies, isAd
           groupLabel={groupLabel}
           onToggleGroup={toggleGroup}
           grouped={grouped}
-          sort={sortField}
         />
       )}
 

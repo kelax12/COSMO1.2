@@ -2,10 +2,10 @@
 // et, en création, les étapes et le premier commentaire. Chargé au premier
 // dépliage (cliquet de poids de la fiche).
 import type { ReactNode } from 'react';
-import { Minus, Plus } from 'lucide-react';
 import type { OrgMember } from '@/modules/organizations';
 import type { TeamTask } from '@/modules/team-projects';
 import { useT } from '@/i18n/useT';
+import TaskDetailRow from './TaskDetailRow';
 import TeamTaskDependenciesSection from './TeamTaskDependenciesSection';
 import { DraftDependenciesEditor, DraftSubtasksEditor } from './TeamTaskDraftSections';
 import TeamTaskListsField from './TeamTaskListsField';
@@ -18,35 +18,31 @@ export interface TeamTaskDraft {
   subtasks: string[];
   blockedBy: string[];
   blocks: string[];
+  /** Premier commentaire : publié avec la création. */
+  comment: string;
 }
 
 const TITLE = 'text-sm font-semibold text-[rgb(var(--color-text-primary))]';
-const STEP = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[rgb(var(--color-border))] text-[rgb(var(--color-text-primary))] hover:bg-[rgb(var(--color-hover))]';
 
+/** Un nombre de minutes, écrit comme le titre : sans cadre ni bouton. */
 const EstimatedTime = ({ value, onChange, readOnly }: { value: string; onChange: (v: string) => void; readOnly: boolean }) => {
   const { t } = useT('org');
-  const step = (delta: number) => onChange(String(Math.max(0, (Number(value) || 0) + delta)));
-  if (readOnly) {
-    return <p className="text-sm text-[rgb(var(--color-text-primary))]"><span className={TITLE}>{t('taskModal.estimatedTime')}</span> {value || t('popups.history.none')}</p>;
-  }
+  const label = t('taskModal.estimatedTime');
+  if (readOnly) return <TaskDetailRow label={label}><span className="text-sm">{value || t('popups.history.none')}</span></TaskDetailRow>;
   return (
-    <div>
-      <label htmlFor="team-task-time" className={`${TITLE} mb-2 block`}>{t('taskModal.estimatedTime')}</label>
-      <div className="flex max-w-72 gap-2">
-        <input
-          id="team-task-time"
-          type="number"
-          min={0}
-          max={100000}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={t('taskModal.timePlaceholder')}
-          className="h-11 min-w-0 flex-1 appearance-none bg-[rgb(var(--color-surface))] px-3 text-sm text-[rgb(var(--color-text-primary))]"
-        />
-        <button type="button" onClick={() => step(-5)} className={STEP} aria-label={t('taskModal.estimatedTimeDecrease')}><Minus size={18} aria-hidden="true" /></button>
-        <button type="button" onClick={() => step(5)} className={STEP} aria-label={t('taskModal.estimatedTimeIncrease')}><Plus size={18} aria-hidden="true" /></button>
-      </div>
-    </div>
+    <TaskDetailRow label={label} htmlFor="team-task-time">
+      <input
+        id="team-task-time"
+        type="number"
+        inputMode="numeric"
+        min={0}
+        max={100000}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={t('taskModal.timePlaceholder')}
+        className="no-input-chrome h-11 w-full bg-transparent p-0 placeholder:text-[rgb(var(--color-text-muted))] focus:outline-none text-sm font-medium text-[rgb(var(--color-text-primary))] [appearance:textfield] md:h-9 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+      />
+    </TaskDetailRow>
   );
 };
 
@@ -65,7 +61,7 @@ interface TeamTaskMoreDetailsProps {
   canEditDependencies: boolean;
   disclosure: TaskPropertyDisclosure;
   readOnly: boolean;
-  /** Création : « Créer et commenter ». */
+  /** Création : le premier commentaire. */
   children?: ReactNode;
 }
 
@@ -81,11 +77,10 @@ const TeamTaskMoreDetails = ({
           <DraftSubtasksEditor value={draft.subtasks} onChange={(subtasks) => onDraftChange({ subtasks })} />
         </section>
       )}
-      <EstimatedTime value={form.estimatedTime} onChange={set.estimatedTime} readOnly={readOnly} />
       <TeamTaskListsField orgId={orgId} value={listIds} onChange={onListIdsChange} readOnly={readOnly} />
       <TeamTaskValidationField members={members} task={liveTask} me={me} value={form.validatorId} onChange={set.validatorId} disclosure={disclosure} readOnly={readOnly} />
-      <section>
-        <h3 className={`${TITLE} mb-2`}>{t('projects.dependenciesTitle')}</h3>
+      <section aria-label={t('projects.dependenciesTitle')}>
+        <EstimatedTime value={form.estimatedTime} onChange={set.estimatedTime} readOnly={readOnly} />
         {liveTask
           ? <TeamTaskDependenciesSection task={liveTask} canEditDependencies={canEditDependencies} />
           : (
