@@ -9,7 +9,7 @@ const review: TeamTask = {
 };
 const ctx = { me: 'me', isAdmin: false, editAny: false };
 const sources: DecisionSources = {
-  me: 'me', myOpen: [], toValidate: [], deps: [], known: [], notifications: [], joinRequests: [],
+  me: 'me', toValidate: [], known: [], notifications: [], joinRequests: [],
 };
 
 describe('canDecideReview', () => {
