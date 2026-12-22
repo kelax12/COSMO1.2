@@ -1,0 +1,175 @@
+// @vitest-environment jsdom
+// Fiche de tâche d'équipe : le vrai composant et les vrais dépôts de démo.
+// Seule la session est simulée.
+import { describe, it, expect, vi, beforeAll, beforeEach } from 'vitest';
+import { screen, within, waitFor, fireEvent } from '@testing-library/react';
+import {
+  renderApp, setViewport, resetOrgWorld, warmDemoCaches, demoMembers, denyPermissions, lazyT,
+  session, fakeAuth, MEMBER_ID,
+} from '@/test/org-ui-harness';
+import type { OrgMember } from '@/modules/organizations';
+import type { TeamProject, TeamTask } from '@/modules/team-projects';
+
+vi.mock('@/modules/auth/AuthContext', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/modules/auth/AuthContext')>()),
+  useAuth: () => ({
+    ...fakeAuth(),
+    user: { id: session.userId, name: session.userId, email: `${session.userId}@cosmo.app` },
+  }),
+}));
+
+import TeamTaskModal from './TeamTaskModal';
+import { LocalStorageTeamProjectsRepository } from '@/modules/team-projects/local.repository';
+
+const org = lazyT('org');
+const ORG = 'org-demo-1';
+
+let members: OrgMember[] = [];
+let projects: TeamProject[] = [];
+let tasks: TeamTask[] = [];
+
+beforeAll(async () => {
+  await warmDemoCaches();
+});
+
+beforeEach(async () => {
+  resetOrgWorld();
+  setViewport('desktop');
+  members = await demoMembers();
+  const repo = new LocalStorageTeamProjectsRepository();
+  projects = await repo.getProjects(ORG);
+  tasks = await repo.getTasks(ORG);
+});
+
+const taskOf = (id: string) => tasks.find((x) => x.id === id) as TeamTask;
+
+const openTask = (task: TeamTask) => {
+  const onUpdate = vi.fn().mockResolvedValue(undefined);
+  const onDelete = vi.fn();
+  const onClose = vi.fn();
+  renderApp(<TeamTaskModal task={task} projects={projects} members={members} onUpdate={onUpdate} onDelete={onDelete} onClose={onClose} canEditDependencies />);
+  return { onUpdate, onDelete, onClose, dialog: screen.getByRole('dialog', { name: org.t('taskModal.editAria', { name: task.name }) }) };
+};
+
+const property = (dialog: HTMLElement, label: string) => within(dialog).getByRole('button', { name: new RegExp(`^${label}`) });
+const save = (dialog: HTMLElement) => within(dialog).queryByRole('button', { name: org.t('taskModal.save') });
+
+describe('TeamTaskModal, une tâche existante', () => {
+  it('au repos : ni onglet, ni liste native, ni bouton d’enregistrement', () => {
+    const { dialog } = openTask(taskOf('ttask-2'));
+    expect(within(dialog).queryByRole('tab')).toBeNull();
+    expect(dialog.querySelector('select')).toBeNull();
+    expect(save(dialog)).toBeNull();
+    expect(within(dialog).getByText(org.t('popups.task.saved'))).toBeTruthy();
+  });
+
+  it('change le statut sur place, puis l’écrit avec « Sauvegarder »', async () => {
+    const { dialog, onUpdate, onClose } = openTask(taskOf('ttask-2'));
+    const status = property(dialog, org.t('popups.task.status'));
+    fireEvent.click(status);
+    expect(status.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.click(within(within(dialog).getByRole('group', { name: org.t('popups.task.status') })).getByRole('button', { name: org.t('projects.statusReview') }));
+
+    // Replié, focus rendu à la valeur, et rien n'est encore écrit.
+    expect(status.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(status);
+    expect(onUpdate).not.toHaveBeenCalled();
+    expect(within(dialog).queryByText(org.t('popups.task.saved'))).toBeNull();
+
+    fireEvent.click(save(dialog)!);
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(onUpdate).toHaveBeenCalledWith('ttask-2', expect.objectContaining({ status: 'review' }));
+  });
+
+  it('le rond termine, et rend le statut d’avant quand on le touche à nouveau', () => {
+    const { dialog } = openTask(taskOf('ttask-2'));
+    fireEvent.click(within(dialog).getByRole('button', { name: org.t('projects.markComplete') }));
+    expect(save(dialog)).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole('button', { name: org.t('projects.markIncomplete') }));
+    expect(save(dialog)).toBeNull();
+  });
+
+  it('Échap replie d’abord le choix ouvert, puis ferme', () => {
+    const { dialog, onClose } = openTask(taskOf('ttask-2'));
+    const priority = property(dialog, org.t('taskModal.priority'));
+    fireEvent.click(priority);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(priority.getAttribute('aria-expanded')).toBe('false');
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('la tâche attendue s’ouvre par-dessus, sans perdre la saisie en cours', async () => {
+    const { dialog, onClose } = openTask(taskOf('ttask-2'));
+    fireEvent.change(within(dialog).getByLabelText(org.t('taskModal.name')), { target: { value: 'Header, version 2' } });
+    fireEvent.click(await within(dialog).findByRole('button', { name: taskOf('ttask-1').name }));
+    const awaited = screen.getByRole('dialog', { name: org.t('taskModal.editAria', { name: taskOf('ttask-1').name }) });
+
+    fireEvent.click(within(awaited).getByRole('button', { name: org.t('taskModal.closeForm') }));
+    expect(awaited.isConnected).toBe(false);
+    expect(onClose).not.toHaveBeenCalled();
+    expect((within(dialog).getByLabelText(org.t('taskModal.name')) as HTMLTextAreaElement).value).toBe('Header, version 2');
+  });
+
+  it('« Plus de détails » garde durée, listes, validation et dépendances', async () => {
+    const { dialog } = openTask(taskOf('ttask-2'));
+    fireEvent.click(within(dialog).getByRole('button', { name: new RegExp(`^${org.t('popups.task.moreDetails')}`) }));
+    expect(await within(dialog).findByLabelText(org.t('taskModal.estimatedTime'))).toBeTruthy();
+    expect(within(dialog).getByRole('checkbox', { name: org.t('taskModal.validation.required') })).toBeTruthy();
+    expect(await within(dialog).findByRole('button', { name: org.t('projects.addBlocker') })).toBeTruthy();
+  });
+
+  it('sans le droit de modifier : tout se lit, rien ne s’édite', async () => {
+    session.userId = MEMBER_ID;
+    await denyPermissions(MEMBER_ID, ['task.editAny']);
+    const task = tasks.find((x) => x.createdBy !== MEMBER_ID && !x.assigneeIds.includes(MEMBER_ID)) as TeamTask;
+    const { dialog } = openTask(task);
+
+    expect(await within(dialog).findByRole('note')).toBeTruthy();
+    expect(within(dialog).getByRole('heading', { name: task.name })).toBeTruthy();
+    expect(within(dialog).getByText(org.t('taskModal.priority'), { exact: false })).toBeTruthy();
+    expect(within(dialog).queryByRole('button', { name: new RegExp(`^${org.t('taskModal.priority')}`) })).toBeNull();
+    expect(within(dialog).queryByLabelText(org.t('taskModal.name'))).toBeNull();
+    expect(within(dialog).queryByText(org.t('popups.task.saved'))).toBeNull();
+    expect(save(dialog)).toBeNull();
+  });
+});
+
+describe('TeamTaskModal, une création', () => {
+  const openCreation = () => {
+    const onCreate = vi.fn().mockImplementation(async (input) => new LocalStorageTeamProjectsRepository().createTask(ORG, input));
+    const onClose = vi.fn();
+    renderApp(<TeamTaskModal isCreating requireProjectChoice projects={projects} members={members} onCreate={onCreate} onClose={onClose} />);
+    return { onCreate, onClose, dialog: screen.getByRole('dialog', { name: org.t('taskModal.newAria') }) };
+  };
+
+  it('sans projet : dit pourquoi et déplie le choix ; ensuite crée', async () => {
+    const { dialog, onCreate, onClose } = openCreation();
+    fireEvent.change(within(dialog).getByLabelText(org.t('taskModal.name')), { target: { value: 'Nouvelle' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: org.t('taskModal.create') }));
+    expect(within(dialog).getByRole('alert').textContent).toContain(org.t('taskModal.projectRequired'));
+    expect(onCreate).not.toHaveBeenCalled();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: projects[0].name }));
+    fireEvent.click(within(dialog).getByRole('button', { name: org.t('taskModal.create') }));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(onCreate).toHaveBeenCalledWith(expect.objectContaining({ name: 'Nouvelle', projectId: projects[0].id }));
+  });
+
+  it('« Créer et commenter » crée une fois, publie le commentaire et ne se dit pas modifiée', async () => {
+    const { dialog, onCreate, onClose } = openCreation();
+    fireEvent.change(within(dialog).getByLabelText(org.t('taskModal.name')), { target: { value: 'Avec commentaire' } });
+    fireEvent.click(property(dialog, org.t('taskModal.project').replace(/\W+$/, '')));
+    fireEvent.click(within(dialog).getByRole('button', { name: projects[0].name }));
+    fireEvent.click(within(dialog).getByRole('button', { name: org.t('popups.task.moreDetails') }));
+    fireEvent.change(await within(dialog).findByLabelText(org.t('comments.placeholder')), { target: { value: 'Bonjour' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: org.t('popups.task.createAndComment') }));
+
+    expect(await within(dialog).findByText('Bonjour')).toBeTruthy();
+    expect(onCreate).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
+    expect(within(dialog).getByText(org.t('popups.task.saved'))).toBeTruthy();
+    expect(save(dialog)).toBeNull();
+  });
+});

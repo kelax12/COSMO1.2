@@ -313,17 +313,12 @@
   "taskModal": {
     "newAria": "Nouvelle tâche d'équipe",
     "editAria": "Modifier la tâche {{name}}",
-    "new": "Nouvelle tâche d'équipe",
-    "edit": "Modifier la tâche",
     "unsaved": "Non sauvegardé",
     "name": "Nom de la tâche *",
     "description": "Description",
-    "descriptionPlaceholder": "Contexte, liens, critères d'acceptation…",
     "project": "Projet *",
-    "teamProject": "Projet d'équipe",
     "priority": "Priorité",
     "deadline": "Échéance",
-    "deadlinePlaceholder": "Sélectionner une date",
     "estimatedTime": "Temps estimé (min)",
     "estimatedTimeDecrease": "Diminuer de 5 minutes",
     "estimatedTimeIncrease": "Augmenter de 5 minutes",
@@ -334,7 +329,6 @@
     "subtasksTitle": "Sous-tâches",
     "subtasksAdd": "Ajouter une sous-tâche",
     "subtasksPlaceholder": "Que faut-il faire ?",
-    "subtasksEmpty": "Découpez cette tâche en étapes.",
     "subtasksDelete": "Supprimer « {{title}} »",
     "subtasksToggle": "Cocher « {{title}} »",
     "subtasksProgress": "{{done}} sur {{total}}",
@@ -596,7 +590,6 @@
   "comments": {
     "loading": "Chargement…",
     "placeholder": "Écrire un commentaire… (@ pour mentionner)",
-    "empty": "Aucun commentaire, lancez la discussion. Tapez « @ » pour mentionner un membre.",
     "loadError": "Impossible de charger les commentaires. Vérifiez votre connexion et réessayez.",
     "retry": "Réessayer",
     "deleteAria": "Supprimer ce commentaire",
@@ -847,13 +840,10 @@
   "popups": {
     "task": {
       "status": "Statut",
-      "noRights": "Vous n'avez pas les droits pour modifier cette tâche.",
-      "tabsAria": "Sections de la tâche",
-      "tabDetails": "Détails",
-      "tabAdvanced": "Avancé",
-      "tabSubtasks": "Sous-tâches",
-      "tabDependencies": "Dépendances",
-      "tabHistory": "Historique",
+      "assignee": "Responsable",
+      "moreDetails": "Plus de détails",
+      "saved": "Enregistré",
+      "seeHistory": "Voir l'historique",
       "created": "Tâche créée",
       "commentsTitle": "Commentaires",
       "createAndComment": "Créer et commenter",
@@ -865,7 +855,7 @@
       "depsSearch": "Chercher une tâche du projet",
       "depsNone": "Aucune tâche ouverte dans ce projet.",
       "depsReadOnly": "Votre rôle ne permet pas de régler les dépendances. Elles se liront ici une fois la tâche créée.",
-      "depsNeedProject": "Choisissez d'abord un projet dans l'onglet Détails."
+      "depsNeedProject": "Choisissez d'abord un projet."
     },
     "history": {
       "loading": "Chargement de l'historique…",

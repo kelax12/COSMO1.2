@@ -3,34 +3,31 @@ import { Check, Plus, Trash2 } from 'lucide-react';
 import {
   useTeamSubtasks, useCreateTeamSubtask, useUpdateTeamSubtask, useDeleteTeamSubtask,
 } from '@/modules/team-projects';
-import { subtaskProgress } from './team-projects.helpers';
 import { useT } from '@/i18n/useT';
 
 interface TeamSubtasksSectionProps {
   taskId: string;
+  /** Sans le droit de modifier la tâche : les étapes se lisent. */
+  readOnly: boolean;
 }
 
 /**
- * Checklist d'une tâche d'équipe (mig. 092).
+ * Checklist d'une tâche d'équipe (mig. 092), écrite tout de suite.
  *
  * Existe pour que « Refondre la page tarifs » puisse porter ses cinq étapes
- * sans créer cinq tâches parasites — celles-ci polluaient toutes les mesures :
- * la vélocité comptait cinq complétions pour un livrable, et la charge
- * d'équipe voyait cinq lignes là où il y a un seul travail.
+ * sans créer cinq tâches parasites, qui polluaient toutes les mesures : la
+ * vélocité comptait cinq complétions pour un livrable.
  */
-const TeamSubtasksSection = ({ taskId }: TeamSubtasksSectionProps) => {
+const TeamSubtasksSection = ({ taskId, readOnly }: TeamSubtasksSectionProps) => {
   const { t } = useT('org');
   const [draft, setDraft] = useState('');
+  const [adding, setAdding] = useState(false);
 
-  // C-40 — sans `isLoading`, l'ecran AFFIRME une absence qu'il ne connait pas
-  // encore : le premier rendu arrive avant la reponse, et la valeur par defaut
-  // `[]` est indistinguable d'un compte reellement vide.
-  const { data: subtasks = [], isLoading: loadingSubtasks } = useTeamSubtasks(taskId);
+  // C-40 : sans `isLoading`, le premier rendu AFFIRME une absence qu'il ne connaît pas encore.
+  const { data: subtasks = [], isLoading } = useTeamSubtasks(taskId);
   const createSubtask = useCreateTeamSubtask(taskId);
   const updateSubtask = useUpdateTeamSubtask(taskId);
   const deleteSubtask = useDeleteTeamSubtask(taskId);
-
-  const progress = subtaskProgress(subtasks);
   const doneCount = subtasks.filter((s) => s.completed).length;
 
   const submitDraft = () => {
@@ -42,118 +39,81 @@ const TeamSubtasksSection = ({ taskId }: TeamSubtasksSectionProps) => {
     setDraft('');
   };
 
+  if (isLoading || (readOnly && subtasks.length === 0)) return null;
+
   return (
-    <div>
-      <div className="flex items-center justify-between gap-2 mb-2">
-        <span className="block text-caption font-semibold uppercase tracking-wide text-[rgb(var(--color-text-secondary))]">
-          {t('taskModal.subtasksTitle')}
-        </span>
-        {progress !== null && (
-          <span className="text-xs text-[rgb(var(--color-text-muted))] tabular-nums">
+    <>
+      <h3 className="mb-1 text-sm font-semibold text-[rgb(var(--color-text-primary))]">
+        {t('taskModal.subtasksTitle')}
+        {subtasks.length > 0 && (
+          <span className="ml-2 text-label font-normal tabular-nums text-[rgb(var(--color-text-muted))]">
             {t('taskModal.subtasksProgress', { done: doneCount, total: subtasks.length })}
           </span>
         )}
-      </div>
+      </h3>
 
-      {progress !== null && (
-        <div
-          className="h-1 rounded-full bg-[rgb(var(--color-hover))] overflow-hidden mb-2"
-          role="progressbar"
-          aria-valuenow={progress}
-          aria-valuemin={0}
-          aria-valuemax={100}
-        >
-          <div
-            className="h-full rounded-full bg-emerald-500 transition-all"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
-      )}
-
-      {loadingSubtasks ? null : subtasks.length === 0 ? (
-        <p className="text-xs text-[rgb(var(--color-text-muted))] py-1">
-          {t('taskModal.subtasksEmpty')}
-        </p>
-      ) : (
-        <ul className="space-y-0.5 mb-2">
+      {subtasks.length > 0 && (
+        <ul>
           {subtasks.map((subtask) => (
-            <li
-              key={subtask.id}
-              className="flex items-center gap-2 py-1 px-1 rounded-lg hover:bg-[rgb(var(--color-hover))] transition-colors group"
-            >
+            <li key={subtask.id} className="group flex items-center rounded-lg hover:bg-[rgb(var(--color-hover))]">
               <button
                 type="button"
-                onClick={() =>
-                  updateSubtask.mutate({
-                    subtaskId: subtask.id,
-                    input: { completed: !subtask.completed },
-                  })
-                }
+                disabled={readOnly}
+                onClick={() => updateSubtask.mutate({ subtaskId: subtask.id, input: { completed: !subtask.completed } })}
                 aria-label={t('taskModal.subtasksToggle', { title: subtask.title })}
                 aria-pressed={subtask.completed}
-                className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors ${
-                  subtask.completed
-                    ? 'bg-emerald-500 border-emerald-500 text-white'
-                    : 'border-[rgb(var(--color-border))] hover:border-[rgb(var(--color-accent))]'
-                }`}
+                className="-ml-3 flex h-11 w-11 shrink-0 items-center justify-center md:h-9"
               >
-                {subtask.completed && <Check size={11} aria-hidden="true" />}
+                <span className={`flex h-[18px] w-[18px] items-center justify-center rounded-full border-2 ${subtask.completed ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-[rgb(var(--color-text-muted))]'}`}>
+                  {subtask.completed && <Check size={11} strokeWidth={3} aria-hidden="true" />}
+                </span>
               </button>
-              <span
-                className={`flex-1 min-w-0 text-sm truncate ${
-                  subtask.completed
-                    ? 'line-through text-[rgb(var(--color-text-muted))]'
-                    : 'text-[rgb(var(--color-text-primary))]'
-                }`}
-              >
+              <span className={`min-w-0 flex-1 break-words py-1.5 text-sm ${subtask.completed ? 'text-[rgb(var(--color-text-muted))] line-through' : 'text-[rgb(var(--color-text-primary))]'}`}>
                 {subtask.title}
               </span>
-              <button
-                type="button"
-                onClick={() => deleteSubtask.mutate(subtask.id)}
-                aria-label={t('taskModal.subtasksDelete', { title: subtask.title })}
-                // Toujours dans le DOM (pas de `hidden`) pour rester atteignable
-                // au clavier et au doigt, où il n'y a pas de survol.
-                className="w-6 h-6 rounded-md flex items-center justify-center shrink-0 text-[rgb(var(--color-text-muted))] opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:text-red-500 transition-opacity"
-              >
-                <Trash2 size={13} aria-hidden="true" />
-              </button>
+              {!readOnly && (
+                <button
+                  type="button"
+                  onClick={() => deleteSubtask.mutate(subtask.id)}
+                  aria-label={t('taskModal.subtasksDelete', { title: subtask.title })}
+                  // Visible au doigt, où il n'y a pas de survol ; discret à la souris, jamais retiré du DOM.
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[rgb(var(--color-text-muted))] hover:text-red-500 focus-visible:opacity-100 md:h-9 md:w-9 md:opacity-0 md:group-hover:opacity-100"
+                >
+                  <Trash2 size={14} aria-hidden="true" />
+                </button>
+              )}
             </li>
           ))}
         </ul>
       )}
 
-      {/* Même traitement que les autres champs du modal (bordé, rounded-xl) —
-          l'ancienne version était un texte nu sans bordure, visuellement
-          incohérente avec le reste de la tâche. */}
-      <div className="flex items-center gap-2 px-3 h-11 rounded-xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] focus-within:border-[rgb(var(--color-accent-solid))] transition-colors">
-        <Plus size={14} className="text-[rgb(var(--color-text-muted))] shrink-0" aria-hidden="true" />
+      {!readOnly && (adding ? (
         <input
           type="text"
+          autoFocus
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter') {
-              // Le modal parent valide sur Entrée : sans stopPropagation, ajouter
-              // une sous-tâche enregistrerait et fermerait la tâche entière.
-              e.preventDefault();
-              e.stopPropagation();
-              submitDraft();
-            }
+            if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
+            e.preventDefault();
+            submitDraft();
           }}
-          onBlur={submitDraft}
+          onBlur={() => { submitDraft(); setAdding(false); }}
           placeholder={t('taskModal.subtasksPlaceholder')}
           aria-label={t('taskModal.subtasksAdd')}
           maxLength={200}
-          // no-input-chrome : le style global `input { border !important }`
-          // (index.css) ajoute sa propre bordure par-dessus celle du
-          // conteneur ci-dessus — deux bordures pour un seul champ. Cette
-          // classe neutralise celle de l'input, le conteneur reste seul à en
-          // porter une (focus-within la colore déjà à l'activation).
-          className="no-input-chrome flex-1 min-w-0 bg-transparent text-sm text-[rgb(var(--color-text-primary))] placeholder:text-[rgb(var(--color-text-muted))] focus:outline-none"
+          className="h-11 w-full bg-[rgb(var(--color-surface))] px-3 text-sm text-[rgb(var(--color-text-primary))] md:h-10"
         />
-      </div>
-    </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setAdding(true)}
+          className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-label font-semibold text-[rgb(var(--color-accent))] hover:bg-[rgb(var(--color-hover))] md:min-h-9"
+        >
+          <Plus size={14} aria-hidden="true" /> {t('taskModal.subtasksAdd')}
+        </button>
+      ))}
+    </>
   );
 };
 

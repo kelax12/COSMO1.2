@@ -11,8 +11,7 @@ import { useT } from '@/i18n/useT';
 // Une sous-tâche et une dépendance référencent l'id de leur tâche : elles ne
 // s'écrivent qu'une fois la tâche créée. Ces deux éditeurs tiennent donc un
 // BROUILLON local, appliqué par `useApplyTeamTaskDraft` juste après la
-// création. Audit des popups : ces deux onglets n'existaient
-// qu'en édition, il fallait créer, fermer puis rouvrir la fiche.
+// création : sans eux, il faudrait créer, fermer puis rouvrir la fiche.
 // ═══════════════════════════════════════════════════════════════════
 
 const inputClass =
@@ -39,8 +38,8 @@ export const DraftSubtasksEditor = ({ value, onChange }: { value: string[]; onCh
               <button
                 type="button"
                 onClick={() => onChange(value.filter((_, idx) => idx !== i))}
-                aria-label={t('taskModal.subtasksDelete')}
-                className="w-8 h-8 rounded-md flex items-center justify-center text-[rgb(var(--color-text-muted))] hover:text-red-500 hover:bg-red-500/10 shrink-0"
+                aria-label={t('taskModal.subtasksDelete', { title })}
+                className="w-11 h-11 -my-2 -mr-2 rounded-md flex items-center justify-center text-[rgb(var(--color-text-muted))] hover:text-red-500 hover:bg-red-500/10 shrink-0"
               >
                 <Trash2 size={14} aria-hidden="true" />
               </button>
@@ -64,7 +63,7 @@ export const DraftSubtasksEditor = ({ value, onChange }: { value: string[]; onCh
           onClick={add}
           disabled={!draft.trim()}
           aria-label={t('taskModal.subtasksAdd')}
-          className="w-10 h-10 rounded-lg flex items-center justify-center bg-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-accent-solid-foreground))] disabled:opacity-40 shrink-0"
+          className="w-11 h-11 rounded-lg flex items-center justify-center border border-[rgb(var(--color-border))] text-[rgb(var(--color-text-primary))] hover:bg-[rgb(var(--color-hover))] disabled:opacity-40 shrink-0"
         >
           <Plus size={16} aria-hidden="true" />
         </button>
@@ -96,7 +95,7 @@ export const DraftDependenciesEditor = ({ orgId, projectId, value, onChange, blo
   const { t } = useT('org');
   const [query, setQuery] = useState('');
   const [adding, setAdding] = useState<DependencyDirection | null>(null);
-  // Monté avec l'onglet seulement : la lecture ne part pas à l'ouverture de la fiche.
+  // Monté avec « Plus de détails » seulement : la lecture ne part pas à l'ouverture de la fiche.
   const { data: tasks = [] } = useTeamTasks(canEdit && projectId ? orgId : undefined);
   const hasProject = !!projectId;
   const byId = useMemo(() => new Map(tasks.map((x) => [x.id, x])), [tasks]);

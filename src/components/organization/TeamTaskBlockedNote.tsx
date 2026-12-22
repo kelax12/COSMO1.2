@@ -1,25 +1,18 @@
 import { useMemo } from 'react';
-import { AlertTriangle } from 'lucide-react';
 import { useTeamTaskDependencies, useTeamTasks, type TeamTask } from '@/modules/team-projects';
 import { useT } from '@/i18n/useT';
-import { TAP_AREA_44_Y } from '@/components/mobile/tap-area';
 
 interface Props {
   task: TeamTask;
-  /** Ouvre l'onglet Dépendances, où vivent le détail et l'ajout. */
-  onOpen: () => void;
+  /** Ouvre la tâche attendue, par-dessus celle-ci. */
+  onOpen: (task: TeamTask) => void;
 }
 
 /**
- * Alerte de blocage, en tête de l'onglet Détails d'une tâche d'équipe.
+ * Ce que la tâche attend, en tête de la fiche.
  *
- * 🔴 Elle vivait dans l'en-tête de la section Dépendances, « visible section
- * repliée : c'est l'information qui change la décision de démarrer, elle ne
- * doit pas se mériter ». L'audit des popups (f3a49583) a rangé
- * la section dans son propre onglet : l'alerte n'apparaissait plus qu'une fois
- * l'onglet ouvert, c'est-à-dire exactement quand on n'en a plus besoin.
- * Le parcours `demo-entreprise-dependencies` l'a vu ; aucun test unitaire ne
- * le pouvait.
+ * 🔴 Toujours visible, jamais dans « Plus de détails » : c'est l'information qui
+ * change la décision de démarrer, elle ne doit pas se mériter.
  */
 const TeamTaskBlockedNote = ({ task, onOpen }: Props) => {
   const { tp } = useT('org');
@@ -27,20 +20,23 @@ const TeamTaskBlockedNote = ({ task, onOpen }: Props) => {
   const { data: dependencies = [] } = useTeamTaskDependencies(task.orgId);
 
   const unfinished = useMemo(() => {
-    const done = new Map(allTasks.map((x) => [x.id, x.completed]));
-    return dependencies.filter((d) => d.taskId === task.id && done.get(d.dependsOnId) === false).length;
+    const open = new Map(allTasks.filter((x) => !x.completed).map((x) => [x.id, x]));
+    return dependencies
+      .filter((d) => d.taskId === task.id)
+      .map((d) => open.get(d.dependsOnId))
+      .filter((x): x is TeamTask => !!x);
   }, [allTasks, dependencies, task.id]);
 
-  if (unfinished === 0) return null;
+  if (unfinished.length === 0) return null;
   return (
-    <button
-      type="button"
-      onClick={onOpen}
-      className={`mb-4 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-600 dark:text-amber-400 hover:underline ${TAP_AREA_44_Y}`}
-    >
-      <AlertTriangle size={13} aria-hidden="true" />
-      {tp('projects.blockedWarning', unfinished)}
-    </button>
+    <div className="rounded-xl bg-orange-50 px-3 py-1 text-label text-orange-800 dark:bg-orange-500/10 dark:text-orange-300">
+      <span className="mr-2">{tp('projects.blockedWarning', unfinished.length)}</span>
+      {unfinished.map((x) => (
+        <button key={x.id} type="button" onClick={() => onOpen(x)} className="mr-3 inline-flex min-h-11 items-center text-left font-semibold underline-offset-2 hover:underline md:min-h-8">
+          {x.name}
+        </button>
+      ))}
+    </div>
   );
 };
 
