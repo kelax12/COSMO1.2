@@ -55,6 +55,8 @@
     "cannot_restrict_owner": "The company owner's access cannot be suspended: transfer ownership first.",
     "invalid_target": "The person chosen to take over this work is not in the company.",
     "absence_overlap": "An absence is already planned on these dates.",
+    "absence_changed": "This absence changed in the meantime. Open it again to start from its current dates.",
+    "absence_target_blind": "The person you chose cannot see this project. Choose someone else.",
     "absence_stale_item": "An item changed in the meantime. The list is up to date: check it and confirm again.",
     "invalid_mode": "Unknown departure mode.",
     "member_not_found": "This person is no longer in the company.",

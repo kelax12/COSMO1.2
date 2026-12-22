@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { OrgMember } from '@/modules/organizations/types';
 import type { TeamProject, TeamTask } from '@/modules/team-projects';
-import { initialChoices, rankReplacements, suggestReplacement, type ReplacementContext } from './replacement';
+import { initialChoices, rankReplacements, seesProject, suggestReplacement, type ReplacementContext } from './replacement';
 import type { CoverItem } from './types';
 
 const member = (userId: string, extra: Partial<OrgMember> = {}): OrgMember => ({
@@ -66,6 +66,28 @@ describe('suggestReplacement', () => {
 
   it('égalité : ordre alphabétique', () => {
     expect(rankReplacements(item(), ctx({ openCounts: new Map() })).map((m) => m.userId)).toEqual(['b', 'c']);
+  });
+});
+
+describe('seesProject', () => {
+  const projects = [{ id: 'p', teamId: 'eq2', ownerId: 'b' } as TeamProject];
+  const sees = (userId: string, extra: Partial<ReplacementContext> = {}) => {
+    const c = ctx({ projects, ...extra });
+    return seesProject(c, c.members.find((m) => m.userId === userId) ?? member(userId), 'p');
+  };
+
+  it('être responsable n’ouvre pas la lecture ; administrateur ou membre du projet, si', () => {
+    expect(sees('b')).toBe(false);
+    expect(sees('b', { members: [member('b', { role: 'admin' })] })).toBe(true);
+    const projectMembers = [{ projectId: 'p', userId: 'b', role: 'viewer' } as ReplacementContext['projectMembers'][number]];
+    expect(sees('b', { projectMembers })).toBe(true);
+  });
+
+  it('encadrer, à tout niveau, une personne de l’équipe ouvre la lecture', () => {
+    const members = [member('b'), member('c', { managerId: 'b' }), member('d', { managerId: 'c' })];
+    const teamMembers = inTeam('eq2', 'd');
+    expect(sees('b', { members, teamMembers })).toBe(true);
+    expect(sees('d', { members, teamMembers: inTeam('eq2', 'b') })).toBe(false);
   });
 });
 

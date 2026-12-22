@@ -36,13 +36,26 @@ const teamsOf = (ctx: ReplacementContext, userId: string): Set<string> =>
 export const referenceDay = (item: CoverItem, startDay: string): string =>
   item.day < startDay ? startDay : item.day;
 
-/** Miroir de `my_team_project_ids`, sans la branche hiérarchique (dormante). */
-function seesProject(ctx: ReplacementContext, member: OrgMember, projectId: string): boolean {
+/** La personne et tous ceux qu'elle encadre, à tout niveau. */
+function withSubtree(members: OrgMember[], userId: string): Set<string> {
+  const out = new Set([userId]);
+  for (const id of out) for (const m of members) if (m.managerId === id) out.add(m.userId);
+  return out;
+}
+
+/** Miroir de `my_team_project_ids`, et du contrôle de `save_org_absence` (mig. 275). */
+export function seesProject(
+  ctx: Pick<ReplacementContext, 'members' | 'teamMembers' | 'projects' | 'projectMembers' | 'projectTeams'>,
+  member: OrgMember,
+  projectId: string,
+): boolean {
   const project = ctx.projects.find((p) => p.id === projectId);
   if (!project) return false;
   if (member.role === 'admin' || !project.teamId) return true;
   if (ctx.projectMembers.some((m) => m.projectId === projectId && m.userId === member.userId)) return true;
-  const teams = teamsOf(ctx, member.userId);
+  // Encadrer quelqu'un ouvre la lecture des projets de ses équipes.
+  const people = withSubtree(ctx.members, member.userId);
+  const teams = new Set(ctx.teamMembers.filter((m) => people.has(m.userId)).map((m) => m.teamId));
   return teams.has(project.teamId) || ctx.projectTeams.some((t) => t.projectId === projectId && teams.has(t.teamId));
 }
 

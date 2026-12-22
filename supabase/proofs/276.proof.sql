@@ -33,11 +33,12 @@ BEGIN
 --
 -- Un trigger ne peut pas être DEFINER (checklist, règle 10) : il reste INVOKER
 -- et appelle `notify_project_assigned`, qui relit le projet en base. 🔴 Cette
--- fonction est appelable en RPC : elle ne prend aucun destinataire, exige le
--- droit de changer le responsable, et n'écrit pas deux fois la même
--- notification non lue. Elle ne donne donc rien de plus que ce droit.
+-- fonction est donc exécutable par `authenticated` : hors trigger, elle ne fait
+-- rien (`pg_trigger_depth()`, règle W-3, comme la mig. 207).
+-- Pas de `meta.name` : le nom se relit selon les droits du destinataire.
 --
--- Ordre : après 275 ; avant ou après le client (type inconnu ignoré). Idempotente.
+-- Ordre : après 275, et après le client qui porte le libellé de
+-- `project_assigned` (sans lui, l'écran affiche un texte vague). Idempotente.
 
 ALTER TABLE public.org_notifications
   DROP CONSTRAINT IF EXISTS org_notifications_kind_check;
@@ -58,9 +59,12 @@ AS $function$
 DECLARE
   v_actor uuid := (SELECT auth.uid());
 BEGIN
-  INSERT INTO public.org_notifications (org_id, user_id, actor_id, kind, project_id, meta)
-  SELECT p.org_id, p.owner_id, v_actor, 'project_assigned', p.id,
-         jsonb_build_object('name', left(p.name, 120))
+  -- Hors trigger : rien. Pas d'erreur non plus (aucun oracle).
+  IF pg_trigger_depth() = 0 THEN
+    RETURN;
+  END IF;
+  INSERT INTO public.org_notifications (org_id, user_id, actor_id, kind, project_id)
+  SELECT p.org_id, p.owner_id, v_actor, 'project_assigned', p.id
     FROM public.team_projects p
     JOIN public.organization_members m ON m.org_id = p.org_id AND m.user_id = p.owner_id
    WHERE p.id = p_project
@@ -121,14 +125,15 @@ $mig$;
   UPDATE public.team_projects SET owner_id = C WHERE id = P1;
   UPDATE public.team_projects SET owner_id = C WHERE id = P2;
   UPDATE public.team_projects SET name = 'P1 bis' WHERE id = P1;
-  -- Appel direct : pas de doublon tant que la première n'est pas lue.
-  PERFORM public.notify_project_assigned(P1);
+  -- Reprendre puis rendre : pas de doublon tant que la première n'est pas lue.
+  UPDATE public.team_projects SET owner_id = B WHERE id = P1;
+  UPDATE public.team_projects SET owner_id = C WHERE id = P1;
   EXECUTE 'RESET ROLE';
-  SELECT count(*) INTO n FROM public.org_notifications WHERE org_id = O AND kind = 'project_assigned';
+  SELECT count(*) INTO n FROM public.org_notifications WHERE org_id = O AND kind = 'project_assigned' AND user_id = C;
   IF n = 1 AND EXISTS (SELECT 1 FROM public.org_notifications
       WHERE org_id = O AND user_id = C AND actor_id = A AND project_id = P1 AND kind = 'project_assigned'
-        AND meta = jsonb_build_object('name', 'P1'))
-  THEN res := res || 'ok 01 nouveau responsable prevenu une fois, sans modele ni doublon'::text;
+        AND meta IS NULL)
+  THEN res := res || 'ok 01 nouveau responsable prevenu une fois, sans modele, doublon ni nom'::text;
   ELSE ko := ko+1; res := res || ('ECHEC 01 notifications=' || n); END IF;
 
   EXECUTE 'SET LOCAL ROLE authenticated';
@@ -139,15 +144,16 @@ $mig$;
   IF n = 0 THEN res := res || 'ok 02 ni soi-meme ni un suspendu'::text;
   ELSE ko := ko+1; res := res || ('ECHEC 02 ' || n); END IF;
 
-  -- 03 · un membre sans `project.edit` ne déclenche rien par la RPC
+  -- 03 · appel direct par l'administrateur, sans notification en attente :
+  -- sans la garde `pg_trigger_depth()`, C serait prévenu.
   UPDATE public.team_projects SET owner_id = C WHERE id = P1;
   DELETE FROM public.org_notifications WHERE org_id = O;
   EXECUTE 'SET LOCAL ROLE authenticated';
-  PERFORM set_config('request.jwt.claim.sub', B::text, true);
+  PERFORM set_config('request.jwt.claim.sub', A::text, true);
   PERFORM public.notify_project_assigned(P1);
   EXECUTE 'RESET ROLE';
   SELECT count(*) INTO n FROM public.org_notifications WHERE org_id = O;
-  IF n = 0 THEN res := res || 'ok 03 RPC sans droit : rien'::text;
+  IF n = 0 THEN res := res || 'ok 03 appel direct : rien'::text;
   ELSE ko := ko+1; res := res || ('ECHEC 03 ' || n); END IF;
 
   IF NOT has_function_privilege('anon', 'public.notify_project_assigned(uuid)', 'EXECUTE')

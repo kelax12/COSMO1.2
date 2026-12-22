@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { teamProjectKeys } from '@/modules/team-projects/constants';
 import { getTeamProjectsRepository } from '@/lib/repository.factory';
 import { todayKeyInTz } from '@/lib/timezone';
+import { ApiError } from '@/lib/normalizeApiError';
 import { toast } from '@/lib/toast';
 import { translator } from '@/i18n/useT';
 import { orgAbsenceKeys } from './constants';
@@ -33,17 +34,21 @@ export const useOpenTaskCounts = (orgId: string) =>
     staleTime: 1000 * 30,
   });
 
+/**
+ * L'absence ouverte n'est plus celle de la base : revalider échouerait toujours.
+ * L'écran se ferme, et se rouvre sur les dates relues.
+ */
+export const isAbsenceOutdated = (error: unknown): boolean =>
+  error instanceof ApiError && (error.code === 'absence_changed' || error.code === 'not_found');
+
 export const useSaveAbsence = (orgId: string) => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: SaveAbsenceInput) => getOrgAbsencesRepository().saveAbsence(orgId, input),
-    onSuccess: (_id, input) => {
-      if (input.changes.length === 0) return;
-      queryClient.invalidateQueries({ queryKey: teamProjectKeys.projects(orgId) });
-    },
     onError: (error: Error) => toast.error(translator('orgAdmin').t('lot9Absences.saveFailed', { message: error.message })),
-    // Un refus « déjà changé » relit aussi les tâches : la fenêtre se met à jour.
-    onSettled: () => {
+    // Un refus « déjà changé » relit aussi tâches et projets : la fenêtre se met à jour.
+    onSettled: (_id, _error, input) => {
+      if (input.changes.length > 0) queryClient.invalidateQueries({ queryKey: teamProjectKeys.projects(orgId) });
       queryClient.invalidateQueries({ queryKey: orgAbsenceKeys.all });
       queryClient.invalidateQueries({ queryKey: teamProjectKeys.tasks(orgId) });
     },

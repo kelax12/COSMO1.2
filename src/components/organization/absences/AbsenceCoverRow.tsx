@@ -1,7 +1,7 @@
 import { useId, useState, type ReactNode } from 'react';
 import { CalendarClock, Check, ChevronDown, Minus, Send, UserSearch } from 'lucide-react';
 import { isMemberActive, type OrgMember } from '@/modules/organizations';
-import { firstWorkDayAfter, rankReplacements, type CoverChoice, type CoverItem, type ReplacementContext } from '@/modules/org-absences';
+import { firstWorkDayAfter, rankReplacements, seesProject, type CoverChoice, type CoverItem, type ReplacementContext } from '@/modules/org-absences';
 import MemberAvatar from '../MemberAvatar';
 import MemberPickList from '../MemberPickList';
 import { useT } from '@/i18n/useT';
@@ -57,7 +57,8 @@ const CoverOptions = ({ item, choice, chosen, context, postponeLabel, onChoose }
   const short = rankReplacements(item, context).slice(0, SHORT_LIST);
   if (chosen && !short.some((m) => m.userId === chosen.userId)) short.unshift(chosen);
   const anyone = context.members.filter((m) => m.userId !== context.absentId && isMemberActive(m)
-    && !item.others.includes(m.userId) && (item.kind === 'project' || context.canAssign(m.userId)));
+    && !item.others.includes(m.userId) && (item.kind === 'project' || context.canAssign(m.userId))
+    && seesProject(context, m, item.projectId));
 
   return (
     <>

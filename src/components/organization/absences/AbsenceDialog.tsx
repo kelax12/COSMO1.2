@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { OrgMember } from '@/modules/organizations';
 import {
-  isValidPeriod, overlaps, useDeleteAbsence, useOrgAbsences, useSaveAbsence, type OrgAbsence, type Period,
+  isAbsenceOutdated, isValidPeriod, overlaps, useDeleteAbsence, useOrgAbsences, useSaveAbsence, type OrgAbsence, type Period,
 } from '@/modules/org-absences';
 import { DatePicker } from '@/components/ui/date-picker';
 import { todayKeyInTz } from '@/lib/timezone';
@@ -95,10 +95,13 @@ const AbsenceDialog = ({ member, isMe, onCover, onClose }: AbsenceDialogProps) =
     }
     save.mutate(
       {
-        id: editing?.id, userId: member.userId, ...period, changes: [],
+        saved: editing, userId: member.userId, ...period, changes: [],
         requestCover: !!editing?.coverRequestedAt && !cover.isAdmin,
       },
-      { onSuccess: () => { toast.success(ta('lot9Absences.saved')); onClose(); } },
+      {
+        onSuccess: () => { toast.success(ta('lot9Absences.saved')); onClose(); },
+        onError: (error) => { if (isAbsenceOutdated(error)) edit(); },
+      },
     );
   };
 

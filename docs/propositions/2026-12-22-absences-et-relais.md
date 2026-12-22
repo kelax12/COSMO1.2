@@ -107,12 +107,14 @@ CREATE TABLE public.org_absences (
 
 ### RPC `save_org_absence`
 
-`save_org_absence(p_org, p_user, p_start, p_end, p_absence, p_changes jsonb, p_request_cover boolean)` : enregistre l'absence **et** les relais en une transaction.
+`save_org_absence(p_org, p_user, p_start, p_end, p_absence, p_changes jsonb, p_request_cover boolean, p_expected_start, p_expected_end, p_expected_request)` : enregistre l'absence **et** les relais en une transaction.
 
 - 🔴 `SECURITY INVOKER`, comme `create_team_project_with_tasks` : les policies et triggers existants restent les seuls juges (`team_tasks_update`, `enforce_team_task_assign_scope`, `enforce_team_project_edit_scope`). Aucun droit réécrit, donc aucun droit élargi.
 - 🔴 Sous RLS, un UPDATE refusé touche 0 ligne sans erreur : la fonction vérifie `ROW_COUNT` et lève `not_allowed`. Tout est alors annulé, absence comprise.
 - Réassigner une tâche retire l'absent et ajoute le remplaçant ; les autres assignés restent. Reporter ne change que l'échéance, qui doit être après `p_end`. Projet : `owner_id` seul.
-- Élément terminé, supprimé ou réassigné entre-temps : `absence_stale_item`, rien n'est écrit, la fenêtre recharge.
+- Modification : les dates et la demande lues à l'ouverture (`p_expected_*`) sont comparées à l'écriture. Un écart : `absence_changed`, rien n'est écrit, la fenêtre se ferme et se rouvre sur les dates à jour.
+- Élément terminé, supprimé, réassigné, ou dont l'échéance n'entre plus dans l'absence (sauf retard) : `absence_stale_item`, rien n'est écrit, la fenêtre recharge. La ligne est verrouillée avant d'être jugée.
+- Remplaçant qui ne voit pas le projet : `absence_target_blind`. « Une autre personne » ne le liste pas.
 - Absence qui chevauche une autre de la même personne : refusée avec un message clair. 200 changements au plus.
 - `REVOKE` pour `PUBLIC` et `anon`, `GRANT EXECUTE` à `authenticated`.
 

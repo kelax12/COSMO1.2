@@ -42,9 +42,20 @@ describe('SupabaseOrgAbsencesRepository', () => {
       args: {
         p_org: 'o', p_user: 'u', p_start: '2027-01-04', p_end: '2027-01-08',
         p_absence: null, p_changes: changes, p_request_cover: true,
+        p_expected_start: null, p_expected_end: null, p_expected_request: null,
       },
     }]);
     expect(supabaseMock.queries).toEqual([]);
+  });
+
+  it('modification : envoie l’absence telle que lue, la demande au caractère près', async () => {
+    supabaseMock.queueRpc('save_org_absence', { data: 'a' });
+    const saved = { id: 'a', startDay: '2027-01-04', endDay: '2027-01-06', coverRequestedAt: '2026-12-22T10:00:00.123456+00:00' };
+    await repo.saveAbsence('o', { ...input, saved });
+    expect(supabaseMock.rpcCalls[0].args).toMatchObject({
+      p_absence: 'a', p_end: '2027-01-08',
+      p_expected_start: '2027-01-04', p_expected_end: '2027-01-06', p_expected_request: saved.coverRequestedAt,
+    });
   });
 
   it('un refus métier garde son code', async () => {
@@ -53,12 +64,23 @@ describe('SupabaseOrgAbsencesRepository', () => {
   });
 
   it('supprime par identifiant et propage les erreurs', async () => {
-    supabaseMock.queueTable('org_absences', { data: null });
+    supabaseMock.queueTable('org_absences', { data: [{ id: 'a' }] });
     await repo.deleteAbsence('a');
+    expect(supabaseMock.queries).toHaveLength(1);
+    expect(supabaseMock.queries[0].calls).toContainEqual({ method: 'select', args: ['id'] });
     expect(supabaseMock.queries[0].calls).toContainEqual({ method: 'eq', args: ['id', 'a'] });
     supabaseMock.queueTable('org_absences', { error: DB_ERROR });
     await expect(repo.deleteAbsence('a')).rejects.toMatchObject({ code: '42P01' });
     supabaseMock.queueTable('org_absences', { error: DB_ERROR });
     await expect(repo.getAbsences('o')).rejects.toMatchObject({ code: '42P01' });
+  });
+
+  it('0 ligne supprimée n’est jamais un succès : refusée, ou déjà partie', async () => {
+    supabaseMock.queueTable('org_absences', { data: [] });
+    supabaseMock.queueTable('org_absences', { data: [{ id: 'a' }] });
+    await expect(repo.deleteAbsence('a')).rejects.toMatchObject({ code: 'not_allowed' });
+    supabaseMock.queueTable('org_absences', { data: [] });
+    supabaseMock.queueTable('org_absences', { data: [] });
+    await expect(repo.deleteAbsence('a')).rejects.toMatchObject({ code: 'not_found' });
   });
 });

@@ -9,6 +9,6 @@ export interface IOrgAbsencesRepository {
   getMyAbsences(): Promise<OrgAbsence[]>;
   /** Absence et relais, tout ou rien. Rend l'identifiant de l'absence. */
   saveAbsence(orgId: string, input: SaveAbsenceInput): Promise<string>;
-  /** Ne défait aucun relais déjà enregistré. */
+  /** Ne défait aucun relais déjà enregistré. Lève si rien n'est supprimé. */
   deleteAbsence(absenceId: string): Promise<void>;
 }

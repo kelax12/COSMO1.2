@@ -10,11 +10,12 @@
 --
 -- Un trigger ne peut pas être DEFINER (checklist, règle 10) : il reste INVOKER
 -- et appelle `notify_project_assigned`, qui relit le projet en base. 🔴 Cette
--- fonction est appelable en RPC : elle ne prend aucun destinataire, exige le
--- droit de changer le responsable, et n'écrit pas deux fois la même
--- notification non lue. Elle ne donne donc rien de plus que ce droit.
+-- fonction est donc exécutable par `authenticated` : hors trigger, elle ne fait
+-- rien (`pg_trigger_depth()`, règle W-3, comme la mig. 207).
+-- Pas de `meta.name` : le nom se relit selon les droits du destinataire.
 --
--- Ordre : après 275 ; avant ou après le client (type inconnu ignoré). Idempotente.
+-- Ordre : après 275, et après le client qui porte le libellé de
+-- `project_assigned` (sans lui, l'écran affiche un texte vague). Idempotente.
 
 ALTER TABLE public.org_notifications
   DROP CONSTRAINT IF EXISTS org_notifications_kind_check;
@@ -35,9 +36,12 @@ AS $function$
 DECLARE
   v_actor uuid := (SELECT auth.uid());
 BEGIN
-  INSERT INTO public.org_notifications (org_id, user_id, actor_id, kind, project_id, meta)
-  SELECT p.org_id, p.owner_id, v_actor, 'project_assigned', p.id,
-         jsonb_build_object('name', left(p.name, 120))
+  -- Hors trigger : rien. Pas d'erreur non plus (aucun oracle).
+  IF pg_trigger_depth() = 0 THEN
+    RETURN;
+  END IF;
+  INSERT INTO public.org_notifications (org_id, user_id, actor_id, kind, project_id)
+  SELECT p.org_id, p.owner_id, v_actor, 'project_assigned', p.id
     FROM public.team_projects p
     JOIN public.organization_members m ON m.org_id = p.org_id AND m.user_id = p.owner_id
    WHERE p.id = p_project

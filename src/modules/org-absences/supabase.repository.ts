@@ -3,7 +3,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 import { requireCurrentUserId } from '@/lib/auth-user';
-import { normalizeApiError } from '@/lib/normalizeApiError';
+import { makeApiError, normalizeApiError } from '@/lib/normalizeApiError';
 import type { IOrgAbsencesRepository } from './repository';
 import type { OrgAbsence, SaveAbsenceInput } from './types';
 
@@ -56,16 +56,24 @@ export class SupabaseOrgAbsencesRepository implements IOrgAbsencesRepository {
       p_user: input.userId,
       p_start: input.startDay,
       p_end: input.endDay,
-      p_absence: input.id ?? null,
+      p_absence: input.saved?.id ?? null,
       p_changes: input.changes,
       p_request_cover: input.requestCover,
+      p_expected_start: input.saved?.startDay ?? null,
+      p_expected_end: input.saved?.endDay ?? null,
+      p_expected_request: input.saved?.coverRequestedAt ?? null,
     });
     if (error) throw normalizeApiError(error);
     return data as string;
   }
 
   async deleteAbsence(absenceId: string): Promise<void> {
-    const { error } = await client().from('org_absences').delete().eq('id', absenceId);
+    const { data, error } = await client().from('org_absences').delete().eq('id', absenceId).select('id');
     if (error) throw normalizeApiError(error);
+    if (data && data.length > 0) return;
+    // Refusée par la RLS ou déjà supprimée : 0 ligne et aucune erreur dans les deux cas.
+    const { data: left, error: readError } = await client().from('org_absences').select('id').eq('id', absenceId);
+    if (readError) throw normalizeApiError(readError);
+    throw makeApiError(left && left.length > 0 ? 'not_allowed' : 'not_found');
   }
 }

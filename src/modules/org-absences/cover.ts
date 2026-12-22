@@ -39,6 +39,13 @@ export function firstWorkDayAfter(endDay: string, workDays: number[]): string {
   return addDaysToKey(endDay, 1);
 }
 
+/** Une tâche à couvrir est due pendant l'absence, ou déjà en retard. */
+export const taskNeedsCover = (day: string, period: Period, today: string): boolean =>
+  !!day && (day < today || inside(day, period));
+
+/** Un projet à couvrir finit pendant l'absence. */
+export const projectNeedsCover = (day: string, period: Period): boolean => !!day && inside(day, period);
+
 interface CoverInput extends Period {
   userId: string;
   tasks: TeamTask[];
@@ -59,9 +66,9 @@ export function coverItems({ userId, tasks, projects, today, previous, startDay,
 
   for (const t of tasks) {
     const day = deadlineDayKey(t.deadline);
-    if (!day || t.completed || !active.has(t.projectId) || !t.assigneeIds.includes(userId)) continue;
+    if (t.completed || !active.has(t.projectId) || !t.assigneeIds.includes(userId)) continue;
     const overdue = day < today;
-    if (!overdue && !inside(day, period)) continue;
+    if (!taskNeedsCover(day, period, today)) continue;
     if (previous && (overdue || inside(day, previous))) continue;
     out.push({
       key: `task:${t.id}`, kind: 'task', id: t.id, name: t.name, projectId: t.projectId, day, overdue,
@@ -70,7 +77,7 @@ export function coverItems({ userId, tasks, projects, today, previous, startDay,
   }
   for (const p of projects) {
     const day = p.dueDate ?? '';
-    if (p.ownerId !== userId || !active.has(p.id) || p.status === 'done' || !day || !inside(day, period)) continue;
+    if (p.ownerId !== userId || !active.has(p.id) || p.status === 'done' || !projectNeedsCover(day, period)) continue;
     if (previous && inside(day, previous)) continue;
     out.push({
       key: `project:${p.id}`, kind: 'project', id: p.id, name: p.name, projectId: p.id, day,

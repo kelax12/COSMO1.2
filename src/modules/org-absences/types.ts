@@ -17,8 +17,11 @@ export type CoverChange =
   | { kind: 'task'; id: string; action: 'postpone'; day: string };
 
 export interface SaveAbsenceInput {
-  /** Absente : création. */
-  id?: string;
+  /**
+   * L'absence telle que lue à l'ouverture de la fenêtre ; absente : création.
+   * Si elle a changé depuis, l'écriture est refusée (`absence_changed`).
+   */
+  saved?: Pick<OrgAbsence, 'id' | 'startDay' | 'endDay' | 'coverRequestedAt'>;
   userId: string;
   startDay: string;
   endDay: string;

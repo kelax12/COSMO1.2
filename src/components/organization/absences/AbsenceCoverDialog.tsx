@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
-  firstWorkDayAfter, initialChoices, useSaveAbsence, type CoverChange, type CoverChoice, type CoverItem, type OrgAbsence, type Period,
+  firstWorkDayAfter, initialChoices, isAbsenceOutdated, useSaveAbsence, type CoverChange, type CoverChoice, type CoverItem, type OrgAbsence, type Period,
 } from '@/modules/org-absences';
 import { toast } from '@/lib/toast';
 import { useT } from '@/i18n/useT';
@@ -53,7 +53,7 @@ const CoverForm = ({ orgId, userId, period, saved, onClose, cover }: AbsenceCove
     const backOn = firstWorkDayAfter(period.endDay, cover.workDays);
     save.mutate(
       {
-        id: saved?.id, userId, startDay: period.startDay, endDay: period.endDay,
+        saved, userId, startDay: period.startDay, endDay: period.endDay,
         changes: items.flatMap((i) => toChange(i, choiceOf(i), backOn)),
         requestCover: requests || (pending && !cover.isAdmin),
       },
@@ -62,6 +62,7 @@ const CoverForm = ({ orgId, userId, period, saved, onClose, cover }: AbsenceCove
           toast.success(ta(requests ? 'lot9Absences.savedRequest' : 'lot9Absences.saved'));
           onClose();
         },
+        onError: (error) => { if (isAbsenceOutdated(error)) onClose(); },
       },
     );
   };

@@ -32,10 +32,23 @@ export function orgAbsencesContract(
       const id = await save('2031-01-06', '2031-01-06', { requestCover: true });
       expect(await find(id)).toMatchObject({ startDay: '2031-01-06', endDay: '2031-01-06', userId: ctx.userId });
       expect((await find(id))?.coverRequestedAt).toBeTruthy();
-      expect(await save('2031-01-06', '2031-01-10', { id })).toBe(id);
+      expect(await save('2031-01-06', '2031-01-10', { saved: await find(id) })).toBe(id);
       expect(await find(id)).toMatchObject({ endDay: '2031-01-10', coverRequestedAt: null });
       await ctx.repo.deleteAbsence(id);
       expect(await find(id)).toBeUndefined();
+      expect(await rejects(ctx.repo.deleteAbsence(id))).toBe(true);
+    });
+
+    contractCase(opts, 'n’écrase pas une absence modifiée depuis l’ouverture', async () => {
+      const id = await save('2031-07-07', '2031-07-11', { requestCover: true });
+      const opened = await find(id);
+      await save('2031-07-07', '2031-07-16', { saved: opened, requestCover: true });
+      await expect(save('2031-07-07', '2031-07-11', { saved: opened })).rejects.toMatchObject({ code: 'absence_changed' });
+      const current = await find(id);
+      expect(current).toMatchObject({ endDay: '2031-07-16', coverRequestedAt: opened?.coverRequestedAt });
+      // Mêmes dates, mais la demande a été close entre-temps.
+      await save('2031-07-07', '2031-07-16', { saved: current });
+      await expect(save('2031-07-07', '2031-07-16', { saved: current })).rejects.toMatchObject({ code: 'absence_changed' });
     });
 
     contractCase(opts, 'refuse des dates inversées, trop longues ou qui se chevauchent', async () => {
@@ -52,6 +65,14 @@ export function orgAbsencesContract(
       expect(await rejects(save('2031-04-07', '2031-04-11', postpone('2031-04-11')))).toBe(true);
       await save('2031-04-07', '2031-04-11', postpone('2031-04-14'));
       expect((await ctx.work.getTasks(ctx.orgId, { ids: [id] }))[0].deadline).toBe('2031-04-14');
+    });
+
+    contractCase(opts, 'ne rapproche pas une échéance repoussée après l’absence', async () => {
+      const id = await ctx.newTaskId('2031-08-05');
+      await ctx.work.updateTask(id, { deadline: '2031-08-29' });
+      const changes = [{ kind: 'task', id, action: 'postpone', day: '2031-08-11' }];
+      await expect(save('2031-08-04', '2031-08-08', { changes })).rejects.toMatchObject({ code: 'absence_stale_item' });
+      expect((await ctx.work.getTasks(ctx.orgId, { ids: [id] }))[0].deadline).toBe('2031-08-29');
     });
 
     contractCase(opts, 'une ligne périmée annule tout, absence comprise', async () => {

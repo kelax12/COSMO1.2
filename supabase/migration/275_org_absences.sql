@@ -91,7 +91,11 @@ CREATE OR REPLACE FUNCTION public.save_org_absence(
   p_end           date,
   p_absence       uuid,
   p_changes       jsonb,
-  p_request_cover boolean
+  p_request_cover boolean,
+  -- L'absence telle que lue à l'ouverture de la fenêtre (modification seulement).
+  p_expected_start   date DEFAULT NULL,
+  p_expected_end     date DEFAULT NULL,
+  p_expected_request timestamptz DEFAULT NULL
 )
 RETURNS uuid
 LANGUAGE plpgsql
@@ -106,6 +110,8 @@ DECLARE
   v_item    uuid;
   v_to      uuid;
   v_day     date;
+  v_project uuid;
+  v_locked  boolean;
   v_count   integer;
 BEGIN
   IF v_uid IS NULL OR NOT public.is_org_member(p_org)
@@ -137,14 +143,23 @@ BEGIN
            end_day = p_end,
            cover_requested_at = CASE WHEN p_request_cover THEN COALESCE(cover_requested_at, now()) END
      WHERE id = p_absence AND org_id = p_org AND user_id = p_user
+       AND start_day = p_expected_start AND end_day = p_expected_end
+       AND cover_requested_at IS NOT DISTINCT FROM p_expected_request
     RETURNING id INTO v_id;
     IF v_id IS NULL THEN
+      -- Dates ou demande changées depuis : refuser, jamais écraser.
+      IF EXISTS (SELECT 1 FROM public.org_absences a
+                  WHERE a.id = p_absence AND a.org_id = p_org AND a.user_id = p_user) THEN
+        RAISE EXCEPTION 'absence_changed';
+      END IF;
       RAISE EXCEPTION 'not_found';
     END IF;
   END IF;
 
   FOR v_change IN SELECT value FROM jsonb_array_elements(v_changes) LOOP
     v_item := (v_change->>'id')::uuid;
+    v_to   := NULL;
+    v_day  := NULL;
 
     IF v_change->>'action' = 'reassign' THEN
       v_to := (v_change->>'to')::uuid;
@@ -154,43 +169,84 @@ BEGIN
            AND (m.access_expires_at IS NULL OR m.access_expires_at > now())) THEN
         RAISE EXCEPTION 'invalid_target';
       END IF;
-    END IF;
-
-    IF v_change->>'kind' = 'task' THEN
-      IF NOT EXISTS (SELECT 1 FROM public.team_tasks t
-                      WHERE t.id = v_item AND t.org_id = p_org AND NOT t.completed
-                        AND t.deleted_at IS NULL AND p_user = ANY (t.assignee_ids)) THEN
-        RAISE EXCEPTION 'absence_stale_item';
-      END IF;
-      IF v_change->>'action' = 'reassign' THEN
-        IF NOT public.can_assign_to(p_org, v_to) THEN
-          RAISE EXCEPTION 'not_allowed' USING ERRCODE = '42501';
-        END IF;
-        -- L'absent est remplacé ; les autres assignés restent.
-        UPDATE public.team_tasks t
-           SET assignee_ids = array_append(array_remove(array_remove(t.assignee_ids, p_user), v_to), v_to)
-         WHERE t.id = v_item;
-      ELSIF v_change->>'action' = 'postpone' THEN
-        v_day := (v_change->>'day')::date;
-        IF v_day IS NULL OR v_day <= p_end THEN
-          RAISE EXCEPTION 'invalid_input';
-        END IF;
-        UPDATE public.team_tasks SET deadline = v_day WHERE id = v_item;
-      ELSE
+    ELSIF v_change->>'action' = 'postpone' THEN
+      v_day := (v_change->>'day')::date;
+      IF v_day IS NULL OR v_day <= p_end THEN
         RAISE EXCEPTION 'invalid_input';
       END IF;
-    ELSIF v_change->>'kind' = 'project' AND v_change->>'action' = 'reassign' THEN
-      IF NOT EXISTS (SELECT 1 FROM public.team_projects p
-                      WHERE p.id = v_item AND p.org_id = p_org AND p.owner_id = p_user
-                        AND p.archived_at IS NULL AND p.status <> 'done') THEN
-        RAISE EXCEPTION 'absence_stale_item';
-      END IF;
-      IF NOT public.my_project_edit_perm(p_org) THEN
-        RAISE EXCEPTION 'not_allowed' USING ERRCODE = '42501';
-      END IF;
-      UPDATE public.team_projects SET owner_id = v_to WHERE id = v_item;
     ELSE
       RAISE EXCEPTION 'invalid_input';
+    END IF;
+
+    -- Verrouiller, PUIS juger : la ligne ne peut plus changer entre le contrôle
+    -- et l'écriture. `FOR UPDATE` applique aussi la policy UPDATE : une ligne
+    -- lisible mais non modifiable n'est pas verrouillée, d'où `v_locked`, qui
+    -- distingue « pas le droit » de « a changé entre-temps ».
+    IF v_change->>'kind' = 'task' THEN
+      PERFORM 1 FROM public.team_tasks t WHERE t.id = v_item AND t.org_id = p_org FOR UPDATE;
+      v_locked := FOUND;
+      -- Miroir de `coverItems` (src/modules/org-absences/cover.ts) : échéance
+      -- dans l'absence, ou en retard. `current_date` est en UTC : l'inclure
+      -- couvre un fuseau en avance, où ce jour est déjà passé.
+      SELECT t.project_id INTO v_project FROM public.team_tasks t
+       WHERE t.id = v_item AND t.org_id = p_org AND NOT t.completed AND t.deleted_at IS NULL
+         AND p_user = ANY (t.assignee_ids)
+         AND t.deadline <= p_end AND (t.deadline >= p_start OR t.deadline <= current_date);
+    ELSIF v_change->>'kind' = 'project' AND v_to IS NOT NULL THEN
+      PERFORM 1 FROM public.team_projects p WHERE p.id = v_item AND p.org_id = p_org FOR UPDATE;
+      v_locked := FOUND;
+      SELECT p.id INTO v_project FROM public.team_projects p
+       WHERE p.id = v_item AND p.org_id = p_org AND p.owner_id = p_user
+         AND p.archived_at IS NULL AND p.status <> 'done'
+         AND p.due_date BETWEEN p_start AND p_end;
+    ELSE
+      RAISE EXCEPTION 'invalid_input';
+    END IF;
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'absence_stale_item';
+    END IF;
+    IF NOT v_locked
+       OR (v_change->>'kind' = 'project' AND NOT public.my_project_edit_perm(p_org))
+       OR (v_change->>'kind' = 'task' AND v_to IS NOT NULL AND NOT public.can_assign_to(p_org, v_to)) THEN
+      RAISE EXCEPTION 'not_allowed' USING ERRCODE = '42501';
+    END IF;
+
+    -- Le remplaçant doit voir le projet : mêmes branches que
+    -- `my_team_project_ids`, pour une autre personne que l'appelant. Écrit ici
+    -- et non dans une fonction, qui serait une RPC de plus. Aucun privilège en
+    -- jeu : qui voit le projet lit déjà ces quatre tables.
+    IF v_to IS NOT NULL AND NOT EXISTS (
+      SELECT 1 FROM public.team_projects p
+        JOIN public.organization_members m ON m.org_id = p.org_id AND m.user_id = v_to
+       WHERE p.id = v_project
+         AND (p.team_id IS NULL
+           OR m.role = 'admin'
+           OR EXISTS (SELECT 1 FROM public.team_project_members pm
+                       WHERE pm.project_id = p.id AND pm.user_id = v_to)
+           OR EXISTS (SELECT 1 FROM public.org_team_members tm
+                       WHERE tm.org_id = p_org
+                         AND (tm.team_id = p.team_id OR tm.team_id IN (
+                           SELECT ptt.team_id FROM public.team_project_teams ptt WHERE ptt.project_id = p.id))
+                         AND tm.user_id IN (
+                           WITH RECURSIVE sub(user_id) AS (
+                             SELECT v_to
+                             UNION
+                             SELECT c.user_id FROM public.organization_members c
+                               JOIN sub ON c.manager_id = sub.user_id
+                              WHERE c.org_id = p_org)
+                           SELECT sub.user_id FROM sub)))) THEN
+      RAISE EXCEPTION 'absence_target_blind';
+    END IF;
+
+    IF v_change->>'kind' = 'project' THEN
+      UPDATE public.team_projects SET owner_id = v_to WHERE id = v_item;
+    ELSIF v_to IS NOT NULL THEN
+      -- L'absent est remplacé ; les autres assignés restent.
+      UPDATE public.team_tasks t
+         SET assignee_ids = array_append(array_remove(array_remove(t.assignee_ids, p_user), v_to), v_to)
+       WHERE t.id = v_item;
+    ELSE
+      UPDATE public.team_tasks SET deadline = v_day WHERE id = v_item;
     END IF;
 
     GET DIAGNOSTICS v_count = ROW_COUNT;
@@ -203,8 +259,8 @@ BEGIN
 END;
 $function$;
 
-REVOKE ALL ON FUNCTION public.save_org_absence(uuid, uuid, date, date, uuid, jsonb, boolean) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.save_org_absence(uuid, uuid, date, date, uuid, jsonb, boolean) TO authenticated;
+REVOKE ALL ON FUNCTION public.save_org_absence(uuid, uuid, date, date, uuid, jsonb, boolean, date, date, timestamptz) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.save_org_absence(uuid, uuid, date, date, uuid, jsonb, boolean, date, date, timestamptz) TO authenticated;
 
 -- ── Rétention : 30 jours après le retour ────────────────────────────
 CREATE OR REPLACE FUNCTION public.purge_org_absences()
