@@ -1849,7 +1849,7 @@
     "noComparison": "Nema usporedbe: za prethodno razdoblje nedostaju izvješća.",
     "openedPrevious": "Ovaj tjedan još ništa nije učinjeno. Ovo je prošli, cijeli tjedan.",
     "stuckTitle": "Što zapinje",
-    "stuckNote": "Trenutačno, među zadacima koje možete vidjeti.",
+    "stuckNote": "Među zadacima koje možete vidjeti. Blokade, odobrenja i zadaci bez izmjena prikazani su na današnji dan.",
     "delayTitle": "Medijan kašnjenja u razdoblju",
     "delayDetail_one": "{{count}} zadatak kasni od {{dated}} dovršenih s rokom",
     "delayDetail_few": "{{count}} zadatka kasne od {{dated}} dovršenih s rokom",

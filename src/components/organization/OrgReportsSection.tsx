@@ -136,7 +136,7 @@ const OrgReportsSection = ({ orgId, members, currentUserId, initialTeamId }: Org
   const stuckWarning = insights.truncated ? t('lot12Reports.tooMany') : null;
   const nothing = report.tasks.length + report.projects.length + report.krs.length + report.events.length === 0;
   const segBtn = (active: boolean) =>
-    `px-3 py-1.5 text-sm transition-colors ${active
+    `min-h-11 md:min-h-0 px-3 py-1.5 text-sm transition-colors ${active
       ? 'bg-[rgb(var(--color-accent)/0.12)] text-[rgb(var(--color-accent))] font-semibold'
       : `${primary} hover:bg-[rgb(var(--color-hover))]`}`;
   const input = 'px-2.5 py-1.5 text-sm rounded-lg border bg-[rgb(var(--color-surface))] border-[rgb(var(--color-border))] text-[rgb(var(--color-text-primary))] focus:outline-none focus:ring-2 focus:ring-[rgb(var(--color-accent))]';
@@ -236,7 +236,7 @@ const OrgReportsSection = ({ orgId, members, currentUserId, initialTeamId }: Org
           disabled={exporting || isLoading || isError}
           aria-label={exporting ? t('reports.exporting') : t('reports.exportPdf')}
           title={t('reports.exportPdf')}
-          className={`p-2 rounded-lg border border-[rgb(var(--color-border))] hover:bg-[rgb(var(--color-hover))] disabled:opacity-40 disabled:cursor-not-allowed ${primary}`}
+          className={`min-h-11 min-w-11 md:min-h-0 md:min-w-0 flex items-center justify-center p-2 rounded-lg border border-[rgb(var(--color-border))] hover:bg-[rgb(var(--color-hover))] disabled:opacity-40 disabled:cursor-not-allowed ${primary}`}
         >
           <Download size={16} aria-hidden="true" className={exporting ? 'animate-pulse' : undefined} />
         </button>

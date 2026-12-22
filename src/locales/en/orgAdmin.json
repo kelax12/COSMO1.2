@@ -1747,7 +1747,7 @@
     "noComparison": "No comparison: some reports are missing for the previous period.",
     "openedPrevious": "Nothing done yet this week. Here is last week, complete.",
     "stuckTitle": "What is stuck",
-    "stuckNote": "Right now, among the tasks you can see.",
+    "stuckNote": "Among the tasks you can see. Blocked, awaiting approval and unchanged tasks are as of today.",
     "delayTitle": "Median delay over the period",
     "delayDetail_one": "{{count}} late task out of {{dated}} completed with a due date",
     "delayDetail_other": "{{count}} late tasks out of {{dated}} completed with a due date",
