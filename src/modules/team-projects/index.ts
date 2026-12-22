@@ -95,6 +95,7 @@ export {
   useSetProjectMember,
   useRemoveProjectMember,
   useTeamProjectTaskStats,
+  useTeamMemberWorkload,
 } from './access.hooks';
 
 // Restauration d'un commentaire supprime (« Annuler », C-42).

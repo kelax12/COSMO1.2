@@ -8,11 +8,20 @@ import type { VisibilityReason } from './visibility.helpers';
 import { useVisibility, type VisibilityTarget } from './useVisibility';
 
 interface VisibilityPillProps extends VisibilityTarget {
-  /** `md` : pastille agrandie (carte d'objectif) ; `lg` : en-tête de la page projet. */
-  size?: 'sm' | 'md' | 'lg';
+  /** `icon` : l'œil seul (carte d'objectif) ; `lg` : en-tête de la page projet. */
+  size?: 'sm' | 'md' | 'lg' | 'icon';
 }
 
 const SHOWN = 40;
+
+const FOCUS = 'hover:bg-[rgb(var(--color-hover))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]';
+const PILL = `inline-flex items-center max-w-full font-medium rounded-full border border-[rgb(var(--color-border))] text-[rgb(var(--color-text-secondary))] ${FOCUS}`;
+const SIZE = {
+  icon: { trigger: `w-8 h-8 max-md:w-11 max-md:h-11 shrink-0 rounded-lg inline-flex items-center justify-center text-[rgb(var(--color-text-muted))] ${FOCUS}`, eye: 15, label: '' },
+  sm: { trigger: `${PILL} gap-1 text-caption px-2 py-0.5`, eye: 11, label: 'max-w-[260px]' },
+  md: { trigger: `${PILL} gap-1.5 text-xs px-2.5 py-1`, eye: 13, label: 'max-w-[260px]' },
+  lg: { trigger: `${PILL} gap-1.5 text-sm px-3 py-1`, eye: 14, label: 'max-w-[420px]' },
+} as const;
 
 /**
  * « Visible : équipe Produit + hiérarchie · 14 personnes » (audit,
@@ -48,11 +57,16 @@ const VisibilityPill = ({ orgId, teamIds: ownTeamIds, projectId, closed = false,
     <Popover>
       <PopoverTrigger
         aria-label={t('visibility.aria', { scope, count })}
-        className={`inline-flex items-center max-w-full ${size === 'lg' ? 'gap-1.5 text-sm px-3 py-1' : size === 'md' ? 'gap-1.5 text-xs px-2.5 py-1' : 'gap-1 text-caption px-2 py-0.5'} font-medium rounded-full border border-[rgb(var(--color-border))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]`}
+        title={size === 'icon' ? t('visibility.pill', { scope }) : undefined}
+        className={SIZE[size].trigger}
       >
-        <Eye size={size === 'lg' ? 14 : size === 'md' ? 13 : 11} aria-hidden="true" />
-        <span className={`truncate min-w-0 ${size === 'lg' ? 'max-w-[420px]' : 'max-w-[260px]'}`}>{t('visibility.pill', { scope })}</span>
-        <span className="tabular-nums whitespace-nowrap shrink-0">· {tp('visibility.people', count)}</span>
+        <Eye size={SIZE[size].eye} aria-hidden="true" />
+        {size !== 'icon' && (
+          <>
+            <span className={`truncate min-w-0 ${SIZE[size].label}`}>{t('visibility.pill', { scope })}</span>
+            <span className="tabular-nums whitespace-nowrap shrink-0">· {tp('visibility.people', count)}</span>
+          </>
+        )}
       </PopoverTrigger>
       <PopoverContent align="start" className="w-80 p-0">
         <div className="p-3 border-b border-[rgb(var(--color-border))] space-y-1">

@@ -1046,5 +1046,20 @@
     "pickerCount": "{{count}} sélectionnée(s)",
     "removeFromList": "Retirer {{name}}"
   },
-  "orgNavGuide": "Guide de l'entreprise"
+  "orgNavGuide": "Guide de l'entreprise",
+  "lot6Teams": {
+    "lead": "Responsable : {{names}}",
+    "projects": "Projets actifs",
+    "overdue": "Tâches en retard",
+    "okr": "Avancement OKR",
+    "noOkr": "Aucun OKR",
+    "restricted": "Chiffres réservés à l'équipe.",
+    "membersAria": "{{members}}, voir les membres de {{team}}",
+    "projectsAria": "{{count}}, voir les projets actifs de {{team}}",
+    "overdueAria": "{{count}}, voir les tâches en retard de {{team}}",
+    "okrAria": "{{count}} %, voir les OKR de {{team}}",
+    "rowOverdue": "{{count}} en retard",
+    "rowOverdueAria": "Voir les tâches en retard de {{name}} : {{count}}",
+    "rowNoTeam": "Aucune équipe"
+  }
 }

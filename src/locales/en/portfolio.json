@@ -448,5 +448,21 @@
     "doneLately_other": "{{count}} tasks done in 7 days",
     "checkedAgo_one": "Checked in {{count}} day ago",
     "checkedAgo_other": "Checked in {{count}} days ago"
+  },
+  "lot6Okr": {
+    "periodAria": "Filter by period",
+    "periodCurrent": "This quarter",
+    "periodNext": "Next quarter",
+    "periodAll": "All",
+    "showAll": "Show all",
+    "noDate": "No date",
+    "noEnd": "No end date",
+    "endsToday": "Ends {{date}}, today",
+    "outOfPeriod_one": "{{count}} objective outside this period.",
+    "outOfPeriod_other": "{{count}} objectives outside this period.",
+    "endsIn_one": "Ends {{date}}, in {{count}} day",
+    "endsIn_other": "Ends {{date}}, in {{count}} days",
+    "endedSince_one": "Ended {{count}} day ago",
+    "endedSince_other": "Ended {{count}} days ago"
   }
 }

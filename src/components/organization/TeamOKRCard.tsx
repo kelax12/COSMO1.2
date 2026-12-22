@@ -4,7 +4,8 @@
 // catégories ; la carte, la lecture d'UN objectif.
 
 import { useEffect, useState } from 'react';
-import { Trash2, Pencil, Building2, CornerLeftUp } from 'lucide-react';
+import { Trash2, Pencil, CornerLeftUp } from 'lucide-react';
+import { format, parseISO } from 'date-fns';
 import { OkrIcon } from '@/components/icons/cosmo-icons';
 import HealthStateMenu from './HealthStateMenu';
 import type { KRProjectLink, ProjectHealth, TeamKeyResult, TeamOKR } from '@/modules/team-okrs';
@@ -18,6 +19,9 @@ import { useT } from '@/i18n/useT';
 import { useLocale } from '@/i18n/store';
 import { effectiveKrRatio, krTaskProgress, krWeight, okrRatioPercent } from './okr-execution.helpers';
 import { ProjectHealthBadge } from './ProjectHealthSection';
+import { okrTiming, type OkrTiming } from './okr-filters.helpers';
+import { todayKeyInTz } from '@/lib/timezone';
+import { getDateLocale } from '@/i18n/format';
 
 // ─── Ligne KR : input contrôlé → la barre suit la saisie en direct ─────
 interface TeamKRRowProps {
@@ -156,6 +160,17 @@ interface TeamOKRCardProps {
   personOf?: (userId: string) => OrgMember | undefined;
 }
 
+/** « Se termine le 31 mars, dans 12 jours », « Terminé depuis 3 jours » ou « Sans date ». */
+const OkrTimingLabel = ({ timing, today }: { timing: OkrTiming; today: string }) => {
+  const { t: pf, tp: tpf } = useT('portfolio');
+  if (timing.kind === 'noDate') return <span>{pf('lot6Okr.noDate')}</span>;
+  if (timing.kind === 'noEnd') return <span>{pf('lot6Okr.noEnd')}</span>;
+  if (timing.kind === 'ended') return <span>{tpf('lot6Okr.endedSince', timing.days)}</span>;
+  const sameYear = timing.end.slice(0, 4) === today.slice(0, 4);
+  const date = format(parseISO(timing.end), sameYear ? 'd MMMM' : 'd MMMM yyyy', { locale: getDateLocale() });
+  return <span>{timing.kind === 'today' ? pf('lot6Okr.endsToday', { date }) : tpf('lot6Okr.endsIn', timing.days, { date })}</span>;
+};
+
 const TeamOKRCard = ({
   okr, okrs, links, statsById, category, teamName, teamColor, editDeniedReason, deleteDeniedReason, highlighted,
   onEdit, onDelete, onCommitKR, onSetKRHealth, onOpenOkr, personOf,
@@ -165,6 +180,8 @@ const TeamOKRCard = ({
   const avg = okrRatioPercent(okr.keyResults, links, statsById);
   const parent = okr.parentOkrId ? okrs.find((o) => o.id === okr.parentOkrId) : undefined;
   const children = okrs.filter((o) => o.parentOkrId === okr.id);
+  const today = todayKeyInTz();
+  const orgWide = okr.teamIds.length === 0 && (okr.audience ?? 'org') === 'org';
 
   return (
     <section
@@ -175,48 +192,38 @@ const TeamOKRCard = ({
     >
       <div className="flex items-start gap-3 pb-4 mb-4 border-b border-[rgb(var(--color-border))]">
         <div className="flex-1 min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
+          <h3 className="text-lg max-md:text-base font-bold text-[rgb(var(--color-text-primary))] md:truncate">
+            {/* Maquette 252 : sur mobile, pas de crayon au repos, le titre ouvre la fiche. */}
+            <button type="button" onClick={editDeniedReason ? undefined : onEdit} className="text-left md:pointer-events-none">{okr.title}</button>
+          </h3>
+          {/* H6 : le titre domine ; catégorie, équipes et dates tiennent sur une ligne discrète. */}
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[rgb(var(--color-text-muted))]">
             {category && (
-              <span
-                className="inline-flex max-md:w-full items-center gap-1 text-caption font-semibold px-1.5 py-0.5 rounded md:uppercase md:tracking-wide max-md:!bg-transparent max-md:!px-0"
-                style={{ backgroundColor: `${category.color}1a`, color: category.color }}
-              >
+              <span className="inline-flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: category.color }} aria-hidden="true" />
                 {category.name}
               </span>
             )}
-            <h3 className="text-base font-bold text-[rgb(var(--color-text-primary))] md:truncate">
-              {/* Maquette 252 : sur mobile, pas de crayon au repos, le titre ouvre la fiche. */}
-              <button type="button" onClick={editDeniedReason ? undefined : onEdit} className="text-left md:pointer-events-none">{okr.title}</button>
-            </h3>
-            {/* Pastilles à la suite du titre, plus sous la description. */}
-            {okr.teamIds.length === 0 && (okr.audience ?? 'org') === 'org' ? (
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 max-md:px-0 max-md:py-0 max-md:border-0 rounded-full border border-[rgb(var(--color-border))] text-[rgb(var(--color-text-muted))]">
-                <Building2 size={13} aria-hidden="true" /> {t('common.orgWideBadge')}
-              </span>
+            {orgWide ? (
+              <span>{t('common.orgWideBadge')}</span>
             ) : (
               okr.teamIds.map((tid) => (
-                <span key={tid} className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 max-md:px-0 max-md:py-0 max-md:bg-transparent rounded-full bg-[rgb(var(--color-hover))] text-[rgb(var(--color-text-secondary))]">
+                <span key={tid} className="inline-flex items-center gap-1.5">
                   <TeamColorDot color={teamColor(tid)} size={8} /> {teamName(tid)}
                 </span>
               ))
             )}
-            {/* Qui voit cet objectif, et pourquoi (M12). */}
-            <span className="md:contents max-md:w-full max-md:[&>*]:!max-w-none max-md:[&>*]:!border-0 max-md:[&>*]:!bg-transparent max-md:[&>*]:!px-0"><VisibilityPill orgId={okr.orgId} teamIds={okr.teamIds} closed={(okr.audience ?? 'org') !== 'org'} namedIds={okr.memberIds} size="md" /></span>
+            <OkrTimingLabel timing={okrTiming(okr, today)} today={today} />
             {parent && (
               <button
                 type="button"
                 onClick={() => onOpenOkr(parent.id)}
-                className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full border border-[rgb(var(--color-border))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))]"
+                className="inline-flex items-center gap-1 max-md:min-h-touch hover:text-[rgb(var(--color-text-primary))] hover:underline"
               >
-                <CornerLeftUp size={13} aria-hidden="true" /> {pf('okrCard.contributesTo', { title: parent.title })}
+                <CornerLeftUp size={12} aria-hidden="true" /> {pf('okrCard.contributesTo', { title: parent.title })}
               </button>
             )}
-            {children.length > 0 && (
-              <span className="text-xs text-[rgb(var(--color-text-muted))]">
-                {tpf('okrCard.childrenCount', children.length)}
-              </span>
-            )}
+            {children.length > 0 && <span>{tpf('okrCard.childrenCount', children.length)}</span>}
           </div>
           {okr.description && (
             <p className="text-sm text-[rgb(var(--color-text-muted))] mt-1">{okr.description}</p>
@@ -228,6 +235,8 @@ const TeamOKRCard = ({
         {/* Toujours présents : grisés avec leur raison plutôt que masqués
             (cohérence globale, « droits »). */}
         <div className="flex items-center gap-1 shrink-0">
+            {/* Qui voit cet objectif, et pourquoi (M12) : une icône, dite aux lecteurs d'écran. */}
+            <VisibilityPill orgId={okr.orgId} teamIds={okr.teamIds} closed={(okr.audience ?? 'org') !== 'org'} namedIds={okr.memberIds} size="icon" />
             <PermissionGate reason={editDeniedReason}>
               <button
                 type="button"

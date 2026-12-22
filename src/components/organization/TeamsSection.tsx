@@ -10,7 +10,9 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
-import { useCreateTeamTask, useUpdateTeamTask } from '@/modules/team-projects';
+import { useCreateTeamTask, useUpdateTeamTask, useTeamProjectTaskStats } from '@/modules/team-projects';
+import { useTeamOKRs } from '@/modules/team-okrs';
+import { useOkrExecution } from './use-okr-execution';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import {
   useOrgTeams,
@@ -19,12 +21,13 @@ import {
 } from '@/modules/org-teams';
 import type { OrgMember } from '@/modules/organizations';
 import { useTeamProjects } from '@/modules/team-projects';
-import MemberAvatar from './MemberAvatar';
 import { OrgCreateBoundary, useOrgCreate } from './org-create.context';
 import { PermissionGate, usePermissionHints } from './permission-hints';
 import DeleteTeamDialog from './DeleteTeamDialog';
-import { orgTeamPath } from './deep-link.helpers';
-import { teamProjectsOf, canManageTeam } from './team-page.helpers';
+import { buildOrgLink, orgTeamPath } from './deep-link.helpers';
+import {
+  teamProjectsOf, teamOkrsOf, teamOverdueCount, averageOkrProgress, canManageTeam, canReadTeamFigures,
+} from './team-page.helpers';
 import TeamAssignMenus from './TeamAssignMenus';
 import { EditTeamModal } from './CreateTeamModal';
 import { normalize } from './pyramid.helpers';
@@ -46,8 +49,61 @@ interface TeamsSectionProps {
 const TEAMS_LIMIT = 6;
 /** Responsables nommés sur la carte ; au-delà, « +N ». */
 const LEADS_SHOWN = 3;
-/** Avatars empilés sur la carte (responsables d'abord) ; au-delà, « +N ». */
-const AVATARS_SHOWN = 6;
+
+/** Une ligne de chiffre de la carte ; `to` mène à la liste filtrée. */
+const Figure = ({ label, value, to, aria, danger }: { label: string; value: string; to?: string; aria?: string; danger?: boolean }) => (
+  <div className="flex items-center justify-between gap-3">
+    <dt className="text-[rgb(var(--color-text-muted))]">{label}</dt>
+    <dd className={`tabular-nums font-semibold ${danger ? 'text-[rgb(var(--color-danger-text))]' : 'text-[rgb(var(--color-text-primary))]'}`}>
+      {to ? (
+        // Au-dessus du lien qui couvre la carte.
+        <Link to={to} aria-label={aria} className="relative z-10 inline-flex min-w-8 max-md:min-h-touch max-md:min-w-[44px] items-center justify-end rounded hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]">
+          {value}
+        </Link>
+      ) : value}
+    </dd>
+  </div>
+);
+
+interface TeamCardFiguresProps {
+  team: OrgTeam;
+  visible: boolean;
+  /** `null` : pas encore lu. */
+  projectCount: number | null;
+  overdue: number | null;
+  /** `undefined` : pas encore lu ; `null` : aucun OKR. */
+  okrPercent: number | null | undefined;
+}
+
+/** Projets actifs, tâches en retard, avancement des OKR : chacun mène à sa liste. */
+const TeamCardFigures = ({ team, visible, projectCount, overdue, okrPercent }: TeamCardFiguresProps) => {
+  const { t } = useT('org');
+  if (!visible) return <p className="mt-3 text-xs text-[rgb(var(--color-text-muted))]">{t('lot6Teams.restricted')}</p>;
+  const okrText = okrPercent === undefined ? '…' : okrPercent === null ? t('lot6Teams.noOkr') : `${okrPercent} %`;
+  return (
+    <dl className="mt-3 space-y-1 text-xs">
+      <Figure
+        label={t('lot6Teams.projects')}
+        value={projectCount === null ? '…' : String(projectCount)}
+        to={projectCount === null ? undefined : buildOrgLink('projects', undefined, { fTeam: team.id })}
+        aria={t('lot6Teams.projectsAria', { count: projectCount ?? 0, team: team.name })}
+      />
+      <Figure
+        label={t('lot6Teams.overdue')}
+        value={overdue === null ? '…' : String(overdue)}
+        danger={!!overdue}
+        to={overdue === null ? undefined : buildOrgLink('tasks', undefined, { fTeam: team.id, fStatus: 'overdue' })}
+        aria={t('lot6Teams.overdueAria', { count: overdue ?? 0, team: team.name })}
+      />
+      <Figure
+        label={t('lot6Teams.okr')}
+        value={okrText}
+        to={okrPercent == null ? undefined : buildOrgLink('okr', undefined, { oTeam: team.id, oPeriod: 'all' })}
+        aria={t('lot6Teams.okrAria', { count: okrPercent ?? 0, team: team.name })}
+      />
+    </dl>
+  );
+};
 
 // Fiche de tâche : chargée seulement quand « Assigner une tâche » est choisi.
 const TeamTaskModal = lazyWithRetry(() => import('./TeamTaskModal'));
@@ -69,7 +125,11 @@ const TeamsSection = ({ orgId, members, currentUserId, isAdmin, canCreateTeam }:
   // `[]` est indistinguable d'un compte reellement vide.
   const { data: teams = [], isLoading: loadingTeams } = useOrgTeams(orgId);
   const { data: memberships = [] } = useOrgTeamMembers(orgId);
-  const { data: projects = [] } = useTeamProjects(orgId);
+  const { data: projects = [], isLoading: loadingProjects } = useTeamProjects(orgId);
+  // Chiffres des cartes : une lecture par organisation, jamais une par équipe.
+  const { data: taskStats } = useTeamProjectTaskStats(orgId);
+  const { data: okrs } = useTeamOKRs(orgId);
+  const okrExec = useOkrExecution(orgId);
   // M5 : la suppression passe par une modale d'impact, jamais par un confirm().
   const [teamToDelete, setTeamToDelete] = useState<OrgTeam | null>(null);
   const [teamQuery, setTeamQuery] = useState('');
@@ -146,15 +206,13 @@ const TeamsSection = ({ orgId, members, currentUserId, isAdmin, canCreateTeam }:
           {matchingTeams.length === 0 && (
             <p className="text-xs text-[rgb(var(--color-text-muted))] py-3">{t('team.noTeamMatch')}</p>
           )}
-          <ul data-guide-id="teams-list" className="grid gap-3 max-md:gap-0 md:grid-cols-2">
+          <ul data-guide-id="teams-list" className="grid gap-3 max-md:gap-0 md:grid-cols-2 xl:grid-cols-3">
             {shownTeams.map((team) => {
               const teamMemberships = memberships.filter((m) => m.teamId === team.id);
-              // Responsables d'abord, puis le reste de l'équipe.
-              const ordered = [...teamMemberships]
-                .sort((a, b) => Number(b.isLead) - Number(a.isLead))
-                .map((m) => ({ member: memberById.get(m.userId), isLead: m.isLead }))
-                .filter((x): x is { member: OrgMember; isLead: boolean } => !!x.member);
-              const leads = ordered.filter((x) => x.isLead).map((x) => x.member);
+              const leads = teamMemberships
+                .filter((m) => m.isLead)
+                .map((m) => memberById.get(m.userId))
+                .filter((m): m is OrgMember => !!m);
               const projectCount = teamProjectsOf(team, projects).filter((p) => !p.archivedAt).length;
               const leadNames = leads
                 .slice(0, LEADS_SHOWN)
@@ -162,6 +220,9 @@ const TeamsSection = ({ orgId, members, currentUserId, isAdmin, canCreateTeam }:
                 .join(', ');
               const canManage = canManageTeam(team, teamMemberships, currentUserId, isAdmin);
               const canDelete = isAdmin || team.createdBy === currentUserId;
+              const leadsText = leads.length > LEADS_SHOWN
+                ? t('team.leadsMore', { names: leadNames, count: leads.length - LEADS_SHOWN })
+                : leadNames;
               return (
                 <li
                   key={team.id}
@@ -184,9 +245,6 @@ const TeamsSection = ({ orgId, members, currentUserId, isAdmin, canCreateTeam }:
                     >
                       {team.name}
                     </Link>
-                    <span className="max-md:hidden text-xs text-[rgb(var(--color-text-muted))] shrink-0">
-                      {tp('team.memberCount', teamMemberships.length)}
-                    </span>
                     {/* Options. Suppression : admin ou créateur SEULEMENT, miroir
                         exact de la policy `org_teams_delete`. Un responsable
                         gère son équipe, il ne la supprime pas. */}
@@ -231,44 +289,29 @@ const TeamsSection = ({ orgId, members, currentUserId, isAdmin, canCreateTeam }:
                     </DropdownMenu>
                     <ChevronRight size={15} className="text-[rgb(var(--color-text-muted))] shrink-0" aria-hidden="true" />
                   </div>
+                  <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-[rgb(var(--color-text-muted))]">
+                    <span className="truncate">
+                      {leads.length > 0 ? t('lot6Teams.lead', { names: leadsText }) : t('teamPage.noLead')}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <Link
+                      to={buildOrgLink('members', undefined, { dirTeam: team.id })}
+                      aria-label={t('lot6Teams.membersAria', { members: tp('team.memberCount', teamMemberships.length), team: team.name })}
+                      className="relative z-10 inline-flex items-center max-md:min-h-touch rounded hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]"
+                    >
+                      {tp('team.memberCount', teamMemberships.length)}
+                    </Link>
+                  </p>
                   {team.description && (
                     <p className="mt-1.5 text-xs text-[rgb(var(--color-text-secondary))] line-clamp-2">{team.description}</p>
                   )}
-                  <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[rgb(var(--color-text-muted))]">
-                    {ordered.length > 0 && (
-                      <span className="flex items-center shrink-0" aria-hidden="true">
-                        {ordered.slice(0, AVATARS_SHOWN).map(({ member, isLead }, i) => (
-                          <span
-                            key={member.userId}
-                            title={member.displayName}
-                            className={`relative flex rounded-full border-2 border-[rgb(var(--color-surface))] ${i > 0 ? '-ml-1.5' : ''} ${i >= 2 ? 'max-md:hidden' : ''} ${isLead ? 'z-10 md:ring-2 md:ring-amber-400' : ''}`}
-                          >
-                            <MemberAvatar avatar={member.avatar} name={member.displayName} size={20} />
-                          </span>
-                        ))}
-                        {ordered.length > 2 && (
-                          <span className="md:hidden -ml-1.5 w-[26px] h-[26px] rounded-full border-2 border-[rgb(var(--color-surface))] bg-[rgb(var(--color-hover))] text-[10px] font-semibold text-[rgb(var(--color-text-secondary))] flex items-center justify-center">+{ordered.length - 2}</span>
-                        )}
-                        {ordered.length > AVATARS_SHOWN && (
-                          <span className="max-md:hidden -ml-1.5 w-[26px] h-[26px] rounded-full border-2 border-[rgb(var(--color-surface))] bg-[rgb(var(--color-hover))] text-[10px] font-semibold text-[rgb(var(--color-text-secondary))] flex items-center justify-center">
-                            +{ordered.length - AVATARS_SHOWN}
-                          </span>
-                        )}
-                      </span>
-                    )}
-                    {leads.length > 0 ? (
-                      <span className="truncate text-[rgb(var(--color-text-secondary))]">
-                        {leads.length > LEADS_SHOWN
-                          ? t('team.leadsMore', { names: leadNames, count: leads.length - LEADS_SHOWN })
-                          : leadNames}
-                        {/* Maquette 287 : le responsable écrit, plus un anneau doré. */}
-                        <span className="md:hidden">{t('team.leadSuffix')}</span>
-                      </span>
-                    ) : (
-                      <span>{t('teamPage.noLead')}</span>
-                    )}
-                    <span>{tp('team.projectCount', projectCount)}</span>
-                  </div>
+                  <TeamCardFigures
+                    team={team}
+                    visible={canReadTeamFigures(teamMemberships, currentUserId, isAdmin)}
+                    projectCount={loadingProjects ? null : projectCount}
+                    overdue={taskStats && !loadingProjects ? teamOverdueCount(team, projects, taskStats) : null}
+                    okrPercent={okrs ? averageOkrProgress(teamOkrsOf(team, okrs), okrExec) : undefined}
+                  />
                 </li>
               );
             })}

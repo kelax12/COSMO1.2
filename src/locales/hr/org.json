@@ -1046,5 +1046,20 @@
     "pickerCount": "Odabrano: {{count}}",
     "removeFromList": "Ukloni {{name}}"
   },
-  "orgNavGuide": "Vodič za tvrtku"
+  "orgNavGuide": "Vodič za tvrtku",
+  "lot6Teams": {
+    "lead": "Voditelj: {{names}}",
+    "projects": "Aktivni projekti",
+    "overdue": "Zadaci u kašnjenju",
+    "okr": "Napredak OKR-a",
+    "noOkr": "Nema OKR-a",
+    "restricted": "Brojke su vidljive samo timu.",
+    "membersAria": "{{members}}, prikaži članove tima {{team}}",
+    "projectsAria": "{{count}}, prikaži aktivne projekte tima {{team}}",
+    "overdueAria": "{{count}}, prikaži zakašnjele zadatke tima {{team}}",
+    "okrAria": "{{count}} %, prikaži OKR-ove tima {{team}}",
+    "rowOverdue": "{{count}} u kašnjenju",
+    "rowOverdueAria": "Prikaži zakašnjele zadatke ({{name}}): {{count}}",
+    "rowNoTeam": "Nema tima"
+  }
 }

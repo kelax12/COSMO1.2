@@ -5,7 +5,6 @@ import {
   useOrgMemberPermissions,
   useSetMemberPermissions,
   useMyOrgPermissions,
-  useOrgMemberLastActivity,
   useOrgRoles,
   useOrgRoleAssignments,
   activeAssignmentsOf,
@@ -23,6 +22,7 @@ import {
   useTeamTasks,
   useCreateTeamTask,
   useUpdateTeamTask,
+  useTeamMemberWorkload,
   type TeamTask,
   type CreateTeamTaskInput,
 } from '@/modules/team-projects';
@@ -186,14 +186,13 @@ const MemberDirectory = ({ orgId, ownerId, members, currentUserId, isAdmin, invi
   }, [members, filters, orgTeams, teamsByUser, customRoles, roleAssignments]);
 
 
-  // Dernière activité : l'admin seul a quelqu'un à voir (mig. 229). Le serveur
-  // borne de toute façon.
-  const { data: lastActivity = [] } = useOrgMemberLastActivity(orgId, {
-    enabled: isAdmin,
-    members,
-    viewerId: currentUserId,
-  });
-  const activityByUser = useMemo(() => new Map(lastActivity.map((a) => [a.userId, a])), [lastActivity]);
+  // Tâches en retard : l'admin seul lit les tâches de tout le monde. Pour un
+  // autre, le serveur rendrait un compte partiel : on ne l'affiche pas.
+  const { data: workload } = useTeamMemberWorkload(orgId, { enabled: isAdmin });
+  const overdueByUser = useMemo(
+    () => (workload ? new Map(workload.map((w) => [w.userId, w.overdue])) : null),
+    [workload],
+  );
 
   const bulk = useMemberBulkActions({
     orgId,
@@ -284,7 +283,7 @@ const MemberDirectory = ({ orgId, ownerId, members, currentUserId, isAdmin, invi
             : tOrgAdmin('directory.filters.noMatch')}
         </p>
       ) : (
-        <ul data-guide-id="members-directory" className={`space-y-2 ${bulk.selectMode ? 'pb-24' : ''}`}>
+        <ul data-guide-id="members-directory" className={`max-md:space-y-2 md:rounded-xl md:border md:border-[rgb(var(--color-border))] md:divide-y md:divide-[rgb(var(--color-border))] md:overflow-hidden ${bulk.selectMode ? 'pb-24' : ''}`}>
           {filteredMembers.map((m) => (
             <li key={m.userId}>
               <MemberDirectoryRow
@@ -306,7 +305,8 @@ const MemberDirectory = ({ orgId, ownerId, members, currentUserId, isAdmin, invi
                 onToggleCustomRole={(roleId, held) => (held
                   ? revokeRole.mutate(held.assignmentId)
                   : assignRole.mutate({ orgId, roleId, userId: m.userId, endsAt: null }))}
-                lastActivity={activityByUser.get(m.userId)}
+                teams={teamsByUser.get(m.userId) ?? []}
+                overdue={overdueByUser ? overdueByUser.get(m.userId) ?? 0 : undefined}
                 selectMode={bulk.selectMode}
                 selected={bulk.selectedIds.has(m.userId)}
                 onToggleSelect={() => bulk.toggle(m.userId)}
