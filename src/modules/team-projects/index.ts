@@ -22,7 +22,6 @@ export type {
   TeamTrashedTask,
   TeamProjectStatus,
   TeamProjectHealth,
-  TeamProjectHealthPoint,
   TeamProjectRole,
   TeamProjectMember,
   TeamProjectTaskStats,
@@ -82,7 +81,6 @@ export {
 // Portefeuille (mig. 153, M2) : création atomique, dépendances.
 export {
   useCreateTeamProjectWithTasks,
-  useTeamProjectDependencies,
   // Mig. 164 : équipes associées, purge d'un projet archivé.
   useTeamProjectTeams,
   useAddProjectTeam,
@@ -113,8 +111,6 @@ export { useMyFollows, useToggleFollow, type FollowTarget, type MyFollows } from
 export {
   useProjectMessages, useAddProjectMessage, useDeleteProjectMessage, useProjectUnread, useMarkProjectRead,
 } from './messages.hooks';
-// Historique de santé d'un projet (mig. 274).
-export { useProjectHealthPoints } from './health.hooks';
 // Décision du validateur désigné (mig. 282).
 export { useCanDecideAsValidator, useDecideTeamTaskReview } from './review.hooks';
 export type { TeamProjectMessage } from './messages.repository';

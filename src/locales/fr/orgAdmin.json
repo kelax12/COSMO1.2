@@ -563,8 +563,6 @@
     "teamsTasks_many": "{{count}} de tâches terminées",
     "groupCount_many": "{{count}} de tâches",
     "title": "Rapports d'activité",
-    "beta": "Bêta",
-    "betaHint": "Fonctionnalité en bêta : ce que l'entreprise ou une équipe a fait, figé chaque nuit, aujourd'hui en direct.",
     "exportPdf": "Exporter en PDF",
     "exporting": "Export en cours…",
     "exportError": "Le PDF n'a pas pu être généré.",
@@ -1176,24 +1174,6 @@
       "role_changed": "Changement de responsable"
     }
   },
-  "waiting": {
-    "title": "En attente de moi",
-    "empty": "Rien ne vous attend, et personne n'est bloqué par vous.",
-    "reviews_one": "{{count}} tâche à valider",
-    "reviews_many": "{{count}} de tâches à valider",
-    "reviews_other": "{{count}} tâches à valider",
-    "mentions_one": "{{count}} mention non lue",
-    "mentions_many": "{{count}} de mentions non lues",
-    "mentions_other": "{{count}} mentions non lues",
-    "mentionedBy": "par {{name}}",
-    "blocking_one": "{{count}} tâche qui bloque quelqu'un",
-    "blocking_many": "{{count}} de tâches qui bloquent quelqu'un",
-    "blocking_other": "{{count}} tâches qui bloquent quelqu'un",
-    "blockingPeople": "attendue par {{names}}",
-    "blockingTasks_one": "{{count}} tâche l'attend",
-    "blockingTasks_many": "{{count}} de tâches l'attendent",
-    "blockingTasks_other": "{{count}} tâches l'attendent"
-  },
   "statsScope": {
     "label": "Statistiques affichées",
     "wholeOrg": "Toute l'organisation",
@@ -1507,7 +1487,6 @@
       },
       "names": {
         "kpi": "Chiffres clés",
-        "waiting": "En attente de moi",
         "tasks": "Mes tâches",
         "load": "Charge de la semaine",
         "agenda": "Mon agenda",
@@ -1530,7 +1509,6 @@
       },
       "desc": {
         "kpi": "Le bonjour, et ce qui vous attend en chiffres.",
-        "waiting": "Validations, mentions et tâches que vous bloquez.",
         "tasks": "Vos tâches ouvertes, à cocher sur place.",
         "load": "Votre temps estimé pour la semaine.",
         "agenda": "Vos rendez-vous du jour et des prochains jours.",
@@ -1834,7 +1812,6 @@
     "approve": "Valider",
     "refuse": "Refuser",
     "accept": "Accepter",
-    "unblock": "Débloquer",
     "reassign": "Réassigner",
     "postpone": "Reporter",
     "reply": "Répondre",
@@ -1847,7 +1824,6 @@
     "dueOn": "échéance le {{date}}",
     "kind": {
       "review": "À valider",
-      "blocking": "Bloque {{names}}",
       "join": "Demande à rejoindre l'entreprise",
       "mention": "{{name}} vous a mentionné"
     },
@@ -1856,7 +1832,6 @@
       "reject": "Refuser « {{name}} »",
       "accept": "Accepter la demande de {{name}}",
       "refuse": "Refuser la demande de {{name}}",
-      "unblock": "Débloquer : terminer « {{name}} »",
       "reassign": "Réassigner « {{name}} »",
       "postpone": "Reporter « {{name}} »",
       "reply": "Répondre sur « {{name}} »",
@@ -1868,11 +1843,7 @@
       "accepted": "{{name}} a rejoint l'entreprise.",
       "refused": "La demande de {{name}} est refusée.",
       "read": "Mention lue : « {{name}} ».",
-      "replied": "Réponse envoyée à {{name}}.",
-      "unblocked": "« {{name}} » est terminée.",
-      "sentToReview": "« {{name}} » est envoyée en validation.",
-      "reassigned": "« {{name}} » est confiée à {{person}}.",
-      "postponed": "« {{name}} » est reportée au {{date}}."
+      "replied": "Réponse envoyée à {{name}}."
     }
   },
   "lot12Reports": {
@@ -2004,7 +1975,11 @@
     "lateTasks_many": "{{count}} tâches en retard",
     "lateTasks_other": "{{count}} tâches en retard",
     "endPassed": "fin dépassée",
-    "declared": { "on_track": "Dans les temps", "at_risk": "À risque", "off_track": "En difficulté" },
+    "declared": {
+      "on_track": "Dans les temps",
+      "at_risk": "À risque",
+      "off_track": "En difficulté"
+    },
     "projectsHolding_one": "{{count}} projet tient",
     "projectsHolding_many": "{{count}} projets tiennent",
     "projectsHolding_other": "{{count}} projets tiennent",

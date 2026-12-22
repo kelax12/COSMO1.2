@@ -5,7 +5,6 @@ import { Plus, FolderKanban, ChevronDown, ChevronRight, ArrowLeft } from 'lucide
 import {
   useTeamProjects,
   useTeamTasks,
-  useTeamProjectDependencies,
   TEAM_TASKS_READ_LIMIT,
   type TeamTask,
   type TeamTaskStatus,
@@ -267,13 +266,12 @@ function ProjectsOverlays({ ctx, activeProjects, editProjectId, addTaskProjectId
 }
 
 /** Page d'un projet (`?project=<id>`), ou « introuvable » avec un retour. */
-function ProjectDetailRoute({ ctx, projectParam, closeProject, statsById, projectMembers, projectDeps, categories, isAdmin, overlays }: {
+function ProjectDetailRoute({ ctx, projectParam, closeProject, statsById, projectMembers, categories, isAdmin, overlays }: {
   ctx: ProjectsCtx;
   projectParam: string;
   closeProject: () => void;
   statsById: ReturnType<typeof useProjectAccess>['statsById'];
   projectMembers: ReturnType<typeof useProjectAccess>['projectMembers'];
-  projectDeps: NonNullable<ReturnType<typeof useTeamProjectDependencies>['data']>;
   categories: { id: string; name: string }[];
   isAdmin: boolean;
   overlays: ReactNode;
@@ -296,15 +294,12 @@ function ProjectDetailRoute({ ctx, projectParam, closeProject, statsById, projec
           canCreateTask={can['task.create']}
           members={ctx.members}
           teams={ctx.teams}
-          dependencies={projectDeps}
-          projects={allProjects}
           categoryName={categories.find((c) => c.id === detailProject.categoryId)?.name}
           canEdit={ctx.canEditProjectFor(detailProject)}
           canArchive={can['project.delete']}
           canManageAudience={can['project.edit']}
           canCreateProject={can['project.create']}
           onBack={closeProject}
-          onOpenProject={ctx.openProject}
           onEdit={() => ctx.setEditProjectId(detailProject.id)}
           onDuplicate={() => actions.duplicateProject(detailProject)}
           onSaveTemplate={() => actions.saveAsTemplate(detailProject)}
@@ -394,7 +389,7 @@ function ProjectsFilterArea({ ctx, filters, setFilters, toolbar, onCreateTeam, c
 }
 
 /** Liste des projets : vide, planning, portefeuille ou cartes, puis les archivés. */
-function ProjectsContent({ ctx, projectsView, query, prefs, updatePrefs, timelineGroupBy, statsById, projectDeps, portfolioSelect, setPortfolioSelect, onNewProject, renderProjectCard }: {
+function ProjectsContent({ ctx, projectsView, query, prefs, updatePrefs, timelineGroupBy, statsById, portfolioSelect, setPortfolioSelect, onNewProject, renderProjectCard }: {
   ctx: ProjectsCtx;
   projectsView: ReturnType<typeof useProjectsView>;
   query: string;
@@ -402,7 +397,6 @@ function ProjectsContent({ ctx, projectsView, query, prefs, updatePrefs, timelin
   updatePrefs: ReturnType<typeof useProjectsUiPrefs>['updatePrefs'];
   timelineGroupBy: ReturnType<typeof useProjectsUiPrefs>['prefs']['timelineGroupBy'];
   statsById: ReturnType<typeof useProjectAccess>['statsById'];
-  projectDeps: NonNullable<ReturnType<typeof useTeamProjectDependencies>['data']>;
   portfolioSelect: boolean;
   setPortfolioSelect: (v: boolean) => void;
   onNewProject: () => void;
@@ -456,15 +450,13 @@ function ProjectsContent({ ctx, projectsView, query, prefs, updatePrefs, timelin
       {view === 'portfolio' ? (
         shownProjects.length > 0 && (
           <ProjectPortfolioView
+            orgId={ctx.orgId}
             projects={shownProjects}
             tasks={ctx.allTasks}
             statsById={statsById}
             members={ctx.members}
             teams={ctx.teams}
-            dependencies={projectDeps}
-            allProjects={ctx.allProjects}
             onOpenProject={ctx.openProject}
-            currentUserId={ctx.currentUserId}
             rowActions={{
               canEdit: ctx.canEditProjectFor,
               canChangeOwner: can['project.edit'],
@@ -534,7 +526,6 @@ const TeamProjectsTab = ({ orgId, members, currentUserId, canEditDependencies, i
   const { data: allTasks = [] } = useTeamTasks(orgId);
   const { data: teams = [] } = useOrgTeams(orgId);
   const { data: categories = [] } = useTeamCategories(orgId);
-  const { data: projectDeps = [] } = useTeamProjectDependencies(orgId);
   const { projectMembers, statsById, isLeadOf } = useProjectAccess(orgId, currentUserId); // mig. 190, 191
 
   const { collapsed, timelineGroupBy, sort } = prefs;
@@ -613,7 +604,6 @@ const TeamProjectsTab = ({ orgId, members, currentUserId, canEditDependencies, i
       canEditProject={canEditProjectFor(project)}
       canChangeOwner={can['project.edit']}
       stats={statsById?.get(project.id)}
-      currentUserId={currentUserId}
       canCreateProject={can['project.create']}
       canArchiveProject={can['project.delete']}
       onOpenProject={() => openProject(project.id)}
@@ -659,7 +649,6 @@ const TeamProjectsTab = ({ orgId, members, currentUserId, canEditDependencies, i
         closeProject={closeProject}
         statsById={statsById}
         projectMembers={projectMembers}
-        projectDeps={projectDeps}
         categories={categories}
         isAdmin={isAdmin}
         overlays={overlays}
@@ -724,7 +713,6 @@ const TeamProjectsTab = ({ orgId, members, currentUserId, canEditDependencies, i
           updatePrefs={updatePrefs}
           timelineGroupBy={timelineGroupBy}
           statsById={statsById}
-          projectDeps={projectDeps}
           portfolioSelect={portfolioSelect}
           setPortfolioSelect={setPortfolioSelect}
           onNewProject={() => newProject()}

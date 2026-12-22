@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════════════════════════════
 // Portefeuille de projets (mig. 153, M2) — calculs purs
 //
-// Recherche, tri, avancement, retard, dépendances ouvertes, et les deux
+// Recherche, tri, avancement, retard, équipes concernées, et les deux
 // transformations qui fabriquent un projet à partir d'un autre : dupliquer,
 // et enregistrer / instancier un modèle. Aucune de ces fonctions ne lit ni
 // n'écrit : l'écran les appelle, les tests les rejouent.
@@ -12,7 +12,7 @@ import type {
   CreateTeamProjectInput,
   DraftProjectTask,
   TeamProject,
-  TeamProjectDependency,
+  TeamProjectTeam,
   TeamProjectTaskStats,
   TeamProjectStatus,
   TeamProjectTemplatePayload,
@@ -108,20 +108,14 @@ export function isProjectLate(project: TeamProject, now: Date = new Date()): boo
   return differenceInCalendarDays(due, now) < 0;
 }
 
-/**
- * Projets qui bloquent encore `projectId` : ceux dont il dépend et qui ne sont
- * pas terminés. Un bloqueur archivé ou invisible ne compte pas.
- */
-export function openBlockers(
-  projectId: string,
-  deps: TeamProjectDependency[],
-  projects: TeamProject[],
-): TeamProject[] {
-  const byId = new Map(projects.map((p) => [p.id, p]));
-  return deps
-    .filter((d) => d.projectId === projectId)
-    .map((d) => byId.get(d.dependsOnId))
-    .filter((p): p is TeamProject => !!p && !p.archivedAt && p.status !== 'done');
+/** Équipes concernées par un projet : la principale, puis les associées (mig. 164). */
+export function projectTeams<T extends { id: string }>(
+  project: Pick<TeamProject, 'id' | 'teamId'>,
+  links: TeamProjectTeam[],
+  teams: T[],
+): T[] {
+  const ids = new Set([project.teamId, ...links.filter((l) => l.projectId === project.id).map((l) => l.teamId)]);
+  return [...ids].map((id) => teams.find((tm) => tm.id === id)).filter((tm): tm is T => !!tm);
 }
 
 /** Tri du portefeuille. Stable : à égalité, le plus récent d'abord. */

@@ -21,7 +21,7 @@
 // ═══════════════════════════════════════════════════════════════════
 import type {
   TeamProject,
-  TeamProjectHealthPoint,
+  TeamProjectHealth,
   TeamTask,
   TeamTaskStatus,
   TeamTaskComment,
@@ -91,55 +91,19 @@ export const DEMO_PROJECTS_EN: Record<string, Partial<TeamProject>> = {
   'tproj-5': { name: 'Mobile app', description: 'First release of the iOS and Android app: sign-in, sync, notifications.' },
 };
 
-/** `note` : celle du projet si ce point est le dernier, traduite à la lecture (`seedText`). */
-type SeedHealthPoint = TeamProjectHealthPoint & { note: SeedText | null };
-
-// Points de santé (mig. 274). La santé affichée d'un projet est son dernier
-// point (`local.health.ts`). `tproj-5` n'en a aucun : l'état « Non déclarée » ;
-// `tproj-1` attend celui de la semaine ; `tproj-2` et `tproj-4` ont des
-// semaines sans point.
-export const DEMO_HEALTH_POINTS: SeedHealthPoint[] = [
-  {
-    id: 'hpoint-seed-1', projectId: 'tproj-1', health: 'on_track', authorId: DEMO_USER_ID, createdAt: iso(-22),
-    note: null,
-  },
-  {
-    id: 'hpoint-seed-2', projectId: 'tproj-1', health: 'on_track', authorId: DEMO_USER_ID, createdAt: iso(-15),
-    note: null,
-  },
-  {
-    id: 'hpoint-seed-3', projectId: 'tproj-1', health: 'at_risk', authorId: DEMO_USER_ID, createdAt: iso(-8),
+/** Santé déclarée en démo (mig. 190) ; `tproj-5` n'en a pas : l'état « Non déclarée ». */
+export const DEMO_PROJECT_HEALTH: Record<string, { health: TeamProjectHealth; by: string; at: string; note?: SeedText }> = {
+  'tproj-1': {
+    health: 'at_risk', by: DEMO_USER_ID, at: iso(-8),
     note: { fr: 'L’intégration a pris une semaine de retard.', en: 'Integration is running a week late.', hr: 'Integracija kasni tjedan dana.' },
   },
-  {
-    id: 'hpoint-seed-4', projectId: 'tproj-2', health: 'on_track', authorId: 'friend-2', createdAt: iso(-24),
-    note: null,
-  },
-  {
-    id: 'hpoint-seed-5', projectId: 'tproj-2', health: 'at_risk', authorId: 'friend-2', createdAt: iso(-10),
-    note: { fr: 'La démonstration dépend du nouveau site.', en: 'The demo depends on the new site.', hr: 'Demonstracija ovisi o novoj stranici.' },
-  },
-  {
-    id: 'hpoint-seed-6', projectId: 'tproj-2', health: 'off_track', authorId: 'friend-2', createdAt: iso(-3),
+  'tproj-2': {
+    health: 'off_track', by: 'friend-2', at: iso(-3),
     note: { fr: 'La date de lancement ne tient plus sans le site.', en: 'The launch date no longer holds without the site.', hr: 'Datum lansiranja više ne drži bez stranice.' },
   },
-  {
-    id: 'hpoint-seed-7', projectId: 'tproj-3', health: 'on_track', authorId: 'friend-1', createdAt: iso(-12),
-    note: null,
-  },
-  {
-    id: 'hpoint-seed-8', projectId: 'tproj-3', health: 'on_track', authorId: 'friend-1', createdAt: iso(-2),
-    note: null,
-  },
-  {
-    id: 'hpoint-seed-9', projectId: 'tproj-4', health: 'at_risk', authorId: 'user-manon', createdAt: iso(-18),
-    note: { fr: 'Budget publicitaire pas encore validé.', en: 'Ad budget not approved yet.', hr: 'Proračun za oglase još nije odobren.' },
-  },
-  {
-    id: 'hpoint-seed-10', projectId: 'tproj-4', health: 'on_track', authorId: 'user-manon', createdAt: iso(-3),
-    note: null,
-  },
-];
+  'tproj-3': { health: 'on_track', by: 'friend-1', at: iso(-2) },
+  'tproj-4': { health: 'on_track', by: 'user-manon', at: iso(-3) },
+};
 
 // Le lancement attend le nouveau site : `tproj-2` est BLOQUÉ par `tproj-1`.
 export const DEMO_PROJECT_DEPENDENCIES: TeamProjectDependency[] = [

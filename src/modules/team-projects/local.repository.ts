@@ -11,7 +11,6 @@ import { ITeamProjectsRepository } from './repository';
 import {
   TeamProject,
   CreateTeamProjectInput,
-  TeamProjectHealthPoint,
   UpdateTeamProjectInput,
   TeamTask,
   CreateTeamTaskInput,
@@ -38,7 +37,7 @@ import * as activity from './local.activity';
 import { applyDemoTaskRules } from './local.task-rules';
 import * as subtasks from './local.subtasks';
 import * as access from './local.access';
-import * as healthPoints from './local.health';
+import { applyHealth, withSeedHealth } from './local.health';
 import { reviewDecisionPatch } from './local.review';
 import {
   TEAM_PROJECTS_STORAGE_KEY, TEAM_TASKS_STORAGE_KEY, TEAM_TASK_COMMENTS_STORAGE_KEY,
@@ -82,7 +81,7 @@ function readOrSeed<T>(key: string, seed: T): T {
 
 export class LocalStorageTeamProjectsRepository implements ITeamProjectsRepository {
   private getProjectsArray(): TeamProject[] {
-    return readOrSeed<TeamProject[]>(TEAM_PROJECTS_STORAGE_KEY, healthPoints.withSeedHealth(localizeSeed(DEMO_PROJECTS, { en: DEMO_PROJECTS_EN })));
+    return readOrSeed<TeamProject[]>(TEAM_PROJECTS_STORAGE_KEY, withSeedHealth(localizeSeed(DEMO_PROJECTS, { en: DEMO_PROJECTS_EN })));
   }
   private saveProjects(p: TeamProject[]): void {
     writeJsonOrThrow(TEAM_PROJECTS_STORAGE_KEY, p);
@@ -199,7 +198,6 @@ export class LocalStorageTeamProjectsRepository implements ITeamProjectsReposito
     this.saveProjects(projects.filter((p) => p.id !== projectId));
     this.saveTasks(this.getTasksArray().filter((t) => t.projectId !== projectId));
     portfolio.purgeProjectPortfolio(projectId);
-    healthPoints.purgeProjectHealth(projectId);
     appendDemoAudit({ orgId: project.orgId, action: 'project.deleted', targetType: 'project', targetId: projectId, meta: { name: project.name } });
   }
 
@@ -216,7 +214,6 @@ export class LocalStorageTeamProjectsRepository implements ITeamProjectsReposito
     return access.computeMemberWorkload(this.getTasksArray().filter((t) => t.orgId === orgId), today);
   }
 
-  async getProjectHealthPoints(projectId: string): Promise<TeamProjectHealthPoint[]> { return healthPoints.getProjectHealthPoints(projectId); }
 
   async updateProject(projectId: string, input: UpdateTeamProjectInput): Promise<TeamProject> {
     const projects = this.getProjectsArray();
@@ -233,7 +230,7 @@ export class LocalStorageTeamProjectsRepository implements ITeamProjectsReposito
     if (input.status !== undefined) p.status = input.status;
     if (input.startDate !== undefined) p.startDate = input.startDate || null;
     if (input.dueDate !== undefined) p.dueDate = input.dueDate || null;
-    healthPoints.applyHealth(p, input);
+    applyHealth(p, input);
     // CHECK `team_projects_dates_order` (mig. 153), rejoué ici.
     if (p.startDate && p.dueDate && p.startDate > p.dueDate) throw makeApiError('invalid_input');
     this.saveProjects(projects);

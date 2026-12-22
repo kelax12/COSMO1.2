@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import type { TeamProject, TeamTask } from '@/modules/team-projects';
 import {
   matchesProjectSearch, sortProjects, projectProgress, isProjectLate,
-  openBlockers, duplicateBlueprint, buildTemplatePayload, instantiateTemplate,
+  projectTeams, duplicateBlueprint, buildTemplatePayload, instantiateTemplate,
 } from './portfolio.helpers';
 
 const project = (patch: Partial<TeamProject>): TeamProject => ({
@@ -74,14 +74,16 @@ describe('avancement, retard, blocages', () => {
     expect(isProjectLate(project({ dueDate: '2026-09-24' }), now)).toBe(false);
   });
 
-  it('openBlockers : seulement les projets dont il DÉPEND et non terminés', () => {
-    const projects = [project({ id: 'a' }), project({ id: 'b', status: 'done' }), project({ id: 'c' })];
-    const deps = [
-      { projectId: 'a', dependsOnId: 'b' },
-      { projectId: 'a', dependsOnId: 'c' },
-      { projectId: 'c', dependsOnId: 'a' },
+  it('projectTeams : la principale puis les associées, sans doublon ni équipe invisible', () => {
+    const teams = [{ id: 't1' }, { id: 't2' }, { id: 't3' }];
+    const links = [
+      { projectId: 'a', teamId: 't3' },
+      { projectId: 'a', teamId: 't2' },
+      { projectId: 'a', teamId: 'cachee' },
+      { projectId: 'b', teamId: 't1' },
     ];
-    expect(openBlockers('a', deps, projects).map((p) => p.id)).toEqual(['c']);
+    expect(projectTeams(project({ id: 'a', teamId: 't2' }), links, teams).map((tm) => tm.id)).toEqual(['t2', 't3']);
+    expect(projectTeams(project({ id: 'c', teamId: null }), links, teams)).toEqual([]);
   });
 });
 

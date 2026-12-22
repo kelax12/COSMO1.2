@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { TeamProject, TeamTask } from '@/modules/team-projects';
 import {
-  compareBySeverity, daysSinceCheckin, isCheckinDue, projectFacts,
+  compareBySeverity, projectFacts,
 } from './project-attention.helpers';
 import { sortProjects } from './portfolio.helpers';
 
@@ -16,7 +16,7 @@ const task = (over: Partial<TeamTask>): TeamTask =>
   ({ id: Math.random().toString(), projectId: 'p', name: 't', completed: false, ...over }) as TeamTask;
 
 describe('projectFacts', () => {
-  it('compte retards, terminées récentes et prochaine échéance', () => {
+  it('compte retards et prochaine échéance', () => {
     const facts = projectFacts('p', [
       task({ deadline: '2026-12-21' }),
       task({ deadline: '2026-12-26', name: 'Plus tard' }),
@@ -25,7 +25,7 @@ describe('projectFacts', () => {
       task({ completed: true, completedAt: '2026-11-01T10:00:00Z' }),
       task({ projectId: 'autre', deadline: '2026-12-01' }),
     ], undefined, NOW);
-    expect(facts).toEqual({ open: 3, overdue: 1, doneLately: 1, next: { date: '2026-12-22', name: 'Aujourd’hui' } });
+    expect(facts).toEqual({ open: 3, overdue: 1, next: { date: '2026-12-22', name: 'Aujourd’hui' } });
   });
 
   it('préfère les compteurs du serveur, même hors de l’extrait lu', () => {
@@ -67,25 +67,5 @@ describe('tri par gravité', () => {
       ['b', { projectId: 'b', total: 3, completed: 0, overdue: 2, inReview: 0, nextDeadline: null }],
     ]);
     expect(sortProjects([project('a'), project('b')], 'severity', [], stats).map((p) => p.id)).toEqual(['b', 'a']);
-  });
-});
-
-describe('point hebdomadaire', () => {
-  it('est attendu sans déclaration depuis lundi', () => {
-    expect(isCheckinDue(project('p'), NOW)).toBe(true);
-    expect(isCheckinDue(project('p', { healthUpdatedAt: new Date(2026, 11, 20, 18).toISOString() }), NOW)).toBe(true);
-    expect(isCheckinDue(project('p', { healthUpdatedAt: new Date(2026, 11, 21, 8).toISOString() }), NOW)).toBe(false);
-  });
-
-  it('n’est demandé qu’aux projets actifs', () => {
-    for (const status of ['planned', 'on_hold', 'done'] as const) {
-      expect(isCheckinDue(project('p', { status }), NOW)).toBe(false);
-    }
-    expect(isCheckinDue(project('p', { archivedAt: '2026-12-01T00:00:00Z' }), NOW)).toBe(false);
-  });
-
-  it('compte les jours depuis le dernier point', () => {
-    expect(daysSinceCheckin(project('p'), NOW)).toBeNull();
-    expect(daysSinceCheckin(project('p', { healthUpdatedAt: new Date(2026, 11, 10, 9).toISOString() }), NOW)).toBe(12);
   });
 });

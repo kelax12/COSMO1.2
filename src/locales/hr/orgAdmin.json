@@ -563,8 +563,6 @@
     "error": "Izvješće nije bilo moguće učitati.",
     "retry": "Pokušaj ponovno",
     "title": "Izvješća o aktivnosti",
-    "beta": "Beta",
-    "betaHint": "Beta značajka: što je tvrtka ili tim napravio, zaključano svake noći, današnji dan uživo.",
     "exportPdf": "Izvezi kao PDF",
     "exporting": "Izvoz…",
     "exportError": "PDF nije bilo moguće izraditi.",
@@ -1176,24 +1174,6 @@
       "role_changed": "Promjena nadređenog"
     }
   },
-  "waiting": {
-    "title": "Čeka na mene",
-    "empty": "Ništa ne čeka na vas i nitko nije blokiran zbog vas.",
-    "reviews_one": "{{count}} zadatak za pregled",
-    "reviews_few": "{{count}} zadatka za pregled",
-    "reviews_other": "{{count}} zadataka za pregled",
-    "mentions_one": "{{count}} nepročitano spominjanje",
-    "mentions_few": "{{count}} nepročitana spominjanja",
-    "mentions_other": "{{count}} nepročitanih spominjanja",
-    "mentionedBy": "od {{name}}",
-    "blocking_one": "{{count}} zadatak koji nekoga blokira",
-    "blocking_few": "{{count}} zadatka koji nekoga blokiraju",
-    "blocking_other": "{{count}} zadataka koji nekoga blokiraju",
-    "blockingPeople": "Čekaju: {{names}}",
-    "blockingTasks_one": "{{count}} zadatak čeka",
-    "blockingTasks_few": "{{count}} zadatka čekaju",
-    "blockingTasks_other": "{{count}} zadataka čeka"
-  },
   "statsScope": {
     "label": "Prikazana statistika",
     "wholeOrg": "Cijela organizacija",
@@ -1507,7 +1487,6 @@
       },
       "names": {
         "kpi": "Ključni brojevi",
-        "waiting": "Čeka na mene",
         "tasks": "Moji zadaci",
         "load": "Opterećenje ovog tjedna",
         "agenda": "Moj kalendar",
@@ -1530,7 +1509,6 @@
       },
       "desc": {
         "kpi": "Vaš pozdrav i ono što vas čeka, u brojkama.",
-        "waiting": "Odobrenja, spominjanja i zadaci koje blokirate.",
         "tasks": "Vaši otvoreni zadaci, označavaju se na licu mjesta.",
         "load": "Vaše procijenjeno vrijeme za tjedan.",
         "agenda": "Vaši sastanci danas i sljedećih dana.",
@@ -1834,7 +1812,6 @@
     "approve": "Odobri",
     "refuse": "Odbij",
     "accept": "Prihvati",
-    "unblock": "Odblokiraj",
     "reassign": "Preraspodijeli",
     "postpone": "Odgodi",
     "reply": "Odgovori",
@@ -1847,7 +1824,6 @@
     "dueOn": "rok {{date}}",
     "kind": {
       "review": "Za odobrenje",
-      "blocking": "Blokira: {{names}}",
       "join": "Traži pristup tvrtki",
       "mention": "{{name}} vas spominje"
     },
@@ -1856,7 +1832,6 @@
       "reject": "Odbij „{{name}}”",
       "accept": "Prihvati zahtjev: {{name}}",
       "refuse": "Odbij zahtjev: {{name}}",
-      "unblock": "Odblokiraj: dovrši „{{name}}”",
       "reassign": "Preraspodijeli „{{name}}”",
       "postpone": "Odgodi „{{name}}”",
       "reply": "Odgovori na „{{name}}”",
@@ -1868,11 +1843,7 @@
       "accepted": "{{name}} je sada u tvrtki.",
       "refused": "Zahtjev je odbijen: {{name}}.",
       "read": "Spominjanje je pročitano: „{{name}}”.",
-      "replied": "Odgovor je poslan: {{name}}.",
-      "unblocked": "Zadatak „{{name}}” je dovršen.",
-      "sentToReview": "Zadatak „{{name}}” poslan je na odobrenje.",
-      "reassigned": "Zadatak „{{name}}” dodijeljen je: {{person}}.",
-      "postponed": "Zadatak „{{name}}” odgođen je na {{date}}."
+      "replied": "Odgovor je poslan: {{name}}."
     }
   },
   "lot12Reports": {
@@ -2004,7 +1975,11 @@
     "lateTasks_few": "{{count}} zadatka kasne",
     "lateTasks_other": "{{count}} zadataka kasni",
     "endPassed": "rok je prošao",
-    "declared": { "on_track": "Na dobrom putu", "at_risk": "Ugroženo", "off_track": "Izvan plana" },
+    "declared": {
+      "on_track": "Na dobrom putu",
+      "at_risk": "Ugroženo",
+      "off_track": "Izvan plana"
+    },
     "projectsHolding_one": "{{count}} projekt ide po planu",
     "projectsHolding_few": "{{count}} projekta idu po planu",
     "projectsHolding_other": "{{count}} projekata ide po planu",

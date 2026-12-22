@@ -4,15 +4,10 @@
 // le projet tiendra. Passer à « à risque » prévient le responsable, les
 // co-pilotes et les suiveurs (notification `project_at_risk`).
 
-import { format, parseISO } from 'date-fns';
-import { Activity } from 'lucide-react';
-import { getDateLocale } from '@/i18n/format';
+import { Activity, ChevronDown } from 'lucide-react';
 import type { TeamProject, TeamProjectHealth } from '@/modules/team-projects';
-import type { OrgMember } from '@/modules/organizations';
 import { useT } from '@/i18n/useT';
 import ProjectCheckin from './ProjectCheckin';
-import ProjectHealthHistory from './ProjectHealthHistory';
-import type { ProjectFacts } from './project-attention.helpers';
 
 const PROJECT_HEALTH_META: Record<TeamProjectHealth, { dot: string; soft: string }> = {
   on_track: { dot: 'bg-emerald-500', soft: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' },
@@ -34,50 +29,48 @@ export const ProjectHealthBadge = ({ health }: { health: TeamProjectHealth | nul
 
 interface ProjectHealthSectionProps {
   project: TeamProject;
-  members: OrgMember[];
-  facts: ProjectFacts;
-  /** Le point est-il déplié ? L'ouverture vient du bouton « Faire le point ». */
   editing: boolean;
-  focusOnOpen: boolean;
+  /** Absent sans le droit de déclarer la santé. */
+  onEdit?: () => void;
   onClose: () => void;
-  /** Le responsable n'a pas fait son point cette semaine. */
-  invited: boolean;
 }
 
-const ProjectHealthSection = ({ project, members, facts, editing, focusOnOpen, onClose, invited }: ProjectHealthSectionProps) => {
+const ProjectHealthSection = ({ project, editing, onEdit, onClose }: ProjectHealthSectionProps) => {
   const { t: pf } = useT('portfolio');
-  const author = project.healthUpdatedBy ? members.find((m) => m.userId === project.healthUpdatedBy) : undefined;
+  const current = project.health
+    ? <ProjectHealthBadge health={project.health} />
+    : <span className="italic text-[rgb(var(--color-text-muted))]">{pf('attention.undeclared')}</span>;
 
   return (
     <section aria-labelledby={`health-${project.id}`} className="rounded-2xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] p-4">
       <h3 id={`health-${project.id}`} className="flex items-center gap-1.5 mb-2 text-sm font-bold text-[rgb(var(--color-text-primary))]">
-        <Activity size={14} aria-hidden="true" /> {editing ? pf('attention.checkinTitle') : pf('health.title')}
+        <Activity size={14} aria-hidden="true" /> {pf('health.title')}
       </h3>
 
       {editing ? (
-        <>
-          {invited && <p className="mb-2 text-sm text-[rgb(var(--color-text-secondary))]">{pf('attention.invite')}</p>}
-          <ProjectCheckin project={project} facts={facts} onClose={onClose} focusOnOpen={focusOnOpen} />
-        </>
-      ) : project.health ? (
+        <ProjectCheckin project={project} onClose={onClose} focusOnOpen />
+      ) : (
         <div className="space-y-1.5 text-sm">
-          <ProjectHealthBadge health={project.health} />
+          {onEdit ? (
+            <button
+              type="button"
+              onClick={onEdit}
+              aria-expanded={false}
+              aria-label={pf('attention.healthAria', {
+                name: project.name,
+                health: project.health ? pf(`health.${project.health}`) : pf('attention.undeclared'),
+              })}
+              className="inline-flex items-center gap-1.5 min-h-11 md:min-h-8 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]"
+            >
+              {current}
+              <ChevronDown size={14} className="shrink-0 text-[rgb(var(--color-text-muted))]" aria-hidden="true" />
+            </button>
+          ) : current}
           {project.healthNote && (
             <p className="whitespace-pre-line text-[rgb(var(--color-text-secondary))]">{project.healthNote}</p>
           )}
-          {project.healthUpdatedAt && (
-            <p className="text-xs text-[rgb(var(--color-text-muted))]">
-              {pf('health.updatedBy', {
-                name: author?.displayName ?? pf('health.someone'),
-                date: format(parseISO(project.healthUpdatedAt), 'd MMM yyyy', { locale: getDateLocale() }),
-              })}
-            </p>
-          )}
         </div>
-      ) : (
-        <p className="text-xs text-[rgb(var(--color-text-muted))]">{pf('health.none')}</p>
       )}
-      <ProjectHealthHistory projectId={project.id} />
     </section>
   );
 };

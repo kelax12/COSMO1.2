@@ -15,13 +15,13 @@ import {
 } from '@/components/ui/dropdown-menu';
 import type { OrgMember } from '@/modules/organizations';
 import type { OrgTeam } from '@/modules/org-teams';
-import type { TeamProject, TeamProjectTaskStats, TeamTask, UpdateTeamProjectInput } from '@/modules/team-projects';
+import { useTeamProjectTeams, type TeamProject, type TeamProjectTaskStats, type TeamTask, type UpdateTeamProjectInput } from '@/modules/team-projects';
 import {
   projectColor,
   sortOpenTasks, sortCompletedTasks, isTaskOverdue,
   sumEstimatedTime, formatDuration,
 } from './team-projects.helpers';
-import { PROJECT_STATUS_META } from './portfolio.helpers';
+import { projectTeams } from './portfolio.helpers';
 import MemberAvatar from './MemberAvatar';
 import TeamTaskRow from './TeamTaskRow';
 import { useTeamCategories } from '@/modules/team-categories';
@@ -29,7 +29,6 @@ import { useT } from '@/i18n/useT';
 import ProjectCardTitle from './ProjectCardTitle';
 import { ProjectCardActions, ProjectCardFacts } from './ProjectCardAttention';
 import { projectFacts } from './project-attention.helpers';
-import TeamColorDot from './TeamColorDot';
 
 interface TeamProjectCardProps {
   project: TeamProject;
@@ -47,8 +46,6 @@ interface TeamProjectCardProps {
   canChangeOwner: boolean;
   /** Compteurs serveur (mig. 191), prioritaires sur `tasks`. */
   stats?: TeamProjectTaskStats;
-  /** Le responsable est invité à faire le point de la semaine. */
-  currentUserId?: string;
   /** Dupliquer / enregistrer comme modèle CRÉENT un projet : `project.create`. */
   canCreateProject: boolean;
   /** Ouvre la page du projet (`?project=<id>`). */
@@ -83,7 +80,7 @@ interface TeamProjectCardProps {
 /** Carte d'un projet : header (couleur, progression, contributeurs, retard, menu) + tâches triées. */
 const TeamProjectCard = ({
   project, tasks, members, teams, canEditProject, canArchiveProject,
-  canCreateProject, canChangeOwner, stats, currentUserId, onOpenProject, onEditProject, onDuplicate, onSaveTemplate, onArchive,
+  canCreateProject, canChangeOwner, stats, onOpenProject, onEditProject, onDuplicate, onSaveTemplate, onArchive,
   collapsed, onToggleCollapse, assigneeFiltered,
   onAddTask, onToggleComplete, onReassign, onDelete, onOpenTask,
   onUpdateProject, onStartSelect,
@@ -97,11 +94,10 @@ const TeamProjectCard = ({
   const { data: categories = [] } = useTeamCategories(project.orgId);
 
   const color = projectColor(project.color);
-  const projectTeam = teams.find((t) => t.id === project.teamId);
-  const teamName = projectTeam?.name;
+  const { data: teamLinks = [] } = useTeamProjectTeams(project.orgId);
+  const cardTeams = projectTeams(project, teamLinks, teams);
   const category = categories.find((c) => c.id === project.categoryId);
   const archived = !!project.archivedAt;
-  const status = project.status ?? 'active';
   const owner = project.ownerId ? members.find((m) => m.userId === project.ownerId) : undefined;
 
   const openTasks = useMemo(() => sortOpenTasks(tasks.filter((t) => !t.completed)), [tasks]);
@@ -140,10 +136,10 @@ const TeamProjectCard = ({
 
   return (
     <div className="space-y-3">
-    <ProjectCardTitle name={project.name} dot={color.dot} />
+    <ProjectCardTitle name={project.name} dot={color.dot} teams={cardTeams} />
     <section className={`rounded-2xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] overflow-hidden ${archived ? 'opacity-70' : ''}`}>
       {/* Header */}
-      <ProjectCardTitle name={project.name} dot={color.dot} inCard />
+      <ProjectCardTitle name={project.name} dot={color.dot} teams={cardTeams} inCard />
       <div className="flex items-center gap-2 px-2 py-1.5">
         <button
           type="button"
@@ -169,13 +165,6 @@ const TeamProjectCard = ({
               className="h-7 px-2 rounded-md border border-indigo-400 bg-[rgb(var(--color-background))] text-sm font-bold focus:outline-none min-w-0 flex-1"
             />
           )}
-          {teamName && (
-            // Couleur de l'ÉQUIPE, pas du projet : c'était la couleur du projet
-            // qui habillait le nom de l'équipe (cohérence globale).
-            <span className="inline-flex items-center gap-1 text-caption font-semibold px-1.5 py-0.5 rounded-full shrink-0 max-md:hidden bg-[rgb(var(--color-hover))] text-[rgb(var(--color-text-secondary))]">
-              <TeamColorDot color={projectTeam?.color} size={6} /> {teamName}
-            </span>
-          )}
           {/* La catégorie est une PASTILLE à sa propre couleur : elle n'écrase
               plus la couleur du projet (audit). */}
           {category && (
@@ -186,11 +175,6 @@ const TeamProjectCard = ({
                 aria-hidden="true"
               />
               <Tag size={10} aria-hidden="true" /> {category.name}
-            </span>
-          )}
-          {status !== 'active' && !archived && (
-            <span className={`text-caption font-semibold px-1.5 py-0.5 rounded-full shrink-0 ${PROJECT_STATUS_META[status].soft}`}>
-              {pf(`status.${status}`)}
             </span>
           )}
           {archived && (
@@ -321,11 +305,9 @@ const TeamProjectCard = ({
       {!archived && (
         <ProjectCardActions
           project={project}
-          facts={facts}
           members={members}
           canEdit={canEditProject}
           canChangeOwner={canChangeOwner}
-          currentUserId={currentUserId}
         />
       )}
 
