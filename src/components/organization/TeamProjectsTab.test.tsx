@@ -26,6 +26,7 @@ vi.mock('@/modules/auth/AuthContext', async (importOriginal) => ({
 import TeamProjectsTab from './TeamProjectsTab';
 
 const org = lazyT('org');
+const portfolio = lazyT('portfolio');
 
 let members: OrgMember[] = [];
 
@@ -91,5 +92,59 @@ describe('TeamProjectsTab, actions', () => {
 
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getAllByRole('textbox').length).toBeGreaterThan(0);
+  });
+});
+
+describe('TeamProjectsTab, ce qui demande l’attention', () => {
+  const rows = () => within(screen.getByRole('table', { name: portfolio.t('tableAria') })).getAllByRole('rowheader');
+
+  it('ouvre le portefeuille sur ordinateur, avec santé et retards', async () => {
+    renderTab();
+    await screen.findByRole('table', { name: portfolio.t('tableAria') });
+
+    expect(screen.getByRole('columnheader', { name: portfolio.t('attention.health') })).toBeTruthy();
+    expect(screen.getByRole('columnheader', { name: portfolio.t('attention.colOverdue') })).toBeTruthy();
+    expect(rows().length).toBeGreaterThan(1);
+  });
+
+  it('ouvre la liste par projet sur téléphone, sans toucher la vue ordinateur', async () => {
+    localStorage.setItem(`cosmo_org_projects_ui_${ORG_ID}`, JSON.stringify({ view: 'timeline', viewChosen: true }));
+    setViewport('mobile');
+    renderTab();
+
+    expect(await screen.findByText('Refonte du site')).toBeTruthy();
+    expect(screen.queryByRole('table')).toBeNull();
+    expect(screen.getAllByText(portfolio.t('attention.undeclared')).length).toBeGreaterThan(0);
+  });
+
+  it('publie le point de la semaine depuis la liste et le date', async () => {
+    renderTab();
+    await screen.findByRole('table', { name: portfolio.t('tableAria') });
+    const name = 'Refonte du site';
+    fireEvent.click(screen.getByRole('button', {
+      name: portfolio.t('attention.healthAria', { name, health: portfolio.t('attention.undeclared') }),
+    }));
+    const form = screen.getByRole('form', { name: portfolio.t('attention.checkinAria', { name }) });
+    fireEvent.click(within(form).getByRole('radio', { name: portfolio.t('health.on_track') }));
+    fireEvent.click(within(form).getByRole('button', { name: portfolio.t('attention.publish') }));
+
+    await waitFor(() => {
+      const stored = JSON.parse(localStorage.getItem(TEAM_PROJECTS_STORAGE_KEY) ?? '[]') as
+        { name: string; health?: string; healthUpdatedAt?: string }[];
+      const saved = stored.find((p) => p.name === name);
+      expect(saved?.health).toBe('on_track');
+      expect(saved?.healthUpdatedAt).toBeTruthy();
+    });
+  });
+
+  it('ouvre la fiche en vue d’ensemble et garde l’onglet choisi', async () => {
+    renderTab();
+    await screen.findByRole('table', { name: portfolio.t('tableAria') });
+    fireEvent.click(screen.getByRole('button', { name: portfolio.t('openProject', { name: 'Refonte du site' }) }));
+
+    const tab = (id: string) => screen.getByRole('tab', { name: new RegExp(`^${portfolio.t(`attention.tab.${id}`)}`) });
+    await waitFor(() => expect(tab('overview').getAttribute('aria-selected')).toBe('true'));
+    fireEvent.click(tab('discussion'));
+    await waitFor(() => expect(tab('discussion').getAttribute('aria-selected')).toBe('true'));
   });
 });

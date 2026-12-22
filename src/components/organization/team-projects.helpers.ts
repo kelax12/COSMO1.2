@@ -199,7 +199,12 @@ export interface ProjectsUiPrefs {
    */
   viewChosen: boolean;
   /** Tri du portefeuille et de la liste de cartes. */
-  sort: 'recent' | 'name' | 'dueDate' | 'progress' | 'status';
+  sort: 'severity' | 'recent' | 'name' | 'dueDate' | 'progress' | 'status';
+  /** Le tri a-t-il été CHOISI ? Sans choix, les projets sont triés par gravité. */
+  sortChosen: boolean;
+  /** Vue choisie sur téléphone, mémorisée à part de `view` (ordinateur). */
+  mobileView: 'list' | 'timeline' | 'portfolio';
+  mobileViewChosen: boolean;
   collapsed: Record<string, boolean>;
   showArchived: boolean;
   /** Axe des colonnes du kanban : charge par personne, ou flux par statut. */
@@ -214,7 +219,10 @@ export interface ProjectsUiPrefs {
 const DEFAULT_PREFS: ProjectsUiPrefs = {
   view: 'portfolio',
   viewChosen: false,
-  sort: 'recent',
+  sort: 'severity',
+  sortChosen: false,
+  mobileView: 'list',
+  mobileViewChosen: false,
   collapsed: {},
   showArchived: false,
   // Par défaut le FLUX : c'est la lecture attendue d'un kanban. La vue par
@@ -236,7 +244,11 @@ function readPrefs(orgId: string): ProjectsUiPrefs {
     if (!raw) return DEFAULT_PREFS;
     const parsed = JSON.parse(raw);
     if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-      return { ...DEFAULT_PREFS, ...(parsed as Partial<ProjectsUiPrefs>) };
+      const prefs = { ...DEFAULT_PREFS, ...(parsed as Partial<ProjectsUiPrefs>) };
+      // « Plus récents » était le défaut, enregistré avec le reste : ce n'est
+      // pas un choix. Tout autre tri enregistré, lui, en est un.
+      if (!prefs.sortChosen && prefs.sort === 'recent') prefs.sort = 'severity';
+      return prefs;
     }
   } catch { /* ignore (B14) */ }
   return DEFAULT_PREFS;

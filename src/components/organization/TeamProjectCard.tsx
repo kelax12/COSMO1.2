@@ -2,11 +2,9 @@ import { useMemo, useState } from 'react';
 import {
   Plus, ChevronDown, ChevronRight, MoreHorizontal,
   Pencil, Archive, ArchiveRestore, Clock, ListChecks, Tag,
-  ExternalLink, Settings2, Copy, LayoutTemplate, CalendarRange,
+  ExternalLink, Settings2, Copy, LayoutTemplate,
 } from 'lucide-react';
 import { SAVE_AS_TEMPLATE_ENABLED } from './projectTemplatesFlag';
-import { format, parseISO } from 'date-fns';
-import { getDateLocale } from '@/i18n/format';
 import { getColorHex } from '@/lib/category-colors';
 import {
   DropdownMenu,
@@ -17,17 +15,19 @@ import {
 } from '@/components/ui/dropdown-menu';
 import type { OrgMember } from '@/modules/organizations';
 import type { OrgTeam } from '@/modules/org-teams';
-import type { TeamProject, TeamTask, UpdateTeamProjectInput } from '@/modules/team-projects';
+import type { TeamProject, TeamProjectTaskStats, TeamTask, UpdateTeamProjectInput } from '@/modules/team-projects';
 import {
   projectColor,
   sortOpenTasks, sortCompletedTasks, isTaskOverdue,
   sumEstimatedTime, formatDuration,
 } from './team-projects.helpers';
-import { PROJECT_STATUS_META, isProjectLate } from './portfolio.helpers';
+import { PROJECT_STATUS_META } from './portfolio.helpers';
 import MemberAvatar from './MemberAvatar';
 import TeamTaskRow from './TeamTaskRow';
 import { useTeamCategories } from '@/modules/team-categories';
 import { useT } from '@/i18n/useT';
+import { ProjectCardActions, ProjectCardFacts } from './ProjectCardAttention';
+import { projectFacts } from './project-attention.helpers';
 import TeamColorDot from './TeamColorDot';
 
 interface TeamProjectCardProps {
@@ -42,6 +42,12 @@ interface TeamProjectCardProps {
    * dont le nom ne disait pas l'action.
    */
   canEditProject: boolean;
+  /** `project.edit` : seul ce droit change le responsable. */
+  canChangeOwner: boolean;
+  /** Compteurs serveur (mig. 191), prioritaires sur `tasks`. */
+  stats?: TeamProjectTaskStats;
+  /** Le responsable est invité à faire le point de la semaine. */
+  currentUserId?: string;
   /** Dupliquer / enregistrer comme modèle CRÉENT un projet : `project.create`. */
   canCreateProject: boolean;
   /** Ouvre la page du projet (`?project=<id>`). */
@@ -76,7 +82,7 @@ interface TeamProjectCardProps {
 /** Carte d'un projet : header (couleur, progression, contributeurs, retard, menu) + tâches triées. */
 const TeamProjectCard = ({
   project, tasks, members, teams, canEditProject, canArchiveProject,
-  canCreateProject, onOpenProject, onEditProject, onDuplicate, onSaveTemplate, onArchive,
+  canCreateProject, canChangeOwner, stats, currentUserId, onOpenProject, onEditProject, onDuplicate, onSaveTemplate, onArchive,
   collapsed, onToggleCollapse, assigneeFiltered,
   onAddTask, onToggleComplete, onReassign, onDelete, onOpenTask,
   onUpdateProject, onStartSelect,
@@ -96,12 +102,9 @@ const TeamProjectCard = ({
   const archived = !!project.archivedAt;
   const status = project.status ?? 'active';
   const owner = project.ownerId ? members.find((m) => m.userId === project.ownerId) : undefined;
-  const late = isProjectLate(project);
-  const shortDate = (d: string) => format(parseISO(d), 'd MMM', { locale: getDateLocale() });
 
   const openTasks = useMemo(() => sortOpenTasks(tasks.filter((t) => !t.completed)), [tasks]);
   const completedTasks = useMemo(() => sortCompletedTasks(tasks.filter((t) => t.completed)), [tasks]);
-  const overdueCount = openTasks.filter(isTaskOverdue).length;
   /** Reste à faire estimé : somme des tâches ouvertes ayant une estimation. */
   const restEstimated = useMemo(() => sumEstimatedTime(openTasks), [openTasks]);
   const done = completedTasks.length;
@@ -126,6 +129,7 @@ const TeamProjectCard = ({
     return [...byId.values()].sort((a, b) => b.open - a.open);
   }, [tasks, members]);
 
+  const facts = projectFacts(project.id, tasks, stats);
   const commitRename = () => {
     const name = renameValue.trim();
     setRenaming(false);
@@ -137,7 +141,7 @@ const TeamProjectCard = ({
     <div className="space-y-3">
     {/* Le nom du projet titre le groupe, au-dessus de la carte :
         il n'est plus répété dans l'en-tête, sauf pendant un renommage. */}
-    <h3 className="flex items-center gap-2 text-base font-semibold text-[rgb(var(--color-text-primary))] px-1 pt-1">
+    <h3 className="flex items-center gap-2 text-base font-semibold text-[rgb(var(--color-text-primary))] px-1 pt-1 break-words">
       <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${color.dot}`} aria-hidden="true" />
       {project.name}
     </h3>
@@ -148,7 +152,7 @@ const TeamProjectCard = ({
           type="button"
           onClick={onToggleCollapse}
           aria-expanded={!collapsed}
-          className="flex-1 min-w-0 flex max-md:flex-wrap items-center gap-2 max-md:gap-y-1 px-2 py-[11px] rounded-xl hover:bg-[rgb(var(--color-hover))] transition-colors text-left"
+          className="flex-1 min-w-0 flex flex-wrap items-center gap-2 gap-y-1 px-2 py-[11px] rounded-xl hover:bg-[rgb(var(--color-hover))] transition-colors text-left"
         >
           {collapsed ? <ChevronRight size={16} className="shrink-0" aria-hidden="true" /> : <ChevronDown size={16} className="shrink-0" aria-hidden="true" />}
           {renaming && (
@@ -192,28 +196,9 @@ const TeamProjectCard = ({
               {pf(`status.${status}`)}
             </span>
           )}
-          {late && !archived && (
-            <span className="text-caption font-bold px-1.5 py-0.5 rounded-full bg-red-500/10 text-red-500 shrink-0">
-              {pf('late')}
-            </span>
-          )}
-          {project.dueDate && !archived && (
-            <span className="hidden md:inline-flex items-center gap-1 text-caption text-[rgb(var(--color-text-muted))] shrink-0">
-              <CalendarRange size={10} aria-hidden="true" />
-              {pf('dueOn', { date: shortDate(project.dueDate) })}
-            </span>
-          )}
           {archived && (
             <span className="text-caption font-semibold px-1.5 py-0.5 rounded-full bg-[rgb(var(--color-hover))] text-[rgb(var(--color-text-muted))] shrink-0">
               {t('project.archivedBadge')}
-            </span>
-          )}
-          {overdueCount > 0 && !archived && (
-            <span
-              className="text-caption font-bold px-1.5 py-0.5 rounded-full bg-red-500/10 text-red-500 shrink-0"
-              title={tp('project.overdueTitle', overdueCount)}
-            >
-              {t('project.overdueBadge', { count: overdueCount })}
             </span>
           )}
           {restEstimated > 0 && !archived && (
@@ -262,6 +247,9 @@ const TeamProjectCard = ({
               <span className="text-xs text-[rgb(var(--color-text-muted))] tabular-nums">{done}/{total}</span>
             </span>
           </span>
+
+          {/* Ce qui demande l'attention, lisible carte repliée. */}
+          {!archived && <ProjectCardFacts project={project} facts={facts} ownerName={owner?.displayName} />}
         </button>
 
         {/* Menu du projet. Il n'était monté que pour les managers ; il l'est
@@ -331,6 +319,17 @@ const TeamProjectCard = ({
           </DropdownMenu>
         )}
       </div>
+
+      {!archived && (
+        <ProjectCardActions
+          project={project}
+          facts={facts}
+          members={members}
+          canEdit={canEditProject}
+          canChangeOwner={canChangeOwner}
+          currentUserId={currentUserId}
+        />
+      )}
 
       {!collapsed && (
         <div className="px-2 pb-2">

@@ -105,7 +105,7 @@ const ProjectBulkBar = ({ selected, members, canEdit, canArchive, onDone, onExit
           </DropdownMenu>
           <DropdownMenu>
             <DropdownMenuTrigger className={actionClass} disabled={pending}>
-              <Activity size={15} aria-hidden="true" /> {pf('krExec.statusLabel')}
+              <Activity size={15} aria-hidden="true" /> {pf('attention.health')}
             </DropdownMenuTrigger>
             <DropdownMenuContent side="top" align="center" className="w-48">
               {HEALTHS.map((h) => (

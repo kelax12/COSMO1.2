@@ -11,6 +11,7 @@ import type { ReactNode } from 'react';
 import { Plus, LayoutList, CalendarRange, Table2 } from 'lucide-react';
 import { type ProjectsUiPrefs } from './team-projects.helpers';
 import { useT } from '@/i18n/useT';
+import { useIsMobile } from '@/lib/hooks/use-mobile';
 import { PermissionGate } from './permission-hints';
 import FilterPresets from './FilterPresets';
 import { useOrgTaskFilters } from './task-filters';
@@ -67,7 +68,10 @@ const ProjectsToolbar = ({
   // du bas de liste, qui affiche le compte et n'existe que s'il y a des archives.
   const { timelineGroupBy } = prefs;
   const view = effectiveView;
-  const chooseView = (next: ProjectsUiPrefs['view']) => updatePrefs({ view: next, viewChosen: true });
+  // Téléphone et ordinateur gardent chacun leur vue.
+  const isMobile = useIsMobile();
+  const chooseView = (next: ProjectsUiPrefs['mobileView']) =>
+    updatePrefs(isMobile ? { mobileView: next, mobileViewChosen: true } : { view: next, viewChosen: true });
 
   const segBase = 'h-8 px-2.5 rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]/60';
   const segOn = 'bg-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-accent-solid-foreground))] shadow-sm';

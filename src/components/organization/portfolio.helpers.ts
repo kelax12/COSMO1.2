@@ -18,11 +18,12 @@ import type {
   TeamProjectTemplatePayload,
   TeamTask,
 } from '@/modules/team-projects';
+import { compareBySeverity } from './project-attention.helpers';
 
 /** Au-delà, la liste de cartes (chacune avec ses tâches) devient interminable. */
 export const PORTFOLIO_CARD_THRESHOLD = 20;
 
-export type PortfolioSort = 'recent' | 'name' | 'dueDate' | 'progress' | 'status';
+export type PortfolioSort = 'severity' | 'recent' | 'name' | 'dueDate' | 'progress' | 'status';
 
 export const PROJECT_STATUSES: TeamProjectStatus[] = ['planned', 'active', 'on_hold', 'done'];
 
@@ -132,7 +133,15 @@ export function sortProjects(
 ): TeamProject[] {
   const recent = (a: TeamProject, b: TeamProject) => b.createdAt.localeCompare(a.createdAt);
   const progressOf = new Map(projects.map((p) => [p.id, projectProgressOf(p.id, tasks, statsById).percent]));
+  const counts = (p: TeamProject) => {
+    const s = statsById?.get(p.id);
+    if (s) return { open: s.total - s.completed, overdue: s.overdue };
+    const today = todayLocal();
+    const open = tasks.filter((t) => t.projectId === p.id && !t.completed);
+    return { open: open.length, overdue: open.filter((t) => !!t.deadline && t.deadline < today).length };
+  };
   const cmp: Record<PortfolioSort, (a: TeamProject, b: TeamProject) => number> = {
+    severity: (a, b) => compareBySeverity(a, b, counts),
     recent,
     name: (a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
     // Sans échéance en dernier : un projet non daté n'est pas « le plus urgent ».
