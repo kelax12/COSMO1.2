@@ -41,6 +41,7 @@
     "out_of_scope": "Ova se radnja može odnositi samo na članove vašeg tima.",
     "own_link": "Ne možete upotrijebiti vlastitu poveznicu za pozivnicu.",
     "rate_limit_exceeded": "Previše zahtjeva. Pričekajte trenutak.",
+    "review_not_pending": "Ovaj zadatak više ne čeka odobrenje.",
     "seat_limit_reached": "Ova je tvrtka dosegnula ograničenje broja mjesta. Administrator mora nadograditi paket prije dodavanja člana.",
     "storage_full": "Pohrana ovog preglednika je puna. Oslobodite malo prostora i pokušajte ponovno.",
     "storage_unavailable": "Ovaj preglednik odbija pohraniti demo podatke. Provjerite da nije u strogom privatnom načinu pregledavanja.",

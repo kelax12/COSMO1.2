@@ -4,7 +4,7 @@
 // Sur mobile, une décision à la fois.
 import { useEffect, useRef, useState, type TouchEvent } from 'react';
 import { ChevronLeft, ChevronRight, CircleCheckBig, Undo2 } from 'lucide-react';
-import { useUpdateTeamTask, type TeamTask } from '@/modules/team-projects';
+import { useDecideTeamTaskReview, useUpdateTeamTask, type TeamTask } from '@/modules/team-projects';
 import {
   useMarkTaskNotificationsRead,
   useMyOrgPermissions,
@@ -43,6 +43,7 @@ const ApercuDecisions = ({ orgId, currentUserId, members, onOpenTask }: Props) =
     && <WeeklyReviewEntry orgId={orgId} userId={me} />;
   const { items, count, isLoading } = useApercuDecisions(orgId, currentUserId);
   const updateTask = useUpdateTeamTask(orgId);
+  const decideReview = useDecideTeamTaskReview(orgId);
   const respond = useRespondJoinRequest();
   const markRead = useMarkTaskNotificationsRead(orgId);
   const { can, canEditTask, assignableMembers } = useMyOrgPermissions(orgId);
@@ -104,6 +105,7 @@ const ApercuDecisions = ({ orgId, currentUserId, members, onOpenTask }: Props) =
     canEditTask,
     editAny: can['task.editAny'],
     update: (task, input) => updateTask.mutateAsync({ taskId: task.id, input }),
+    decide: (task, accept) => decideReview.mutateAsync({ taskId: task.id, accept }),
     respond: (requestId, accept) => respond.mutateAsync({ requestId, accept }),
     markRead: (taskId) => markRead.mutateAsync(taskId),
     run,
