@@ -31,6 +31,9 @@ vi.mock('@/modules/team-projects', () => ({
   useTeamTaskSlice: () => q([]),
   useTeamTaskDependencies: () => q([]),
   useTeamProjectMembers: () => q([]),
+  // Droit du validateur désigné, demandé par « À décider ».
+  useCanDecideAsValidator: () => false,
+  useDecideTeamTaskReview: () => ({ mutate: vi.fn() }),
   useOrgActivity: () => q([]),
   TEAM_TASKS_READ_LIMIT: 1000,
   useUpdateTeamTask: () => ({ mutate: vi.fn(), mutateAsync: vi.fn() }),
