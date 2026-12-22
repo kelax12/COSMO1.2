@@ -45,7 +45,7 @@ export const drawStuck = (pen: PdfPen, stuck: PdfStuck | undefined): void => {
     setY(getY() + lines.length * 4.2);
   };
   pen.sectionTitle(stuck.title);
-  line(stuck.note, 8, MUTED);
+  if (stuck.note) line(stuck.note, 8, MUTED);
   setY(getY() + 2);
   for (const b of stuck.blocks) {
     ensure(10);

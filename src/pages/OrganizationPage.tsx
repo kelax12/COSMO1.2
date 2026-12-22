@@ -6,6 +6,7 @@ import { useAuth, type User } from '@/modules/auth/AuthContext';
 import { useActiveOrganization, useOrgRoles, type MyOrganization, type OrgMember } from '@/modules/organizations';
 import { isQuotaReached, effectiveQuota, needsPaymentAttention, membersOverQuota } from '@/modules/billing/org-billing.logic';
 import OrgPageHeader from '@/components/organization/OrgPageHeader';
+import ApercuPageHeader from '@/components/organization/ApercuPageHeader';
 import { MobileHeader } from '@/components/mobile';
 import OrgNotificationsBell from '@/components/organization/OrgNotificationsBell';
 import { OrgGuideLauncher } from '@/components/org-guide/OrgGuideLauncher';
@@ -40,7 +41,7 @@ const OrgMembersSection = lazyWithRetry(() => import('@/components/organization/
 const TeamsSection = lazyWithRetry(() => import('@/components/organization/TeamsSection'));
 const TeamPage = lazyWithRetry(() => import('@/components/organization/TeamPage'));
 // Rapports d'activité (mig. 202) : un chunk à part, payé par qui l'ouvre.
-const OrgReportsPage = lazyWithRetry(() => import('@/components/organization/OrgReportsPage'));
+const OrgReportsSection = lazyWithRetry(() => import('@/components/organization/OrgReportsSection'));
 const WeeklyReviewPage = lazyWithRetry(() => import('@/components/organization/WeeklyReviewPage'), ['org', 'orgAdmin', 'overlays', 'tasks']);
 // Menu « Créer » : le menu déroulant pèse, il n'entre pas dans ce chunk (plafonné).
 const OrgCreateMenu = lazyWithRetry(() => import('@/components/organization/OrgCreateMenu'));
@@ -82,13 +83,14 @@ function useGuideOpenSignal(searchParams: URLSearchParams, setSearchParams: Retu
   return openGuide;
 }
 
-/** En-tête desktop : la section ouverte en titre, recherche, cloche, « Créer ». */
+/** En-tête desktop : la section ouverte en titre, la cloche, « Créer » sur l'Aperçu. */
 function OrgDesktopHeader({ org, tab, actions }: { org: MyOrganization; tab: OrgTab; actions: ReactNode }) {
   const { t } = useT('org');
+  if (tab === 'overview') return <ApercuPageHeader org={org} actions={actions} />;
   const title = tab === 'billing'
     ? t('settingsCard.billing')
     : t(ORG_SECTIONS.find((s) => s.id === tab)?.labelKey ?? 'tabs.overview');
-  return <OrgPageHeader title={title} orgName={org.name} onSearch={openSearch} actions={actions} />;
+  return <OrgPageHeader title={title} orgName={org.name} actions={actions} />;
 }
 
 /** Bannières d'abonnement, au-dessus du contenu. */
@@ -201,7 +203,7 @@ function OrgSectionContent({ tab, ctx, setTab }: { tab: OrgTab; ctx: OrgSectionC
       );
     case 'reports':
       return ctx.reportsKnown
-        ? <OrgReportsPage orgId={myOrg.id} members={members} currentUserId={currentUserId} />
+        ? <OrgReportsSection orgId={myOrg.id} members={members} currentUserId={currentUserId} />
         : <OrgTabSkeleton label={tOrgAdmin('page.tabLoading')} />;
     case 'settings':
       return (
@@ -299,8 +301,8 @@ function OrgWorkspace({ org: myOrg, user, urlTab, teamId, setTab, isDemo, arrive
   const headerActions = (compact: boolean) => (
     <>
       <OrgNotificationsBell orgId={myOrg.id} members={members} />
-      {/* Espace en pause (quota dépassé) : on n'y crée rien. */}
-      {!overQuota && (
+      {/* Aperçu seul : ailleurs, chaque page a son bouton. Espace en pause (quota dépassé) : on n'y crée rien. */}
+      {tab === 'overview' && !overQuota && (
         <Suspense fallback={null}>
           <OrgCreateMenu
             compact={compact} can={access.permissions.can} org={myOrg} members={members}

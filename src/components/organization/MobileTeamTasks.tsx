@@ -8,12 +8,13 @@ import { useT } from '@/i18n/useT';
 import TaskSelectCheckbox from './TaskSelectCheckbox';
 import { formatDeadlineSmart } from '@/components/task-table/helpers';
 import type { TaskTableLine } from './team-tasks-table.helpers';
+import type { TaskGroupLabel } from './task-group-labels';
 
 // ─── Liste ──────────────────────────────────────────────────────────
 
 interface ListProps {
   lines: TaskTableLine[];
-  groupLabel: (key: string) => { label: string; dot?: string };
+  groupLabel: (key: string) => TaskGroupLabel;
   onToggleGroup: (key: string) => void;
   projectById: Map<string, TeamProject>;
   onToggleComplete: (task: TeamTask) => void;
@@ -41,18 +42,19 @@ export const MobileTeamTaskList: React.FC<ListProps> = ({
   <div className="-mx-4 sm:-mx-6">
     {lines.map((line) => {
       if (line.kind === 'group') {
-        const { label, dot } = groupLabel(line.key);
+        const { label, sub, current, dot, danger } = groupLabel(line.key);
         return (
           <button
             key={`g-${line.key}`}
             type="button"
             onClick={() => onToggleGroup(line.key)}
             aria-expanded={!line.collapsed}
-            className="w-full flex items-center gap-2 min-h-touch px-4 pt-3 text-left text-label font-semibold text-[rgb(var(--color-text-secondary))]"
+            className="w-full flex items-center gap-2 min-h-touch px-4 pt-4 text-left text-lg font-bold text-[rgb(var(--color-text-primary))]"
           >
             {dot && <span className={`size-2 rounded-full ${dot}`} aria-hidden="true" />}
-            <span className="flex-1">{label}</span>
-            <span className="font-normal text-[rgb(var(--color-text-muted))]">{line.count}</span>
+            <span className={danger ? 'text-[rgb(var(--color-danger-text))]' : ''}>{label}</span>
+            {sub && <span className={`text-label font-medium ${current ? 'text-[rgb(var(--color-accent-text))]' : 'text-[rgb(var(--color-text-muted))]'}`}>{sub}</span>}
+            <span className="ml-auto text-label font-normal text-[rgb(var(--color-text-muted))]">{line.count}</span>
             {line.collapsed ? <ChevronRight size={16} aria-hidden="true" /> : <ChevronDown size={16} aria-hidden="true" />}
           </button>
         );

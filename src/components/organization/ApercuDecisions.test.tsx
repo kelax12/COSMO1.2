@@ -43,7 +43,7 @@ const firstReview = async () => {
   await waitFor(() => expect(document.querySelector('[data-decision="review"]')).not.toBeNull());
   return document.querySelector<HTMLElement>('[data-decision="review"]')!;
 };
-const nameIn = (row: HTMLElement) => row.querySelector('span')!.textContent!;
+const nameIn = (row: HTMLElement) => row.querySelector('button span')!.textContent!;
 const stored = (name: string) =>
   (JSON.parse(localStorage.getItem(TEAM_TASKS_STORAGE_KEY) ?? '[]') as TeamTask[]).find((x) => x.name === name)!;
 

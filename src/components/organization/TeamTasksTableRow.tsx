@@ -1,4 +1,4 @@
-import { forwardRef, memo, useState } from 'react';
+import { forwardRef, memo, useState, type ReactNode } from 'react';
 import { Pencil, Trash2, MoreHorizontal, UserPlus, CalendarPlus, MessageSquare, ListPlus, ChevronDown, AlertTriangle, Activity } from 'lucide-react';
 import {
   DropdownMenu,
@@ -33,6 +33,8 @@ import CosmoTooltip from '@/components/ui/cosmo-tooltip';
 import { TeamBlockedLock } from '@/components/task-table/BlockedLock';
 import TaskSelectCheckbox from './TaskSelectCheckbox';
 import type { TaskColumnId } from './team-tasks-table.helpers';
+import type { TaskSortCriterion } from './task-filters';
+import { cardCell } from './task-row-styles';
 
 export interface TeamTasksRowHandlers {
   open: (task: TeamTask) => void;
@@ -77,7 +79,17 @@ interface TeamTasksTableRowProps {
   handlers: TeamTasksRowHandlers;
   /** Index pour la mesure du virtualiseur. */
   index: number;
+  /** Cellule de marge (titre du groupe), absente d'une liste plate. */
+  margin?: ReactNode;
+  /** Bords du bloc blanc : première et dernière ligne du groupe. */
+  first: boolean;
+  last: boolean;
+  /** Critère de tri : ce que la marge dit déjà ne se répète pas sur la ligne. */
+  sort: TaskSortCriterion;
 }
+
+/** Visible au survol et au clavier ; toujours visible sans souris. */
+const QUIET = '[@media(hover:hover)]:opacity-0 group-hover/row:opacity-100 group-focus-within/row:opacity-100 has-[[data-state=open]]:opacity-100';
 
 const cellBtn = 'inline-flex items-center gap-1.5 rounded-md px-1.5 py-1 transition-colors hover:bg-[rgb(var(--color-hover))] disabled:cursor-not-allowed disabled:hover:bg-transparent';
 
@@ -136,7 +148,7 @@ const DeadlineCell = ({ task, disabledReason, onChange }: { task: TeamTask; disa
         disabled={!!disabledReason}
         title={disabledReason}
         aria-label={t('taskTable.deadlineAria', { name: task.name })}
-        className={`${cellBtn} text-base font-medium`}
+        className={`${cellBtn} text-sm`}
       >
         {task.deadline
           ? (
@@ -162,21 +174,15 @@ const DeadlineCell = ({ task, disabledReason, onChange }: { task: TeamTask; disa
 };
 
 /** Nom, et ce qui l'accompagne : blocage, projet (quand sa colonne est masquée), non lus, état déclaré. */
-const NameColumn = ({ task, project, blocked, unreadComments, handlers }: Pick<TeamTasksTableRowProps, 'task' | 'project' | 'blocked' | 'unreadComments' | 'handlers'>) => {
+const NameColumn = ({ cell, task, project, blocked, unreadComments, handlers }: Pick<TeamTasksTableRowProps, 'task' | 'project' | 'blocked' | 'unreadComments' | 'handlers'> & { cell: string }) => {
   const { tp } = useT('org');
   const pf = useT('portfolio');
   const editReason = handlers.editReason(task);
   return (
-      <td className={`font-medium px-2 py-1 text-base ${task.completed ? 'line-through' : ''}`}
+      <td className={`${cell} w-full max-w-0 text-base font-medium ${task.completed ? 'line-through' : ''}`}
           style={{ color: task.completed ? 'rgb(var(--color-text-muted))' : 'rgb(var(--color-text-primary))' }}>
         <div className="flex items-center gap-2 min-w-0">
           <span className="min-w-0 flex" onClick={(e) => e.stopPropagation()}><NameCell task={task} disabledReason={editReason} onSave={(name) => handlers.update(task, { name })} /></span>{blocked && <TeamBlockedLock task={task} />}
-          {project && (
-            <span className="inline-flex items-center gap-1 shrink-0 max-w-[140px] text-xs font-normal text-[rgb(var(--color-text-muted))]" title={project.name}>
-              <span className={`w-2 h-2 rounded-full shrink-0 ${projectColor(project.color).dot}`} aria-hidden="true" />
-              <span className="truncate">{project.name}</span>
-            </span>
-          )}
           {/* Commentaires non lus (mig. 109). */}
           {unreadComments > 0 && (
             <span
@@ -203,7 +209,54 @@ const NameColumn = ({ task, project, blocked, unreadComments, handlers }: Pick<T
             </span>
           )}
         </div>
+        {project && (
+          <span className="flex items-center gap-1.5 px-1.5 text-label font-normal text-[rgb(var(--color-text-muted))]" title={project.name}>
+            <span className={`w-2 h-2 rounded-full shrink-0 ${projectColor(project.color).dot}`} aria-hidden="true" />
+            <span className="truncate">{project.name}</span>
+          </span>
+        )}
       </td>
+  );
+};
+
+/** Statut COSMO ou statut propre au projet, modifiable d'un clic. */
+const StatusCell = ({ task, blocked, projectStatuses, handlers }: Pick<TeamTasksTableRowProps, 'task' | 'blocked' | 'projectStatuses' | 'handlers'>) => {
+  const { t } = useT('org');
+  const editReason = handlers.editReason(task);
+  const display = blocked ? STATUS_META.blocked : taskDisplayStatus(task);
+  const custom = !blocked && task.customStatusId ? projectStatuses.find((s) => s.id === task.customStatusId) : undefined;
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        disabled={!!editReason}
+        title={editReason}
+        className="group inline-flex items-center gap-1.5 min-h-9 px-1.5 text-sm rounded-md font-medium transition-colors hover:bg-[rgb(var(--color-hover))] disabled:opacity-50 disabled:cursor-not-allowed"
+        style={{ color: 'rgb(var(--color-text-secondary))' }} aria-label={t('projects.tasksTabStatusAria', { name: task.name })}
+      >
+        {custom ? (
+          <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: custom.color }} aria-hidden="true" />
+        ) : (
+          <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${display.dot}`} aria-hidden="true" />
+        )}
+        <span className="truncate max-w-[90px]">{custom?.name ?? t(display.labelKey as Parameters<typeof t>[0])}</span>
+        <ChevronDown size={14} className={`shrink-0 text-[rgb(var(--color-text-muted))] group-disabled:hidden ${QUIET}`} aria-hidden="true" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start">
+        {projectStatuses.map((s) => (
+          <DropdownMenuItem key={s.id} onClick={() => s.id !== task.customStatusId && handlers.setCustomStatus(task, s.id)}>
+            <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: s.color }} aria-hidden="true" />
+            {s.name}
+          </DropdownMenuItem>
+        ))}
+        {projectStatuses.length > 0 && <DropdownMenuSeparator />}
+        {STATUS_ORDER.map((st) => (
+          <DropdownMenuItem key={st} onClick={() => handlers.setStatus(task, st)}>
+            <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${STATUS_META[st].dot}`} aria-hidden="true" />
+            {t(STATUS_META[st].labelKey as Parameters<typeof t>[0])}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 };
 
@@ -257,36 +310,34 @@ const HealthSubmenu = ({ task, disabledReason, onSetHealth }: { task: TeamTask; 
 
 const TeamTasksTableRow = forwardRef<HTMLTableRowElement, TeamTasksTableRowProps>(({
   task, project, columns, memberById, currentUserId, categoryName, projectStatuses, unreadComments,
-  selectMode, selected, blocked, handlers, index,
+  selectMode, selected, blocked, handlers, index, margin, first, last, sort,
 }, ref) => {
   const { t } = useT('org');
   const pf = useT('portfolio');
   const color = project ? projectColor(project.color) : projectColor('blue');
-  const overdue = isOverdue(task.deadline, task.completed);
+  const cell = cardCell(first, last, selected);
+  const quietDeadline = sort === 'deadline' && !isOverdue(task.deadline, task.completed);
+  // Seules les priorités hautes s'annoncent ; les autres se règlent au survol.
+  const quietPriority = sort === 'priority' || task.priority > 2;
   const editReason = handlers.editReason(task);
   const deleteReason = handlers.deleteReason(task);
   const show = (c: TaskColumnId) => columns.includes(c);
-  const display = blocked ? STATUS_META.blocked : taskDisplayStatus(task);
-  const custom = !blocked && task.customStatusId ? projectStatuses.find((s) => s.id === task.customStatusId) : undefined;
 
   return (
     <tr
       ref={ref}
       data-index={index}
       data-guide-item
-      className="h-[53px] transition-colors cursor-pointer hover:bg-[rgb(var(--color-hover))]"
+      className="group/row h-[60px] cursor-pointer"
       onClick={() => (selectMode ? handlers.toggleSelect(task) : handlers.open(task))}
-      style={selectMode ? {
-        backgroundColor: selected ? 'rgba(59, 130, 246, 0.1)' : 'transparent',
-        borderLeft: selected ? '4px solid #3B82F6' : '3px solid transparent',
-      } : { borderLeft: overdue ? '4px solid rgb(var(--color-error))' : '3px solid transparent' }}
     >
-      <td className="px-2 py-1 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
-        <div className="flex justify-center">
+      {margin}
+      <td className={`${cell} pl-3`} data-edge="start" onClick={(e) => e.stopPropagation()}>
+        <div className={`flex justify-center ${selectMode || selected ? '' : QUIET}`}>
           <TaskSelectCheckbox square name={task.name} checked={selected} onToggle={() => handlers.toggleSelect(task)} />
         </div>
       </td>
-      <td className="px-2 py-1 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+      <td className={cell} onClick={(e) => e.stopPropagation()}>
         <div className="flex justify-center">
           <button
             type="button"
@@ -311,76 +362,46 @@ const TeamTasksTableRow = forwardRef<HTMLTableRowElement, TeamTasksTableRowProps
           </button>
         </div>
       </td>
-      <NameColumn task={task} project={show('project') ? undefined : project} blocked={blocked} unreadComments={unreadComments} handlers={handlers} />
+      <NameColumn cell={cell} task={task} project={show('project') ? undefined : project} blocked={blocked} unreadComments={unreadComments} handlers={handlers} />
       {show('deadline') && (
-        <td onClick={(e) => e.stopPropagation()} className="px-2 py-1 whitespace-nowrap">
-          <DeadlineCell task={task} disabledReason={editReason} onChange={(d) => handlers.setDeadline(task, d)} />
+        <td onClick={(e) => e.stopPropagation()} className={cell}>
+          <div className={quietDeadline ? QUIET : ''}><DeadlineCell task={task} disabledReason={editReason} onChange={(d) => handlers.setDeadline(task, d)} /></div>
         </td>
       )}
       {show('project') && (
-        <td onClick={(e) => e.stopPropagation()} className="px-2 py-1 whitespace-nowrap">
+        <td onClick={(e) => e.stopPropagation()} className={cell}>
           <span className={`inline-block w-2 h-2 mr-1 rounded-full ${color.dot}`} aria-hidden="true" />
           <ProjectCell task={task} projects={handlers.projectOptions} disabledReason={editReason} onPick={(projectId) => handlers.update(task, { projectId, customStatusId: null })} />
         </td>
       )}
       {show('status') && (
-        <td onClick={(e) => e.stopPropagation()} className="px-2 py-1 whitespace-nowrap">
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              disabled={!!editReason}
-              title={editReason}
-              className="group inline-flex items-center gap-1.5 min-h-9 px-1.5 text-xs rounded-md font-semibold transition-colors hover:bg-[rgb(var(--color-hover))] disabled:opacity-50 disabled:cursor-not-allowed"
-              style={{ color: 'rgb(var(--color-text-secondary))' }} aria-label={t('projects.tasksTabStatusAria', { name: task.name })}
-            >
-              <ChevronDown size={14} className="shrink-0 text-[rgb(var(--color-text-muted))] group-disabled:hidden" aria-hidden="true" />
-              {custom ? (
-                <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: custom.color }} aria-hidden="true" />
-              ) : (
-                <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${display.dot}`} aria-hidden="true" />
-              )}
-              <span className="truncate max-w-[90px]">{custom?.name ?? t(display.labelKey as Parameters<typeof t>[0])}</span>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start">
-              {projectStatuses.map((s) => (
-                <DropdownMenuItem key={s.id} onClick={() => s.id !== task.customStatusId && handlers.setCustomStatus(task, s.id)}>
-                  <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: s.color }} aria-hidden="true" />
-                  {s.name}
-                </DropdownMenuItem>
-              ))}
-              {projectStatuses.length > 0 && <DropdownMenuSeparator />}
-              {STATUS_ORDER.map((st) => (
-                <DropdownMenuItem key={st} onClick={() => handlers.setStatus(task, st)}>
-                  <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${STATUS_META[st].dot}`} aria-hidden="true" />
-                  {t(STATUS_META[st].labelKey as Parameters<typeof t>[0])}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
+        <td onClick={(e) => e.stopPropagation()} className={cell}>
+          <StatusCell task={task} blocked={blocked} projectStatuses={projectStatuses} handlers={handlers} />
         </td>
       )}
       {show('assignees') && (
-        <td onClick={(e) => e.stopPropagation()} className="px-2 py-1 whitespace-nowrap">
+        <td onClick={(e) => e.stopPropagation()} className={cell}>
           <button type="button" disabled={!handlers.assign} onClick={() => handlers.assign?.(task)} aria-label={pf.t('taskTable.editAssigneesAria', { name: task.name })} className={cellBtn}>
             <AssigneesCell task={task} memberById={memberById} currentUserId={currentUserId} />
           </button>
         </td>
       )}
       {show('priority') && (
-        <td onClick={(e) => e.stopPropagation()} className="px-2 py-1 whitespace-nowrap">
-          <PriorityCell task={task} disabledReason={editReason} onPick={(p) => handlers.setPriority(task, p)} />
+        <td onClick={(e) => e.stopPropagation()} className={cell}>
+          <div className={quietPriority ? QUIET : ''}><PriorityCell task={task} disabledReason={editReason} onPick={(p) => handlers.setPriority(task, p)} /></div>
         </td>
       )}
       {show('duration') && (
-        <td onClick={(e) => e.stopPropagation()} className="text-center px-1 py-1 whitespace-nowrap">
+        <td onClick={(e) => e.stopPropagation()} className={`${cell} text-center`}>
           <DurationCell task={task} disabledReason={editReason} onPick={(estimatedTime) => handlers.update(task, { estimatedTime })} />
         </td>
       )}
       {show('category') && (
-        <td onClick={(e) => e.stopPropagation()} className="px-2 py-1 whitespace-nowrap max-w-[160px]">
+        <td onClick={(e) => e.stopPropagation()} className={`${cell} max-w-[160px]`}>
           <CategoryCell task={task} categoryName={categoryName} categories={handlers.categoryOptions} disabledReason={editReason} onPick={(categoryId) => handlers.update(task, { categoryId })} />
         </td>
       )}
-      <td onClick={(e) => e.stopPropagation()} className="px-2 py-1 whitespace-nowrap text-center">
+      <td onClick={(e) => e.stopPropagation()} data-edge="end" className={`${cell} text-center`}>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button

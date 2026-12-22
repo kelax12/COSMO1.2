@@ -4,22 +4,25 @@
 // Jusqu'ici le tableau peignait cent lignes puis « Afficher la suite » : à
 // mille tâches, chaque tranche ajoutait neuf cellules et deux menus par ligne,
 // et l'écran finissait par peindre tout l'ensemble. Seules les lignes proches
-// de la fenêtre sont désormais montées (`useWindowVirtualizer` : les pages
-// COSMO défilent au niveau du document, comme la liste mobile de /tasks).
+// de la partie visible sont montées (`useScrollVirtualizer`, qui suit le
+// défilement du `<main>`).
 //
 // Le tableau reste un `<table>` : des lignes d'espacement en haut et en bas
 // tiennent la hauteur, et chaque ligne rendue est mesurée (hauteurs variables).
 // ═══════════════════════════════════════════════════════════════════
 
-import { useLayoutEffect, useRef, useState } from 'react';
-import { useWindowVirtualizer } from '@tanstack/react-virtual';
+import { useMemo, useRef } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import type { OrgMember } from '@/modules/organizations';
 import type { TeamProject } from '@/modules/team-projects';
 import type { ProjectStatus } from '@/modules/org-config';
 import { useT } from '@/i18n/useT';
+import { useScrollVirtualizer } from '@/lib/hooks/use-scroll-virtualizer';
 import TeamTasksTableRow, { type TeamTasksRowHandlers } from './TeamTasksTableRow';
-import type { TaskColumnId, TaskTableLine } from './team-tasks-table.helpers';
+import { marginRows, type TaskColumnId, type TaskTableLine } from './team-tasks-table.helpers';
+import type { TaskGroupLabel } from './task-group-labels';
+import type { TaskSortCriterion } from './task-filters';
+import { cardCell } from './task-row-styles';
 
 interface TeamTasksTableProps {
   lines: TaskTableLine[];
@@ -36,119 +39,109 @@ interface TeamTasksTableProps {
   /** Tâches qu'une dépendance non terminée bloque : statut affiché « Bloquée ». */
   blockedTaskIds: ReadonlySet<string>;
   handlers: TeamTasksRowHandlers;
-  /** Libellé d'un en-tête de groupe, et sa bascule repliée / dépliée. */
-  groupLabel: (key: string) => { label: string; dot?: string };
+  /** Titre d'un groupe, et sa bascule repliée / dépliée. */
+  groupLabel: (key: string) => TaskGroupLabel;
   onToggleGroup: (key: string) => void;
-  sortIndicator: (field: 'name' | 'priority' | 'deadline' | 'estimatedTime') => string;
-  onSort: (field: 'name' | 'priority' | 'deadline' | 'estimatedTime') => void;
+  /** Sans groupe (tri par nom ou durée), le tableau n'a pas de marge. */
+  grouped: boolean;
+  sort: TaskSortCriterion;
 }
 
-const ESTIMATED_ROW = 47;
+const ROW_HEIGHT = { gap: 18, group: 58, task: 60 } as const;
 const NO_STATUSES: ProjectStatus[] = [];
 
 const TeamTasksTable = ({
   lines, columns, projectById, memberById, categoryNameOf, statusesByProject, currentUserId, unreadCommentsByTask,
-  selectMode, selectedIds, blockedTaskIds, handlers, groupLabel, onToggleGroup, sortIndicator, onSort,
+  selectMode, selectedIds, blockedTaskIds, handlers, groupLabel, onToggleGroup, grouped, sort,
 }: TeamTasksTableProps) => {
   const { t } = useT('org');
   const pf = useT('portfolio');
   const tableRef = useRef<HTMLDivElement>(null);
-  // Position du tableau dans le document : le virtualiseur compte depuis le
-  // haut de la PAGE. Relue après chaque rendu qui peut la déplacer (filtres,
-  // bandeaux), sans quoi les lignes montées décalent de la fenêtre.
-  const [scrollMargin, setScrollMargin] = useState(0);
-  useLayoutEffect(() => {
-    const el = tableRef.current;
-    if (!el) return;
-    const sync = () => {
-      const top = el.getBoundingClientRect().top + window.scrollY;
-      setScrollMargin((prev) => (Math.abs(top - prev) > 1 ? top : prev));
-    };
-    sync();
-    // Ce qui est AU-DESSUS du tableau (bandeaux, filtres) peut changer de
-    // hauteur sans re-rendre le tableau : une marge périmée laissait un
-    // espaceur bas jusqu'au bout de la page.
-    const ro = new ResizeObserver(sync);
-    ro.observe(document.body);
-    return () => ro.disconnect();
-  }, [lines.length, columns.length]);
-
-  const virtualizer = useWindowVirtualizer({
-    count: lines.length,
-    estimateSize: (i) => (lines[i]?.kind === 'group' ? 35 : ESTIMATED_ROW),
+  const rows = useMemo(() => marginRows(lines), [lines]);
+  const { items, measureElement, padTop, padBottom } = useScrollVirtualizer({
+    ref: tableRef,
+    count: rows.length,
+    estimateSize: (i) => ROW_HEIGHT[rows[i]?.kind ?? 'task'],
     overscan: 8,
-    scrollMargin,
-    getItemKey: (i) => lines[i]?.key ?? i,
+    getItemKey: (i) => rows[i]?.key ?? i,
   });
-  const items = virtualizer.getVirtualItems();
-  const padTop = items.length ? items[0].start - scrollMargin : 0;
-  // Dernière ligne montée = dernière ligne tout court : aucun espaceur bas.
-  const lastItem = items[items.length - 1];
-  const padBottom = lastItem && lastItem.index < lines.length - 1
-    ? Math.max(0, virtualizer.getTotalSize() - (lastItem.end - scrollMargin))
-    : 0;
   const show = (c: TaskColumnId) => columns.includes(c);
-  const colCount = 4 + columns.length;
+  const colCount = 4 + columns.length + (grouped ? 1 : 0);
 
-  const th = 'px-2 py-2 whitespace-nowrap';
-  const sortable = (field: 'name' | 'priority' | 'deadline' | 'estimatedTime', label: string, className: string, width?: string) => (
-    <th className={`cursor-pointer ${className}`} style={width ? { width } : undefined} onClick={() => onSort(field)}
-      aria-sort={sortIndicator(field) ? (sortIndicator(field).includes('↑') ? 'ascending' : 'descending') : undefined}>
-      {label}{sortIndicator(field)}
-    </th>
-  );
+  const marginCell = (lead?: { key: string; count: number }, collapsed = false) => {
+    if (!grouped) return undefined;
+    if (!lead) return <td className="w-[132px]" />;
+    const { label, sub, current, dot, danger } = groupLabel(lead.key);
+    const count = pf.tp('templates.taskCount', lead.count);
+    return (
+      <td className="w-[132px] align-top pr-3 pt-2" onClick={(e) => e.stopPropagation()}>
+        <button
+          type="button"
+          onClick={() => onToggleGroup(lead.key)}
+          aria-expanded={!collapsed}
+          aria-label={pf.t('taskTable.groupToggle', { name: label })}
+          className="group/margin w-full text-left rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]"
+        >
+          <span className={`flex items-center gap-1.5 text-lg leading-6 font-bold ${danger ? 'text-[rgb(var(--color-danger-text))]' : 'text-[rgb(var(--color-text-primary))]'}`}>
+            {dot && <span className={`w-2 h-2 rounded-full shrink-0 ${dot}`} aria-hidden="true" />}
+            <span className="truncate" title={label}>{label}</span>
+            {collapsed
+              ? <ChevronRight size={14} className="shrink-0" aria-hidden="true" />
+              : <ChevronDown size={14} className="shrink-0 opacity-0 group-hover/margin:opacity-100 group-focus-visible/margin:opacity-100" aria-hidden="true" />}
+          </span>
+          <span className={`block text-label ${current ? 'font-semibold text-[rgb(var(--color-accent-text))]' : 'text-[rgb(var(--color-text-muted))]'}`}>{sub ?? count}</span>
+        </button>
+      </td>
+    );
+  };
 
   return (
-    <div ref={tableRef} data-guide-id="tasks-list" className="table-container shadow-sm overflow-x-auto">
-      <table className="data-table data-table--plain data-table--compact w-full [&_th]:!px-2 [&_td]:!px-2" style={{ minWidth: `${560 + columns.length * 110}px` }} aria-label={pf.t('taskTable.tableAria')} aria-rowcount={lines.length}>
-        <thead>
+    <div ref={tableRef} data-guide-id="tasks-list" className="overflow-x-auto">
+      <table className="w-full border-separate border-spacing-0" style={{ minWidth: `${440 + columns.length * 100}px` }} aria-label={pf.t('taskTable.tableAria')} aria-rowcount={lines.length}>
+        <thead className="sr-only">
           <tr>
-            <th className={th} style={{ width: '40px' }}><span className="sr-only">{t('projects.selectMode')}</span></th>
-            <th className={th} style={{ width: '40px' }}><span className="sr-only">{t('projects.tasksTabColComplete')}</span></th>
-            {sortable('name', t('projects.tasksTabColName'), th)}
-            {show('deadline') && sortable('deadline', t('projects.tasksTabColDeadline'), th, '130px')}
-            {show('project') && <th className={th} style={{ width: '160px' }}>{t('projects.tasksTabColProject')}</th>}
-            {show('status') && <th className={th} style={{ width: '140px' }}>{t('projects.tasksTabColStatus')}</th>}
-            {show('assignees') && <th className={th} style={{ width: '150px' }}>{pf.t('taskTable.colAssignees')}</th>}
-            {show('priority') && sortable('priority', t('projects.tasksTabColPriority'), th, '130px')}
-            {show('duration') && sortable('estimatedTime', t('projects.tasksTabColDuration'), 'text-center px-1 py-2 whitespace-nowrap', '80px')}
-            {show('category') && <th className={th} style={{ width: '160px' }}>{pf.t('taskTable.colCategory')}</th>}
-            <th className="text-center px-1 py-2 whitespace-nowrap" style={{ width: '70px' }}>{t('projects.tasksTabColActions')}</th>
+            {grouped && <th>{pf.t('taskTable.colGroup')}</th>}
+            <th>{t('projects.selectMode')}</th>
+            <th>{t('projects.tasksTabColComplete')}</th>
+            <th>{t('projects.tasksTabColName')}</th>
+            {show('deadline') && <th>{t('projects.tasksTabColDeadline')}</th>}
+            {show('project') && <th>{t('projects.tasksTabColProject')}</th>}
+            {show('status') && <th>{t('projects.tasksTabColStatus')}</th>}
+            {show('assignees') && <th>{pf.t('taskTable.colAssignees')}</th>}
+            {show('priority') && <th>{t('projects.tasksTabColPriority')}</th>}
+            {show('duration') && <th>{t('projects.tasksTabColDuration')}</th>}
+            {show('category') && <th>{pf.t('taskTable.colCategory')}</th>}
+            <th>{t('projects.tasksTabColActions')}</th>
           </tr>
         </thead>
         <tbody>
           {padTop > 0 && <tr aria-hidden="true"><td colSpan={colCount} style={{ height: padTop, padding: 0 }} /></tr>}
           {items.map((item) => {
-            const line = lines[item.index];
-            if (!line) return null;
-            if (line.kind === 'group') {
-              const { label, dot } = groupLabel(line.key);
+            const row = rows[item.index];
+            if (!row) return null;
+            if (row.kind === 'gap') {
+              return <tr key={row.key} ref={measureElement} data-index={item.index} aria-hidden="true"><td colSpan={colCount} style={{ height: ROW_HEIGHT.gap, padding: 0 }} /></tr>;
+            }
+            if (row.kind === 'group') {
               return (
-                <tr key={line.key} ref={virtualizer.measureElement} data-index={item.index} className="bg-[rgb(var(--color-hover)/0.5)]">
-                  {/* `!` : `.data-table td` impose 16 px 24 px et l'emportait (58 px, -40 %). */}
-                  <td colSpan={colCount} className="!px-3 !py-[7px]">
-                    <button
-                      type="button"
-                      onClick={() => onToggleGroup(line.key)}
-                      aria-expanded={!line.collapsed}
-                      aria-label={pf.t('taskTable.groupToggle', { name: label })}
-                      className="flex items-center gap-2 text-sm leading-5 font-semibold text-[rgb(var(--color-text-primary))] rounded-md px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]"
-                    >
-                      {line.collapsed ? <ChevronRight size={14} aria-hidden="true" /> : <ChevronDown size={14} aria-hidden="true" />}
-                      {dot && <span className={`w-2 h-2 rounded-full ${dot}`} aria-hidden="true" />}
-                      {label}
-                      <span className="tabular-nums text-xs font-medium text-[rgb(var(--color-text-muted))]">{line.count}</span>
-                    </button>
+                <tr key={row.key} ref={measureElement} data-index={item.index} style={{ height: ROW_HEIGHT.group }}>
+                  {marginCell(row, true)}
+                  <td colSpan={colCount - 1} className={`${cardCell(true, true)} rounded-2xl border-x px-4 text-label text-[rgb(var(--color-text-muted))]`}>
+                    {pf.tp('templates.taskCount', row.count)}
                   </td>
                 </tr>
               );
             }
-            const { task } = line;
+            const { task } = row;
             return (
               <TeamTasksTableRow
-                key={line.key}
-                ref={virtualizer.measureElement}
+                key={row.key}
+                ref={measureElement}
                 index={item.index}
+                margin={marginCell(row.lead)}
+                first={row.first}
+                last={row.last}
+                sort={sort}
                 task={task}
                 project={projectById.get(task.projectId)}
                 columns={columns}

@@ -38,10 +38,10 @@ export const TEMPLATES: Record<TemplateId, readonly PlacedWidget[]> = {
     { id: 'orgEvents', size: 'medium' },
   ],
   admin: [
-    { id: 'orgHealth', size: 'large' },
     // Un admin a aussi des tâches attribuées : « Mes tâches » en tête.
     { id: 'tasks', size: 'medium' },
     { id: 'riskProjects', size: 'medium' },
+    { id: 'orgHealth', size: 'large' },
     { id: 'companyOkrs', size: 'medium' },
     { id: 'activity', size: 'medium' },
     { id: 'unassigned', size: 'small' },

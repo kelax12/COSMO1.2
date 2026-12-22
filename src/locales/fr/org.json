@@ -222,8 +222,6 @@
     "tasksTabSortDesc": "Ordre décroissant",
     "deadlineGroupOverdue": "En retard",
     "deadlineGroupToday": "Aujourd'hui",
-    "deadlineGroupThisWeek": "Cette semaine",
-    "deadlineGroupLater": "Plus tard",
     "deadlineGroupNoDue": "Sans date",
     "tasksTabNewTask": "Nouvelle tâche",
     "tasksTabShown_one": "{{count}} tâche affichée sur {{total}}",
