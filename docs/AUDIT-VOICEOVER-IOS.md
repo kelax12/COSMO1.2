@@ -203,7 +203,7 @@ Les correctifs D4, D5, E2 ont été écrits sans qu'un lecteur d'écran les vér
 | 9.14 | assigner une tâche à un membre | `AssignTaskSheet` : M1 « **Attribuer une tâche à \<nom\>** » ou « **Ajouter une tâche non assignée** » | |
 | 9.15 | planifier une tâche d'équipe | `AssignEventDialog` : M1 « **Assigner l'événement** », puis le nom de la tâche | séparateur du nom accessible : noter s'il s'entend, se tait, ou coupe la phrase |
 | 9.16 | supprimer une catégorie d'OKR d'équipe | `DeleteCategoryConfirm` : M1 « **Supprimer « \<nom\> » ?** », AVEC son impact | C-02 : impact annoncé, réaffectation avant. Jamais entendu |
-| 9.17 | revue de la semaine | `WeeklyReviewSheet` : M1 « **Revue de la semaine** » | |
+| 9.17 | revue de la semaine | retiré le 2026-12-22 : la revue est une page (`/entreprise/review`), plus une fenêtre | |
 | 9.18 | profil de l'entreprise | `OrgProfileSheet` : M1 « **Profil de l'entreprise** » | |
 | 9.19 | créer ou rejoindre une entreprise | `InviteOrJoinModal` : M1 « **Créer ou rejoindre une entreprise** » | monté dans `Layout`, atteignable de toute page protégée |
 | 9.20 | supprimer l'organisation | `DeleteOrganizationDialog` : M1 « **Supprimer \<nom\> ?** » | NE PAS confirmer : on mesure, on ne détruit pas le jeu de démo |

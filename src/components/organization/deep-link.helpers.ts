@@ -23,6 +23,8 @@ export const ORG_SECTION_SEGMENTS = [
   'stats',
   // Rapports d'activité (mig. 202) : entreprise et équipes, figés à minuit.
   'reports',
+  // Revue de la semaine : sans entrée de navigation, ouverte depuis « À décider ».
+  'review',
   'pyramid',
   // Audit Membres : « quatre pages en une ». Personnes garde
   // l'adresse historique `members` (liens et e-mails déjà envoyés), Équipes et

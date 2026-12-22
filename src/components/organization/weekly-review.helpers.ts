@@ -13,11 +13,15 @@
 import { startOfWeek, subWeeks, parseISO, isValid } from 'date-fns';
 import type { TeamTask, TeamTaskActivity } from '@/modules/team-projects';
 import type { OrgMember } from '@/modules/organizations';
-import { isOverdue, memberWorkload, type MemberWorkload } from './team-stats.helpers';
+import { comparisonWindows, periodBounds, toDayKey } from '@/modules/org-reports';
+import type { TeamProject } from '@/modules/team-projects';
+import { memberWorkload, type MemberWorkload } from './team-stats.helpers';
+import { isTaskOverdue } from './apercu-team.helpers';
+import { isProjectAtRisk } from './project-risk.helpers';
 import { workloadTone } from './my-work.helpers';
 
 /** Une revue ne propose pas quarante décisions : au-delà, on ne décide plus. */
-const MAX_ARBITRATIONS = 10;
+export const MAX_ARBITRATIONS = 10;
 
 /** Tâche dont l'échéance a été repoussée pendant la fenêtre de revue. */
 export interface SlippedTask {
@@ -31,9 +35,8 @@ export interface SlippedTask {
 
 export interface WeeklyReview {
   completedThisWeek: number;
+  /** Semaine passée, sur le MÊME nombre de jours que la semaine en cours. */
   completedLastWeek: number;
-  /** Variation en % ; null si la semaine précédente était à 0 (division impossible). */
-  velocityChange: number | null;
   /** Tâches dont la deadline a été repoussée dans la fenêtre. */
   slipped: SlippedTask[];
   /** Membres dont la semaine dépasse 35 h (`workloadTone`). */
@@ -68,14 +71,15 @@ const parse = (s: string | null | undefined): Date | null => {
 };
 
 /**
- * Terminées dans [start, end[ : tâches aujourd'hui terminées, datées par
- * `completedAt`. MÊME définition que les Rapports (mig. 202) et les
- * Statistiques : une tâche rouverte ne compte plus.
+ * Terminées les jours `from` à `to` (clés locales), datées par `completedAt`.
+ * MÊME définition que les Rapports (mig. 202) et les Statistiques : une tâche
+ * rouverte ne compte plus.
  */
-const completedBetween = (tasks: TeamTask[], start: Date, end: Date): number =>
+const completedOn = (tasks: TeamTask[], from: string, to: string): number =>
   tasks.filter((t) => {
     const d = t.completed ? parse(t.completedAt) : null;
-    return !!d && d >= start && d < end;
+    const day = d ? toDayKey(d) : '';
+    return !!day && day >= from && day <= to;
   }).length;
 
 /**
@@ -93,6 +97,37 @@ const completedBetween = (tasks: TeamTask[], start: Date, end: Date): number =>
 const isPostponement = (e: TeamTaskActivity): boolean =>
   e.field === 'deadline' && !!e.oldValue && !!e.newValue && e.newValue > e.oldValue;
 
+/** Les retards du périmètre, les plus anciens d'abord. */
+export const overdueTasks = (tasks: TeamTask[], now: Date = new Date()): TeamTask[] =>
+  tasks
+    .filter((t) => isTaskOverdue(t, now))
+    .sort((a, b) => (a.deadline ?? '').localeCompare(b.deadline ?? ''));
+
+export interface ProjectRisk {
+  project: TeamProject;
+  overdue: number;
+}
+
+/**
+ * Projets non terminés et non archivés, séparés par LA règle `isProjectAtRisk` :
+ * ceux qui dérapent (le plus de retards d'abord), et combien tiennent.
+ */
+export function projectRisks(
+  projects: TeamProject[],
+  tasks: TeamTask[],
+  now: Date = new Date(),
+): { atRisk: ProjectRisk[]; holding: number } {
+  const live = projects.filter((p) => !p.archivedAt && !p.isTemplate && p.status !== 'done');
+  const atRisk: ProjectRisk[] = [];
+  for (const project of live) {
+    const open = tasks.filter((t) => t.projectId === project.id && !t.completed);
+    const overdue = open.filter((t) => isTaskOverdue(t, now)).length;
+    if (isProjectAtRisk(project, { open: open.length, overdue }, now)) atRisk.push({ project, overdue });
+  }
+  atRisk.sort((a, b) => b.overdue - a.overdue);
+  return { atRisk, holding: live.length - atRisk.length };
+}
+
 /**
  * Construit la revue. `now` injectable (convention du projet, audit H6) : sans
  * cela les tests pourrissent avec le temps.
@@ -109,8 +144,12 @@ export function buildWeeklyReview(
 ): WeeklyReview {
   const { thisWeekStart, lastWeekStart } = reviewWindow(now);
 
-  const completedThisWeek = completedBetween(tasks, thisWeekStart, now);
-  const completedLastWeek = completedBetween(tasks, lastWeekStart, thisWeekStart);
+  // Semaine commencée : même nombre de jours des deux côtés (calcul du lot 12).
+  // Un mardi comparé à une semaine entière affichait « -100 % ».
+  const today = toDayKey(now);
+  const { current, previous } = comparisonWindows('week', periodBounds('week', toDayKey(thisWeekStart)), today);
+  const completedThisWeek = completedOn(tasks, current.from, current.to);
+  const completedLastWeek = completedOn(tasks, previous.from, previous.to);
 
   // ─── 2. Ce qui a dérapé ────────────────────────────────────────────
   // Une tâche reportée trois fois est UN dérapage, pas trois : on ne garde que
@@ -143,18 +182,11 @@ export function buildWeeklyReview(
   );
 
   // ─── 4. Arbitrages ─────────────────────────────────────────────────
-  const needsArbitration = tasks
-    .filter((t) => isOverdue(t, now))
-    .sort((a, b) => (a.deadline ?? '').localeCompare(b.deadline ?? ''))
-    .slice(0, MAX_ARBITRATIONS);
+  const needsArbitration = overdueTasks(tasks, now).slice(0, MAX_ARBITRATIONS);
 
   return {
     completedThisWeek,
     completedLastWeek,
-    velocityChange:
-      completedLastWeek === 0
-        ? null
-        : Math.round(((completedThisWeek - completedLastWeek) / completedLastWeek) * 100),
     slipped,
     overloaded,
     needsArbitration,

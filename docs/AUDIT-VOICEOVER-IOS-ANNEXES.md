@@ -57,7 +57,6 @@ Référence des noms attendus, pour que « M1 » ait un contenu vérifiable (nom
 | `AssignTaskSheet` | annuaire ou projets › assigner | Attribuer une tâche à \<nom\> | 9.14 |
 | `AssignEventDialog` | onglet tâches › planifier | Assigner l'événement, puis le nom de la tâche | 9.15 |
 | `DeleteCategoryConfirm` | OKR d'équipe › supprimer une catégorie | Supprimer « \<nom\> » ? | 9.16 |
-| `WeeklyReviewSheet` | vue d'ensemble › revue | Revue de la semaine | 9.17 |
 | `OrgProfileSheet` | `/entreprise` › profil | Profil de l'entreprise | 9.18 |
 | `InviteOrJoinModal` | `Layout`, créer ou rejoindre | Créer ou rejoindre une entreprise | 9.19 |
 | `DeleteOrganizationDialog` | `/entreprise` › supprimer | Supprimer \<nom\> ? | 9.20 |

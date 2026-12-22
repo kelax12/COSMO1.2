@@ -660,6 +660,7 @@
     "deleteOkrImpactHistory": "Progression et historique perdus, sans corbeille."
   },
   "tabs": {
+    "review": "Revue de la semaine",
     "overview": "Aperçu",
     "reports": "Rapports",
     "pyramid": "Organigramme",

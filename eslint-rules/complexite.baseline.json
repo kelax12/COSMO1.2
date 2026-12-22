@@ -255,10 +255,6 @@
     "src/components/organization/TeamsSection.tsx": {
       "max-lines-per-function": [250]
     },
-    "src/components/organization/WeeklyReviewSheet.tsx": {
-      "complexity": [25],
-      "max-lines-per-function": [258]
-    },
     "src/components/organization/critical-path.helpers.ts": {
       "complexity": [29]
     },
