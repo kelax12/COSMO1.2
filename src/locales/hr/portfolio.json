@@ -30,7 +30,6 @@
   "noDates": "Nije zakazano",
   "dueOn": "Rok {{date}}",
   "late": "Kasni",
-  "blockedBy": "Blokira: {{names}}",
   "openProject": "Otvorite projekt {{name}}",
   "tableAria": "Portfelj projekata",
   "back": "Svi projekti",
@@ -204,20 +203,14 @@
     "statusAll": "Sve"
   },
   "health": {
-    "title": "Stanje",
+    "title": "Zdravlje",
     "on_track": "Na dobrom putu",
     "at_risk": "Ugroženo",
     "off_track": "Izvan plana",
-    "declare": "Prijavi",
-    "update": "Ažuriraj",
-    "none": "Još nije prijavljeno. Stanje govori hoće li projekt izdržati; napredak govori samo što je obavljeno.",
-    "updatedBy": "Prijava: {{name}}, {{date}}",
-    "someone": "bivši član",
-    "noteLabel": "Bilješka o stanju projekta",
+    "noteLabel": "Bilješka o zdravlju projekta",
     "notePlaceholder": "Zašto? Što bi ga deblokiralo?",
     "notifyHint": "Bit će obaviješteni vlasnik, suvoditelji i osobe koje prate projekt.",
-    "cancel": "Odustani",
-    "save": "Spremi"
+    "cancel": "Odustani"
   },
   "statusChange": "Status: {{status}}. Kliknite za promjenu",
   "chat": {
@@ -275,7 +268,7 @@
     "saveProjects": "Spremite povezane projekte",
     "checkinTitle": "Nova provjera",
     "value": "Vrijednost (cilj: {{target}} {{unit}})",
-    "statusLabel": "Status",
+    "statusLabel": "Zdravlje",
     "noteLabel": "Bilješka uz provjeru",
     "notePlaceholder": "Što se pomaknulo, što je blokirano, što slijedi.",
     "postCheckin": "Objavite provjeru",
@@ -353,9 +346,9 @@
     "personAria": "Filtrirajte po nositelju ključnog rezultata",
     "anyone": "Svi",
     "mine": "Ja",
-    "state": "Status",
-    "stateAria": "Filtrirajte po statusu",
-    "anyState": "Svi statusi",
+    "state": "Zdravlje",
+    "stateAria": "Filtrirajte po zdravlju",
+    "anyState": "Sve",
     "stateOnTrack": "Na dobrom putu",
     "stateAtRisk": "Ugroženo",
     "stateOffTrack": "Izvan plana",
@@ -399,12 +392,12 @@
     "more_other": "i još {{count}}"
   },
   "healthMenu": {
-    "taskAria": "Stanje zadatka „{{name}}“",
-    "projectAria": "Stanje projekta „{{name}}“",
+    "taskAria": "Zdravlje zadatka „{{name}}“",
+    "projectAria": "Zdravlje projekta „{{name}}“",
     "denied": "Nemate dopuštenje za uređivanje ovog projekta."
   },
   "attention": {
-    "health": "Stanje",
+    "health": "Zdravlje",
     "colOverdue": "Kašnjenja",
     "colNext": "Sljedeći rok",
     "colStart": "Početak",
@@ -416,16 +409,11 @@
     "aTask": "zadatak",
     "undeclared": "Nije prijavljeno",
     "nextLine": "Sljedeće: {{name}}, {{date}}",
-    "neverChecked": "Još nema osvrta",
-    "checkedToday": "Osvrt danas",
     "checkinAction": "Napravite osvrt",
-    "checkinTitle": "Tjedni osvrt",
     "checkinAria": "Tjedni osvrt projekta {{name}}",
-    "invite": "Očekuje se vaš tjedni osvrt. Provjerite stanje, zatim objavite.",
     "publish": "Objavi",
     "markDone": "Označi kao ostvareno",
-    "factsLine": "Na dan {{date}}: {{facts}}.",
-    "healthAria": "Stanje projekta {{name}}: {{health}}. Napravite osvrt",
+    "healthAria": "Zdravlje projekta {{name}}: {{health}}. Napravite osvrt",
     "startBeforeEnd": "Početak ne može biti nakon kraja.",
     "pick": {
       "owner": "Odaberite voditelja za {{name}}",
@@ -447,7 +435,7 @@
       "overview": "Pregled",
       "tasks": "Zadaci",
       "planning": "Planer",
-      "discussion": "Rasprava"
+      "discussion": "Razgovor"
     },
     "lateTasks": "Kasni",
     "nextTasks": "Sljedeći rokovi",
@@ -456,13 +444,7 @@
     "legendCritical": "Prsten: odgađa kraj projekta",
     "overdue_one": "{{count}} kašnjenje",
     "overdue_few": "{{count}} kašnjenja",
-    "overdue_other": "{{count}} kašnjenja",
-    "doneLately_one": "{{count}} zadatak dovršen u 7 dana",
-    "doneLately_few": "{{count}} zadatka dovršena u 7 dana",
-    "doneLately_other": "{{count}} zadataka dovršeno u 7 dana",
-    "checkedAgo_one": "Osvrt prije {{count}} dan",
-    "checkedAgo_few": "Osvrt prije {{count}} dana",
-    "checkedAgo_other": "Osvrt prije {{count}} dana"
+    "overdue_other": "{{count}} kašnjenja"
   },
   "lot6Okr": {
     "periodAria": "Filtriraj po razdoblju",
@@ -544,15 +526,8 @@
     "notRestored_other": "{{count}} zadataka nije vraćeno"
   },
   "lotSante": {
-    "factsDue": "rok {{date}}",
-    "factsEndUnset": "kraj treba odrediti",
-    "checkinDue": "Čeka se osvrt",
-    "okrHealthAria": "Stanje cilja {{title}}: {{health}}. Promijeni",
+    "okrHealthAria": "Zdravlje cilja {{title}}: {{health}}. Promijeni",
     "declaredOn": "Prijavljeno {{date}}",
-    "history": "Povijest stanja",
-    "noPoint": "Nema osvrta",
-    "weekOf": "Tjedan od {{date}}:",
-    "weekShort": "T{{week}}",
     "unread_one": "{{count}} nepročitana poruka",
     "unread_few": "{{count}} nepročitane poruke",
     "unread_other": "{{count}} nepročitanih poruka",

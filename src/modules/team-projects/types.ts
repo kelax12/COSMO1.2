@@ -45,16 +45,6 @@ export interface TeamProject {
 /** Santé déclarée d'un projet (mig. 190) — même vocabulaire que les KR (160). */
 export type TeamProjectHealth = 'on_track' | 'at_risk' | 'off_track';
 
-/** Un point de santé publié (mig. 274). Écrit par le serveur, jamais modifié : sans la note, qui vit sur le projet. */
-export interface TeamProjectHealthPoint {
-  id: string;
-  projectId: string;
-  health: TeamProjectHealth;
-  /** NULL : compte supprimé. */
-  authorId: string | null;
-  createdAt: string;
-}
-
 /**
  * Rôle d'une personne sur UN projet (mig. 190). `lead` co-pilote ; `contributor`
  * crée et modifie les tâches du projet même sans droit d'organisation ;

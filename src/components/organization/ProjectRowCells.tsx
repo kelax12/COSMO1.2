@@ -1,35 +1,27 @@
 // Cellules d'une ligne du portefeuille.
 
 import { format, parseISO } from 'date-fns';
-import { ChevronDown, Link2 } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { getDateLocale } from '@/i18n/format';
 import type { OrgTeam } from '@/modules/org-teams';
 import type { TeamProject } from '@/modules/team-projects';
 import type { OrgMember } from '@/modules/organizations';
 import MemberAvatar from './MemberAvatar';
 import { projectColor } from './team-projects.helpers';
-import { PROJECT_STATUS_META, isProjectLate } from './portfolio.helpers';
+import { isProjectLate } from './portfolio.helpers';
 import { ProjectHealthBadge } from './ProjectHealthSection';
-import { daysSinceCheckin, expectsCheckin } from './project-attention.helpers';
-import TeamColorDot from './TeamColorDot';
+import ProjectTeamNames from './ProjectTeamNames';
 import { useT } from '@/i18n/useT';
 
 const valueBtn =
   'inline-flex items-center gap-1.5 min-h-11 md:min-h-8 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))] enabled:hover:underline disabled:cursor-default';
 
-export const ProjectRowName = ({ project, team, blockers, invited, onOpenProject }: {
+export const ProjectRowName = ({ project, teams, onOpenProject }: {
   project: TeamProject;
-  /** Le point de la semaine de la personne connectée manque : dit sans ajouter de ligne. */
-  invited: boolean;
-  team?: OrgTeam;
-  blockers: TeamProject[];
+  teams: OrgTeam[];
   onOpenProject: (projectId: string) => void;
 }) => {
-  const { t: pf, tp: tpf } = useT('portfolio');
-  const status = project.status ?? 'active';
-  const days = daysSinceCheckin(project);
-  const blockedBy = pf('blockedBy', { names: blockers.map((b) => b.name).join(', ') });
-  const shortDate = (d: string) => format(parseISO(d), 'd MMM', { locale: getDateLocale() });
+  const { t: pf } = useT('portfolio');
   return (
     <th scope="row" className="px-2 py-2.5 text-left font-normal max-w-[260px]">
       <button
@@ -42,25 +34,7 @@ export const ProjectRowName = ({ project, team, blockers, invited, onOpenProject
         <span className={`mt-1.5 w-2.5 h-2.5 rounded-full shrink-0 ${projectColor(project.color).dot}`} aria-hidden="true" />
         <span className="min-w-0 block font-semibold text-[rgb(var(--color-text-primary))] break-words hover:underline">{project.name}</span>
       </button>
-      <span className="flex flex-wrap items-center gap-x-2 gap-y-1 pl-[18px] text-caption text-[rgb(var(--color-text-muted))]">
-        {status !== 'active' && (
-          <span className={`font-semibold px-1.5 rounded-full ${PROJECT_STATUS_META[status].soft}`}>{pf(`status.${status}`)}</span>
-        )}
-        {team && <span className="inline-flex items-center gap-1"><TeamColorDot color={team.color} size={6} />{team.name}</span>}
-        {expectsCheckin(project) && (
-          <span className={invited ? 'font-semibold text-[rgb(var(--color-accent))]' : undefined}>{invited ? pf('lotSante.checkinDue') : days === null ? pf('attention.neverChecked') : days === 0 ? pf('attention.checkedToday') : tpf('attention.checkedAgo', days)}</span>
-        )}
-        {/* Sur téléphone, les colonnes masquées se lisent ici. */}
-        <span className="md:hidden">
-          {project.dueDate ? pf('dueOn', { date: shortDate(project.dueDate) }) : pf('attention.endUnset')}
-        </span>
-        {blockers.length > 0 && (
-          <span className="inline-flex min-w-0 items-center gap-0.5 text-amber-700 dark:text-amber-400" title={blockedBy}>
-            <Link2 size={10} className="shrink-0" aria-hidden="true" />
-            <span className="min-w-0 md:truncate">{blockedBy}</span>
-          </span>
-        )}
-      </span>
+      <ProjectTeamNames teams={teams} className="pl-[18px]" />
     </th>
   );
 };

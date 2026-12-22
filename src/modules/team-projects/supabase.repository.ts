@@ -12,7 +12,6 @@ import { ITeamProjectsRepository } from './repository';
 import {
   TeamProject,
   CreateTeamProjectInput,
-  TeamProjectHealthPoint,
   UpdateTeamProjectInput,
   TeamTask,
   CreateTeamTaskInput,
@@ -40,7 +39,6 @@ import * as portfolio from './supabase.portfolio';
 // serveur (Projets, OKR, Pyramide). Même règle que `audience.repository`.
 const activity = () => import('./supabase.activity');
 const access = () => import('./supabase.access');
-const health = () => import('./supabase.health');
 const review = () => import('./supabase.review');
 
 const audience = () => import('./audience.repository');
@@ -175,7 +173,6 @@ export class SupabaseTeamProjectsRepository implements ITeamProjectsRepository {
   async getProjectTaskStats(orgId: string, today: string): Promise<TeamProjectTaskStats[]> { return (await access()).getProjectTaskStats(orgId, today); }
   async getMemberWorkload(orgId: string, today: string): Promise<TeamMemberWorkload[]> { return (await access()).getMemberWorkload(orgId, today); }
 
-  async getProjectHealthPoints(projectId: string): Promise<TeamProjectHealthPoint[] | null> { return (await health()).getProjectHealthPoints(projectId); }
 
   async updateProject(projectId: string, input: UpdateTeamProjectInput): Promise<TeamProject> {
     if (!supabase) throw new Error('Supabase not configured');

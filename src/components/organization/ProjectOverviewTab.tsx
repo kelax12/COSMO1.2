@@ -1,28 +1,23 @@
-// Vue d'ensemble d'un projet : santé et point de la semaine, retards, échéances.
+// Vue d'ensemble d'un projet : santé, retards, échéances.
 
 import type { ReactNode } from 'react';
 import { format } from 'date-fns';
-import type { OrgMember } from '@/modules/organizations';
 import type { TeamProject, TeamTask } from '@/modules/team-projects';
 import ProjectHealthSection from './ProjectHealthSection';
-import type { ProjectFacts } from './project-attention.helpers';
 import { useT } from '@/i18n/useT';
 import TeamLinks from '@/components/team-attachments/TeamLinks';
 
 interface ProjectOverviewTabProps {
   project: TeamProject;
-  members: OrgMember[];
-  facts: ProjectFacts;
   openTasks: TeamTask[];
   editing: boolean;
-  focusOnOpen: boolean;
+  onEdit?: () => void;
   onClose: () => void;
-  invited: boolean;
   renderRow: (task: TeamTask) => ReactNode;
 }
 
 const ProjectOverviewTab = ({
-  project, members, facts, openTasks, editing, focusOnOpen, onClose, invited, renderRow,
+  project, openTasks, editing, onEdit, onClose, renderRow,
 }: ProjectOverviewTabProps) => {
   const { t: pf } = useT('portfolio');
   const today = format(new Date(), 'yyyy-MM-dd');
@@ -35,7 +30,7 @@ const ProjectOverviewTab = ({
 
   return (
     <>
-      <ProjectHealthSection project={project} members={members} facts={facts} editing={editing} focusOnOpen={focusOnOpen} onClose={onClose} invited={invited} />
+      <ProjectHealthSection project={project} editing={editing} onEdit={onEdit} onClose={onClose} />
       {lists.map(([key, list]) => (
         <section key={key} aria-label={pf(key)} className="rounded-2xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] p-2">
           <h3 className="px-2 py-1.5 text-sm font-bold text-[rgb(var(--color-text-primary))]">
