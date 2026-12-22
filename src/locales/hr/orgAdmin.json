@@ -1969,5 +1969,14 @@
     "loading": "Traženje zadataka za pokrivanje…",
     "loadFailed": "Zadaci za pokrivanje ne mogu se učitati.",
     "retry": "Pokušaj ponovno"
+  },
+  "s1Raccords": {
+    "kindProjectAssigned": "Dodijeljen vam je projekt",
+    "settingProjectAssigned": "Projekt vam je dodijeljen",
+    "decisionCover": "Zatražena zamjena",
+    "chooseCoverAria": "Odaberite zamjenu za {{name}}",
+    "reviewNoRight": "vaša prava ne dopuštaju odobrenje",
+    "openSheet": "Otvori zadatak",
+    "openSheetAria": "Otvori zadatak „{{name}}“"
   }
 }

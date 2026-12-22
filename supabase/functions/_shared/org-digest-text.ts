@@ -67,6 +67,7 @@ const TEXTS: Record<DigestLocale, DigestTexts> = {
       project_at_risk: 'Signalé à risque',
       project_archived: 'Projet archivé',
       automation: 'Règle automatique déclenchée',
+      project_assigned: 'Projet confié',
       _default: 'Du nouveau',
     },
     generic: {
@@ -82,6 +83,7 @@ const TEXTS: Record<DigestLocale, DigestTexts> = {
       event_scheduled: 'Créneau ajouté à votre agenda',
       role_changed: 'Votre rôle ou vos droits ont changé',
       automation: 'Règle automatique déclenchée',
+      project_assigned: 'Un projet vous a été confié',
       org_removed: 'Vous ne faites plus partie de cette organisation',
       _default: 'Notification',
     },
@@ -118,6 +120,7 @@ const TEXTS: Record<DigestLocale, DigestTexts> = {
       project_at_risk: 'Flagged at risk',
       project_archived: 'Project archived',
       automation: 'Automation rule triggered',
+      project_assigned: 'Project assigned to you',
       _default: 'Update',
     },
     generic: {
@@ -133,6 +136,7 @@ const TEXTS: Record<DigestLocale, DigestTexts> = {
       event_scheduled: 'Slot added to your calendar',
       role_changed: 'Your role or permissions changed',
       automation: 'Automation rule triggered',
+      project_assigned: 'A project was assigned to you',
       org_removed: 'You are no longer a member of this organisation',
       _default: 'Notification',
     },
@@ -169,6 +173,7 @@ const TEXTS: Record<DigestLocale, DigestTexts> = {
       project_at_risk: 'Označen kao rizičan',
       project_archived: 'Projekt je arhiviran',
       automation: 'Pokrenuto automatsko pravilo',
+      project_assigned: 'Projekt vam je dodijeljen',
       _default: 'Novost',
     },
     generic: {
@@ -184,6 +189,7 @@ const TEXTS: Record<DigestLocale, DigestTexts> = {
       event_scheduled: 'Termin je dodan u vaš kalendar',
       role_changed: 'Vaša uloga ili prava su se promijenili',
       automation: 'Pokrenuto automatsko pravilo',
+      project_assigned: 'Dodijeljen vam je projekt',
       org_removed: 'Više niste član ove organizacije',
       _default: 'Obavijest',
     },

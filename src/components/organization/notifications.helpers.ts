@@ -91,7 +91,7 @@ const FILTER_KINDS: Record<Exclude<NotificationFilter, 'all'>, readonly OrgNotif
   work: ['task_assigned', 'status_changed', 'unblocked', 'automation'],
   mentions: ['mention', 'comment'],
   deadlines: ['task_overdue', 'kr_due', 'event_scheduled'],
-  projects: ['project_at_risk', 'project_archived'],
+  projects: ['project_at_risk', 'project_archived', 'project_assigned'],
   org: ['role_changed'],
 };
 

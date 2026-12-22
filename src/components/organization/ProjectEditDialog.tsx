@@ -19,6 +19,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Loader2 } from 'lucide-react';
 import MenuSelect from '@/components/organization/MenuSelect';
+import AwayNote from './absences/AwayNote';
 import { Button } from '@/components/ui/button';
 import { DatePicker } from '@/components/ui/date-picker';
 import type { OrgMember } from '@/modules/organizations';
@@ -293,7 +294,7 @@ const ProjectEditDialog = ({
                   members={members}
                   value={ownerIds}
                   onChange={(ids) => { setOwnersTouched(true); setOwnerIds(ids); }}
-                  emptyLabel={pf('noOwner')}
+                  emptyLabel={pf('noOwner')} renderNote={(m) => <AwayNote member={m} />}
                   className="h-11 rounded-lg border-slate-200 dark:border-slate-700"
                 />
               ) : (

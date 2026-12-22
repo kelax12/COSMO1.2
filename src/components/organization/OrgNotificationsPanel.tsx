@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { format, formatDistanceToNow, parseISO } from 'date-fns';
 import { getDateLocale } from '@/i18n/format';
-import { Bell, UserPlus, AtSign, AlarmClock, MessageSquare, ArrowRightLeft, Unlock, TriangleAlert, CalendarPlus, CalendarX, Archive, Network, Settings2, Zap } from 'lucide-react';
+import { Bell, UserPlus, AtSign, AlarmClock, MessageSquare, ArrowRightLeft, Unlock, TriangleAlert, CalendarPlus, CalendarX, Archive, Network, Settings2, Zap, FolderCheck } from 'lucide-react';
 import { OkrIcon } from '@/components/icons/cosmo-icons';
 import { useDeleteEvent } from '@/modules/events';
 import type { OrgMember, OrgNotification, OrgNotificationKind } from '@/modules/organizations';
@@ -43,6 +43,8 @@ const KIND_META: Record<OrgNotificationKind, { Icon: typeof Bell; labelKey: KeyO
   role_changed: { Icon: Network, labelKey: 'notifications.kindRoleManagerChanged' },
   // Mig. 201.
   automation: { Icon: Zap, labelKey: 'notifications.kindAutomation' },
+  // Mig. 276.
+  project_assigned: { Icon: FolderCheck, labelKey: 's1Raccords.kindProjectAssigned' },
 };
 
 /** Une notification mène-t-elle quelque part ? */

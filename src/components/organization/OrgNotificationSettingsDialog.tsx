@@ -39,6 +39,7 @@ const KIND_LABEL: Record<OrgNotificationKind, KeyOf<'orgAdmin'>> = {
   event_scheduled: 'notifSettings.kind.event_scheduled',
   role_changed: 'notifSettings.kind.role_changed',
   automation: 'notifSettings.kind.automation',
+  project_assigned: 's1Raccords.settingProjectAssigned',
 };
 
 const toggle = (list: OrgNotificationKind[], kind: OrgNotificationKind, on: boolean) =>

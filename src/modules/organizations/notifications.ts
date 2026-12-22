@@ -35,13 +35,15 @@ export type OrgNotificationKind =
   // pyramide a changé (manager changé, je deviens ou cesse d'être manager).
   | 'project_archived' | 'role_changed'
   // Mig. 201 : une règle d'automatisation m'a notifié (`meta.rule`).
-  | 'automation';
+  | 'automation'
+  // Mig. 276 : un projet m'a été confié.
+  | 'project_assigned';
 
 /** Tous les types, dans l'ordre des préférences (écran Notifications). */
 export const ORG_NOTIFICATION_KINDS: readonly OrgNotificationKind[] = [
   'task_assigned', 'mention', 'comment', 'status_changed', 'unblocked',
   'task_overdue', 'project_at_risk', 'project_archived', 'kr_due', 'event_scheduled',
-  'role_changed', 'automation',
+  'role_changed', 'automation', 'project_assigned',
 ];
 
 export interface OrgNotification {

@@ -1866,5 +1866,14 @@
     "loading": "Looking for tasks to cover…",
     "loadFailed": "The tasks to cover could not be loaded.",
     "retry": "Try again"
+  },
+  "s1Raccords": {
+    "kindProjectAssigned": "A project was assigned to you",
+    "settingProjectAssigned": "Project assigned to you",
+    "decisionCover": "Cover requested",
+    "chooseCoverAria": "Choose cover for {{name}}",
+    "reviewNoRight": "your permissions do not allow approval",
+    "openSheet": "Open task",
+    "openSheetAria": "Open task “{{name}}”"
   }
 }
