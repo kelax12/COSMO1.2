@@ -1,0 +1,6 @@
+// ORG-ABSENCES : export public (lot 9, mig. 275).
+export type { CoverChange, CoverItem, OrgAbsence, SaveAbsenceInput } from './types';
+export type { IOrgAbsencesRepository } from './repository';
+export { absenceOn, coverItems, firstWorkDayAfter, isValidPeriod, nextAbsence, overlaps, type Period } from './cover';
+export { initialChoices, rankReplacements, referenceDay, type CoverChoice, type ReplacementContext } from './replacement';
+export { useAbsenceCoverRequests, useDeleteAbsence, useMyAbsences, useOpenTaskCounts, useOrgAbsences, useSaveAbsence } from './hooks';

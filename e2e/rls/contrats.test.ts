@@ -68,6 +68,8 @@ import { teamListsContract } from '@/test/contracts/__test__/team-lists.contract
 import { friendsContract } from '@/test/contracts/__test__/friends.contract';
 import { organizationsContract } from '@/test/contracts/__test__/organizations.contract';
 import { teamProjectsContract } from '@/test/contracts/__test__/team-projects.contract';
+import { orgAbsencesContract } from '@/test/contracts/__test__/org-absences.contract';
+import { SupabaseOrgAbsencesRepository } from '@/modules/org-absences/supabase.repository';
 
 const SIDE = 'Supabase (base locale, RLS)';
 
@@ -172,6 +174,18 @@ friendsContract(
 );
 organizationsContract(SIDE, async () => ({ repo: new SupabaseOrganizationsRepository(), userId: user.id }));
 teamProjectsContract(SIDE, async () => ({ repo: new SupabaseTeamProjectsRepository(), orgId }));
+orgAbsencesContract(SIDE, async () => {
+  const work = new SupabaseTeamProjectsRepository();
+  const projectId = (await work.createProject(orgId, { name: 'Projet des absences' })).id;
+  return {
+    repo: new SupabaseOrgAbsencesRepository(),
+    work,
+    orgId,
+    userId: user.id,
+    newTaskId: async (deadline) =>
+      (await work.createTask(orgId, { projectId, name: 'Tâche à couvrir', deadline, assigneeIds: [user.id] })).id,
+  };
+});
 
 // Facturation d'organisation (hors Stripe). Le décor passe par service_role ; le
 // contrat lit et écrit sous le JWT du joueur. Le quota de sièges se lit par la
