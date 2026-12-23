@@ -72,6 +72,10 @@ export function focusableWithin(root: HTMLElement): HTMLElement[] {
   return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => {
     if (el.hasAttribute('inert') || el.getAttribute('aria-hidden') === 'true') return false;
     if (el.closest('[inert]')) return false;
+    // `tabindex="-1"` se focalise par le code, jamais par Tab (les jours d'un
+    // calendrier sauf un). Compté, il devenait le « dernier » élément et le
+    // focus sortait de la fenêtre au vrai dernier arrêt.
+    if (Number(el.getAttribute('tabindex')) < 0) return false;
     // jsdom ne calcule aucune boîte : `offsetParent` y est toujours nul et
     // `getClientRects()` toujours vide. On ne peut donc filtrer sur la
     // géométrie que dans un vrai navigateur.

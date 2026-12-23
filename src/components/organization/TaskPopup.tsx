@@ -1,9 +1,11 @@
 // La pop-up d'un choix trop grand pour la fiche (calendrier, liste de tâches) :
 // elle s'empile dessus, et un clic dehors, Échap ou la croix y ramènent.
-import { useId, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
+// 🔴 Radix et non un portail maison : ouverte depuis une fenêtre Radix (tâche
+// perso, objectifs), celle-ci reprenait le focus et le calendrier était
+// inatteignable au clavier. `DialogContent` s'empile aussi sur les fiches maison.
+import type { ReactNode } from 'react';
 import { X } from 'lucide-react';
-import { useModalA11y } from '@/hooks/use-modal-a11y';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { useT } from '@/i18n/useT';
 
 interface TaskPopupProps {
@@ -17,23 +19,25 @@ interface TaskPopupProps {
 /** Montée = ouverte. Rien à valider : chaque choix est déjà dans le brouillon de la fiche. */
 const TaskPopup = ({ title, onClose, size = 'list', children }: TaskPopupProps) => {
   const { t } = useT('common');
-  const titleId = useId();
-  // C-53 : seule la surface du dessus réagit à Échap, et le focus revient au déclencheur.
-  const { ref, dialogProps } = useModalA11y<HTMLDivElement>({ open: true, onClose, labelledBy: titleId });
-  return createPortal(
-    <div
-      ref={ref}
-      {...dialogProps}
-      className="pointer-events-auto fixed inset-0 z-[10000] flex items-center justify-center bg-black/40 p-4"
-      // Un portail remonte ses évènements React : sans arrêt, la fiche les recevrait.
-      onClick={(e) => { e.stopPropagation(); onClose(); }}
-    >
-      <div
+  return (
+    <Dialog open onOpenChange={(next) => { if (!next) onClose(); }}>
+      <DialogContent
+        showCloseButton={false}
+        aria-describedby={undefined}
+        overlayClassName="z-[10000] bg-black/40 backdrop-blur-none !animate-none"
+        className={`z-[10000] flex max-h-[80dvh] w-[calc(100vw-2rem)] max-w-none flex-col gap-0 overflow-hidden rounded-2xl border-0 bg-[rgb(var(--color-surface))] p-0 shadow-2xl !animate-none ${size === 'list' ? 'sm:max-w-[26rem]' : 'sm:max-w-[28rem]'}`}
+        // Un portail remonte ses évènements React : sans arrêt, la fiche les recevrait.
         onClick={(e) => e.stopPropagation()}
-        className={`flex max-h-[80dvh] max-w-full flex-col overflow-hidden rounded-2xl bg-[rgb(var(--color-surface))] shadow-2xl ${size === 'list' ? 'w-full sm:w-[26rem]' : 'w-full sm:w-[28rem]'}`}
+        // Comme `DatePopup` : le jour choisi, où les flèches agissent, pas la croix.
+        onOpenAutoFocus={(e) => {
+          const day = (e.currentTarget as HTMLElement | null)?.querySelector<HTMLElement>('[data-slot="calendar"] button[tabindex="0"]');
+          if (!day) return;
+          e.preventDefault();
+          day.focus();
+        }}
       >
         <div className="flex shrink-0 items-center justify-between gap-3 pl-5 pr-2 pt-2">
-          <h2 id={titleId} className="text-sm font-semibold text-[rgb(var(--color-text-primary))]">{title}</h2>
+          <DialogTitle className="text-sm font-semibold leading-5 text-[rgb(var(--color-text-primary))]">{title}</DialogTitle>
           <button
             type="button"
             onClick={onClose}
@@ -44,9 +48,8 @@ const TaskPopup = ({ title, onClose, size = 'list', children }: TaskPopupProps) 
           </button>
         </div>
         <div className="flex min-h-0 flex-col overflow-y-auto px-3 pb-3">{children}</div>
-      </div>
-    </div>,
-    document.body,
+      </DialogContent>
+    </Dialog>
   );
 };
 

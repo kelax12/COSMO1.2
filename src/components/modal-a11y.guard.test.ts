@@ -146,6 +146,7 @@ const RADIX_SURFACES = [
   'components/organization/OrgConfirmDialog.tsx',
   'components/organization/OrgNotificationSettingsDialog.tsx',
   'components/organization/ProjectPeopleDialogs.tsx',
+  'components/organization/TaskPopup.tsx',
   'components/organization/TeamEventDialog.tsx',
   'components/organization/TeamOKRModal.tsx',
   'components/organization/TeamTaskDependencyPicker.tsx',

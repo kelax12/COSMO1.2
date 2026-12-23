@@ -162,6 +162,28 @@ describe('useModalA11y — le focus est piégé (trapped)', () => {
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Enregistrer' }));
   });
 
+  // Un calendrier ne laisse au clavier que le jour courant, les autres portent
+  // `tabindex="-1"`. Comptés comme arrêts, ils devenaient le « dernier » élément : Tab
+  // depuis le vrai dernier arrêt n'était pas rattrapé et sortait de la fenêtre.
+  it('boucle depuis le dernier ARRÊT de tabulation, pas depuis un bouton en tabindex="-1"', async () => {
+    function Calendrier() {
+      const { ref, dialogProps } = useModalA11y<HTMLDivElement>({ open: true, onClose: () => {}, label: 'Échéance' });
+      return (
+        <div ref={ref} {...dialogProps}>
+          <button type="button">Fermer</button>
+          <button type="button" tabIndex={0}>23</button>
+          <button type="button" tabIndex={-1}>24</button>
+        </div>
+      );
+    }
+    render(<Calendrier />);
+    act(() => screen.getByRole('button', { name: '23' }).focus());
+    press('Tab');
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Fermer' }));
+    press('Tab', true);
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: '23' }));
+  });
+
   it('RAMÈNE un focus déjà sorti — le scénario mesuré sur /agenda', async () => {
     render(<Harness />);
     await open();
