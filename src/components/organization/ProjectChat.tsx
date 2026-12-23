@@ -13,6 +13,7 @@ import type { OrgMember } from '@/modules/organizations';
 import { getDateLocale } from '@/i18n/format';
 import { useT } from '@/i18n/useT';
 import MemberAvatar from './MemberAvatar';
+import { LoadFailed } from './OrgPagePrimitives';
 import { projectFunctionOf } from './project-function';
 
 const MAX = 2000;
@@ -28,7 +29,7 @@ interface ProjectChatProps {
 
 const ProjectChat = ({ project, projectMembers, members, currentUserId, readOnly }: ProjectChatProps) => {
   const { t: pf } = useT('portfolio');
-  const { data: messages = [], isLoading } = useProjectMessages(project.id);
+  const { data: messages = [], isLoading, isError, refetch } = useProjectMessages(project.id);
   const add = useAddProjectMessage(project.orgId, project.id);
   const remove = useDeleteProjectMessage(project.id);
   const [draft, setDraft] = useState('');
@@ -64,7 +65,8 @@ const ProjectChat = ({ project, projectMembers, members, currentUserId, readOnly
       </h3>
 
       <div ref={listRef} className="px-4 max-h-[420px] min-h-[120px] overflow-y-auto space-y-3 pb-2" aria-live="polite">
-        {!isLoading && messages.length === 0 && (
+        <LoadFailed when={isError && messages.length === 0} message={pf('chat.loadFailed')} onRetry={() => refetch()} className="py-6 text-center" />
+        {!isLoading && !isError && messages.length === 0 && (
           <p className="py-6 text-center text-xs text-[rgb(var(--color-text-muted))]">{pf('chat.empty')}</p>
         )}
         {messages.map((msg) => {

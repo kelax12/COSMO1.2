@@ -53,6 +53,18 @@ describe('useApercuDecisions : jamais un total partiel', () => {
     expect(read().result.current).toMatchObject({ count: 0, isLoading: true });
   });
 
+  it.each(['members', 'notifications', 'joins', 'absences'] as const)('%s illisible : dit l’échec, pas « rien à décider »', (source) => {
+    loaded();
+    src[source] = { data: undefined, isLoading: false, isError: true, refetch: vi.fn() };
+    expect(read().result.current.isError).toBe(true);
+  });
+
+  it('une relecture qui échoue garde ce qui était lu, sans annoncer d’échec', () => {
+    loaded();
+    src.joins = { data: [{ id: 'j1', requestedAt: NOW }], isLoading: false, isError: true };
+    expect(read().result.current).toMatchObject({ count: 2, isError: false });
+  });
+
   it('une source relue après coup ne vide pas la pastille', () => {
     loaded();
     const { result, rerender } = read();

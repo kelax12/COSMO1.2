@@ -94,6 +94,33 @@ const newKR = (): KRDraft => ({
   contributorIds: [],
 });
 
+/** Nommé, avec une cible : ce qui s'enregistre. */
+const isWritableKR = (k: KRDraft) => !!k.title.trim() && Number(k.targetValue) > 0;
+
+/**
+ * Bloque l'enregistrement. Un KR EXISTANT auquel il manque un nom ou une cible
+ * serait sinon supprimé en silence, avec ses points d'étape : le retirer passe par
+ * sa corbeille. Une ligne neuve laissée vide est ignorée.
+ */
+const isIncompleteKR = (k: KRDraft) => !isWritableKR(k) && (!!k.id || !!k.title.trim());
+
+/** Pied de fiche : ce qui manque, sinon la progression pondérée. */
+const FooterHint = ({ hasKeyResult, incomplete, pct }: { hasKeyResult: boolean; incomplete: boolean; pct: number }) => {
+  const { t } = useT('orgAdmin');
+  if (hasKeyResult && !incomplete) {
+    return (
+      <span className="font-data mr-auto text-caption text-[rgb(var(--color-text-muted))]">
+        {t('okrModal.weightedProgress', { pct })}
+      </span>
+    );
+  }
+  return (
+    <span className="text-xs text-amber-600 dark:text-amber-400 mr-auto" role="status">
+      {t(hasKeyResult ? 'okrModal.incompleteKr' : 'okrModal.needOneKr')}
+    </span>
+  );
+};
+
 export default function TeamOKRModal({ orgId, editingOKR, onClose, onDelete }: TeamOKRModalProps) {
   const { t } = useT('org');
   const { t: tOrgAdmin } = useT('orgAdmin');
@@ -168,8 +195,9 @@ export default function TeamOKRModal({ orgId, editingOKR, onClose, onDelete }: T
   };
 
   // Un objectif sans résultat clé mesurable n'est pas valide : ≥ 1 KR nommé + cible > 0.
-  const hasKeyResult = keyResults.some((k) => k.title.trim() && Number(k.targetValue) > 0);
-  const canSave = title.trim().length > 0 && hasKeyResult;
+  const hasKeyResult = keyResults.some(isWritableKR);
+  const hasIncompleteKR = keyResults.some(isIncompleteKR);
+  const canSave = title.trim().length > 0 && hasKeyResult && !hasIncompleteKR;
 
   // Fermeture animée (slide-out) puis démontage par le parent.
   const handleClose = () => {
@@ -184,7 +212,8 @@ export default function TeamOKRModal({ orgId, editingOKR, onClose, onDelete }: T
     unit: k.unit.trim() || undefined,
     weight: Math.min(10, Math.max(1, Math.round(Number(k.weight) || 1))),
     // Avancer « par les tâches » n'a de sens qu'avec au moins un projet relié.
-    progressMode: k.byTasks && k.projectIds.length > 0 ? 'tasks' : 'manual',
+    // Liens pas encore lus (ou illisibles) : on garde le mode, on ne le devine pas.
+    progressMode: k.byTasks && (k.projectIds.length > 0 || !linksSynced) ? 'tasks' : 'manual',
     contributorIds: k.contributorIds,
     assigneeId: k.assigneeId ?? null,
     estimatedTime: k.estimatedTime,
@@ -201,7 +230,7 @@ export default function TeamOKRModal({ orgId, editingOKR, onClose, onDelete }: T
 
   const handleSave = async () => {
     if (!canSave || isPending) return;
-    const valid = keyResults.filter((k) => k.title.trim() && Number(k.targetValue) > 0);
+    const valid = keyResults.filter(isWritableKR);
     const meta = {
       title: title.trim(),
       categoryId,
@@ -265,7 +294,7 @@ export default function TeamOKRModal({ orgId, editingOKR, onClose, onDelete }: T
 
   // Progression pondérée des KR valides, affichée en pied de fiche.
   const weighted = (() => {
-    const valid = keyResults.filter((k) => k.title.trim() && Number(k.targetValue) > 0);
+    const valid = keyResults.filter(isWritableKR);
     const total = valid.reduce((sum, k) => sum + (Number(k.weight) || 1), 0);
     if (total === 0) return 0;
     const done = valid.reduce(
@@ -277,7 +306,8 @@ export default function TeamOKRModal({ orgId, editingOKR, onClose, onDelete }: T
 
   return (
     <Sheet open={open} onOpenChange={(o) => {
-      if (o) return;
+      // Pendant l'enregistrement, la fiche attend la réponse : un refus garde la saisie.
+      if (o || isPending) return;
       // Échap ou un clic dehors replie d'abord la ligne dépliée.
       if (openRow) setOpenRow(null);
       else handleClose();
@@ -453,21 +483,13 @@ export default function TeamOKRModal({ orgId, editingOKR, onClose, onDelete }: T
         </ScrollArea>
 
         <SheetFooter className="flex-row items-center justify-end gap-2 border-t">
-          {!hasKeyResult ? (
-            <span className="text-xs text-amber-600 dark:text-amber-400 mr-auto" role="status">
-              {tOrgAdmin('okrModal.needOneKr')}
-            </span>
-          ) : (
-            <span className="font-data mr-auto text-caption text-[rgb(var(--color-text-muted))]">
-              {tOrgAdmin('okrModal.weightedProgress', { pct: weighted })}
-            </span>
-          )}
+          <FooterHint hasKeyResult={hasKeyResult} incomplete={hasIncompleteKR} pct={weighted} />
           {onDelete && (
-            <button type="button" onClick={onDelete} aria-label={t('common.deleteOkrAria', { title: editingOKR?.title ?? '' })} className="md:hidden min-h-touch px-2 text-label font-medium text-[rgb(var(--color-danger-text))]">
+            <button type="button" disabled={isPending} onClick={onDelete} aria-label={t('common.deleteOkrAria', { title: editingOKR?.title ?? '' })} className="md:hidden min-h-touch px-2 text-label font-medium text-[rgb(var(--color-danger-text))]">
               {t('common.delete')}
             </button>
           )}
-          <Button type="button" variant="outline" onClick={handleClose}>{tOrgAdmin('okrModal.cancel')}</Button>
+          <Button type="button" variant="outline" disabled={isPending} onClick={handleClose}>{tOrgAdmin('okrModal.cancel')}</Button>
           <Button
             type="button"
             disabled={!canSave || isPending}

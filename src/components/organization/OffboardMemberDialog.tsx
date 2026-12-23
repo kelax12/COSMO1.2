@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
-import type { OrgMember } from '@/modules/organizations';
+import { isMemberActive, type OrgMember } from '@/modules/organizations';
 import { useDepartureImpact, useOffboardMember } from '@/modules/organizations/governance.hooks';
 import { useModalA11y } from '@/hooks/use-modal-a11y';
+import type { DepartureImpact } from '@/modules/organizations/governance.types';
 import MemberSelectField from './MemberSelectField';
+import { LoadFailed } from './OrgPagePrimitives';
 import { useT } from '@/i18n/useT';
 import type { KeyOf } from '@/i18n/catalog';
 
@@ -41,6 +43,28 @@ const MODE_SUBMIT: Record<Mode, KeyOf<'orgAdmin'>> = {
   transfer: 'lifecycle.offboardTransfer', suspend: 'lifecycle.offboardSuspend', remove: 'lifecycle.offboardRemove',
 };
 
+/** Ce que la personne porte aujourd'hui : en lecture, en échec, rien, ou la liste. */
+const ImpactSummary = ({ impact, failed, onRetry }: { impact?: DepartureImpact; failed: boolean; onRetry: () => void }) => {
+  const { t, tp } = useT('orgAdmin');
+  if (!impact) {
+    return failed
+      ? <LoadFailed when message={t('lifecycle.impactFailed')} onRetry={onRetry} />
+      : <p className="text-sm text-[rgb(var(--color-text-muted))]">{t('lifecycle.impactLoading')}</p>;
+  }
+  if (impact.tasks + impact.reports + impact.leads + impact.projects + impact.krs === 0) {
+    return <p className="text-sm text-[rgb(var(--color-text-secondary))]">{t('lifecycle.impactNone')}</p>;
+  }
+  return (
+    <ul className="text-sm text-[rgb(var(--color-text-primary))] space-y-0.5">
+      {impact.tasks > 0 && <li>{tp('lifecycle.impactTasks', impact.tasks)}</li>}
+      {impact.reports > 0 && <li>{tp('lifecycle.impactReports', impact.reports)}</li>}
+      {impact.leads > 0 && <li>{tp('lifecycle.impactLeads', impact.leads)}</li>}
+      {impact.projects > 0 && <li>{tp('lifecycle.impactProjects', impact.projects)}</li>}
+      {impact.krs > 0 && <li>{tp('lifecycle.impactKrs', impact.krs)}</li>}
+    </ul>
+  );
+};
+
 /**
  * Assistant de départ (mig. 161, M10).
  *
@@ -52,8 +76,8 @@ const MODE_SUBMIT: Record<Mode, KeyOf<'orgAdmin'>> = {
  */
 const OffboardMemberDialog = ({ orgId, member, members, initialMode = 'remove', modes = ALL_MODES, onClose }: OffboardMemberDialogProps) => {
   const { t } = useT('org');
-  const { t: ta, tp: tpa } = useT('orgAdmin');
-  const { data: impact, isLoading } = useDepartureImpact(orgId, member.userId);
+  const { t: ta } = useT('orgAdmin');
+  const { data: impact, isError, refetch } = useDepartureImpact(orgId, member.userId);
   const offboard = useOffboardMember();
   const [tasksTo, setTasksTo] = useState('');
   const [reportsTo, setReportsTo] = useState('');
@@ -68,9 +92,8 @@ const OffboardMemberDialog = ({ orgId, member, members, initialMode = 'remove', 
     label: ta(initialMode === 'transfer' ? 'lifecycle.transferTitle' : 'lifecycle.offboardTitle', { name: member.displayName }),
   });
 
-  const others = members.filter((m) => m.userId !== member.userId);
+  const others = members.filter((m) => m.userId !== member.userId && isMemberActive(m));
   const manager = members.find((m) => m.userId === member.managerId);
-  const nothingToHandOver = !!impact && impact.tasks + impact.reports + impact.leads + impact.projects + impact.krs === 0;
 
   const submit = () =>
     offboard.mutate(
@@ -122,19 +145,7 @@ const OffboardMemberDialog = ({ orgId, member, members, initialMode = 'remove', 
           <h3 id="offboard-impact" className="text-caption font-semibold uppercase tracking-wide text-[rgb(var(--color-text-muted))] mb-2">
             {ta('lifecycle.impactTitle')}
           </h3>
-          {isLoading || !impact ? (
-            <p className="text-sm text-[rgb(var(--color-text-muted))]">{ta('lifecycle.impactLoading')}</p>
-          ) : nothingToHandOver ? (
-            <p className="text-sm text-[rgb(var(--color-text-secondary))]">{ta('lifecycle.impactNone')}</p>
-          ) : (
-            <ul className="text-sm text-[rgb(var(--color-text-primary))] space-y-0.5">
-              {impact.tasks > 0 && <li>{tpa('lifecycle.impactTasks', impact.tasks)}</li>}
-              {impact.reports > 0 && <li>{tpa('lifecycle.impactReports', impact.reports)}</li>}
-              {impact.leads > 0 && <li>{tpa('lifecycle.impactLeads', impact.leads)}</li>}
-              {impact.projects > 0 && <li>{tpa('lifecycle.impactProjects', impact.projects)}</li>}
-              {impact.krs > 0 && <li>{tpa('lifecycle.impactKrs', impact.krs)}</li>}
-            </ul>
-          )}
+          <ImpactSummary impact={impact} failed={isError} onRetry={() => refetch()} />
         </section>
 
         {impact && impact.tasks > 0 && (
@@ -215,7 +226,7 @@ const OffboardMemberDialog = ({ orgId, member, members, initialMode = 'remove', 
           <button
             type="button"
             onClick={submit}
-            disabled={offboard.isPending || isLoading}
+            disabled={offboard.isPending || !impact}
             className={`min-h-11 px-4 rounded-xl text-sm font-semibold text-white disabled:opacity-50 ${
               mode === 'remove' ? 'bg-red-600 hover:bg-red-700' : mode === 'suspend' ? 'bg-amber-600 hover:bg-amber-700' : 'bg-indigo-600 hover:bg-indigo-700'
             }`}

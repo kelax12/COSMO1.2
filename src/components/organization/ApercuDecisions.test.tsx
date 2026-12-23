@@ -10,6 +10,7 @@ import {
 import { LocalStorageTeamProjectsRepository } from '@/modules/team-projects/local.repository';
 import type { OrgMember } from '@/modules/organizations';
 import { TEAM_TASKS_STORAGE_KEY } from '@/modules/team-projects/constants';
+import { ORG_NOTIFICATIONS_STORAGE_KEY } from '@/modules/organizations/constants';
 import type { TeamTask } from '@/modules/team-projects';
 
 vi.mock('@/modules/auth/AuthContext', async (importOriginal) => ({
@@ -85,5 +86,36 @@ describe('À décider', () => {
     expect(rows()).toHaveLength(1);
     expect(rows()[0].textContent).not.toBe(first);
     expect(screen.getByText(new RegExp('^2 '))).toBeTruthy();
+  });
+
+  it('sur mobile, un glissement dans la fenêtre d’absence ne change pas de décision', async () => {
+    setViewport('mobile');
+    renderBlock();
+    await waitFor(() => expect(rows()).toHaveLength(1));
+    const next = () => screen.queryByRole<HTMLButtonElement>('button', { name: t.t('decisions.next') });
+    while (rows()[0].dataset.decision !== 'absence' && next() && !next()!.disabled) fireEvent.click(next()!);
+    expect(rows()[0].dataset.decision).toBe('absence');
+    fireEvent.click(rows()[0].querySelector('button')!);
+    const dialog = await screen.findByRole('dialog', {}, { timeout: 10_000 });
+    fireEvent.touchStart(dialog, { touches: [{ clientX: 60, clientY: 10 }] });
+    fireEvent.touchEnd(dialog, { changedTouches: [{ clientX: 260, clientY: 12 }] });
+    expect(screen.queryByRole('dialog')).not.toBeNull();
+    expect(rows()[0].dataset.decision).toBe('absence');
+  }, 30_000);
+
+  it('une réponse envoyée n’est pas annoncée refusée quand seul le « lu » échoue', async () => {
+    renderBlock();
+    await waitFor(() => expect(document.querySelector('[data-decision="mention"]')).not.toBeNull());
+    const write = Storage.prototype.setItem;
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key: string, value: string) {
+      if (key === ORG_NOTIFICATIONS_STORAGE_KEY) throw new Error('réseau');
+      write.call(this, key, value);
+    });
+    const row = document.querySelector<HTMLElement>('[data-decision="mention"]')!;
+    fireEvent.click([...row.querySelectorAll('button')].find((b) => b.textContent === t.t('decisions.reply'))!);
+    fireEvent.change(row.querySelector('input')!, { target: { value: 'Je regarde.' } });
+    fireEvent.submit(row.querySelector('form')!);
+    await waitFor(() => expect(row.isConnected).toBe(false));
+    expect(screen.queryByText(t.t('decisions.failed'))).toBeNull();
   });
 });

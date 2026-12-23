@@ -1,4 +1,4 @@
-import { OrgEmptyState } from './OrgPagePrimitives';
+import { LoadFailed, OrgEmptyState } from './OrgPagePrimitives';
 import { OrgTabSkeleton } from './OrgLoadingSkeletons';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
@@ -47,6 +47,28 @@ const OKR_FILTER_SPECS = {
 // Résout une couleur : hex tel quel, sinon nom → hex (parité mode perso).
 const resolveColor = (color: string) => (color.startsWith('#') ? color : getColorHex(color));
 
+/** Aucun objectif à montrer : la lecture a échoué, ou il n'y en a pas. */
+const NoOkr = ({ failed, onRetry, canCreate, onCreate }: { failed: boolean; onRetry: () => void; canCreate: boolean; onCreate: () => void }) => {
+  const { t } = useT('orgAdmin');
+  if (failed) return <LoadFailed when message={t('okrTab.loadFailed')} onRetry={onRetry} className="py-10 text-center" />;
+  return (
+    <OrgEmptyState
+      Icon={OkrIcon}
+      title={t('okrTab.empty')}
+      body={canCreate ? t('okrTab.emptyManager') : t('okrTab.emptyMember')}
+      action={canCreate ? (
+        <button
+          type="button"
+          onClick={onCreate}
+          className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[rgb(var(--color-accent-solid))] hover:bg-[rgb(var(--color-accent-solid-hover))] text-[rgb(var(--color-accent-solid-foreground))] text-sm font-semibold"
+        >
+          <Plus size={15} aria-hidden="true" /> {t('okrTab.newObjective')}
+        </button>
+      ) : undefined}
+    />
+  );
+};
+
 const TeamOKRTab = ({ orgId }: TeamOKRTabProps) => {
   const { can } = useMyOrgPermissions(orgId);
   const hints = usePermissionHints(orgId);
@@ -55,7 +77,7 @@ const TeamOKRTab = ({ orgId }: TeamOKRTabProps) => {
   const [editingOKR, setEditingOKR] = useState<TeamOKR | null>(null);
   const [deletingOKR, setDeletingOKR] = useState<TeamOKR | null>(null);
   // `live` : c'est l'écran où l'on regarde les OKR (cf. useTeamOKRs).
-  const { data: okrs = [], isLoading } = useTeamOKRs(orgId, { live: true });
+  const { data: okrs = [], isLoading, isError, refetch } = useTeamOKRs(orgId, { live: true });
   const { data: teams = [] } = useOrgTeams(orgId);
   const { data: categories = [] } = useTeamCategories(orgId);
   const updateKR = useUpdateTeamKR(orgId);
@@ -185,20 +207,7 @@ const TeamOKRTab = ({ orgId }: TeamOKRTabProps) => {
       </div>
 
       {okrs.length === 0 ? (
-        <OrgEmptyState
-          Icon={OkrIcon}
-          title={tOrgAdmin('okrTab.empty')}
-          body={can['okr.create'] ? tOrgAdmin('okrTab.emptyManager') : tOrgAdmin('okrTab.emptyMember')}
-          action={can['okr.create'] ? (
-            <button
-              type="button"
-              onClick={() => setShowCreate(true)}
-              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[rgb(var(--color-accent-solid))] hover:bg-[rgb(var(--color-accent-solid-hover))] text-[rgb(var(--color-accent-solid-foreground))] text-sm font-semibold"
-            >
-              <Plus size={15} aria-hidden="true" /> {tOrgAdmin('okrTab.newObjective')}
-            </button>
-          ) : undefined}
-        />
+        <NoOkr failed={isError} onRetry={() => refetch()} canCreate={can['okr.create']} onCreate={() => setShowCreate(true)} />
       ) : visibleOKRs.length === 0 ? (
         <div className="py-12 text-center">
           <p className="text-sm font-semibold text-[rgb(var(--color-text-primary))]">{tOrgAdmin('okrTab.emptyCategory')}</p>

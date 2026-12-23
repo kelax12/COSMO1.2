@@ -20,6 +20,7 @@ import ApercuDecisionRow, { type DecisionApi, type DecisionPanel } from './Aperc
 import { restoreDecision, settleDecision, useApercuDecisions } from './apercu-decisions.hooks';
 import { useDecisionsHeadline } from './apercu-headline';
 import { CARD } from './MyWorkCards';
+import { LoadFailed } from './OrgPagePrimitives';
 
 /** Distance horizontale à partir de laquelle un glissement change de décision. */
 const SWIPE_PX = 50;
@@ -42,8 +43,9 @@ const ApercuDecisions = ({ orgId, currentUserId, members, onOpenTask }: Props) =
   // La revue reste à l'administrateur (mig. 229).
   const reviewEntry = WEEKLY_REVIEW_ENABLED && members.some((m) => m.userId === me && m.role === 'admin')
     && <WeeklyReviewEntry orgId={orgId} userId={me} />;
-  const { items, count, isLoading } = useApercuDecisions(orgId, currentUserId);
-  const { headline, today } = useDecisionsHeadline(count, isLoading);
+  const decisions = useApercuDecisions(orgId, currentUserId);
+  const { items, count, isEmpty: empty } = decisions;
+  const { headline, today } = useDecisionsHeadline(decisions);
   const updateTask = useUpdateTeamTask(orgId);
   const decideReview = useDecideTeamTaskReview(orgId);
   const respond = useRespondJoinRequest();
@@ -117,7 +119,8 @@ const ApercuDecisions = ({ orgId, currentUserId, members, onOpenTask }: Props) =
   const swipe = {
     onTouchStart: (e: TouchEvent) => {
       const at = e.touches[0];
-      touch.current = panel ? null : { x: at.clientX, y: at.clientY };
+      // Une fenêtre ouverte par une ligne vit hors de la liste, mais React lui remonte ses gestes.
+      touch.current = panel || !e.currentTarget.contains(e.target as Node) ? null : { x: at.clientX, y: at.clientY };
     },
     onTouchEnd: (e: TouchEvent) => {
       const from = touch.current;
@@ -132,7 +135,6 @@ const ApercuDecisions = ({ orgId, currentUserId, members, onOpenTask }: Props) =
   const shown = isMobile
     ? items.slice(current, current + 1)
     : expanded ? items : items.slice(0, DECISIONS_PREVIEW);
-  const empty = !isLoading && count === 0;
   const step = 'w-11 h-11 rounded-lg flex items-center justify-center border border-[rgb(var(--color-border))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))] disabled:opacity-30';
 
   // Sur grand écran, le titre de la page dit déjà le nombre.
@@ -149,6 +151,7 @@ const ApercuDecisions = ({ orgId, currentUserId, members, onOpenTask }: Props) =
   return (
     <section className={empty && !status ? '' : CARD} aria-labelledby="apercu-decisions-title" data-guide-id="apercu-decisions">
       {heading}
+      <LoadFailed when={decisions.isError} message={t('decisions.loadFailed')} onRetry={decisions.retry} className="py-2" />
       {!empty && (
         <>
           <ul className="max-md:mt-3 divide-y divide-[rgb(var(--color-border-muted))]" {...(isMobile ? swipe : {})}>

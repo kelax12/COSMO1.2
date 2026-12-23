@@ -209,6 +209,7 @@
   "chat": {
     "title": "Project conversation",
     "empty": "No messages yet. Start the conversation.",
+    "loadFailed": "Messages could not be loaded.",
     "placeholder": "Write a message…",
     "send": "Send",
     "delete": "Delete this message"

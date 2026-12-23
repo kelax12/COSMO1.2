@@ -216,6 +216,7 @@
   "chat": {
     "title": "Razgovor projekta",
     "empty": "Još nema poruka. Započnite razgovor.",
+    "loadFailed": "Poruke nije moguće učitati.",
     "placeholder": "Napišite poruku…",
     "send": "Pošalji",
     "delete": "Izbrišite ovu poruku"

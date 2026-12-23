@@ -167,7 +167,13 @@ const ApercuDecisionRow = ({ decision: d, api, panel, onToggle }: Props) => {
         </>
       ),
       choices: opened('reply') && (
-        <ReplyBox taskId={task.id} authorId={actor} name={nameOf(actor)} onSent={() => run(d.key, read, t('decisions.done.replied', { name: nameOf(actor) }))} />
+        <ReplyBox
+          taskId={task.id}
+          authorId={actor}
+          name={nameOf(actor)}
+          // La réponse est partie : un « lu » refusé ne doit pas la faire renvoyer.
+          onSent={() => run(d.key, () => read().catch(() => undefined), t('decisions.done.replied', { name: nameOf(actor) }))}
+        />
       ),
     };
   };

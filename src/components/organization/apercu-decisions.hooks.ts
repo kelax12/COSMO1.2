@@ -31,6 +31,11 @@ export interface ApercuDecisions {
   /** `items.length` : LE nombre de « À décider ». Rien tant que ça charge : jamais un total partiel. */
   count: number;
   isLoading: boolean;
+  /** Une source n'a jamais pu être lue : la liste est incomplète, « rien à décider » serait faux. */
+  isError: boolean;
+  /** Tout est lu, et rien n'attend. */
+  isEmpty: boolean;
+  retry: () => void;
 }
 
 /** Vrai jusqu'à ce que toutes les sources aient répondu UNE fois pour `key` :
@@ -43,17 +48,22 @@ function useFirstLoad(key: string, pending: boolean): boolean {
 
 export function useApercuDecisions(orgId: string, currentUserId: string | undefined): ApercuDecisions {
   const me = currentUserId ?? '';
-  const { data: members = [], isLoading: loadingMembers } = useOrgMembers(orgId || undefined);
+  const membersQuery = useOrgMembers(orgId || undefined);
+  const { data: members = [], isLoading: loadingMembers } = membersQuery;
   const isAdmin = members.some((m) => m.userId === me && m.role === 'admin');
-  const { data: toValidate = [], isLoading: loadingReviews } = useTeamTaskSlice(
+  const reviewsQuery = useTeamTaskSlice(
     orgId,
     { validatorId: me, status: 'review', limit: 50 },
     { enabled: !!me && !!orgId },
   );
-  const { data: notifications = [], isLoading: loadingInbox } = useOrgNotifications(orgId);
-  const { data: joinRequests = [], isLoading: loadingJoins } = useOrgJoinRequests(isAdmin ? orgId : undefined);
+  const { data: toValidate = [], isLoading: loadingReviews } = reviewsQuery;
+  const inboxQuery = useOrgNotifications(orgId);
+  const { data: notifications = [], isLoading: loadingInbox } = inboxQuery;
+  const joinsQuery = useOrgJoinRequests(isAdmin ? orgId : undefined);
+  const { data: joinRequests = [], isLoading: loadingJoins } = joinsQuery;
   const coverRequests = useAbsenceCoverRequests(isAdmin ? orgId : undefined);
-  const { isLoading: loadingAbsences } = useOrgAbsences(isAdmin ? orgId : undefined);
+  const absencesQuery = useOrgAbsences(isAdmin ? orgId : undefined);
+  const { isLoading: loadingAbsences } = absencesQuery;
   const { can } = useMyOrgPermissions(orgId);
   const { data: projectMembers, isLoading: loadingRoles } = useTeamProjectMembers(orgId);
   const editAny = can['task.editAny'];
@@ -67,11 +77,12 @@ export function useApercuDecisions(orgId: string, currentUserId: string | undefi
     const have = new Set(toValidate.map((t) => t.id));
     return [...new Set(unreadMentions(notifications).map((n) => n.taskId!))].filter((id) => !have.has(id)).sort();
   }, [toValidate, notifications]);
-  const { data: byIds = [], isLoading: loadingMentions } = useTeamTaskSlice(
+  const mentionsQuery = useTeamTaskSlice(
     orgId,
     { ids: missingIds, limit: 100 },
     { enabled: missingIds.length > 0 },
   );
+  const { data: byIds = [], isLoading: loadingMentions } = mentionsQuery;
 
   const all = useMemo(
     () => listDecisions({
@@ -94,5 +105,12 @@ export function useApercuDecisions(orgId: string, currentUserId: string | undefi
     if (stale.length > 0) publish(new Set([...snapshot()].filter((k) => present.has(k))));
   }, [all, isLoading]);
 
-  return { items, count: items.length, isLoading };
+  const failed = [membersQuery, reviewsQuery, inboxQuery, joinsQuery, absencesQuery, mentionsQuery]
+    .filter((q) => q.isError && q.data === undefined);
+  return {
+    items, count: items.length, isLoading,
+    isError: failed.length > 0,
+    isEmpty: !isLoading && failed.length === 0 && items.length === 0,
+    retry: () => { for (const q of failed) void q.refetch(); },
+  };
 }

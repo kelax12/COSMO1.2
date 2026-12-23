@@ -9,8 +9,7 @@ import { useDecisionsHeadline } from './apercu-headline';
 
 const ApercuPageHeader = ({ org, actions }: { org: MyOrganization; actions: ReactNode }) => {
   const { user } = useAuth();
-  const { count, isLoading } = useApercuDecisions(org.id, user?.id);
-  const { headline, today } = useDecisionsHeadline(count, isLoading);
+  const { headline, today } = useDecisionsHeadline(useApercuDecisions(org.id, user?.id));
   return <OrgPageHeader title={headline} subtitle={today} orgName={org.name} actions={actions} />;
 };
 

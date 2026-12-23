@@ -216,6 +216,7 @@
   "chat": {
     "title": "Conversation du projet",
     "empty": "Aucun message. Lancez la discussion.",
+    "loadFailed": "Les messages n'ont pas pu être chargés.",
     "placeholder": "Écrire un message…",
     "send": "Envoyer",
     "delete": "Supprimer ce message"
