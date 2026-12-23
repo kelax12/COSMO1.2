@@ -1,9 +1,9 @@
 // La lecture de « À décider ». Mêmes clés React Query que l'Aperçu : appelée
 // ailleurs (navigation), elle ne relit rien de plus sur cet écran.
-import { useCallback, useEffect, useMemo, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useCanDecideAsValidator, useTeamProjectMembers, useTeamTaskSlice, type TeamTask } from '@/modules/team-projects';
 import { useMyOrgPermissions, useOrgJoinRequests, useOrgMembers, useOrgNotifications } from '@/modules/organizations';
-import { useAbsenceCoverRequests } from '@/modules/org-absences';
+import { useAbsenceCoverRequests, useOrgAbsences } from '@/modules/org-absences';
 import { canDecideReview, listDecisions, type Decision } from './apercu-decisions';
 import { unreadMentions } from './my-work.helpers';
 
@@ -28,23 +28,24 @@ export const resetSettledDecisions = () => publish(new Set());
 
 export interface ApercuDecisions {
   items: Decision[];
-  /** `items.length` : LE nombre de « À décider ». */
+  /** `items.length` : LE nombre de « À décider ». Rien tant que ça charge : jamais un total partiel. */
   count: number;
   isLoading: boolean;
 }
 
 export function useApercuDecisions(orgId: string, currentUserId: string | undefined): ApercuDecisions {
   const me = currentUserId ?? '';
-  const { data: members = [] } = useOrgMembers(orgId || undefined);
+  const { data: members = [], isLoading: loadingMembers } = useOrgMembers(orgId || undefined);
   const isAdmin = members.some((m) => m.userId === me && m.role === 'admin');
   const { data: toValidate = [], isLoading: loadingReviews } = useTeamTaskSlice(
     orgId,
     { validatorId: me, status: 'review', limit: 50 },
     { enabled: !!me && !!orgId },
   );
-  const { data: notifications = [] } = useOrgNotifications(orgId);
-  const { data: joinRequests = [] } = useOrgJoinRequests(isAdmin ? orgId : undefined);
+  const { data: notifications = [], isLoading: loadingInbox } = useOrgNotifications(orgId);
+  const { data: joinRequests = [], isLoading: loadingJoins } = useOrgJoinRequests(isAdmin ? orgId : undefined);
   const coverRequests = useAbsenceCoverRequests(isAdmin ? orgId : undefined);
+  const { isLoading: loadingAbsences } = useOrgAbsences(isAdmin ? orgId : undefined);
   const { can } = useMyOrgPermissions(orgId);
   const { data: projectMembers, isLoading: loadingRoles } = useTeamProjectMembers(orgId);
   const editAny = can['task.editAny'];
@@ -58,7 +59,7 @@ export function useApercuDecisions(orgId: string, currentUserId: string | undefi
     const have = new Set(toValidate.map((t) => t.id));
     return [...new Set(unreadMentions(notifications).map((n) => n.taskId!))].filter((id) => !have.has(id)).sort();
   }, [toValidate, notifications]);
-  const { data: byIds = [] } = useTeamTaskSlice(
+  const { data: byIds = [], isLoading: loadingMentions } = useTeamTaskSlice(
     orgId,
     { ids: missingIds, limit: 100 },
     { enabled: missingIds.length > 0 },
@@ -72,8 +73,14 @@ export function useApercuDecisions(orgId: string, currentUserId: string | undefi
     [me, toValidate, notifications, joinRequests, coverRequests, canReview, validatorRight, byIds],
   );
   const hidden = useSyncExternalStore(subscribe, snapshot, snapshot);
-  const items = useMemo(() => all.filter((d) => !hidden.has(d.key)), [all, hidden]);
-  const isLoading = !!me && (loadingReviews || loadingRoles);
+  // Toutes les sources, une fois : ensuite, une relecture (nouvelle mention) ne
+  // vide plus la liste ni la pastille.
+  const key = `${orgId}:${me}`;
+  const pending = !!me && (loadingReviews || loadingRoles || loadingMembers || loadingInbox || loadingJoins || loadingAbsences || loadingMentions);
+  const [readyFor, setReadyFor] = useState('');
+  if (!pending && readyFor !== key) setReadyFor(key);
+  const isLoading = pending && readyFor !== key;
+  const items = useMemo(() => (isLoading ? [] : all.filter((d) => !hidden.has(d.key))), [all, hidden, isLoading]);
 
   // Ce que la source ne rend plus est oublié : revenu plus tard, il se redécide.
   useEffect(() => {
