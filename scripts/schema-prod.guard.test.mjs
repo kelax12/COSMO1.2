@@ -11,11 +11,11 @@ import { fichierEnAttente, objets, ecarts, rapport, enAttente, masquer, optionsC
 
 describe('schema-prod : migration sous preuve (preprod ephemere)', () => {
   const attente = ['269_partage_hebdo_lecture_image.sql', '270_autre.sql'];
-  it('seule la migration du numero exact est toleree', () => {
-    expect(sousPreuve(attente, '269')).toEqual({ restantes: ['270_autre.sql'], tolerees: ['269_partage_hebdo_lecture_image.sql'] });
+  it('seule la migration du numero exact est toleree, un ou plusieurs numeros nommes', () => {
+    for (const p of ['269', '269,271']) expect(sousPreuve([...attente, '271_x.sql'], p)).toEqual({ restantes: p === '269' ? ['270_autre.sql', '271_x.sql'] : ['270_autre.sql'], tolerees: p === '269' ? [attente[0]] : [attente[0], '271_x.sql'] });
   });
   it('TÉMOIN : sans preuve, ou preuve mal formee, rien n est tolere', () => {
-    for (const p of [undefined, '', '26', '2690', 'abc']) expect(sousPreuve(attente, p)).toEqual({ restantes: attente, tolerees: [] });
+    for (const p of [undefined, '', '26', '2690', 'abc', '269,', '269 270']) expect(sousPreuve(attente, p)).toEqual({ restantes: attente, tolerees: [] });
   });
   it('TÉMOIN : un prefixe ne suffit pas (26 ne tolere pas 269)', () => {
     expect(sousPreuve(['269_x.sql'], '026').tolerees).toEqual([]);

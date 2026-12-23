@@ -16,12 +16,12 @@ Regenerer : npm run contrat:generer (Docker, supabase start, node scripts/apply-
 
 | Mesure | Nombre |
 |---|---|
-| Fonctions | 279 |
+| Fonctions | 280 |
 | Executables par `anon` | 8 |
-| Executables par `authenticated` | 128 |
-| Executables par `service_role` | 272 |
+| Executables par `authenticated` | 129 |
+| Executables par `service_role` | 273 |
 | Droit accorde a `PUBLIC` | 3 |
-| SECURITY DEFINER | 177 |
+| SECURITY DEFINER | 178 |
 | SECURITY DEFINER sans `search_path` fige | 0 |
 | SECURITY DEFINER executables par `anon` | 4 |
 
@@ -299,6 +299,7 @@ Aucune.
 | `team_project_member_before_write()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `team_project_status_before_write()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `team_task_before_update()` (trigger) | INVOKER | `""` | - | - | oui | - |
+| `team_task_dependency_would_cycle(p_task uuid, p_depends_on uuid)` | DEFINER | `""` | - | oui | oui | - |
 | `team_task_validation_gate()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `team_task_webhook_events()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `toggle_habit_completion_v2(p_habit_id uuid, p_date text, p_days integer, p_today date)` | INVOKER | `""` | - | oui | oui | `src/modules/habits/supabase.repository.ts`<br>~`src/modules/habits/mappers.ts` |

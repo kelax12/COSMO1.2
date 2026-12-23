@@ -5163,7 +5163,8 @@ CREATE FUNCTION public.get_my_team_task_dependencies(p_org uuid) RETURNS SETOF p
   WHERE d.org_id = p_org
     AND t.deleted_at IS NULL
     AND b.deleted_at IS NULL
-    AND t.project_id IN (SELECT public.my_team_project_ids(p_org));
+    AND t.project_id IN (SELECT public.my_team_project_ids(p_org))
+    AND b.project_id IN (SELECT public.my_team_project_ids(p_org));
 $$;
 
 
@@ -7798,17 +7799,7 @@ CREATE FUNCTION public.prevent_team_task_dependency_cycle() RETURNS trigger
     SET search_path TO ''
     AS $$
 BEGIN
-  IF EXISTS (
-    WITH RECURSIVE upstream(id, depth) AS (
-      SELECT NEW.depends_on_id, 0
-      UNION ALL
-      SELECT d.depends_on_id, u.depth + 1
-        FROM public.team_task_dependencies d
-        JOIN upstream u ON d.task_id = u.id
-       WHERE u.depth < 200
-    )
-    SELECT 1 FROM upstream WHERE id = NEW.task_id
-  ) THEN
+  IF public.team_task_dependency_would_cycle(NEW.task_id, NEW.depends_on_id) THEN
     RAISE EXCEPTION 'dependency_cycle';
   END IF;
   RETURN NEW;
@@ -10215,6 +10206,32 @@ $$;
 
 
 --
+-- Name: team_task_dependency_would_cycle(uuid, uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.team_task_dependency_would_cycle(p_task uuid, p_depends_on uuid) RETURNS boolean
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  WITH RECURSIVE ends AS (
+    SELECT 1
+     WHERE (SELECT count(*) FROM public.team_tasks t
+             WHERE t.id IN (p_task, p_depends_on)
+               AND public.can_access_team_project(t.project_id)) = 2
+  ),
+  -- UNION (sans ALL) : la marche s'arrête aussi sur un cycle déjà présent.
+  upstream(id) AS (
+    SELECT p_depends_on FROM ends
+    UNION
+    SELECT d.depends_on_id
+      FROM public.team_task_dependencies d
+      JOIN upstream u ON d.task_id = u.id
+  )
+  SELECT EXISTS (SELECT 1 FROM upstream WHERE id = p_task);
+$$;
+
+
+--
 -- Name: team_task_validation_gate(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -11157,21 +11174,17 @@ CREATE FUNCTION public.validate_team_task_dependency() RETURNS trigger
     SET search_path TO ''
     AS $$
 DECLARE
-  v_task_project    UUID;
-  v_task_org        UUID;
-  v_depends_project UUID;
+  v_task_org    UUID;
+  v_depends_org UUID;
 BEGIN
-  SELECT project_id, org_id INTO v_task_project, v_task_org
+  SELECT org_id INTO v_task_org
     FROM public.team_tasks WHERE id = NEW.task_id;
-  SELECT project_id INTO v_depends_project
+  SELECT org_id INTO v_depends_org
     FROM public.team_tasks WHERE id = NEW.depends_on_id;
 
-  IF v_task_project IS NULL OR v_depends_project IS NULL THEN
+  -- Une tâche d'une autre organisation se refuse comme une tâche absente.
+  IF v_task_org IS NULL OR v_depends_org IS NULL OR v_task_org <> v_depends_org THEN
     RAISE EXCEPTION 'dependency_task_missing';
-  END IF;
-
-  IF v_task_project IS DISTINCT FROM v_depends_project THEN
-    RAISE EXCEPTION 'dependency_cross_project';
   END IF;
 
   -- `org_id` n'est jamais pris depuis l'input : il est redérivé de la tâche.
@@ -20155,7 +20168,7 @@ ALTER TABLE public.team_task_dependencies ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY team_task_dependencies_delete ON public.team_task_dependencies FOR DELETE USING ((EXISTS ( SELECT 1
    FROM public.team_tasks t
-  WHERE (t.id = team_task_dependencies.task_id))));
+  WHERE ((t.id = team_task_dependencies.task_id) AND (public.my_org_perm(t.org_id, 'task.editAny'::text) OR (t.created_by = ( SELECT auth.uid() AS uid)) OR (( SELECT auth.uid() AS uid) = ANY (t.assignee_ids)) OR (public.my_project_role(t.project_id) = ANY (ARRAY['lead'::text, 'contributor'::text]))) AND (public.is_org_admin(t.org_id) OR (( SELECT auth.uid() AS uid) = ANY (COALESCE(t.assignee_ids, '{}'::uuid[]))) OR (public.my_project_role(t.project_id) IS DISTINCT FROM 'viewer'::text))))));
 
 
 --
@@ -20164,9 +20177,9 @@ CREATE POLICY team_task_dependencies_delete ON public.team_task_dependencies FOR
 
 CREATE POLICY team_task_dependencies_insert ON public.team_task_dependencies FOR INSERT WITH CHECK (((EXISTS ( SELECT 1
    FROM public.team_tasks t
-  WHERE (t.id = team_task_dependencies.task_id))) AND (EXISTS ( SELECT 1
-   FROM public.team_tasks t
-  WHERE (t.id = team_task_dependencies.depends_on_id)))));
+  WHERE ((t.id = team_task_dependencies.task_id) AND (public.my_org_perm(t.org_id, 'task.editAny'::text) OR (t.created_by = ( SELECT auth.uid() AS uid)) OR (( SELECT auth.uid() AS uid) = ANY (t.assignee_ids)) OR (public.my_project_role(t.project_id) = ANY (ARRAY['lead'::text, 'contributor'::text]))) AND (public.is_org_admin(t.org_id) OR (( SELECT auth.uid() AS uid) = ANY (COALESCE(t.assignee_ids, '{}'::uuid[]))) OR (public.my_project_role(t.project_id) IS DISTINCT FROM 'viewer'::text))))) AND (EXISTS ( SELECT 1
+   FROM public.team_tasks b
+  WHERE (b.id = team_task_dependencies.depends_on_id)))));
 
 
 --
@@ -22617,6 +22630,15 @@ GRANT ALL ON FUNCTION public.team_project_status_before_write() TO service_role;
 
 REVOKE ALL ON FUNCTION public.team_task_before_update() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.team_task_before_update() TO service_role;
+
+
+--
+-- Name: FUNCTION team_task_dependency_would_cycle(p_task uuid, p_depends_on uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.team_task_dependency_would_cycle(p_task uuid, p_depends_on uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.team_task_dependency_would_cycle(p_task uuid, p_depends_on uuid) TO authenticated;
+GRANT ALL ON FUNCTION public.team_task_dependency_would_cycle(p_task uuid, p_depends_on uuid) TO service_role;
 
 
 --

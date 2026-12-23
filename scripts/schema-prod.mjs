@@ -180,11 +180,11 @@ export function ecarts(fraiche, prod, enAttente = []) {
 /**
  * Preprod ephemere (`preuve: <NNN>`) : la migration SOUS PREUVE est, par construction, absente de
  * la prod ; la compter en ecart empechait la preuve de se jouer avant l'application, son seul
- * moment utile. Seule elle est toleree (numero exact) ; toute autre migration en attente reste un ecart.
+ * moment utile. Seuls les numeros exacts nommes sont toleres (`275,276`) ; toute autre migration en attente reste un ecart.
  */
 export function sousPreuve(attente, preuve) {
-  if (!/^\d{3}$/.test(preuve ?? '')) return { restantes: attente, tolerees: [] };
-  const estSousPreuve = (f) => f.startsWith(`${preuve}_`);
+  if (!/^\d{3}(,\d{3})*$/.test(preuve ?? '')) return { restantes: attente, tolerees: [] };
+  const estSousPreuve = (f) => preuve.split(',').includes(f.split('_')[0]);
   return { restantes: attente.filter((f) => !estSousPreuve(f)), tolerees: attente.filter(estSousPreuve) };
 }
 

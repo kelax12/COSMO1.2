@@ -2933,6 +2933,9 @@ isOneToOne: false
 "team_project_dependency_would_cycle":
 { Args: { "p_depends_on": string,"p_project": string }; Returns: boolean
                            },
+"team_task_dependency_would_cycle":
+{ Args: { "p_depends_on": string,"p_task": string }; Returns: boolean
+                           },
 "toggle_habit_completion_v2":
 { Args: { "p_date": string,"p_days"?: number,"p_habit_id": string,"p_today"?: string }; Returns: {
               "color": string,"completions": Json,"completions_total": number,"created_at": string,"description": string,"estimated_time": number,"first_completion_date": string,"frequency": string,"icon": string,"id": string,"name": string,"schedule_history": Json,"scheduled_days": (number)[],"streak_best": number,"streak_current": number,"user_id": string,"window_days": number

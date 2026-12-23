@@ -1,7 +1,7 @@
 -- ═══════════════════════════════════════════════════════════════════
 -- Migration 286 : dépendances entre tâches de PROJETS DIFFÉRENTS
 --
--- DIFFÉRÉE : écrite, pas appliquée. À appliquer AVANT le front qui propose
+-- Preuve : `supabase/proofs/286.proof.sql`. Ordre : AVANT le front qui propose
 -- les tâches d'autres projets, sinon l'ajout est refusé
 -- (`dependency_cross_project`).
 --

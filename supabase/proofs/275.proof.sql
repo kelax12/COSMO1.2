@@ -37,6 +37,7 @@ DECLARE
   TX  constant uuid := '40000000-0000-0000-0000-000000007275';
   P2  constant uuid := '30000000-0000-0000-0000-000000001275';
   P3  constant uuid := '30000000-0000-0000-0000-000000002275';
+  P4  constant uuid := '30000000-0000-0000-0000-000000004275';
   PX  constant uuid := '30000000-0000-0000-0000-000000003275';
   EQ  constant uuid := '20000000-0000-0000-0000-000000000275';
   d0  constant date := current_date + 10;
@@ -348,17 +349,20 @@ $mig$;
     ON CONFLICT DO NOTHING;
   UPDATE public.organization_members SET suspended_at = now() WHERE org_id = O AND user_id = S;
   INSERT INTO public.team_projects(id,org_id,name,created_by,owner_id,due_date) VALUES (P1,O,'P1',A,P,d0 + 2);
+  -- Le trigger d'attribution juge l'appelant, même hors RLS.
+  PERFORM set_config('request.jwt.claim.sub', A::text, true);
   INSERT INTO public.team_tasks(id,org_id,project_id,name,created_by,assignee_ids,deadline) VALUES
     (T1,O,P1,'T1',A,ARRAY[P],d0),(T2,O,P1,'T2',A,ARRAY[P,A],d0 + 1),(T3,O,P1,'T3',A,ARRAY[P],d0);
   UPDATE public.team_tasks SET completed = true WHERE id = T3;
   INSERT INTO public.org_teams(id,org_id,name) VALUES (EQ,O,'EQ');
   INSERT INTO public.org_team_members(team_id,org_id,user_id) VALUES (EQ,O,P);
   INSERT INTO public.team_projects(id,org_id,name,team_id,created_by,owner_id,due_date) VALUES
-    (P2,O,'P2',EQ,A,P,d0 + 2),(P3,O,'P3',NULL,A,P,d0 + 30),(PX,O2,'PX',NULL,X,X,NULL);
+    (P2,O,'P2',EQ,A,P,d0 + 2),(P3,O,'P3',NULL,A,P,d0 + 30),(P4,O,'P4',NULL,A,P,d0 + 21),(PX,O2,'PX',NULL,X,X,NULL);
   INSERT INTO public.team_tasks(id,org_id,project_id,name,created_by,assignee_ids,deadline) VALUES
     (T4,O,P1,'T4',A,ARRAY[P],d0 + 30),(T5,O,P1,'T5',A,ARRAY[P],current_date + 1),
-    (T6,O,P1,'T6',A,ARRAY[P],current_date - 3),(T7,O,P2,'T7',A,ARRAY[P],d0 + 1),
-    (TX,O2,PX,'TX',X,ARRAY[P],d0);
+    (T6,O,P1,'T6',A,ARRAY[P],current_date - 3),(T7,O,P2,'T7',A,ARRAY[P],d0 + 1);
+  PERFORM set_config('request.jwt.claim.sub', X::text, true);
+  INSERT INTO public.team_tasks(id,org_id,project_id,name,created_by,assignee_ids,deadline) VALUES (TX,O2,PX,'TX',X,ARRAY[P],d0);
 
   EXECUTE 'SET LOCAL ROLE authenticated';
   PERFORM set_config('request.jwt.claim.sub', P::text, true);
@@ -383,7 +387,7 @@ $mig$;
   -- 02 · un membre par défaut ne confie pas un projet : TOUT est annulé
   BEGIN
     PERFORM public.save_org_absence(O, P, d0 + 20, d0 + 22, NULL, jsonb_build_array(
-      jsonb_build_object('kind','project','id',P1,'action','reassign','to',C)), false);
+      jsonb_build_object('kind','project','id',P4,'action','reassign','to',C)), false);
     ko := ko+1; res := res || 'ECHEC 02 projet confie sans droit'::text;
   EXCEPTION WHEN insufficient_privilege THEN
     SELECT count(*) INTO n FROM public.org_absences WHERE user_id = P AND start_day = d0 + 20;
