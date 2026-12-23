@@ -20,6 +20,9 @@ interface MemberAccessDialogProps {
   onClose: () => void;
 }
 
+/** Instant ISO → 'YYYY-MM-DD' LOCAL : lu en UTC, le jour glissait à chaque enregistrement. */
+const localDay = (iso: string): string => new Date(iso).toLocaleDateString('en-CA');
+
 /** 'YYYY-MM-DD' local → fin de journée locale, en ISO. */
 const endOfLocalDay = (date: string): string => new Date(`${date}T23:59:59`).toISOString();
 
@@ -36,7 +39,7 @@ const MemberAccessDialog = ({ orgId, member, onClose }: MemberAccessDialogProps)
   const { t: ta } = useT('orgAdmin');
   const setAccess = useSetMemberAccess();
   const [suspended, setSuspended] = useState(!!member.suspendedAt);
-  const [until, setUntil] = useState(member.accessExpiresAt ? member.accessExpiresAt.slice(0, 10) : '');
+  const [until, setUntil] = useState(member.accessExpiresAt ? localDay(member.accessExpiresAt) : '');
 
   const save = () =>
     setAccess.mutate(
