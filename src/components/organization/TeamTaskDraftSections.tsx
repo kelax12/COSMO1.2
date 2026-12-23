@@ -3,6 +3,7 @@ import { Check, Plus, Search, Trash2 } from 'lucide-react';
 import { useTeamTasks, type TeamTask } from '@/modules/team-projects';
 import type { DependencyDirection } from '@/lib/dependency-graph';
 import TaskPopup from './TaskPopup';
+import TaskProjectName from './TaskProjectName';
 import TeamTaskDependencyColumns from './TeamTaskDependencyColumns';
 import { useT } from '@/i18n/useT';
 
@@ -81,8 +82,6 @@ export const DraftSubtasksEditor = ({ value, onChange }: { value: string[]; onCh
 
 interface DraftDependenciesEditorProps {
   orgId: string;
-  /** Projet choisi dans la fiche : les candidates en viennent. */
-  projectId: string;
   value: string[];
   onChange: (next: string[]) => void;
   /** Tâches que la nouvelle bloque (colonne de droite). */
@@ -98,25 +97,23 @@ interface DraftDependenciesEditorProps {
  * même tâche n'est pas des deux côtés (exclue de l'autre colonne). Mêmes
  * lignes qu'en édition (`TeamTaskDependencyColumns`).
  */
-export const DraftDependenciesEditor = ({ orgId, projectId, value, onChange, blocks, onBlocksChange, canEdit }: DraftDependenciesEditorProps) => {
+export const DraftDependenciesEditor = ({ orgId, value, onChange, blocks, onBlocksChange, canEdit }: DraftDependenciesEditorProps) => {
   const { t } = useT('org');
   const [query, setQuery] = useState('');
   const [adding, setAdding] = useState<DependencyDirection | null>(null);
   // Monté avec « Plus de détails » seulement : la lecture ne part pas à l'ouverture de la fiche.
-  const { data: tasks = [] } = useTeamTasks(canEdit && projectId ? orgId : undefined);
-  const hasProject = !!projectId;
+  const { data: tasks = [] } = useTeamTasks(canEdit ? orgId : undefined);
   const byId = useMemo(() => new Map(tasks.map((x) => [x.id, x])), [tasks]);
   const current = adding === 'blocks' ? blocks : value;
   const other = adding === 'blocks' ? value : blocks;
   const setCurrent = adding === 'blocks' ? onBlocksChange : onChange;
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const open = tasks.filter((c) => c.projectId === projectId && !other.includes(c.id) && (!c.completed || current.includes(c.id)));
+    const open = tasks.filter((c) => !other.includes(c.id) && (!c.completed || current.includes(c.id)));
     return (q ? open.filter((c) => c.name.toLowerCase().includes(q)) : open).slice(0, 50);
-  }, [tasks, projectId, query, current, other]);
+  }, [tasks, query, current, other]);
 
   if (!canEdit) return <p className="text-sm text-[rgb(var(--color-text-muted))]">{t('popups.draft.depsReadOnly')}</p>;
-  if (!hasProject) return <p className="text-sm text-[rgb(var(--color-text-muted))]">{t('popups.draft.depsNeedProject')}</p>;
 
   const pick = (ids: string[]) => ids.map((id) => byId.get(id)).filter((x): x is TeamTask => !!x);
 
@@ -160,6 +157,7 @@ export const DraftDependenciesEditor = ({ orgId, projectId, value, onChange, blo
                   className="w-full min-h-11 flex items-center gap-2.5 rounded-lg px-3 py-2 text-left hover:bg-[rgb(var(--color-hover))]"
                 >
                   <span className="flex-1 min-w-0 truncate text-sm text-[rgb(var(--color-text-primary))]">{c.name}</span>
+                  <TaskProjectName orgId={orgId} projectId={c.projectId} />
                   <span
                     className={`w-6 h-6 rounded-md border flex items-center justify-center shrink-0 ${
                       on ? 'bg-[rgb(var(--color-accent-solid))] border-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-accent-solid-foreground))]' : 'border-[rgb(var(--color-border))]'

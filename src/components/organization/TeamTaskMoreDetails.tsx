@@ -83,8 +83,7 @@ const TeamTaskMoreDetails = ({
           : (
             <DraftDependenciesEditor
               orgId={orgId}
-              projectId={form.projectId}
-              value={draft.blockedBy}
+                            value={draft.blockedBy}
               onChange={(blockedBy) => onDraftChange({ blockedBy })}
               blocks={draft.blocks}
               onBlocksChange={(blocks) => onDraftChange({ blocks })}

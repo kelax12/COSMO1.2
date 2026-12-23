@@ -17,6 +17,7 @@ import {
 } from '@/modules/team-projects';
 import { useMyOrgPermissions } from '@/modules/organizations';
 import { PRIORITY_META, priorityLabelOf } from './team-projects.helpers';
+import TaskProjectName from './TaskProjectName';
 import {
   dependencyCandidates,
   dependencyEdge,
@@ -104,18 +105,11 @@ const TeamTaskDependencyPicker = ({
         task,
         direction,
         query,
-        // Le périmètre est le PROJET, parce que c'est ce que la base accepte
-        // (mig. 108). Proposer une tâche d'un autre projet reviendrait à
-        // promettre un lien que le serveur refusera.
-        inScope: (x) => x.projectId === task.projectId,
       }),
     [tasks, dependencies, task, direction, query],
   );
 
-  const hasAnyInProject = useMemo(
-    () => tasks.some((x) => x.id !== task.id && x.projectId === task.projectId),
-    [tasks, task.id, task.projectId],
-  );
+  const hasAnyOther = useMemo(() => tasks.some((x) => x.id !== task.id), [tasks, task.id]);
 
   const toggle = (id: string) =>
     setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
@@ -264,7 +258,7 @@ const TeamTaskDependencyPicker = ({
             <div className="flex-1 min-h-0 overflow-y-auto px-5 py-3">
               {candidates.length === 0 ? (
                 <p className="py-6 text-center text-sm" style={{ color: 'rgb(var(--color-text-muted))' }}>
-                  {hasAnyInProject
+                  {hasAnyOther
                     ? t('projects.dependencyNoMatch')
                     : t('projects.dependencyNoCandidate')}
                 </p>
@@ -309,6 +303,7 @@ const TeamTaskDependencyPicker = ({
                           >
                             {item.name}
                           </span>
+                          <TaskProjectName orgId={task.orgId} projectId={item.projectId} />
                           {(alreadyLinked || wouldCycle) && (
                             <span className="shrink-0 text-[0.6875rem] font-semibold px-1.5 py-0.5 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400">
                               {alreadyLinked

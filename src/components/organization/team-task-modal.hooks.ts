@@ -288,8 +288,6 @@ export function useTeamTaskEditor({
   const pickProject = (id: string) => {
     set.projectId(id);
     setError(null);
-    // Une dépendance ne relie que des tâches du même projet.
-    setDraft((d) => ({ ...d, blockedBy: [], blocks: [] }));
     const projectCategory = projects.find((p) => p.id === id)?.categoryId;
     if (projectCategory) set.categoryId(projectCategory);
   };
