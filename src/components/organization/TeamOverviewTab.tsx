@@ -20,7 +20,7 @@ import {
 import TeamWorkloadCard from './TeamWorkloadCard';
 import PeriodCompareCard from './PeriodCompareCard';
 import TruncatedDataNotice from './TruncatedDataNotice';
-import { reviewPath } from './weekly-review.links';
+import { offersWeeklyReview, reviewPath } from './weekly-review.links';
 import { buildOrgLink } from './deep-link.helpers';
 import { TeamOverviewSkeleton } from './OrgLoadingSkeletons';
 import StatsScopeSelect from './StatsScopeSelect';
@@ -123,7 +123,7 @@ const TeamOverviewTab = ({ orgId, members, isAdmin, currentUserId }: TeamOvervie
   // Revue de la semaine : elle sert à arbitrer la charge d'AUTRES
   // personnes. Réservée à l'admin depuis que la hiérarchie n'ouvre plus rien
   // (mig. 229).
-  const canReview = isAdmin;
+  const canReview = offersWeeklyReview(isAdmin);
 
   // Membres et tâches du périmètre choisi (règles : stats-scope.helpers.ts).
   const scopedMembers = useMemo(() => scopeMembers(scope, scopeCtx, allTasks), [scope, scopeCtx, allTasks]);

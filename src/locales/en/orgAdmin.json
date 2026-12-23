@@ -530,7 +530,7 @@
     "pendingInvites_other": "{{count}} pending invitations",
     "pendingInvitesManage": "Manage",
     "event": {
-      "open": "Team event",
+      "open": "Create a team event",
       "title": "Create a team event",
       "help": "The event is added to each participant's calendar. Pick a common slot or set the time yourself.",
       "name": "Title",

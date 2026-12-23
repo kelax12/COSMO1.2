@@ -18,6 +18,7 @@ import { isOrgSectionSegment, legacyOrgTabRedirect, orgSectionPath } from '@/com
 import { safeRedirectPath } from '@/lib/safe-redirect';
 import { lockedByQuota, resolveOrgRoute, resolveOrgTab } from '@/components/organization/org-page.helpers';
 import { useOrgAccess, type OrgAccess } from '@/components/organization/use-org-access';
+import { WEEKLY_REVIEW_ENABLED } from '@/components/organization/weekly-review.links';
 import MyWorkTab from '@/components/organization/MyWorkTab';
 import { MyWorkSkeleton, TeamTasksSkeleton, TeamOverviewSkeleton, OrgTabSkeleton } from '@/components/organization/OrgLoadingSkeletons';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
@@ -161,6 +162,7 @@ function OrgSectionContent({ tab, ctx, setTab }: { tab: OrgTab; ctx: OrgSectionC
     case 'stats':
       return ctx.canStats ? <TeamOverviewTab orgId={myOrg.id} members={members} isAdmin={isAdmin} currentUserId={currentUserId} /> : null;
     case 'review':
+      if (!WEEKLY_REVIEW_ENABLED) return <Navigate to={orgSectionPath('overview')} replace />;
       return <WeeklyReviewPage orgId={myOrg.id} members={members} currentUserId={currentUserId} />;
     case 'tasks':
       return <TeamTasksTab orgId={myOrg.id} members={members} currentUserId={currentUserId} canEditDependencies={canEditDependencies} isAdmin={isAdmin} />;

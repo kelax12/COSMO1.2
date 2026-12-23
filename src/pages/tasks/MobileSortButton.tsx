@@ -49,7 +49,7 @@ const MobileSortButton: React.FC<Props> = ({ field, direction, onFieldChange, on
         onClick={() => setOpen(true)}
         aria-label={`${t('sort.label')} : ${current ? t(current.shortKey) : t('sort.label')}`}
         aria-haspopup="dialog"
-        className="md:hidden shrink-0 flex items-center gap-1.5 h-12 max-w-[45%] rounded-full border-2 border-[rgb(var(--color-chip-outline))] bg-[rgb(var(--color-chip-bg))] px-4 text-[rgb(var(--color-text-secondary))]"
+        className="md:hidden shrink-0 flex items-center gap-1.5 h-12 max-w-[45%] rounded-full bg-[rgb(var(--color-chip-bg))] px-4 text-[rgb(var(--color-text-secondary))]"
       >
         <ArrowUpDown size={16} aria-hidden="true" className="shrink-0" />
         <span className="truncate text-label font-medium">
