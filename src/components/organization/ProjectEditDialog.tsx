@@ -18,10 +18,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Loader2 } from 'lucide-react';
-import MenuSelect from '@/components/organization/MenuSelect';
-import AwayNote from './absences/AwayNote';
 import { Button } from '@/components/ui/button';
-import { DatePicker } from '@/components/ui/date-picker';
 import type { OrgMember } from '@/modules/organizations';
 import {
   useRemoveProjectMember, useSetProjectMember, useTeamProjectMembers,
@@ -31,10 +28,9 @@ import { useOrgTeamMembers, type OrgTeam } from '@/modules/org-teams';
 import { useOrgSettings } from '@/modules/org-config';
 import { useTeamCategories } from '@/modules/team-categories';
 import ConfirmProjectAudienceDialog from './ConfirmProjectAudienceDialog';
-import MemberMultiSelectField from './MemberMultiSelectField';
 import { projectColorFromCategory } from './team-projects.helpers';
-import { PROJECT_STATUSES } from './portfolio.helpers';
-import TeamCategoryTreeSelect from './TeamCategoryTreeSelect';
+import { SHEET_GRID, SHEET_SIDE, SheetDescriptionField, SheetTitleField } from '@/components/sheet-fields';
+import ProjectEditProperties from './ProjectEditProperties';
 import { useT } from '@/i18n/useT';
 import { useModalA11y } from '@/hooks/use-modal-a11y';
 
@@ -59,10 +55,6 @@ interface ProjectEditDialogProps {
   onCreate?: (input: CreateTeamProjectInput, coLeadIds: string[], memberIds: string[]) => Promise<unknown>;
   onClose: () => void;
 }
-
-const labelClass = 'block text-caption font-semibold uppercase tracking-wide mb-2 text-[rgb(var(--color-text-secondary))]';
-const inputClass =
-  'w-full px-3.5 h-11 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none hover:border-[rgb(var(--color-accent-solid-hover))] focus:border-[rgb(var(--color-accent-solid))] focus:border-2 transition-all text-sm bg-[rgb(var(--color-surface))] text-[rgb(var(--color-text-primary))]';
 
 const ProjectEditDialog = ({
   project, orgId: orgIdProp, members, teams = [], canChangeOwner, currentUserId, defaultTeamId = '',
@@ -118,10 +110,14 @@ const ProjectEditDialog = ({
   const [dueDate, setDueDate] = useState(project?.dueDate ?? '');
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [openRow, setOpenRow] = useState<string | null>(null);
 
   const { ref, dialogProps } = useModalA11y<HTMLDivElement>({
     open: true,
-    onClose: () => { if (!pending) onClose(); },
+    onClose: () => {
+      if (openRow) setOpenRow(null);
+      else if (!pending) onClose();
+    },
     label: project ? pf('edit.aria', { name: project.name }) : t('project.newAria'),
   });
 
@@ -213,17 +209,17 @@ const ProjectEditDialog = ({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm p-0 sm:p-4"
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 backdrop-blur-sm sm:p-4"
       onClick={pending ? undefined : onClose}
     >
       <div
         ref={ref}
         {...dialogProps}
         onClick={(e) => e.stopPropagation()}
-        className="flex flex-col w-full sm:max-w-xl max-h-[92vh] sm:max-h-[85vh] rounded-t-[28px] sm:rounded-2xl shadow-2xl overflow-hidden bg-[rgb(var(--color-surface))]"
+        className="flex h-[100dvh] w-full flex-col overflow-hidden bg-[rgb(var(--color-surface))] pt-[env(safe-area-inset-top)] sm:h-[min(620px,88vh)] sm:max-w-[840px] sm:rounded-2xl sm:pt-0 sm:shadow-2xl"
       >
-        <div className="flex justify-between items-center px-4 sm:px-6 py-2 border-b border-[rgb(var(--color-border))] gap-2 shrink-0">
-          <h2 className="text-base sm:text-lg font-semibold truncate text-[rgb(var(--color-text-primary))]">
+        <div className="flex shrink-0 items-center gap-2 px-4 pt-2 md:pl-6 md:pr-3 md:pt-3">
+          <h2 className="min-w-0 flex-1 truncate text-label text-[rgb(var(--color-text-muted))]">
             {creating ? t('common.newProject') : pf('edit.title')}
           </h2>
           <button
@@ -231,117 +227,70 @@ const ProjectEditDialog = ({
             onClick={onClose}
             disabled={pending}
             aria-label={pf('edit.close')}
-            className="min-w-11 min-h-11 flex items-center justify-center rounded-lg hover:bg-[rgb(var(--color-hover))] text-[rgb(var(--color-text-muted))] disabled:opacity-50"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[rgb(var(--color-text-muted))] hover:bg-[rgb(var(--color-hover))] disabled:opacity-50"
           >
-            <X size={22} aria-hidden="true" />
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
 
-        <form
-          className="p-4 sm:p-6 overflow-y-auto flex-1 min-h-0 space-y-5 bg-[rgb(var(--color-background))]"
-          onSubmit={(e) => { e.preventDefault(); void submit(); }}
-        >
-          {error && (
-            <div role="alert" className="p-3 rounded-lg text-sm font-medium bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300">
-              {error}
+        <form className={SHEET_GRID} onSubmit={(e) => { e.preventDefault(); void submit(); }}>
+          <div className="space-y-4 px-4 pt-2 pb-4 md:px-6">
+            {error && (
+              <div role="alert" className="p-3 rounded-lg text-sm font-medium bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300">
+                {error}
+              </div>
+            )}
+            <div data-guide-id="project-form-name">
+              <SheetTitleField
+                id="project-edit-name"
+                label={t('project.name')}
+                value={name}
+                onChange={(v) => { setName(v); setError(null); }}
+                maxLength={120}
+                placeholder={t('project.namePlaceholder')}
+                autoFocus={creating}
+                onSubmit={() => void submit()}
+              />
             </div>
-          )}
-
-          <div data-guide-id="project-form-name">
-            <label htmlFor="project-edit-name" className={labelClass}>{t('project.name')}</label>
-            <input
-              id="project-edit-name"
-              value={name}
-              onChange={(e) => { setName(e.target.value); setError(null); }}
-              maxLength={120}
-              placeholder={t('project.namePlaceholder')}
-              autoFocus={creating}
-              className={inputClass}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="project-edit-description" className={labelClass}>{pf('edit.description')}</label>
-            <textarea
+            <SheetDescriptionField
               id="project-edit-description"
+              label={pf('edit.description')}
               value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              maxLength={5000}
-              rows={3}
+              onChange={(v) => setDescription(v.slice(0, 5000))}
               placeholder={pf('edit.descriptionPlaceholder')}
-              className={`${inputClass} h-auto py-3 resize-y`}
+            />
+            {!creating && <p className="text-xs text-[rgb(var(--color-text-muted))]">{pf('edit.ownerHint')}</p>}
+          </div>
+
+          <div className={SHEET_SIDE}>
+            <ProjectEditProperties
+              orgId={orgId}
+              members={members}
+              categories={categories}
+              canChangeOwner={canChangeOwner}
+              open={openRow}
+              setOpen={setOpenRow}
+              status={status}
+              onStatus={setStatus}
+              categoryId={categoryId}
+              onCategory={setCategoryId}
+              dueDate={dueDate}
+              onDueDate={(v) => { setDueDate(v); setError(null); }}
+              ownerIds={canChangeOwner ? ownerIds : initialOwners}
+              onOwners={(ids) => { setOwnersTouched(true); setOwnerIds(ids); }}
+              memberIds={memberIds}
+              onMembers={(ids) => { setMembersTouched(true); setMemberIds(ids); }}
             />
           </div>
-
-          {/* Catégorie et fin sur la même ligne ; la catégorie donne sa couleur au projet. */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <span className={labelClass}>{t('project.category')}</span>
-              <TeamCategoryTreeSelect orgId={orgId} value={categoryId} onChange={setCategoryId} />
-            </div>
-            <div data-guide-id="project-form-due">
-              <label htmlFor="project-edit-due" className={labelClass}>{pf('edit.dueDate')}</label>
-              <DatePicker id="project-edit-due" value={dueDate} onChange={(v) => { setDueDate(v); setError(null); }} className="h-11" />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              {canChangeOwner ? (
-                <MemberMultiSelectField
-                  label={pf('new.owners')}
-                  labelClassName={labelClass}
-                  members={members}
-                  value={ownerIds}
-                  onChange={(ids) => { setOwnersTouched(true); setOwnerIds(ids); }}
-                  emptyLabel={pf('noOwner')} renderNote={(m) => <AwayNote member={m} />}
-                  className="h-11 rounded-lg border-slate-200 dark:border-slate-700"
-                />
-              ) : (
-                <>
-                  <span className={labelClass}>{pf('new.owners')}</span>
-                  <p className="h-11 flex items-center text-sm text-[rgb(var(--color-text-secondary))]">
-                    {initialOwners.length > 0
-                      ? initialOwners.map((id) => members.find((m) => m.userId === id)?.displayName).filter(Boolean).join(', ')
-                      : pf('noOwner')}
-                  </p>
-                </>
-              )}
-            </div>
-            <div>
-              <label htmlFor="project-edit-status" className={labelClass}>{pf('edit.status')}</label>
-              <MenuSelect
-                id="project-edit-status"
-                value={status}
-                onChange={(e) => setStatus(e.target.value as TeamProjectStatus)}
-                className={inputClass}
-              >
-                {PROJECT_STATUSES.map((s) => (
-                  <option key={s} value={s}>{pf(`status.${s}`)}</option>
-                ))}
-              </MenuSelect>
-            </div>
-          </div>
-
-          {canChangeOwner && (
-            <MemberMultiSelectField
-              label={pf('new.members')}
-              labelClassName={labelClass}
-              members={members.filter((m) => !ownerIds.includes(m.userId))}
-              value={memberIds}
-              onChange={(ids) => { setMembersTouched(true); setMemberIds(ids); }}
-              emptyLabel={pf('new.members')}
-              className="h-11 rounded-lg border-slate-200 dark:border-slate-700"
-            />
-          )}
-
-          {!creating && <p className="text-xs text-[rgb(var(--color-text-muted))]">{pf('edit.ownerHint')}</p>}
           {/* Soumission au clavier (Entrée dans un champ) : un bouton submit invisible. */}
           <button type="submit" className="sr-only" tabIndex={-1} aria-hidden="true" />
         </form>
 
-        <div className="px-4 sm:px-6 py-3 border-t border-[rgb(var(--color-border))] flex flex-col-reverse sm:flex-row sm:justify-end gap-2 shrink-0 bg-[rgb(var(--color-surface))]">
-          <Button type="button" variant="outline" size="lg" onClick={onClose} disabled={pending} className="min-h-11">
+        <div
+          className="flex shrink-0 justify-end gap-2 border-t border-[rgb(var(--color-border))] px-4 pt-3 md:px-6"
+          style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 0.75rem)' }}
+        >
+          <Button type="button" variant="ghost" size="lg" onClick={onClose} disabled={pending} className="min-h-11">
             {pf('edit.cancel')}
           </Button>
           <Button
