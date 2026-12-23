@@ -7,7 +7,8 @@ import { loadSonner } from '@/lib/toast';
 import { MotionConfig } from 'framer-motion';
 import { installMobileFocusRecovery } from '@/lib/mobileFocus';
 import { installExpiredSessionRecovery } from '@/lib/expired-session';
-import { shouldRetryMutation, shouldRetryQuery } from '@/lib/query-retry';
+import { shouldRetryIdempotentMutation, shouldRetryMutation, shouldRetryQuery } from '@/lib/query-retry';
+import { IDEMPOTENT_WRITE } from '@/lib/idempotent-writes';
 import { localeStore, useLocale } from '@/i18n/store';
 import { loadContentLocale } from '@/content/load-locale.mjs';
 import { routeSlug } from '@/i18n/routes';
@@ -123,12 +124,14 @@ const queryClient = new QueryClient({
       networkMode: 'always',
     },
     mutations: {
-      // Une seule reprise, jamais sur un refus nomme (23503, 23505, 42501…).
+      // Jamais rejouée par défaut ; les écritures idempotentes ont leur reprise ci-dessous.
       retry: shouldRetryMutation,
       networkMode: 'always',
     },
   },
 });
+
+queryClient.setMutationDefaults([IDEMPOTENT_WRITE], { retry: shouldRetryIdempotentMutation });
 
 installMobileFocusRecovery(queryClient);
 // Jeton expiré (`PGRST303`) : relire la session une fois au lieu de sonder à vide (`@/lib/expired-session`).

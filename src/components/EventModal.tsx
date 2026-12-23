@@ -175,7 +175,7 @@ const EventModal: React.FC<EventModalProps> = ({
   };
 
   // Brouillon de création libre (#47) — titre/notes survivent à une fermeture.
-  const { readDraft, saveDraft, clearDraft } = useFormDraft<{ title: string; notes: string }>('event-create');
+  const { readDraft, saveDraft } = useFormDraft<{ title: string; notes: string }>('event-create');
   useEffect(() => {
     if (isOpen && mode === 'add' && !task?.name && title.trim()) saveDraft({ title, notes });
   }, [isOpen, mode, task?.name, title, notes, saveDraft]);
@@ -351,7 +351,7 @@ const EventModal: React.FC<EventModalProps> = ({
     }
 
     if (mode === 'add' && onAddEvent && task) {
-      clearDraft(); // Brouillon (#47) : purge à la création réussie
+      // Brouillon (#47) : `useCreateEvent` l'efface une fois l'événement en base.
       onAddEvent({
         title: title.trim(),
         start,

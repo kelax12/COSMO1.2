@@ -259,7 +259,7 @@ const AgendaPage: React.FC = () => {
     calendarEvents,
     selectedInstanceDate,
     createEvent: (input) => createEventMutation.mutate(input),
-    updateEvent: (id, updates) => updateEventMutation.mutate({ id, updates }),
+    updateEvent: (id, updates, onSuccess) => updateEventMutation.mutate({ id, updates }, { onSuccess }),
     deleteEvent: (id) => deleteEventMutation.mutate(id),
     restoreEvent: (event) => restoreEventMutation.mutate(event),
     closeAddModal: () => { setShowAddEventModal(false); setSelectedTimeSlot(null); },

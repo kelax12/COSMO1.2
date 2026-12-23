@@ -66,14 +66,20 @@ export function shouldRetryQuery(failureCount: number, error: unknown): boolean 
 }
 
 /**
- * Prédicat `retry` des MUTATIONS (AM-4 de `docs/OBSERVABILITE.md`).
+ * Prédicat `retry` des MUTATIONS (AM-4 de `docs/OBSERVABILITE.md`) : jamais.
  *
- * Le `retry: 1` inconditionnel rejouait aussi un refus nommé : un
- * `events_task_id_fkey` (23503, tâche supprimée entre-temps) revenait 1,3 s
- * plus tard, identique, et doublait les 409 dans les journaux. Même règle que
- * pour les lectures, plus un point propre à l'écriture : un dépassement de
- * délai ne se rejoue pas, l'insertion a pu aboutir et le rejeu la doublerait.
+ * Un refus nommé reviendrait identique. Une cause inconnue (coupure, délai
+ * dépassé) laisse l'issue inconnue : l'écriture a pu aboutir, et la rejouer
+ * doublerait une création ou annulerait une bascule.
  */
-export function shouldRetryMutation(failureCount: number, error: unknown): boolean {
+export function shouldRetryMutation(_failureCount: number, _error: unknown): boolean {
+  return false;
+}
+
+/**
+ * Pour les écritures qui rendent le même état jouées deux fois (poser une
+ * valeur, supprimer par identifiant) : cf. `@/lib/idempotent-writes`.
+ */
+export function shouldRetryIdempotentMutation(failureCount: number, error: unknown): boolean {
   return shouldRetryQuery(failureCount, error);
 }

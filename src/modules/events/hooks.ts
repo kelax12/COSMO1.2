@@ -5,6 +5,8 @@ import { getEventsRepository } from '@/lib/repository.factory';
 import type { CalendarEvent, CreateEventInput, UpdateEventInput } from './types';
 import { eventsKeys } from './constants';
 import { translator } from '@/i18n/useT';
+import { clearSavedDraft } from '@/lib/hooks/use-form-draft';
+import { deleteKey, updateKey, settlePendingDelete, settlePendingRestore } from '@/lib/idempotent-writes';
 import { recordDemoCreationIfDemo } from '@/lib/demo-engagement';
 import { reportRestoreFailure, splitRestore } from '@/lib/restore-id';
 
@@ -106,6 +108,7 @@ export const useCreateEvent = () => {
     onSuccess: (newEvent) => {
       // Engagement démo (src/lib/demo-engagement.ts) : no-op hors démo.
       recordDemoCreationIfDemo();
+      clearSavedDraft('event-create', newEvent.title);
       // Ajoute aux caches list-like (cache complet + toutes les fenêtres).
       queryClient.setQueriesData<CalendarEvent[]>(
         { queryKey: eventsKeys.lists() },
@@ -130,6 +133,7 @@ export const useUpdateEvent = () => {
   const repository = useEventsRepository();
 
   return useMutation({
+    mutationKey: updateKey('event'),
     mutationFn: ({ id, updates }: { id: string; updates: UpdateEventInput }) =>
       repository.update(id, updates),
 
@@ -166,6 +170,7 @@ export const useDeleteEvent = () => {
   const repository = useEventsRepository();
 
   return useMutation({
+    mutationKey: deleteKey('event'),
     mutationFn: (id: string) => repository.delete(id),
 
     onMutate: async (id: string) => {
@@ -237,6 +242,7 @@ export const useCreateMemberEvent = (userId: string) => {
   return useMutation({
     mutationFn: (input: CreateEventInput) => repository.createForUser(userId, input),
     onSuccess: (newEvent) => {
+      clearSavedDraft('event-create', newEvent.title);
       patchMemberWindows(queryClient, userId, (old) => [...old, newEvent]);
       queryClient.invalidateQueries({ queryKey: eventsKeys.member(userId), refetchType: 'none' });
       toast.success(translator('errors').t('success.eventAdded'));
@@ -333,7 +339,9 @@ export const useRestoreEvent = () => {
   const repository = useEventsRepository();
 
   return useMutation({
-    mutationFn: (snapshot: CalendarEvent) => {
+    mutationFn: async (snapshot: CalendarEvent) => {
+      if (!(await settlePendingDelete(queryClient, 'event', snapshot.id))) return snapshot;
+      if (snapshot.taskId) await settlePendingRestore(queryClient, 'task', snapshot.taskId);
       const { payload, options } = splitRestore(snapshot);
       return repository.create(payload as CreateEventInput, options);
     },

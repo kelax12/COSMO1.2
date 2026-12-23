@@ -42,3 +42,15 @@ export function useFormDraft<T>(key: string) {
 
   return { readDraft, saveDraft, clearDraft };
 }
+
+/**
+ * Efface le brouillon une fois son objet ENREGISTRÉ : appelé par la mutation,
+ * pas au clic, sinon un échec réseau emporte la saisie. `title` évite
+ * d'effacer le brouillon d'un autre objet.
+ */
+export function clearSavedDraft(key: string, title: string): void {
+  try {
+    const draft = safeParse<{ title?: string }>(localStorage.getItem(DRAFT_PREFIX + key));
+    if (draft?.title?.trim() === title.trim()) localStorage.removeItem(DRAFT_PREFIX + key);
+  } catch { /* ignore */ }
+}

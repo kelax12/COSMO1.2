@@ -4,6 +4,7 @@ import { getListsRepository } from '@/lib/repository.factory';
 import type { TaskList, CreateListInput, UpdateListInput } from './types';
 import { listKeys } from './constants';
 import { translator } from '@/i18n/useT';
+import { deleteKey, updateKey } from '@/lib/idempotent-writes';
 import { reportRestoreFailure, splitRestore } from '@/lib/restore-id';
 
 // ═══════════════════════════════════════════════════════════════════
@@ -54,6 +55,7 @@ export const useUpdateList = () => {
   const repository = useListsRepository();
 
   return useMutation({
+    mutationKey: updateKey('list'),
     mutationFn: ({ id, updates }: { id: string; updates: UpdateListInput }) =>
       repository.update(id, updates),
 
@@ -89,6 +91,7 @@ export const useDeleteList = () => {
   const repository = useListsRepository();
 
   return useMutation({
+    mutationKey: deleteKey('list'),
     mutationFn: (id: string) => repository.delete(id),
 
     onMutate: async (id: string) => {

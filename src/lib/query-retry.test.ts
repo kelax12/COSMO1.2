@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { errorCode, isDefinitiveError, shouldRetryMutation, shouldRetryQuery } from './query-retry';
+import { MutationObserver, QueryClient } from '@tanstack/react-query';
+import { errorCode, isDefinitiveError, shouldRetryIdempotentMutation, shouldRetryMutation, shouldRetryQuery } from './query-retry';
 import { normalizeApiError } from './normalizeApiError';
 import { TimeoutError } from './withTimeout';
 
@@ -105,9 +106,54 @@ describe('shouldRetryMutation (AM-4 : le 23503 de events_task_id_fkey rejoue 1,3
     expect(shouldRetryMutation(0, new TimeoutError('Délai dépassé'))).toBe(false);
   });
 
-  it('retente une fois une coupure reseau', () => {
+  it('ne rejoue pas une coupure : l ecriture a pu aboutir', () => {
     const networkError = normalizeApiError(new Error('Failed to fetch'));
-    expect(shouldRetryMutation(0, networkError)).toBe(true);
-    expect(shouldRetryMutation(1, networkError)).toBe(false);
+    expect(shouldRetryMutation(0, networkError)).toBe(false);
+    expect(shouldRetryIdempotentMutation(0, networkError)).toBe(true);
+    expect(shouldRetryIdempotentMutation(1, networkError)).toBe(false);
+  });
+});
+
+// postgrest-js ne lève pas : il RÉSOUT avec `code: ''` et le nom de l'erreur
+// dans `message`. C'est la forme que reçoivent tous les repositories.
+describe('échec de transport rendu par postgrest-js', () => {
+  const transport = (message: string) => normalizeApiError({ code: '', message });
+
+  it('nomme un délai dépassé et ne le rejoue pas', () => {
+    const error = transport('TimeoutError: Request timeout');
+    expect(error.code).toBe('TIMEOUT');
+    expect(shouldRetryQuery(0, error)).toBe(false);
+    expect(shouldRetryMutation(0, error)).toBe(false);
+    expect(shouldRetryIdempotentMutation(0, error)).toBe(false);
+  });
+
+  it.each(['TypeError: Failed to fetch', 'TypeError: Load failed', 'TypeError: NetworkError when attempting to fetch resource.'])(
+    'nomme une coupure : %s',
+    (message) => {
+      const error = transport(message);
+      expect(error.code).toBe('NETWORK_ERROR');
+      expect(shouldRetryQuery(0, error)).toBe(true);
+    },
+  );
+});
+
+describe('réponse perdue après écriture', () => {
+  it('une création par défaut ne part qu une fois : la ligne est peut-être déjà en base', async () => {
+    const rows: string[] = [];
+    const client = new QueryClient({ defaultOptions: { mutations: { retry: shouldRetryMutation, retryDelay: 0 } } });
+    const create = new MutationObserver(client, {
+      mutationFn: async (name: string) => {
+        rows.push(name);
+        throw normalizeApiError({ code: '', message: 'TypeError: Failed to fetch' });
+      },
+    });
+    await create.mutate('Courses').catch(() => undefined);
+    expect(rows).toEqual(['Courses']);
+  });
+
+  it('une écriture rejouable sans effet double garde sa reprise', () => {
+    const error = normalizeApiError({ code: '', message: 'TypeError: Failed to fetch' });
+    expect(shouldRetryIdempotentMutation(0, error)).toBe(true);
+    expect(shouldRetryIdempotentMutation(1, error)).toBe(false);
   });
 });

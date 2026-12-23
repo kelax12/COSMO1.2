@@ -53,6 +53,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { getOKRsRepository } from '@/lib/repository.factory';
 import { reportRestoreFailure, splitRestore } from '@/lib/restore-id';
+import { settlePendingDelete } from '@/lib/idempotent-writes';
 import { krCompletionKeys } from '@/modules/kr-completions/constants';
 import type { KRCompletion } from '@/modules/kr-completions/types';
 import { okrsKeys } from './constants';
@@ -79,6 +80,7 @@ export const useRestoreOkrWithJournal = () => {
 
   return useMutation({
     mutationFn: async ({ okr, completions }: RestoreOkrPayload) => {
+      if (!(await settlePendingDelete(queryClient, 'okr', okr.id))) return okr;
       const { payload, options } = splitRestore(okr);
       // L'objectif D'ABORD : les `okr_id` / `kr_id` du journal le désignent.
       const restored = await repository.create(payload as CreateOKRInput, options);

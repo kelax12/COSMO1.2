@@ -13,7 +13,7 @@ QueryClientProvider > AuthProvider > ActiveOrgProvider > BillingProvider
 - ❌ Remettre un `TooltipProvider` à la racine : `ui/tooltip.tsx` a le sien, et la racine traînait `@radix-ui/react-tooltip` dans le chunk d'entrée. Un tooltip sans provider lève à l'affichage, c'est visible.
 - ✅ React Query : 5 min stale, 30 min gc, pas de `refetchOnWindowFocus`.
 - ✅ Requêtes : `retry` = prédicat `shouldRetryQuery` (`@/lib/query-retry`), une reprise, seulement quand la cause est inconnue ; un échec nommé par le serveur (`42501`, `PGRST116`, `seat_limit_reached`) rend le même nom.
-- ✅ Mutations : `shouldRetryMutation` (jamais sur un refus nommé, AM-4 de `docs/OBSERVABILITE.md`) ; `useOrgSubscriptionAction` met `retry: 0` : on ne rejoue jamais une mutation qui déplace de l'argent.
+- ✅ Mutations : `shouldRetryMutation`, jamais de reprise (l'écriture a pu aboutir : doublon). Écriture rejouable sans effet double : `mutationKey` de `@/lib/idempotent-writes` ; `useOrgSubscriptionAction` met `retry: 0` : on ne rejoue jamais une mutation qui déplace de l'argent.
 - ❌ Identifier une erreur par une sous-chaîne de son message : il vient du catalogue i18n, donc traduit. Le code vit dans `.code`.
 - 🔴 Trois canaux Realtime (`SharedTasksRealtime`, `OrgInboxRealtime`, `FriendsInboxRealtime`), montés **une fois** ici, chacun dans son `AppErrorBoundary fallback={null}`. Un canal est un WebSocket : jamais dans un composant d'écran.
 - ✅ Montés une fois au niveau App : `CookieBanner`, `NewVersionBanner`, `ShareInviteClaimer`, `WeeklyReportReminder` (rappel du dimanche), `CommandPalette` (lazy), `ConsentedAnalytics` (rendu si `useCookieConsent() === 'accepted'`).

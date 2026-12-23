@@ -35,7 +35,7 @@ interface AgendaEventActionsDeps {
   selectedInstanceDate: string | null;
 
   createEvent: (input: CreateEventInput) => void;
-  updateEvent: (id: string, updates: UpdateEventInput) => void;
+  updateEvent: (id: string, updates: UpdateEventInput, onSuccess?: () => void) => void;
   deleteEvent: (id: string) => void;
   /** Recrée l'événement sous SON identifiant (R-08). */
   restoreEvent: (event: CalendarEvent) => void;
@@ -52,6 +52,23 @@ interface AgendaEventActionsDeps {
     /** Suffixe du titre d'une copie, ex. « (copie) ». */
     copySuffix: string;
   };
+}
+
+const minuteOf = (iso: string): number => Math.floor(Date.parse(iso) / 60_000);
+
+/**
+ * Ce que la fiche a changé. Tout renvoyer déplacerait à son ancienne heure un
+ * événement décalé entre-temps sur un autre appareil. Les heures se comparent
+ * à la minute, la précision de la fiche.
+ */
+export function changedEventFields(opened: CalendarEvent, form: UpdateEventInput): UpdateEventInput {
+  const defaults: Partial<CalendarEvent> = { notes: '', recurrence: 'none', recurrenceDays: [], isPrivate: false };
+  return Object.fromEntries(Object.entries(form).filter(([key, value]) => {
+    const field = key as keyof CalendarEvent;
+    const before = opened[field] ?? defaults[field];
+    if (field === 'start' || field === 'end') return minuteOf(value as string) !== minuteOf(before as string);
+    return JSON.stringify(value) !== JSON.stringify(before);
+  }));
 }
 
 export function useAgendaEventActions({
@@ -75,8 +92,11 @@ export function useAgendaEventActions({
   };
 
   const handleUpdateEvent = (eventId: string, eventData: UpdateEventInput) => {
-    updateEvent(eventId, eventData);
-    closeEditModal();
+    const opened = events.find((e) => e.id === eventId);
+    const updates = opened ? changedEventFields(opened, eventData) : eventData;
+    if (Object.keys(updates).length === 0) return closeEditModal();
+    // Fermée au succès : sur un échec, la saisie reste à l'écran.
+    updateEvent(eventId, updates, closeEditModal);
   };
 
   const handleDeleteEvent = (eventId: string) => {

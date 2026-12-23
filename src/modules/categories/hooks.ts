@@ -5,6 +5,7 @@ import { getCategoriesRepository } from '@/lib/repository.factory';
 import type { Category, CreateCategoryInput, UpdateCategoryInput } from './types';
 import { categoryKeys, DEFAULT_CATEGORY_COLOR } from './constants';
 import { translator } from '@/i18n/useT';
+import { deleteKey, updateKey } from '@/lib/idempotent-writes';
 
 // ═══════════════════════════════════════════════════════════════════
 // REPOSITORY HOOK
@@ -64,6 +65,7 @@ export const useUpdateCategory = () => {
   const repository = useCategoriesRepository();
 
   return useMutation({
+    mutationKey: updateKey('category'),
     mutationFn: ({ id, updates }: { id: string; updates: UpdateCategoryInput }) =>
       repository.update(id, updates),
 
@@ -112,6 +114,7 @@ export const useMoveCategory = () => {
   const repository = useCategoriesRepository();
 
   return useMutation({
+    mutationKey: updateKey('category'),
     mutationFn: ({ id, parentId, position }: { id: string; parentId: string | null; position: number }) =>
       repository.update(id, { parentId, position }),
 
@@ -144,6 +147,7 @@ export const useDeleteCategory = () => {
   const repository = useCategoriesRepository();
 
   return useMutation({
+    mutationKey: deleteKey('category'),
     mutationFn: (id: string) => repository.delete(id),
 
     onMutate: async (id: string) => {

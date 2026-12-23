@@ -16,6 +16,7 @@ import EventModal from './EventModal';
 import { categoryKeys } from '@/modules/categories/constants';
 import { renderApp, resetDemoWorld, setViewport, makeTask, fakeAuth, lazyT, warmDemoCaches } from '@/test/tasks-ui-harness';
 import { useTimezonePref } from '@/lib/timezone';
+import { clearSavedDraft } from '@/lib/hooks/use-form-draft';
 import type { CalendarEvent } from '@/modules/events';
 
 vi.mock('@/modules/auth/AuthContext', async (orig) => ({
@@ -182,6 +183,21 @@ describe('EventModal · ajout depuis une tâche', () => {
     first.unmount();
     renderModal(<EventModal isOpen onClose={vi.fn()} mode="add" task={free} onAddEvent={vi.fn()} />);
     await waitFor(() => expect(titleField().value).toBe('Idée de rendez-vous'));
+  });
+
+  it('création libre : valider garde le brouillon, seul l enregistrement réussi l efface', async () => {
+    const onAddEvent = vi.fn();
+    const slot = { start: '2026-11-09T09:00:00.000Z', end: '2026-11-09T10:00:00.000Z' };
+    renderModal(<EventModal isOpen onClose={vi.fn()} mode="add" task={{ id: '', name: '' }} prefilledTimeSlot={slot} onAddEvent={onAddEvent} />);
+    await screen.findByRole('heading', { name: ev.t('headerAdd') });
+    fireEvent.change(titleField(), { target: { value: 'Rendez-vous notaire' } });
+    fireEvent.submit(titleField().closest('form')!);
+    expect(onAddEvent).toHaveBeenCalledTimes(1);
+    expect(localStorage.getItem('cosmo_draft_event-create')).toContain('Rendez-vous notaire');
+    clearSavedDraft('event-create', 'Un autre événement');
+    expect(localStorage.getItem('cosmo_draft_event-create')).not.toBeNull();
+    clearSavedDraft('event-create', 'Rendez-vous notaire');
+    expect(localStorage.getItem('cosmo_draft_event-create')).toBeNull();
   });
 
   it('ne rend rien sans tâche en mode ajout, ni fermée', () => {

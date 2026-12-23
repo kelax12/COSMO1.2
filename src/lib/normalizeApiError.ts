@@ -113,6 +113,30 @@ const promoteBusinessCode = (raw?: string): string | null => {
   return messageForCode(candidate) !== null ? candidate : null;
 };
 
+/**
+ * Échec de TRANSPORT : aucune réponse du serveur, donc aucun code. postgrest-js
+ * ne lève pas dans ce cas, il résout avec `code: ''` et `<nom>: <message>` de
+ * l'erreur du navigateur. Ces textes ne sont pas traduits.
+ */
+const transportCode = (detail: string): 'TIMEOUT' | 'NETWORK_ERROR' | null => {
+  if (/timeout|aborted|AbortError/i.test(detail)) return 'TIMEOUT';
+  if (/fetch|Load failed|NetworkError|network connection/i.test(detail)) return 'NETWORK_ERROR';
+  return null;
+};
+
+/**
+ * Code stable et message du catalogue pour une erreur rendue par le serveur.
+ * Only use the whitelisted message; never the raw server message.
+ */
+const resolveCode = (raw: string, detail?: string): { code: string; message: string; known: boolean } => {
+  const code = raw || transportCode(detail ?? '');
+  const catalogued = code ? messageForCode(code) : null;
+  if (code && catalogued !== null) return { code, message: catalogued, known: true };
+  const business = promoteBusinessCode(detail);
+  if (business) return { code: business, message: messageForCode(business) ?? genericMessage(), known: true };
+  return { code: code || 'GENERIC_ERROR', message: genericMessage(), known: false };
+};
+
 interface ApiErrorLike {
   code?: string;
   message?: string;
@@ -173,37 +197,17 @@ export const normalizeApiError = (error: ApiErrorLike | Error | string): ApiErro
   let known = false;
 
   if (typeof error === 'object' && error !== null && 'code' in error && typeof error.code === 'string') {
-    code = error.code;
     originalMessage = error.message;
-    // Only use the whitelisted message; never the raw server message.
-    const catalogued = messageForCode(code);
-    const business = catalogued === null ? promoteBusinessCode(originalMessage) : null;
-    if (business) {
-      code = business;
-      message = messageForCode(business) ?? message;
-      known = true;
-    } else {
-      message = catalogued ?? message;
-      known = catalogued !== null;
-    }
+    ({ code, message, known } = resolveCode(error.code, originalMessage));
   } else if (typeof error === 'object' && error !== null && 'error' in error && error.error?.code) {
-    code = error.error.code;
     originalMessage = error.error.message;
-    const catalogued = messageForCode(code);
-    const business = catalogued === null ? promoteBusinessCode(originalMessage) : null;
-    if (business) {
-      code = business;
-      message = messageForCode(business) ?? message;
-      known = true;
-    } else {
-      message = catalogued ?? message;
-      known = catalogued !== null;
-    }
+    ({ code, message, known } = resolveCode(error.error.code, originalMessage));
   } else if (error instanceof Error) {
     originalMessage = error.message;
-    if (error.message.toLowerCase().includes('fetch')) {
-      code = 'NETWORK_ERROR';
-      message = messageForCode('NETWORK_ERROR') ?? message;
+    const transport = transportCode(`${error.name}: ${error.message}`);
+    if (transport) {
+      code = transport;
+      message = messageForCode(transport) ?? message;
       known = true;
     }
     // Otherwise: keep the generic message, do not echo error.message to UI.
