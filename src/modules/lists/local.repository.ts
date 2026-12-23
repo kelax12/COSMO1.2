@@ -5,7 +5,7 @@
 import { TaskList, CreateListInput, UpdateListInput } from './types';
 import { LISTS_STORAGE_KEY } from './constants';
 import type { CreateOptions } from '@/lib/restore-id';
-import { safeGetItem, safeParseArray, writeJsonOrThrow } from '@/lib/safe-json';
+import { safeGetItem, safeParseArray, safeSetItem, writeJsonOrThrow } from '@/lib/safe-json';
 import { makeApiError } from '@/lib/normalizeApiError';
 import type { IListsRepository } from './repository';
 import { localizedDemoLists } from './local.seed';
@@ -24,7 +24,7 @@ export class LocalStorageListsRepository implements IListsRepository {
     // tomber la page (regle B14, helper `safeParseArray`).
     if (!stored) {
       const seeded = localizedDemoLists();
-      this.saveLists(seeded);
+      safeSetItem(LISTS_STORAGE_KEY, JSON.stringify(seeded));
       return seeded;
     }
     return stored;

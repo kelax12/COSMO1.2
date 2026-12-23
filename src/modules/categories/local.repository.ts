@@ -29,7 +29,7 @@ import { Category, CreateCategoryInput, UpdateCategoryInput } from './types';
 import { CATEGORIES_STORAGE_KEY, DEFAULT_CATEGORY_COLOR } from './constants';
 import { wouldCreateCycle, wouldExceedMaxDepth } from './tree';
 import type { CreateOptions } from '@/lib/restore-id';
-import { safeGetItem, safeParseArray, writeJsonOrThrow } from '@/lib/safe-json';
+import { safeGetItem, safeParseArray, safeSetItem, writeJsonOrThrow } from '@/lib/safe-json';
 import { makeApiError } from '@/lib/normalizeApiError';
 import type { ICategoriesRepository } from './repository';
 import { localizedDemoCategories } from './local.seed';
@@ -69,7 +69,7 @@ export class LocalStorageCategoriesRepository implements ICategoriesRepository {
     // tomber la page (regle B14, helper `safeParseArray`).
     if (!stored) {
       const seeded = localizedDemoCategories();
-      this.saveCategories(seeded);
+      safeSetItem(CATEGORIES_STORAGE_KEY, JSON.stringify(seeded));
       return seeded;
     }
     return stored;

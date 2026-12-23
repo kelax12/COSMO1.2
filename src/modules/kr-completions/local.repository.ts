@@ -4,7 +4,7 @@
 
 import { KRCompletion, CreateKRCompletionInput, KRCompletionFilters } from './types';
 import { KR_COMPLETIONS_STORAGE_KEY } from './constants';
-import { safeGetItem, safeParseArray, writeJsonOrThrow } from '@/lib/safe-json';
+import { safeGetItem, safeParseArray, safeSetItem, writeJsonOrThrow } from '@/lib/safe-json';
 import type { IKRCompletionsRepository } from './repository';
 import { createDemoCompletions } from './local.seed';
 
@@ -20,7 +20,7 @@ export class LocalStorageKRCompletionsRepository implements IKRCompletionsReposi
     // tomber la page (regle B14, helper `safeParseArray`).
     if (!stored) {
       const demo = createDemoCompletions();
-      this.saveCompletions(demo);
+      safeSetItem(KR_COMPLETIONS_STORAGE_KEY, JSON.stringify(demo));
       return demo;
     }
     return stored;

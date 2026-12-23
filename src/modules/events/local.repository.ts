@@ -7,7 +7,7 @@ import { EVENTS_STORAGE_KEY } from './constants';
 import { PaginationParams, PaginatedResult, DEFAULT_PAGE_SIZE } from '@/lib/pagination.types';
 import { selectEventsInWindow } from './window';
 import type { CreateOptions } from '@/lib/restore-id';
-import { safeGetItem, safeParseArray, writeJsonOrThrow } from '@/lib/safe-json';
+import { safeGetItem, safeParseArray, safeSetItem, writeJsonOrThrow } from '@/lib/safe-json';
 import { makeApiError } from '@/lib/normalizeApiError';
 import type { IEventsRepository } from './repository';
 import { DEMO_EVENTS, seedMemberEvents, KNOWN_DEMO_MEMBER_IDS } from './local.seed';
@@ -76,7 +76,7 @@ export class LocalStorageEventsRepository implements IEventsRepository {
     // Corrompu ou stockage indisponible : on re-seme plutot que de faire
     // tomber la page (regle B14, helper `safeParseArray`).
     if (!stored) {
-      this.saveEvents(DEMO_EVENTS);
+      safeSetItem(EVENTS_STORAGE_KEY, JSON.stringify(DEMO_EVENTS));
       return DEMO_EVENTS;
     }
     const known = knownTaskIds();
