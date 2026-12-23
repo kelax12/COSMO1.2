@@ -13,7 +13,8 @@ import type {
 import { useTeamLists, useSetTaskTeamLists } from '@/modules/team-lists';
 import { useT } from '@/i18n/useT';
 import { usePermissionHints } from './permission-hints';
-import { buildTeamTaskCommon, initialTeamTaskForm, sameSet, teamTaskHasChanges, type TeamTaskFormValues } from './team-task-form.helpers';
+import { mentionedUserIds } from './mention-ids';
+import { buildTeamTaskCommon, buildTeamTaskPatch, initialTeamTaskForm, sameSet, teamTaskHasChanges, type TeamTaskFormValues } from './team-task-form.helpers';
 import type { TaskPropertyDisclosure } from './TeamTaskProperties';
 import type { TeamTaskDraft } from './TeamTaskMoreDetails';
 
@@ -157,6 +158,8 @@ function useCompletion(status: TeamTaskStatus, onStatus: (s: TeamTaskStatus) => 
  */
 function useTeamTaskSubmit(o: {
   form: TeamTaskFormValues;
+  /** Valeurs à l'ouverture : on n'écrit que ce qui en diffère. */
+  opened: TeamTaskFormValues;
   creating: boolean;
   liveTask: TeamTask | null;
   onCreate?: (input: CreateTeamTaskInput) => Promise<TeamTask>;
@@ -195,7 +198,8 @@ function useTeamTaskSubmit(o: {
       if (creating) {
         await createWithDraft();
       } else if (liveTask) {
-        await o.onUpdate?.(liveTask.id, { projectId, ...buildTeamTaskCommon(form) });
+        const patch = buildTeamTaskPatch(form, o.opened);
+        if (Object.keys(patch).length > 0) await o.onUpdate?.(liveTask.id, patch);
         await o.syncLists(liveTask.id);
       }
       o.onClose();
@@ -246,6 +250,8 @@ export function useTeamTaskEditor({
   const completion = useCompletion(form.status, set.status);
 
   const liveTask = task ?? null;
+  // La référence est la tâche telle qu'OUVERTE : un changement venu d'ailleurs n'est pas une saisie.
+  const [openedTask] = useState(liveTask);
   const creating = isCreating && !liveTask;
 
   // Éléments qui ont besoin de l'id de la tâche (appliqués après création).
@@ -258,7 +264,7 @@ export function useTeamTaskEditor({
 
   useMarkTaskReadOnOpen(orgId, task);
 
-  const hasChanges = creating || (!!liveTask && teamTaskHasChanges(form, liveTask, { listIds, baseListIds }));
+  const hasChanges = creating || (!!openedTask && teamTaskHasChanges(form, openedTask, { listIds, baseListIds }));
 
   // Portée d'assignation (mig. 115) : on ne propose que les membres à portée,
   // en gardant ceux DÉJÀ assignés, le serveur ne contrôle que les ajouts.
@@ -269,12 +275,12 @@ export function useTeamTaskEditor({
   const {
     pending, error, setError, handleSave,
   } = useTeamTaskSubmit({
-    form, creating, liveTask, onCreate, onUpdate, onClose, syncLists,
+    form, opened: initial, creating, liveTask, onCreate, onUpdate, onClose, syncLists,
     applyDraft: (taskId) => {
       const comment = draft.comment.trim();
       if (draft.subtasks.length + draft.blockedBy.length + draft.blocks.length === 0 && !comment) return Promise.resolve();
       // La tâche existe : un échec partiel est dit par le hook, il n'annule rien.
-      return applyDraft.mutateAsync({ taskId, draft: { subtasks: draft.subtasks, blockedByIds: draft.blockedBy, blocksIds: draft.blocks, comment: comment ? { body: comment, mentions: members.filter((m) => comment.includes(`@${m.displayName}`)).map((m) => m.userId) } : undefined } })
+      return applyDraft.mutateAsync({ taskId, draft: { subtasks: draft.subtasks, blockedByIds: draft.blockedBy, blocksIds: draft.blocks, comment: comment ? { body: comment, mentions: mentionedUserIds(comment, members) } : undefined } })
         .then(() => undefined, () => undefined);
     },
     onInvalid: () => { if (name.trim()) setOpen('project'); },

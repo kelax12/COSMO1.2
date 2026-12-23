@@ -240,7 +240,8 @@ export interface UpdateTeamTaskInput {
   priority?: number;
   deadline?: string;
   startDate?: string;
-  estimatedTime?: number;
+  /** null = durée retirée. */
+  estimatedTime?: number | null;
   assigneeIds?: string[];
   projectId?: string;
   completed?: boolean;

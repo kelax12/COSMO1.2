@@ -89,6 +89,8 @@ export const createTeamTaskSchema = z.object({
 
 export const updateTeamTaskSchema = createTeamTaskSchema.partial().extend({
   completed: z.boolean().optional(),
+  // `null` retire la durée ; sans `nullable`, la coercition en ferait 0.
+  estimatedTime: z.coerce.number().min(0, 'validation.teamProject.durationNegative').max(100000).nullable().optional(),
   // Statut propre au projet (mig. 197), absent d'ici, zod le stripperait.
   customStatusId: z.string().nullable().optional(),
   // État déclaré (mig. 204), même raison.

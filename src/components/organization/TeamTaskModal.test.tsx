@@ -83,6 +83,14 @@ describe('TeamTaskModal, une tâche existante', () => {
     expect(onUpdate).toHaveBeenCalledWith('ttask-2', expect.objectContaining({ status: 'review' }));
   });
 
+  it('n’envoie que le champ modifié : ce qu’un collègue a changé entre-temps reste', async () => {
+    const { dialog, onUpdate, onClose } = openTask(taskOf('ttask-2'));
+    fireEvent.change(within(dialog).getByLabelText(org.t('taskModal.name')), { target: { value: 'Header, version 2' } });
+    fireEvent.click(save(dialog)!);
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(onUpdate).toHaveBeenCalledWith('ttask-2', { name: 'Header, version 2' });
+  });
+
   it('le rond termine, et rend le statut d’avant quand on le touche à nouveau', () => {
     const { dialog } = openTask(taskOf('ttask-2'));
     fireEvent.click(within(dialog).getByRole('button', { name: org.t('projects.markComplete') }));

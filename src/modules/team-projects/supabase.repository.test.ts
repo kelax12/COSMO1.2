@@ -302,6 +302,12 @@ describe('SupabaseTeamProjectsRepository — tâches', () => {
     expect(patch).toEqual({ completed: false, completed_at: null });
   });
 
+  it('updateTask: durée retirée → estimated_time null', async () => {
+    supabaseMock.queueTable('team_tasks', { data: taskRow });
+    await repo.updateTask('tk1', { estimatedTime: null });
+    expect(supabaseMock.argsOf('team_tasks', 'update')?.[0]).toEqual({ estimated_time: null });
+  });
+
   it('updateTask: normalise les erreurs DB', async () => {
     supabaseMock.queueTable('team_tasks', { data: null, error: { message: 'denied', code: '42501' } });
     await expect(repo.updateTask('tk1', { name: 'X' })).rejects.toBeTruthy();

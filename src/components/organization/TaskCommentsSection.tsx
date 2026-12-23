@@ -10,6 +10,7 @@ import {
 } from '@/modules/team-projects';
 import type { OrgMember } from '@/modules/organizations';
 import MemberAvatar from './MemberAvatar';
+import { mentionedUserIds } from './mention-ids';
 import { showUndoToast } from '@/lib/undo-toast';
 import { useT } from '@/i18n/useT';
 
@@ -84,9 +85,7 @@ const TaskCommentsSection = ({ taskId, members, currentUserId, toComments = fals
     const text = body.trim();
     if (!text || addMutation.isPending) return;
     // Mentions recalculées du texte final : robuste aux éditions manuelles.
-    const mentions = members
-      .filter((m) => text.includes(`@${m.displayName}`))
-      .map((m) => m.userId);
+    const mentions = mentionedUserIds(text, members);
     addMutation.mutate({ body: text, mentions }, { onSuccess: () => { setBody(''); setMentionQuery(null); } });
   };
 

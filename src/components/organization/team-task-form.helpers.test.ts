@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { TeamProject, TeamTask } from '@/modules/team-projects';
-import { buildTeamTaskCommon, initialTeamTaskForm, sameSet, teamTaskHasChanges } from './team-task-form.helpers';
+import { buildTeamTaskCommon, buildTeamTaskPatch, initialTeamTaskForm, sameSet, teamTaskHasChanges } from './team-task-form.helpers';
 
 const project = (id: string, categoryId: string | null = null) =>
   ({ id, orgId: 'org', name: id, categoryId }) as unknown as TeamProject;
@@ -78,6 +78,25 @@ describe('buildTeamTaskCommon', () => {
     expect(buildTeamTaskCommon({ ...base, startDate: '2026-12-10', deadline: '2026-12-01' }).startDate).toBe('2026-12-01');
     expect(buildTeamTaskCommon({ ...base, startDate: '2026-11-10', deadline: '2026-12-01' }).startDate).toBe('2026-11-10');
     expect(buildTeamTaskCommon({ ...base, startDate: '2026-12-10', deadline: '' }).startDate).toBe('2026-12-10');
+  });
+});
+
+describe('buildTeamTaskPatch', () => {
+  const opened = initialTeamTaskForm({ task: task(), projects: [] });
+
+  it('n envoie que ce qui a changé depuis l ouverture', () => {
+    expect(buildTeamTaskPatch({ ...opened, name: 'Autre' }, opened)).toEqual({ name: 'Autre' });
+    expect(buildTeamTaskPatch({ ...opened, projectId: 'p2', assigneeIds: ['u2'] }, opened)).toEqual({ projectId: 'p2', assigneeIds: ['u2'] });
+    expect(buildTeamTaskPatch(opened, opened)).toEqual({});
+  });
+
+  it('une durée vidée s efface', () => {
+    expect(buildTeamTaskPatch({ ...opened, estimatedTime: '' }, opened)).toEqual({ estimatedTime: null });
+    expect(buildTeamTaskPatch({ ...opened, estimatedTime: '45' }, opened)).toEqual({ estimatedTime: 45 });
+  });
+
+  it('une échéance avancée avant le début ramène aussi le début', () => {
+    expect(buildTeamTaskPatch({ ...opened, deadline: '2026-11-10' }, opened)).toEqual({ deadline: '2026-11-10', startDate: '2026-11-10' });
   });
 });
 

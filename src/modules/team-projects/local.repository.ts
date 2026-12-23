@@ -319,7 +319,7 @@ export class LocalStorageTeamProjectsRepository implements ITeamProjectsReposito
     if (input.startDate !== undefined) task.startDate = input.startDate;
     // CHECK `team_tasks_dates_order` (mig. 153), rejoué ici.
     if (task.startDate && task.deadline && task.startDate > task.deadline) throw makeApiError('invalid_input');
-    if (input.estimatedTime !== undefined) task.estimatedTime = input.estimatedTime;
+    if (input.estimatedTime !== undefined) task.estimatedTime = input.estimatedTime ?? undefined;
     if (input.assigneeIds !== undefined) task.assigneeIds = input.assigneeIds;
     if (input.projectId !== undefined) task.projectId = input.projectId;
     if (input.categoryId !== undefined) task.categoryId = input.categoryId;

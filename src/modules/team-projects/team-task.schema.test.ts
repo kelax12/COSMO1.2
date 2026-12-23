@@ -16,6 +16,10 @@ describe('updateTeamTaskSchema', () => {
     }
   });
 
+  it('une durée retirée reste null, jamais 0', () => {
+    expect(updateTeamTaskSchema.parse({ estimatedTime: null })).toEqual({ estimatedTime: null });
+  });
+
   it('rejette une valeur de statut invalide', () => {
     expect(() => updateTeamTaskSchema.parse({ status: 'archived' })).toThrow();
   });

@@ -1,7 +1,7 @@
 // Dérivations pures du formulaire de `TeamTaskModal` : valeurs initiales,
 // détection d'un changement, charge utile commune à la création et à la mise
 // à jour. Sorties de la fiche pour être testées seules (ARCHITECTURE § 3).
-import type { TeamProject, TeamTask, TeamTaskStatus } from '@/modules/team-projects';
+import type { TeamProject, TeamTask, TeamTaskStatus, UpdateTeamTaskInput } from '@/modules/team-projects';
 
 export const sameSet = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
 
@@ -118,4 +118,28 @@ export function buildTeamTaskCommon(form: TeamTaskFormValues) {
     categoryId: form.categoryId,
     validatorId: form.validatorId,
   };
+}
+
+/**
+ * Mise à jour : SEULEMENT ce qui diffère de l'ouverture. Tout renvoyer effaçait
+ * ce qu'un collègue avait changé pendant que la fiche était ouverte. Une durée
+ * vidée s'écrit `null`, sinon l'ancienne restait.
+ */
+export function buildTeamTaskPatch(form: TeamTaskFormValues, opened: TeamTaskFormValues): UpdateTeamTaskInput {
+  const next = { ...buildTeamTaskCommon(form), projectId: form.projectId };
+  const patch: UpdateTeamTaskInput = {};
+  if (form.name !== opened.name) patch.name = next.name;
+  if (form.description !== opened.description) patch.description = next.description;
+  if (form.priority !== opened.priority) patch.priority = next.priority;
+  if (form.deadline !== opened.deadline) patch.deadline = next.deadline;
+  if (next.startDate !== opened.startDate) patch.startDate = next.startDate;
+  if (form.status !== opened.status) patch.status = next.status;
+  if (form.estimatedTime !== opened.estimatedTime) {
+    patch.estimatedTime = minutesOf(form.estimatedTime) === undefined ? null : next.estimatedTime;
+  }
+  if (!sameSet(form.assigneeIds, opened.assigneeIds)) patch.assigneeIds = next.assigneeIds;
+  if (form.projectId !== opened.projectId) patch.projectId = next.projectId;
+  if (form.categoryId !== opened.categoryId) patch.categoryId = next.categoryId;
+  if (form.validatorId !== opened.validatorId) patch.validatorId = next.validatorId;
+  return Object.fromEntries(Object.entries(patch).filter(([, value]) => value !== undefined));
 }
