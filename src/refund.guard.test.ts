@@ -174,6 +174,8 @@ describe('le JOURNAL — une ligne compensatoire, jamais une modification', () =
     expect(webhook).toContain("case 'charge.refunded'");
     expect(webhook).toMatch(/amount_cents:\s*-\(charge\.amount_refunded/);
     expect(webhook).not.toMatch(/amount_cents:\s*-\(charge\.amount\s/);
+    // Le champ est un cumul : chaque ligne ne porte que ce que SON event a rendu.
+    expect(webhook).toMatch(/- refundedBeforeCents\(event\.data\.previous_attributes\)/);
   });
 });
 

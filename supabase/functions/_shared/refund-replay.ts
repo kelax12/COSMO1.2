@@ -94,3 +94,14 @@ export function remainingRefundableCents(input: RemainingInput): number {
   const payable = Math.max(0, input.amountPaidCents) - already;
   return Math.max(0, Math.min(Math.max(0, input.decidedCents), payable));
 }
+
+/**
+ * Ce qui était déjà rendu sur la charge AVANT un event `charge.refunded`.
+ *
+ * `charge.amount_refunded` est un cumul ; Stripe joint sa valeur précédente dans
+ * `data.previous_attributes`. Absente ou illisible : rien n'était rendu.
+ */
+export function refundedBeforeCents(previousAttributes: unknown): number {
+  const before = (previousAttributes as { amount_refunded?: unknown } | null | undefined)?.amount_refunded;
+  return typeof before === 'number' && Number.isFinite(before) ? Math.max(0, before) : 0;
+}

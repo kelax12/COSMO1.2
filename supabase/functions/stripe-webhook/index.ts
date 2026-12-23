@@ -8,6 +8,7 @@ import { payerToRecord } from '../_shared/org-payer.ts'
 import { receiptMail, subscriptionConfirmationMail } from '../_shared/billing-mail-text.ts'
 import { sendBillingMail } from '../_shared/billing-mail.ts'
 import { withdrawalDeadline } from '../_shared/refund-amount.ts'
+import { refundedBeforeCents } from '../_shared/refund-replay.ts'
 import { decideSubscriptionEvent, type SubscriptionEventType } from '../_shared/subscription-event.ts'
 
 const APP_URL = Deno.env.get('APP_URL') ?? 'https://thecosmo.app'
@@ -328,6 +329,9 @@ async function handleSubscriptionDeleted(subscription: Stripe.Subscription) {
  * annuel en est un) ne rend pas la totalité de la charge. Utiliser `amount`
  * écrirait une compensation plus grosse que le remboursement réel, et le
  * journal cesserait de correspondre à la banque.
+ *
+ * ⚠️ Ce champ est un CUMUL sur la charge : au second remboursement partiel, il
+ * contient le premier, déjà écrit. On n'écrit que ce que CET event a rendu.
  */
 async function recordRefund(event: Stripe.Event, charge: Stripe.Charge) {
   try {
@@ -358,7 +362,7 @@ async function recordRefund(event: Stripe.Event, charge: Stripe.Charge) {
       org_id: orgId,
       user_id: null,
       // 🔴 NÉGATIF. C'est ce qui en fait une écriture de sens inverse.
-      amount_cents: -(charge.amount_refunded ?? 0),
+      amount_cents: -(charge.amount_refunded - refundedBeforeCents(event.data.previous_attributes)),
       currency: (charge.currency ?? 'eur').toLowerCase(),
       occurred_at: new Date(event.created * 1000).toISOString(),
       payload: {

@@ -21,6 +21,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   alreadyRefundedCents,
+  refundedBeforeCents,
   remainingRefundableCents,
   type PriorRefund,
 } from '../../../supabase/functions/_shared/refund-replay';
@@ -143,5 +144,21 @@ describe('PÉRIODE DÉJÀ REMBOURSÉE — et les statuts qui n’en sont pas', (
       remainingRefundableCents({ decidedCents: 1, amountPaidCents: PAID, priorRefunds: [] }),
     ).toBe(1);
     expect(alreadyRefundedCents([])).toBe(0);
+  });
+});
+
+describe('refundedBeforeCents : la ligne compensatoire ne reprend pas les remboursements précédents', () => {
+  it('deux remboursements partiels : le journal totalise ce qui a été rendu', () => {
+    const events = [
+      { amount_refunded: 500, previous: { amount_refunded: 0 } },
+      { amount_refunded: 1200, previous: { amount_refunded: 500, refunds: {} } },
+    ];
+    const lines = events.map((e) => e.amount_refunded - refundedBeforeCents(e.previous));
+    expect(lines).toEqual([500, 700]);
+    expect(lines[0] + lines[1]).toBe(1200);
+  });
+
+  it.each([undefined, null, {}, { amount_refunded: null }, { amount_refunded: 'x' }])('sans valeur précédente (%j) : rien n’était rendu', (previous) => {
+    expect(refundedBeforeCents(previous)).toBe(0);
   });
 });
