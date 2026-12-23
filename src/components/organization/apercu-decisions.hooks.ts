@@ -33,6 +33,14 @@ export interface ApercuDecisions {
   isLoading: boolean;
 }
 
+/** Vrai jusqu'à ce que toutes les sources aient répondu UNE fois pour `key` :
+ *  une relecture (nouvelle mention) ne vide plus la liste ni la pastille. */
+function useFirstLoad(key: string, pending: boolean): boolean {
+  const [readyFor, setReadyFor] = useState('');
+  if (!pending && readyFor !== key) setReadyFor(key);
+  return pending && readyFor !== key;
+}
+
 export function useApercuDecisions(orgId: string, currentUserId: string | undefined): ApercuDecisions {
   const me = currentUserId ?? '';
   const { data: members = [], isLoading: loadingMembers } = useOrgMembers(orgId || undefined);
@@ -73,13 +81,9 @@ export function useApercuDecisions(orgId: string, currentUserId: string | undefi
     [me, toValidate, notifications, joinRequests, coverRequests, canReview, validatorRight, byIds],
   );
   const hidden = useSyncExternalStore(subscribe, snapshot, snapshot);
-  // Toutes les sources, une fois : ensuite, une relecture (nouvelle mention) ne
-  // vide plus la liste ni la pastille.
-  const key = `${orgId}:${me}`;
-  const pending = !!me && (loadingReviews || loadingRoles || loadingMembers || loadingInbox || loadingJoins || loadingAbsences || loadingMentions);
-  const [readyFor, setReadyFor] = useState('');
-  if (!pending && readyFor !== key) setReadyFor(key);
-  const isLoading = pending && readyFor !== key;
+  const isLoading = useFirstLoad(`${orgId}:${me}`, [
+    loadingReviews, loadingRoles, loadingMembers, loadingInbox, loadingJoins, loadingAbsences, loadingMentions,
+  ].some(Boolean) && !!me);
   const items = useMemo(() => (isLoading ? [] : all.filter((d) => !hidden.has(d.key))), [all, hidden, isLoading]);
 
   // Ce que la source ne rend plus est oublié : revenu plus tard, il se redécide.
