@@ -24,6 +24,8 @@ import { descendantIdSet } from '@/modules/categories/tree';
 import { useReassignCategory } from '@/modules/categories/useReassignCategory';
 import DeleteCategoryDialog from '@/components/category/DeleteCategoryDialog';
 import CategoryTreeRow from '@/components/category/CategoryTreeRow';
+import { adoptCreatedId } from './category/merge-drafts';
+import { useCategoryDrafts } from './category/use-category-drafts';
 import CategoryManageCascade from '@/components/category/CategoryManageCascade';
 import { useCascadePath } from '@/components/category/use-cascade-path';
 import { draftSnapshot as snapshot, moveAmongSiblings, siblingsOf } from '@/components/category/reorder';
@@ -97,7 +99,7 @@ const ColorSettingsModalContent: React.FC<Omit<ColorSettingsModalProps, 'isOpen'
 
   // Initialize directly from cached data so the list is populated on first
   // render when categories are already in the React Query cache.
-  const [localCategories, setLocalCategories] = useState<Category[]>(categories);
+  const [localCategories, setLocalCategories] = useCategoryDrafts(categories);
   const [categoryToDelete, setCategoryToDelete] = useState<string | null>(null);
   // « Déplacer vers… » : la confirmation ne modifie QUE `localCategories` ; `handleSave` écrit via `useMoveCategory`.
   const [categoryToMove, setCategoryToMove] = useState<string | null>(null);
@@ -123,11 +125,6 @@ const ColorSettingsModalContent: React.FC<Omit<ColorSettingsModalProps, 'isOpen'
   const [overlayEl, setOverlayEl] = useState<HTMLDivElement | null>(null);
   useEffect(() => setOverlayEl(overlayRef.current), [overlayRef]);
   const [reorderingId, setReorderingId] = useState<string | null>(null);
-
-  // Sync local state with fetched categories
-  useEffect(() => {
-    setLocalCategories(categories);
-  }, [categories]);
 
   // Une categorie encore en brouillon (`temp-`) n'existe pas cote serveur : la
   // proposer comme destination ferait pointer des elements vers un identifiant
@@ -304,6 +301,7 @@ const ColorSettingsModalContent: React.FC<Omit<ColorSettingsModalProps, 'isOpen'
           position: draft.position,
         });
         tempToReal.set(draft.id, created.id);
+        setLocalCategories((drafts) => adoptCreatedId(drafts, draft.id, created.id));
       }
       // Le message de reclassement part APRES les ecritures : annoncer un
       // deplacement avant de savoir si la suppression aboutit, c'est promettre

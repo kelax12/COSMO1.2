@@ -42,3 +42,19 @@ export function habitCreateInput(form: HabitFormData): CreateHabitInput {
     ...(isEveryDay(scheduledDays) ? {} : { scheduledDays }),
   };
 }
+
+/**
+ * Faut-il laisser le formulaire tel quel ? Oui si la fiche est fermée (`key`
+ * nul), ou si une relecture (catégories, habitude) survient pendant une saisie
+ * commencée : la réinitialiser effacerait ce que la personne vient d'écrire.
+ */
+export function keepsHabitDraft(
+  openedFor: { current: string | null },
+  key: string | null,
+  form: HabitFormData,
+  initialSnapshot: string,
+): boolean {
+  const reread = openedFor.current === key;
+  openedFor.current = key;
+  return key === null || (reread && JSON.stringify(form) !== initialSnapshot);
+}

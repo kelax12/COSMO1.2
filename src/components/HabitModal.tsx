@@ -10,7 +10,7 @@ import { useCategories } from '@/modules/categories';
 import { NO_CATEGORY_COLOR } from '@/lib/category-colors';
 import { useCreateHabit, useUpdateHabit, useHabitAutoTask, Habit } from '@/modules/habits';
 import { HabitAutoTaskCheckbox } from '@/components/habits/use-habit-auto-task';
-import { habitCreateInput, habitUpdates, initialHabitForm, type HabitFormData } from '@/components/habits/habit-form';
+import { habitCreateInput, habitUpdates, initialHabitForm, keepsHabitDraft, type HabitFormData } from '@/components/habits/habit-form';
 import HabitDaysPicker from '@/components/habits/HabitDaysPicker';
 import ColorSettingsModal from './ColorSettingsModal';
 import HabitDesktopForm from '@/components/habits/HabitDesktopForm';
@@ -66,13 +66,15 @@ const HabitModal: React.FC<HabitModalProps> = ({ isOpen, onClose, habit }) => {
   // sauvés demande confirmation (misclick d'overlay, Échap, drag du sheet).
   const initialSnapshotRef = useRef<string>('');
 
+  const openedFor = useRef<string | null>(null);
   useEffect(() => {
-    if (isOpen) {
-      const initial = initialHabitForm(habit, categories[0]?.color || favoriteColors[0] || '#3B82F6');
-      setFormData(initial);
-      setCategoryId(autoTask.savedCategory);
-      initialSnapshotRef.current = JSON.stringify(initial);
-    }
+    if (keepsHabitDraft(openedFor, isOpen ? habit?.id ?? 'create' : null, formData, initialSnapshotRef.current)) return;
+    const initial = initialHabitForm(habit, categories[0]?.color || favoriteColors[0] || '#3B82F6');
+    setFormData(initial);
+    setCategoryId(autoTask.savedCategory);
+    initialSnapshotRef.current = JSON.stringify(initial);
+    /* eslint-disable-next-line react-hooks/exhaustive-deps --
+    `formData` se lit au moment d'une relecture ; l'ajouter relancerait l'effet a chaque frappe. */
   }, [isOpen, habit, categories, favoriteColors]);
 
   const isDirty = autoTask.withDirty(initialSnapshotRef.current !== '' && JSON.stringify(formData) !== initialSnapshotRef.current);

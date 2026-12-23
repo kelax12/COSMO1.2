@@ -73,7 +73,7 @@ export class LocalStorageHabitsRepository implements IHabitsRepository {
     // tomber la page (regle B14, helper `safeParseArray`).
     if (!stored) {
       const seeded = localizedDemoHabits();
-      this.saveHabits(seeded);
+      try { this.saveHabits(seeded); } catch { /* quota : la prochaine lecture re-sèmera */ }
       return seeded.map((h) => ({ ...h, completions: asMap(checkedDays(h.completions)) }));
     }
 

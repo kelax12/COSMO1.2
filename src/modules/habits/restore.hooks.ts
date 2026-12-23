@@ -18,6 +18,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { getHabitsRepository } from '@/lib/repository.factory';
 import { splitRestore } from '@/lib/restore-id';
 import { habitKeys } from './constants';
+import { readDeletedHabit, restoreAutoTask } from './deleted-snapshot';
 import type { CreateHabitInput, Habit } from './types';
 import { toast } from '@/lib/toast';
 // Sentry n'est PLUS importe statiquement : il est charge apres le premier
@@ -26,28 +27,35 @@ import { toast } from '@/lib/toast';
 import * as monitoring from '@/lib/monitoring';
 import { translator } from '@/i18n/useT';
 
+const reportFailure = (error: Error): void => {
+  toast.error(translator('errors').t('mutation.restoreHabit', { message: error.message }));
+  monitoring.captureException(error, {
+    level: 'error',
+    tags: { context: 'restore-undo', restore_entity: 'habit' },
+  });
+};
+
 export const useRestoreHabit = () => {
   const queryClient = useQueryClient();
   const repository = getHabitsRepository();
 
   return useMutation({
-    mutationFn: (snapshot: Habit) => {
-      const { payload, options } = splitRestore(snapshot);
-      return repository.createHabit(payload as CreateHabitInput, options);
+    mutationFn: async (snapshot: Habit) => {
+      const deleted = readDeletedHabit(queryClient, snapshot.id);
+      const { payload, options } = splitRestore({
+        ...snapshot,
+        completions: deleted?.completions ?? snapshot.completions,
+      });
+      const restored = await repository.createHabit(payload as CreateHabitInput, options);
+      // L'habitude est revenue : un échec sur l'option ne l'annonce pas perdue.
+      if (deleted?.autoTask) await restoreAutoTask(deleted.autoTask).catch((error: Error) => reportFailure(error));
+      return restored;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: habitKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: habitKeys.all });
     },
     // Un « Annuler » rate doit se VOIR : `console.error` est supprime du bundle
     // de production (vite.config.ts), l'echec serait donc muet.
-    onError: (error: Error) => {
-      toast.error(
-        translator('errors').t('mutation.restoreHabit', { message: error.message }),
-      );
-      monitoring.captureException(error, {
-        level: 'error',
-        tags: { context: 'restore-undo', restore_entity: 'habit' },
-      });
-    },
+    onError: reportFailure,
   });
 };

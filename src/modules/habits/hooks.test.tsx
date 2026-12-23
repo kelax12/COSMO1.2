@@ -18,7 +18,7 @@ vi.mock('@/lib/repository.factory', () => ({ getHabitsRepository: () => fakeRepo
 // directement. Un mock partiel casserait l'import du module testé.
 vi.mock('@/lib/app-mode.store', () => ({
   useIsDemo: () => true,
-  appModeStore: { isDemo: true, setDemo: vi.fn() },
+  appModeStore: { isDemo: true, setDemo: vi.fn(), subscribe: vi.fn() },
 }));
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn(), warning: vi.fn() } }));
 

@@ -6,9 +6,11 @@ import { withTimeout } from '@/lib/withTimeout';
 import { IHabitsRepository } from './repository';
 import { Habit, CreateHabitInput, UpdateHabitInput } from './types';
 import { habitKeys } from './constants';
+import { captureHabitBeforeDelete } from './deleted-snapshot';
 import { calculateStreak, toggleCompletionDay } from './streak';
 import { scheduleOf } from './schedule';
 import { translator } from '@/i18n/useT';
+import { deleteKey, updateKey } from '@/lib/idempotent-writes';
 import { recordDemoCreationIfDemo } from '@/lib/demo-engagement';
 
 // Sélection du repository : le factory est déjà un singleton paramétré par
@@ -67,6 +69,7 @@ export const useUpdateHabit = () => {
   const repository = useHabitsRepository();
   
   return useMutation({
+    mutationKey: updateKey('habit'),
     mutationFn: ({ id, updates }: { id: string; updates: UpdateHabitInput }) =>
       repository.updateHabit(id, updates),
 
@@ -105,6 +108,7 @@ export const useDeleteHabit = () => {
   const repository = useHabitsRepository();
   
   return useMutation({
+    mutationKey: deleteKey('habit'),
     mutationFn: (id: string) => repository.deleteHabit(id),
 
     // Optimistic update : l'habitude disparaît immédiatement de la liste
@@ -116,6 +120,9 @@ export const useDeleteHabit = () => {
           old?.filter((habit) => habit.id !== id)
         );
       }
+      // Avant l'écriture, une fois la carte retirée de l'écran.
+      const deleted = previousHabits?.find((habit) => habit.id === id);
+      if (deleted) await captureHabitBeforeDelete(queryClient, deleted);
       return { previousHabits };
     },
 

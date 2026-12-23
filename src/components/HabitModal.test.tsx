@@ -56,6 +56,18 @@ beforeEach(() => {
   pending = false;
 });
 
+describe('HabitModal, relecture pendant la saisie', () => {
+  it('garde le nom tapé quand les catégories sont relues', () => {
+    const { rerender } = render(<HabitModal isOpen onClose={vi.fn()} />);
+    fireEvent.change(screen.getByPlaceholderText("Nom de l'habitude"), { target: { value: 'Marcher' } });
+    const before = stable.categories;
+    stable.categories = { ...before, data: [...before.data] };
+    rerender(<HabitModal isOpen onClose={vi.fn()} />);
+    stable.categories = before;
+    expect((screen.getByPlaceholderText("Nom de l'habitude") as HTMLInputElement).value).toBe('Marcher');
+  });
+});
+
 describe('HabitModal bureau', () => {
   it('ne rend rien fermee', () => {
     render(<HabitModal isOpen={false} onClose={vi.fn()} />);
