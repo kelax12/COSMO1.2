@@ -48,7 +48,9 @@ test('MESURE · InviteOrJoinModal (« Créer ou rejoindre une entreprise »)', a
   // Le « + » de la barre latérale desktop est retiré (2026-10-29) : la modale
   // s'ouvre depuis la feuille « Plus » du mobile.
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.reload();
+  // Pas `page.reload()` : sous WebKit il peut être interrompu par une navigation
+  // encore en cours (« Frame load interrupted »).
+  await gotoTolerant(page, '/dashboard');
   await visible(page.getByRole('button', { name: /^plus d'options$/i })).click();
   await ouvrirAuClavier(page, visible(page.getByRole('button', { name: /^créer ou rejoindre une entreprise$/i })));
   await mesurerSurface(

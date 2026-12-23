@@ -226,6 +226,9 @@ test.describe('a11y audit', () => {
       .filter({ visible: true })
       .first();
     const boutons = switcher.getByRole('button');
+    // `networkidle` peut tomber avant que la page lazy soit peinte, et `count()`
+    // n'attend rien : il rendrait 0.
+    await expect(boutons.first()).toBeVisible();
     const nbVues = await boutons.count();
     expect(nbVues, 'le sélecteur de vue de /agenda doit être visible').toBeGreaterThanOrEqual(3);
     for (let i = 0; i < nbVues; i++) {

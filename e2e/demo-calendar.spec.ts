@@ -74,6 +74,12 @@ async function browserDayKey(page: Page, offsetDays = 0): Promise<string> {
  */
 async function assertBulkSnoozeFloor(page: Page): Promise<void> {
   await navTo(page, /to ?do|tâches|tasks/i, /\/tasks/);
+  // L'URL change avant que la page Tâches (lazy) soit peinte : le tableau de
+  // bord, encore à l'écran, porte lui aussi un « Tout replanifier », et le clic
+  // restait accroché à ce bouton devenu caché.
+  await expect(page.getByRole('heading', { level: 1, name: /^tâches$/i })).toBeVisible({
+    timeout: 30_000,
+  });
 
   const rescheduleAll = page
     .getByRole('button', { name: /tout replanifier/i })
