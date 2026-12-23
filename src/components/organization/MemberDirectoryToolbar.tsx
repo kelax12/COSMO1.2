@@ -55,7 +55,7 @@ const CUSTOM_PREFIX = 'role:';
 const PILL =
   'relative inline-flex items-center gap-1 h-8 pl-3 pr-2 rounded-full text-xs font-medium border transition-colors whitespace-nowrap focus-within:ring-2 focus-within:ring-indigo-400/60';
 const PILL_IDLE =
-  'border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] text-[rgb(var(--color-text-primary))] hover:bg-[rgb(var(--color-hover))]';
+  'border-transparent bg-[rgb(var(--color-chip-bg))] text-[rgb(var(--color-text-primary))] hover:bg-[rgb(var(--color-hover))]';
 const PILL_ON = 'border-indigo-300 dark:border-indigo-500/40 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300';
 
 interface FilterPillProps {
@@ -100,7 +100,7 @@ const FilterPill = ({ label, activeLabel, value, onSelect, onClear, clearAria, o
 );
 
 const TOOL_BUTTON =
-  'inline-flex items-center gap-1.5 h-10 px-3 rounded-xl text-sm font-medium border border-[rgb(var(--color-border))] text-[rgb(var(--color-text-primary))] hover:bg-[rgb(var(--color-hover))] transition-colors whitespace-nowrap';
+  'inline-flex items-center gap-1.5 h-10 px-3 rounded-xl text-sm font-medium border border-transparent bg-[rgb(var(--color-chip-bg))] text-[rgb(var(--color-text-primary))] hover:bg-[rgb(var(--color-hover))] transition-colors whitespace-nowrap';
 
 /**
  * Barre de l'annuaire : recherche, une puce déroulante par filtre (active, elle

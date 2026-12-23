@@ -292,7 +292,7 @@ export const MemberAgendaBody = ({ member, onlyTaskId }: MemberAgendaBodyProps) 
           className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium border shadow-sm transition-all shrink-0"
           style={{
             backgroundColor: showTasks ? 'rgb(var(--color-accent-solid))' : 'rgb(var(--color-chip-bg))',
-            borderColor: showTasks ? 'rgb(var(--color-accent-solid))' : 'rgb(var(--color-chip-border))',
+            borderColor: showTasks ? 'rgb(var(--color-accent-solid))' : 'transparent',
             color: showTasks ? 'rgb(var(--color-accent-solid-foreground))' : 'rgb(var(--color-text-primary))',
           }}
         >

@@ -29,10 +29,10 @@ interface Props {
 /** Chip Spotify (docs/MOBILE.md § Chips de filtre) : pilule pleine,
  *  cernée de 2 px au repos (choix d'Axel). Remplace l'ancien style « pilule
  *  bordée » hérité du `Button variant="outline"`. */
-const CHIP = '!rounded-full !border !border-[rgb(var(--color-chip-outline))] !bg-[rgb(var(--color-chip-bg))] !text-[rgb(var(--color-text-secondary))] hover:!bg-[rgb(var(--color-hover))]';
+const CHIP = '!rounded-full !border-transparent !bg-[rgb(var(--color-chip-bg))] !text-[rgb(var(--color-text-secondary))] hover:!bg-[rgb(var(--color-hover))]';
 /** Classe des pastilles actives, identique pour les cinq boutons. */
 const ACTIF =
-  '!rounded-full !bg-[rgb(var(--color-accent-solid))] hover:!bg-[rgb(var(--color-accent-solid-hover))] !text-[rgb(var(--color-accent-solid-foreground))] !border !border-[rgb(var(--color-accent-solid))]';
+  '!rounded-full !bg-[rgb(var(--color-accent-solid))] hover:!bg-[rgb(var(--color-accent-solid-hover))] !text-[rgb(var(--color-accent-solid-foreground))] !border-transparent';
 
 /** Clé du catalogue `tasks` par portée. Une table plutôt qu'un ternaire
  *  imbriqué : `scope${… ? 'Perso' : 'Entreprise'}` construisait un fragment
