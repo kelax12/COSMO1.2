@@ -24,7 +24,7 @@ const TaskPopup = ({ title, onClose, size = 'list', children }: TaskPopupProps) 
     <div
       ref={ref}
       {...dialogProps}
-      className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/40 p-4"
+      className="pointer-events-auto fixed inset-0 z-[10000] flex items-center justify-center bg-black/40 p-4"
       // Un portail remonte ses évènements React : sans arrêt, la fiche les recevrait.
       onClick={(e) => { e.stopPropagation(); onClose(); }}
     >

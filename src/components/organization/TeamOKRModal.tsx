@@ -8,7 +8,7 @@
 // faisait de cette fiche un point d'entrée de plus pour les équipes, sans
 // responsable ni membres : l'équipe naissait vide.
 import { useEffect, useState } from 'react';
-import { Plus, Trash2, Building2, Users } from 'lucide-react';
+import { Plus, Trash2, Users } from 'lucide-react';
 import {
   Sheet,
   SheetContent,
@@ -19,8 +19,6 @@ import {
 } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { DatePicker } from '@/components/ui/date-picker';
-import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { CENTERED_SHEET } from '@/components/ui/centered-sheet';
@@ -37,7 +35,6 @@ import {
   type SyncTeamKRInput,
 } from '@/modules/team-okrs';
 import { useOrgTeams, useOrgTeamMembers } from '@/modules/org-teams';
-import { CascadeFlyout, CascadeLevel } from '@/components/category/CascadeFlyout';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -48,10 +45,9 @@ import {
 import AssigneesPicker from './AssigneesPicker';
 import { useOrgMembers } from '@/modules/organizations';
 import { useAuth } from '@/modules/auth/AuthContext';
-import TeamCategoryTreeSelect from './TeamCategoryTreeSelect';
 import { useT } from '@/i18n/useT';
-import MemberPickList from './MemberPickList';
-import TeamPickList from './TeamPickList';
+import { SheetDescriptionField, SheetTitleField } from '@/components/sheet-fields';
+import TeamOKRProperties from './TeamOKRProperties';
 
 interface TeamOKRModalProps {
   orgId: string;
@@ -261,6 +257,7 @@ export default function TeamOKRModal({ orgId, editingOKR, onClose, onDelete }: T
   );
   // Personnes nommées d'un OKR « Personnaliser » (mig. 205).
   const [memberIds, setMemberIds] = useState<string[]>(editingOKR?.memberIds ?? []);
+  const [openRow, setOpenRow] = useState<string | null>(null);
   const chooseVisMode = (mode: TeamOKRAudience) => {
     setVisMode(mode);
     if (mode === 'org') setTeamIds([]);
@@ -278,16 +275,15 @@ export default function TeamOKRModal({ orgId, editingOKR, onClose, onDelete }: T
     return Math.round((done / total) * 100);
   })();
 
-  const segClass = (on: boolean) =>
-    `flex-1 rounded-lg px-2 py-1.5 text-xs transition-colors ${
-      on
-        ? 'bg-[rgb(var(--color-surface))] font-semibold text-[rgb(var(--color-text-primary))] shadow-sm'
-        : 'text-[rgb(var(--color-text-secondary))] hover:text-[rgb(var(--color-text-primary))]'
-    }`;
-
   return (
-    <Sheet open={open} onOpenChange={(o) => { if (!o) handleClose(); }}>
-      <SheetContent className={`flex w-full flex-col gap-0 p-0 rounded-l-2xl border-l-0 overflow-hidden ${CENTERED_SHEET}`}>
+    <Sheet open={open} onOpenChange={(o) => {
+      if (o) return;
+      // Échap ou un clic dehors replie d'abord la ligne dépliée.
+      if (openRow) setOpenRow(null);
+      else handleClose();
+    }}>
+      <SheetContent
+        className={`flex w-full flex-col gap-0 p-0 rounded-l-2xl border-l-0 overflow-hidden ${CENTERED_SHEET}`}>
         <SheetHeader className="border-b border-[rgb(var(--color-border-muted))]">
           <SheetTitle>{isEdit ? tOrgAdmin('okrModal.edit') : tOrgAdmin('okrModal.new')}</SheetTitle>
           <SheetDescription className="sr-only">{tOrgAdmin('okrModal.description')}</SheetDescription>
@@ -295,98 +291,38 @@ export default function TeamOKRModal({ orgId, editingOKR, onClose, onDelete }: T
 
         {/* min-h-0 : sans lui, l'enfant flex-1 garde sa hauteur de contenu et le
             viewport Radix ne scrolle jamais (flexbox min-height:auto). */}
-        <ScrollArea className="flex-1 min-h-0">
+        <ScrollArea className="flex-1 min-h-0 bg-[rgb(var(--color-surface))]">
           {/* Tous les champs sur fond surface (blanc en thème clair), y compris
               les déclencheurs de listes (date, catégorie, objectif parent). */}
-          <div className="grid md:grid-cols-[0.923fr_1fr] [&_input]:!bg-[rgb(var(--color-surface))] [&_textarea]:!bg-[rgb(var(--color-surface))] [&_select]:!bg-[rgb(var(--color-surface))] [&_button[aria-haspopup]]:!bg-[rgb(var(--color-surface))]">
+          <div className="grid md:grid-cols-[0.923fr_1fr]">
             {/* Colonne gauche : le cadre de l'objectif. */}
-            <div className="grid content-start gap-4 p-4 md:border-r md:border-[rgb(var(--color-border-muted))]">
-              <div className="grid gap-2" data-guide-id="okr-form-objective">
-                <Label htmlFor="tokr-title">{tOrgAdmin('okrModal.objective')}</Label>
-                <Input id="tokr-title" value={title} autoFocus className="h-11 rounded-xl" placeholder={tOrgAdmin('okrModal.objectivePlaceholder')} onChange={(e) => setTitle(e.target.value)} />
+            <div className="content-start space-y-4 bg-[rgb(var(--color-surface))] p-4 md:border-r md:border-[rgb(var(--color-border-muted))] md:px-6">
+              <div data-guide-id="okr-form-objective">
+                <SheetTitleField id="tokr-title" label={tOrgAdmin('okrModal.objective')} value={title} onChange={setTitle} autoFocus placeholder={tOrgAdmin('okrModal.objectivePlaceholder')} />
               </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="grid gap-2">
-                  <Label htmlFor="tokr-end">{tOrgAdmin('okrModal.deadline')}</Label>
-                  {/* LE calendrier de l'app (Popover + Calendar), pas l'input
-                      natif. Icône teintée en accent via `[&_svg]`. Police du
-                      texte courant, comme les autres champs (pas `font-data`). */}
-                  <DatePicker
-                    value={endDate}
-                    onChange={setEndDate}
-                    className="w-full min-h-11 rounded-xl font-sans [&_svg]:text-[rgb(var(--color-accent))]"
-                  />
-                </div>
-                {/* Catégorie — vrai système partagé (parité mode perso, #C) */}
-                <div className="grid gap-2">
-                  <Label>{tOrgAdmin('okrModal.category')}</Label>
-                  <TeamCategoryTreeSelect orgId={orgId} value={categoryId} onChange={setCategoryId} />
-                </div>
-              </div>
-
-              <div className="grid gap-2">
-                <Label htmlFor="tokr-desc">{tOrgAdmin('okrModal.descriptionLabel')}</Label>
-                <Textarea id="tokr-desc" rows={2} value={description} placeholder={tOrgAdmin('okrModal.descPlaceholder')} onChange={(e) => setDescription(e.target.value)} />
-              </div>
-
-              {/* Rattachement d'équipes (cloisonnement de visibilité) */}
-              <div className="grid gap-2" data-guide-id="okr-form-audience">
-                <Label id="tokr-vis">{tOrgAdmin('okrModal.visibility')}</Label>
-                <div role="radiogroup" aria-labelledby="tokr-vis" className="flex gap-1 rounded-xl bg-[rgb(var(--color-border-muted))] p-1">
-                  <button type="button" role="radio" aria-checked={visMode === 'org'} onClick={() => chooseVisMode('org')} className={segClass(visMode === 'org')}>
-                    <Building2 size={12} className="mr-1 inline" aria-hidden="true" />{tOrgAdmin('okrModal.wholeOrg')}
-                  </button>
-                  <button type="button" role="radio" aria-checked={visMode === 'custom'} onClick={() => chooseVisMode('custom')} className={segClass(visMode === 'custom')}>
-                    {tOrgAdmin('okrModal.customOption')}
-                  </button>
-                </div>
-                {/* Personnaliser : UNE liste, celle des personnes ; les
-                    équipes s'ajoutent depuis « Ajouter une équipe », dont le
-                    panneau s'ouvre à droite au survol, comme une sous-catégorie. */}
-                {visMode === 'custom' && (
-                  <div className="max-h-72 overflow-y-auto rounded-lg border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))]">
-                    <MemberPickList
-                      members={members}
-                      value={memberIds}
-                      onChange={(next) => setMemberIds(next.slice(0, 50))}
-                      currentUserId={user?.id}
-                      label={tOrgAdmin('okrModal.customPeople')}
-                      alwaysSearchable
-                      afterSearch={teams.length > 0 ? (
-                        <CascadeLevel>
-                          <div className="px-1 py-1 border-b border-[rgb(var(--color-border))]">
-                            <CascadeFlyout
-                              id="okr-custom-teams"
-                              ariaLabel={tOrgAdmin('okrModal.addTeam')}
-                              row={(
-                                <button type="button" className="flex w-full items-center gap-2.5 min-h-11 px-2 text-left text-sm font-medium text-[rgb(var(--color-accent))]">
-                                  <Users size={15} aria-hidden="true" />
-                                  {tOrgAdmin('okrModal.addTeam')}
-                                  {teamIds.length > 0 && (
-                                    <span className="rounded-full bg-[rgb(var(--color-accent)/0.1)] px-1.5 text-xs tabular-nums">{teamIds.length}</span>
-                                  )}
-                                </button>
-                              )}
-                            >
-                              <TeamPickList teams={teams} value={teamIds} onChange={setTeamIds} label={tOrgAdmin('okrModal.teamsOption')} />
-                            </CascadeFlyout>
-                          </div>
-                        </CascadeLevel>
-                      ) : undefined}
-                    />
-                  </div>
-                )}
-                <p className="text-muted-foreground text-xs">
-                  {visMode === 'org'
-                    ? tOrgAdmin('okrModal.visibilityWholeOrg')
-                    : tOrgAdmin('okrModal.visibilityCustom')}
-                </p>
-              </div>
+              <SheetDescriptionField id="tokr-desc" label={tOrgAdmin('okrModal.descriptionLabel')} value={description} onChange={setDescription} placeholder={tOrgAdmin('okrModal.descPlaceholder')} />
+              <TeamOKRProperties
+                orgId={orgId}
+                members={members}
+                teams={teams}
+                currentUserId={user?.id}
+                open={openRow}
+                setOpen={setOpenRow}
+                endDate={endDate}
+                onEndDate={setEndDate}
+                categoryId={categoryId}
+                onCategory={setCategoryId}
+                visMode={visMode}
+                onVisMode={chooseVisMode}
+                memberIds={memberIds}
+                onMembers={(next) => setMemberIds(next.slice(0, 50))}
+                teamIds={teamIds}
+                onTeams={setTeamIds}
+              />
             </div>
 
             {/* Colonne droite : les résultats clés. */}
-            <div data-guide-id="okr-form-krs" className="grid content-start gap-3 bg-[rgb(var(--color-background))] p-4">
+            <div data-guide-id="okr-form-krs" className="grid content-start gap-3 bg-[rgb(var(--color-background))] p-4 [&_input]:!bg-[rgb(var(--color-surface))] [&_textarea]:!bg-[rgb(var(--color-surface))] [&_select]:!bg-[rgb(var(--color-surface))]">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Label>{tOrgAdmin('okrModal.keyResults')}</Label>
