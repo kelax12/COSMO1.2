@@ -27,7 +27,7 @@ interface OkrFilterBarProps {
 
 const trigger = 'inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]/60';
 const on = 'border-[rgb(var(--color-accent-solid))] bg-[rgb(var(--color-accent)/0.1)] text-[rgb(var(--color-text-primary))]';
-const off = 'border-transparent bg-[rgb(var(--color-chip-bg))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))]';
+const off = 'border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))]';
 
 const STATE_DOT: Record<OkrState, string> = {
   on_track: 'bg-emerald-500',

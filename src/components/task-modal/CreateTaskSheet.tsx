@@ -1,7 +1,7 @@
 // Création d'une tâche perso sur grand écran, au style de la fiche d'équipe :
 // à gauche ce qu'on écrit, à droite ce qui règle, le rare dans « Plus de détails ».
 // La modification garde ses onglets (`TaskModalDesktopBody`).
-import { Suspense, useState } from 'react';
+import { useState } from 'react';
 import { AlertCircle, Bookmark, ChevronRight, Loader2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DateCalendarPanel } from '@/components/ui/date-picker';
@@ -9,16 +9,14 @@ import TaskProperty, { TaskChoices } from '@/components/organization/TaskPropert
 import { SHEET_GRID, SHEET_SIDE, SheetDescriptionField, SheetTitleField } from '@/components/sheet-fields';
 import { formatDate } from '@/i18n/format';
 import { deadlineLocalDate } from '@/lib/deadline';
-import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import { useT } from '@/i18n/useT';
 import CategoryProperty from '@/components/category/CategoryProperty';
 import ColorSettingsModal from '@/components/ColorSettingsModal';
-import { DraftBlockedBy, DraftSubtasks } from './CreateTaskDraftFields';
-import { CreateStateFields } from './CreateTaskPendingFields';
+import { DraftBlockedBy, DraftLists, DraftSubtasks } from './CreateTaskDraftFields';
+import CreateTaskShareField from './CreateTaskShareField';
+import CreateTaskStateRows from './CreateTaskStateRows';
 import { DurationField } from './DesktopDetailsFields';
 import type { DesktopBodyProps } from './TaskModalDesktopBody';
-
-const DesktopCollaboratorsStep = lazyWithRetry(() => import('./DesktopCollaboratorsStep'));
 
 const PRIORITIES = [1, 2, 3, 4, 5] as const;
 const RECURRENCES = ['none', 'daily', 'weekly', 'monthly'] as const;
@@ -125,30 +123,22 @@ function CreateTaskMore(p: CreateTaskSheetProps) {
       {open && (
         <div className="space-y-5 pt-2">
           <DraftSubtasks value={p.formData.subtasks ?? []} onChange={(subtasks) => { p.setFormData((prev) => ({ ...prev, subtasks })); p.setHasChanges(true); }} />
-          <CreateStateFields form={p.formData} setForm={p.setFormData} setHasChanges={p.setHasChanges} />
-          {lists.length > 0 && (
-            <div role="group" aria-label={t('fields.addToList')} className="flex flex-wrap gap-1.5">
-              {lists.map((list) => {
-                const on = p.selectedListIds.includes(list.id);
-                return (
-                  <button
-                    key={list.id}
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => {
-                      p.setSelectedListIds(on ? p.selectedListIds.filter((id) => id !== list.id) : [...p.selectedListIds, list.id]);
-                      p.setHasChanges(true);
-                    }}
-                    className={`min-h-9 rounded-full px-3 text-sm font-medium ${on ? 'bg-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-accent-solid-foreground))]' : 'bg-[rgb(var(--color-chip-bg))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))]'}`}
-                  >
-                    {list.name}
-                  </button>
-                );
-              })}
-            </div>
-          )}
+          <CreateTaskStateRows
+            status={p.formData.status ?? 'todo'}
+            health={p.formData.health ?? null}
+            onStatus={(status) => { p.setFormData((prev) => ({ ...prev, status })); p.setHasChanges(true); }}
+            onHealth={(health) => { p.setFormData((prev) => ({ ...prev, health })); p.setHasChanges(true); }}
+            openRow={p.openRow}
+            setOpenRow={p.setOpenRow}
+          />
+          <DraftLists
+            lists={lists}
+            value={p.selectedListIds}
+            onChange={(ids) => { p.setSelectedListIds(ids); p.setHasChanges(true); }}
+            createListMutation={p.createListMutation}
+          />
           <DraftBlockedBy value={p.formData.blockedByIds ?? []} onChange={(blockedByIds) => { p.setFormData((prev) => ({ ...prev, blockedByIds })); p.setHasChanges(true); }} />
-          <Suspense fallback={null}><DesktopCollaboratorsStep {...p} /></Suspense>
+          <CreateTaskShareField {...p} />
         </div>
       )}
     </div>
