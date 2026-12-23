@@ -44,6 +44,9 @@ const HIDE_TRANSIENTS = `
     s.textContent = '[data-sonner-toaster]{opacity:0 !important;pointer-events:none !important}';
     document.head.appendChild(s);
   }
+  for (const b of document.querySelectorAll('main button')) {
+    if (b.textContent?.trim() === 'Voir la vidéo de présentation') b.style.visibility = 'hidden';
+  }
   for (const l of ['Masquer la bannière démo', 'Masquer cette information', 'Masquer cette proposition']) {
     document.querySelector('button[aria-label="' + l + '"]')?.click();
   }
@@ -79,9 +82,9 @@ const clickView = async (page, name, waitMs = 3500) => {
 };
 
 const NAMES = [
-  'apercu', 'pyramide', 'membres', 'taches',
+  'apercu', 'membres', 'taches',
   'projets', 'projets-planning', 'projets-portefeuille',
-  'okr', 'rapports', 'taches-tableau', 'taches-dependances',
+  'okr', 'rapports', 'taches-tableau',
 ];
 
 /** `SHOTS_ONLY=taches-tableau,taches-dependances` : ne refait que ces captures. */
@@ -111,33 +114,6 @@ const run = async () => {
   if (want('apercu')) {
     await goTo(page, '');
     await capture(page, 'apercu');
-  }
-
-  if (want('pyramide')) {
-    // 1600 px : à 1280, le panneau « À placer » coupe la carte de droite. Cette
-    // capture remplace la reproduction interactive de l'étape 1 (2026-10-02),
-    // elle doit donc montrer l'arbre en entier.
-    await page.setViewportSize({ width: 1600, height: 1000 });
-    await goTo(page, '/pyramid', 4000); // laisse jouer l'entrée de l'organigramme
-    // La charge sur chaque carte : c'est l'argument « managez depuis
-    // l'organigramme » de l'étape, et elle remplit une scène sinon creuse.
-    await page.getByRole('button', { name: /Afficher la charge/ }).first().click().catch(() => {});
-    await wait(1500);
-    await page.evaluate(HIDE_TRANSIENTS);
-    await page.mouse.move(2, 998);
-    await wait(400);
-    const main = await page.locator('main').first().boundingBox();
-    const x = Math.round(main.x) + 16;
-    const width = 1600 - x;
-    // Bandeau 12:5 : l'arbre de démo tient dans la moitié haute de l'écran.
-    await page.screenshot({
-      path: join(OUT, 'pyramide.png'),
-      clip: { x, y: 0, width, height: Math.round((width * 5) / 12) },
-    });
-    // Remettre la vue par défaut, préférence mémorisée par appareil.
-    await page.getByRole('button', { name: /Masquer la charge|Afficher la charge/ }).first().click().catch(() => {});
-    console.log('  ✓ pyramide.png');
-    await page.setViewportSize(VIEWPORT);
   }
 
   if (want('membres')) {
@@ -171,50 +147,28 @@ const run = async () => {
     await capture(page, 'rapports');
   }
 
-  // ── Étape 3 « Exécution » : le Tableau par statut, et la fiche d'une tâche
-  // bloquée sur son onglet Dépendances. Viewport élargi : à 1280 px, les cinq
-  // colonnes de statut ne tiennent pas côte à côte.
-  if (want('taches-tableau', 'taches-dependances')) {
+  // Étape 3 « Exécution » : le Tableau par statut, rangé derrière « Filtres ».
+  // Viewport élargi : à 1280 px, les cinq colonnes ne tiennent pas côte à côte.
+  if (want('taches-tableau')) {
     await page.setViewportSize({ width: 1600, height: 1200 });
     await goTo(page, '/tasks', 4500);
-    await clickView(page, 'Tableau', 2500);
-    if (want('taches-tableau')) {
-      await page.evaluate(HIDE_TRANSIENTS);
-      await page.mouse.move(2, 1198);
-      await wait(400);
-      // Cadré sur la rangée des filtres rapides et le tableau, sans l'en-tête
-      // d'organisation ni le panneau de droite, en 16/10.
-      const row = await page.getByRole('button', { name: /^Tableau$/ }).first().boundingBox();
-      const main = await page.locator('main').first().boundingBox();
-      const x = Math.round(main.x) + 16;
-      await page.screenshot({
-        path: join(OUT, 'taches-tableau.png'),
-        clip: { x, y: Math.round(row.y) - 14, width: 1280, height: 800 },
-      });
-      console.log('  ✓ taches-tableau.png');
-    }
-    if (want('taches-dependances')) {
-      // « Audit accessibilité WCAG » est bloquée par « Intégration du header
-      // responsive » dans le seed démo (DEMO_TASK_DEPENDENCIES).
-      await page.getByRole('button', { name: /Modifier la tâche Audit accessibilité/ }).first().click();
-      await wait(2000);
-      await page.getByText('Dépendances', { exact: true }).first().click();
+    const switchView = async (name) => {
+      await page.getByRole('button', { name: /^Filtres/ }).first().click();
+      await clickView(page, name, 1500);
+      await page.getByRole('button', { name: /^Filtres/ }).first().click(); // referme le panneau
       await wait(1500);
-      const dialog = page.getByRole('dialog').filter({ hasText: 'Modifier la tâche' }).first();
-      await page.mouse.move(2, 1198);
-      await wait(300);
-      // Sans le pied de la fiche (Supprimer / Annuler / Sauvegarder) : seul
-      // l'onglet Dépendances porte le message.
-      const box = await dialog.boundingBox();
-      const del = await dialog.getByRole('button', { name: /^Supprimer$/ }).first().boundingBox();
-      await page.screenshot({
-        path: join(OUT, 'taches-dependances.png'),
-        clip: { x: box.x, y: box.y, width: box.width, height: Math.round(del.y - 18 - box.y) },
-      });
-      console.log('  ✓ taches-dependances.png');
-      await page.keyboard.press('Escape');
-    }
-    await clickView(page, 'Liste', 500); // ne pas laisser la préférence sur Tableau
+    };
+    await switchView('Tableau');
+    await page.evaluate(HIDE_TRANSIENTS);
+    await page.mouse.move(2, 1198);
+    await wait(400);
+    const main = await page.locator('main').first().boundingBox();
+    const x = Math.round(main.x) + 16;
+    await page.screenshot({
+      path: join(OUT, 'taches-tableau.png'),
+      clip: { x, y: 0, width: 1600 - x, height: Math.round(((1600 - x) * 10) / 16) },
+    });
+    console.log('  ✓ taches-tableau.png');
   }
 
   await browser.close();
