@@ -137,6 +137,14 @@ export class SupabaseOrgRolesRepository implements IOrgRolesRepository {
   }
 
   async assignRole(input: AssignRoleInput): Promise<void> {
+    // Un seul rôle par personne : les autres attributions partent d'abord.
+    const { error: cleared } = await db()
+      .from('org_member_roles')
+      .delete()
+      .eq('org_id', input.orgId)
+      .eq('user_id', input.userId)
+      .neq('role_id', input.roleId);
+    if (cleared) throw normalizeApiError(cleared);
     // Réattribuer = repartir de maintenant : un rôle échu redevient actif, un
     // rôle en cours voit sa fin déplacée (le trigger remet la notification à zéro).
     const { error } = await db()

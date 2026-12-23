@@ -8,7 +8,6 @@ import {
 } from '@/modules/organizations';
 import MemberAvatar from './MemberAvatar';
 import MemberPermissionsSheet from './MemberPermissionsSheet';
-import PermissionsMatrix from './PermissionsMatrix';
 import { filterMembersByQuery } from './member-search.helpers';
 import { useT } from '@/i18n/useT';
 
@@ -55,7 +54,6 @@ const OrgSettingsPermissions = ({ orgId, members, currentUserId, isAdmin }: OrgS
   return (
     <div className="space-y-3">
       <p className="text-sm text-[rgb(var(--color-text-secondary))]">{tOrgAdmin('settings.permissionsIntro')}</p>
-      <PermissionsMatrix orgId={orgId} isAdmin={isAdmin} />
       <div className="flex flex-wrap items-center gap-2">
         <input
           type="search"

@@ -205,18 +205,25 @@ describe('assignRole / revokeAssignment', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(NOW));
     await repo.assignRole({ orgId: 'org1', roleId: 'r1', userId: 'u2', endsAt: '2026-11-01T00:00:00Z' });
-    expect(supabaseMock.callsFor('org_member_roles')).toEqual([{
-      method: 'upsert',
-      args: [
-        { org_id: 'org1', role_id: 'r1', user_id: 'u2', starts_at: NOW, ends_at: '2026-11-01T00:00:00Z' },
-        { onConflict: 'role_id,user_id' },
-      ],
-    }]);
+    expect(supabaseMock.queries.flatMap((q) => q.calls)).toEqual([
+      // Un seul rôle par personne : les autres partent avant.
+      { method: 'delete', args: [] },
+      { method: 'eq', args: ['org_id', 'org1'] },
+      { method: 'eq', args: ['user_id', 'u2'] },
+      { method: 'neq', args: ['role_id', 'r1'] },
+      {
+        method: 'upsert',
+        args: [
+          { org_id: 'org1', role_id: 'r1', user_id: 'u2', starts_at: NOW, ends_at: '2026-11-01T00:00:00Z' },
+          { onConflict: 'role_id,user_id' },
+        ],
+      },
+    ]);
   });
 
   it('assignRole : endsAt null (sans limite) transmis tel quel', async () => {
     await repo.assignRole({ orgId: 'org1', roleId: 'r1', userId: 'u2', endsAt: null });
-    const [row] = supabaseMock.argsOf('org_member_roles', 'upsert') as [Record<string, unknown>];
+    const row = supabaseMock.queries.flatMap((q) => q.calls).find((c) => c.method === 'upsert')!.args[0] as Record<string, unknown>;
     expect(row.ends_at).toBeNull();
   });
 

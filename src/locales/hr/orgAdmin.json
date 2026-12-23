@@ -658,16 +658,6 @@
       "colMeasure": "Mjera",
       "colValue": "Vrijednost"
     },
-    "matrix": {
-      "title": "Zadana prava za svaku ulogu",
-      "right": "Pravo",
-      "yes": "Dopušteno",
-      "no": "Nije dopušteno",
-      "help": "Ovo su početna prava. Mijenjate ih za svaku osobu, na popisu ispod.",
-      "helpAdmin": "Označite što član može raditi bez uloge ili pojedinačne postavke. Uloga ili pojedinačna postavka ima prednost, a administrator uvijek ima sve.",
-      "memberToggle": "Zadano pravo člana: {{right}}",
-      "saved": "Zadana prava članova spremljena"
-    },
     "confirmName": "Upišite „{{name}}“ za potvrdu",
     "empty": {
       "projectsBody": "Projekt okuplja zadatke, osobe i rokove jednog posla.",
@@ -1705,11 +1695,12 @@
     }
   },
   "customRoles": {
+    "memberSaved": "Uloga člana spremljena",
     "title": "Uloge",
-    "intro": "Uloga okuplja dozvole. Njezino uređivanje mijenja prava svih koji je imaju.",
+    "intro": "Jedna uloga po osobi. Administrator i Član uvijek postoje, dodajte svoje.",
     "defaultTitle": "Uloga za nove članove",
     "defaultHint": "Dodjeljuje se bez vremenskog ograničenja svima koji se pridruže tvrtki. Postojeći članovi nisu pogođeni.",
-    "defaultNone": "Bez uloge (osnovna prava)",
+    "defaultNone": "Član",
     "defaultSaved": "Uloga za nove članove spremljena",
     "defaultAdminOnly": "Samo je administrator može promijeniti.",
     "create": "Izradi ulogu",

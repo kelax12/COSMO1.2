@@ -605,16 +605,6 @@
       "colMeasure": "Measure",
       "colValue": "Value"
     },
-    "matrix": {
-      "title": "Default rights for each role",
-      "right": "Right",
-      "yes": "Allowed",
-      "no": "Not allowed",
-      "help": "These are the starting rights. You change them person by person, in the list below.",
-      "helpAdmin": "Tick what a member can do without a role or individual setting. A role or an individual setting takes precedence, and an admin always has everything.",
-      "memberToggle": "Default member right: {{right}}",
-      "saved": "Default member rights saved"
-    },
     "confirmName": "Type “{{name}}” to confirm",
     "empty": {
       "projectsBody": "A project groups the tasks, people, and deadlines of one piece of work.",
@@ -1616,11 +1606,12 @@
     }
   },
   "customRoles": {
+    "memberSaved": "Member role saved",
     "title": "Roles",
-    "intro": "A role groups permissions. Editing it changes the rights of everyone who holds it.",
+    "intro": "One role per person. Admin and Member always exist, add your own.",
     "defaultTitle": "Role for new members",
     "defaultHint": "Given with no time limit to everyone who joins the company. Existing members are not affected.",
-    "defaultNone": "No role (base rights)",
+    "defaultNone": "Member",
     "defaultSaved": "Role for new members saved",
     "defaultAdminOnly": "Only an admin can change it.",
     "create": "Create a role",

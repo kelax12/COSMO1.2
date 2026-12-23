@@ -282,6 +282,18 @@ const OrgSettingsSection = ({
         </section>
       )}
 
+      {/* Une seule liste de rôles : Administrateur, Membre, puis ceux de l'organisation. */}
+      {active === 'permissions' && canManageRoles && (
+        <section className={CARD}>
+          <h2 className={TITLE}>{ta('customRoles.title')}</h2>
+          <div className="mt-2">
+            <Suspense fallback={null}>
+              <OrgRolesSettings orgId={org.id} members={members} isAdmin={isAdmin} />
+            </Suspense>
+          </div>
+        </section>
+      )}
+
       {/* Rôles et permissions (M13) : qui a des droits différents de son rôle,
           en un tableau, au lieu d'ouvrir chaque fiche de l'annuaire. */}
       {active === 'permissions' && isAdmin && (
@@ -290,18 +302,6 @@ const OrgSettingsSection = ({
           <div className="mt-2">
             <Suspense fallback={null}>
               <OrgSettingsPermissions orgId={org.id} members={members} currentUserId={currentUserId} isAdmin={isAdmin} />
-            </Suspense>
-          </div>
-        </section>
-      )}
-
-      {/* Rôles personnalisés (mig. 219) : paquets de droits attribués pour une durée. */}
-      {active === 'permissions' && canManageRoles && (
-        <section className={CARD}>
-          <h2 className={TITLE}>{ta('customRoles.title')}</h2>
-          <div className="mt-2">
-            <Suspense fallback={null}>
-              <OrgRolesSettings orgId={org.id} members={members} isAdmin={isAdmin} />
             </Suspense>
           </div>
         </section>

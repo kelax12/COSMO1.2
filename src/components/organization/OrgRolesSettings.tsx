@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { MoreHorizontal, Plus, ShieldCheck } from 'lucide-react';
+import { MoreHorizontal, Plus } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,6 +25,7 @@ import { toast } from '@/lib/toast';
 import MenuSelect from '@/components/organization/MenuSelect';
 import OrgConfirmDialog from './OrgConfirmDialog';
 import RoleEditorSheet from './RoleEditorSheet';
+import BaseRoleRows from './BaseRoleRows';
 
 interface OrgRolesSettingsProps {
   orgId: string;
@@ -52,7 +53,7 @@ const toInput = (role: OrgCustomRole): SaveCustomRoleInput => ({
  */
 const OrgRolesSettings = ({ orgId, members, isAdmin }: OrgRolesSettingsProps) => {
   const { t: ta, tp } = useT('orgAdmin');
-  const { data: roles = [], isLoading } = useOrgRoles(orgId);
+  const { data: roles = [] } = useOrgRoles(orgId);
   const { data: settings } = useOrgSettings(orgId);
   const saveSettings = useSaveOrgSettings(orgId);
   // Un réglage qui pointe un rôle supprimé se lit « aucun » (ON DELETE SET NULL).
@@ -126,14 +127,8 @@ const OrgRolesSettings = ({ orgId, members, isAdmin }: OrgRolesSettingsProps) =>
         </button>
       </div>
 
-      {!isLoading && roles.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-[rgb(var(--color-border))] p-5 text-center">
-          <ShieldCheck size={22} aria-hidden="true" className="mx-auto text-[rgb(var(--color-text-muted))]" />
-          <p className="mt-2 text-sm font-semibold text-[rgb(var(--color-text-primary))]">{ta('customRoles.emptyTitle')}</p>
-          <p className="mt-1 text-xs text-[rgb(var(--color-text-muted))]">{ta('customRoles.emptyBody')}</p>
-        </div>
-      ) : (
-        <ul data-guide-id="settings-roles-list" className="divide-y divide-[rgb(var(--color-border))] rounded-xl border border-[rgb(var(--color-border))]">
+      <ul data-guide-id="settings-roles-list" className="divide-y divide-[rgb(var(--color-border))] rounded-xl border border-[rgb(var(--color-border))]">
+          <BaseRoleRows orgId={orgId} members={members} assignments={assignments} isAdmin={isAdmin} />
           {roles.map((role) => {
             const holders = holdersCount(role.id, assignments, now);
             const soon = expiringSoonCount(role.id, assignments, now) > 0;
@@ -189,7 +184,6 @@ const OrgRolesSettings = ({ orgId, members, isAdmin }: OrgRolesSettingsProps) =>
             );
           })}
         </ul>
-      )}
 
       {editor && (
         <RoleEditorSheet
