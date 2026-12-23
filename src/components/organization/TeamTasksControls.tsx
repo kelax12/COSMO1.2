@@ -96,7 +96,7 @@ const TeamTasksControls = ({
               onClick={() => { setFilters(viewPatch[v]); onClearList(); }}
               className={`${viewBtn} ${view === v
                 ? 'border-[rgb(var(--color-accent))] bg-[rgb(var(--color-accent)/0.12)] text-[rgb(var(--color-accent))]'
-                : 'border-transparent bg-[rgb(var(--color-chip-bg))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))]'}`}
+                : 'border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))]'}`}
             >
               {viewLabel[v]} <span className="tabular-nums text-xs opacity-80">{counts[v]}</span>
             </button>
