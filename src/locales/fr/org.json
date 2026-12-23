@@ -177,7 +177,7 @@
     "dependencyHelpBlocks": "Celle-ci devra être terminée avant les tâches choisies.",
     "dependencySearchPlaceholder": "Rechercher une tâche du projet",
     "dependencyNoMatch": "Aucune tâche du projet ne correspond à cette recherche.",
-    "dependencyNoCandidate": "Ce projet ne contient aucune autre tâche. Créez-en une pour poser la dépendance.",
+    "dependencyNoCandidate": "Aucune autre tâche. Créez-en une pour poser la dépendance.",
     "dependencyAlreadyLinked": "Déjà liée",
     "dependencyWouldCycle": "Créerait un cycle",
     "dependencyAddEmpty": "Ajouter",
@@ -841,10 +841,9 @@
       "commentsTitle": "Commentaires"
     },
     "draft": {
-      "depsSearch": "Chercher une tâche du projet",
-      "depsNone": "Aucune tâche ouverte dans ce projet.",
-      "depsReadOnly": "Votre rôle ne permet pas de régler les dépendances. Elles se liront ici une fois la tâche créée.",
-      "depsNeedProject": "Choisissez d'abord un projet."
+      "depsSearch": "Chercher une tâche",
+      "depsNone": "Aucune tâche ouverte.",
+      "depsReadOnly": "Votre rôle ne permet pas de régler les dépendances. Elles se liront ici une fois la tâche créée."
     },
     "history": {
       "loading": "Chargement de l'historique…",

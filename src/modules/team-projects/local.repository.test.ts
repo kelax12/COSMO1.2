@@ -192,9 +192,10 @@ describe('LocalStorageTeamProjectsRepository — dépendances (mig. 108)', () =>
     await expect(repo.addTaskDependency('ttask-1', 'ttask-1', ORG)).rejects.toThrow();
   });
 
-  it('refuse une dépendance entre deux projets différents', async () => {
+  it('accepte une dépendance entre deux projets différents', async () => {
     // ttask-1 appartient à tproj-1, ttask-8 à tproj-2.
-    await expect(repo.addTaskDependency('ttask-1', 'ttask-8', ORG)).rejects.toThrow();
+    await repo.addTaskDependency('ttask-1', 'ttask-8', ORG);
+    expect(await repo.getTaskDependencies(ORG)).toContainEqual({ taskId: 'ttask-1', dependsOnId: 'ttask-8' });
   });
 
   it('refuse un cycle direct', async () => {

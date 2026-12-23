@@ -559,9 +559,8 @@ export class LocalStorageTeamProjectsRepository implements ITeamProjectsReposito
     const target = tasks.find((t) => t.id === taskId);
     const blocker = tasks.find((t) => t.id === dependsOnId);
     if (!target || !blocker) throw makeDependencyError(DEPENDENCY_ERRORS.taskMissing);
-    if (target.projectId !== blocker.projectId) {
-      throw makeDependencyError(DEPENDENCY_ERRORS.crossProject);
-    }
+    // Deux projets différents sont permis, deux organisations non (mig. 286).
+    if (target.orgId !== blocker.orgId) throw makeDependencyError(DEPENDENCY_ERRORS.taskMissing);
 
     // Remonte les bloquantes de `dependsOnId` : atteindre `taskId` = cycle.
     const seen = new Set<string>();

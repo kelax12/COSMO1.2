@@ -177,7 +177,7 @@
     "dependencyHelpBlocks": "Ovaj će morati biti dovršen prije odabranih zadataka.",
     "dependencySearchPlaceholder": "Potražite zadatak u ovom projektu",
     "dependencyNoMatch": "Nijedan zadatak u ovom projektu ne odgovara pretrazi.",
-    "dependencyNoCandidate": "Ovaj projekt nema drugih zadataka. Izradite jedan kako biste dodali ovisnost.",
+    "dependencyNoCandidate": "Nema drugih zadataka. Izradite jedan da biste dodali ovisnost.",
     "dependencyAlreadyLinked": "Već povezano",
     "dependencyWouldCycle": "Izradilo bi petlju",
     "dependencyAddEmpty": "Dodaj",
@@ -841,10 +841,9 @@
       "commentsTitle": "Komentari"
     },
     "draft": {
-      "depsSearch": "Potražite zadatak u projektu",
-      "depsNone": "Nema otvorenih zadataka u ovom projektu.",
-      "depsReadOnly": "Vaša uloga ne dopušta postavljanje ovisnosti. Pojavit će se ovdje kad zadatak bude postojao.",
-      "depsNeedProject": "Najprije odaberite projekt."
+      "depsSearch": "Potraži zadatak",
+      "depsNone": "Nema otvorenih zadataka.",
+      "depsReadOnly": "Vaša uloga ne dopušta postavljanje ovisnosti. Pojavit će se ovdje kad zadatak bude postojao."
     },
     "history": {
       "loading": "Učitavanje povijesti…",

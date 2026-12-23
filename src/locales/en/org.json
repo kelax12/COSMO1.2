@@ -167,7 +167,7 @@
     "dependencyHelpBlocks": "This one will have to be finished before the selected tasks.",
     "dependencySearchPlaceholder": "Search for a task in this project",
     "dependencyNoMatch": "No task in this project matches your search.",
-    "dependencyNoCandidate": "This project has no other task. Create one to add the dependency.",
+    "dependencyNoCandidate": "There is no other task. Create one to add the dependency.",
     "dependencyAlreadyLinked": "Already linked",
     "dependencyWouldCycle": "Would create a loop",
     "dependencyAddEmpty": "Add",
@@ -804,10 +804,9 @@
       "commentsTitle": "Comments"
     },
     "draft": {
-      "depsSearch": "Search for a task in the project",
-      "depsNone": "No open task in this project.",
-      "depsReadOnly": "Your role does not let you set dependencies. They will show here once the task exists.",
-      "depsNeedProject": "Pick a project first."
+      "depsSearch": "Search for a task",
+      "depsNone": "No open task.",
+      "depsReadOnly": "Your role does not let you set dependencies. They will show here once the task exists."
     },
     "history": {
       "loading": "Loading history…",
