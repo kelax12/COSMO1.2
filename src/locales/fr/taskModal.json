@@ -22,6 +22,8 @@
     "share": "Partager"
   },
   "fields": {
+    "moreDetails": "Plus de détails",
+    "choose": "Choisir",
     "moreOptions": "Plus d'options : échéance, catégorie, priorité, durée, listes",
     "priority": "Priorité",
     "prioritySelect": "Sélectionner la priorité de la tâche",
