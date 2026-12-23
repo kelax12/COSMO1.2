@@ -6,14 +6,14 @@ import { useInvalidShake } from '@/hooks/use-invalid-shake';
 import { useModalA11y } from '@/hooks/use-modal-a11y';
 import { useIsMobile } from '@/lib/hooks/use-mobile';
 import { useFavoriteColors } from '@/modules/ui-states';
-import { useCategories, type Category } from '@/modules/categories';
+import { useCategories } from '@/modules/categories';
 import { NO_CATEGORY_COLOR } from '@/lib/category-colors';
 import { useCreateHabit, useUpdateHabit, useHabitAutoTask, Habit } from '@/modules/habits';
 import { HabitAutoTaskCheckbox } from '@/components/habits/use-habit-auto-task';
 import { habitCreateInput, habitUpdates, initialHabitForm, type HabitFormData } from '@/components/habits/habit-form';
 import HabitDaysPicker from '@/components/habits/HabitDaysPicker';
 import ColorSettingsModal from './ColorSettingsModal';
-import CategoryTreeSelect from '@/components/category/CategoryTreeSelect';
+import HabitDesktopForm from '@/components/habits/HabitDesktopForm';
 import ConfirmDiscardDialog from './ConfirmDiscardDialog';
 import { Button } from '@/components/ui/button';
 import { formatDurationMinutes } from '@/lib/duration';
@@ -39,28 +39,6 @@ const timeValueToMinutes = (value: string): number => {
   const [h, m] = value.split(':').map((n) => Number(n) || 0);
   return h * 60 + m;
 };
-
-/** Bureau : catégorie et jours prévus sur la même ligne (lot 1 des jours prévus). */
-const CategoryDaysRow: React.FC<{
-  categoryId: string;
-  categories: Category[];
-  onCategory: (cat: Category | undefined) => void;
-  days: number[];
-  onDays: (days: number[]) => void;
-}> = ({ categoryId, categories, onCategory, days, onDays }) => (
-  <div className="grid grid-cols-3 gap-4 items-center">
-    <div className="col-span-2 min-w-0">
-      <CategoryTreeSelect
-        value={categoryId}
-        categories={categories}
-        onChange={(id) => onCategory(categories.find((c) => c.id === id))}
-      />
-    </div>
-    <div className="min-w-0">
-      <HabitDaysPicker value={days} onChange={onDays} />
-    </div>
-  </div>
-);
 
 const HabitModal: React.FC<HabitModalProps> = ({ isOpen, onClose, habit }) => {
   const { t } = useT('habits');
@@ -129,11 +107,6 @@ const HabitModal: React.FC<HabitModalProps> = ({ isOpen, onClose, habit }) => {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    doSave();
-  };
-
   // C-53 — l'ancien gestionnaire d'Echap etait un `onKeyDown` React pose sur
   // l'overlay : il dependait de la remontee d'un evenement depuis l'element
   // focalise, donc il mourait des que le focus sortait de la modale. Il n'y
@@ -165,7 +138,7 @@ const HabitModal: React.FC<HabitModalProps> = ({ isOpen, onClose, habit }) => {
               ref={sheetRef}
               {...sheetDragProps}
               {...sheetMotion}
-              className="w-full sm:max-w-[38.016rem] sm:rounded-2xl rounded-t-[28px] shadow-[0_-12px_40px_rgba(0,0,0,0.18)] sm:shadow-2xl flex flex-col max-h-[88vh]"
+              className="w-full sm:max-w-[840px] sm:rounded-2xl rounded-t-[28px] shadow-[0_-12px_40px_rgba(0,0,0,0.18)] sm:shadow-2xl flex flex-col max-h-[88vh]"
               style={{
                 backgroundColor: 'rgb(var(--color-surface))',
                 paddingBottom: isMobile ? 0 : 'env(safe-area-inset-bottom)',
@@ -320,78 +293,30 @@ const HabitModal: React.FC<HabitModalProps> = ({ isOpen, onClose, habit }) => {
                     </Button>
                   </div>
 
-                  {/* Scrollable body */}
-                  <form id="habit-form" onSubmit={handleSubmit} data-scroll-area className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 space-y-5" style={{ backgroundColor: 'rgb(var(--color-background))' }}>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                      <div className="sm:col-span-2" ref={register('name')} data-guide-id="perso-habit-form-name">
-                        <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: 'rgb(var(--color-text-secondary))' }}>
-                          {t('modal.nameLabel')}
-                        </label>
-                        <input
-                          type="text"
-                          value={formData.name}
-                          onChange={(e) => { setFormData({ ...formData, name: e.target.value }); clear('name'); }}
-                          className={`w-full px-[0.875425rem] h-[2.648161rem] border rounded-lg focus:outline-none focus:ring-2 transition-colors font-sans text-sm ${
-                            isInvalid('name') ? 'border-red-500 focus:ring-red-500/40' : 'focus:ring-[rgb(var(--color-accent))] focus:border-[rgb(var(--color-accent))]'
-                          }`}
-                          style={{
-                            backgroundColor: 'rgb(var(--color-surface))',
-                            color: 'rgb(var(--color-text-primary))',
-                            borderColor: isInvalid('name') ? '#ef4444' : 'rgb(var(--color-border))',
-                          }}
-                          placeholder={t('modal.descriptionPlaceholder')}
-                          autoFocus
-                        />
-                      </div>
-                      <div data-guide-id="perso-habit-form-time">
-                        <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: 'rgb(var(--color-text-secondary))' }}>
-                          {t('modal.timeLabel')}
-                        </label>
-                        <input
-                          type="number" aria-label={t('modal.timeLabel')}
-                          value={formData.estimatedTime}
-                          onChange={(e) => setFormData({ ...formData, estimatedTime: Number(e.target.value) })}
-                          className="w-full px-[0.875425rem] h-[2.648161rem] border rounded-lg focus:outline-none focus:ring-2 focus:ring-[rgb(var(--color-accent))] focus:border-[rgb(var(--color-accent))] transition-colors font-sans text-sm"
-                          style={{
-                            backgroundColor: 'rgb(var(--color-surface))',
-                            color: 'rgb(var(--color-text-primary))',
-                            borderColor: 'rgb(var(--color-border))',
-                          }}
-                          min="1"
-                          required
-                        />
-                      </div>
-                    </div>
-
-                    <div data-guide-id="perso-habit-form-color">
-                      {/* Menu déroulant commun (cascade au survol) à la place des
-                          pastilles et de la légende. L'habitude ne
-                          stocke qu'une COULEUR : on traduit dans les deux sens. */}
-                      <div className="flex justify-between items-center mb-2">
-                        <span className="block text-xs font-semibold uppercase tracking-wider" style={{ color: 'rgb(var(--color-text-secondary))' }}>
-                          {t('modal.category')}
-                        </span>
-                      </div>
-                      <CategoryDaysRow
-                        categoryId={selectedCategory?.id ?? ''}
-                        categories={categories}
-                        onCategory={(cat) => {
-                          setCategoryId(cat ? cat.id : '__none');
-                          setFormData({ ...formData, color: cat ? cat.color : NO_CATEGORY_COLOR });
-                        }}
-                        days={formData.scheduledDays}
-                        onDays={(days) => setFormData({ ...formData, scheduledDays: days })}
-                      />
-                      <HabitAutoTaskCheckbox checked={autoTask.checked} onChange={autoTask.setChecked} label={t('modal.autoTask')} className="mt-3 gap-2 text-sm" />
-                    </div>
-                  </form>
+                  <HabitDesktopForm
+                    formData={formData}
+                    onPatch={(patch) => setFormData((prev) => ({ ...prev, ...patch }))}
+                    onName={(name) => { setFormData((prev) => ({ ...prev, name })); clear('name'); }}
+                    nameRef={register('name')}
+                    nameInvalid={isInvalid('name')}
+                    categoryId={selectedCategory?.id ?? ''}
+                    categories={categories}
+                    onCategory={(cat) => {
+                      setCategoryId(cat ? cat.id : '__none');
+                      setFormData((prev) => ({ ...prev, color: cat ? cat.color : NO_CATEGORY_COLOR }));
+                    }}
+                    onAddCategory={() => setIsColorSettingsOpen(true)}
+                    autoTaskChecked={autoTask.checked}
+                    onAutoTask={autoTask.setChecked}
+                    onSubmit={doSave}
+                  />
 
                   {/* Sticky footer */}
                   <div
                     className="px-4 sm:px-6 pt-[0.6555rem] pb-[0.6555rem] border-t shrink-0 flex flex-col-reverse sm:flex-row sm:justify-end gap-2"
                     style={{ borderColor: 'rgb(var(--color-border))' }}
                   >
-                    <Button type="button" variant="outline" size="lg" onClick={guardedClose} className="sm:w-auto">
+                    <Button type="button" variant="ghost" size="lg" onClick={guardedClose} className="sm:w-auto">
                       {tCommon('actions.cancel')}
                     </Button>
                     <Button
