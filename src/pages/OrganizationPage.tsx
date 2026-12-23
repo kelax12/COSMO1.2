@@ -367,7 +367,9 @@ function OrgWorkspace({ org: myOrg, user, urlTab, teamId, setTab, isDemo, arrive
           onChangePlan={() => setTab('billing')}
         />
       ) : (
-        <OrgSectionContent tab={tab} ctx={w} setTab={setTab} />
+        // `key` : l'Aperçu reste monté quand on change d'organisation ; ses états
+        // locaux (annonce, disposition en cours) ne doivent pas suivre.
+        <OrgSectionContent key={myOrg.id} tab={tab} ctx={w} setTab={setTab} />
       )}
       </Suspense>
       </OrgWelcomeGate>
