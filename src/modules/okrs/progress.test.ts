@@ -107,3 +107,15 @@ describe('krWeight', () => {
     expect(krWeight({ weight: 3.7 })).toBe(4);
   });
 });
+
+describe('recalcProgress · valeur écrite en base (entière, 0 à 100)', () => {
+  it.each([
+    ['avancement négatif', [kr(-5, 10)], 0],
+    ['négatif mêlé à un résultat atteint', [kr(-30, 10), kr(10, 10)], 50],
+    ['avancement NaN', [kr(Number.NaN, 10), kr(10, 10)], 50],
+    ['avancement infini', [kr(Number.POSITIVE_INFINITY, 10), kr(10, 10)], 50],
+    ['cible négative', [kr(5, -10)], 0],
+  ])('%s', (_cas, krs, attendu) => {
+    expect(recalcProgress(krs).progress).toBe(attendu);
+  });
+});

@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSheetDrag } from '@/components/mobile/mobile-motion';
 import { X, Clock } from 'lucide-react';
-import type { OKR, KeyResult } from '@/modules/okrs';
+import { recalcProgress, type OKR, type KeyResult } from '@/modules/okrs';
 import { formatDate } from '@/i18n/format';
 import { useT } from '@/i18n/useT';
 import { useModalA11y } from '@/hooks/use-modal-a11y';
@@ -102,14 +102,6 @@ const OKRDeadlineReviewModal: React.FC<Props> = ({ okr, categories, flyTargetRef
     } : prev);
   };
 
-  const computeProgress = (krs: KeyResult[]) => {
-    if (krs.length === 0) return 0;
-    const sum = krs.reduce((s, kr) =>
-      s + (kr.targetValue > 0 ? Math.min((kr.currentValue / kr.targetValue) * 100, 100) : 0)
-    , 0);
-    return Math.round(sum / krs.length);
-  };
-
   // Maquette 139 : une seule écriture des durées (`@/lib/duration`).
   const formatTime = formatDurationMinutes;
 
@@ -117,7 +109,7 @@ const OKRDeadlineReviewModal: React.FC<Props> = ({ okr, categories, flyTargetRef
     const commit = () => {
       if (validatedRef.current) return;
       validatedRef.current = true;
-      onValidate({ ...draft, progress: computeProgress(draft.keyResults), completed: true });
+      onValidate({ ...draft, progress: recalcProgress(draft.keyResults).progress, completed: true });
     };
     if (!cardRef.current || !flyTargetRef.current) {
       commit();
@@ -136,10 +128,10 @@ const OKRDeadlineReviewModal: React.FC<Props> = ({ okr, categories, flyTargetRef
   const handleFlyEnd = () => {
     if (validatedRef.current) return;
     validatedRef.current = true;
-    onValidate({ ...draft, progress: computeProgress(draft.keyResults), completed: true });
+    onValidate({ ...draft, progress: recalcProgress(draft.keyResults).progress, completed: true });
   };
 
-  const progress = computeProgress(draft.keyResults);
+  const progress = recalcProgress(draft.keyResults).progress;
   const doneMins = draft.keyResults.reduce((sum, kr) => sum + Math.round(kr.currentValue * kr.estimatedTime), 0);
   const totalMins = draft.keyResults.reduce((sum, kr) => sum + Math.round(kr.estimatedTime * kr.targetValue), 0);
 

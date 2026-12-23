@@ -26,13 +26,18 @@ export const krWeight = (kr: { weight?: number | null }): number => {
   return Math.min(w, 10);
 };
 
+/** Avancement saisi ramené à un nombre fini et positif, avant écriture. */
+export const sanitizeKrValue = (value: number): number =>
+  Number.isFinite(value) && value > 0 ? value : 0;
+
 /**
  * Calcule l'avancement global d'un OKR à partir de ses Key Results.
  *
  * Règles :
  * - Liste vide → { progress: 0, completed: false }.
- * - Un KR contribue `min(currentValue / targetValue * 100, 100)` %, pondéré par
- *   son coefficient `krWeight` (1–10, défaut 1) → moyenne pondérée.
+ * - Un KR contribue `currentValue / targetValue * 100` %, borné [0, 100] (un
+ *   résultat non fini compte 0 : la base refuse tout `progress` hors bornes),
+ *   pondéré par son coefficient `krWeight` (1–10, défaut 1) → moyenne pondérée.
  * - Un KR à `targetValue <= 0` (ou NaN) contribue 0 % — garde contre la
  *   division par zéro / Infinity / NaN qui corromprait l'agrégat (faille B17) —
  *   mais son poids compte toujours au dénominateur (comme l'ancienne moyenne
@@ -51,7 +56,8 @@ export const recalcProgress = (keyResults: KeyResult[]): OKRProgress => {
     const w = krWeight(kr);
     totalWeight += w;
     if (!kr.targetValue || kr.targetValue <= 0) continue;
-    weightedSum += Math.min((kr.currentValue / kr.targetValue) * 100, 100) * w;
+    const pct = (kr.currentValue / kr.targetValue) * 100;
+    if (Number.isFinite(pct)) weightedSum += Math.min(Math.max(pct, 0), 100) * w;
   }
 
   const progress = totalWeight > 0 ? Math.round(weightedSum / totalWeight) : 0;

@@ -25,6 +25,7 @@ vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn(), warning: v
 import {
   useOkrs, useCreateOkr, useDeleteOkr, useUpdateKeyResult,
 } from './hooks';
+import { okrsKeys } from './constants';
 import type { OKR } from './types';
 
 const okr: OKR = {
@@ -98,6 +99,41 @@ describe('useUpdateKeyResult', () => {
       });
     });
     expect(fakeRepo.updateKeyResult).toHaveBeenCalledWith('o1', 'kr1', { currentValue: 7 });
+  });
+});
+
+describe('useUpdateKeyResult · valeurs hors bornes', () => {
+  const kr = (id: string, currentValue: number, targetValue: number, weight = 1) => ({
+    id, title: id, unit: '', currentValue, targetValue, weight,
+    estimatedTime: 0, completed: false, completedAt: null,
+  });
+
+  it.each([-5, Number.NaN, Number.POSITIVE_INFINITY])(
+    'écrit 0 pour un avancement saisi à %s',
+    async (saisie) => {
+      fakeRepo.updateKeyResult.mockResolvedValue(okr);
+      const { wrapper } = makeWrapper();
+      const { result } = renderHook(() => useUpdateKeyResult(), { wrapper });
+      await act(async () => {
+        await result.current.mutateAsync({ okrId: 'o1', keyResultId: 'kr1', updates: { currentValue: saisie } });
+      });
+      expect(fakeRepo.updateKeyResult).toHaveBeenCalledWith('o1', 'kr1', { currentValue: 0 });
+    },
+  );
+
+  it('mise à jour optimiste : pondérée, et sans diviser par une cible nulle', async () => {
+    fakeRepo.updateKeyResult.mockReturnValue(new Promise(() => {}));
+    const { qc, wrapper } = makeWrapper();
+    qc.setQueryData(okrsKeys.lists(), [
+      { ...okr, keyResults: [kr('a', 0, 10, 3), kr('b', 0, 10, 1), kr('c', 0, 0, 1)] },
+    ]);
+    const { result } = renderHook(() => useUpdateKeyResult(), { wrapper });
+    act(() => {
+      result.current.mutate({ okrId: 'o1', keyResultId: 'a', updates: { currentValue: 10 } });
+    });
+    await waitFor(() =>
+      expect(qc.getQueryData<OKR[]>(okrsKeys.lists())?.[0].progress).toBe(60),
+    );
   });
 });
 

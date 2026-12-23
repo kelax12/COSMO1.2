@@ -8,6 +8,7 @@ import { getOKRsRepository } from '@/lib/repository.factory';
 import { IOKRsRepository } from './repository';
 import { OKR, CreateOKRInput, UpdateOKRInput, UpdateKeyResultInput } from './types';
 import { okrsKeys } from './constants';
+import { recalcProgress, sanitizeKrValue } from './progress';
 import { krCompletionKeys } from '@/modules/kr-completions/constants';
 import { validateAsync } from '@/lib/validation/lazy';
 import { translator } from '@/i18n/useT';
@@ -34,6 +35,12 @@ const useOKRsRepository = (): IOKRsRepository => getOKRsRepository();
 // ═══════════════════════════════════════════════════════════════════
 // HELPER FUNCTIONS
 // ═══════════════════════════════════════════════════════════════════
+
+/** Un champ numérique libre laisse saisir « -5 » ou « 1e999 ». */
+const sanitizeKrUpdates = (updates: UpdateKeyResultInput): UpdateKeyResultInput =>
+  updates.currentValue === undefined
+    ? updates
+    : { ...updates, currentValue: sanitizeKrValue(updates.currentValue) };
 
 /**
  * Invalidate all OKR-related queries.
@@ -202,7 +209,7 @@ export const useUpdateKeyResult = () => {
       okrId: string;
       keyResultId: string;
       updates: UpdateKeyResultInput;
-    }) => repository.updateKeyResult(okrId, keyResultId, updates),
+    }) => repository.updateKeyResult(okrId, keyResultId, sanitizeKrUpdates(updates)),
     // Note: completion record is created atomically inside the repository
     // (localStorage writes are synchronous — no race condition possible)
 
@@ -221,7 +228,7 @@ export const useUpdateKeyResult = () => {
             if (okr.id === okrId) {
               const updatedKeyResults = okr.keyResults.map((kr) => {
                 if (kr.id !== keyResultId) return kr;
-                const merged = { ...kr, ...updates };
+                const merged = { ...kr, ...sanitizeKrUpdates(updates) };
                 // Auto-set completedAt (mirrors localStorage repo + Supabase trigger)
                 if (merged.completed && !merged.completedAt) {
                   merged.completedAt = new Date().toISOString();
@@ -231,14 +238,10 @@ export const useUpdateKeyResult = () => {
                 }
                 return merged;
               });
-              // Recalculate progress
-              const totalProgress = updatedKeyResults.reduce((sum, kr) => {
-                return sum + Math.min((kr.currentValue / kr.targetValue) * 100, 100);
-              }, 0);
               return {
                 ...okr,
                 keyResults: updatedKeyResults,
-                progress: Math.round(totalProgress / updatedKeyResults.length),
+                progress: recalcProgress(updatedKeyResults).progress,
               };
             }
             return okr;

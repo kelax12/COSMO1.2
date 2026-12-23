@@ -1,6 +1,6 @@
 // Créer / Éditer un OKR — Sheet latéral shadcn (repris de la version test).
 // Props alignées sur l'ancien OKRModal (isOpen / onClose) pour un remplacement
-// transparent dans OKRPage. Réutilise getProgress ; aucune logique métier nouvelle.
+// transparent dans OKRPage. Réutilise recalcProgress ; aucune logique métier nouvelle.
 import { useEffect, useState } from 'react';
 import { Plus, Trash2, ArrowUpDown } from 'lucide-react';
 import ColorSettingsModal from './ColorSettingsModal';
@@ -26,8 +26,8 @@ import { CENTERED_SHEET } from '@/components/ui/centered-sheet';
 import CategoryTreeSelect from '@/components/category/CategoryTreeSelect';
 import { SectionCard, CellSeparator, Cell } from '@/components/task-modal/primitives';
 import type { Category } from '@/modules/categories';
-import type { KeyResult } from '@/modules/okrs';
-import { getProgress, type Objective } from '@/pages/okr/okr-page-logic';
+import { recalcProgress, type KeyResult } from '@/modules/okrs';
+import type { Objective } from '@/pages/okr/okr-page-logic';
 import { useT } from '@/i18n/useT';
 import { useIsMobile } from '@/lib/hooks/use-mobile';
 
@@ -161,14 +161,9 @@ export default function OKRModalSheet({ isOpen, onClose, categories, editingObje
         title: title.trim(),
         description: description.trim(),
         category,
-        // `getProgress` rend volontairement une moyenne BRUTE (un KR
-        // sur-atteint peut la faire dépasser 100, cf. okr-page-logic.test.ts) :
-        // c'est le bon calcul pour l'AFFICHAGE, mais `updateOKRSchema` borne
-        // `progress` à [0, 100] (okr.schema.ts). Sans ce clamp, sauvegarder
-        // N'IMPORTE QUELLE modification d'un OKR dont un KR dépasse sa cible
-        // échouait avec « La progression doit être entre 0 et 100 » — y
-        // compris repousser sa deadline pour le rouvrir.
-        progress: Math.min(100, getProgress(krs)),
+        // Valeur ÉCRITE : `recalcProgress`, borné [0, 100] par résultat clé.
+        // `getProgress` (moyenne brute) reste réservé à l'affichage.
+        progress: recalcProgress(krs).progress,
         completed: editingObjective?.completed ?? false,
         keyResults: krs,
         // Date de début non éditable : aujourd'hui à la création, préservée en édition.

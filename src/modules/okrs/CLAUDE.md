@@ -9,6 +9,11 @@ Règles transversales : [`../CLAUDE.md`](../CLAUDE.md).
 - ❌ Valider un calcul à deux implémentations (cliente, SQL) sur la seule démo.
 - 🔴 La démo rejoue les cascades de la base : supprimer un OKR (`okr_id`) ou retirer un KR à l'édition (`kr_id`, mig. `037`) purge ses lignes (`dropJournal`). Sans elle, « Annuler » doublait le journal. Contrat : `src/test/contracts/__test__/okrs.contract.ts`.
 
+## Progression écrite
+
+- 🔴 `okrs.progress` s'écrit par `recalcProgress` seul (entier, 0 à 100, la base refuse le reste). `getProgress` (brut, au-delà de 100) : affichage.
+- ✅ `useUpdateKeyResult` ramène un avancement négatif ou non fini à 0 avant écriture.
+
 ## Temps OKR (C-77)
 
 - ✅ `get_work_time_stats` alimente `okrTime` (`/statistics`) ; elle lit `kr_completions` (mig. `136`), jamais `history`. Temps = Σ minutes estimées du KR par complétion.
