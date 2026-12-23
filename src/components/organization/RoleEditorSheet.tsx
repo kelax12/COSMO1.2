@@ -23,6 +23,8 @@ interface RoleEditorSheetProps {
   pending: boolean;
   onSave: (input: SaveCustomRoleInput) => void;
   onClose: () => void;
+  /** Rôle « Membre » : seuls ses droits se règlent (ni nom, ni couleur, ni portée). */
+  memberRole?: boolean;
 }
 
 /** Les trois colonnes de la maquette 2 : Tâches · Projets · OKR et autres. */
@@ -58,7 +60,7 @@ const targetKey = (target: OrgAssignTarget) => `permissions.target.${target}` as
  * désactivé, portée « lui-même ». Pas de plafond : « Gérer les rôles » est un
  * droit de confiance (décision).
  */
-const RoleEditorSheet = ({ initial, editing, pending, onSave, onClose }: RoleEditorSheetProps) => {
+const RoleEditorSheet = ({ initial, editing, pending, onSave, onClose, memberRole }: RoleEditorSheetProps) => {
   const { t } = useT('org');
   const { t: ta } = useT('orgAdmin');
 
@@ -90,7 +92,7 @@ const RoleEditorSheet = ({ initial, editing, pending, onSave, onClose }: RoleEdi
     onSave({ name: name.trim(), color, grantedKeys: [...granted], assignTargets: targets });
   };
 
-  const title = editing ? ta('customRoles.editor.titleEdit') : ta('customRoles.editor.titleNew');
+  const title = memberRole ? t('roles.member') : editing ? ta('customRoles.editor.titleEdit') : ta('customRoles.editor.titleNew');
   const { ref, dialogProps } = useModalA11y<HTMLDivElement>({
     open: true,
     onClose: () => { if (!pending) onClose(); },
@@ -122,6 +124,7 @@ const RoleEditorSheet = ({ initial, editing, pending, onSave, onClose }: RoleEdi
         </div>
 
         <div className="flex-1 min-h-0 overflow-y-auto px-5 pt-1 pb-4 space-y-5">
+          {!memberRole && (
           <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 items-end">
             <div className="min-w-0" data-guide-id="role-editor-name">
               <label htmlFor="role-editor-name" className="block text-xs font-semibold text-[rgb(var(--color-text-secondary))] mb-1">
@@ -164,6 +167,7 @@ const RoleEditorSheet = ({ initial, editing, pending, onSave, onClose }: RoleEdi
               <CustomColorSwatch value={color} palette={ROLE_COLORS} onChange={setColor} className="w-6 h-6 rounded-full" />
             </div>
           </div>
+          )}
 
           <div data-guide-id="role-editor-matrix" className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {GROUPS.map(({ titleKey, Icon, keys }) => (
@@ -186,6 +190,7 @@ const RoleEditorSheet = ({ initial, editing, pending, onSave, onClose }: RoleEdi
             ))}
           </div>
 
+          {!memberRole && (<>
           <section>
             <h3 className="text-sm font-semibold text-[rgb(var(--color-text-primary))] mb-2">{ta('customRoles.editor.assignLabel')}</h3>
             <div className="flex flex-wrap gap-2">
@@ -218,6 +223,7 @@ const RoleEditorSheet = ({ initial, editing, pending, onSave, onClose }: RoleEdi
             <Info size={14} aria-hidden="true" className="shrink-0 mt-0.5" />
             {ta('customRoles.editor.hint')}
           </p>
+          </>)}
         </div>
 
         <div className="flex items-center justify-end gap-2 p-4 border-t border-[rgb(var(--color-border))] shrink-0">

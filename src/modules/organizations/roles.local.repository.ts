@@ -131,7 +131,8 @@ export class LocalStorageOrgRolesRepository implements IOrgRolesRepository {
     if (target.role === 'admin') throw makeApiError('forbidden');
 
     const now = new Date().toISOString();
-    const all = this.assignments();
+    // Un seul rôle par personne : attribuer remplace.
+    const all = this.assignments().filter((a) => a.userId !== input.userId || a.orgId !== input.orgId || a.roleId === input.roleId);
     const existing = all.find((a) => a.roleId === input.roleId && a.userId === input.userId);
     const next: OrgRoleAssignment[] = existing
       ? all.map((a) => (a.id === existing.id ? { ...a, startsAt: now, endsAt: input.endsAt } : a))

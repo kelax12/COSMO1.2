@@ -69,6 +69,7 @@ Défaut (admin : tout ; membre : `task.create`, `task.editAny`), surchargeable p
 
 `org_roles` + `org_member_roles` (`ends_at` NULL = sans limite). Fichiers `roles.*` ; écrans `OrgRolesSettings`, `RoleEditorSheet` (modale centrée malgré son nom), `AssignRoleDialog`. Spec : [`docs/archive/superpowers/specs/2026-10-12-roles-personnalises-design.md`](../../../docs/archive/superpowers/specs/2026-10-12-roles-personnalises-design.md).
 
+- ✅ Un seul rôle par personne : Administrateur (non modifiable), Membre (droits réglés par `BaseRoleRows`) ou un rôle de l'organisation. `assignRole` retire les autres ; contrainte en base : mig. `287` différée.
 - 🔴 Résolution, non-admin : rôles actifs (OU logique) > fiche individuelle > défaut. Un rôle actif ÉCRASE tout : une clé absente est refusée, même `task.create`.
 - 🔴 La couche rôle est dans les QUATRE résolveurs (`my_org_perm`, `my_project_edit_perm`, `my_report_perm`, `my_assign_targets`), juste après le court-circuit admin. ❌ Réécrire l'un sans `my_role_perm` / `my_role_assign_targets` en tête.
 - 🔴 L'expiration se juge à la lecture (`ends_at > now()`), jamais par une purge ; le job `cosmo-expire-org-roles` (horaire) notifie (`role_changed`, `meta.change = custom_role_expired`) et journalise (`role.expired`).

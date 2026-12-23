@@ -12,7 +12,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
-  DropdownMenuCheckboxItem,
 } from '@/components/ui/dropdown-menu';
 import type { OrgMember, OrgRole } from '@/modules/organizations';
 import type { OrgTeam } from '@/modules/org-teams';
@@ -254,44 +253,28 @@ const MemberDirectoryRow = ({
             </span>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-48">
-            {rights.canAssignRole && onAssignRole && (
-              <>
-                <DropdownMenuItem onClick={opensSurface(onAssignRole)}>
-                  <BadgeCheck size={14} aria-hidden="true" />
-                  {tOrgAdmin('customRoles.assign.menuItem')}
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-              </>
-            )}
             <DropdownMenuRadioGroup
-              value={m.role}
+              value={m.role === 'admin' ? 'admin' : roleBadges[0]?.id ?? 'member'}
               onValueChange={(value) => {
-                if (value !== m.role) onSetRole(value as OrgRole);
+                if (value === 'admin') { if (m.role !== 'admin') onSetRole('admin'); return; }
+                if (value === 'member') {
+                  if (m.role === 'admin') onSetRole('member');
+                  else roleBadges.forEach((held) => onToggleCustomRole?.(held.id, held));
+                  return;
+                }
+                if (value !== roleBadges[0]?.id) onToggleCustomRole?.(value, undefined);
               }}
             >
               <DropdownMenuRadioItem value="admin">{t('roles.admin')}</DropdownMenuRadioItem>
               <DropdownMenuRadioItem value="member">{t('roles.member')}</DropdownMenuRadioItem>
+              {/* Jamais sur un admin, la base le refuse (mig. 219) : le repasser Membre d'abord. */}
+              {rights.canAssignRole && roleOptions.map((r) => (
+                <DropdownMenuRadioItem key={r.id} value={r.id}>
+                  <span className="w-2 h-2 mr-2 rounded-full shrink-0" style={{ backgroundColor: r.color }} aria-hidden="true" />
+                  <span className="truncate">{r.name}</span>
+                </DropdownMenuRadioItem>
+              ))}
             </DropdownMenuRadioGroup>
-            {/* Rôles personnalisés : cocher attribue (sans limite), décocher retire.
-                Jamais sur un admin, la base le refuse (mig. 219). */}
-            {rights.canAssignRole && onToggleCustomRole && roleOptions.length > 0 && (
-              <>
-                <DropdownMenuSeparator />
-                {roleOptions.map((r) => {
-                  const held = roleBadges.find((b) => b.id === r.id);
-                  return (
-                    <DropdownMenuCheckboxItem
-                      key={r.id}
-                      checked={!!held}
-                      onCheckedChange={() => onToggleCustomRole(r.id, held)}
-                    >
-                      <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: r.color }} aria-hidden="true" />
-                      <span className="truncate">{r.name}</span>
-                    </DropdownMenuCheckboxItem>
-                  );
-                })}
-              </>
-            )}
             {rights.canEditPermissions && (
               <>
                 <DropdownMenuSeparator />
