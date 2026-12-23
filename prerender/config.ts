@@ -67,5 +67,5 @@ export const CONTENT_LASTMOD = {
   '/': '2026-08-17',
   '/guide': '2026-10-12',
   '/a-propos': '2026-08-03',
-  '/entreprise-presentation': '2026-10-02',
+  '/entreprise-presentation': '2026-12-23',
 } as const;
