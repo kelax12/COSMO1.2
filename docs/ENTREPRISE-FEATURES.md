@@ -7,7 +7,8 @@
 - Créer une organisation en quelques clics, gratuite jusqu'à 5 membres, sans carte bancaire.
 - Démo entreprise complète, ouverte sans inscription (organisation fictive « Nova Studio »).
 - Guide entreprise toujours disponible (bouton flottant) : catalogue d'actions (créer un projet, modifier un rôle…), avec un curseur qui fait la démonstration à l'écran.
-- Application en français et en anglais, sur ordinateur et sur mobile.
+- Application en français, en anglais et en croate, sur ordinateur et sur mobile.
+- Une seule barre de navigation à gauche et un bouton « Créer ».
 
 ## Membres et invitations
 
@@ -26,7 +27,7 @@
 - Autant d'équipes que nécessaire. Une personne peut faire partie de plusieurs équipes.
 - Une page par équipe : responsable, couleur, description, projets, résultats clés, charge de chaque membre.
 - Charge de travail par membre (tâches ouvertes, retards), avec réassignation par glisser-déposer.
-- Événements d'équipe : une réunion planifiée arrive dans l'agenda de chaque membre.
+- Événements d'équipe : une réunion planifiée arrive dans l'agenda de chaque membre, avec recherche d'un créneau libre pour tous.
 - Cloisonnement : deux équipes ne voient pas le travail l'une de l'autre, et cette règle est appliquée par la base de données.
 - Supprimer une équipe oblige à transférer ses projets et ses OKR : rien ne devient visible par toute l'entreprise par accident.
 
@@ -44,19 +45,21 @@
 
 ## Projets
 
-- Vue liste, kanban, planning (timeline) et portefeuille (statut, responsable et avancement de tous les projets).
+- Trois vues : liste, planning (frise, avec les tâches qui retardent la fin) et portefeuille (santé, retards, prochaine échéance, date de fin, responsable et avancement de tous les projets).
 - Audience au choix : une équipe ou toute l'entreprise. Un changement d'audience est confirmé à l'écran avec le nom de la nouvelle audience.
 - Membres d'un projet et rôles par projet.
-- Dépendances entre projets : le portefeuille affiche « bloqué par ».
-- Santé d'un projet (en bonne voie, à risque…).
-- Chat de projet.
+- Dépendances entre projets : un projet peut en attendre un autre.
+- Santé d'un projet : dans les temps, à risque, en difficulté.
+- Conversation de projet : un fil par projet.
 - Suivre un projet pour en recevoir les nouvelles.
 - Archivage (réversible).
 - Catégories d'entreprise hiérarchiques (sous-catégories).
 
 ## Tâches
 
-- Toutes les tâches d'équipe de son périmètre réunies dans un seul tableau.
+- Toutes les tâches d'équipe de son périmètre au même endroit, rangées par échéance, retards en tête ; vue Liste ou Tableau (une colonne par statut ou par personne).
+- Filtres Toutes, Mes tâches et En retard, puis par personne et par équipe.
+- Santé d'une tâche : dans les temps, à risque, en difficulté.
 - Cinq statuts : à faire, en cours, en relecture, bloquée, terminée.
 - Validation : une tâche en relecture est validée ou renvoyée d'un clic, avec un validateur désigné.
 - Plusieurs assignés par tâche, sous-tâches assignées chacune à quelqu'un.
@@ -80,9 +83,9 @@
 
 ## Pilotage et statistiques
 
-- Aperçu : page d'accueil faite de widgets que chacun dispose à sa façon (mes tâches, échéances, revues à faire, activité de l'équipe…).
+- Aperçu : en tête, « À décider » (tâches à valider ou à refuser, mentions, demandes d'adhésion), traité sans quitter l'écran ; en dessous, des widgets que chacun dispose à sa façon (mes tâches, projets, échéances, activité de l'équipe…).
 - Page d'équipe : tâches ouvertes, retards et charge de chaque membre.
-- Rapports d'activité calculés chaque nuit : tâches terminées, projets et OKR qui ont avancé, événements tenus, détail par personne. Par jour, semaine ou mois. Exportables en PDF.
+- Rapports d'activité calculés chaque nuit : tâches terminées, projets et OKR qui ont avancé, événements tenus, détail par personne, et ce qui bloque (tâches bloquées ou en attente de validation, avec leur ancienneté). Par jour, semaine, mois ou période libre. Exportables en PDF.
 - Fil d'activité de l'équipe.
 - Recherche globale (Ctrl K) : projets, tâches, objectifs, personnes, en ne montrant que ce que l'on a le droit de voir.
 
