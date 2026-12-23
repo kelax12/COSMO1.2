@@ -103,10 +103,30 @@ const HABIT_WEEK_CELL = '.grid.grid-cols-7 > div > button';
 // exportes, jamais importes). Rien a mesurer ; s ils reviennent, ils
 // reviennent avec leur `TAP_AREA_44_Y`.
 const DOIT_ETRE_MESURE: Record<string, RegExp[]> = {
-  '/entreprise': [/^Valider « /, /^Renvoyer « /],
+  // « À décider » : sur téléphone, une décision à la fois. La revue à valider
+  // s'atteint par « Suivant » (cf. `jusquaLaRevue`).
+  '/entreprise': [/^Valider « /, /^Refuser « /],
   '/entreprise/tasks': [/^Filtres$/],
 };
 // ═══════════════════════════════════════════════════════════════════
+
+/**
+ * « À décider » montre UNE décision par écran sur téléphone : on mesure la
+ * première (débloquer, réassigner, reporter), puis on pagine jusqu'à la revue
+ * à valider. Rend les commandes trop petites vues en chemin.
+ */
+async function jusquaLaRevue(page: Page): Promise<UnderTarget[]> {
+  const bloc = page.locator('[data-guide-id="apercu-decisions"]');
+  const valider = bloc.getByRole('button', { name: /^Valider « / });
+  const suivant = bloc.getByRole('button', { name: 'Suivant' });
+  await expect(suivant).toBeVisible({ timeout: 15_000 });
+  const under: UnderTarget[] = [];
+  while (!(await valider.isVisible()) && (await suivant.isEnabled())) {
+    under.push(...(await commandsUnderTarget(page, TARGET, HABIT_WEEK_CELL)));
+    await suivant.click();
+  }
+  return under;
+}
 
 interface UnderTarget {
   w: number;
@@ -450,6 +470,8 @@ test.describe('C-57 — cibles tactiles (WCAG 2.5.5)', () => {
       await demoPage.waitForLoadState('networkidle');
       await demoPage.waitForTimeout(1500);
 
+      const enChemin = route === '/entreprise' ? await jusquaLaRevue(demoPage) : [];
+
       // Une liste vide ne prouve rien si la commande deja tombee sous 44 px
       // n est pas RENDUE au moment de la mesure. On attend donc qu elle soit
       // la avant de mesurer : si elle disparait (donnees de demo, modele
@@ -461,7 +483,7 @@ test.describe('C-57 — cibles tactiles (WCAG 2.5.5)', () => {
         ).toBeVisible({ timeout: 15_000 });
       }
 
-      const under = await commandsUnderTarget(demoPage, TARGET, HABIT_WEEK_CELL);
+      const under = [...enChemin, ...(await commandsUnderTarget(demoPage, TARGET, HABIT_WEEK_CELL))];
       expect(
         under.map((u) => `${u.w}x${u.h} « ${u.name} » ${u.html}`),
         'La zone tactile doit faire 44 px dans les DEUX dimensions. L ICONE, '
