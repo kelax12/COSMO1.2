@@ -201,16 +201,28 @@ describe('createRole / updateRole / deleteRole', () => {
 });
 
 describe('assignRole / revokeAssignment', () => {
-  it('assignRole : upsert sur (role_id, user_id), repart de maintenant, sans granted_by', async () => {
+  const RPC = 'set_org_member_role';
+  const missing = { error: { message: 'absente', code: 'PGRST202' } };
+  const tableCalls = () => supabaseMock.queries.flatMap((q) => q.calls);
+
+  it('assignRole : remplace par la RPC, sans écriture directe', async () => {
+    await repo.assignRole({ orgId: 'org1', roleId: 'r1', userId: 'u2', endsAt: null });
+    expect(supabaseMock.rpcCalls).toEqual([{ fn: RPC, args: { p_org: 'org1', p_role: 'r1', p_user: 'u2', p_ends_at: null } }]);
+    expect(tableCalls()).toEqual([]);
+  });
+
+  it('assignRole : un refus de la RPC ne déclenche aucun repli', async () => {
+    supabaseMock.queueRpc(RPC, { error: DB_ERROR });
+    await expect(repo.assignRole({ orgId: 'org1', roleId: 'r1', userId: 'u2', endsAt: null })).rejects.toMatchObject({ code: '42501' });
+    expect(tableCalls()).toEqual([]);
+  });
+
+  it('assignRole : sans la RPC, pose le nouveau rôle puis retire les autres', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(NOW));
+    supabaseMock.queueRpc(RPC, missing);
     await repo.assignRole({ orgId: 'org1', roleId: 'r1', userId: 'u2', endsAt: '2026-11-01T00:00:00Z' });
-    expect(supabaseMock.queries.flatMap((q) => q.calls)).toEqual([
-      // Un seul rôle par personne : les autres partent avant.
-      { method: 'delete', args: [] },
-      { method: 'eq', args: ['org_id', 'org1'] },
-      { method: 'eq', args: ['user_id', 'u2'] },
-      { method: 'neq', args: ['role_id', 'r1'] },
+    expect(tableCalls()).toEqual([
       {
         method: 'upsert',
         args: [
@@ -218,13 +230,18 @@ describe('assignRole / revokeAssignment', () => {
           { onConflict: 'role_id,user_id' },
         ],
       },
+      { method: 'delete', args: [] },
+      { method: 'eq', args: ['org_id', 'org1'] },
+      { method: 'eq', args: ['user_id', 'u2'] },
+      { method: 'neq', args: ['role_id', 'r1'] },
     ]);
   });
 
-  it('assignRole : endsAt null (sans limite) transmis tel quel', async () => {
-    await repo.assignRole({ orgId: 'org1', roleId: 'r1', userId: 'u2', endsAt: null });
-    const row = supabaseMock.queries.flatMap((q) => q.calls).find((c) => c.method === 'upsert')!.args[0] as Record<string, unknown>;
-    expect(row.ends_at).toBeNull();
+  it('assignRole : sans la RPC, un échec d’écriture ne retire rien', async () => {
+    supabaseMock.queueRpc(RPC, missing);
+    supabaseMock.queueTable('org_member_roles', { error: DB_ERROR });
+    await expect(repo.assignRole({ orgId: 'o', roleId: 'r', userId: 'u', endsAt: null })).rejects.toMatchObject({ code: '42501' });
+    expect(tableCalls().map((c) => c.method)).toEqual(['upsert']);
   });
 
   it('revokeAssignment : delete filtré sur id', async () => {
@@ -236,7 +253,7 @@ describe('assignRole / revokeAssignment', () => {
   });
 
   it('erreurs normalisées', async () => {
-    supabaseMock.queueTable('org_member_roles', { error: { message: 'admin', code: 'P0001' } });
+    supabaseMock.queueRpc(RPC, { error: { message: 'admin', code: 'P0001' } });
     await expect(repo.assignRole({ orgId: 'o', roleId: 'r', userId: 'u', endsAt: null })).rejects.toBeInstanceOf(Error);
     supabaseMock.queueTable('org_member_roles', { error: DB_ERROR });
     await expect(repo.revokeAssignment('a1')).rejects.toMatchObject({ code: '42501' });
