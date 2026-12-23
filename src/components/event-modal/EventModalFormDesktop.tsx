@@ -10,7 +10,8 @@ import { Button } from '@/components/ui/button';
 import { DateCalendarPanel } from '@/components/ui/date-picker';
 import TaskProperty, { TaskChoices } from '@/components/organization/TaskProperty';
 import { SHEET_GRID, SHEET_SIDE, SheetDescriptionField, SheetTitleField } from '@/components/sheet-fields';
-import EventModalDesktopCategoryPicker from './EventModalDesktopCategoryPicker';
+import CategoryProperty from '@/components/category/CategoryProperty';
+import { NO_CATEGORY_COLOR } from '@/lib/category-colors';
 import type { EventRecurrence } from '@/modules/events';
 import { DAY_LABEL_KEYS, formatEventDuration } from './helpers';
 import type { EventModalFormBodyProps } from './event-modal-form.types';
@@ -144,15 +145,14 @@ const EventModalFormDesktop: React.FC<EventModalFormBodyProps> = ({
                 </button>
               )}
 
-              <div className="py-3 md:pb-0">
-                <EventModalDesktopCategoryPicker
-                  categories={categories}
-                  color={color}
-                  setColor={setColor}
-                  handleFieldChange={handleFieldChange}
-                  setIsColorSettingsOpen={setIsColorSettingsOpen}
-                />
-              </div>
+              <CategoryProperty
+                {...row('category')}
+                value={categories.find((c) => c.color === color)?.id ?? ''}
+                categories={categories}
+                // Un événement porte une COULEUR, pas un identifiant de catégorie.
+                onChange={(id) => handleFieldChange('color', setColor, categories.find((c) => c.id === id)?.color ?? NO_CATEGORY_COLOR)}
+                onAdd={() => setIsColorSettingsOpen(true)}
+              />
             </div>
           </div>
         </div>

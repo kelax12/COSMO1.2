@@ -16,7 +16,7 @@ interface TaskPopupProps {
 
 /** Montée = ouverte. Rien à valider : chaque choix est déjà dans le brouillon de la fiche. */
 const TaskPopup = ({ title, onClose, size = 'list', children }: TaskPopupProps) => {
-  const { t } = useT('org');
+  const { t } = useT('common');
   const titleId = useId();
   // C-53 : seule la surface du dessus réagit à Échap, et le focus revient au déclencheur.
   const { ref, dialogProps } = useModalA11y<HTMLDivElement>({ open: true, onClose, labelledBy: titleId });
@@ -37,7 +37,7 @@ const TaskPopup = ({ title, onClose, size = 'list', children }: TaskPopupProps) 
           <button
             type="button"
             onClick={onClose}
-            aria-label={t('common.close')}
+            aria-label={t('actions.close')}
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[rgb(var(--color-text-muted))] hover:bg-[rgb(var(--color-hover))]"
           >
             <X size={18} aria-hidden="true" />

@@ -2,7 +2,7 @@
 // à gauche ce qu'on écrit, à droite ce qui règle, le rare dans « Plus de détails ».
 // La modification garde ses onglets (`TaskModalDesktopBody`).
 import { Suspense, useState } from 'react';
-import { AlertCircle, ChevronRight, Loader2, X } from 'lucide-react';
+import { AlertCircle, Bookmark, ChevronRight, Loader2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DateCalendarPanel } from '@/components/ui/date-picker';
 import TaskProperty, { TaskChoices } from '@/components/organization/TaskProperty';
@@ -11,10 +11,11 @@ import { formatDate } from '@/i18n/format';
 import { deadlineLocalDate } from '@/lib/deadline';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import { useT } from '@/i18n/useT';
-import CategoryField from './CategoryField';
-import SubtaskChecklist from './SubtaskChecklist';
-import { CreateDependenciesField, CreateStateFields } from './CreateTaskPendingFields';
-import { BookmarkToggle, DurationField } from './DesktopDetailsFields';
+import CategoryProperty from '@/components/category/CategoryProperty';
+import ColorSettingsModal from '@/components/ColorSettingsModal';
+import { DraftBlockedBy, DraftSubtasks } from './CreateTaskDraftFields';
+import { CreateStateFields } from './CreateTaskPendingFields';
+import { DurationField } from './DesktopDetailsFields';
 import type { DesktopBodyProps } from './TaskModalDesktopBody';
 
 const DesktopCollaboratorsStep = lazyWithRetry(() => import('./DesktopCollaboratorsStep'));
@@ -38,6 +39,7 @@ function CreateTaskProperties(p: CreateTaskSheetProps) {
   const row = (id: string) => ({ open: openRow === id, onToggle: () => setOpenRow(openRow === id ? null : id) });
   const empty = <span className="font-normal text-[rgb(var(--color-text-muted))]">{t('fields.choose')}</span>;
   const date = formData.deadline ? deadlineLocalDate(formData.deadline) : null;
+  const [addingCategory, setAddingCategory] = useState(false);
   const priorityLabel = (n: (typeof PRIORITIES)[number]) => t(`fields.priority${n}`);
 
   return (
@@ -78,23 +80,27 @@ function CreateTaskProperties(p: CreateTaskSheetProps) {
         {() => <div className="p-2 [&_label]:sr-only"><DurationField {...p} /></div>}
       </TaskProperty>
 
-      <div className="pt-3">
-        <CategoryField
-          value={formData.category}
-          onChange={(id) => handleInputChange('category', id)}
-          categories={p.categories}
-          colorOptions={p.listColorOptions}
-          createCategory={(input, options) => p.createCategoryMutation.mutate(input, options)}
-          isCreating={p.createCategoryMutation.isPending}
-          error={p.errors.category}
-          shaking={p.dInvalid('category')}
-          fromOkr={!!p.okrFields.category}
-        />
-      </div>
+      <CategoryProperty
+        {...row('category')}
+        value={formData.category}
+        categories={p.categories}
+        onChange={(id) => handleInputChange('category', id)}
+        onAdd={() => setAddingCategory(true)}
+      />
+      {p.errors.category && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{p.errors.category}</p>}
 
-      <div className="py-3 md:pb-0">
-        <BookmarkToggle bookmarked={formData.bookmarked} onToggle={() => handleInputChange('bookmarked', !formData.bookmarked)} />
+      <div className="pt-2">
+        <button
+          type="button"
+          onClick={() => handleInputChange('bookmarked', !formData.bookmarked)}
+          aria-label={formData.bookmarked ? t('form.bookmarkRemove') : t('form.bookmarkAdd')}
+          aria-pressed={formData.bookmarked}
+          className="-ml-2 flex h-11 w-11 items-center justify-center rounded-lg hover:bg-[rgb(var(--color-hover))]"
+        >
+          <Bookmark size={20} aria-hidden="true" className={formData.bookmarked ? 'text-yellow-500' : 'text-[rgb(var(--color-text-muted))]'} fill={formData.bookmarked ? 'currentColor' : 'none'} />
+        </button>
       </div>
+      <ColorSettingsModal isOpen={addingCategory} onClose={() => setAddingCategory(false)} />
     </div>
   );
 }
@@ -118,6 +124,7 @@ function CreateTaskMore(p: CreateTaskSheetProps) {
       </button>
       {open && (
         <div className="space-y-5 pt-2">
+          <DraftSubtasks value={p.formData.subtasks ?? []} onChange={(subtasks) => { p.setFormData((prev) => ({ ...prev, subtasks })); p.setHasChanges(true); }} />
           <CreateStateFields form={p.formData} setForm={p.setFormData} setHasChanges={p.setHasChanges} />
           {lists.length > 0 && (
             <div role="group" aria-label={t('fields.addToList')} className="flex flex-wrap gap-1.5">
@@ -140,7 +147,7 @@ function CreateTaskMore(p: CreateTaskSheetProps) {
               })}
             </div>
           )}
-          <CreateDependenciesField form={p.formData} setForm={p.setFormData} setHasChanges={p.setHasChanges} />
+          <DraftBlockedBy value={p.formData.blockedByIds ?? []} onChange={(blockedByIds) => { p.setFormData((prev) => ({ ...prev, blockedByIds })); p.setHasChanges(true); }} />
           <Suspense fallback={null}><DesktopCollaboratorsStep {...p} /></Suspense>
         </div>
       )}
@@ -198,7 +205,6 @@ const CreateTaskSheet = (p: CreateTaskSheetProps) => {
             onChange={(v) => handleInputChange('description', v)}
             placeholder={t('fields.descriptionPlaceholder')}
           />
-          <SubtaskChecklist value={formData.subtasks ?? []} onChange={(subtasks) => p.setFormData((prev) => ({ ...prev, subtasks }))} />
           <CreateTaskMore {...p} />
         </div>
         <div className={SHEET_SIDE}>

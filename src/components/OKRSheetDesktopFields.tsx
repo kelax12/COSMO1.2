@@ -1,7 +1,7 @@
 // Partie gauche de l'objectif perso sur grand écran, au style de la fiche de
 // tâche : titre et description sans cadre, puis des lignes « libellé, valeur ».
-import AddCategoryButton from './AddCategoryButton';
-import CategoryTreeSelect from '@/components/category/CategoryTreeSelect';
+import { useState } from 'react';
+import CategoryProperty from '@/components/category/CategoryProperty';
 import TaskProperty from '@/components/organization/TaskProperty';
 import { SheetDescriptionField, SheetTitleField } from '@/components/sheet-fields';
 import { DateCalendarPanel } from '@/components/ui/date-picker';
@@ -30,6 +30,7 @@ const OKRSheetDesktopFields = ({
   endDate, onEndDate, dateOpen, onToggleDate,
 }: OKRSheetDesktopFieldsProps) => {
   const { t } = useT('okr');
+  const [categoryOpen, setCategoryOpen] = useState(false);
   return (
     <>
       <div data-guide-id="perso-okr-form-title">
@@ -51,14 +52,14 @@ const OKRSheetDesktopFields = ({
             </div>
           )}
         </TaskProperty>
-        <div className="pt-2">
-          <div className="mb-2 flex items-center justify-between">
-            <span className="text-label text-[rgb(var(--color-text-muted))]">{t('modal.category')}</span>
-            {/* Créer une catégorie sans quitter le modal (pattern unifié). */}
-            <AddCategoryButton onClick={onAddCategory} />
-          </div>
-          <CategoryTreeSelect value={category} onChange={onCategory} categories={categories} />
-        </div>
+        <CategoryProperty
+          value={category}
+          categories={categories}
+          onChange={onCategory}
+          onAdd={onAddCategory}
+          open={categoryOpen}
+          onToggle={() => setCategoryOpen((v) => !v)}
+        />
       </div>
     </>
   );

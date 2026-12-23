@@ -1,0 +1,150 @@
+// Sous-tâches et dépendances d'une tâche perso pas encore créée, au format de la
+// fiche d'équipe : le titre de section et son action, puis les lignes.
+import { useState } from 'react';
+import { Check, Plus, Search, Trash2, X } from 'lucide-react';
+import TaskDetailRow from '@/components/organization/TaskDetailRow';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { useTasks, type Subtask } from '@/modules/tasks';
+import { useT } from '@/i18n/useT';
+
+const MAX_SUBTASKS = 50;
+const ADD = 'inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2.5 text-label font-semibold text-[rgb(var(--color-accent))] hover:bg-[rgb(var(--color-hover))] md:min-h-9';
+
+export const DraftSubtasks = ({ value, onChange }: { value: Subtask[]; onChange: (next: Subtask[]) => void }) => {
+  const { t } = useT('tasks');
+  const [draft, setDraft] = useState('');
+  const [adding, setAdding] = useState(false);
+  const add = () => {
+    const name = draft.trim();
+    if (!name || value.length >= MAX_SUBTASKS) return;
+    onChange([...value, { id: crypto.randomUUID(), name, completed: false }]);
+    setDraft('');
+  };
+  return (
+    <section>
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="text-sm font-semibold text-[rgb(var(--color-text-primary))]">{t('subtasks.label')}</h3>
+        <button type="button" onClick={() => setAdding(true)} className={ADD}>
+          <Plus size={14} aria-hidden="true" /> {t('subtasks.add')}
+        </button>
+      </div>
+      {value.length > 0 && (
+        <ul>
+          {value.map((sub) => (
+            <li key={sub.id} className="group flex items-center rounded-lg hover:bg-[rgb(var(--color-hover))]">
+              <span className="min-w-0 flex-1 break-words py-1.5 text-sm text-[rgb(var(--color-text-primary))]">{sub.name}</span>
+              <button
+                type="button"
+                onClick={() => onChange(value.filter((s) => s.id !== sub.id))}
+                aria-label={t('subtasks.delete', { name: sub.name })}
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[rgb(var(--color-text-muted))] hover:text-red-500 focus-visible:opacity-100 md:h-9 md:w-9 md:opacity-0 md:group-hover:opacity-100"
+              >
+                <Trash2 size={14} aria-hidden="true" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {adding && (
+        <input
+          type="text"
+          autoFocus
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
+            e.preventDefault();
+            add();
+          }}
+          onBlur={() => { add(); setAdding(false); }}
+          placeholder={t('subtasks.placeholder')}
+          aria-label={t('subtasks.add')}
+          maxLength={200}
+          className="h-11 w-full bg-[rgb(var(--color-surface))] px-3 text-sm text-[rgb(var(--color-text-primary))] md:h-10"
+        />
+      )}
+    </section>
+  );
+};
+
+export const DraftBlockedBy = ({ value, onChange }: { value: string[]; onChange: (next: string[]) => void }) => {
+  const { t } = useT('tasks');
+  const { t: tCommon } = useT('common');
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const { data: allTasks = [] } = useTasks();
+  // Mes tâches seulement : une arête entre deux comptes est refusée (mig. 137).
+  const own = allTasks.filter((x) => !x.sharedBy);
+  const selected = own.filter((x) => value.includes(x.id));
+  const q = query.trim().toLowerCase();
+  const shown = own
+    .filter((x) => (!x.completed || value.includes(x.id)) && (!q || x.name.toLowerCase().includes(q)))
+    .slice(0, 50);
+
+  return (
+    <section aria-label={t('dependencies.blockedBy')}>
+      <TaskDetailRow label={t('dependencies.blockedBy')}>
+        {selected.map((x) => (
+          <span key={x.id} className="inline-flex min-w-0 max-w-full items-center">
+            <span className="truncate text-sm font-medium text-[rgb(var(--color-text-primary))]">{x.name}</span>
+            <button
+              type="button"
+              onClick={() => onChange(value.filter((id) => id !== x.id))}
+              aria-label={`${t('dependencies.remove')} : ${x.name}`}
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-[rgb(var(--color-text-muted))] hover:text-red-500 md:h-7 md:w-7"
+            >
+              <X size={14} aria-hidden="true" />
+            </button>
+          </span>
+        ))}
+        <button type="button" onClick={() => { setOpen(true); setQuery(''); }} className="inline-flex min-h-11 items-center gap-1 text-label font-semibold text-[rgb(var(--color-accent))] hover:underline md:min-h-9">
+          <Plus size={14} aria-hidden="true" /> {tCommon('actions.add')}
+        </button>
+      </TaskDetailRow>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent overlayClassName="backdrop-blur-none" className="flex max-h-[80dvh] flex-col gap-2 overflow-hidden sm:max-w-[26rem]">
+          <DialogHeader>
+            <DialogTitle className="text-sm font-semibold">{t('dependencies.blockedBy')}</DialogTitle>
+          </DialogHeader>
+          <label className="relative block shrink-0">
+            <span className="sr-only">{t('dependencies.searchPlaceholder')}</span>
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[rgb(var(--color-text-muted))]" aria-hidden="true" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}
+              placeholder={t('dependencies.searchPlaceholder')}
+              className="h-10 w-full rounded-xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] pl-9 pr-3 text-sm text-[rgb(var(--color-text-primary))]"
+            />
+          </label>
+          {shown.length === 0 ? (
+            <p className="py-4 text-center text-xs text-[rgb(var(--color-text-muted))]">{own.length === 0 ? t('dependencies.noCandidate') : t('dependencies.noMatch')}</p>
+          ) : (
+            <ul className="min-h-0 overflow-y-auto">
+              {shown.map((x) => {
+                const on = value.includes(x.id);
+                return (
+                  <li key={x.id}>
+                    <button
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => onChange(on ? value.filter((id) => id !== x.id) : [...value, x.id])}
+                      className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left hover:bg-[rgb(var(--color-hover))]"
+                    >
+                      <span className="min-w-0 flex-1 truncate text-sm text-[rgb(var(--color-text-primary))]">{x.name}</span>
+                      <span aria-hidden="true" className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border ${on ? 'border-[rgb(var(--color-accent-solid))] bg-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-accent-solid-foreground))]' : 'border-[rgb(var(--color-border))]'}`}>
+                        {on && <Check size={13} />}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </DialogContent>
+      </Dialog>
+    </section>
+  );
+};
