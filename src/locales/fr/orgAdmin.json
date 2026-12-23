@@ -578,7 +578,7 @@
     "pendingInvites_other": "{{count}} invitations en attente",
     "pendingInvitesManage": "Gérer",
     "event": {
-      "open": "Événement d'équipe",
+      "open": "Créer un événement d'équipe",
       "title": "Créer un événement d'équipe",
       "help": "L'événement est ajouté à l'agenda de chaque participant. Choisissez un créneau commun ou fixez l'heure vous-même.",
       "name": "Titre",

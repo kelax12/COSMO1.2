@@ -148,10 +148,10 @@ export const MemberHistoryBody = ({ orgId, member }: { orgId: string; member: Or
   const fields = FIELD_ORDER.filter((f) => mine.some((a) => a.field === f));
   const shown = filter ? mine.filter((a) => a.field === filter) : mine;
   const chip = (active: boolean) =>
-    `px-3 py-1 rounded-full text-xs font-semibold border-2 transition-colors ${
+    `px-3 py-1 rounded-full text-xs font-semibold border transition-colors ${
       active
         ? 'border-transparent bg-[rgb(var(--color-accent)/0.12)] text-[rgb(var(--color-accent))]'
-        : 'border-[rgb(var(--color-chip-outline))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))]'
+        : 'border-[rgb(var(--color-border))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))]'
     }`;
 
   // Grand format (maquette B) : journal filtrable par champ, en tableau.

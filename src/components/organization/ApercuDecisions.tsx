@@ -15,6 +15,7 @@ import { useT } from '@/i18n/useT';
 import { DECISIONS_PREVIEW } from './apercu-decisions';
 import { BUTTON, SECONDARY } from './apercu-decisions.styles';
 import WeeklyReviewEntry from './WeeklyReviewEntry';
+import { WEEKLY_REVIEW_ENABLED } from './weekly-review.links';
 import ApercuDecisionRow, { type DecisionApi, type DecisionPanel } from './ApercuDecisionRow';
 import { restoreDecision, settleDecision, useApercuDecisions } from './apercu-decisions.hooks';
 import { useDecisionsHeadline } from './apercu-headline';
@@ -39,7 +40,7 @@ const ApercuDecisions = ({ orgId, currentUserId, members, onOpenTask }: Props) =
   const { t } = useT('orgAdmin');
   const me = currentUserId ?? '';
   // La revue reste à l'administrateur (mig. 229).
-  const reviewEntry = members.some((m) => m.userId === me && m.role === 'admin')
+  const reviewEntry = WEEKLY_REVIEW_ENABLED && members.some((m) => m.userId === me && m.role === 'admin')
     && <WeeklyReviewEntry orgId={orgId} userId={me} />;
   const { items, count, isLoading } = useApercuDecisions(orgId, currentUserId);
   const { headline, today } = useDecisionsHeadline(count, isLoading);

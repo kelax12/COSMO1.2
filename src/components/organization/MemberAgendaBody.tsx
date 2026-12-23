@@ -289,10 +289,10 @@ export const MemberAgendaBody = ({ member, onlyTaskId }: MemberAgendaBodyProps) 
         <button
           type="button"
           onClick={() => setShowTasks((v) => !v)}
-          className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium border-2 shadow-sm transition-all shrink-0"
+          className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium border shadow-sm transition-all shrink-0"
           style={{
             backgroundColor: showTasks ? 'rgb(var(--color-accent-solid))' : 'rgb(var(--color-chip-bg))',
-            borderColor: showTasks ? 'rgb(var(--color-accent-solid))' : 'rgb(var(--color-chip-outline))',
+            borderColor: showTasks ? 'rgb(var(--color-accent-solid))' : 'rgb(var(--color-chip-border))',
             color: showTasks ? 'rgb(var(--color-accent-solid-foreground))' : 'rgb(var(--color-text-primary))',
           }}
         >

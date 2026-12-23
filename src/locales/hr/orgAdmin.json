@@ -578,7 +578,7 @@
     "pendingInvites_other": "{{count}} pozivnica na čekanju",
     "pendingInvitesManage": "Upravljaj",
     "event": {
-      "open": "Timski događaj",
+      "open": "Izradite timski događaj",
       "title": "Izradite timski događaj",
       "help": "Događaj se dodaje u kalendar svakog sudionika. Odaberite zajednički termin ili sami postavite vrijeme.",
       "name": "Naslov",

@@ -37,10 +37,10 @@ interface FilterPresetsProps {
 }
 
 /** Pastilles de `TaskQuickFilters` (page Tâches perso, docs/MOBILE.md § Chips
- *  de filtre) : pilule pleine cernée de 2 px, accent plein quand active. */
-const CHIP = '!rounded-full !border-2 !border-[rgb(var(--color-chip-outline))] !bg-[rgb(var(--color-chip-bg))] !text-[rgb(var(--color-text-secondary))] hover:!bg-[rgb(var(--color-hover))] shrink-0';
+ *  de filtre) : pilule pleine cernée de 1 px, accent plein quand active. */
+const CHIP = '!rounded-full !border !border-[rgb(var(--color-chip-outline))] !bg-[rgb(var(--color-chip-bg))] !text-[rgb(var(--color-text-secondary))] hover:!bg-[rgb(var(--color-hover))] shrink-0';
 const ACTIF =
-  '!rounded-full !bg-[rgb(var(--color-accent-solid))] hover:!bg-[rgb(var(--color-accent-solid-hover))] !text-[rgb(var(--color-accent-solid-foreground))] !border-2 !border-[rgb(var(--color-accent-solid))]';
+  '!rounded-full !bg-[rgb(var(--color-accent-solid))] hover:!bg-[rgb(var(--color-accent-solid-hover))] !text-[rgb(var(--color-accent-solid-foreground))] !border !border-[rgb(var(--color-accent-solid))]';
 
 /** État nu : ce que chaque preset patch au-dessus. Le regroupement (`group`) est un
  *  choix d'affichage, il survit au changement de preset. */
