@@ -2,31 +2,29 @@
 // EventModalFormDesktop — corps desktop de EventModal
 // ═══════════════════════════════════════════════════════════════════
 // Extrait verbatim de EventModalForm (branche desktop), piloté par props.
-import React from 'react';
-import { motion } from 'framer-motion';
-import { X, Clock, CalendarIcon } from 'lucide-react';
+import React, { useState } from 'react';
+import { X } from 'lucide-react';
 import { format } from 'date-fns';
 import { getDateLocale } from '@/i18n/format';
 import { Button } from '@/components/ui/button';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Calendar } from '@/components/ui/calendar';
-import DescriptionField from '@/components/DescriptionField';
+import { DateCalendarPanel } from '@/components/ui/date-picker';
+import TaskProperty, { TaskChoices } from '@/components/organization/TaskProperty';
+import { SHEET_GRID, SHEET_SIDE, SheetDescriptionField, SheetTitleField } from '@/components/sheet-fields';
 import EventModalDesktopCategoryPicker from './EventModalDesktopCategoryPicker';
-import MenuSelect from '@/components/organization/MenuSelect';
 import type { EventRecurrence } from '@/modules/events';
 import { DAY_LABEL_KEYS, formatEventDuration } from './helpers';
 import type { EventModalFormBodyProps } from './event-modal-form.types';
 import { useT } from '@/i18n/useT';
 
 const EventModalFormDesktop: React.FC<EventModalFormBodyProps> = ({
-  mode, onClose, handleBarWidth,
+  mode, onClose,
   title, setTitle, startDate, setStartDate, startTime, setStartTime,
   endDate, setEndDate, endTime, setEndTime, notes, setNotes, color, setColor,
   recurrence, setRecurrence, recurrenceDays, setShowDaysModal,
-  showDescription, setShowDescription, setIsColorSettingsOpen,
-  prefilledFields, categories, lockedSet, register, isInvalid,
+  setIsColorSettingsOpen,
+  categories, lockedSet, register, isInvalid,
   handleFieldChange, handleSubmit, handleDelete, handleDuplicate,
-  getHeaderTitle, getSubmitButtonText, isPrefilledMode,
+  getHeaderTitle, getSubmitButtonText,
 }) => {
   const { t } = useT('eventModal');
   const { t: tCommon } = useT('common');
@@ -36,396 +34,144 @@ const EventModalFormDesktop: React.FC<EventModalFormBodyProps> = ({
     ? null
     : duration.kind === 'invalid' ? t('endBeforeStart') : duration.text;
 
+  const [openRow, setOpenRow] = useState<string | null>(null);
+  const row = (id: string) => ({ open: openRow === id, onToggle: () => setOpenRow(openRow === id ? null : id) });
+  const date = startDate ? new Date(startDate + 'T12:00:00') : null;
+  const recurrenceLabel = {
+    none: t('form.recurrenceNone'), daily: t('form.recurrenceDaily'), weekly: t('form.recurrenceWeekly'), custom: t('form.recurrenceCustom'),
+  } as Record<EventRecurrence, string>;
+
+  const timeRow = (name: 'startTime' | 'endTime', label: string, value: string, setter: typeof setStartTime) => (
+    <div ref={register(name)} className="flex items-center justify-between gap-3 border-b border-[rgb(var(--color-border))] py-1.5 md:border-0">
+      <label htmlFor={`event-${name}`} className="text-label text-[rgb(var(--color-text-muted))]">{label}</label>
+      <input
+        id={`event-${name}`}
+        type="time"
+        value={value}
+        onChange={(e) => handleFieldChange(name, setter, e.target.value)}
+        aria-invalid={isInvalid(name)}
+        className="min-h-9 rounded-lg bg-transparent px-2 text-sm font-medium text-[rgb(var(--color-text-primary))] hover:bg-[rgb(var(--color-hover))] focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))] aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-red-500"
+      />
+    </div>
+  );
+
   return (
     <>
-      {/* Drag handle — reacts to swipe on mobile */}
-      <div className="md:hidden flex justify-center pt-3 pb-2 shrink-0">
-        <motion.div style={{ width: handleBarWidth }} className="h-[5px] rounded-full bg-slate-300/70 dark:bg-slate-500/60" />
-      </div>
-      <div
-        className="flex justify-between items-center px-4 md:px-6 py-[0.420204rem] md:py-[0.560272rem] border-b transition-colors gap-2"
-        style={{ borderColor: "rgb(var(--color-border))", backgroundColor: "rgb(var(--color-surface))" }}
-      >
-        <h2
-          className="text-base md:text-xl font-bold truncate"
-          style={{ color: "rgb(var(--color-text-primary))" }}
-        >
-          {getHeaderTitle()}
-        </h2>
-
+      <div className="flex shrink-0 items-center gap-2 pl-6 pr-3 pt-3">
+        <h2 className="min-w-0 flex-1 truncate text-label text-[rgb(var(--color-text-muted))]">{getHeaderTitle()}</h2>
         <button
           onClick={onClose}
           type="button"
-          aria-label="Fermer"
-          className="min-w-11 min-h-11 flex items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
-          style={{ color: "rgb(var(--color-text-muted))" }}
+          aria-label={tCommon('actions.close')}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[rgb(var(--color-text-muted))] hover:bg-[rgb(var(--color-hover))]"
         >
-          <X size={22} />
+          <X size={20} aria-hidden="true" />
         </button>
       </div>
 
-      <form
-        onSubmit={handleSubmit}
-        data-scroll-area
-        className="p-4 md:p-5 overflow-y-auto h-[calc(100%-64px)] md:h-auto md:max-h-[calc(90vh-64px)]"
-        style={{ backgroundColor: 'rgb(var(--color-background))' }}
-      >
-        <div className="flex flex-col gap-5">
-          <div className="space-y-3">
+      <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+        <div data-scroll-area className={`${SHEET_GRID} md:min-h-[24rem]`}>
+          <div className="space-y-4 px-6 pt-2 pb-4">
             <div ref={register('title')}>
-              <label
-                className="block text-xs font-semibold uppercase tracking-wider mb-2 !whitespace-pre-line"
-                style={{ color: "rgb(var(--color-text-secondary))" }}
-              >
-                {t('title')}
-              </label>
-              <input
-                type="text" aria-label={t('title')}
+              <SheetTitleField
+                id="event-title"
+                label={t('title')}
                 value={title}
-                onChange={(e) =>
-                  handleFieldChange("title", setTitle, e.target.value)
-                }
-                readOnly={lockedSet.has('title')}
-                className={`w-full px-[0.875425rem] py-[0.546516rem] border rounded-lg focus:outline-none focus:ring-2 focus:ring-[rgb(var(--color-accent))] focus:border-[rgb(var(--color-accent))] transition-colors ${
-                  isInvalid('title')
-                    ? 'border-red-400 dark:border-red-500'
-                    : lockedSet.has('title')
-                    ? 'cursor-not-allowed opacity-80 bg-slate-50 dark:bg-slate-800/60 border-[rgb(var(--color-border))]'
-                    : isPrefilledMode && prefilledFields.has("title")
-                    ? "bg-blue-50/50 dark:bg-blue-900/10 border-blue-200 dark:border-blue-800"
-                    : ""
-                }`}
-                  style={{
-                    backgroundColor:
-                      isPrefilledMode && prefilledFields.has("title")
-                        ? undefined
-                        : "rgb(var(--color-surface))",
-                    color: "rgb(var(--color-text-primary))",
-                    borderColor: isInvalid('title')
-                      ? '#ef4444'
-                      : isPrefilledMode && prefilledFields.has("title")
-                        ? undefined
-                        : "rgb(var(--color-border))",
-                  }}
+                onChange={(v) => handleFieldChange('title', setTitle, v)}
                 placeholder={t('titlePlaceholder')}
+                invalid={isInvalid('title')}
+                readOnly={lockedSet.has('title')}
+                autoFocus={mode !== 'edit'}
               />
             </div>
-
-            <div className="space-y-3">
-              {/* Ligne compacte : Date (50%) + Début/Fin (25% chacun) */}
-              <div className="flex gap-3">
-              <div className="w-1/2" ref={register('date')}>
-                <label
-                  className="block text-xs font-semibold uppercase tracking-wider mb-2"
-                  style={{ color: "rgb(var(--color-text-secondary))" }}
-                >
-                  {t('date')}
-                </label>
-                {/* Mobile : input natif système (iOS/Android wheel picker) */}
-                <input
-                  type="date" aria-label={t('date')}
-                  value={startDate}
-                  onChange={(e) => {
-                    handleFieldChange("startDate", setStartDate, e.target.value);
-                    handleFieldChange("endDate", setEndDate, e.target.value);
-                  }}
-                  disabled={lockedSet.has('startDate')}
-                  placeholder={t('datePlaceholder')}
-                  className={`md:hidden w-full px-[0.875425rem] h-[2.407419rem] border rounded-lg text-[0.765997rem] transition-colors ${
-                    lockedSet.has('startDate')
-                      ? 'cursor-not-allowed opacity-80 bg-slate-50 dark:bg-slate-800/60 border-[rgb(var(--color-border))]'
-                      : isPrefilledMode && prefilledFields.has("startDate")
-                      ? "bg-blue-50/50 dark:bg-blue-900/10 border-blue-200 dark:border-blue-800"
-                      : ""
-                  }`}
-                  style={{
-                    color: "rgb(var(--color-text-primary))",
-                    backgroundColor: "rgb(var(--color-surface))",
-                    borderColor: isPrefilledMode && prefilledFields.has("startDate") ? undefined : "rgb(var(--color-border))",
-                  }}
-                />
-                {/* Desktop : calendrier custom */}
-                <div className="hidden md:block">
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <button
-                        type="button"
-                        disabled={lockedSet.has('startDate')}
-                        className={`w-full flex items-center justify-between px-[0.875425rem] py-[0.546516rem] border rounded-lg text-[0.765997rem] transition-colors ${
-                          isInvalid('date')
-                            ? 'border-red-400 dark:border-red-500'
-                            : lockedSet.has('startDate')
-                            ? 'cursor-not-allowed opacity-80 bg-slate-50 dark:bg-slate-800/60 border-[rgb(var(--color-border))]'
-                            : isPrefilledMode && prefilledFields.has("startDate")
-                            ? "bg-blue-50/50 dark:bg-blue-900/10 border-blue-200 dark:border-blue-800"
-                            : ""
-                        }`}
-                        style={{
-                          backgroundColor:
-                            isPrefilledMode && prefilledFields.has("startDate")
-                              ? undefined
-                              : "rgb(var(--color-surface))",
-                          borderColor: isInvalid('date')
-                            ? '#ef4444'
-                            : isPrefilledMode && prefilledFields.has("startDate")
-                              ? undefined
-                              : "rgb(var(--color-border))",
-                          color: startDate
-                            ? "rgb(var(--color-text-primary))"
-                            : "rgb(var(--color-text-muted))",
-                        }}
-                      >
-                        <span>
-                          {startDate
-                            ? format(new Date(startDate + "T12:00:00"), "dd MMMM yyyy", { locale: getDateLocale() })
-                            : "Choisir une date"}
-                        </span>
-                        <CalendarIcon size={16} />
-                      </button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0 z-[100]" align="start" sideOffset={8}>
-                      <Calendar
-                        mode="single"
-                        selected={startDate ? new Date(startDate + "T12:00:00") : undefined}
-                        onSelect={(d) => {
-                          if (!d) return;
-                          const formatted = format(d, "yyyy-MM-dd");
-                          handleFieldChange("startDate", setStartDate, formatted);
-                          handleFieldChange("endDate", setEndDate, formatted);
-                        }}
-                        locale={getDateLocale()}
-                      />
-                    </PopoverContent>
-                  </Popover>
-                </div>
-              </div>
-
-              <div className="w-1/4" ref={register('startTime')}>
-                  <label
-                    className="block text-xs font-semibold uppercase tracking-wider mb-2"
-                    style={{ color: "rgb(var(--color-text-secondary))" }}
-                  >
-                    {t('start')}
-                  </label>
-                  {/* Mobile : input natif direct (pas de wrapper pour éviter conflits touch iOS) */}
-                  <input
-                    type="time" aria-label={t('start')}
-                    value={startTime}
-                    onChange={(e) => handleFieldChange("startTime", setStartTime, e.target.value)}
-                    className="md:hidden w-full px-[0.656569rem] h-[2.407419rem] border rounded-lg text-[0.765997rem]"
-                    style={{
-                      color: "rgb(var(--color-text-primary))",
-                      borderColor: isInvalid('startTime') ? '#ef4444' : "rgb(var(--color-border))",
-                      backgroundColor: "rgb(var(--color-surface))",
-                    }}
-                  />
-                  {/* Desktop : wrapper avec icône */}
-                  <div
-                    className="hidden md:flex time-input-wrapper items-center gap-2 px-[0.656569rem] py-[0.546516rem] border rounded-lg"
-                    style={{ borderColor: isInvalid('startTime') ? '#ef4444' : "rgb(var(--color-border))", backgroundColor: "rgb(var(--color-surface))" }}
-                  >
-                    <Clock size={14} className="shrink-0" style={{ color: "rgb(var(--color-text-muted))" }} />
-                    <input
-                      type="time" aria-label={t('start')}
-                      value={startTime}
-                      onChange={(e) => handleFieldChange("startTime", setStartTime, e.target.value)}
-                      className="flex-1 bg-transparent text-[0.765997rem] outline-none focus:outline-none border-0 ring-0 shadow-none"
-                      style={{ color: "rgb(var(--color-text-primary))", outline: "none" }}
-                    />
-                  </div>
-                </div>
-
-                <div className="w-1/4" ref={register('endTime')}>
-                  <label
-                    className="block text-xs font-semibold uppercase tracking-wider mb-2"
-                    style={{ color: "rgb(var(--color-text-secondary))" }}
-                  >
-                    {t('end')}
-                  </label>
-                  {/* Mobile : input natif direct */}
-                  <input
-                    type="time" aria-label={t('end')}
-                    value={endTime}
-                    onChange={(e) => handleFieldChange("endTime", setEndTime, e.target.value)}
-                    className="md:hidden w-full px-[0.656569rem] h-[2.407419rem] border rounded-lg text-[0.765997rem]"
-                    style={{
-                      color: "rgb(var(--color-text-primary))",
-                      borderColor: isInvalid('endTime') ? '#ef4444' : "rgb(var(--color-border))",
-                      backgroundColor: "rgb(var(--color-surface))",
-                    }}
-                  />
-                  {/* Desktop : wrapper avec icône */}
-                  <div
-                    className="hidden md:flex time-input-wrapper items-center gap-2 px-[0.656569rem] py-[0.546516rem] border rounded-lg"
-                    style={{ borderColor: isInvalid('endTime') ? '#ef4444' : "rgb(var(--color-border))", backgroundColor: "rgb(var(--color-surface))" }}
-                  >
-                    <Clock size={14} className="shrink-0" style={{ color: "rgb(var(--color-text-muted))" }} />
-                    <input
-                      type="time" aria-label={t('end')}
-                      value={endTime}
-                      onChange={(e) => handleFieldChange("endTime", setEndTime, e.target.value)}
-                      className="flex-1 bg-transparent text-[0.765997rem] outline-none focus:outline-none border-0 ring-0 shadow-none"
-                      style={{ color: "rgb(var(--color-text-primary))", outline: "none" }}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Durée calculée */}
-              {durationText && (
-                <div className="pt-1">
-                  <div className="flex items-center justify-between">
-                    <span
-                      className="text-xs font-medium"
-                      style={{ color: "rgb(var(--color-text-muted))" }}
-                    >
-                      {t('totalDuration')}
-                    </span>
-                    <div className="flex items-center gap-2 bg-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-accent-solid-foreground))] px-3 py-1 rounded-full text-xs font-bold shadow-sm">
-                      <Clock size={12} />
-                      <span>{durationText}</span>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Catégorie + récurrence côte à côte, deux menus déroulants
-                  (modale en une colonne, maquette 3). */}
-              <div className="pt-1">
-                <div className="grid grid-cols-2 gap-3">
-                  <EventModalDesktopCategoryPicker
-                    categories={categories}
-                    color={color}
-                    setColor={setColor}
-                    handleFieldChange={handleFieldChange}
-                    setIsColorSettingsOpen={setIsColorSettingsOpen}
-                  />
-                  <div>
-                    <span
-                      className="block text-xs font-semibold uppercase tracking-wider mb-2"
-                      style={{ color: "rgb(var(--color-text-secondary))" }}
-                    >
-                      {t('recurrence')}
-                    </span>
-                    <MenuSelect
-                      aria-label={t('recurrenceAria')}
-                      value={recurrence}
-                      onChange={(e) => {
-                        const next = e.target.value as EventRecurrence;
-                        setRecurrence(next);
-                        if (next === 'custom') setShowDaysModal(true);
-                      }}
-                      className="w-full min-h-11 rounded-xl border px-3 text-sm border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] text-[rgb(var(--color-text-primary))]"
-                    >
-                      <option value="none">{t('form.recurrenceNone')}</option>
-                      <option value="daily">{t('form.recurrenceDaily')}</option>
-                      <option value="weekly">{t('form.recurrenceWeekly')}</option>
-                      <option value="custom">{t('form.recurrenceCustom')}</option>
-                    </MenuSelect>
-                  </div>
-                </div>
-                {/* Jours personnalisés (récurrence 'custom') */}
-                {recurrence === 'custom' && (
-                  <div className="flex items-center justify-between gap-3 mt-2">
-                    <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: "rgb(var(--color-text-secondary))" }}>
-                      Jours
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setShowDaysModal(true)}
-                      className="text-sm font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
-                    >
-                      {recurrenceDays.length > 0
-                        ? [...recurrenceDays].sort().map((d) => t(DAY_LABEL_KEYS[d])).join(', ')
-                        : t('chooseDays')}
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Section Description — masquée par défaut pour épurer l'UI.
-                Bouton "+ Ajouter un commentaire" pour la révéler. */}
-            {showDescription ? (
-              <div>
-                <label
-                  className="block text-xs font-semibold uppercase tracking-wider mb-2"
-                  style={{ color: "rgb(var(--color-text-secondary))" }}
-                >
-                  Description
-                </label>
-                <DescriptionField
-                  value={notes}
-                  onChange={(value) =>
-                    handleFieldChange("notes", setNotes, value)
-                  }
-                  rows={6}
-                  autoFocus={!notes}
-                  className={`w-full px-[0.875425rem] py-[0.546516rem] border rounded-lg focus:outline-none focus:ring-2 focus:ring-[rgb(var(--color-accent))] focus:border-[rgb(var(--color-accent))] resize-none transition-colors text-[0.765997rem] ${
-                    isPrefilledMode && prefilledFields.has("notes")
-                      ? "bg-blue-50/50 dark:bg-blue-900/10 border-blue-200 dark:border-blue-800"
-                      : ""
-                  }`}
-                    style={{
-                      backgroundColor:
-                        isPrefilledMode && prefilledFields.has("notes")
-                          ? undefined
-                          : "rgb(var(--color-surface))",
-                      color: "rgb(var(--color-text-primary))",
-                      borderColor:
-                        isPrefilledMode && prefilledFields.has("notes")
-                          ? undefined
-                          : "rgb(var(--color-border))",
-                    }}
-                    placeholder={t('descriptionPlaceholder')}
-                    expandedTitle={t('descriptionTitle')}
-                />
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setShowDescription(true)}
-                className="text-sm font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded px-1 -mx-1"
-              >
-                {t('form.addComment')}
-              </button>
-            )}
+            <SheetDescriptionField
+              id="event-notes"
+              label={t('descriptionTitle')}
+              value={notes}
+              onChange={(v) => handleFieldChange('notes', setNotes, v)}
+              placeholder={t('descriptionPlaceholder')}
+            />
           </div>
 
+          <div className={SHEET_SIDE}>
+            <div className="md:space-y-2">
+              <div ref={register('date')}>
+                <TaskProperty
+                  {...row('date')}
+                  popup
+                  readOnly={lockedSet.has('startDate')}
+                  label={t('date')}
+                  value={date ? format(date, 'EEE d MMM yyyy', { locale: getDateLocale() }) : <span className={isInvalid('date') ? 'text-red-600' : 'font-normal text-[rgb(var(--color-text-muted))]'}>{t('datePlaceholder')}</span>}
+                >
+                  {(close) => (
+                    <div className="[&_[data-slot=calendar]]:bg-transparent">
+                      <DateCalendarPanel
+                        value={startDate}
+                        onSelect={(day) => {
+                          if (!day) return;
+                          handleFieldChange('startDate', setStartDate, day);
+                          handleFieldChange('endDate', setEndDate, day);
+                          close();
+                        }}
+                      />
+                    </div>
+                  )}
+                </TaskProperty>
+              </div>
+              {timeRow('startTime', t('start'), startTime, setStartTime)}
+              {timeRow('endTime', t('end'), endTime, setEndTime)}
+              {durationText && (
+                <p className="py-1.5 text-label text-[rgb(var(--color-text-muted))]">{t('totalDuration')} : <span className="font-medium text-[rgb(var(--color-text-primary))]">{durationText}</span></p>
+              )}
+
+              <TaskProperty {...row('recurrence')} label={t('recurrence')} value={recurrenceLabel[recurrence]}>
+                {(close) => (
+                  <TaskChoices
+                    label={t('recurrenceAria')}
+                    choices={(['none', 'daily', 'weekly', 'custom'] as const).map((r) => ({ value: r as string, label: recurrenceLabel[r] }))}
+                    current={recurrence}
+                    onPick={(r) => {
+                      setRecurrence(r as EventRecurrence);
+                      close();
+                      if (r === 'custom') setShowDaysModal(true);
+                    }}
+                  />
+                )}
+              </TaskProperty>
+              {recurrence === 'custom' && (
+                <button type="button" onClick={() => setShowDaysModal(true)} className="min-h-9 text-left text-sm font-medium text-[rgb(var(--color-accent))]">
+                  {recurrenceDays.length > 0 ? [...recurrenceDays].sort().map((d) => t(DAY_LABEL_KEYS[d])).join(', ') : t('chooseDays')}
+                </button>
+              )}
+
+              <div className="py-3 md:pb-0">
+                <EventModalDesktopCategoryPicker
+                  categories={categories}
+                  color={color}
+                  setColor={setColor}
+                  handleFieldChange={handleFieldChange}
+                  setIsColorSettingsOpen={setIsColorSettingsOpen}
+                />
+              </div>
+            </div>
+          </div>
         </div>
 
-        {/* Actions — footer fixe en bas à droite de la popup, indépendant de
-            la hauteur des colonnes (ne suit plus le contenu de la légende). */}
-        <div
-          className="sticky bottom-0 -mx-4 md:-mx-5 px-4 md:px-5 pt-[0.874rem] pb-[0.6555rem] md:pb-[0.874rem] mt-4 border-t flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-3"
-          style={{
-            borderColor: 'rgb(var(--color-border))',
-            backgroundColor: 'rgb(var(--color-surface))',
-            paddingBottom: 'max(env(safe-area-inset-bottom), 0.6555rem)',
-          }}
-        >
+        <div className="flex shrink-0 items-center justify-end gap-2 border-t border-[rgb(var(--color-border))] px-6 py-3">
           {mode === 'edit' && (
-            <Button
-              type="button"
-              onClick={handleDelete}
-              className="min-h-11 sm:w-auto text-sm font-bold border-0 text-white bg-red-600 hover:bg-red-700 active:bg-red-800 rounded-lg transition-all"
-            >
+            <Button type="button" variant="ghost" size="lg" onClick={handleDelete} className="mr-auto min-h-11 text-red-600 hover:bg-red-500/10 hover:text-red-700">
               {tCommon('actions.delete')}
             </Button>
           )}
           {mode === 'edit' && handleDuplicate && (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handleDuplicate}
-              className="min-h-11 sm:w-auto text-sm font-semibold rounded-lg transition-all"
-            >
-              Dupliquer
+            <Button type="button" variant="ghost" size="lg" onClick={handleDuplicate} className="min-h-11">
+              {tCommon('actions.duplicate')}
             </Button>
           )}
           <Button
             type="submit"
-            className={`min-h-12 px-8 text-base font-semibold border-0 text-[rgb(var(--color-accent-solid-foreground))] bg-[rgb(var(--color-accent-solid))] hover:bg-[rgb(var(--color-accent-solid-hover))] active:bg-blue-800 shadow-md shadow-blue-500/20 transition-all ${mode === 'edit' ? 'sm:w-auto' : 'w-full sm:w-auto'}`}
+            size="lg"
+            className="min-h-11 !border-0 bg-[rgb(var(--color-accent-solid))] !text-[rgb(var(--color-accent-solid-foreground))] hover:bg-[rgb(var(--color-accent-solid-hover))]"
           >
             {getSubmitButtonText()}
           </Button>
