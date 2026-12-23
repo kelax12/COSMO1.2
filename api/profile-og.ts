@@ -13,8 +13,9 @@
 import { ImageResponse } from '@vercel/og';
 
 // Runtime Node, seul de `api/` : le build edge de `@vercel/og` 1.0.2 et 1.0.3
-// importe le module Node `module` (fflate), refusé par Vercel Edge ; la 1.0.1
-// embarque satori 0.29.0 (GHSA-wx4j-mvgx-mqwp). Signature Web : `{ fetch }`.
+// importait le module Node `module` (fflate), refusé par Vercel Edge ; la 1.0.1
+// embarque satori 0.29.0 (GHSA-wx4j-mvgx-mqwp) ; la 1.0.3 ne se charge pas sous
+// Node (témoin : `__tests__/profile-og.test.ts`). Signature Web : `{ fetch }`.
 export const config = { runtime: 'nodejs' };
 
 /** Copie de `USERNAME_RE` (`src/modules/profile/username.ts`). */

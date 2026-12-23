@@ -9,7 +9,7 @@
 
 `profile-page.ts` : page publique `/@pseudo` (réécriture `vercel.json`, mig. `270`), runtime `edge`, même gabarit (`injectMeta` de `hebdo.ts`). Lit `get_profile` avec la clé PUBLIQUE ; `index` si l'interrupteur public est ON, sinon `noindex` ; RPC NULL (inconnu, masqué) : 404 réel ; base injoignable : 200 `noindex`, jamais un faux 404.
 
-`profile-og.ts` : carte d'aperçu 1200 x 630 du `og:image` de `profile-page.ts` (`@vercel/og` 1.0.3), runtime **`nodejs`** (seul de `api/`, signature `export default { fetch }`) : le build edge de `@vercel/og` 1.0.2+ importe `module`, refusé par Vercel Edge ; ❌ jamais la 1.0.1 (satori vulnérable). Carte FIXE (logo, avatar https sinon initiales, nom, `@pseudo`), ❌ jamais une activité ni une statistique ; RPC NULL : 404.
+`profile-og.ts` : carte d'aperçu 1200 x 630 du `og:image` de `profile-page.ts` (`@vercel/og` 1.4.0), runtime **`nodejs`** (seul de `api/`, signature `export default { fetch }`) : le build edge de `@vercel/og` 1.0.2 et 1.0.3 importait `module`, refusé par Vercel Edge (non revérifié depuis) ; ❌ jamais la 1.0.1 (satori vulnérable), ni la 1.0.3 (son build Node tue le processus au chargement ; témoin `api/__tests__/profile-og.test.ts`). Carte FIXE (logo, avatar https sinon initiales, nom, `@pseudo`), ❌ jamais une activité ni une statistique ; RPC NULL : 404.
 
 ## Ne pas casser
 
