@@ -35,7 +35,10 @@ const switchView = async (page: Page, name: 'Liste' | 'Tableau' | 'Planning') =>
   }
   // Sur téléphone, les cartes de la Liste arrivent repliées.
   if (dansFeuille && name === 'Liste') {
-    const repliees = page.locator('[data-guide-id="projects-list"] button[aria-expanded="false"]');
+    // Reconnues à leur chevron : le responsable et la date de fin d'un projet, ou
+    // l'avatar d'une tâche, portent aussi `aria-expanded` depuis le 2026-12-23,
+    // mais ils ouvrent un choix, pas une carte.
+    const repliees = page.locator('[data-guide-id="projects-list"] button[aria-expanded="false"]:has(> svg.lucide-chevron-right)');
     await expect(repliees.first()).toBeVisible({ timeout: 10_000 });
     while (await repliees.count()) await repliees.first().click();
   }

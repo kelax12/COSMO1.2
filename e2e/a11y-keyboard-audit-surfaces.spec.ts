@@ -423,7 +423,9 @@ async function ouvrirMenuCategorie(page: Page, entree: RegExp): Promise<void> {
   await nouveau.dispatchEvent('click');
   const evenement = page.getByRole('dialog', { name: /ajouter un événement/i });
   await expect(evenement).toBeVisible({ timeout: 20_000 });
-  await evenement.getByRole('button', { name: /créer une catégorie/i }).first().click();
+  // La catégorie est une ligne repliée depuis le 2026-12-23 : « Ajouter » est sous ses choix.
+  await ouvrirAuClavier(page, evenement.getByRole('button', { name: /^catégorie/i }));
+  await evenement.getByRole('button', { name: /créer une catégorie/i }).click();
   const categories = page.getByRole('dialog', { name: /modifier les catégories/i });
   await expect(categories).toBeVisible({ timeout: 10_000 });
   await ouvrirAuClavier(page, categories.getByRole('button', { name: /^plus d.actions pour /i }).first());

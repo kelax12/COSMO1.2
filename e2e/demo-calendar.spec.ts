@@ -116,13 +116,12 @@ async function assertBulkSnoozeFloor(page: Page): Promise<void> {
 /**
  * Ouvre la fiche de la première tâche de l'onglet Tâches d'entreprise.
  *
- * ⚠️ Le tableau s'ouvre GROUPÉ « Par priorité » depuis la fusion
- * tri/regroupement du 2026-09-27 : la première ligne est un en-tête de groupe,
- * qui se replie au clic au lieu d'ouvrir une fiche. On vise la cellule du NOM
- * d'une ligne de tâche (3e colonne ; l'en-tête de groupe n'en a qu'une).
+ * Par le menu « Actions pour … » de la ligne, jamais par le rang d'une colonne :
+ * le groupe a la sienne depuis le 2026-12-23, et la 3e cellule est devenue la coche.
  */
 async function openFirstTeamTask(page: Page) {
-  await page.locator('tbody tr td:nth-child(3)').filter({ visible: true }).first().click({ timeout: 15_000 });
+  await openFirstRowMenu(page);
+  await page.getByRole('menuitem', { name: /^modifier$/i }).click();
   const dialog = page.getByRole('dialog', { name: /modifier la tâche/i });
   await expect(dialog).toBeVisible({ timeout: 10_000 });
   return dialog;
@@ -255,11 +254,10 @@ test.describe('C-27 — le calendrier COSMO, surface par surface (démo)', () =>
     await openOrgSection(page, /^tâches/i);
     await page.waitForURL(/\/entreprise\/tasks/);
     const taskDialog = await openFirstTeamTask(page);
-    // Les dépendances sont un ONGLET de la fiche depuis l'audit des popups du
-    // 2026-09-25 (f3a49583), plus un bouton de section repliable.
-    await taskDialog.getByRole('tab', { name: /^dépendances/i }).click();
-    // Deux colonnes depuis 66ba1f31 : le déclencheur est « Ajouter un prérequis ».
-    await taskDialog.getByRole('button', { name: /ajouter un prérequis/i }).click();
+    // La fiche tient sur une page depuis le 2026-12-22 (a6bffeefe) : les
+    // dépendances sont dans « Plus de détails », ligne « Bloquée par ».
+    await taskDialog.getByRole('button', { name: /^plus de détails/i }).click();
+    await taskDialog.getByRole('region', { name: /^bloquée par$/i }).getByRole('button', { name: /^ajouter$/i }).click();
 
     const picker = page.getByRole('dialog', { name: /ajouter une dépendance/i });
     await expect(picker).toBeVisible({ timeout: 10_000 });

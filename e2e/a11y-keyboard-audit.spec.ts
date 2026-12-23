@@ -191,7 +191,8 @@ test('GARDE — EventModal : Échap passe par guardedClose, et le piège suit la
   const eventModal = page.getByRole('dialog', { name: /modifier l'événement/i });
   await expect(eventModal).toBeVisible({ timeout: 20_000 });
 
-  const titleField = eventModal.locator("input[placeholder=\"nom de l'événement\"]").first();
+  // Par son nom accessible : le titre est un `textarea` depuis le 2026-12-23.
+  const titleField = eventModal.getByRole('textbox', { name: /^titre de l'événement$/i });
   await titleField.waitFor({ state: 'visible', timeout: 10_000 });
   await titleField.fill('Titre modifié au clavier');
 
@@ -234,10 +235,10 @@ test('GARDE — EventModal : Échap passe par guardedClose, et le piège suit la
 // troisième, est couvert par la garde d'Échap ci-dessus — c'est LUI qu'Échap
 // fait apparaître, le mesurer ailleurs serait le mesurer deux fois.
 const EVENT_MODAL_CHILDREN = [
-  { surface: 'ColorSettingsModal', menu: null, role: 'button', open: /créer une catégorie/i, dialog: /modifier les catégories/i },
-  // La récurrence est un menu déroulant depuis le 2026-10-29 (modale en une
-  // colonne) : on ouvre le menu, puis on choisit « Personnaliser ».
-  { surface: 'RecurrenceDaysModal', menu: /^récurrence de l'événement$/i, role: 'menuitem', open: /^personnaliser$/i, dialog: /répéter les jours/i },
+  // Catégorie et récurrence sont des lignes « libellé, valeur » depuis le
+  // 2026-12-23 : on déplie la ligne au clavier, le bouton est dessous.
+  { surface: 'ColorSettingsModal', ligne: /^catégorie/i, open: /créer une catégorie/i, dialog: /modifier les catégories/i },
+  { surface: 'RecurrenceDaysModal', ligne: /^récurrence/i, open: /^personnaliser$/i, dialog: /répéter les jours/i },
 ] as const;
 
 for (const child of EVENT_MODAL_CHILDREN) {
@@ -254,9 +255,8 @@ for (const child of EVENT_MODAL_CHILDREN) {
     const eventModal = page.getByRole('dialog', { name: /ajouter un événement/i });
     await expect(eventModal).toBeVisible({ timeout: 20_000 });
 
-    if (child.menu) await eventModal.getByRole('button', { name: child.menu }).first().click();
-    // Un menu Radix est rendu en portail, hors de la modale.
-    await (child.menu ? page : eventModal).getByRole(child.role, { name: child.open }).first().click();
+    await ouvrirAuClavier(page, eventModal.getByRole('button', { name: child.ligne }));
+    await eventModal.getByRole('button', { name: child.open }).click();
     const sibling = page.getByRole('dialog', { name: child.dialog });
     await expect(sibling).toBeVisible({ timeout: 10_000 });
 
@@ -791,7 +791,7 @@ test('MESURE — DatePicker ancré à un champ (modale OKR)', async ({ demoPage:
   await page.keyboard.press('Enter');
   await page.waitForTimeout(500);
   const names = await page.evaluate(() => {
-    const root = document.querySelector('.rdp-root, [data-slot="popover-content"]');
+    const root = document.querySelector('[data-slot="calendar"]');
     if (!root) return null;
     return [...root.querySelectorAll('[aria-label]')]
       .map((n) => n.getAttribute('aria-label'))
@@ -811,6 +811,7 @@ test('MESURE — DatePicker ancré à un champ (modale OKR)', async ({ demoPage:
   // 2. Aucun nom accessible en anglais dans un produit francophone.
   //    react-day-picker n'a AUCUNE traduction de ses labels ARIA : `locale`
   //    ne traduit que les DATES, pas les libellés de navigation.
+  expect(names?.length, 'aucun nom accessible lu : le contrôle de langue ne mesurerait rien').toBeGreaterThan(0);
   const english = (names ?? []).filter((n) => /^(Navigation bar|Go to the|Today,)/i.test(n ?? ''));
   expect(english, `noms accessibles anglais: ${JSON.stringify(english)}`).toHaveLength(0);
 });

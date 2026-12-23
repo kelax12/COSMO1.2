@@ -639,15 +639,30 @@ test.describe('C-57 — cibles tactiles (WCAG 2.5.5)', () => {
       await demoPage.keyboard.press('Enter');
     }
     await expect(dialog.first()).toBeVisible({ timeout: 10_000 });
-    // « Suivre cette tache » est tombee a 149 x 36 le 2026-10-01 (C-57) : la
-    // mesure n en dit rien si le bouton n est pas rendu (cf. DOIT_ETRE_MESURE).
-    await expect(
-      dialog.first().getByRole('button', { name: /suivre cette t[aâ]che/i }),
-      'modale de tache d equipe : « Suivre cette tache » n est plus rendue, donc plus mesuree',
-    ).toBeVisible({ timeout: 15_000 });
+    // Le menu « … » arrive avec son chunk : la mesure n en dit rien s il n est
+    // pas rendu (cf. DOIT_ETRE_MESURE).
+    const plus = dialog.first().getByRole('button', { name: /^plus d.actions pour/i });
+    await expect(plus, 'modale de tache d equipe : « … » n est plus rendu, donc plus mesure').toBeVisible({ timeout: 15_000 });
     await demoPage.waitForTimeout(1200);
 
     const under = await commandsUnderTarget(demoPage, TARGET);
+
+    // « Suivre cette tache » est tombee a 149 x 36 le 2026-10-01 (C-57). Elle vit
+    // dans « … » depuis la fiche sur une page (a6bffeefe) : on l ouvre et on
+    // mesure chaque entree, que le releve ci-dessus ne voit pas.
+    await plus.click();
+    const entrees = demoPage.getByRole('menuitem');
+    await expect(
+      entrees.filter({ hasText: /suivre cette t[aâ]che/i }),
+      'modale de tache d equipe : « Suivre cette tache » n est plus rendue, donc plus mesuree',
+    ).toBeVisible({ timeout: 15_000 });
+    await demoPage.waitForTimeout(400);
+    for (const entree of await entrees.all()) {
+      const box = await entree.boundingBox();
+      const w = Math.round(box?.width ?? 0);
+      const h = Math.round(box?.height ?? 0);
+      if (w < TARGET || h < TARGET) under.push({ w, h, name: await entree.innerText(), html: 'menu « … »' });
+    }
 
     expect(
       under.map((u) => `${u.w}x${u.h} « ${u.name} » ${u.html}`),
