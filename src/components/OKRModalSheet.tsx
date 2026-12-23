@@ -4,7 +4,6 @@
 import { useEffect, useState } from 'react';
 import { Plus, Trash2, ArrowUpDown } from 'lucide-react';
 import ColorSettingsModal from './ColorSettingsModal';
-import AddCategoryButton from './AddCategoryButton';
 import OKRSheetMobileBar, { KrAdvancedMobile } from './OKRSheetMobileBar';
 import KrDetails from './OKRKrDesktopFields';
 import {
@@ -18,6 +17,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DatePicker } from '@/components/ui/date-picker';
+import OKRSheetDesktopFields from './OKRSheetDesktopFields';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
@@ -132,6 +132,9 @@ export default function OKRModalSheet({ isOpen, onClose, categories, editingObje
 
   // Un objectif sans résultat clé n'est pas mesurable : au moins 1 KR nommé requis.
   const isMobile = useIsMobile();
+  // Sous 640 px la feuille est plein écran et garde sa présentation de téléphone.
+  const phone = typeof window !== 'undefined' && window.innerWidth < 640;
+  const [openRow, setOpenRow] = useState<string | null>(null);
   const hasKeyResult = keyResults.some((k) => k.title.trim().length > 0);
   const canSave = title.trim().length > 0 && hasKeyResult;
   // Badge mobile à côté de « Résultats clés » (redesign) : ne
@@ -178,7 +181,12 @@ export default function OKRModalSheet({ isOpen, onClose, categories, editingObje
   };
 
   return (
-    <Sheet open={isOpen} onOpenChange={(o) => { if (!o) onClose(); }}>
+    <Sheet open={isOpen} onOpenChange={(o) => {
+      if (o) return;
+      // Échap ou un clic dehors replie d'abord la ligne dépliée.
+      if (openRow) setOpenRow(null);
+      else onClose();
+    }}>
       {/* Plein écran sur mobile (redesign), desktop inchangé
           (sheet latérale). Coin haut arrondi (2e retouche) — un plein écran
           à angle droit collait directement sous la barre de statut du
@@ -206,10 +214,27 @@ export default function OKRModalSheet({ isOpen, onClose, categories, editingObje
 
         {/* min-h-0 : sans lui, l'enfant flex-1 garde sa hauteur de contenu et le
             viewport Radix ne scrolle jamais (flexbox min-height:auto). */}
-        <ScrollArea className="flex-1 min-h-0">
-          <div className="grid sm:grid-cols-[0.923fr_1fr] sm:min-h-full sm:[&_input]:!bg-[rgb(var(--color-surface))] sm:[&_textarea]:!bg-[rgb(var(--color-surface))] sm:[&_button[aria-haspopup]]:!bg-[rgb(var(--color-surface))]">
+        <ScrollArea className="flex-1 min-h-0 sm:bg-[rgb(var(--color-surface))] sm:[&_[data-radix-scroll-area-viewport]>div]:!flex sm:[&_[data-radix-scroll-area-viewport]>div]:!min-h-full sm:[&_[data-radix-scroll-area-viewport]>div]:flex-col">
+          <div className="grid sm:grid-cols-[0.923fr_1fr] sm:flex-1">
           {/* Colonne gauche : le cadre de l'objectif. */}
           <div className="grid content-start gap-4 px-4 pb-4 sm:p-4 sm:border-r sm:border-[rgb(var(--color-border-muted))]">
+            {!phone ? (
+              <OKRSheetDesktopFields
+                title={title}
+                onTitle={setTitle}
+                description={description}
+                onDescription={setDescription}
+                category={category}
+                onCategory={setCategory}
+                categories={categories}
+                onAddCategory={() => setShowColorSettings(true)}
+                endDate={endDate}
+                onEndDate={setEndDate}
+                dateOpen={openRow === 'deadline'}
+                onToggleDate={() => setOpenRow(openRow === 'deadline' ? null : 'deadline')}
+              />
+            ) : (
+              <>
             <div className="grid gap-2" data-guide-id="perso-okr-form-title">
               <Label htmlFor="okr-title" className="max-sm:sr-only">{t('modal.objective')}</Label>
               <Input
@@ -229,22 +254,6 @@ export default function OKRModalSheet({ isOpen, onClose, categories, editingObje
                 // Maquette 338 : le nom sans cadre, en titre.
                 className={`${isMobile ? 'no-input-chrome ' : ''}sm:h-11 sm:rounded-xl max-sm:!bg-transparent max-sm:!border-0 max-sm:!shadow-none max-sm:px-1 max-sm:h-12 max-sm:!text-title max-sm:font-semibold`}
               />
-            </div>
-
-            {/* Desktop (sm+, inchangé) : grille de deux champs encadrés. */}
-            <div className="hidden sm:grid sm:grid-cols-2 gap-3">
-              <div className="grid gap-2">
-                <div className="flex items-center justify-between">
-                  <Label>{t('modal.category')}</Label>
-                  {/* Créer une catégorie sans quitter le modal (pattern unifié). */}
-                  <AddCategoryButton onClick={() => setShowColorSettings(true)} />
-                </div>
-                <CategoryTreeSelect value={category} onChange={setCategory} categories={categories} />
-              </div>
-              <div className="grid gap-2" data-guide-id="perso-okr-form-deadline">
-                <Label>{t('modal.deadline')}</Label>
-                <DatePicker value={endDate} onChange={setEndDate} displayFormat="d MMMM yyyy" allowClear={false} className="w-full min-h-11 rounded-xl" />
-              </div>
             </div>
 
             {/* Mobile (redesign) : catégorie + échéance en lignes
@@ -276,18 +285,6 @@ export default function OKRModalSheet({ isOpen, onClose, categories, editingObje
                 cellLabel={t('modal.deadline')}
               />
             </SectionCard>
-
-            {/* Desktop (sm+, inchangé) : champ toujours visible. */}
-            <div className="hidden sm:grid gap-2">
-              <Label htmlFor="okr-desc">{t('modal.descriptionLabel')}</Label>
-              <Textarea
-                id="okr-desc"
-                rows={5}
-                value={description}
-                placeholder="Facultatif…"
-                onChange={(e) => setDescription(e.target.value)}
-              />
-            </div>
 
             {/* Mobile (redesign, resserré) : même carte « cellule »
                 que Catégorie/Échéance ci-dessus — repliée derrière un lien
@@ -330,11 +327,12 @@ export default function OKRModalSheet({ isOpen, onClose, categories, editingObje
                 )}
               </SectionCard>
             </div>
-
+              </>
+            )}
           </div>
 
           {/* Colonne droite : les résultats clés. */}
-          <div className="grid content-start gap-3 px-4 pb-4 sm:p-4 sm:bg-[rgb(var(--color-background))]">
+          <div className="grid content-start gap-3 px-4 pb-4 sm:p-4 sm:bg-[rgb(var(--color-background))] sm:[&_input]:!bg-[rgb(var(--color-surface))]">
             <Separator className="sm:hidden" />
 
             <div className="flex items-center justify-between" data-guide-id="perso-okr-form-krs">
