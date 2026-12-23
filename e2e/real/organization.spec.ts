@@ -73,11 +73,8 @@ test("entreprise : inviter un membre, tâche d'équipe visible par lui seul", as
     const dialog = page.getByRole('dialog', { name: /nouvelle tâche d'équipe/i });
     await expect(dialog).toBeVisible({ timeout: 15_000 });
     await dialog.locator('#team-task-name').fill(taskName);
-    const projectField = dialog.locator('#team-task-project');
-    if (/choisir un projet/i.test((await projectField.innerText()) ?? '')) {
-      await projectField.click();
-      await page.getByRole('menuitem', { name: projectName }).click();
-    }
+    await dialog.locator('#team-task-project').click();
+    await dialog.getByRole('button', { name: projectName }).click();
     await dialog.getByRole('button', { name: /^créer la tâche$/i }).click();
     await expect(dialog).toBeHidden({ timeout: 15_000 });
 

@@ -6858,6 +6858,41 @@ $$;
 
 
 --
+-- Name: notify_project_assigned(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.notify_project_assigned(p_project uuid) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+DECLARE
+  v_actor uuid := (SELECT auth.uid());
+BEGIN
+  -- Hors trigger : rien. Pas d'erreur non plus (aucun oracle).
+  IF pg_trigger_depth() = 0 THEN
+    RETURN;
+  END IF;
+  INSERT INTO public.org_notifications (org_id, user_id, actor_id, kind, project_id)
+  SELECT p.org_id, p.owner_id, v_actor, 'project_assigned', p.id
+    FROM public.team_projects p
+    JOIN public.organization_members m ON m.org_id = p.org_id AND m.user_id = p.owner_id
+   WHERE p.id = p_project
+     AND NOT p.is_template
+     AND p.archived_at IS NULL
+     AND p.owner_id IS DISTINCT FROM v_actor
+     AND public.my_project_edit_perm(p.org_id)
+     AND m.suspended_at IS NULL
+     AND (m.access_expires_at IS NULL OR m.access_expires_at > now())
+     AND NOT EXISTS (
+       SELECT 1 FROM public.org_notifications n
+        WHERE n.user_id = p.owner_id AND n.project_id = p.id
+          AND n.kind = 'project_assigned' AND n.read_at IS NULL
+     );
+END;
+$$;
+
+
+--
 -- Name: notify_project_at_risk(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -7255,6 +7290,23 @@ BEGIN
     'tasks', v_tasks, 'reports', v_reports, 'leads', v_leads,
     'projects', v_projects, 'krs', v_krs
   );
+END;
+$$;
+
+
+--
+-- Name: on_project_owner_change(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.on_project_owner_change() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO ''
+    AS $$
+BEGIN
+  IF NEW.owner_id IS NOT NULL AND NEW.owner_id IS DISTINCT FROM OLD.owner_id THEN
+    PERFORM public.notify_project_assigned(NEW.id);
+  END IF;
+  RETURN NEW;
 END;
 $$;
 
@@ -7966,6 +8018,24 @@ BEGIN
    WHERE email IS NOT NULL
      AND claimed_at IS NULL
      AND expires_at < now() - INTERVAL '30 days';
+  GET DIAGNOSTICS v_count = ROW_COUNT;
+  RETURN v_count;
+END;
+$$;
+
+
+--
+-- Name: purge_org_absences(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.purge_org_absences() RETURNS integer
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+DECLARE
+  v_count integer;
+BEGIN
+  DELETE FROM public.org_absences WHERE end_day < current_date - 30;
   GET DIAGNOSTICS v_count = ROW_COUNT;
   RETURN v_count;
 END;
@@ -8990,6 +9060,175 @@ BEGIN
     RETURN NULL;
   END IF;
   RETURN cleaned;
+END;
+$$;
+
+
+--
+-- Name: save_org_absence(uuid, uuid, date, date, uuid, jsonb, boolean, date, date, timestamp with time zone); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.save_org_absence(p_org uuid, p_user uuid, p_start date, p_end date, p_absence uuid, p_changes jsonb, p_request_cover boolean, p_expected_start date DEFAULT NULL::date, p_expected_end date DEFAULT NULL::date, p_expected_request timestamp with time zone DEFAULT NULL::timestamp with time zone) RETURNS uuid
+    LANGUAGE plpgsql
+    SET search_path TO ''
+    AS $$
+DECLARE
+  v_uid     uuid := (SELECT auth.uid());
+  v_changes jsonb := COALESCE(p_changes, '[]'::jsonb);
+  v_id      uuid;
+  v_change  jsonb;
+  v_item    uuid;
+  v_to      uuid;
+  v_day     date;
+  v_project uuid;
+  v_locked  boolean;
+  v_count   integer;
+BEGIN
+  IF v_uid IS NULL OR NOT public.is_org_member(p_org)
+     OR NOT (p_user = v_uid OR public.is_org_admin(p_org)) THEN
+    RAISE EXCEPTION 'not_allowed' USING ERRCODE = '42501';
+  END IF;
+  IF p_start IS NULL OR p_end IS NULL OR p_end < p_start OR p_end > p_start + 366
+     OR jsonb_typeof(v_changes) <> 'array' OR jsonb_array_length(v_changes) > 200 THEN
+    RAISE EXCEPTION 'invalid_input';
+  END IF;
+
+  -- Deux enregistrements simultanés pour la même personne : l'un après l'autre.
+  PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(p_org::text || p_user::text, 275));
+
+  IF EXISTS (SELECT 1 FROM public.org_absences a
+              WHERE a.org_id = p_org AND a.user_id = p_user
+                AND a.id IS DISTINCT FROM p_absence
+                AND a.start_day <= p_end AND a.end_day >= p_start) THEN
+    RAISE EXCEPTION 'absence_overlap';
+  END IF;
+
+  IF p_absence IS NULL THEN
+    INSERT INTO public.org_absences (org_id, user_id, start_day, end_day, cover_requested_at)
+    VALUES (p_org, p_user, p_start, p_end, CASE WHEN p_request_cover THEN now() END)
+    RETURNING id INTO v_id;
+  ELSE
+    UPDATE public.org_absences
+       SET start_day = p_start,
+           end_day = p_end,
+           cover_requested_at = CASE WHEN p_request_cover THEN COALESCE(cover_requested_at, now()) END
+     WHERE id = p_absence AND org_id = p_org AND user_id = p_user
+       AND start_day = p_expected_start AND end_day = p_expected_end
+       AND cover_requested_at IS NOT DISTINCT FROM p_expected_request
+    RETURNING id INTO v_id;
+    IF v_id IS NULL THEN
+      -- Dates ou demande changées depuis : refuser, jamais écraser.
+      IF EXISTS (SELECT 1 FROM public.org_absences a
+                  WHERE a.id = p_absence AND a.org_id = p_org AND a.user_id = p_user) THEN
+        RAISE EXCEPTION 'absence_changed';
+      END IF;
+      RAISE EXCEPTION 'not_found';
+    END IF;
+  END IF;
+
+  -- Ordre fixe, jamais celui du client : deux relais croisés qui verrouillent les
+  -- mêmes lignes en sens inverse se bloqueraient.
+  FOR v_change IN SELECT c.value FROM jsonb_array_elements(v_changes) AS c(value)
+                   ORDER BY c.value->>'kind', (c.value->>'id')::uuid LOOP
+    v_item := (v_change->>'id')::uuid;
+    v_to   := NULL;
+    v_day  := NULL;
+
+    IF v_change->>'action' = 'reassign' THEN
+      v_to := (v_change->>'to')::uuid;
+      IF v_to IS NULL OR v_to = p_user OR NOT EXISTS (
+        SELECT 1 FROM public.organization_members m
+         WHERE m.org_id = p_org AND m.user_id = v_to AND m.suspended_at IS NULL
+           AND (m.access_expires_at IS NULL OR m.access_expires_at > now())) THEN
+        RAISE EXCEPTION 'invalid_target';
+      END IF;
+    ELSIF v_change->>'action' = 'postpone' THEN
+      v_day := (v_change->>'day')::date;
+      IF v_day IS NULL OR v_day <= p_end THEN
+        RAISE EXCEPTION 'invalid_input';
+      END IF;
+    ELSE
+      RAISE EXCEPTION 'invalid_input';
+    END IF;
+
+    -- Verrouiller, PUIS juger : la ligne ne peut plus changer entre le contrôle
+    -- et l'écriture. `FOR UPDATE` applique aussi la policy UPDATE : une ligne
+    -- lisible mais non modifiable n'est pas verrouillée, d'où `v_locked`, qui
+    -- distingue « pas le droit » de « a changé entre-temps ».
+    IF v_change->>'kind' = 'task' THEN
+      PERFORM 1 FROM public.team_tasks t WHERE t.id = v_item AND t.org_id = p_org FOR UPDATE;
+      v_locked := FOUND;
+      -- Miroir de `coverItems` (src/modules/org-absences/cover.ts) : échéance
+      -- dans l'absence, ou en retard. `current_date` est en UTC : l'inclure
+      -- couvre un fuseau en avance, où ce jour est déjà passé.
+      SELECT t.project_id INTO v_project FROM public.team_tasks t
+       WHERE t.id = v_item AND t.org_id = p_org AND NOT t.completed AND t.deleted_at IS NULL
+         AND p_user = ANY (t.assignee_ids)
+         AND t.deadline <= p_end AND (t.deadline >= p_start OR t.deadline <= current_date);
+    ELSIF v_change->>'kind' = 'project' AND v_to IS NOT NULL THEN
+      PERFORM 1 FROM public.team_projects p WHERE p.id = v_item AND p.org_id = p_org FOR UPDATE;
+      v_locked := FOUND;
+      SELECT p.id INTO v_project FROM public.team_projects p
+       WHERE p.id = v_item AND p.org_id = p_org AND p.owner_id = p_user
+         AND p.archived_at IS NULL AND p.status <> 'done'
+         AND p.due_date BETWEEN p_start AND p_end;
+    ELSE
+      RAISE EXCEPTION 'invalid_input';
+    END IF;
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'absence_stale_item';
+    END IF;
+    IF NOT v_locked
+       OR (v_change->>'kind' = 'project' AND NOT public.my_project_edit_perm(p_org))
+       OR (v_change->>'kind' = 'task' AND v_to IS NOT NULL AND NOT public.can_assign_to(p_org, v_to)) THEN
+      RAISE EXCEPTION 'not_allowed' USING ERRCODE = '42501';
+    END IF;
+
+    -- Le remplaçant doit voir le projet : mêmes branches que
+    -- `my_team_project_ids`, pour une autre personne que l'appelant. Écrit ici
+    -- et non dans une fonction, qui serait une RPC de plus. Aucun privilège en
+    -- jeu : qui voit le projet lit déjà ces quatre tables.
+    IF v_to IS NOT NULL AND NOT EXISTS (
+      SELECT 1 FROM public.team_projects p
+        JOIN public.organization_members m ON m.org_id = p.org_id AND m.user_id = v_to
+       WHERE p.id = v_project
+         AND (p.team_id IS NULL
+           OR m.role = 'admin'
+           OR EXISTS (SELECT 1 FROM public.team_project_members pm
+                       WHERE pm.project_id = p.id AND pm.user_id = v_to)
+           OR EXISTS (SELECT 1 FROM public.org_team_members tm
+                       WHERE tm.org_id = p_org
+                         AND (tm.team_id = p.team_id OR tm.team_id IN (
+                           SELECT ptt.team_id FROM public.team_project_teams ptt WHERE ptt.project_id = p.id))
+                         AND tm.user_id IN (
+                           WITH RECURSIVE sub(user_id) AS (
+                             SELECT v_to
+                             UNION
+                             SELECT c.user_id FROM public.organization_members c
+                               JOIN sub ON c.manager_id = sub.user_id
+                              WHERE c.org_id = p_org)
+                           SELECT sub.user_id FROM sub)))) THEN
+      RAISE EXCEPTION 'absence_target_blind';
+    END IF;
+
+    IF v_change->>'kind' = 'project' THEN
+      UPDATE public.team_projects SET owner_id = v_to WHERE id = v_item;
+    ELSIF v_to IS NOT NULL THEN
+      -- L'absent est remplacé ; les autres assignés restent.
+      UPDATE public.team_tasks t
+         SET assignee_ids = array_append(array_remove(array_remove(t.assignee_ids, p_user), v_to), v_to)
+       WHERE t.id = v_item;
+    ELSE
+      UPDATE public.team_tasks SET deadline = v_day WHERE id = v_item;
+    END IF;
+
+    GET DIAGNOSTICS v_count = ROW_COUNT;
+    IF v_count <> 1 THEN
+      RAISE EXCEPTION 'not_allowed' USING ERRCODE = '42501';
+    END IF;
+  END LOOP;
+
+  RETURN v_id;
 END;
 $$;
 
@@ -11541,6 +11780,22 @@ COMMENT ON COLUMN public.okrs.category IS 'Catégorie de l''objectif. NULL = auc
 
 
 --
+-- Name: org_absences; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.org_absences (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    org_id uuid NOT NULL,
+    user_id uuid NOT NULL,
+    start_day date NOT NULL,
+    end_day date NOT NULL,
+    cover_requested_at timestamp with time zone,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT org_absences_period CHECK (((end_day >= start_day) AND (end_day <= (start_day + 366))))
+);
+
+
+--
 -- Name: org_activity_reports; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -11716,7 +11971,7 @@ CREATE TABLE public.org_notifications (
     event_id uuid,
     meta jsonb,
     emailed_at timestamp with time zone,
-    CONSTRAINT org_notifications_kind_check CHECK ((kind = ANY (ARRAY['task_assigned'::text, 'mention'::text, 'task_overdue'::text, 'comment'::text, 'org_removed'::text, 'status_changed'::text, 'unblocked'::text, 'project_at_risk'::text, 'kr_due'::text, 'event_scheduled'::text, 'project_archived'::text, 'role_changed'::text, 'automation'::text])))
+    CONSTRAINT org_notifications_kind_check CHECK ((kind = ANY (ARRAY['task_assigned'::text, 'mention'::text, 'task_overdue'::text, 'comment'::text, 'org_removed'::text, 'status_changed'::text, 'unblocked'::text, 'project_at_risk'::text, 'kr_due'::text, 'event_scheduled'::text, 'project_archived'::text, 'role_changed'::text, 'automation'::text, 'project_assigned'::text])))
 );
 
 ALTER TABLE ONLY public.org_notifications REPLICA IDENTITY FULL;
@@ -13156,6 +13411,14 @@ ALTER TABLE ONLY public.okrs
 
 
 --
+-- Name: org_absences org_absences_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.org_absences
+    ADD CONSTRAINT org_absences_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: org_activity_reports org_activity_reports_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -14150,6 +14413,20 @@ CREATE INDEX idx_okrs_created_at ON public.okrs USING btree (created_at DESC);
 --
 
 CREATE INDEX idx_okrs_user_id ON public.okrs USING btree (user_id);
+
+
+--
+-- Name: idx_org_absences_org_end; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_org_absences_org_end ON public.org_absences USING btree (org_id, end_day);
+
+
+--
+-- Name: idx_org_absences_user; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_org_absences_user ON public.org_absences USING btree (user_id);
 
 
 --
@@ -15812,6 +16089,13 @@ CREATE TRIGGER trg_notify_member_position_change AFTER UPDATE OF manager_id ON p
 
 
 --
+-- Name: team_projects trg_notify_project_assigned; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_notify_project_assigned AFTER UPDATE OF owner_id ON public.team_projects FOR EACH ROW EXECUTE FUNCTION public.on_project_owner_change();
+
+
+--
 -- Name: team_projects trg_notify_project_at_risk; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -15851,6 +16135,13 @@ CREATE TRIGGER trg_notify_team_task_automations AFTER INSERT OR UPDATE OF status
 --
 
 CREATE TRIGGER trg_notify_team_task_status AFTER UPDATE OF status ON public.team_tasks FOR EACH ROW EXECUTE FUNCTION public.notify_team_task_status();
+
+
+--
+-- Name: org_absences trg_org_absences_user_id_immutable; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_org_absences_user_id_immutable BEFORE UPDATE ON public.org_absences FOR EACH ROW EXECUTE FUNCTION public.prevent_user_id_change();
 
 
 --
@@ -16501,6 +16792,30 @@ ALTER TABLE ONLY public.okrs
 
 ALTER TABLE ONLY public.okrs
     ADD CONSTRAINT okrs_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+
+
+--
+-- Name: org_absences org_absences_member_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.org_absences
+    ADD CONSTRAINT org_absences_member_fkey FOREIGN KEY (org_id, user_id) REFERENCES public.organization_members(org_id, user_id) ON DELETE CASCADE;
+
+
+--
+-- Name: org_absences org_absences_org_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.org_absences
+    ADD CONSTRAINT org_absences_org_id_fkey FOREIGN KEY (org_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
+-- Name: org_absences org_absences_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.org_absences
+    ADD CONSTRAINT org_absences_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 
 
 --
@@ -18364,6 +18679,40 @@ ALTER TABLE public.lists ENABLE ROW LEVEL SECURITY;
 --
 
 ALTER TABLE public.okrs ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: org_absences; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.org_absences ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: org_absences org_absences_delete; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY org_absences_delete ON public.org_absences FOR DELETE TO authenticated USING ((public.is_org_member(org_id) AND ((user_id = ( SELECT auth.uid() AS uid)) OR public.is_org_admin(org_id))));
+
+
+--
+-- Name: org_absences org_absences_insert; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY org_absences_insert ON public.org_absences FOR INSERT TO authenticated WITH CHECK ((public.is_org_member(org_id) AND ((user_id = ( SELECT auth.uid() AS uid)) OR public.is_org_admin(org_id))));
+
+
+--
+-- Name: org_absences org_absences_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY org_absences_select ON public.org_absences FOR SELECT TO authenticated USING ((public.is_org_member(org_id) AND ((user_id = ( SELECT auth.uid() AS uid)) OR public.is_org_admin(org_id) OR (end_day >= (CURRENT_DATE - 1)))));
+
+
+--
+-- Name: org_absences org_absences_update; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY org_absences_update ON public.org_absences FOR UPDATE TO authenticated USING ((public.is_org_member(org_id) AND ((user_id = ( SELECT auth.uid() AS uid)) OR public.is_org_admin(org_id)))) WITH CHECK ((public.is_org_member(org_id) AND ((user_id = ( SELECT auth.uid() AS uid)) OR public.is_org_admin(org_id))));
+
 
 --
 -- Name: org_activity_reports; Type: ROW SECURITY; Schema: public; Owner: -
@@ -21441,6 +21790,15 @@ GRANT ALL ON FUNCTION public.notify_member_position_change() TO service_role;
 
 
 --
+-- Name: FUNCTION notify_project_assigned(p_project uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.notify_project_assigned(p_project uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.notify_project_assigned(p_project uuid) TO authenticated;
+GRANT ALL ON FUNCTION public.notify_project_assigned(p_project uuid) TO service_role;
+
+
+--
 -- Name: FUNCTION notify_project_at_risk(); Type: ACL; Schema: public; Owner: -
 --
 
@@ -21495,6 +21853,14 @@ GRANT ALL ON FUNCTION public.notify_team_task_status() TO service_role;
 REVOKE ALL ON FUNCTION public.offboard_org_member(p_org uuid, p_user uuid, p_tasks_to uuid, p_reports_to uuid, p_leads_to uuid, p_projects_to uuid, p_krs_to uuid, p_mode text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.offboard_org_member(p_org uuid, p_user uuid, p_tasks_to uuid, p_reports_to uuid, p_leads_to uuid, p_projects_to uuid, p_krs_to uuid, p_mode text) TO authenticated;
 GRANT ALL ON FUNCTION public.offboard_org_member(p_org uuid, p_user uuid, p_tasks_to uuid, p_reports_to uuid, p_leads_to uuid, p_projects_to uuid, p_krs_to uuid, p_mode text) TO service_role;
+
+
+--
+-- Name: FUNCTION on_project_owner_change(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.on_project_owner_change() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.on_project_owner_change() TO service_role;
 
 
 --
@@ -21725,6 +22091,14 @@ GRANT ALL ON FUNCTION public.purge_archived_team_project(p_project uuid) TO serv
 
 REVOKE ALL ON FUNCTION public.purge_expired_email_invitations() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.purge_expired_email_invitations() TO service_role;
+
+
+--
+-- Name: FUNCTION purge_org_absences(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.purge_org_absences() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.purge_org_absences() TO service_role;
 
 
 --
@@ -21985,6 +22359,15 @@ REVOKE ALL ON FUNCTION public.sanitize_display_name(raw text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.sanitize_display_name(raw text) TO anon;
 GRANT ALL ON FUNCTION public.sanitize_display_name(raw text) TO authenticated;
 GRANT ALL ON FUNCTION public.sanitize_display_name(raw text) TO service_role;
+
+
+--
+-- Name: FUNCTION save_org_absence(p_org uuid, p_user uuid, p_start date, p_end date, p_absence uuid, p_changes jsonb, p_request_cover boolean, p_expected_start date, p_expected_end date, p_expected_request timestamp with time zone); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.save_org_absence(p_org uuid, p_user uuid, p_start date, p_end date, p_absence uuid, p_changes jsonb, p_request_cover boolean, p_expected_start date, p_expected_end date, p_expected_request timestamp with time zone) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.save_org_absence(p_org uuid, p_user uuid, p_start date, p_end date, p_absence uuid, p_changes jsonb, p_request_cover boolean, p_expected_start date, p_expected_end date, p_expected_request timestamp with time zone) TO authenticated;
+GRANT ALL ON FUNCTION public.save_org_absence(p_org uuid, p_user uuid, p_start date, p_end date, p_absence uuid, p_changes jsonb, p_request_cover boolean, p_expected_start date, p_expected_end date, p_expected_request timestamp with time zone) TO service_role;
 
 
 --
@@ -22670,6 +23053,49 @@ GRANT ALL ON TABLE public.kr_completions TO service_role;
 GRANT ALL ON TABLE public.okrs TO anon;
 GRANT ALL ON TABLE public.okrs TO authenticated;
 GRANT ALL ON TABLE public.okrs TO service_role;
+
+
+--
+-- Name: TABLE org_absences; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.org_absences TO service_role;
+GRANT SELECT,DELETE ON TABLE public.org_absences TO authenticated;
+
+
+--
+-- Name: COLUMN org_absences.org_id; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT INSERT(org_id) ON TABLE public.org_absences TO authenticated;
+
+
+--
+-- Name: COLUMN org_absences.user_id; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT INSERT(user_id) ON TABLE public.org_absences TO authenticated;
+
+
+--
+-- Name: COLUMN org_absences.start_day; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT INSERT(start_day),UPDATE(start_day) ON TABLE public.org_absences TO authenticated;
+
+
+--
+-- Name: COLUMN org_absences.end_day; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT INSERT(end_day),UPDATE(end_day) ON TABLE public.org_absences TO authenticated;
+
+
+--
+-- Name: COLUMN org_absences.cover_requested_at; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT INSERT(cover_requested_at),UPDATE(cover_requested_at) ON TABLE public.org_absences TO authenticated;
 
 
 --
@@ -23478,6 +23904,7 @@ SELECT cron.schedule('cosmo-overdue-reminders', '0 7 * * *', 'SELECT public.run_
 SELECT cron.schedule('cosmo-prune-declined-invitations', '30 3 * * *', 'SELECT public.prune_declined_org_invitations();');
 SELECT cron.schedule('cosmo-prune-profile-reports', '52 3 * * *', 'SELECT public.prune_handled_profile_reports();');
 SELECT cron.schedule('cosmo-purge-email-invitations', '50 3 * * *', 'SELECT public.purge_expired_email_invitations();');
+SELECT cron.schedule('cosmo-purge-org-absences', '50 3 * * *', 'SELECT public.purge_org_absences();');
 SELECT cron.schedule('cosmo-purge-org-audit-log', '55 3 * * *', 'SELECT public.purge_org_audit_log();');
 SELECT cron.schedule('cosmo-purge-team-okr-trash', '47 3 * * *', 'SELECT public.purge_team_okr_trash();');
 SELECT cron.schedule('cosmo-purge-team-task-trash', '45 3 * * *', 'SELECT public.purge_team_task_trash();');

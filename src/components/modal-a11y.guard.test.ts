@@ -152,6 +152,8 @@ const RADIX_SURFACES = [
   'components/organization/TeamTrashDialog.tsx',
   'components/organization/TransferOwnershipDialog.tsx',
   'components/perso-guide/PersoGuideDrawer.tsx',
+  'components/task-modal/CreateTaskDraftFields.tsx',
+  'components/task-modal/CreateTaskShareField.tsx',
   'components/task-modal/TaskDependencyPicker.tsx',
   'pages/SettingsPage.tsx',
   'pages/profile/ReportProfileDialog.tsx',

@@ -10,11 +10,11 @@
 // ete verifiee A LA MAIN dans le navigateur, et rien n empechait un
 // `input type="date"` de revenir.
 //
-// ── LES DEUX EXCEPTIONS, ET POURQUOI ────────────────────────────────
+// ── L EXCEPTION, ET POURQUOI ────────────────────────────────
 //
-// `EventModalFormDesktop` et `EventModalFormMobile` gardent le picker natif,
+// `EventModalFormMobile` garde le picker natif,
 // et c est un ARBITRAGE, pas un oubli : sur mobile la roue systeme vaut mieux
-// que n importe quel calendrier maison. Elles sont nommees une par une, jamais
+// que n importe quel calendrier maison. Elle est nommee, jamais
 // couvertes par un motif de chemin — une surface ajoutee doit echouer, pas
 // heriter d une dispense.
 //
@@ -35,7 +35,6 @@ const NATIVE_DATE_INPUT = /type="date"|type={'date'}|type={"date"}/;
 
 /** Arbitrage assume : la roue systeme du telephone bat le calendrier maison. */
 const NATIVE_ON_PURPOSE = new Set([
-  'components/event-modal/EventModalFormDesktop.tsx',
   'components/event-modal/EventModalFormMobile.tsx',
 ]);
 
@@ -57,7 +56,7 @@ describe('garde — saisie de date : le calendrier COSMO (C-11)', () => {
     expect(NATIVE_DATE_INPUT.test('<DatePicker value={d} onChange={set} />')).toBe(false);
   });
 
-  it('aucune surface ne revient au picker natif hors des deux assumees', () => {
+  it('aucune surface ne revient au picker natif hors de l assumee', () => {
     const offenders = walk(SRC)
       .map((rel) => rel.split(String.fromCharCode(92)).join('/'))
       .filter((rel) => !NATIVE_ON_PURPOSE.has(rel))
@@ -74,7 +73,7 @@ describe('garde — saisie de date : le calendrier COSMO (C-11)', () => {
     ).toEqual([]);
   });
 
-  it('TEMOIN : les deux dispenses portent encore un picker natif', () => {
+  it('TEMOIN : la dispense porte encore un picker natif', () => {
     for (const rel of NATIVE_ON_PURPOSE) {
       expect(
         NATIVE_DATE_INPUT.test(readFileSync(join(SRC, rel), 'utf-8')),

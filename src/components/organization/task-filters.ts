@@ -66,7 +66,7 @@ export const isGroupableSort = (c: TaskSortCriterion): boolean => (GROUPABLE_SOR
  * « Cette semaine » : d'aujourd'hui à J+6, la règle de « Mes tâches »
  * (`horizonOf`) et du préréglage du même nom (`FilterPresets.in6Days`).
  */
-/** Groupes d'échéance hors jour précis ; tout autre groupe est la clé du jour (`2026-12-24`). */
+/** Groupes d'échéance hors jour précis ; tout autre groupe est la clé du jour (`aaaa-mm-jj`). */
 export type DeadlineGroup = 'overdue' | 'noDue' | (string & {});
 
 /**

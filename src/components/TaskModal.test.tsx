@@ -196,10 +196,11 @@ describe('TaskModal · création', () => {
     await openCreation();
     fireEvent.change(nameField(), { target: { value: 'Statut choisi' } });
     openMore();
-    const enCours = screen.getByRole('radio', { name: /En cours/ });
-    expect(screen.getByRole('radio', { name: /À faire/ }).getAttribute('aria-checked')).toBe('true');
-    fireEvent.click(enCours);
-    expect(enCours.getAttribute('aria-checked')).toBe('true');
+    const statut = () => screen.getByRole('button', { name: /^Statut/ });
+    expect(statut().textContent).toContain('À faire');
+    fireEvent.click(statut());
+    fireEvent.click(screen.getByRole('button', { name: /^En cours/ }));
+    expect(statut().textContent).toContain('En cours');
     fireEvent.click(screen.getByRole('button', { name: 'Créer la tâche' }));
     await waitFor(() => expect(storedTasks().some((t) => t.name === 'Statut choisi')).toBe(true));
     expect(storedTasks().find((t) => t.name === 'Statut choisi')!.status).toBe('in_progress');
@@ -208,15 +209,17 @@ describe('TaskModal · création', () => {
   it('propose les dépendances dès la création', async () => {
     await openCreation();
     openMore();
-    expect(screen.getByText('Bloquée par')).toBeTruthy();
-    expect(screen.getAllByRole('searchbox').length).toBeGreaterThan(0);
+    fireEvent.click(within(screen.getByRole('region', { name: 'Bloquée par' })).getByRole('button', { name: 'Ajouter' }));
+    expect(screen.getByRole('searchbox')).toBeTruthy();
   });
 });
 
 describe('TaskModal · sous-tâches', () => {
-  it('en création : ajoute des sous-tâches, les compte dans l\'onglet et les enregistre avec la tâche', async () => {
+  it('en création : ajoute des sous-tâches, les liste et les enregistre avec la tâche', async () => {
     await openCreation();
     fireEvent.change(nameField(), { target: { value: 'Déménager' } });
+    openMore();
+    fireEvent.click(screen.getByRole('button', { name: 'Ajouter une sous-tâche' }));
     const input = screen.getByRole('textbox', { name: 'Ajouter une sous-tâche' });
     fireEvent.change(input, { target: { value: 'Trouver des cartons' } });
     fireEvent.keyDown(input, { key: 'Enter' });
@@ -226,23 +229,24 @@ describe('TaskModal · sous-tâches', () => {
     expect(screen.getByText('Trouver des cartons')).toBeTruthy();
     expect(screen.getByText('Réserver le camion')).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Cocher « Trouver des cartons »' }));
     fireEvent.click(screen.getByRole('button', { name: 'Créer la tâche' }));
 
     await waitFor(() => expect(storedTasks().some((t) => t.name === 'Déménager')).toBe(true));
     const subs = storedTasks().find((t) => t.name === 'Déménager')!.subtasks ?? [];
     expect(subs.map((s) => [s.name, s.completed])).toEqual([
-      ['Trouver des cartons', true],
+      ['Trouver des cartons', false],
       ['Réserver le camion', false],
     ]);
   });
 
   it('ignore une sous-tâche vide', async () => {
     await openCreation();
+    openMore();
+    fireEvent.click(screen.getByRole('button', { name: 'Ajouter une sous-tâche' }));
     const input = screen.getByRole('textbox', { name: 'Ajouter une sous-tâche' });
     fireEvent.change(input, { target: { value: '   ' } });
     fireEvent.keyDown(input, { key: 'Enter' });
-    expect(screen.queryByRole('checkbox')).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Supprimer/ })).toBeNull();
   });
 
   it('en édition : coche une sous-tâche existante et l\'enregistre aussitôt', async () => {

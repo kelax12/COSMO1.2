@@ -33,8 +33,8 @@
       "max-lines-per-function": [292]
     },
     "src/components/HabitModal.tsx": {
-      "complexity": [28],
-      "max-lines-per-function": [318]
+      "complexity": [25],
+      "max-lines-per-function": [262]
     },
     "src/components/HabitTable.tsx": {
       "max-lines-per-function": [347]
@@ -50,7 +50,7 @@
       "max-lines-per-function": [236]
     },
     "src/components/OKRModalSheet.tsx": {
-      "max-lines-per-function": [359]
+      "max-lines-per-function": [358]
     },
     "src/components/QuickAddBar.tsx": {
       "max-lines-per-function": [214]
@@ -76,10 +76,6 @@
     },
     "src/components/add-to-list/MobileAddToList.tsx": {
       "max-lines-per-function": [296]
-    },
-    "src/components/event-modal/EventModalFormDesktop.tsx": {
-      "complexity": [47],
-      "max-lines-per-function": [404]
     },
     "src/components/event-modal/EventModalFormMobile.tsx": {
       "complexity": [24],
@@ -131,8 +127,8 @@
       "max-lines-per-function": [299]
     },
     "src/components/organization/MemberDirectoryRow.tsx": {
-      "complexity": [39],
-      "max-lines-per-function": [227]
+      "complexity": [38],
+      "max-lines-per-function": [211]
     },
     "src/components/organization/MemberDirectoryToolbar.tsx": {
       "complexity": [32],
@@ -192,8 +188,8 @@
       "complexity": [24]
     },
     "src/components/organization/ProjectEditDialog.tsx": {
-      "complexity": [39, 39],
-      "max-lines-per-function": [280]
+      "complexity": [39, 37],
+      "max-lines-per-function": [242]
     },
     "src/components/organization/TeamCategoryTreeManager.tsx": {
       "max-lines-per-function": [213]
@@ -207,9 +203,9 @@
       "max-lines-per-function": [372]
     },
     "src/components/organization/TeamOKRModal.tsx": {
-      "complexity": [44],
+      "complexity": [40],
       "max-depth": [5],
-      "max-lines-per-function": [396]
+      "max-lines-per-function": [341]
     },
     "src/components/organization/TeamOverviewTab.tsx": {
       "complexity": [24],
@@ -231,7 +227,7 @@
       "max-lines-per-function": [394]
     },
     "src/components/organization/TeamTaskDependencyPicker.tsx": {
-      "max-lines-per-function": [385]
+      "max-lines-per-function": [382]
     },
     "src/components/organization/TeamTasksTab.tsx": {
       "complexity": [40],

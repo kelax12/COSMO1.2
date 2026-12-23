@@ -20,6 +20,11 @@ import { test, expect, navTo, openOrgSection } from './fixtures';
 const taskRows = (page: Page) =>
   page.locator('tbody tr').filter({ has: page.getByRole('button', { name: /^actions pour (?!la liste )/i }) });
 
+/** Les noms de tâche affichés, lus sur la commande de chaque ligne : aucune colonne à compter. */
+const taskNames = async (page: Page) =>
+  (await taskRows(page).getByRole('button', { name: /^actions pour (?!la liste )/i }).evaluateAll((bs) => bs.map((b) => b.getAttribute('aria-label') ?? '')))
+    .map((l) => l.replace(/^Actions pour /i, ''));
+
 test.describe('Entreprise — onglet Tâches (démo)', () => {
   test.describe.configure({ timeout: 120_000 });
   // 🔴 Ces cas mesurent le TABLEAU (en-têtes, tri, colonnes). Depuis la
@@ -81,18 +86,17 @@ test.describe('Entreprise — onglet Tâches (démo)', () => {
     await page.getByPlaceholder(/rechercher/i).fill('budget');
 
     await expect(async () => {
-      const names = await page.locator('tbody tr td:nth-child(3)').filter({ visible: true }).allInnerTexts();
+      const names = await taskNames(page);
       expect(names.length).toBeGreaterThan(0);
       for (const name of names) expect(name.toLowerCase()).toContain('budget');
     }).toPass({ timeout: 5_000 });
   });
 
-  test('Tri : cliquer l’en-tête Nom trie alphabétiquement et bascule le sens', async ({ demoPage: page }) => {
+  test('Tri : choisir « Nom » trie alphabétiquement, et le bouton de sens l’inverse', async ({ demoPage: page }) => {
     await navTo(page, /entreprise/i, /\/entreprise/);
     await openOrgSection(page, /^tâches/i);
     await page.waitForURL(/\/entreprise\/tasks/);
-    const nameHeader = page.getByRole('columnheader', { name: /nom de la tâche/i });
-    await expect(nameHeader).toBeVisible({ timeout: 15_000 });
+    await expect(taskRows(page).first()).toBeVisible({ timeout: 15_000 });
 
     // ⚠️ Le critère de tri vit dans l'URL depuis la fusion tri/regroupement du
     // 2026-09-27 (`?fGroup=`) : le tableau se repeint APRÈS la navigation, pas
@@ -103,10 +107,11 @@ test.describe('Entreprise — onglet Tâches (démo)', () => {
     // fenêtre sont dans le DOM, donc l'ensemble lu change avec le sens. Mesuré :
     // la lecture descendante n'avait pas les mêmes noms que l'ascendante. On
     // vérifie l'ORDRE de chaque lecture, et que le sens a bien basculé.
-    const names = () => page.locator('tbody tr td:nth-child(3)').filter({ visible: true }).allInnerTexts();
+    const names = () => taskNames(page);
     const byName = (a: string, b: string) => a.localeCompare(b, 'fr');
     let firstAsc = '';
-    await nameHeader.click();
+    await page.getByLabel('Trier par').click();
+    await page.getByRole('menuitem', { name: 'Par nom' }).click();
     await expect(async () => {
       const namesAsc = await names();
       expect(namesAsc.length).toBeGreaterThan(1);
@@ -114,8 +119,7 @@ test.describe('Entreprise — onglet Tâches (démo)', () => {
       firstAsc = namesAsc[0];
     }).toPass({ timeout: 5_000 });
 
-    // Recliquer inverse le sens — même en-tête = bascule, pas un nouveau tri.
-    await nameHeader.click();
+    await page.getByRole('button', { name: 'Ordre croissant' }).click();
     await expect(async () => {
       const namesDesc = await names();
       expect(namesDesc.length).toBeGreaterThan(1);

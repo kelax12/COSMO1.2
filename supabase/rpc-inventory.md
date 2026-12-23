@@ -16,12 +16,12 @@ Regenerer : npm run contrat:generer (Docker, supabase start, node scripts/apply-
 
 | Mesure | Nombre |
 |---|---|
-| Fonctions | 275 |
+| Fonctions | 279 |
 | Executables par `anon` | 8 |
-| Executables par `authenticated` | 126 |
-| Executables par `service_role` | 268 |
+| Executables par `authenticated` | 128 |
+| Executables par `service_role` | 272 |
 | Droit accorde a `PUBLIC` | 3 |
-| SECURITY DEFINER | 175 |
+| SECURITY DEFINER | 177 |
 | SECURITY DEFINER sans `search_path` fige | 0 |
 | SECURITY DEFINER executables par `anon` | 4 |
 
@@ -77,7 +77,7 @@ Aucune.
 | `audit_team_task_trash()` (trigger) | DEFINER | `""` | - | - | oui | - |
 | `available_username(p_base text)` | DEFINER | `""` | - | oui | oui | ~`src/modules/profile/username.ts` |
 | `billing_acceptances_append_only()` (trigger) | INVOKER | `""` | - | - | oui | - |
-| `build_org_activity_report(p_org uuid, p_team uuid, p_day date, p_tz text)` | DEFINER | `""` | - | - | oui | - |
+| `build_org_activity_report(p_org uuid, p_team uuid, p_day date, p_tz text)` | DEFINER | `""` | - | - | oui | ~`src/modules/org-reports/build-day.ts` |
 | `can_access_team_okr(p_okr uuid)` | DEFINER | `""` | - | oui | oui | - |
 | `can_access_team_project(p_project uuid)` | DEFINER | `""` | - | oui | oui | ~`src/components/organization/audience.helpers.ts`<br>~`src/components/organization/visibility.helpers.ts`<br>~`src/modules/team-projects/messages.repository.ts`<br>~`src/modules/team-projects/supabase.access.ts`<br>~`src/modules/team-projects/supabase.repository.ts` |
 | `can_access_team_task(p_task uuid)` | DEFINER | `""` | - | oui | oui | - |
@@ -121,7 +121,7 @@ Aucune.
 | `enforce_team_project_archive_scope()` (trigger) | INVOKER | `""` | - | - | oui | ~`src/modules/team-projects/repository.ts` |
 | `enforce_team_project_edit_scope()` (trigger) | INVOKER | `""` | - | - | oui | ~`src/components/organization/ProjectEditDialog.tsx` |
 | `enforce_team_task_assign_scope()` (trigger) | INVOKER | `""` | - | - | oui | - |
-| `enforce_team_task_project_role()` (trigger) | INVOKER | `""` | - | - | oui | - |
+| `enforce_team_task_project_role()` (trigger) | INVOKER | `""` | - | - | oui | ~`src/components/organization/apercu-decisions.ts` |
 | `enforce_username_rules()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `enqueue_team_task_webhook(p_task uuid, p_event text)` | DEFINER | `""` | - | oui | oui | - |
 | `events_enforce_created_by()` (trigger) | INVOKER | `""` | - | - | oui | - |
@@ -192,15 +192,16 @@ Aucune.
 | `my_org_perm(p_org uuid, p_key text)` | DEFINER | `""` | - | oui | oui | ~`src/modules/organizations/permissions.ts`<br>~`src/modules/organizations/roles.hooks.ts`<br>~`src/modules/organizations/roles.types.ts` |
 | `my_project_edit_perm(p_org uuid)` | DEFINER | `""` | - | oui | oui | - |
 | `my_project_role(p_project uuid)` | DEFINER | `""` | - | oui | oui | - |
-| `my_report_perm(p_org uuid, p_key text)` | DEFINER | `""` | - | oui | oui | - |
+| `my_report_perm(p_org uuid, p_key text)` | DEFINER | `""` | - | oui | oui | ~`supabase/functions/_shared/org-report-mail.ts` |
 | `my_role_assign_targets(p_org uuid)` | DEFINER | `""` | - | - | oui | - |
 | `my_role_perm(p_org uuid, p_key text)` | DEFINER | `""` | - | - | oui | - |
-| `my_team_project_ids(p_org uuid)` | DEFINER | `""` | - | - | oui | ~`src/components/organization/team-audience.helpers.ts` |
+| `my_team_project_ids(p_org uuid)` | DEFINER | `""` | - | - | oui | ~`src/components/organization/team-audience.helpers.ts`<br>~`src/modules/org-absences/replacement.ts`<br>~`supabase/functions/_shared/org-mail-access.ts` |
 | `name_for_username(p_display_name text, p_email text)` | INVOKER | `""` | oui | oui | oui | - |
 | `notify_comment_mention()` (trigger) | DEFINER | `""` | - | - | oui | - |
 | `notify_event_scheduled()` (trigger) | DEFINER | `""` | - | - | oui | ~`src/components/organization/AssignEventDialog.tsx` |
 | `notify_kr_due()` | DEFINER | `""` | - | - | oui | - |
 | `notify_member_position_change()` (trigger) | DEFINER | `""` | - | - | oui | - |
+| `notify_project_assigned(p_project uuid)` | DEFINER | `""` | - | oui | oui | - |
 | `notify_project_at_risk()` (trigger) | DEFINER | `""` | - | - | oui | - |
 | `notify_task_assignment()` (trigger) | DEFINER | `""` | - | - | oui | - |
 | `notify_task_comment()` (trigger) | DEFINER | `""` | - | - | oui | ~`src/modules/organizations/notifications.ts` |
@@ -208,10 +209,11 @@ Aucune.
 | `notify_team_task_automations()` (trigger) | DEFINER | `""` | - | - | oui | - |
 | `notify_team_task_status()` (trigger) | DEFINER | `""` | - | - | oui | - |
 | `offboard_org_member(p_org uuid, p_user uuid, p_tasks_to uuid, p_reports_to uuid, p_leads_to uuid, p_projects_to uuid, p_krs_to uuid, p_mode text)` | DEFINER | `""` | - | oui | oui | `src/modules/organizations/governance.supabase.repository.ts`<br>~`src/components/organization/MemberDirectory.tsx`<br>~`src/components/organization/MemberLifecycleActions.tsx`<br>~`src/components/organization/OffboardMemberDialog.tsx`<br>~`src/modules/organizations/governance.local.repository.ts`<br>~`src/modules/organizations/hooks.ts` |
+| `on_project_owner_change()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `org_admin_count(p_org uuid)` | DEFINER | `""` | - | - | oui | - |
 | `org_member_can_invite(p_org uuid, p_user uuid)` | DEFINER | `""` | - | - | oui | - |
 | `org_member_default_perm(p_org uuid, p_key text)` | DEFINER | `""` | - | - | oui | ~`src/modules/organizations/permissions.ts` |
-| `org_notifications_to_email(p_mode text)` | DEFINER | `""` | - | - | oui | `supabase/functions/org-digest/index.ts` |
+| `org_notifications_to_email(p_mode text)` | DEFINER | `""` | - | - | oui | `supabase/functions/org-digest/index.ts`<br>~`supabase/functions/_shared/org-digest-build.ts` |
 | `org_saved_view_before_write()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `org_seats_allowed(p_org uuid)` | DEFINER | `""` | - | oui | oui | ~`src/components/organization/OrgBillingSeats.tsx`<br>~`src/pages/OrganizationPage.tsx`<br>~`supabase/functions/_shared/seat-alert-text.ts`<br>~`supabase/functions/seat-alert/index.ts`<br>~`supabase/functions/stripe-webhook/index.ts` |
 | `org_settings_before_write()` (trigger) | INVOKER | `""` | - | - | oui | - |
@@ -236,6 +238,7 @@ Aucune.
 | `prune_processed_stripe_events()` | DEFINER | `""` | - | - | oui | `supabase/functions/stripe-webhook/index.ts` |
 | `purge_archived_team_project(p_project uuid)` | INVOKER | `""` | - | oui | oui | `src/modules/team-projects/audience.repository.ts`<br>~`src/components/organization/ProjectBulkBar.tsx`<br>~`src/modules/team-projects/local.repository.ts`<br>~`src/modules/team-projects/repository.ts` |
 | `purge_expired_email_invitations()` | DEFINER | `""` | - | - | oui | - |
+| `purge_org_absences()` | DEFINER | `""` | - | - | oui | - |
 | `purge_org_audit_log()` | DEFINER | `""` | - | - | oui | ~`src/components/organization/OrgAuditLogSection.tsx` |
 | `purge_project_memberships_on_leave()` (trigger) | DEFINER | `""` | - | - | oui | - |
 | `purge_stale_rate_limits()` | DEFINER | `""` | - | - | oui | `supabase/functions/_shared/rate-limit.ts` |
@@ -266,6 +269,7 @@ Aucune.
 | `run_overdue_reminders()` | DEFINER | `""` | - | - | oui | - |
 | `run_team_task_automations()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `sanitize_display_name(raw text)` | INVOKER | `""` | oui | oui | oui | - |
+| `save_org_absence(p_org uuid, p_user uuid, p_start date, p_end date, p_absence uuid, p_changes jsonb, p_request_cover boolean, p_expected_start date, p_expected_end date, p_expected_request timestamp with time zone)` | INVOKER | `""` | - | oui | oui | `src/modules/org-absences/supabase.repository.ts`<br>~`src/modules/org-absences/constants.ts`<br>~`src/modules/org-absences/local.repository.ts`<br>~`src/modules/org-absences/replacement.ts` |
 | `seal_payment_period(p_month date)` | DEFINER | `""` | - | - | oui | - |
 | `seal_payment_record()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `search_org(p_org uuid, p_query text, p_limit integer)` | INVOKER | `""` | - | oui | oui | `src/modules/organizations/governance.supabase.repository.ts`<br>~`src/components/CommandPalette.tsx`<br>~`src/components/organization/org-search.helpers.ts`<br>~`src/modules/organizations/governance.types.ts` |

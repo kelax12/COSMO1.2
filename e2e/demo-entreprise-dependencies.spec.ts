@@ -57,13 +57,11 @@ const taskDialog = (page: Page) => page.getByRole('dialog', { name: /modifier la
 const pickerDialog = (page: Page) =>
   page.getByRole('dialog', { name: /ajouter une dépendance/i });
 
-/**
- * Les dépendances sont un ONGLET de la fiche depuis l'audit des popups du
- * 2026-09-25 (f3a49583), plus une section repliable : ces cas cherchaient le
- * bouton `aria-expanded` de l'ancienne section et expiraient à 2 min.
- */
-const openDependenciesTab = (dialog: ReturnType<Page['getByRole']>) =>
-  dialog.getByRole('tab', { name: /^dépendances/i }).click();
+/** Les dépendances vivent dans « Plus de détails », replié à l'ouverture de la fiche. */
+const openDependencies = (dialog: ReturnType<Page['getByRole']>) =>
+  dialog.getByRole('button', { name: /^plus de détails/i }).click();
+
+const side = (dialog: ReturnType<Page['getByRole']>, name: RegExp) => dialog.getByRole('region', { name });
 
 /**
  * Le chemin critique n'a plus de légende depuis la vue Planning allégée
@@ -74,12 +72,11 @@ const openDependenciesTab = (dialog: ReturnType<Page['getByRole']>) =>
 const criticalBars = (page: Page) => page.locator('button.ring-amber-500');
 
 /**
- * Deux colonnes depuis 66ba1f31 (2026-10-30) : « Bloquée par » a son
- * « Ajouter un prérequis », « Bloque » son « Ajouter une tâche suivante ».
+ * Deux lignes, « Bloquée par » et « Bloque », chacune avec son « Ajouter ».
  * Le sélecteur, lui, s'appelle toujours « Ajouter une dépendance ».
  */
 const addBlocker = (dialog: ReturnType<Page['getByRole']>) =>
-  dialog.getByRole('button', { name: /ajouter un prérequis/i });
+  side(dialog, /^bloquée par$/i).getByRole('button', { name: /^ajouter$/i });
 
 test.describe('Entreprise — dépendances et chemin critique (démo)', () => {
   test.describe.configure({ timeout: 120_000 });
@@ -131,15 +128,12 @@ test.describe('Entreprise — dépendances et chemin critique (démo)', () => {
     await expect(dialog).toBeVisible({ timeout: 10_000 });
 
     // L'alerte doit être lisible SANS déplier : c'est elle qui change la
-    // décision de démarrer la tâche. Depuis que les dépendances ont leur
-    // onglet, elle vit en tête de l'onglet Détails, celui qui s'ouvre
-    // (`TeamTaskBlockedNote`) : elle avait disparu avec la section.
-    await expect(dialog.getByRole('tab', { name: /^détails/i })).toHaveAttribute('aria-selected', 'true');
+    // décision de démarrer la tâche (`TeamTaskBlockedNote`).
+    await expect(dialog.getByRole('button', { name: /^plus de détails/i })).toHaveAttribute('aria-expanded', 'false');
     await expect(dialog.getByText(/en attente de \d+ tâche/i)).toBeVisible();
 
-    await openDependenciesTab(dialog);
-    await expect(dialog.getByText(/bloquée par/i)).toBeVisible();
-    await expect(dialog.getByText('Plan de communication')).toBeVisible();
+    await openDependencies(dialog);
+    await expect(side(dialog, /^bloquée par$/i).getByText('Plan de communication')).toBeVisible();
   });
 
   test('Modale : une tâche sans blocage annonce qu’elle peut démarrer', async ({ demoPage: page }) => {
@@ -154,12 +148,12 @@ test.describe('Entreprise — dépendances et chemin critique (démo)', () => {
     const dialog = taskDialog(page);
     await expect(dialog).toBeVisible({ timeout: 10_000 });
 
-    await openDependenciesTab(dialog);
-    await expect(dialog.getByText('Aucun prérequis.')).toBeVisible();
+    await openDependencies(dialog);
+    await expect(side(dialog, /^bloquée par$/i).getByRole('listitem')).toHaveCount(0);
     await expect(dialog.getByRole('region', { name: /^bloque$/i }).getByText('Kit presse')).toBeVisible();
   });
 
-  test('Ajout : le sélecteur reste dans le projet, et désactive un lien déjà posé', async ({ demoPage: page }) => {
+  test('Ajout : le sélecteur propose aussi les autres projets, et désactive un lien déjà posé', async ({ demoPage: page }) => {
     await navTo(page, /entreprise/i, /\/entreprise/);
     await openOrgSection(page, /^projets/i);
     await page.waitForURL(/\/entreprise\/projects/);
@@ -167,16 +161,15 @@ test.describe('Entreprise — dépendances et chemin critique (démo)', () => {
 
     await page.getByRole('button', { name: /Modifier la tâche Plan de communication/i }).click();
     const dialog = taskDialog(page);
-    await openDependenciesTab(dialog);
+    await openDependencies(dialog);
     await addBlocker(dialog).click();
 
     const picker = pickerDialog(page);
     await expect(picker).toBeVisible();
 
-    // Une tâche d'un AUTRE projet est absente : la base impose le même projet,
-    // il n'y a donc rien à expliquer, seulement à ne pas proposer.
+    // Une dépendance peut relier deux projets de la même entreprise (mig. 286).
     const items = (await picker.getByRole('listitem').allInnerTexts()).join('\n');
-    expect(items).not.toContain('Setup analytics');
+    expect(items).toContain('Setup analytics');
 
     // « Kit presse » est déjà reliée dans l'autre sens : la choisir créerait un
     // cycle que la base refuserait. Elle reste AFFICHÉE, avec sa raison, mais
@@ -210,19 +203,21 @@ test.describe('Entreprise — dépendances et chemin critique (démo)', () => {
     await switchView(page, 'Liste');
     await page.getByRole('button', { name: /Modifier la tâche Plan de communication/i }).click();
     const dialog = taskDialog(page);
-    await openDependenciesTab(dialog);
+    await openDependencies(dialog);
     await addBlocker(dialog).click();
 
     // Le picker est une liste à cocher, pas un menu : on sélectionne, PUIS on
     // confirme. Le bouton de confirmation porte le nombre choisi, ce qui le
     // distingue du déclencheur resté dans la modale de tâche.
     const picker = pickerDialog(page);
-    await picker.getByRole('listitem').first().getByRole('button').click();
+    // Même projet : le chemin critique se calcule projet par projet.
+    await picker.getByRole('listitem').filter({ hasText: 'Préparer la démo investisseurs' }).getByRole('button').click();
     await picker.getByRole('button', { name: /^ajouter 1 dépendance$/i }).click();
     await expect(picker).toBeHidden();
 
-    await expect(dialog.getByText(/bloquée par/i)).toBeVisible();
-    await dialog.getByRole('button', { name: /^annuler$/i }).click();
+    await expect(side(dialog, /^bloquée par$/i)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
 
     // Un maillon de plus dans la chaîne : le surlignage doit suivre. C'est ce
     // qui prouve que le calcul est bien dérivé de la donnée, pas figé au 1er

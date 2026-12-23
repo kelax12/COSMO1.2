@@ -478,6 +478,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"org_absences": {
+                  Row: {
+                    "cover_requested_at": string | null,"created_at": string,"end_day": string,"id": string,"org_id": string,"start_day": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cover_requested_at"?: string | null,"created_at"?: string,"end_day": string,"id"?: string,"org_id": string,"start_day": string,"user_id": string
+                  }
+                  Update: {
+                    "cover_requested_at"?: string | null,"created_at"?: string,"end_day"?: string,"id"?: string,"org_id"?: string,"start_day"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "org_absences_member_fkey"
+      columns: ["org_id","user_id"]
+isOneToOne: false
+      referencedRelation: "organization_members"
+      referencedColumns: ["org_id","user_id"]
+    },{
+      foreignKeyName: "org_absences_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"org_activity_reports": {
                   Row: {
                     "day": string,"generated_at": string,"id": string,"org_id": string,"payload": NonNullable<Json>,"scope": string,"team_id": string | null
@@ -2676,6 +2702,9 @@ isOneToOne: false
 "notify_kr_due":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
+"notify_project_assigned":
+{ Args: { "p_project": string }; Returns: undefined
+                           },
 "offboard_org_member":
 { Args: { "p_krs_to"?: string,"p_leads_to"?: string,"p_mode"?: string,"p_org": string,"p_projects_to"?: string,"p_reports_to"?: string,"p_tasks_to"?: string,"p_user": string }; Returns: Json
                            },
@@ -2738,6 +2767,9 @@ isOneToOne: false
 { Args: { "p_project": string }; Returns: undefined
                            },
 "purge_expired_email_invitations":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"purge_org_absences":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
 "purge_org_audit_log":
@@ -2846,6 +2878,9 @@ isOneToOne: false
                            },
 "sanitize_display_name":
 { Args: { "raw": string }; Returns: string
+                           },
+"save_org_absence":
+{ Args: { "p_absence": string,"p_changes": Json,"p_end": string,"p_expected_end"?: string,"p_expected_request"?: string,"p_expected_start"?: string,"p_org": string,"p_request_cover": boolean,"p_start": string,"p_user": string }; Returns: string
                            },
 "seal_payment_period":
 { Args: { "p_month": string }; Returns: {

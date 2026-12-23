@@ -61,7 +61,7 @@ const { ref, dialogProps } = useModalA11y({ open: isOpen, onClose, label: t('tit
 ## Saisie de date
 
 - ✅ `DatePicker` / `DateCalendarPanel` (un corps de calendrier, deux façons de l'ouvrir) ; jamais le calendrier du navigateur (hors thème, hors locale).
-- ✅ Les deux `input[type=date]` d'`EventModalForm` restent natifs : sur mobile la roue système vaut mieux.
+- ✅ L'`input[type=date]` d'`EventModalFormMobile` reste natif : sur mobile la roue système vaut mieux.
 - ❌ `filter: invert(1)` sur l'icône d'un sélecteur natif : `.dark` pose `color-scheme: dark`, l'inversion la peint noir sur noir (garde-fou dans `index.css`).
 - ❌ Un report d'échéance sans `minDate` : on reporte vers hier.
 

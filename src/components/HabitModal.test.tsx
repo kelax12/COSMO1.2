@@ -36,13 +36,6 @@ vi.mock('@/modules/habits', async (importOriginal) => ({
 vi.mock('./ColorSettingsModal', () => ({
   default: ({ isOpen }: { isOpen: boolean }) => (isOpen ? <div role="dialog" aria-label="reglages couleurs" /> : null),
 }));
-vi.mock('@/components/category/CategoryTreeSelect', () => ({
-  default: ({ onChange }: { onChange: (id: string) => void }) => (
-    <button type="button" onClick={() => onChange('c1')}>
-      choisir-sante
-    </button>
-  ),
-}));
 
 const habit = {
   id: 'h1',
@@ -80,9 +73,10 @@ describe('HabitModal bureau', () => {
     createMutate.mockImplementation((_input, opts) => opts.onSuccess({ id: 'h-cree' }));
     const onClose = vi.fn();
     render(<HabitModal isOpen onClose={onClose} />);
-    fireEvent.change(screen.getByPlaceholderText('Ex: Lire 30 minutes...'), { target: { value: 'Courir' } });
+    fireEvent.change(screen.getByRole('textbox', { name: "Nom de l'habitude" }), { target: { value: 'Courir' } });
     fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '45' } });
-    fireEvent.click(screen.getByRole('button', { name: 'choisir-sante' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Catégorie/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sante' }));
     fireEvent.click(screen.getByRole('button', { name: /Créer l'habitude/ }));
     expect(createMutate).toHaveBeenCalledTimes(1);
     expect(createMutate.mock.calls[0][0]).toMatchObject({
@@ -97,7 +91,7 @@ describe('HabitModal bureau', () => {
   it('une soumission en cours bloque la seconde (anti double-clic)', () => {
     pending = true;
     render(<HabitModal isOpen onClose={vi.fn()} />);
-    fireEvent.change(screen.getByPlaceholderText('Ex: Lire 30 minutes...'), { target: { value: 'Yoga' } });
+    fireEvent.change(screen.getByRole('textbox', { name: "Nom de l'habitude" }), { target: { value: 'Yoga' } });
     fireEvent.click(screen.getByRole('button', { name: /Créer l'habitude/ }));
     expect(createMutate).not.toHaveBeenCalled();
   });
@@ -105,8 +99,8 @@ describe('HabitModal bureau', () => {
   it('edition : champs preremplis, enregistre via update', () => {
     render(<HabitModal isOpen onClose={vi.fn()} habit={habit} />);
     expect(screen.getByRole('dialog', { name: /Modifier l'habitude/ })).toBeTruthy();
-    expect((screen.getByPlaceholderText('Ex: Lire 30 minutes...') as HTMLInputElement).value).toBe('Lecture');
-    fireEvent.change(screen.getByPlaceholderText('Ex: Lire 30 minutes...'), { target: { value: 'Lecture du soir' } });
+    expect((screen.getByRole('textbox', { name: "Nom de l'habitude" }) as HTMLInputElement).value).toBe('Lecture');
+    fireEvent.change(screen.getByRole('textbox', { name: "Nom de l'habitude" }), { target: { value: 'Lecture du soir' } });
     fireEvent.click(screen.getByRole('button', { name: /Sauvegarder/ }));
     expect(updateMutate).toHaveBeenCalledTimes(1);
     expect(updateMutate.mock.calls[0][0]).toMatchObject({ id: 'h1', updates: { name: 'Lecture du soir' } });
@@ -118,7 +112,7 @@ describe('HabitModal bureau', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
     expect(onClose).toHaveBeenCalledTimes(1);
 
-    fireEvent.change(screen.getByPlaceholderText('Ex: Lire 30 minutes...'), { target: { value: 'Brouillon' } });
+    fireEvent.change(screen.getByRole('textbox', { name: "Nom de l'habitude" }), { target: { value: 'Brouillon' } });
     fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(screen.getAllByRole('dialog').length).toBeGreaterThanOrEqual(2);
