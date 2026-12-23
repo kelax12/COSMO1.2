@@ -112,12 +112,13 @@ const ProjectEditDialog = ({
   const [pending, setPending] = useState(false);
   const [openRow, setOpenRow] = useState<string | null>(null);
 
+  // Échap ou un clic dehors replie d'abord la ligne dépliée.
+  const dismiss = () => {
+    if (openRow) setOpenRow(null);
+    else if (!pending) onClose();
+  };
   const { ref, dialogProps } = useModalA11y<HTMLDivElement>({
-    open: true,
-    onClose: () => {
-      if (openRow) setOpenRow(null);
-      else if (!pending) onClose();
-    },
+    open: true, onClose: dismiss,
     label: project ? pf('edit.aria', { name: project.name }) : t('project.newAria'),
   });
 
@@ -210,7 +211,7 @@ const ProjectEditDialog = ({
   return createPortal(
     <div
       className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 backdrop-blur-sm sm:p-4"
-      onClick={pending ? undefined : onClose}
+      onClick={dismiss}
     >
       <div
         ref={ref}
