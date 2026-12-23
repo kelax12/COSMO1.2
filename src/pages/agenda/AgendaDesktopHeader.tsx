@@ -63,7 +63,7 @@ const AgendaDesktopHeader: React.FC<AgendaDesktopHeaderProps> = ({
                   // pour porter son texte (blanc sur --color-accent : 3,67:1 en
                   // Sombre, 2,52:1 en Gris).
                   backgroundColor: showTaskSidebar ? 'rgb(var(--color-accent-solid))' : 'rgb(var(--color-chip-bg))',
-                  borderColor: showTaskSidebar ? 'rgb(var(--color-accent-solid))' : 'rgb(var(--color-chip-border))',
+                  borderColor: showTaskSidebar ? 'rgb(var(--color-accent-solid))' : 'transparent',
                   // 'white' en dur était illisible en thème Noir : --color-accent
                   // y est quasi-blanc (texte/liens), pas bleu comme Sombre/Gris/Clair.
                   // --color-accent-solid-foreground existe pour ce pairage.
@@ -169,7 +169,7 @@ const AgendaDesktopHeader: React.FC<AgendaDesktopHeaderProps> = ({
                   aria-label={t('nav.recurrences')}
                   title={t('nav.recurrences')}
                   className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg font-medium transition-all border shrink-0 whitespace-nowrap"
-                  style={{ backgroundColor: 'rgb(var(--color-chip-bg))', borderColor: 'rgb(var(--color-chip-border))', color: 'rgb(var(--color-text-primary))' }}>
+                  style={{ backgroundColor: 'rgb(var(--color-chip-bg))', borderColor: 'transparent', color: 'rgb(var(--color-text-primary))' }}>
                   <Repeat size={18} aria-hidden="true" className="lg:hidden" />
                   <span className="hidden lg:inline text-sm lg:text-base">{t('nav.recurrences')}</span>
                 </motion.button>

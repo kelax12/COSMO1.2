@@ -176,7 +176,7 @@
     --color-border-strong: 203 213 225; /* slate-300 — un cran au-dessus de --color-border */
       --color-hover: 241 245 249;
       --color-active: 226 232 240;
-      --color-chip-bg: 241 245 249;
+      --color-chip-bg: 232 237 244;
       --color-chip-border: 203 213 225;
     
     /* Navigation specific colors */

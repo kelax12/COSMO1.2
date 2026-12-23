@@ -83,7 +83,7 @@ export const ProjectsSearchBar = ({ sort, onSortChange, sortDesc = false, onTogg
           type="button"
           onClick={onStartSelect}
           aria-label={pf('bulk.selectToggleAria')}
-          className="inline-flex items-center gap-1.5 h-9 px-2.5 rounded-lg border border-[rgb(var(--color-border))] text-sm font-medium text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]/60"
+          className="inline-flex items-center gap-1.5 h-9 px-2.5 rounded-lg border border-transparent bg-[rgb(var(--color-chip-bg))] text-sm font-medium text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]/60"
         >
           <ListChecks size={15} aria-hidden="true" />
           <span className="hidden sm:inline">{pf('bulk.selectToggle')}</span>

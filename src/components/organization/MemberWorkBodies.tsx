@@ -151,7 +151,7 @@ export const MemberHistoryBody = ({ orgId, member }: { orgId: string; member: Or
     `px-3 py-1 rounded-full text-xs font-semibold border transition-colors ${
       active
         ? 'border-transparent bg-[rgb(var(--color-accent)/0.12)] text-[rgb(var(--color-accent))]'
-        : 'border-[rgb(var(--color-border))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))]'
+        : 'border-transparent bg-[rgb(var(--color-chip-bg))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))]'
     }`;
 
   // Grand format (maquette B) : journal filtrable par champ, en tableau.
