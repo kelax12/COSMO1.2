@@ -75,6 +75,8 @@ async function openCreation(onClose = vi.fn()) {
   return { ...view, onClose };
 }
 
+const openMore = () => fireEvent.click(screen.getByRole('button', { name: /Plus de détails/ }));
+
 async function openEdition(task: Task = REPORT, onClose = vi.fn()) {
   const view = renderApp(<TaskModal isOpen onClose={onClose} task={task} />);
   await findFiche('Modifier la tâche');
@@ -83,7 +85,7 @@ async function openEdition(task: Task = REPORT, onClose = vi.fn()) {
 
 /** Ouvre le sélecteur d'échéance et clique un preset (Aujourd'hui, Demain, Lundi prochain). */
 async function pickDeadlinePreset(label: string) {
-  fireEvent.click(screen.getByRole('button', { name: /Sélectionner une date|\d{2}\/\d{2}\/\d{4}/ }));
+  fireEvent.click(screen.getByRole('button', { name: /^Échéance|Sélectionner une date|\d{2}\/\d{2}\/\d{4}/ }));
   fireEvent.click(await screen.findByRole('button', { name: label }));
 }
 
@@ -95,12 +97,13 @@ describe('TaskModal · création', () => {
     expect(screen.getByRole('button', { name: 'Annuler' })).toBeTruthy();
   });
 
-  it('ne montre d\'abord que le nom, les autres champs se déplient à la demande', async () => {
+  it('montre les réglages à côté du titre, le rare replié dans « Plus de détails »', async () => {
     await openCreation();
-    expect(screen.queryByLabelText('Sélectionner la priorité de la tâche')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /Plus d'options/ }));
-    expect(screen.getByLabelText('Sélectionner la priorité de la tâche')).toBeTruthy();
-    expect(screen.getByLabelText(/Durée \(min\)/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Priorité/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Échéance/ })).toBeTruthy();
+    expect(screen.queryByText('Bloquée par')).toBeNull();
+    openMore();
+    expect(screen.getByText('Bloquée par')).toBeTruthy();
   });
 
   it('crée la tâche, garde la fiche ouverte et la remet à zéro pour la suivante', async () => {
@@ -117,8 +120,9 @@ describe('TaskModal · création', () => {
   it('enregistre priorité, durée et favori saisis', async () => {
     await openCreation();
     fireEvent.change(nameField(), { target: { value: 'Préparer la réunion' } });
-    fireEvent.click(screen.getByRole('button', { name: /Plus d'options/ }));
-    fireEvent.change(screen.getByLabelText('Sélectionner la priorité de la tâche'), { target: { value: '1' } });
+    fireEvent.click(screen.getByRole('button', { name: /^Priorité/ }));
+    fireEvent.click(screen.getByRole('button', { name: modalT.t('fields.priority1') }));
+    fireEvent.click(screen.getByRole('button', { name: /^Durée/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Augmenter le temps estimé de 5 minutes' }));
     fireEvent.click(screen.getByRole('button', { name: 'Augmenter le temps estimé de 5 minutes' }));
     fireEvent.click(screen.getByRole('button', { name: 'Ajouter aux favoris' }));
@@ -183,18 +187,15 @@ describe('TaskModal · création', () => {
     await waitFor(() => expect((nameField() as HTMLInputElement).value).toBe('Brouillon à retrouver'));
   });
 
-  it('révèle la description sur demande', async () => {
+  it('propose la description d\'emblée', async () => {
     await openCreation();
-    fireEvent.click(screen.getByRole('button', { name: /Plus d'options/ }));
-    expect(screen.queryByLabelText(/^Description/)).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: '+ Ajouter une description' }));
     expect(screen.getByLabelText(/^Description/)).toBeTruthy();
   });
 
   it("règle le statut dès la création et l'enregistre avec la tâche", async () => {
     await openCreation();
     fireEvent.change(nameField(), { target: { value: 'Statut choisi' } });
-    fireEvent.click(tab(/Options avancées/));
+    openMore();
     const enCours = screen.getByRole('radio', { name: /En cours/ });
     expect(screen.getByRole('radio', { name: /À faire/ }).getAttribute('aria-checked')).toBe('true');
     fireEvent.click(enCours);
@@ -206,7 +207,7 @@ describe('TaskModal · création', () => {
 
   it('propose les dépendances dès la création', async () => {
     await openCreation();
-    fireEvent.click(tab(/Dépendances/));
+    openMore();
     expect(screen.getByText('Bloquée par')).toBeTruthy();
     expect(screen.getAllByRole('searchbox').length).toBeGreaterThan(0);
   });
@@ -216,7 +217,6 @@ describe('TaskModal · sous-tâches', () => {
   it('en création : ajoute des sous-tâches, les compte dans l\'onglet et les enregistre avec la tâche', async () => {
     await openCreation();
     fireEvent.change(nameField(), { target: { value: 'Déménager' } });
-    fireEvent.click(tab(/^Sous-tâches/));
     const input = screen.getByRole('textbox', { name: 'Ajouter une sous-tâche' });
     fireEvent.change(input, { target: { value: 'Trouver des cartons' } });
     fireEvent.keyDown(input, { key: 'Enter' });
@@ -225,7 +225,6 @@ describe('TaskModal · sous-tâches', () => {
 
     expect(screen.getByText('Trouver des cartons')).toBeTruthy();
     expect(screen.getByText('Réserver le camion')).toBeTruthy();
-    expect(tab(/^Sous-tâches/).textContent).toBe('Sous-tâches (2)');
 
     fireEvent.click(screen.getByRole('checkbox', { name: 'Cocher « Trouver des cartons »' }));
     fireEvent.click(screen.getByRole('button', { name: 'Créer la tâche' }));
@@ -240,7 +239,6 @@ describe('TaskModal · sous-tâches', () => {
 
   it('ignore une sous-tâche vide', async () => {
     await openCreation();
-    fireEvent.click(tab(/^Sous-tâches/));
     const input = screen.getByRole('textbox', { name: 'Ajouter une sous-tâche' });
     fireEvent.change(input, { target: { value: '   ' } });
     fireEvent.keyDown(input, { key: 'Enter' });
@@ -268,7 +266,7 @@ describe('TaskModal · modification', () => {
     expect((screen.getByLabelText('Sélectionner la priorité de la tâche') as HTMLSelectElement).value).toBe('2');
     expect((screen.getByLabelText(/Durée \(min\)/) as HTMLInputElement).value).toBe('45');
     expect(screen.getByRole('button', { name: 'Supprimer' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /Plus d'options/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Plus de détails/ })).toBeNull();
   });
 
   it('garde « Sauvegarder » inactif tant que rien n\'a changé, puis signale « Non sauvegardé »', async () => {
@@ -373,18 +371,17 @@ describe('TaskModal · listes', () => {
 describe('TaskModal · récurrence', () => {
   it('n\'offre la récurrence qu\'une fois une échéance posée', async () => {
     await openCreation();
-    fireEvent.click(screen.getByRole('button', { name: /Plus d'options/ }));
-    expect(screen.queryByLabelText('Récurrence')).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Récurrence/ })).toBeNull();
     await pickDeadlinePreset('Demain');
-    expect((screen.getByLabelText('Récurrence') as HTMLSelectElement).value).toBe('none');
+    expect(screen.getByRole('button', { name: /^Récurrence/ }).textContent).toContain(modalT.t('fields.recurrenceNone'));
   });
 
   it('crée une tâche qui se répète chaque semaine', async () => {
     await openCreation();
     fireEvent.change(nameField(), { target: { value: 'Arroser les plantes' } });
-    fireEvent.click(screen.getByRole('button', { name: /Plus d'options/ }));
     await pickDeadlinePreset('Demain');
-    fireEvent.change(screen.getByLabelText('Récurrence'), { target: { value: 'weekly' } });
+    fireEvent.click(screen.getByRole('button', { name: /^Récurrence/ }));
+    fireEvent.click(screen.getByRole('button', { name: modalT.t('fields.recurrenceWeekly') }));
     fireEvent.click(screen.getByRole('button', { name: 'Créer la tâche' }));
 
     await waitFor(() => expect(storedTasks().some((t) => t.name === 'Arroser les plantes')).toBe(true));
@@ -421,7 +418,6 @@ describe('TaskModal · ÉCHÉANCE (vague 13)', () => {
   it('ÉCHÉANCE · choisir « Demain » stocke l\'instant de minuit de demain dans le fuseau de la personne', async () => {
     await openCreation();
     fireEvent.change(nameField(), { target: { value: 'Rappeler le notaire' } });
-    fireEvent.click(screen.getByRole('button', { name: /Plus d'options/ }));
     await pickDeadlinePreset('Demain');
     fireEvent.click(screen.getByRole('button', { name: 'Créer la tâche' }));
 
@@ -495,7 +491,6 @@ describe('TaskModal · ÉCHÉANCE (vague 13)', () => {
 
     await openCreation();
     fireEvent.change(nameField(), { target: { value: 'Tâche du jour choisi' } });
-    fireEvent.click(screen.getByRole('button', { name: /Plus d'options/ }));
     await pickDeadlinePreset('Aujourd\'hui');
     fireEvent.click(screen.getByRole('button', { name: 'Créer la tâche' }));
     await waitFor(() => expect(storedTasks().some((t) => t.name === 'Tâche du jour choisi')).toBe(true));

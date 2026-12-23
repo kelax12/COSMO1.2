@@ -22,6 +22,8 @@
     "share": "Share"
   },
   "fields": {
+    "moreDetails": "More details",
+    "choose": "Choose",
     "moreOptions": "More options: due date, category, priority, duration, lists",
     "priority": "Priority",
     "prioritySelect": "Select the task priority",
