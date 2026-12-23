@@ -79,11 +79,11 @@ describe('shouldReopenOnDeadlineExtension', () => {
 
 describe('changedOkrFields', () => {
   const kr = { id: 'k1', title: 'Lire', currentValue: 2, targetValue: 10, unit: '', completed: false, estimatedTime: 0, completedAt: null, weight: 1 };
-  const opened = {
-    id: 'o1', title: 'Culture', description: '', category: 'c', progress: 20, completed: false,
+  const form = {
+    title: 'Culture', description: '', category: 'c', progress: 20, completed: false,
     keyResults: [kr], startDate: '2026-01-01', endDate: '2026-12-31',
   };
-  const { id: _id, ...form } = opened;
+  const opened = { id: 'o1', ...form };
 
   it('renommer l objectif ne renvoie pas ses résultats clés (avancés ailleurs entre-temps)', () => {
     expect(changedOkrFields(opened, { ...form, title: 'Lecture' })).toEqual({ title: 'Lecture' });
