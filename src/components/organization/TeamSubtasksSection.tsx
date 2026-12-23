@@ -33,7 +33,10 @@ const TeamSubtasksSection = ({ taskId, readOnly }: TeamSubtasksSectionProps) => 
   const submitDraft = () => {
     const title = draft.trim();
     if (!title) return;
-    createSubtask.mutate({ title, position: subtasks.length });
+    createSubtask.mutate({ title, position: subtasks.length }, {
+      // Refusée : le champ revient avec le texte, sauf si une autre étape est déjà en cours de frappe.
+      onError: () => { setDraft((current) => current || title); setAdding(true); },
+    });
     // Vidé tout de suite : on enchaîne généralement plusieurs étapes d'affilée,
     // attendre la réponse serveur casserait ce rythme de saisie.
     setDraft('');
