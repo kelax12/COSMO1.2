@@ -1,7 +1,7 @@
 // Créer / Éditer un OKR — Sheet latéral shadcn (repris de la version test).
 // Props alignées sur l'ancien OKRModal (isOpen / onClose) pour un remplacement
 // transparent dans OKRPage. Réutilise recalcProgress ; aucune logique métier nouvelle.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Plus, Trash2, ArrowUpDown } from 'lucide-react';
 import ColorSettingsModal from './ColorSettingsModal';
 import OKRSheetMobileBar, { KrAdvancedMobile } from './OKRSheetMobileBar';
@@ -29,6 +29,8 @@ import type { Category } from '@/modules/categories';
 import { recalcProgress, type KeyResult } from '@/modules/okrs';
 import type { Objective } from '@/pages/okr/okr-page-logic';
 import { useT } from '@/i18n/useT';
+import { deadlineDayKey } from '@/lib/deadline';
+import { addDaysToKey, getTimezonePref, todayKeyInTz } from '@/lib/timezone';
 import { useIsMobile } from '@/lib/hooks/use-mobile';
 
 interface OKRModalSheetProps {
@@ -36,7 +38,8 @@ interface OKRModalSheetProps {
   onClose: () => void;
   categories: Category[];
   editingObjective: Objective | null;
-  onSubmit: (data: Omit<Objective, 'id'>, isEditing: boolean) => void;
+  /** Rejette si l'écriture échoue : la feuille reste alors ouverte, saisie intacte. */
+  onSubmit: (data: Omit<Objective, 'id'>, isEditing: boolean) => void | Promise<void>;
 }
 
 interface KRDraft {
@@ -64,10 +67,26 @@ const newKR = (): KRDraft => ({
   weight: 1,
 });
 
-const todayIso = () => new Date().toISOString();
-const plusDaysIso = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString(); };
-const toDateInput = (iso: string) => (iso ? new Date(iso).toISOString().slice(0, 10) : '');
-const fromDateInput = (v: string) => (v ? new Date(v + 'T00:00:00').toISOString() : '');
+// Une échéance d'OKR est un JOUR (colonnes `date`) : passer par un instant la
+// reculait d'un jour à chaque enregistrement à l'est de Greenwich.
+const todayKey = () => todayKeyInTz(getTimezonePref());
+const plusDaysKey = (n: number) => addDaysToKey(todayKey(), n);
+
+/** Les résultats clés nommés, prêts à écrire. */
+const toKeyResults = (drafts: KRDraft[]): KeyResult[] =>
+  drafts
+    .filter((k) => k.title.trim())
+    .map((k) => ({
+      id: k.id,
+      title: k.title.trim(),
+      currentValue: Number(k.currentValue) || 0,
+      targetValue: Number(k.targetValue) || 0,
+      unit: k.unit || '',
+      completed: (Number(k.currentValue) || 0) >= (Number(k.targetValue) || 0) && (Number(k.targetValue) || 0) > 0,
+      estimatedTime: Number(k.estimatedTime) || 0,
+      completedAt: k.completedAt ?? null,
+      weight: Math.min(10, Math.max(1, Math.round(Number(k.weight) || 1))),
+    }));
 
 export default function OKRModalSheet({ isOpen, onClose, categories, editingObjective, onSubmit }: OKRModalSheetProps) {
   const { t, tp } = useT('okr');
@@ -95,7 +114,7 @@ export default function OKRModalSheet({ isOpen, onClose, categories, editingObje
       setTitle(editingObjective.title);
       setDescription(editingObjective.description ?? '');
       setCategory(editingObjective.category ?? '');
-      setEndDate(toDateInput(editingObjective.endDate));
+      setEndDate(deadlineDayKey(editingObjective.endDate));
       setKeyResults(
         editingObjective.keyResults.length
           ? editingObjective.keyResults.map((k) => ({ ...k, weight: k.weight ?? 1, completedAt: k.completedAt ?? undefined }))
@@ -106,7 +125,7 @@ export default function OKRModalSheet({ isOpen, onClose, categories, editingObje
       setTitle('');
       setDescription('');
       setCategory(categories[0]?.id ?? '');
-      setEndDate(toDateInput(plusDaysIso(90)));
+      setEndDate(plusDaysKey(90));
       setKeyResults([newKR()]);
       setShowDescriptionMobile(false);
     }
@@ -141,22 +160,14 @@ export default function OKRModalSheet({ isOpen, onClose, categories, editingObje
   // compte que les KR effectivement nommés, comme `hasKeyResult`.
   const filledKrCount = keyResults.filter((k) => k.title.trim().length > 0).length;
 
-  const handleSave = () => {
-    if (!canSave) return;
-    const krs: KeyResult[] = keyResults
-      .filter((k) => k.title.trim())
-      .map((k) => ({
-        id: k.id,
-        title: k.title.trim(),
-        currentValue: Number(k.currentValue) || 0,
-        targetValue: Number(k.targetValue) || 0,
-        unit: k.unit || '',
-        completed: (Number(k.currentValue) || 0) >= (Number(k.targetValue) || 0) && (Number(k.targetValue) || 0) > 0,
-        estimatedTime: Number(k.estimatedTime) || 0,
-        completedAt: k.completedAt ?? null,
-        weight: Math.min(10, Math.max(1, Math.round(Number(k.weight) || 1))),
-      }));
-    onSubmit(
+  // Un second clic pendant l'écriture créerait un second objectif.
+  const saving = useRef(false);
+  const handleSave = async () => {
+    if (!canSave || saving.current) return;
+    const krs = toKeyResults(keyResults);
+    saving.current = true;
+    try {
+      await onSubmit(
       {
         title: title.trim(),
         description: description.trim(),
@@ -167,11 +178,16 @@ export default function OKRModalSheet({ isOpen, onClose, categories, editingObje
         completed: editingObjective?.completed ?? false,
         keyResults: krs,
         // Date de début non éditable : aujourd'hui à la création, préservée en édition.
-        startDate: editingObjective?.startDate || todayIso(),
-        endDate: fromDateInput(endDate) || plusDaysIso(90),
+        startDate: editingObjective?.startDate || todayKey(),
+        endDate: endDate || plusDaysKey(90),
       },
       isEdit
-    );
+      );
+    } catch {
+      return; // Le hook a déjà affiché l'erreur.
+    } finally {
+      saving.current = false;
+    }
     onClose();
   };
 

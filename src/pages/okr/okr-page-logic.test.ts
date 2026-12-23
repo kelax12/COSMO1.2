@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getProgress, filterObjectivesByCategories, shouldReopenOnDeadlineExtension } from './okr-page-logic';
+import { changedOkrFields, getProgress, filterObjectivesByCategories, shouldReopenOnDeadlineExtension } from './okr-page-logic';
 import type { KeyResult } from '@/modules/okrs';
 
 const kr = (currentValue: number, targetValue: number): KeyResult =>
@@ -74,5 +74,28 @@ describe('shouldReopenOnDeadlineExtension', () => {
       '2026-06-05T00:00:00.000Z',
       NOW,
     )).toBe(false);
+  });
+});
+
+describe('changedOkrFields', () => {
+  const kr = { id: 'k1', title: 'Lire', currentValue: 2, targetValue: 10, unit: '', completed: false, estimatedTime: 0, completedAt: null, weight: 1 };
+  const opened = {
+    id: 'o1', title: 'Culture', description: '', category: 'c', progress: 20, completed: false,
+    keyResults: [kr], startDate: '2026-01-01', endDate: '2026-12-31',
+  };
+  const { id: _id, ...form } = opened;
+
+  it('renommer l objectif ne renvoie pas ses résultats clés (avancés ailleurs entre-temps)', () => {
+    expect(changedOkrFields(opened, { ...form, title: 'Lecture' })).toEqual({ title: 'Lecture' });
+  });
+
+  it('un résultat clé modifié part avec la progression', () => {
+    const keyResults = [{ ...kr, currentValue: 5 }];
+    expect(changedOkrFields(opened, { ...form, keyResults, progress: 50 })).toEqual({ keyResults, progress: 50 });
+  });
+
+  it('une date de même jour écrite en instant n est pas un changement', () => {
+    const instant = { ...opened, endDate: new Date(2026, 11, 31).toISOString() };
+    expect(changedOkrFields(instant, form)).toEqual({});
   });
 });

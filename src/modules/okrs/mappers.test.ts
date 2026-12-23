@@ -71,3 +71,16 @@ describe('category — la frontière `` ↔ NULL (mig. 145)', () => {
     expect('category' in mapOkrToDb({ title: 'X' })).toBe(false);
   });
 });
+
+describe('dates : un jour, pas un instant', () => {
+  it('un minuit local garde son jour en colonne `date`', () => {
+    const localMidnight = new Date(2026, 11, 31, 0, 0, 0).toISOString();
+    expect(mapOkrToDb({ startDate: localMidnight, endDate: localMidnight })).toEqual({
+      start_date: '2026-12-31', end_date: '2026-12-31',
+    });
+  });
+
+  it('une clé de jour passe telle quelle', () => {
+    expect(mapOkrToDb({ endDate: '2026-12-31' })).toEqual({ end_date: '2026-12-31' });
+  });
+});

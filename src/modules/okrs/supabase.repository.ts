@@ -182,7 +182,15 @@ export class SupabaseOKRsRepository implements IOKRsRepository {
 
     // Sync KRs to dedicated table
     if (input.keyResults?.length) {
-      await syncKRsToTable(row.id, user.id, input.keyResults);
+      try {
+        await syncKRsToTable(row.id, user.id, input.keyResults);
+      } catch (syncError) {
+        // L'objectif seul resterait en base sous un message d'échec, et un
+        // second essai le doublerait. Pas en restauration : ses résultats clés
+        // sont dans `key_results` (JSON), le retirer perdrait tout.
+        if (!options?.restoreId) await supabase.from('okrs').delete().eq('id', row.id);
+        throw syncError;
+      }
 
       // Journal append-only : on N'enregistre PAS la valeur initiale d'un KR à
       // la création. `currentValue` de départ = état de base (progression
@@ -199,7 +207,11 @@ export class SupabaseOKRsRepository implements IOKRsRepository {
 
     // ── Snapshot AVANT update : pour détecter les transitions de KR ──
     let previousKRsById = new Map<string, KeyResult>();
+    // Avant toute écriture : sans session, la table des résultats clés ne
+    // suivrait pas et l'échec serait muet.
+    const user = updates.keyResults ? await getCurrentUser() : null;
     if (updates.keyResults) {
+      if (!user) throw makeApiError('not_authenticated');
       const previous = await this.getById(id);
       if (previous) {
         previousKRsById = new Map(previous.keyResults.map(kr => [kr.id, kr]));
@@ -219,11 +231,8 @@ export class SupabaseOKRsRepository implements IOKRsRepository {
     const row = data as OKRRow;
 
     // If keyResults were updated, sync to dedicated table
-    if (updates.keyResults) {
-      const user = await getCurrentUser();
-      if (user) {
-        await syncKRsToTable(id, user.id, updates.keyResults);
-      }
+    if (updates.keyResults && user) {
+      await syncKRsToTable(id, user.id, updates.keyResults);
 
       // Journal append-only : 1 ligne = 1 rep. Enregistre delta reps pour
       // chaque KR dont currentValue a augmenté (ex: 5 → 7 = +2 reps).

@@ -12,6 +12,7 @@ import { recalcProgress, sanitizeKrValue } from './progress';
 import { krCompletionKeys } from '@/modules/kr-completions/constants';
 import { validateAsync } from '@/lib/validation/lazy';
 import { translator } from '@/i18n/useT';
+import { deleteKey } from '@/lib/idempotent-writes';
 import { recordDemoCreationIfDemo } from '@/lib/demo-engagement';
 
 // ═══════════════════════════════════════════════════════════════════
@@ -100,6 +101,12 @@ export const useCreateOkr = () => {
   });
 };
 
+// Une écriture à la fois : le journal se déduit de la valeur PRÉCÉDENTE en
+// base. Deux requêtes en parallèle comptaient le même écart deux fois, et la
+// plus lente posait la valeur finale.
+const OKR_WRITES = { id: 'okr-writes' } as const;
+const KR_PROGRESS = ['okr', 'kr-progress'] as const;
+
 /**
  * Update an existing OKR with optimistic update
  */
@@ -108,6 +115,7 @@ export const useUpdateOkr = () => {
   const repository = useOKRsRepository();
 
   return useMutation({
+    scope: OKR_WRITES,
     mutationFn: async ({ id, updates }: { id: string; updates: UpdateOKRInput }) => {
       await validateAsync('okr.update', updates);
       return repository.update(id, updates);
@@ -160,6 +168,7 @@ export const useDeleteOkr = () => {
   const repository = useOKRsRepository();
 
   return useMutation({
+    mutationKey: deleteKey('okr'),
     mutationFn: (id: string) => repository.delete(id),
 
     // Optimistic update
@@ -205,6 +214,8 @@ export const useUpdateKeyResult = () => {
   const repository = useOKRsRepository();
 
   return useMutation({
+    mutationKey: KR_PROGRESS,
+    scope: OKR_WRITES,
     mutationFn: ({ okrId, keyResultId, updates }: {
       okrId: string;
       keyResultId: string;
@@ -265,6 +276,9 @@ export const useUpdateKeyResult = () => {
       if (updatedOKR) {
         queryClient.setQueryData(okrsKeys.detail(updatedOKR.id), updatedOKR);
       }
+      // D'autres frappes attendent leur tour : relire maintenant ramènerait
+      // l'ancienne valeur sous les doigts. La dernière relira.
+      if (queryClient.isMutating({ mutationKey: KR_PROGRESS }) > 1) return;
       invalidateAllOKRQueries(queryClient);
       queryClient.invalidateQueries({ queryKey: krCompletionKeys.all });
     },

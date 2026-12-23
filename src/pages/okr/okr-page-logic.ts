@@ -2,6 +2,7 @@
 // Comportement déplacé verbatim depuis OKRPage.tsx.
 import type { OKR, KeyResult } from '@/modules/okrs';
 import { krWeight } from '@/modules/okrs';
+import { deadlineDayKey } from '@/lib/deadline';
 
 // Objectif enrichi (champ optionnel local). Partagé OKRPage ↔ OKRCard.
 export type Objective = OKR & { estimatedTime?: number };
@@ -46,6 +47,31 @@ export function shouldReopenOnDeadlineExtension(
   const wasOverdue = new Date(previous.endDate).getTime() < now.getTime();
   const willBeFuture = new Date(nextEndDate).getTime() > now.getTime();
   return wasOverdue && willBeFuture;
+}
+
+const krFields = (keyResults: KeyResult[]): string =>
+  JSON.stringify(keyResults.map((k) => [
+    k.id, k.title, k.currentValue, k.targetValue, k.unit, k.estimatedTime, krWeight(k),
+  ]));
+
+/**
+ * Ce que la personne a changé depuis l'ouverture. Renvoyer tout l'objectif
+ * ramènerait ses résultats clés à leur valeur d'ouverture, et retirerait du
+ * journal ce qui a été avancé entre-temps dans une autre fenêtre.
+ */
+export function changedOkrFields(opened: Objective, form: Omit<Objective, 'id'>): Partial<Omit<Objective, 'id'>> {
+  const changed: Partial<Omit<Objective, 'id'>> = {};
+  if (form.title !== opened.title) changed.title = form.title;
+  if (form.description !== (opened.description ?? '')) changed.description = form.description;
+  if (form.category !== (opened.category ?? '')) changed.category = form.category;
+  if (form.completed !== opened.completed) changed.completed = form.completed;
+  if (deadlineDayKey(form.startDate) !== deadlineDayKey(opened.startDate)) changed.startDate = form.startDate;
+  if (deadlineDayKey(form.endDate) !== deadlineDayKey(opened.endDate)) changed.endDate = form.endDate;
+  if (krFields(form.keyResults) !== krFields(opened.keyResults)) {
+    changed.keyResults = form.keyResults;
+    changed.progress = form.progress;
+  }
+  return changed;
 }
 
 // Filtre les objectifs NON COMPLÉTÉS (les complétés vivent dans leur propre

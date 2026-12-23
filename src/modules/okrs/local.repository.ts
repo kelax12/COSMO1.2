@@ -2,6 +2,7 @@
 // OKRS MODULE - Implémentation de démo (localStorage)
 // ═══════════════════════════════════════════════════════════════════
 
+import { deadlineDayKey } from '@/lib/deadline';
 import { OKR, CreateOKRInput, UpdateOKRInput, UpdateKeyResultInput, OKRFilters } from './types';
 import { recalcProgress } from './progress';
 import { OKRS_STORAGE_KEY } from './constants';
@@ -9,7 +10,7 @@ import { PaginationParams, PaginatedResult, DEFAULT_PAGE_SIZE } from '@/lib/pagi
 import { KR_COMPLETIONS_STORAGE_KEY, MAX_REPS_PER_WRITE } from '@/modules/kr-completions/constants';
 import { KRCompletion } from '@/modules/kr-completions/types';
 import type { CreateOptions } from '@/lib/restore-id';
-import { safeGetItem, safeParseArray, writeJsonOrThrow } from '@/lib/safe-json';
+import { safeGetItem, safeParseArray, safeSetItem, writeJsonOrThrow } from '@/lib/safe-json';
 import { makeApiError } from '@/lib/normalizeApiError';
 import type { IOKRsRepository } from './repository';
 import { createDemoOkrs, localizeOkrs } from './local.seed';
@@ -40,7 +41,7 @@ export class LocalStorageOKRsRepository implements IOKRsRepository {
     // tomber la page (regle B14, helper `safeParseArray`).
     if (!stored) {
       const demo = localizeOkrs(createDemoOkrs());
-      this.saveOKRs(demo);
+      safeSetItem(OKRS_STORAGE_KEY, JSON.stringify(demo));
       return demo;
     }
     const okrs: OKR[] = stored;
@@ -49,7 +50,7 @@ export class LocalStorageOKRsRepository implements IOKRsRepository {
       category: CATEGORY_MIGRATIONS[okr.category] ?? okr.category,
     }));
     if (migrated.some((o, i) => o.category !== okrs[i].category)) {
-      this.saveOKRs(migrated);
+      safeSetItem(OKRS_STORAGE_KEY, JSON.stringify(migrated));
     }
     return migrated;
   }
@@ -114,6 +115,9 @@ export class LocalStorageOKRsRepository implements IOKRsRepository {
     const okrs = this.getOKRs();
     const newOKR: OKR = {
       ...input,
+      // Parité avec les colonnes `date` de la base : un jour, pas un instant.
+      startDate: deadlineDayKey(input.startDate),
+      endDate: deadlineDayKey(input.endDate),
       // Parite avec le repository Supabase : `restoreId` vient d'un
       // « Annuler », jamais d'un formulaire (R-08).
       id: options?.restoreId ?? crypto.randomUUID(),
@@ -149,8 +153,8 @@ export class LocalStorageOKRsRepository implements IOKRsRepository {
     if (updates.description !== undefined) allowed.description = updates.description;
     if (updates.category !== undefined) allowed.category = updates.category;
     // Contrat ARC-01 : `mapOkrToDb` écrit `start_date`, la démo l'ignorait.
-    if (updates.startDate !== undefined) allowed.startDate = updates.startDate;
-    if (updates.endDate !== undefined) allowed.endDate = updates.endDate;
+    if (updates.startDate !== undefined) allowed.startDate = deadlineDayKey(updates.startDate);
+    if (updates.endDate !== undefined) allowed.endDate = deadlineDayKey(updates.endDate);
     if (updates.keyResults !== undefined) allowed.keyResults = updates.keyResults;
     if (updates.completed !== undefined) allowed.completed = updates.completed;
     if (updates.progress !== undefined) allowed.progress = updates.progress;

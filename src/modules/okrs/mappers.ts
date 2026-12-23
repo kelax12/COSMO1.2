@@ -8,6 +8,7 @@ import { krWeight } from './progress';
 import { toJson } from '@/lib/db-contract';
 import type { ColumnsExist, DbPatch, DbRow, Json, Verified } from '@/lib/db-contract';
 import { asInheritableVisibility } from '@/lib/visibility';
+import { deadlineDayKey } from '@/lib/deadline';
 
 // ─── DB row types ────────────────────────────────────────────────────────────
 
@@ -104,8 +105,9 @@ export const mapOkrToDb = (input: Partial<OKR>): OKRDbInput => {
   if (input.progress !== undefined) result.progress = input.progress;
   if (input.completed !== undefined) result.completed = input.completed;
   if (input.keyResults !== undefined) result.key_results = toJson(input.keyResults);
-  if (input.startDate !== undefined) result.start_date = input.startDate;
-  if (input.endDate !== undefined) result.end_date = input.endDate;
+  // Colonnes `date` : un instant y perdait son jour (minuit à Paris = la veille en UTC).
+  if (input.startDate !== undefined) result.start_date = deadlineDayKey(input.startDate);
+  if (input.endDate !== undefined) result.end_date = deadlineDayKey(input.endDate);
   if (input.visibility !== undefined) result.visibility = input.visibility;
   return result;
 };

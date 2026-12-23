@@ -237,3 +237,33 @@ describe('SupabaseOKRsRepository — restoreCompletions (journal append-only)', 
     await expect(repo.restoreCompletions([completion()])).rejects.toBeTruthy();
   });
 });
+
+describe('SupabaseOKRsRepository, écriture interrompue', () => {
+  const input = {
+    title: 'Culture', description: '', category: '', progress: 0, completed: false,
+    keyResults: [jsonbKR], startDate: '2026-01-01', endDate: '2026-12-31',
+  };
+
+  it('create : un échec sur les résultats clés retire l objectif, sinon un second essai le doublerait', async () => {
+    supabaseMock.queueTable('okrs', { data: okrRow });
+    supabaseMock.queueTable('key_results', { error: { code: '42501', message: 'x' } });
+    await expect(repo.create(input)).rejects.toMatchObject({ code: '42501' });
+    expect(supabaseMock.argsOf('okrs', 'delete', 1)).toBeDefined();
+    expect(supabaseMock.argsOf('okrs', 'eq', 1)).toEqual(['id', 'okr1']);
+  });
+
+  it('create : une restauration ne retire rien, l objectif porte déjà ses résultats clés en JSON', async () => {
+    supabaseMock.queueTable('okrs', { data: okrRow });
+    supabaseMock.queueTable('key_results', { error: { code: '42501', message: 'x' } });
+    await expect(repo.create(input, { restoreId: 'okr1' })).rejects.toMatchObject({ code: '42501' });
+    expect(supabaseMock.callsFor('okrs', 1)).toEqual([]);
+  });
+
+  it('update : session expirée, rien n est écrit et l erreur remonte', async () => {
+    supabaseMock.user = null;
+    supabaseMock.queueTable('okrs', { data: okrRow });
+    supabaseMock.queueTable('key_results', { data: [krRow] });
+    await expect(repo.update('okr1', { keyResults: [jsonbKR] })).rejects.toMatchObject({ code: 'not_authenticated' });
+    expect(supabaseMock.queries.some((q) => q.calls.some((c) => c.method === 'update'))).toBe(false);
+  });
+});

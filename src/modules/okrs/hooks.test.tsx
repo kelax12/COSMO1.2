@@ -149,3 +149,21 @@ describe('useDeleteOkr', () => {
   });
 });
 
+describe('useUpdateKeyResult, frappes rapprochées', () => {
+  it('les écritures partent une par une : la dernière valeur saisie gagne', async () => {
+    const releases: Array<() => void> = [];
+    fakeRepo.getAll.mockResolvedValue([okr]);
+    fakeRepo.updateKeyResult.mockImplementation(() => new Promise((r) => { releases.push(() => r(okr)); }));
+    const { wrapper } = makeWrapper();
+    const { result } = renderHook(() => useUpdateKeyResult(), { wrapper });
+    const type = (currentValue: number) => result.current.mutate({ okrId: 'o1', keyResultId: 'k1', updates: { currentValue } });
+    act(() => { type(1); type(12); });
+    await waitFor(() => expect(fakeRepo.updateKeyResult).toHaveBeenCalled());
+    await act(async () => { await new Promise((r) => setTimeout(r, 20)); });
+    expect(fakeRepo.updateKeyResult).toHaveBeenCalledTimes(1);
+    await act(async () => { releases[0](); });
+    await waitFor(() => expect(fakeRepo.updateKeyResult).toHaveBeenCalledTimes(2));
+    expect(fakeRepo.updateKeyResult.mock.calls[1][2]).toEqual({ currentValue: 12 });
+    await act(async () => { releases[1](); });
+  });
+});
