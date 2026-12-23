@@ -121,6 +121,11 @@ CREATE POLICY "team_task_dependencies_insert"
               OR t.created_by = (SELECT auth.uid())
               OR (SELECT auth.uid()) = ANY (t.assignee_ids)
               OR public.my_project_role(t.project_id) IN ('lead', 'contributor'))
+         -- Lecteur du projet : ses seules tâches assignées (même règle que le
+         -- trigger `enforce_team_task_project_role`), quel que soit son droit.
+         AND (public.is_org_admin(t.org_id)
+              OR (SELECT auth.uid()) = ANY (COALESCE(t.assignee_ids, '{}'::uuid[]))
+              OR public.my_project_role(t.project_id) IS DISTINCT FROM 'viewer')
     )
     AND EXISTS (SELECT 1 FROM public.team_tasks b WHERE b.id = depends_on_id)
   );
@@ -136,6 +141,11 @@ CREATE POLICY "team_task_dependencies_delete"
               OR t.created_by = (SELECT auth.uid())
               OR (SELECT auth.uid()) = ANY (t.assignee_ids)
               OR public.my_project_role(t.project_id) IN ('lead', 'contributor'))
+         -- Lecteur du projet : ses seules tâches assignées (même règle que le
+         -- trigger `enforce_team_task_project_role`), quel que soit son droit.
+         AND (public.is_org_admin(t.org_id)
+              OR (SELECT auth.uid()) = ANY (COALESCE(t.assignee_ids, '{}'::uuid[]))
+              OR public.my_project_role(t.project_id) IS DISTINCT FROM 'viewer')
     )
   );
 
