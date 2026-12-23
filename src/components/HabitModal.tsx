@@ -280,14 +280,8 @@ const HabitModal: React.FC<HabitModalProps> = ({ isOpen, onClose, habit }) => {
                     <motion.div style={{ width: handleBarWidth }} className="h-[5px] rounded-full bg-slate-300/70 dark:bg-slate-500/60" />
                   </div>
 
-                  {/* Sticky header */}
-                  <div
-                    className="flex justify-between items-center px-4 sm:px-6 py-[0.420204rem] sm:py-[0.560272rem] border-b shrink-0"
-                    style={{ borderColor: 'rgb(var(--color-border))' }}
-                  >
-                    <h2 className="text-lg font-semibold" style={{ color: 'rgb(var(--color-text-primary))' }}>
-                      {isEditing ? t('modal.editHabit') : t('modal.newHabit')}
-                    </h2>
+                  {/* Sans bandeau de titre : la croix seule. */}
+                  <div className="flex shrink-0 justify-end px-3 pt-3">
                     <Button variant="ghost" size="icon" onClick={guardedClose} aria-label={t('modal.close')}>
                       <X size={18} />
                     </Button>

@@ -1,0 +1,45 @@
+// Collaborateurs d'une tâche en création : les noms sur la fiche, le choix dans
+// une pop-up posée par-dessus.
+import { Suspense, useState } from 'react';
+import { Plus } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { lazyWithRetry } from '@/lib/lazy-with-retry';
+import { useT } from '@/i18n/useT';
+import type { DesktopCollaboratorsStepProps } from './DesktopCollaboratorsStep';
+
+const DesktopCollaboratorsStep = lazyWithRetry(() => import('./DesktopCollaboratorsStep'));
+
+const CreateTaskShareField = (p: DesktopCollaboratorsStepProps) => {
+  const { t } = useT('tasks');
+  const { t: tCommon } = useT('common');
+  const [open, setOpen] = useState(false);
+
+  return (
+    <section>
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="text-sm font-semibold text-[rgb(var(--color-text-primary))]">{t('collaborators.heading')}</h3>
+        <button type="button" onClick={() => setOpen(true)} className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2.5 text-label font-semibold text-[rgb(var(--color-accent))] hover:bg-[rgb(var(--color-hover))] md:min-h-9">
+          <Plus size={14} aria-hidden="true" /> {tCommon('actions.add')}
+        </button>
+      </div>
+      {p.collaborators.length > 0 && (
+        <p className="text-sm text-[rgb(var(--color-text-primary))]">{p.collaborators.map((id) => p.displayInfo(id).name).join(', ')}</p>
+      )}
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent overlayClassName="backdrop-blur-none" className="flex max-h-[80dvh] flex-col gap-2 overflow-hidden sm:max-w-[34rem]">
+          <DialogHeader>
+            <DialogTitle className="sr-only">{t('collaborators.heading')}</DialogTitle>
+          </DialogHeader>
+          <div className="min-h-0 overflow-y-auto">
+            <Suspense fallback={null}><DesktopCollaboratorsStep {...p} /></Suspense>
+          </div>
+          <button type="button" onClick={() => setOpen(false)} className="min-h-10 shrink-0 self-end rounded-lg px-4 text-sm font-semibold text-[rgb(var(--color-accent))] hover:bg-[rgb(var(--color-hover))]">
+            {tCommon('actions.confirm')}
+          </button>
+        </DialogContent>
+      </Dialog>
+    </section>
+  );
+};
+
+export default CreateTaskShareField;

@@ -4,7 +4,10 @@ import { useState } from 'react';
 import { Check, Plus, Search, Trash2, X } from 'lucide-react';
 import TaskDetailRow from '@/components/organization/TaskDetailRow';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { InlineForm } from '@/components/add-to-list/shared';
 import { useTasks, type Subtask } from '@/modules/tasks';
+import type { useCreateList } from '@/modules/lists';
+import { resolveListColor } from '@/pages/tasks/list-colors';
 import { useT } from '@/i18n/useT';
 
 const MAX_SUBTASKS = 50;
@@ -143,6 +146,83 @@ export const DraftBlockedBy = ({ value, onChange }: { value: string[]; onChange:
               })}
             </ul>
           )}
+        </DialogContent>
+      </Dialog>
+    </section>
+  );
+};
+
+interface DraftListsProps {
+  lists: Array<{ id: string; name: string; color: string }>;
+  value: string[];
+  onChange: (next: string[]) => void;
+  createListMutation: ReturnType<typeof useCreateList>;
+}
+
+/** Listes, comme en entreprise : « Ajouter à une liste » ouvre toutes les listes, les choisies restent en pastilles. */
+export const DraftLists = ({ lists, value, onChange, createListMutation }: DraftListsProps) => {
+  const { t } = useT('tasks');
+  const { t: tCommon } = useT('common');
+  const [open, setOpen] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const toggle = (id: string) => onChange(value.includes(id) ? value.filter((x) => x !== id) : [...value, id]);
+  const create = (name: string, color: string) => {
+    createListMutation.mutate({ name, color }, { onSuccess: (list) => onChange([...value, list.id]) });
+    setCreating(false);
+  };
+
+  return (
+    <section>
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="text-sm font-semibold text-[rgb(var(--color-text-primary))]">{t('lists.sectionTitleShort')}</h3>
+        <button type="button" onClick={() => { setOpen(true); setCreating(false); }} className={ADD}>
+          <Plus size={14} aria-hidden="true" /> {t('card.addToList')}
+        </button>
+      </div>
+      <div className="flex flex-wrap gap-1.5">
+        {lists.filter((l) => value.includes(l.id)).map((list) => {
+          const hex = resolveListColor(list.color);
+          return (
+            <span key={list.id} className="inline-flex h-8 items-center gap-1.5 rounded-full pl-2.5 pr-1 text-xs font-semibold text-[rgb(var(--color-text-primary))]" style={{ backgroundColor: `${hex}22` }}>
+              <span className="h-2 w-2 rounded-full" style={{ backgroundColor: hex }} aria-hidden="true" />
+              {list.name}
+              <button type="button" onClick={() => toggle(list.id)} aria-label={`${tCommon('actions.remove')} : ${list.name}`} className="inline-flex h-6 w-6 items-center justify-center rounded-full opacity-60 hover:opacity-100">
+                <X size={12} aria-hidden="true" />
+              </button>
+            </span>
+          );
+        })}
+      </div>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent overlayClassName="backdrop-blur-none" className="flex max-h-[80dvh] flex-col gap-2 overflow-hidden sm:max-w-[26rem]">
+          <DialogHeader>
+            <DialogTitle className="text-sm font-semibold">{t('card.addToList')}</DialogTitle>
+          </DialogHeader>
+          <div className="min-h-0 overflow-y-auto">
+            {creating ? (
+              <InlineForm onSave={create} onCancel={() => setCreating(false)} />
+            ) : (
+              <button type="button" onClick={() => setCreating(true)} className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 text-sm font-medium text-[rgb(var(--color-accent))] hover:bg-[rgb(var(--color-hover))]">
+                <Plus size={16} aria-hidden="true" /> {t('lists.newList')}
+              </button>
+            )}
+            <div role="group" aria-label={t('lists.sectionTitleShort')}>
+              {lists.map((list) => {
+                const on = value.includes(list.id);
+                return (
+                  <button key={list.id} type="button" aria-pressed={on} onClick={() => toggle(list.id)} className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left hover:bg-[rgb(var(--color-hover))]">
+                    <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: resolveListColor(list.color) }} aria-hidden="true" />
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-[rgb(var(--color-text-primary))]">{list.name}</span>
+                    {on && <Check size={16} aria-hidden="true" className="shrink-0 text-[rgb(var(--color-accent))]" />}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <button type="button" onClick={() => setOpen(false)} className="min-h-10 shrink-0 self-end rounded-lg px-4 text-sm font-semibold text-[rgb(var(--color-accent))] hover:bg-[rgb(var(--color-hover))]">
+            {tCommon('actions.confirm')}
+          </button>
         </DialogContent>
       </Dialog>
     </section>
