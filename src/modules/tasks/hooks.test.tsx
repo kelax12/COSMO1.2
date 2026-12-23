@@ -9,9 +9,14 @@ const fakeRepo = {
   listAll: vi.fn(),
   create: vi.fn(),
   delete: vi.fn(),
+  getById: vi.fn(async () => null),
+  getDependencies: vi.fn(async () => []),
 };
 
-vi.mock('@/lib/repository.factory', () => ({ getTasksRepository: () => fakeRepo }));
+vi.mock('@/lib/repository.factory', () => ({
+  getTasksRepository: () => fakeRepo,
+  getEventsRepository: () => ({ getLinkedToTasks: async () => [] }),
+}));
 // `appModeStore` est requis en plus de `useIsDemo` : les hooks de création
 // comptent l'engagement démo (src/lib/demo-engagement.ts), qui lit le store
 // directement. Un mock partiel casserait l'import du module testé.

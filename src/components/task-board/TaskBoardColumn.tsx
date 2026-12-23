@@ -70,6 +70,9 @@ const TaskBoardColumn = ({ column, showStatus, canDrag, onOpen, onRequestMove, o
       bookmarked: false,
       completed: false,
       ...newTask,
+    }, {
+      // Échec : la saisie revient, sauf si la personne a déjà écrit la suite.
+      onError: () => setDraft((current) => (current === '' ? draft : current)),
     });
     // Saisie en rafale, comme la barre d'ajout global.
     setDraft('');

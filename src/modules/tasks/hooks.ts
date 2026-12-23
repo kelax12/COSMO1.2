@@ -9,10 +9,12 @@ import { ITasksRepository } from './repository';
 import { Task, CreateTaskInput, UpdateTaskInput, TaskDependency } from './types';
 import { nextOccurrenceDeadline } from './recurrence';
 import { applyStatusSync } from './status-sync';
+import { captureBeforeDelete } from './deleted-snapshot';
 import { taskKeys } from './constants';
 import { dependencyErrorCode } from './dependency-errors';
 import { validateAsync } from '@/lib/validation/lazy';
 import { translator } from '@/i18n/useT';
+import { deleteKey, updateKey } from '@/lib/idempotent-writes';
 import { recordDemoCreationIfDemo } from '@/lib/demo-engagement';
 import { loadWorkingSet, mergeTasksById } from './working-set';
 import { normalizeTaskQuery, isEmptyTaskQuery, type TaskQuery } from './task-query';
@@ -241,12 +243,17 @@ export const useCreateTask = () => {
 
 /**
  * Update an existing task
+ *
+ * `scopeId` met les écritures en file : à donner quand chaque geste envoie un
+ * tableau entier (sous-tâches), sinon la réponse arrivée en dernier gagne.
  */
-export const useUpdateTask = () => {
+export const useUpdateTask = (scopeId?: string) => {
   const queryClient = useQueryClient();
   const repository = useTasksRepository();
 
   return useMutation({
+    mutationKey: updateKey('task'),
+    scope: scopeId ? { id: scopeId } : undefined,
     mutationFn: async ({ id, updates }: { id: string; updates: UpdateTaskInput }) => {
       await validateAsync('task.update', updates);
       return repository.update(id, updates);
@@ -287,7 +294,11 @@ export const useDeleteTask = () => {
   const repository = useTasksRepository();
 
   return useMutation({
-    mutationFn: (id: string) => repository.delete(id),
+    mutationKey: deleteKey('task'),
+    mutationFn: async (id: string) => {
+      await captureBeforeDelete(queryClient, id);
+      return repository.delete(id);
+    },
 
     // Optimistic update : la tâche disparaît immédiatement de la liste
     onMutate: async (id: string) => {

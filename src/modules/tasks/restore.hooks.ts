@@ -17,7 +17,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { getTasksRepository } from '@/lib/repository.factory';
 import { reportRestoreFailure, splitRestore } from '@/lib/restore-id';
+import { restoreKey, settlePendingDelete } from '@/lib/idempotent-writes';
+import { eventsKeys } from '@/modules/events/constants';
 import { taskKeys } from './constants';
+import { readDeletedSnapshot, relinkRestoredTask } from './deleted-snapshot';
 import type { CreateTaskInput, Task } from './types';
 
 // ═══════════════════════════════════════════════════════════════════
@@ -35,11 +38,18 @@ export const useRestoreTask = () => {
   const repository = getTasksRepository();
 
   return useMutation({
-    mutationFn: (snapshot: Task) => {
-      const { payload, options } = splitRestore(snapshot);
-      return repository.create(payload as CreateTaskInput, options);
+    mutationKey: restoreKey('task'),
+    mutationFn: async (snapshot: Task) => {
+      if (!(await settlePendingDelete(queryClient, 'task', snapshot.id))) return snapshot;
+      const deleted = readDeletedSnapshot(queryClient, snapshot.id);
+      const { payload, options } = splitRestore({ ...snapshot, ...deleted?.task });
+      const restored = await repository.create(payload as CreateTaskInput, options);
+      if (deleted) await relinkRestoredTask(snapshot.id, deleted);
+      return restored;
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: taskKeys.dependencies() });
+      queryClient.invalidateQueries({ queryKey: eventsKeys.all });
       queryClient.invalidateQueries({ queryKey: taskKeys.lists() });
     },
     // Un « Annuler » rate doit se VOIR : `console.error` est supprime du

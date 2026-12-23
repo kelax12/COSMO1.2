@@ -14,8 +14,6 @@ import {
   useAddTaskDependency,
   useTask,
   Task,
-  Subtask,
-  TaskRecurrence,
 } from '@/modules/tasks';
 
 // Module categories
@@ -39,7 +37,7 @@ import {
 // « Qui travaille sur cette tâche » vit dans son propre hook : amis, partages
 // déjà accordés, invitations par email, et les gestes qui les modifient.
 import { useTaskCollaborators } from './useTaskCollaborators';
-import { runTaskSave, createTaskWithShares, type TaskSaveFormData } from './save-task';
+import { runTaskSave, createTaskWithShares, openedTaskForm, EMPTY_TASK_FORM, type TaskSaveFormData } from './save-task';
 import { translator } from '@/i18n/useT';
 import { deadlineDayKey } from '@/lib/deadline';
 
@@ -143,22 +141,7 @@ export function useTaskModal({ task, isOpen, onClose, isCreating = false, showCo
   const { register: dRegister, trigger: dTrigger, clear: dClear, isInvalid: dInvalid } = useInvalidShake();
 
   // Form state
-  const [formData, setFormData] = useState<TaskSaveFormData & { subtasks: Subtask[] }>({
-    name: '',
-    description: '',
-    priority: 0,
-    category: '',
-    deadline: '',
-    estimatedTime: 0,
-    completed: false,
-    bookmarked: false,
-    isFromOKR: false,
-    krId: '',
-    recurrence: 'none' as TaskRecurrence,
-    // Sous-tâches saisies en création (#12) — en édition la checklist vit
-    // dans SubtaskChecklist (persistance immédiate), ce champ reste [].
-    subtasks: [] as Subtask[],
-  });
+  const [formData, setFormData] = useState(EMPTY_TASK_FORM);
 
   // Brouillon de création (#47) : la saisie survit à une fermeture accidentelle.
   const { readDraft, saveDraft, clearDraft } = useFormDraft<typeof formData>('task-create');
@@ -221,9 +204,25 @@ export function useTaskModal({ task, isOpen, onClose, isCreating = false, showCo
        exactement le defaut decrit juste au-dessus et qui a motive cet effet. */
   }, [isOpen]);
 
+  // Le formulaire à l'ouverture : l'enregistrement n'écrit que les écarts.
+  const openedForm = useRef<TaskSaveFormData | null>(null);
+  // Ce que l'effet ci-dessous a déjà initialisé, et si les listes étaient là.
+  const initialised = useRef<{ key: string; lists: boolean } | null>(null);
+
   // Initialize form data when task changes
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) { initialised.current = null; return; }
+    const key = isCreating ? 'create' : task?.id ?? '';
+    const known = initialised.current;
+    initialised.current = { key, lists: lists.length > 0 };
+    if (known?.key === key) {
+      // `lists.length` a changé pendant la saisie (liste créée depuis la
+      // fiche) : ne rien remettre à zéro. Listes arrivées après coup : cocher.
+      if (!known.lists && task && !isCreating) {
+        setSelectedListIds(lists.filter(l => l.taskIds.includes(task.id)).map(l => l.id));
+      }
+      return;
+    }
 
     if (isCreating) {
       // Brouillon (#47) : si le modal a été fermé par erreur en cours de
@@ -267,22 +266,8 @@ export function useTaskModal({ task, isOpen, onClose, isCreating = false, showCo
       setErrors({});
     } else if (task) {
       setShowDescription(Boolean(task.description && task.description.length > 0));
-      setFormData({
-        name: task.name || '',
-        description: task.description || '',
-        priority: task.priority ?? 0,
-        category: task.category || '',
-        deadline: deadlineDayKey(task.deadline),
-        // Préserver 0 (= pas de durée) au lieu d'injecter un 30 min fantôme
-        // qui se persistait silencieusement à la sauvegarde.
-        estimatedTime: task.estimatedTime || 0,
-        completed: task.completed || false,
-        bookmarked: task.bookmarked || false,
-        isFromOKR: (task as Task & { isFromOKR?: boolean }).isFromOKR || false,
-        krId: task.krId || '',
-        recurrence: task.recurrence || 'none',
-        subtasks: [],
-      });
+      openedForm.current = openedTaskForm(task);
+      setFormData(openedTaskForm(task));
 
       const isFromOKR = (task as Task & { isFromOKR?: boolean }).isFromOKR || false;
       if (isFromOKR) {
@@ -315,15 +300,18 @@ export function useTaskModal({ task, isOpen, onClose, isCreating = false, showCo
   }, [isOpen, task?.id, isCreating, showCollaborators, lists.length]);
 
   // Complète `formData.description` une fois le détail complet chargé
-  // (`fullTask`, cf. plus haut). Gardé sur `!hasChanges` : si l'utilisateur a
-  // déjà commencé à éditer avant que la requête ne résolve, on ne doit pas
-  // écraser sa frappe en cours.
+  // (`fullTask`, cf. plus haut), sauf si la personne a déjà touché CE champ :
+  // sa frappe en cours reste.
   useEffect(() => {
-    if (!isOpen || effectiveIsCreating || hasChanges) return;
-    if (fullTask?.description === undefined) return;
-    setFormData(prev => ({ ...prev, description: fullTask.description ?? '' }));
+    if (!isOpen || effectiveIsCreating) return;
+    const opened = openedForm.current;
+    if (fullTask?.description === undefined || !opened) return;
+    const description = fullTask.description ?? '';
+    const before = opened.description;
+    openedForm.current = { ...opened, description };
+    setFormData(prev => (prev.description === before ? { ...prev, description } : prev));
     setShowDescription(prev => prev || Boolean(fullTask.description && fullTask.description.length > 0));
-  }, [isOpen, effectiveTask?.id, effectiveIsCreating, fullTask?.description, hasChanges]);
+  }, [isOpen, effectiveTask?.id, effectiveIsCreating, fullTask?.description]);
 
   // Track changes — la comparaison doit couvrir TOUS les champs éditables de
   // l'étape 1 (y compris les listes) : le bouton « Sauvegarder » de l'étape 2
@@ -398,20 +386,7 @@ export function useTaskModal({ task, isOpen, onClose, isCreating = false, showCo
   // réouvrir le modal à chaque fois.
   const resetCreateForm = (createdTaskName: string) => {
     clearDraft();
-    setFormData({
-      name: '',
-      description: '',
-      priority: 0,
-      category: '',
-      deadline: '',
-      estimatedTime: 0,
-      completed: false,
-      bookmarked: false,
-      isFromOKR: false,
-      krId: '',
-      recurrence: 'none',
-      subtasks: [],
-    });
+    setFormData(EMPTY_TASK_FORM);
     setOkrFields({});
     resetCollaborators();
     setSelectedListIds([]);
@@ -423,7 +398,7 @@ export function useTaskModal({ task, isOpen, onClose, isCreating = false, showCo
 
   const handleSave = async () => {
     await runTaskSave({
-      isCreating: effectiveIsCreating, task: effectiveTask, formData, collaborators, collaboratorsDirty, pendingInvitesLocal, friends,
+      isCreating: effectiveIsCreating, task: effectiveTask, formData, opened: openedForm.current, collaborators, collaboratorsDirty, pendingInvitesLocal, friends,
       lists, selectedListIds, isTaskOwner, existingShareIds,
       createTaskMutation, updateTaskMutation, addTaskToListMutation,
       removeTaskFromListMutation, shareTaskMutation, unshareTaskMutation, addDependencyMutation,
@@ -452,6 +427,7 @@ export function useTaskModal({ task, isOpen, onClose, isCreating = false, showCo
         formData, collaborators, pendingInvitesLocal, friends,
         createTaskMutation, shareTaskMutation, addDependencyMutation,
       });
+      openedForm.current = formData;
       setCreatedTask(t);
       setHasChanges(false);
       return t.id;

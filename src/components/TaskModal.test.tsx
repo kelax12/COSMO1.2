@@ -348,7 +348,7 @@ describe('TaskModal · listes', () => {
   // `lists.length`. Créer une liste depuis « Options avancées » change cette
   // longueur : le formulaire se réinitialise sur la tâche d'origine, et le nom
   // modifié (comme la liste qu'on vient de cocher) disparaît.
-  itBug('créer une liste dans « Options avancées » ne perd pas le nom modifié (BUG : formulaire réinitialisé)', async () => {
+  it('créer une liste dans « Options avancées » ne perd pas le nom modifié', async () => {
     await openEdition();
     fireEvent.change(nameField(), { target: { value: 'Rapport renommé' } });
     fireEvent.click(tab(/Options avancées/));
