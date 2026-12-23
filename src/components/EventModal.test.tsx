@@ -14,7 +14,7 @@ import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vite
 import { screen, within, waitFor, cleanup, fireEvent, act, renderHook } from '@testing-library/react';
 import EventModal from './EventModal';
 import { categoryKeys } from '@/modules/categories/constants';
-import { renderApp, resetDemoWorld, setViewport, makeTask, fakeAuth, lazyT, warmDemoCaches, itBug } from '@/test/tasks-ui-harness';
+import { renderApp, resetDemoWorld, setViewport, makeTask, fakeAuth, lazyT, warmDemoCaches } from '@/test/tasks-ui-harness';
 import { useTimezonePref } from '@/lib/timezone';
 import type { CalendarEvent } from '@/modules/events';
 
@@ -53,8 +53,8 @@ afterEach(() => cleanup());
 const titleField = () => screen.getByPlaceholderText(ev.t('titlePlaceholder')) as HTMLInputElement;
 const timeInputs = () => Array.from(document.querySelectorAll('input[type="time"]')) as HTMLInputElement[];
 /** Les deux champs desktop (début, fin) sont les 2e et 4e : mobile d'abord, desktop ensuite. */
-const startTime = () => timeInputs()[1];
-const endTime = () => timeInputs()[3];
+const startTime = () => timeInputs()[0];
+const endTime = () => timeInputs()[1];
 
 function setTimes(start: string, end: string) {
   for (const input of timeInputs().slice(0, 2)) fireEvent.change(input, { target: { value: start } });
@@ -154,9 +154,8 @@ describe('EventModal · ajout depuis une tâche', () => {
   it('récurrence « Personnaliser » : choisir les jours puis valider les transmet', async () => {
     const { onAddEvent } = openAdd();
     await screen.findByRole('heading', { name: ev.t('headerAdd') });
-    // Le sélecteur de récurrence est un menu COSMO (pas un <select> natif).
-    fireEvent.keyDown(screen.getByLabelText(ev.t('recurrenceAria')), { key: 'Enter' });
-    fireEvent.click(within(await screen.findByRole('menu')).getByText(ev.t('form.recurrenceCustom')));
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${ev.t('recurrence')}`) }));
+    fireEvent.click(screen.getByRole('button', { name: ev.t('form.recurrenceCustom') }));
     const dialog = await screen.findByRole('dialog', { name: ev.t('repeatDays') });
     fireEvent.click(within(dialog).getByRole('checkbox', { name: 'Lundi' }));
     fireEvent.click(within(dialog).getByRole('checkbox', { name: 'Mercredi' }));
@@ -217,22 +216,10 @@ describe('EventModal · édition', () => {
     expect(screen.getByText('1 h 30')).toBeTruthy();
   });
 
-  // 🔴 BUG DÉCRIT : à l'ouverture, `showDescription` se décide d'après l'état
-  // `notes`, encore vide à cet instant (il n'est rempli que par l'effet
-  // d'initialisation, qui tourne après). Un événement qui a des notes s'ouvre
-  // donc avec « + Ajouter un commentaire » au lieu de montrer ses notes, alors
-  // que le commentaire du code promet « visible si l'event a déjà des notes ».
-  itBug('relit les notes de l\'événement dès l\'ouverture (BUG : section Description repliée)', async () => {
+  it('montre les notes de l\'événement dès l\'ouverture', async () => {
     openEdit();
     await screen.findByRole('heading', { name: ev.t('headerEdit') });
-    expect(screen.getByDisplayValue('Ordre du jour : budget')).toBeTruthy();
-  });
-
-  it('les notes restent accessibles : « + Ajouter un commentaire » révèle celles de l\'événement', async () => {
-    openEdit();
-    await screen.findByRole('heading', { name: ev.t('headerEdit') });
-    fireEvent.click(screen.getByRole('button', { name: ev.t('form.addComment') }));
-    expect(screen.getByDisplayValue('Ordre du jour : budget')).toBeTruthy();
+    expect(await screen.findByDisplayValue('Ordre du jour : budget')).toBeTruthy();
   });
 
   it('enregistre le titre modifié sans changer les instants, et ne ferme pas de lui-même', async () => {

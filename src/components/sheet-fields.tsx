@@ -7,7 +7,7 @@ import DescriptionField from '@/components/DescriptionField';
 export const SHEET_GRID = 'min-h-0 flex-1 overflow-y-auto overscroll-contain md:grid md:grid-cols-[minmax(0,1fr)_272px]';
 export const SHEET_SIDE = 'px-4 md:border-l md:border-t md:border-[rgb(var(--color-border))] md:bg-[rgb(var(--color-background))] md:px-5 md:py-4 md:space-y-4 md:rounded-tl-2xl';
 
-export const SheetTitleField = ({ id, label, value, onChange, placeholder, autoFocus, onSubmit, maxLength, invalid }: {
+export const SheetTitleField = ({ id, label, value, onChange, placeholder, autoFocus, onSubmit, maxLength, invalid, readOnly }: {
   id: string;
   label: string;
   value: string;
@@ -17,6 +17,7 @@ export const SheetTitleField = ({ id, label, value, onChange, placeholder, autoF
   onSubmit?: () => void;
   maxLength?: number;
   invalid?: boolean;
+  readOnly?: boolean;
 }) => {
   const ref = useRef<HTMLTextAreaElement>(null);
   // Un titre long passe à la ligne au lieu de se couper : hauteur = contenu.
@@ -44,6 +45,7 @@ export const SheetTitleField = ({ id, label, value, onChange, placeholder, autoF
         autoFocus={autoFocus}
         maxLength={maxLength}
         aria-invalid={invalid}
+        readOnly={readOnly}
         className="no-input-chrome w-full resize-none overflow-hidden bg-transparent px-0 py-1.5 md:py-0 text-title font-bold leading-8 tracking-tight text-[rgb(var(--color-text-primary))] placeholder:text-[rgb(var(--color-text-muted))] focus:outline-none"
       />
     </div>
