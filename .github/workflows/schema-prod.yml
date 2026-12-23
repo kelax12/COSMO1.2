@@ -36,7 +36,7 @@ on:
   workflow_dispatch:
     inputs:
       preuve:
-        description: 'Preproduction ephemere : numero de la migration dont jouer la preuve (ex. 253). Vide = comparaison seule.'
+        description: 'Preproduction ephemere : numero(s) dont jouer la preuve (ex. 253, ou 275,276). Vide = comparaison seule.'
         required: false
         default: ''
 
@@ -115,10 +115,12 @@ jobs:
           SUPABASE_PREPROD_DB_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
         run: |
           set -euo pipefail
-          echo "$PREUVE" | grep -Eq '^[0-9]{3}$' || { echo "::error::preuve : un numero de migration a trois chiffres."; exit 1; }
+          echo "$PREUVE" | grep -Eq '^[0-9]{3}(,[0-9]{3})*$' || { echo "::error::preuve : numeros a trois chiffres, separes par des virgules."; exit 1; }
           set -o pipefail
-          npm run preuve:preprod -- "$PREUVE" --schema-rejoue | tee "$RUNNER_TEMP/preuve.txt"
-          grep -q 'PREUVE-ANNULEE 0 ECHEC |' "$RUNNER_TEMP/preuve.txt" || { echo "::error::verdict de la preuve non vert."; exit 1; }
+          for n in ${PREUVE//,/ }; do
+            npm run preuve:preprod -- "$n" --schema-rejoue | tee "$RUNNER_TEMP/preuve.txt"
+            grep -q 'PREUVE-ANNULEE 0 ECHEC |' "$RUNNER_TEMP/preuve.txt" || { echo "::error::verdict de la preuve $n non vert."; exit 1; }
+          done
 
       - name: Temoin · le comparateur voit-il encore un ecart ?
         if: ${{ always() }}
