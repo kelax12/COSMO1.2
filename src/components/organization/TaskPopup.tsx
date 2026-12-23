@@ -1,6 +1,6 @@
 // La pop-up d'un choix trop grand pour la fiche (calendrier, liste de tâches) :
 // elle s'empile dessus, et un clic dehors, Échap ou la croix y ramènent.
-// 🔴 Radix et non un portail maison : ouverte depuis une fenêtre Radix (tâche
+// Radix et non un portail maison : ouverte depuis une fenêtre Radix (tâche
 // perso, objectifs), celle-ci reprenait le focus et le calendrier était
 // inatteignable au clavier. `DialogContent` s'empile aussi sur les fiches maison.
 import type { ReactNode } from 'react';
