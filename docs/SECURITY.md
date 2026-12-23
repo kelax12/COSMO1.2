@@ -95,7 +95,7 @@ CREATE TRIGGER trg_prevent_user_id_change BEFORE UPDATE ON <name>
 |---|---|
 | `stripe-create-checkout` | CORS `_shared/env.ts` (`APP_URL`), upsert `subscriptions` (U1), idempotency `customer:${uid}`, `checkout:${uid}:${day}` (M-3) |
 | `stripe-webhook` | signature, `'Invalid signature'` générique (N9) ; 405 avant tout parsing (L-13) ; marqueur `processed_stripe_events` APRÈS handler, 500 si INSERT échoue hors 23505 (M-4, M-5) ; abonnement **relu** par `stripe.subscriptions.retrieve`, jamais `event.data.object` (SEC-08, `_shared/subscription-event.ts`) |
-| `delete-account` | JWT pour l'identité, `service_role` pour purger ; `shared_tasks` par `friend_id`/`shared_by` (M-6) ; abandon si une purge échoue (RGPD art. 17) ; ne touche pas `payment_records` |
+| `delete-account` | JWT pour l'identité, `service_role` pour purger ; `shared_tasks` par `friend_id`/`shared_by` (M-6) ; arrête l'abonnement Stripe avant de perdre son identifiant (`_shared/stop-subscription.ts`) ; vide le dossier `avatars` ; abandon si une étape échoue (RGPD art. 17) ; ne touche pas `payment_records` |
 | `stripe-org-checkout`, `stripe-org-portal` | CORS, **propriétaire seul**, même 403 pour org inexistante et non-propriétaire ; customer `org_owner_uid`, jamais `supabase_uid` ; idempotency `org-customer:${orgId}`, `org-checkout:${orgId}:${tier}:${day}` |
 | `stripe-org-refund` | `is_admin()` seul ; anti-rejeu `_shared/refund-replay.ts`, montant `_shared/refund-amount.ts` ; jamais sondée en POST |
 | `stripe-org-subscription` | JWT, propriétaire seul ; client en `retry: 0` |

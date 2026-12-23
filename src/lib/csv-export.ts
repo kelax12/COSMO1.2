@@ -9,6 +9,7 @@
 
 import { effectiveStatus, type Task, type TaskDependency } from '@/modules/tasks';
 import type { Habit } from '@/modules/habits';
+import type { Profile } from '@/modules/profile';
 import type { CalendarEvent } from '@/modules/events';
 import type { OKR } from '@/modules/okrs';
 import type { KRCompletion } from '@/modules/kr-completions';
@@ -383,13 +384,17 @@ export function exportTeamLinksCSV(links: TeamLink[]): void {
  *    ou publique, pas une donnée que la personne a fournie. On indique sa
  *    PRÉSENCE, ce qui suffit à savoir qu'il faut la réclamer.
  */
-export function exportProfileCSV(profile: {
+export interface ExportedProfile {
   id: string;
   name: string;
   email: string;
   avatar?: string;
   autoValidation?: boolean;
-}): void {
+  /** Pseudo et visibilités (`profiles`, mig. 270). `null` : profil social indisponible. */
+  social?: Pick<Profile, 'username' | 'publicProfile' | 'preferences'> | null;
+}
+
+export function exportProfileCSV(profile: ExportedProfile): void {
   const headers = cols('field', 'value');
   const rows: unknown[][] = [
     [col('identifier'), profile.id],
@@ -398,6 +403,19 @@ export function exportProfileCSV(profile: {
     [col('avatar'), boolLower(!!profile.avatar)],
     [col('autoValidation'), boolLower(!!profile.autoValidation)],
   ];
+  const { social } = profile;
+  if (social) {
+    const p = social.preferences;
+    const labels = cols(
+      'username', 'publicProfile', 'defaultVisibilityHabits', 'defaultVisibilityOkrs',
+      'statsTasksVisibility', 'statsHabitsVisibility', 'statsKrVisibility', 'statsAgendaVisibility', 'worktimeVisibility',
+    );
+    const values = [
+      social.username ?? '', boolLower(social.publicProfile), p?.defaultVisibilityHabits, p?.defaultVisibilityOkrs,
+      p?.statsTasksVisibility, p?.statsHabitsVisibility, p?.statsKrVisibility, p?.statsAgendaVisibility, p?.worktimeVisibility,
+    ];
+    labels.forEach((label, i) => rows.push([label, values[i] ?? '']));
+  }
   download(fileName('profile'), rowsToCSV(headers, rows));
 }
 
@@ -459,7 +477,7 @@ export function exportAllCSV(data: {
   orgRoles: MyOrgRoleAssignment[];
   orgAbsences: OrgAbsence[];
   teamLinks: TeamLink[];
-  profile: { id: string; name: string; email: string; avatar?: string; autoValidation?: boolean };
+  profile: ExportedProfile;
 }): void {
   exportTasksCSV(data.tasks);
   setTimeout(() => exportHabitsCSV(data.habits), 150);

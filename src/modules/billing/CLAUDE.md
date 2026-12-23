@@ -42,6 +42,7 @@
 - ❌ Jamais laisser un event d'organisation retomber sur la branche particulier : customer d'org en `org_owner_uid`, `getUidFromCustomer` refuse un customer à `org_id`.
 - ❌ Un event qui DÉGRADE ne s'applique qu'à l'abonnement enregistré (S-5) : garde asymétrique d'`applyOrgSubscription` ; ❌ jamais la remplacer par un `.eq()` sur l'upsert (bloquerait la première écriture).
 - ❌ Aucun rejeu automatique d'une mutation qui arrête un contrat ou déplace de l'argent : `useOrgSubscriptionAction` pose `retry: 0` contre le `retry: 1` global. On fait retenter la PERSONNE.
+- 🔴 Une session de checkout d'organisation se choisit par `planCheckout` (`_shared/org-checkout-session.ts`) : ❌ jamais une clé d'idempotence au jour, Stripe resservirait une session déjà payée. `delete-account` arrête l'abonnement avant d'effacer (`_shared/stop-subscription.ts`).
 - 🔴 Les deux verrous anti-rejeu du remboursement ne se remplacent pas : la clé d'idempotence (dérivée de l'`invoice_id`) expire et n'arrête que le concurrent ; seul le pré-contrôle qui RETRANCHE le déjà-rendu arrête un rejeu différé.
 - ❌ Jamais recopier l'arithmétique de `_shared/refund-replay.ts` dans l'entrypoint Deno (`src/refund.guard.test.ts`) ; tests : `refund-replay.test.ts`.
 - ⚠️ `pending` compte comme rendu, `failed` / `canceled` non. ❌ Jamais l'écrire par exclusion (`status !== 'succeeded'`).

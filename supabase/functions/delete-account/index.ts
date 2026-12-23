@@ -23,10 +23,13 @@
 // Faille B9.
 // ═══════════════════════════════════════════════════════════════════
 
+import Stripe from 'npm:stripe@14.21.0'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { withTrace } from '../_shared/trace.ts'
 import { opsAlert } from '../_shared/alert.ts'
 import { pickOrgSuccessor, type SuccessorCandidate } from '../_shared/org-membership.ts'
+import { stopSubscription } from '../_shared/stop-subscription.ts'
+import { removeFolder } from '../_shared/storage-folder.ts'
 import { corsHeadersFor, requireEnv } from '../_shared/env.ts'
 
 // Origine CORS : `APP_URL`, obligatoire. Absente, la fonction refuse de démarrer
@@ -188,6 +191,36 @@ Deno.serve(withTrace('delete-account', async (req) => {
     // if any cleanup leaves orphans (RGPD article 17 — right to erasure).
     const failedTables: string[] = []
 
+    // L'identifiant Stripe disparaît avec la ligne : l'abonnement s'arrête AVANT,
+    // sinon il continuerait d'être prélevé sans plus personne pour le résilier.
+    // Échec = effacement refusé, rejouable, identifiant conservé.
+    const stopBilling = async (
+      table: 'subscriptions' | 'org_subscriptions',
+      column: 'user_id' | 'org_id',
+      id: string,
+    ): Promise<boolean> => {
+      try {
+        const { data: sub, error } = await supabaseAdmin
+          .from(table)
+          .select('stripe_subscription_id')
+          .eq(column, id)
+          .maybeSingle()
+        if (error) throw error
+        if (!sub?.stripe_subscription_id) return true
+        const stripe = new Stripe(requireEnv('STRIPE_SECRET_KEY'), {
+          apiVersion: '2024-06-20',
+          httpClient: Stripe.createFetchHttpClient(),
+        })
+        await stopSubscription(stripe.subscriptions, sub.stripe_subscription_id as string)
+        return true
+      } catch (err) {
+        console.error(`delete-account: failed to stop billing (${table}):`, err)
+        failedTables.push(`stripe:${table}`)
+        return false
+      }
+    }
+    await stopBilling('subscriptions', 'user_id', userId)
+
     // Friend-request rows reference the user by either sender_id or
     // receiver_id; clean both before the main loop.
     {
@@ -279,7 +312,12 @@ Deno.serve(withTrace('delete-account', async (req) => {
           // suspendu ni restreint (mig. 161) : choisir une personne écartée
           // lui rendait la facturation et le remboursement, sans retour possible.
           const successor = pickOrgSuccessor((others ?? []) as SuccessorCandidate[], Date.now())
-          if (!successor) continue // seul membre → cascade s'en charge
+          if (!successor) {
+            // Seul membre : la cascade emportera l'organisation, donc son
+            // abonnement s'arrête d'abord (comme `useDeleteOrgFlow`).
+            await stopBilling('org_subscriptions', 'org_id', orgId)
+            continue
+          }
           const successorId = successor.user_id as string
           const { error: transferErr } = await supabaseAdmin
             .from('organizations')
@@ -310,6 +348,7 @@ Deno.serve(withTrace('delete-account', async (req) => {
 
     for (const table of USER_OWNED_TABLES) {
       if (table === 'friend_requests' || table === 'friends') continue
+      if (table === 'subscriptions' && failedTables.includes('stripe:subscriptions')) continue
       const { error } = await supabaseAdmin.from(table).delete().eq('user_id', userId)
       if (error) {
         if (isMissingTableError(error)) {
@@ -361,15 +400,13 @@ Deno.serve(withTrace('delete-account', async (req) => {
     // devinable (`<uid>/avatar.jpg`), même après la suppression du compte.
     // Effacer les lignes sans effacer le fichier n'est pas un effacement.
     //
-    // `remove` sur un objet absent n'est pas une erreur : la fonction reste
-    // rejouable, ce qui est la condition pour pouvoir réessayer après un échec
-    // partiel.
+    // Tout le DOSSIER part, pas le seul `avatar.jpg` : la policy laisse le compte
+    // écrire d'autres noms. Un dossier vide n'est pas une erreur : la fonction
+    // reste rejouable après un échec partiel.
     {
-      const { error } = await supabaseAdmin.storage
-        .from('avatars')
-        .remove([`${userId}/avatar.jpg`])
+      const error = await removeFolder(supabaseAdmin.storage.from('avatars'), userId)
       if (error) {
-        console.error('delete-account: failed to remove avatar object:', error.message)
+        console.error('delete-account: failed to remove avatar folder:', error.message)
         failedTables.push('storage:avatars')
       }
     }

@@ -29,6 +29,7 @@ import type { OrgBillingInterval } from '../_shared/org-tiers.ts'
 import { resolveYearlyPriceId } from '../_shared/org-stripe-prices.ts'
 import { isResourceMissing } from '../_shared/stripe-errors.ts'
 import { checkoutBlockFor } from '../_shared/org-checkout-gate.ts'
+import { planCheckout } from '../_shared/org-checkout-session.ts'
 import { corsHeadersFor, requireEnv } from '../_shared/env.ts'
 
 const APP_URL = requireEnv('APP_URL')
@@ -250,6 +251,20 @@ Deno.serve(withTrace('stripe-org-checkout', async (req) => {
       return json({ error: 'tier_unavailable' }, 500)
     }
 
+    // La base ne connaît un abonnement qu'après le webhook. Stripe, lui, sait
+    // tout de suite : un paiement fait il y a une seconde interdit le suivant.
+    const live = await stripe.subscriptions.list({ customer: customerId, limit: 100 })
+    for (const s of live.data) {
+      const blocked = checkoutBlockFor(s.status)
+      if (blocked) return json({ error: blocked }, 400)
+    }
+
+    const metadata = {
+      org_id: orgId, tier_key: tier.key, billing_interval: billingInterval, payer_uid: user.id, price_id: priceId,
+    }
+    const sessions = await stripe.checkout.sessions.list({ customer: customerId, limit: 100 })
+    const plan = planCheckout(sessions.data, metadata)
+
     // Preuve AVANT la session : sans trace de la demande d'accès immédiat, le
     // prorata serait inopposable (remboursement intégral).
     const { error: accError } = await supabaseAdmin.from('billing_acceptances').insert({
@@ -262,7 +277,13 @@ Deno.serve(withTrace('stripe-org-checkout', async (req) => {
     })
     if (accError) throw accError
 
-    const dayKey = new Date().toISOString().slice(0, 10)
+    if (plan.reuseUrl) return json({ url: plan.reuseUrl })
+    // Une fermeture refusée (session payée entre-temps) lève : mieux vaut un
+    // nouvel essai que deux abonnements.
+    for (const id of plan.expire) await stripe.checkout.sessions.expire(id)
+
+    // L'heure borne le rejeu : Stripe conserve aussi la réponse d'un échec.
+    const hourKey = new Date().toISOString().slice(0, 13)
     const session = await stripe.checkout.sessions.create(
       {
         customer: customerId,
@@ -272,10 +293,8 @@ Deno.serve(withTrace('stripe-org-checkout', async (req) => {
         allow_promotion_codes: true,
         success_url: `${APP_URL}/entreprise?tab=billing&checkout=success`,
         cancel_url: `${APP_URL}/entreprise?tab=billing&checkout=cancelled`,
-        metadata: { org_id: orgId, tier_key: tier.key, billing_interval: billingInterval, payer_uid: user.id },
-        subscription_data: {
-          metadata: { org_id: orgId, tier_key: tier.key, billing_interval: billingInterval, payer_uid: user.id },
-        },
+        metadata,
+        subscription_data: { metadata },
         // ── Bouton de commande sans ambiguïté (Code de la consommation
         // art. L221-14) ────────────────────────────────────────────────
         //
@@ -310,10 +329,9 @@ Deno.serve(withTrace('stripe-org-checkout', async (req) => {
           },
         },
       },
-      // La périodicité entre dans la clé d'idempotence : sans elle, un
-      // propriétaire qui abandonne un checkout mensuel puis en relance un
-      // annuel le même jour se verrait resservir la session mensuelle.
-      { idempotencyKey: `org-checkout:${orgId}:${tier.key}:${billingInterval}:${dayKey}` },
+      // `keySeed` porte tout ce qui change la session (palier, périodicité,
+      // payeur, prix) et la dernière session du customer.
+      { idempotencyKey: `org-checkout:${plan.keySeed}:${hourKey}` },
     )
 
     return json({ url: session.url })

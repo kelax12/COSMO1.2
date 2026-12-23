@@ -30,13 +30,15 @@
 // ═══════════════════════════════════════════════════════════════════
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { opsAlert } from '../_shared/alert.ts'
-import { addressesArePublic, slackText, webhookHostOf } from '../_shared/org-integrations.ts'
+import { addressesArePublic, createDispatchGate, slackText, webhookHostOf } from '../_shared/org-integrations.ts'
 import { withCronLease } from '../_shared/cron-lease.ts'
 
 const CRON_SECRET = Deno.env.get('CRON_SECRET')
 const APP_URL = Deno.env.get('APP_URL') ?? 'https://thecosmo.app'
 const TIMEOUT_MS = 8000
 const DISABLE_AFTER_FAILURES = 20
+/** Sous la durée maximale d'une fonction : le suivi des échecs s'écrit APRÈS la boucle. */
+const PASS_BUDGET_MS = 90_000
 
 interface Due {
   delivery_id: string
@@ -106,7 +108,13 @@ Deno.serve(async (req) => {
       const outcome = new Map<string, { ok: boolean; status: number | null }>()
       const publicHosts = new Map<string, boolean>()
 
+      const gate = createDispatchGate(Date.now(), PASS_BUDGET_MS)
+
       for (const d of (data ?? []) as Due[]) {
+        // Ce qui n'est pas tenté reste dans la file, sans tentative comptée.
+        const verdict = gate.next(d.webhook_id, Date.now())
+        if (verdict === 'stop') break
+        if (verdict === 'skip') continue
         const body = d.format === 'slack' ? JSON.stringify({ text: slackText(d.event, d.payload, APP_URL) }) : JSON.stringify(d.payload)
         const headers: Record<string, string> = { 'Content-Type': 'application/json', 'User-Agent': 'Cosmo-Webhooks/1' }
         if (d.format === 'json') {
@@ -126,6 +134,7 @@ Deno.serve(async (req) => {
         } catch {
           status = null
         }
+        gate.record(d.webhook_id, status)
         const ok = status !== null && status >= 200 && status < 300
         if (ok) delivered++
         else failed++

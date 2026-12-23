@@ -15,6 +15,7 @@ import { useKRCompletionsExport } from '@/modules/kr-completions';
 import { useMyOrgRoleAssignments } from '@/modules/organizations/roles.queries';
 import { useMyAbsences } from '@/modules/org-absences/queries';
 import { useMyTeamLinks } from '@/modules/team-attachments/queries';
+import { useLoadMyProfile } from '@/modules/profile';
 import { useAuth } from '@/modules/auth/AuthContext';
 import {
   exportTasksCSV,
@@ -86,7 +87,8 @@ export function DataTab() {
   const [importOpen, setImportOpen] = useState(false);
   const [importMounted, setImportMounted] = useState(false);
 
-  const profile = exportedProfile(user);
+  const loadMyProfile = useLoadMyProfile();
+  const loadProfile = async () => ({ ...exportedProfile(user), social: user ? await loadMyProfile(user.id) : null });
 
   const exports: { label: string; icon: React.ElementType; count: number; run: () => void | Promise<void> }[] = [
     { label: t('data.tasks'), icon: FileSpreadsheet, count: taskCount, run: async () => { const tasks = await loadAllTasks(); exportTasksCSV(tasks); toast.success(t('data.tasksExported', { count: tasks.length })); } },
@@ -100,11 +102,11 @@ export function DataTab() {
     { label: t('data.orgRoles'), icon: FileSpreadsheet, count: orgRoles.length, run: () => { exportOrgRolesCSV(orgRoles); toast.success(t('data.orgRolesExported', { count: orgRoles.length })); } },
     { label: t('lot9Absences.label'), icon: FileSpreadsheet, count: orgAbsences.length, run: () => { exportOrgAbsencesCSV(orgAbsences); toast.success(t('lot9Absences.exported', { count: orgAbsences.length })); } },
     { label: t('lot10Links.label'), icon: FileSpreadsheet, count: teamLinks.length, run: () => { exportTeamLinksCSV(teamLinks); toast.success(t('lot10Links.exported', { count: teamLinks.length })); } },
-    { label: t('data.profile'), icon: FileSpreadsheet, count: 1, run: () => { exportProfileCSV(profile); toast.success(t('data.profileExported')); } },
+    { label: t('data.profile'), icon: FileSpreadsheet, count: 1, run: async () => { exportProfileCSV(await loadProfile()); toast.success(t('data.profileExported')); } },
   ];
 
   const handleExportAll = async () => {
-    const [tasks, allEvents, allHabits] = await Promise.all([loadAllTasks(), loadAllEvents(), loadAllHabits()]);
+    const [tasks, allEvents, allHabits, profile] = await Promise.all([loadAllTasks(), loadAllEvents(), loadAllHabits(), loadProfile()]);
     exportAllCSV({ tasks, taskDependencies, habits: allHabits, events: allEvents, okrs, categories, lists, krCompletions, orgRoles, orgAbsences, teamLinks, profile });
     toast.success(t('data.exportingAll'), {
       description: t('lot9Absences.allCount', {

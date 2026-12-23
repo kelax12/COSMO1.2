@@ -2,6 +2,7 @@
 // PROFILE MODULE - Hooks React Query
 // ═══════════════════════════════════════════════════════════════════
 
+import { useCallback } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getProfileRepository } from '@/lib/repository.factory';
 import { categoryKeys } from '@/modules/categories/constants';
@@ -26,6 +27,10 @@ export const useProfile = (lookup: ProfileLookup | null) =>
     enabled: lookup !== null,
     retry: false,
   });
+
+/** Lecture au clic, pour l'export de portabilité : jamais un cache périmé. */
+export const useLoadMyProfile = () =>
+  useCallback((userId: string) => getProfileRepository().getProfile({ userId }), []);
 
 export const useUsernameSuggestion = (options?: { enabled?: boolean }) =>
   useQuery({

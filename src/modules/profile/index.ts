@@ -26,6 +26,7 @@ export type { IProfileRepository } from './repository';
 
 export {
   useProfile,
+  useLoadMyProfile,
   useUsernameSuggestion,
   useUpdateMyProfile,
   useSetProfilePreferences,

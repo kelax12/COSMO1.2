@@ -140,3 +140,31 @@ export function addressesArePublic(addresses: string[]): boolean {
 export function txtMatches(records: string[][], token: string): boolean {
   return records.some((parts) => parts.join('').trim() === `cosmo-verify=${token}`)
 }
+
+// ── Cadence d'un passage de `org-webhook-dispatch` ────────────────────
+
+/** Silences de suite (délai dépassé, connexion refusée) avant de laisser un webhook au passage suivant. */
+const MAX_SILENCES = 2
+
+export interface DispatchGate {
+  next(webhookId: string, now: number): 'send' | 'skip' | 'stop'
+  record(webhookId: string, status: number | null): void
+}
+
+/**
+ * Une cible muette coûte le délai entier à chaque envoi : sans borne, sa file
+ * mange le passage, et le suivi des échecs qui la couperait n'est jamais écrit.
+ * Une réponse en erreur, elle, est rapide : elle ne suspend rien.
+ */
+export function createDispatchGate(startedAt: number, budgetMs: number): DispatchGate {
+  const silences = new Map<string, number>()
+  return {
+    next: (id, now) => {
+      if (now - startedAt >= budgetMs) return 'stop'
+      return (silences.get(id) ?? 0) >= MAX_SILENCES ? 'skip' : 'send'
+    },
+    record: (id, status) => {
+      silences.set(id, status === null ? (silences.get(id) ?? 0) + 1 : 0)
+    },
+  }
+}

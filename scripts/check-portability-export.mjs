@@ -70,12 +70,7 @@ const EXPORTS = {
       user_id: "Identifiant interne du compte, pas une donnée fournie. Le fichier `profil` porte l'identité.",
       updated_at: 'Métadonnée technique (dernière écriture), pas une donnée fournie par la personne.',
       is_collaborative: "Dérivée : vraie dès qu'il y a un collaborateur, donc redondante avec une information qu'on n'exporte pas.",
-      // ⚠️ `collaborators` N'EST PLUS ICI : la mig. 028 l'a SUPPRIMÉE (elle
-      // dupliquait `shared_tasks` et pouvait produire un « partage
-      // invisible »). Elle avait pourtant été déclarée exclue à l'écriture de
-      // ce fichier, de mémoire — et c'est le contrôle de déclaration périmée
-      // qui l'a signalée le jour même. Une liste écrite de tête décrit le
-      // schéma qu'on croit avoir.
+      // `collaborators` n'est pas ici : la mig. 028 l'a supprimée.
       pending_invites: 'Adresses e-mail de TIERS invités. Les exporter livrerait les coordonnées de tiers.',
       collaborator_validations: 'Décisions de TIERS sur une tâche partagée.',
       recurrence_parent_id: "Identifiant technique de la série de récurrence. La règle elle-même, elle, est exportée (`recurrence`).",
@@ -216,6 +211,11 @@ const EXPORTS = {
       expiry_notified_at: "Marque technique du job d'expiration (notification envoyée), pas une donnée fournie.",
     },
   },
+  // Mig. 270. Clé `id`, pas `user_id`.
+  // Nom, adresse et avatar : lignes `name`, `email`, `avatar` du fichier.
+  profiles: { fonction: 'exportProfileCSV',
+    exporte: { username: 'username', public_profile: 'publicProfile', default_visibility_habits: 'defaultVisibilityHabits', default_visibility_okrs: 'defaultVisibilityOkrs', stats_tasks_visibility: 'statsTasksVisibility', stats_habits_visibility: 'statsHabitsVisibility', stats_kr_visibility: 'statsKrVisibility', stats_agenda_visibility: 'statsAgendaVisibility', worktime_visibility: 'worktimeVisibility' },
+    exclu: { id: 'Exportée hors tableau de colonnes : ligne `identifier`.', email: 'Exportée hors tableau de colonnes : ligne `email`.', display_name: 'Exportée hors tableau de colonnes : ligne `name`.', avatar_url: "Adresse de stockage : le fichier dit la PRÉSENCE d'un avatar.", updated_at: 'Métadonnée technique.', last_seen_at: 'Dernière activité, posée par le système.', account_type: "Monde d'entrée, posé par le parcours d'inscription.", acquisition_source: 'Origine de la visite, mesurée, pas fournie.', acquisition_campaign: 'Origine de la visite, mesurée, pas fournie.', affiliate_id: "Désigne un TIERS, l'affiliateur.", affiliate_slug: "Lien d'un TIERS, l'affiliateur.", affiliated_at: 'Date de rattachement, posée par le système.', display_name_auto: "Marque technique : nom posé d'office." } },
   org_absences: {
     fonction: 'exportOrgAbsencesCSV',
     exporte: { org_id: 'organization', start_day: 'start', end_day: 'end' },
