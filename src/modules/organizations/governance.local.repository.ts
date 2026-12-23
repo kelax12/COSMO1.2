@@ -122,10 +122,7 @@ export class LocalStorageOrgGovernanceRepository implements IOrgGovernanceReposi
       }
     }
 
-    // Projets portés (mig. 190) : responsable et co-pilotages transmis.
-    for (const p of await this.projects.getProjects(orgId)) {
-      if (p.ownerId === userId) await this.projects.updateProject(p.id, { ownerId: input.projectsTo ?? null });
-    }
+    // Co-pilotages transmis (mig. 190).
     for (const m of await this.projects.getProjectMembers(orgId)) {
       if (m.userId !== userId) continue;
       if (input.projectsTo && m.role === 'lead') await this.projects.setProjectMember(m.projectId, input.projectsTo, 'lead');

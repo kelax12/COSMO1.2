@@ -57,8 +57,11 @@ describe('offboardMember — mode transfer', () => {
     const governance = new LocalStorageOrgGovernanceRepository();
     const before = await projects.getTasks(DEMO_ORG_ID);
     const open = before.find((t) => !t.completed && t.assigneeIds.length > 0 && !t.assigneeIds.includes('demo-user'))!;
+    await projects.updateProject(open.projectId, { ownerId: open.assigneeIds[0] });
     await governance.offboardMember({ orgId: DEMO_ORG_ID, userId: open.assigneeIds[0], mode: 'transfer' });
     const after = await projects.getTasks(DEMO_ORG_ID);
     expect(after.find((t) => t.id === open.id)?.assigneeIds).toEqual(open.assigneeIds);
+    // Le projet porté non plus : la même règle que `offboard_org_member` (mig. 194).
+    expect((await projects.getProjects(DEMO_ORG_ID)).find((p) => p.id === open.projectId)?.ownerId).toBe(open.assigneeIds[0]);
   });
 });
