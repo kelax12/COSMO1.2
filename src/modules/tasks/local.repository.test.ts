@@ -340,3 +340,17 @@ describe('échéance de démo : un jour, reprise des instants hérités', () => 
     expect(spawned?.deadline).toBe('2027-01-01');
   });
 });
+
+describe('occurrence générée puis modifiée', () => {
+  it('décocher la tâche mère garde l occurrence que la personne a retouchée', async () => {
+    const mere = await repo.create({
+      name: 'Loyer', priority: 0, category: '', deadline: '2026-06-15', estimatedTime: 0,
+      bookmarked: false, completed: false, recurrence: 'weekly',
+    });
+    const { spawned } = await repo.toggleComplete(mere.id, '2026-06-22');
+    await new Promise((r) => setTimeout(r, 5));
+    await repo.update(spawned!.id, { description: 'Virement déjà programmé' });
+    await repo.toggleComplete(mere.id, null);
+    expect((await repo.getById(spawned!.id))?.description).toBe('Virement déjà programmé');
+  });
+});

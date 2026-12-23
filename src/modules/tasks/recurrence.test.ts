@@ -128,3 +128,18 @@ describe('buildNextOccurrence (#26)', () => {
     expect(buildNextOccurrence({ ...baseTask, recurrence: undefined }, NOW, manual(2))).toBeNull();
   });
 });
+
+describe('récurrence mensuelle en fin de mois', () => {
+  const day = (deadline: string, now: string) =>
+    nextOccurrenceDeadline(deadline, 'monthly', new Date(`${now}T12:00:00Z`), manual(1));
+
+  it('le 31 janvier passe au dernier jour de février, sans sauter le mois', () => {
+    expect(day('2027-01-31', '2027-01-31')).toBe('2027-02-28');
+    expect(day('2028-01-31', '2028-01-31')).toBe('2028-02-29');
+  });
+
+  it('le 31 mars passe au 30 avril ; le 31 décembre au 31 janvier', () => {
+    expect(day('2027-03-31', '2027-03-31')).toBe('2027-04-30');
+    expect(day('2026-12-31', '2026-12-31')).toBe('2027-01-31');
+  });
+});

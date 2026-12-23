@@ -41,12 +41,11 @@ export function nextOccurrenceDeadline(
     nextKey = addDaysToKey(baseKey, 7);
   } else {
     // Mensuel : le mois n'a pas de longueur fixe, donc pas d'arithmétique en
-    // jours. On avance sur le calendrier UTC, où `setUTCMonth` ne subit aucun
-    // effet d'heure d'été.
+    // jours. Calendrier UTC : aucun effet d'heure d'été. Le jour est borné au
+    // dernier du mois suivant (le 31 janvier débordait au 3 mars, sans février).
     const [y, m, d] = baseKey.split('-').map(Number);
-    const cursor = new Date(Date.UTC(y, m - 1, d));
-    cursor.setUTCMonth(cursor.getUTCMonth() + 1);
-    nextKey = cursor.toISOString().slice(0, 10);
+    const lastDay = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    nextKey = new Date(Date.UTC(y, m, Math.min(d, lastDay))).toISOString().slice(0, 10);
   }
   return nextKey;
 }

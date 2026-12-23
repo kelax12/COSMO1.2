@@ -7,7 +7,7 @@ import { TASK_DEPENDENCIES_STORAGE_KEY } from './constants';
 import { deadlineDayKey } from '@/lib/deadline';
 import type { CreateOptions } from '@/lib/restore-id';
 import { DEPENDENCY_ERRORS, makeDependencyError } from './dependency-errors';
-import { safeGetItem, safeParseArray, writeJsonOrThrow } from '@/lib/safe-json';
+import { safeGetItem, safeParseArray, safeSetItem, writeJsonOrThrow } from '@/lib/safe-json';
 import { makeApiError } from '@/lib/normalizeApiError';
 import { applyStatusSync, effectiveStatus } from './status-sync';
 import { localizedDemoTasks } from './local.seed';
@@ -36,6 +36,10 @@ const withDayDeadline = (t: Task): Task => {
   return day === t.deadline ? t : { ...t, deadline: day };
 };
 
+/** `updated_at` de la base (trigger) : toujours après la création, même dans la même milliseconde. */
+const nextUpdatedAt = (task: Task): string =>
+  new Date(Math.max(Date.now(), (Date.parse(task.createdAt ?? '') || 0) + 1)).toISOString();
+
 export class LocalStorageTasksRepository implements ITasksRepository {
   private getTasks(): Task[] {
     const stored = safeParseArray<Task>(safeGetItem(STORAGE_KEY));
@@ -43,7 +47,7 @@ export class LocalStorageTasksRepository implements ITasksRepository {
     // tomber la page (regle B14, helper `safeParseArray`).
     if (!stored) {
       const seeded = localizedDemoTasks();
-      this.saveTasks(seeded);
+      safeSetItem(STORAGE_KEY, JSON.stringify(seeded));
       return seeded;
     }
     const tasks = stored.map(withDayDeadline);
@@ -168,7 +172,11 @@ export class LocalStorageTasksRepository implements ITasksRepository {
     }
     
     // Mig. 214 : `status` et `completed` restent d'accord, comme sous le trigger.
-    const updatedTask: Task = { ...tasks[index], ...applyStatusSync(tasks[index], updates) };
+    const updatedTask: Task = {
+      ...tasks[index],
+      ...applyStatusSync(tasks[index], updates),
+      updatedAt: nextUpdatedAt(tasks[index]),
+    };
     tasks[index] = updatedTask;
     this.saveTasks(tasks);
     return updatedTask;
@@ -230,14 +238,16 @@ export class LocalStorageTasksRepository implements ITasksRepository {
       nextDeadline &&
       !existingChild // ← garde d'idempotence (pendant serveur : ON CONFLICT DO NOTHING)
     ) {
+      // UN horodatage : « intacte » se lit à l'égalité des deux dates.
+      const now = new Date().toISOString();
       spawned = {
         ...task,
         id: crypto.randomUUID(),
         deadline: nextDeadline,
         completed: false,
         completedAt: undefined,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
+        createdAt: now,
+        updatedAt: now,
         subtasks: (task.subtasks ?? []).map(s => ({ ...s, completed: false })),
         // Parité avec l'INSERT de `toggle_task_complete_v2` : sa liste de
         // colonnes n'a ni `status` ni `health`, l'occurrence naît `todo`.
@@ -283,6 +293,7 @@ export class LocalStorageTasksRepository implements ITasksRepository {
     const updatedTask: Task = {
       ...task,
       bookmarked: !task.bookmarked,
+      updatedAt: nextUpdatedAt(task),
     };
     tasks[index] = updatedTask;
     this.saveTasks(tasks);
