@@ -54,7 +54,8 @@ export function injectMeta(html: string, m: PublicShareMeta): string {
     `<meta name="twitter:description" content="${esc(m.description)}" />`,
     `<meta name="twitter:image" content="${esc(m.image ?? `${SITE}/og-card.png`)}" />`,
   ].join('\n    ');
-  return stripped.replace(/<\/head>/i, `    ${tags}\n  </head>`);
+  // Fonction, pas chaîne : un « $ » d'un nom affiché n'est pas un motif de remplacement.
+  return stripped.replace(/<\/head>/i, () => `    ${tags}\n  </head>`);
 }
 
 interface RpcShare {

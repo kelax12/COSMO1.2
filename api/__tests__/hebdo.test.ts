@@ -44,4 +44,12 @@ describe('api/hebdo', () => {
     const meta = metaFor({ display_name: '"><script>', indexable: false, has_image: false, snapshot: null }, TOKEN, 'fr', '');
     expect(injectMeta(APP, meta)).not.toContain('<script>');
   });
+
+  it.each(["$'", '$`', '$&', '$$'])('rend tel quel un nom qui contient %s', (motif) => {
+    const meta = metaFor({ display_name: `Lou ${motif}`, indexable: false, has_image: false, snapshot: null }, TOKEN, 'fr', '');
+    const html = injectMeta(APP, meta);
+    expect(html).toContain(`<title>Semaine partagée par Lou ${motif.replace('&', '&amp;')} sur Cosmo</title>`);
+    expect(html.match(/<body>/g)).toHaveLength(1);
+    expect(html.match(/<html>/g)).toHaveLength(1);
+  });
 });
