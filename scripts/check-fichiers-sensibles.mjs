@@ -123,9 +123,9 @@ export const EXCEPTIONS = [
       + '(aucune donnée réelle).',
   },
   {
-    chemin: 'public/videos/onboarding-entreprise-v4.mp4',
-    blob: '8fc689ac699140dab07500e648246a6a7e854111',
-    motif: 'vidéo d accueil de l onboarding entreprise (2,7 Mo), servie par Vercel et lue par '
+    chemin: 'public/videos/onboarding-entreprise-v5.mp4',
+    blob: '47da4caa1a1fe894b0037240dd31ac36d56ad1af',
+    motif: 'vidéo d accueil de l onboarding entreprise (2,4 Mo), servie par Vercel et lue par '
       + '`OrgWelcomeVideo.tsx` : un média public, pas une donnée.',
   },
   {
