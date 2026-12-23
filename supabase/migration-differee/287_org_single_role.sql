@@ -9,8 +9,10 @@
 --   select org_id, user_id, count(*) from public.org_member_roles
 --    group by 1, 2 having count(*) > 1;
 --
--- Le front attribue en retirant d'abord les autres rôles : il marche avant
--- comme après. La contrainte ferme la porte à un appel direct.
+-- Le remplacement passe par `set_org_member_role`, en une transaction : un
+-- échec ne laisse jamais la personne retombée sur « Membre ». Le front s'en
+-- passe tant qu'elle n'existe pas. INVOKER : les policies et le trigger de
+-- `org_member_roles` (droit `role.manage`, jamais un admin) restent les gardes.
 -- ═══════════════════════════════════════════════════════════════════
 
 BEGIN;
@@ -29,5 +31,23 @@ DELETE FROM public.org_member_roles
 
 ALTER TABLE public.org_member_roles
   ADD CONSTRAINT org_member_roles_one_per_member UNIQUE (org_id, user_id);
+
+CREATE OR REPLACE FUNCTION public.set_org_member_role(p_org uuid, p_role uuid, p_user uuid, p_ends_at timestamptz)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY INVOKER
+SET search_path TO ''
+AS $function$
+BEGIN
+  DELETE FROM public.org_member_roles
+   WHERE org_id = p_org AND user_id = p_user AND role_id <> p_role;
+  INSERT INTO public.org_member_roles (org_id, role_id, user_id, starts_at, ends_at)
+  VALUES (p_org, p_role, p_user, now(), p_ends_at)
+  ON CONFLICT (role_id, user_id) DO UPDATE SET starts_at = now(), ends_at = EXCLUDED.ends_at;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.set_org_member_role(uuid, uuid, uuid, timestamptz) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.set_org_member_role(uuid, uuid, uuid, timestamptz) TO authenticated;
 
 COMMIT;

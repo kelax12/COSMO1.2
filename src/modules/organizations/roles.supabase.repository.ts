@@ -8,6 +8,7 @@
 // `granted_by`, `created_by`, `org_id` d'une ligne existante sont posés ou
 // figés par trigger, jamais par ce client.
 
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 import { makeApiError, normalizeApiError } from '@/lib/normalizeApiError';
 import { getCurrentUser } from '@/lib/auth-user';
@@ -137,14 +138,20 @@ export class SupabaseOrgRolesRepository implements IOrgRolesRepository {
   }
 
   async assignRole(input: AssignRoleInput): Promise<void> {
-    // Un seul rôle par personne : les autres attributions partent d'abord.
-    const { error: cleared } = await db()
-      .from('org_member_roles')
-      .delete()
-      .eq('org_id', input.orgId)
-      .eq('user_id', input.userId)
-      .neq('role_id', input.roleId);
-    if (cleared) throw normalizeApiError(cleared);
+    // Un seul rôle par personne, remplacé en UNE transaction (mig. 287). La RPC
+    // manque à `database.types.ts` tant que la migration est différée.
+    const { error: rpcError } = await (db() as unknown as SupabaseClient).rpc('set_org_member_role', {
+      p_org: input.orgId,
+      p_role: input.roleId,
+      p_user: input.userId,
+      p_ends_at: input.endsAt,
+    });
+    if (!rpcError) return;
+    // Seule « la fonction n'existe pas » ouvre le repli : un refus reste un refus.
+    if (rpcError.code !== 'PGRST202' && rpcError.code !== '42883') throw normalizeApiError(rpcError);
+
+    // Avant la mig. 287 : le nouveau rôle d'abord. Un échec laisse les anciens,
+    // jamais une personne retombée sur « Membre », qui peut avoir plus de droits.
     // Réattribuer = repartir de maintenant : un rôle échu redevient actif, un
     // rôle en cours voit sa fin déplacée (le trigger remet la notification à zéro).
     const { error } = await db()
@@ -160,6 +167,13 @@ export class SupabaseOrgRolesRepository implements IOrgRolesRepository {
         { onConflict: 'role_id,user_id' },
       );
     if (error) throw normalizeApiError(error);
+    const { error: cleared } = await db()
+      .from('org_member_roles')
+      .delete()
+      .eq('org_id', input.orgId)
+      .eq('user_id', input.userId)
+      .neq('role_id', input.roleId);
+    if (cleared) throw normalizeApiError(cleared);
   }
 
   async revokeAssignment(assignmentId: string): Promise<void> {
