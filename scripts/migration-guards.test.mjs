@@ -221,9 +221,9 @@ describe('events, le prédicat de lecture reste hissable en InitPlan (mig. 128)'
   it('la dernière policy SELECT de `events` existe et est bien trouvée', () => {
     const p = finalReadPolicy();
     expect(p, 'aucune CREATE POLICY ... ON public.events FOR SELECT trouvée').not.toBeNull();
-    // La 298 garde l'unique policy SELECT de la 244 et la resserre aux événements
-    // posés par l'entreprise.
-    expect(p.file).toBe('298_agenda_personnel_occupe.sql');
+    // La 301 garde l'unique policy SELECT de la 244 et la resserre aux événements
+    // posés par un membre de l'organisation.
+    expect(p.file).toBe('301_agenda_occupe_bornes.sql');
   });
 
   it("n'appelle plus de fonction sur la COLONNE `user_id` (coût par ligne)", () => {

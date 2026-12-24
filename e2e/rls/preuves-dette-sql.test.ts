@@ -66,6 +66,7 @@ const PREUVES: { preuve: string; migration: string; dossier?: string; depassee?:
   { preuve: '270.proof.sql', migration: '270_profil_social.sql' },
   // Agenda personnel d'un membre : « Occupé » pour l'entreprise, jamais le contenu.
   { preuve: '298.proof.sql', migration: '298_agenda_personnel_occupe.sql' },
+  { preuve: '301.proof.sql', migration: '301_agenda_occupe_bornes.sql' },
 ];
 
 const lire = (chemin: string) => readFileSync(join(process.cwd(), chemin), 'utf8').replace(/\r\n/g, '\n');
@@ -77,7 +78,7 @@ afterAll(async () => {
   await db.end();
 });
 
-describe('supabase/proofs : preuves 242 à 244, 248 à 251, 253, 254, 256, 259, 263 à 266, 269, 270, 298 rejouées sur la base fraîche', () => {
+describe('supabase/proofs : preuves 242 à 244, 248 à 251, 253, 254, 256, 259, 263 à 266, 269, 270, 298, 301 rejouées sur la base fraîche', () => {
   for (const { preuve, migration, dossier = 'supabase/migration', depassee } of PREUVES) {
     it(`${preuve} embarque le texte exact de ${migration}`, () => {
       const texte = lire(`supabase/proofs/${preuve}`);
