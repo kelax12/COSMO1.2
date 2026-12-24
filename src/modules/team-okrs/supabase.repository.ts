@@ -78,7 +78,7 @@ const krFieldsToDb = (n: NormalizedTeamKR) => ({
 /** Équipes et personnes d'un OKR, sans doublon et bornées comme en base. */
 const uniqueIds = (ids: string[], max: number): string[] => Array.from(new Set(ids)).slice(0, max);
 
-/** Mig. 296, absente de `database.types.ts` tant qu'elle n'est pas appliquée. */
+/** Mig. 296. Client sans schéma : `null` = ne pas toucher, que le type généré refuse. */
 const callRpc = (fn: 'create_team_okr' | 'update_team_okr', args: Record<string, unknown>) =>
   (supabase as unknown as SupabaseClient).rpc(fn, args);
 

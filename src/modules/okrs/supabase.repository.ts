@@ -141,8 +141,8 @@ export class SupabaseOKRsRepository implements IOKRsRepository {
 
   /**
    * Toute écriture passe par une fonction SQL (mig. 296) : une requête, une
-   * transaction. Sous RLS, `SECURITY INVOKER`. Client sans schéma : ces
-   * fonctions entrent dans `database.types.ts` quand la migration est appliquée.
+   * transaction. Sous RLS, `SECURITY INVOKER`. Client sans schéma : les
+   * paramètres facultatifs acceptent `null`, que le type généré refuse.
    */
   private async write(fn: 'create_okr' | 'update_okr' | 'advance_key_result', args: Record<string, unknown>): Promise<OKR> {
     if (!supabase) throw new Error('Supabase not configured');
