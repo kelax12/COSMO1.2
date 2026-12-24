@@ -25,10 +25,10 @@ export const useTeamTasksBulk = (orgId: string, visibleTasks: TeamTask[]) => {
   const selection = useTeamTasksSelection({
     visibleTasks,
     setCompleted: (task, completed) => updateTask.mutate({ taskId: task.id, input: { completed } }),
-    deleteTask: (taskId) => deleteTask.mutate(taskId),
+    deleteTask: (taskId) => deleteTask.mutateAsync(taskId),
     restoreTask: (task) => restoreTask.mutate(task.id),
     deletedLabel: (count) => tp('projects.bulkDeleted', count),
-    updateTask: (task, input) => updateTask.mutate({ taskId: task.id, input }),
+    updateTask: (task, input) => updateTask.mutateAsync({ taskId: task.id, input }),
     labels: {
       // Dans `org`, pas `portfolio` : chaque liste qui monte ce hook porterait
       // sinon ce catalogue (cf. lazy-namespaces.guard).

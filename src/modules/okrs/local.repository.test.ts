@@ -11,6 +11,7 @@ import { OKRS_STORAGE_KEY } from './constants';
 import { KR_COMPLETIONS_STORAGE_KEY, MAX_REPS_PER_WRITE } from '@/modules/kr-completions/constants';
 import type { OKR, KeyResult } from './types';
 import { localeStore } from '@/i18n/store';
+import { splitRestore } from '@/lib/restore-id';
 import type { KRCompletion } from '@/modules/kr-completions/types';
 
 const kr = (over: Partial<KeyResult> = {}): KeyResult => ({
@@ -219,7 +220,7 @@ describe('journal KR — parité démo ↔ Supabase', () => {
   // INSERT client libre dans un journal append-only est interdit. La borne
   // B18 doit donc vivre ICI, avec celle de `appendKRReps`.
 
-  const { id: _id, ...restored } = okr({ keyResults: [kr({ id: 'k1', currentValue: 2 })] });
+  const { payload: restored } = splitRestore(okr({ keyResults: [kr({ id: 'k1', currentValue: 2 })] }));
 
   it('rejoue le journal d un OKR restaure, en conservant les horodatages', async () => {
     // Les reecrire a `now()` remettrait les N points d'un coup sur

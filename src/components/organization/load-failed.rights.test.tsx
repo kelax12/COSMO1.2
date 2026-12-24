@@ -50,7 +50,7 @@ describe('droits illisibles : rien à réécrire', () => {
     const target = members.find((m) => m.role !== 'admin')!;
     renderApp(<MemberDirectory {...common()} ownerId={ADMIN_ID} />, { route: '/entreprise/members' });
     const row = (await screen.findByText(target.displayName)).closest('li') as HTMLElement;
-    const trigger = [...row.querySelectorAll('[aria-haspopup="menu"]')].at(-1) as HTMLElement;
+    const trigger = Array.from(row.querySelectorAll('[aria-haspopup="menu"]')).pop() as HTMLElement;
     fireEvent.pointerDown(trigger, { button: 0, ctrlKey: false });
     fireEvent.click(await screen.findByRole('menuitem', { name: new RegExp(`${org.t('permissions.menuItem')}|${ta.t('directory.customizeRole')}`) }));
     await new Promise((r) => setTimeout(r, 50));
