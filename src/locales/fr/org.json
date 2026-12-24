@@ -503,12 +503,12 @@
   "consent": {
     "visibility": "Les membres voient votre nom, votre avatar et votre activité sur les projets d'équipe (tâches, commentaires).",
     "agendaBefore": "Vos responsables et les administrateurs peuvent ",
-    "agendaBold": "consulter votre agenda",
-    "agendaMiddle": " et y ajouter des événements, sauf ceux que vous marquez ",
-    "agendaPrivate": "« Privé »",
-    "agendaAfter": ", qui restent invisibles pour eux.",
+    "agendaBold": "voir quand vous êtes occupé",
+    "agendaMiddle": " dans votre agenda personnel, ",
+    "agendaPrivate": "jamais son contenu",
+    "agendaAfter": ". Ils voient et ajoutent seulement les événements de l'entreprise.",
     "personalSafe": "Vos tâches, habitudes et données personnelles restent invisibles pour l'entreprise.",
-    "reports": "Vos responsables voient la date de votre dernière activité sur le travail d'équipe, et les rapports d'activité quotidiens indiquent les tâches d'équipe que vous avez terminées et les événements non privés que vous avez tenus. Jamais vos connexions."
+    "reports": "Vos responsables voient la date de votre dernière activité sur le travail d'équipe, et les rapports d'activité quotidiens indiquent les tâches d'équipe que vous avez terminées et les événements que l'entreprise a posés dans votre agenda. Jamais vos connexions."
   },
   "assign": {
     "assignTo": "Attribuer une tâche à {{name}}",

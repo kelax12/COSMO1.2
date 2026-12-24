@@ -234,6 +234,12 @@ export interface CreateTeamTaskInput {
 }
 
 /** Champs modifiables — jamais orgId/createdBy (whitelist mapToDb). */
+/** Écart d'assignés (mig. 299) : ce qu'on ajoute et ce qu'on retire, jamais la liste entière. */
+export interface AssigneeChange {
+  add: string[];
+  remove: string[];
+}
+
 export interface UpdateTeamTaskInput {
   name?: string;
   description?: string;
@@ -242,7 +248,8 @@ export interface UpdateTeamTaskInput {
   startDate?: string;
   /** null = durée retirée. */
   estimatedTime?: number | null;
-  assigneeIds?: string[];
+  /** Par `assigneeChange(vus, choisis)`. */
+  assignees?: AssigneeChange;
   projectId?: string;
   completed?: boolean;
   status?: TeamTaskStatus;

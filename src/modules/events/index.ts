@@ -7,6 +7,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 export type {
+  BusySlot,
   CalendarEvent,
   CreateEventInput,
   UpdateEventInput,
@@ -42,6 +43,7 @@ export {
   useEventsWindow,
   useTaskLinkedEvents,
   useMemberEventsWindow,
+  useMemberBusy,
   useUpcomingEvents,
   useGroupEventsWindow,
 } from './hooks';

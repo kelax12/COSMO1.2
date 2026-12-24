@@ -1,6 +1,7 @@
 // Brouillon de la revue de la semaine : les décisions prises et le compte rendu
 // retouché, gardés sur l'appareil jusqu'à l'enregistrement. Une clé par
 // organisation, personne et périmètre ; périmé après sept jours.
+import type { AssigneeChange } from '@/modules/team-projects';
 import { safeParse } from '@/lib/safe-json';
 import { REVIEW_DRAFT_PREFIX as PREFIX } from '@/modules/auth/session-cache';
 
@@ -13,7 +14,8 @@ export interface ReviewDecision {
   /** Report : nouvelle échéance. */
   day?: string;
   /** De quoi annuler. */
-  previous: { assigneeIds: string[]; deadline: string };
+  /** `assignees` : l'écart qui annule une réassignation, absent d'un brouillon d'avant. */
+  previous: { assigneeIds: string[]; assignees?: AssigneeChange; deadline: string };
 }
 
 export interface ReviewDraft {

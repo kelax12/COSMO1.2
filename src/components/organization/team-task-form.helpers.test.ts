@@ -86,7 +86,7 @@ describe('buildTeamTaskPatch', () => {
 
   it('n envoie que ce qui a changé depuis l ouverture', () => {
     expect(buildTeamTaskPatch({ ...opened, name: 'Autre' }, opened)).toEqual({ name: 'Autre' });
-    expect(buildTeamTaskPatch({ ...opened, projectId: 'p2', assigneeIds: ['u2'] }, opened)).toEqual({ projectId: 'p2', assigneeIds: ['u2'] });
+    expect(buildTeamTaskPatch({ ...opened, projectId: 'p2', assigneeIds: ['u2'] }, opened)).toEqual({ projectId: 'p2', assignees: { add: ['u2'], remove: opened.assigneeIds } });
     expect(buildTeamTaskPatch(opened, opened)).toEqual({});
   });
 

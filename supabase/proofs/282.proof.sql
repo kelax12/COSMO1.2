@@ -47,6 +47,7 @@ BEGIN
 -- ═══════════════════════════════════════════════════════════════════
 -- 282 · Le validateur désigné valide ou renvoie la tâche, et rien d'autre
 -- ═══════════════════════════════════════════════════════════════════
+-- Appliquée le 2026-12-24 (ledger 20261224175323), relue au catalogue.
 --
 -- Preuve : `supabase/proofs/282.proof.sql`.
 --

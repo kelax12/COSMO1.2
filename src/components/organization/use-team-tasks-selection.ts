@@ -14,7 +14,7 @@
 import { useMemo, useState } from 'react';
 import { showUndoToast } from '@/lib/undo-toast';
 import { useT } from '@/i18n/useT';
-import type { TeamTask, TeamTaskStatus, UpdateTeamTaskInput } from '@/modules/team-projects';
+import { assigneeChange, type TeamTask, type TeamTaskStatus, type UpdateTeamTaskInput } from '@/modules/team-projects';
 
 interface Options {
   /** Tâches actuellement affichées — une sélection ne survit pas au filtre. */
@@ -47,16 +47,6 @@ interface Options {
  */
 export const nextAssignees = (current: string[], userId: string | null): string[] =>
   userId === null ? [] : current.includes(userId) ? current : [...current, userId];
-
-/**
- * Assignés à écrire quand on enregistre un choix fait sur `opened` : les ajouts
- * et retraits de la personne, appliqués à la tâche du moment. Écrire la liste
- * du formulaire effaçait un collègue assigné entre-temps.
- */
-export const mergeAssignees = (opened: string[], chosen: string[], current: string[]): string[] => [
-  ...current.filter((id) => chosen.includes(id) || !opened.includes(id)),
-  ...chosen.filter((id) => !opened.includes(id) && !current.includes(id)),
-];
 
 /**
  * Statut d'avant, à réécrire par « Annuler ». `completed` seul ramenait une
@@ -151,9 +141,9 @@ export const useTeamTasksSelection = ({
         const next = nextAssignees(task.assigneeIds, userId);
         return next.length === task.assigneeIds.length && next.every((id) => task.assigneeIds.includes(id))
           ? null
-          : { assigneeIds: next };
+          : { assignees: assigneeChange(task.assigneeIds, next) };
       },
-      (task) => ({ assigneeIds: task.assigneeIds }),
+      (task) => ({ assignees: assigneeChange(nextAssignees(task.assigneeIds, userId), task.assigneeIds) }),
       labels?.reassigned,
     );
   };

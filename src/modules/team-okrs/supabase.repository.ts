@@ -35,7 +35,6 @@ interface OkrRow {
   parent_okr_id?: string | null;
   /** Mig. 205. */
   audience?: string | null;
-  /** Mig. 273, différée : clé absente de la ligne tant qu'elle n'est pas appliquée. */
   health?: string | null;
   health_updated_at?: string | null;
 }
@@ -280,9 +279,7 @@ export class SupabaseTeamOKRsRepository implements ITeamOKRsRepository {
 
   async setHealth(okrId: string, health: ProjectHealth): Promise<void> {
     if (!supabase) throw new Error('Supabase not configured');
-    // La mig. 273 n'est pas dans `database.types.ts` : client sans schéma, à
-    // retirer dès que les types la portent.
-    const { data, error } = await (supabase as unknown as SupabaseClient)
+    const { data, error } = await supabase
       .from('team_okrs').update({ health }).eq('id', okrId).select('id');
     if (error) throw normalizeApiError(error);
     // Sous RLS, une écriture refusée touche 0 ligne SANS erreur.

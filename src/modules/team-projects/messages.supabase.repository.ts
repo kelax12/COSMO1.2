@@ -14,8 +14,7 @@ import type { IProjectMessagesRepository, TeamProjectMessage } from './messages.
 /** Les derniers messages seulement : un fil de projet ne se relit pas en entier. */
 const MESSAGES_LIMIT = 200;
 
-// Fonctions de la mig. 274, absentes de `database.types.ts` : client sans
-// schéma, à retirer dès que les types les portent.
+// Client sans schéma, pour les fonctions de la mig. 274.
 const untyped = (): SupabaseClient => {
   if (!supabase) throw new Error('Supabase not configured');
   return supabase as unknown as SupabaseClient;

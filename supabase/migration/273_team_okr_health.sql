@@ -1,6 +1,7 @@
 -- ═══════════════════════════════════════════════════════════════════
 -- 273 · Santé déclarée d'un objectif d'entreprise
 -- ═══════════════════════════════════════════════════════════════════
+-- Appliquée le 2026-12-24 (ledger 20261224175319), relue au catalogue.
 --
 -- Preuve : `supabase/proofs/273.proof.sql`.
 --

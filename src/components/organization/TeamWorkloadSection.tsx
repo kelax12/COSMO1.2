@@ -62,8 +62,10 @@ const TeamWorkloadSection = ({ orgId, tasks, projectIds, members, currentUserId 
     const task = tasks.find((x) => x.id === drag.taskId);
     setDrag(null);
     if (!task) return;
-    const kept = task.assigneeIds.filter((id) => id !== drag.from && id !== to);
-    updateTask.mutate({ taskId: task.id, input: { assigneeIds: to ? [...kept, to] : kept } });
+    updateTask.mutate({
+      taskId: task.id,
+      input: { assignees: { add: to ? [to] : [], remove: drag.from ? [drag.from] : [] } },
+    });
   };
   const memberById = new Map(members.map((m) => [m.userId, m]));
   const max = Math.max(1, ...rows.map((r) => r.total));

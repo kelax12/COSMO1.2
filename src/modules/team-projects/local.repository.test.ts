@@ -97,10 +97,10 @@ describe('LocalStorageTeamProjectsRepository (démo)', () => {
     });
     expect(created.assigneeIds).toEqual(['friend-2', 'friend-3']);
 
-    const updated = await repo.updateTask(created.id, { assigneeIds: ['friend-3'] });
+    const updated = await repo.updateTask(created.id, { assignees: { add: [], remove: ['friend-2'] } });
     expect(updated.assigneeIds).toEqual(['friend-3']);
 
-    const unassigned = await repo.updateTask(created.id, { assigneeIds: [] });
+    const unassigned = await repo.updateTask(created.id, { assignees: { add: [], remove: ['friend-3'] } });
     expect(unassigned.assigneeIds).toEqual([]);
   });
 

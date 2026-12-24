@@ -12,8 +12,6 @@ export const TEAM_TASK_DEPENDENCIES_STORAGE_KEY = 'cosmo_team_task_dependencies'
 /** Corbeille démo (mig. 152) : les tâches supprimées y attendent 30 jours. */
 export const TEAM_TASK_TRASH_STORAGE_KEY = 'cosmo_team_task_trash';
 
-/** Points de santé démo (mig. 274). */
-
 /** Durée de la corbeille, en jours : celle que `purge_team_task_trash` applique. */
 export const TEAM_TASK_TRASH_DAYS = 30;
 
@@ -45,7 +43,7 @@ export const teamProjectKeys = {
   projectTeams: (orgId: string) => [...teamProjectKeys.all, 'project-teams', orgId] as const,
   // Membres de projet (mig. 190).
   projectMembers: (orgId: string) => [...teamProjectKeys.all, 'project-members', orgId] as const,
-  // Points de santé et messages non lus (mig. 274).
+  // Messages non lus (mig. 274).
   unread: (projectId: string) => [...teamProjectKeys.all, 'unread', projectId] as const,
   /** Le validateur peut-il décider (mig. 282) ? Une réponse par base, pas par tâche. */
   validatorRight: ['team-projects', 'validator-right'] as const,

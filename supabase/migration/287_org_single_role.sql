@@ -1,7 +1,8 @@
 -- ═══════════════════════════════════════════════════════════════════
 -- Migration 287 : un seul rôle par personne
+-- Appliquée le 2026-12-24 (ledger 20261224175331), relue au catalogue.
 --
--- DIFFÉRÉE : écrite, pas appliquée. Décision d'Axel : une personne est
+-- Preuve : `supabase/proofs/287.proof.sql`. Décision d'Axel : une personne est
 -- Administrateur, Membre, ou porte UN rôle de l'organisation.
 --
 -- ⚠️ DESTRUCTIF : une personne qui cumule plusieurs rôles ne garde que le
@@ -30,6 +31,8 @@ DELETE FROM public.org_member_roles
  );
 
 ALTER TABLE public.org_member_roles
+  DROP CONSTRAINT IF EXISTS org_member_roles_one_per_member;
+ALTER TABLE public.org_member_roles
   ADD CONSTRAINT org_member_roles_one_per_member UNIQUE (org_id, user_id);
 
 CREATE OR REPLACE FUNCTION public.set_org_member_role(p_org uuid, p_role uuid, p_user uuid, p_ends_at timestamptz)
@@ -49,5 +52,27 @@ $function$;
 
 REVOKE ALL ON FUNCTION public.set_org_member_role(uuid, uuid, uuid, timestamptz) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.set_org_member_role(uuid, uuid, uuid, timestamptz) TO authenticated;
+
+-- Le rôle par défaut ne s'ajoute jamais à un rôle déjà porté.
+CREATE OR REPLACE FUNCTION public.assign_default_org_role() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO ''
+    AS $function$
+DECLARE
+  v_role uuid;
+BEGIN
+  -- Un admin détient tout : jamais de rôle sur lui (enforce_org_member_role_write).
+  IF NEW.role = 'admin' THEN
+    RETURN NEW;
+  END IF;
+  SELECT s.default_role_id INTO v_role FROM public.org_settings s WHERE s.org_id = NEW.org_id;
+  IF v_role IS NOT NULL THEN
+    INSERT INTO public.org_member_roles (org_id, role_id, user_id, starts_at, ends_at)
+    VALUES (NEW.org_id, v_role, NEW.user_id, now(), NULL)
+    ON CONFLICT DO NOTHING;
+  END IF;
+  RETURN NEW;
+END;
+$function$;
 
 COMMIT;

@@ -1294,6 +1294,7 @@
     "editTaskOverdue": "Modifier la tâche {{name}} (en retard)"
   },
   "agendaSheet": {
+    "busy": "Occupé",
     "addTask": "Ajouter une tâche",
     "new": "Nouveau",
     "prevPeriod": "Période précédente",

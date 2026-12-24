@@ -2,7 +2,7 @@ import { useCallback, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import { toast } from '@/lib/toast';
 import { getEventsRepository } from '@/lib/repository.factory';
-import type { CalendarEvent, CreateEventInput, UpdateEventInput } from './types';
+import type { BusySlot, CalendarEvent, CreateEventInput, UpdateEventInput } from './types';
 import { eventsKeys } from './constants';
 import { translator } from '@/i18n/useT';
 import { clearSavedDraft } from '@/lib/hooks/use-form-draft';
@@ -225,6 +225,16 @@ export const useMemberEventsWindow = (
   });
 };
 
+/** Plages prises par l'agenda personnel d'un membre géré : « occupé », sans contenu (mig. 298). */
+export const useMemberBusy = (userId: string, startISO: string, endISO: string) => {
+  const repository = useEventsRepository();
+  return useQuery({
+    queryKey: eventsKeys.memberBusy(userId, startISO, endISO),
+    queryFn: () => repository.getBusyForUser(userId, startISO, endISO),
+    placeholderData: keepPreviousData,
+  });
+};
+
 /** Met à jour de façon optimiste toutes les fenêtres d'agenda de `userId`. */
 const patchMemberWindows = (
   queryClient: ReturnType<typeof useQueryClient>,
@@ -383,9 +393,12 @@ export const useGroupEventsWindow = (
   const query = useQuery({
     queryKey: [...eventsKeys.all, 'group', ids.join(','), startISO, endISO] as const,
     queryFn: async () => {
-      const results = await Promise.allSettled(ids.map((uid) => (uid === selfId
+      // Un collègue : ce que l'entreprise a posé, plus ses plages personnelles.
+      const results = await Promise.allSettled(ids.map(async (uid): Promise<(CalendarEvent | BusySlot)[]> => (uid === selfId
         ? repository.getWindow(startISO, endISO)
-        : repository.getWindowForUser(uid, startISO, endISO))));
+        : (await Promise.all([
+          repository.getWindowForUser(uid, startISO, endISO), repository.getBusyForUser(uid, startISO, endISO),
+        ])).flat())));
       return {
         eventsByUser: results.map((r) => (r.status === 'fulfilled' ? r.value : [])),
         failed: results.filter((r) => r.status === 'rejected').length,

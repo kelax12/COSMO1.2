@@ -2,10 +2,10 @@
 // EVENTS MODULE - Implémentation de démo (localStorage)
 // ═══════════════════════════════════════════════════════════════════
 
-import { CalendarEvent, CreateEventInput, UpdateEventInput, EventFilters } from './types';
+import { BusySlot, CalendarEvent, CreateEventInput, UpdateEventInput, EventFilters } from './types';
 import { EVENTS_STORAGE_KEY } from './constants';
 import { PaginationParams, PaginatedResult, DEFAULT_PAGE_SIZE } from '@/lib/pagination.types';
-import { selectEventsInWindow } from './window';
+import { busySlots, selectEventsInWindow } from './window';
 import type { CreateOptions } from '@/lib/restore-id';
 import { safeGetItem, safeParseArray, safeSetItem, writeJsonOrThrow } from '@/lib/safe-json';
 import { makeApiError } from '@/lib/normalizeApiError';
@@ -152,12 +152,24 @@ export class LocalStorageEventsRepository implements IEventsRepository {
   }
 
   async getWindowForUser(userId: string, startISO: string, endISO: string): Promise<CalendarEvent[]> {
-    return selectEventsInWindow(this.getMemberEvents(userId), startISO, endISO).sort(byStartAsc);
+    const shared = this.getMemberEvents(userId).filter((e) => !e.isPrivate);
+    return selectEventsInWindow(shared, startISO, endISO).sort(byStartAsc);
+  }
+
+  async getBusyForUser(userId: string, startISO: string, endISO: string): Promise<BusySlot[]> {
+    return busySlots(this.getMemberEvents(userId).filter((e) => e.isPrivate), startISO, endISO);
   }
 
   async createForUser(userId: string, input: CreateEventInput): Promise<CalendarEvent> {
     const store = this.getMemberStore();
     const list = store[userId] ?? this.getMemberEvents(userId);
+    // Miroir du refus de la mig. 298, série contrôlée sur 90 jours.
+    const until = new Date(Math.max(instantOf(input.end), instantOf(input.start) + 90 * 86_400_000)).toISOString();
+    const wanted = busySlots([{ ...withDbDefaults(input), id: 'nouveau' }], input.start, until);
+    const busy = await this.getBusyForUser(userId, input.start, until);
+    if (wanted.some((w) => busy.some((b) => instantOf(w.start) < instantOf(b.end) && instantOf(w.end) > instantOf(b.start)))) {
+      throw makeApiError('member_busy');
+    }
     // createdBy = le manager (utilisateur démo courant) : dans l'agenda perso
     // du subordonné, l'avatar du manager distinguera cet événement pro.
     const newEvent: CalendarEvent = { ...withDbDefaults(input), id: crypto.randomUUID(), createdBy: 'demo-user' };

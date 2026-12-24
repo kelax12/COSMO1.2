@@ -503,12 +503,12 @@
   "consent": {
     "visibility": "Članovi vide vaše ime, avatar i vašu aktivnost na timskim projektima (zadaci, komentari).",
     "agendaBefore": "Vaši nadređeni i administratori mogu ",
-    "agendaBold": "pregledavati vaš kalendar",
-    "agendaMiddle": " i dodavati u njega događaje, osim onih koje označite kao ",
-    "agendaPrivate": "„Privatno“",
-    "agendaAfter": ", koji im ostaju nevidljivi.",
+    "agendaBold": "vidjeti kada ste zauzeti",
+    "agendaMiddle": " u vašem osobnom kalendaru, ",
+    "agendaPrivate": "nikad njegov sadržaj",
+    "agendaAfter": ". Vide i dodaju samo događaje tvrtke.",
     "personalSafe": "Vaši zadaci, navike i osobni podaci ostaju nevidljivi tvrtki.",
-    "reports": "Vaši nadređeni vide datum vaše posljednje aktivnosti na timskom radu, a dnevna izvješća o aktivnosti prikazuju timske zadatke koje ste obavili i neprivatne događaje koje ste održali. Nikad vaše prijave."
+    "reports": "Vaši nadređeni vide datum vaše posljednje aktivnosti na timskom radu, a dnevna izvješća o aktivnosti prikazuju timske zadatke koje ste obavili i događaje koje je tvrtka dodala u vaš kalendar. Nikad vaše prijave."
   },
   "assign": {
     "assignTo": "Dodijeli zadatak osobi {{name}}",

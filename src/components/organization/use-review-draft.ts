@@ -2,7 +2,7 @@
 // l'affichage : quitter la page pendant un envoi ne perd rien.
 import { useState } from 'react';
 import {
-  useDeleteTeamTask, useRestoreTeamTask, useUpdateTeamTask, type TeamTask,
+  assigneeChange, useDeleteTeamTask, useRestoreTeamTask, useUpdateTeamTask, type AssigneeChange, type TeamTask,
 } from '@/modules/team-projects';
 import { EMPTY_DRAFT, readDraft, writeDraft, type ReviewDecision, type ReviewDraft } from './weekly-review-draft';
 import type { ReviewRowActions } from './WeeklyReviewTaskRow';
@@ -35,7 +35,7 @@ export function useReviewDraft(orgId: string, me: string, scope: string) {
   };
 }
 
-const previousOf = (task: TeamTask) => ({ assigneeIds: task.assigneeIds, deadline: task.deadline ?? '' });
+const previousOf = (task: TeamTask, assignees?: AssigneeChange) => ({ assigneeIds: task.assigneeIds, assignees, deadline: task.deadline ?? '' });
 
 /** Réassigner, reporter, abandonner : les mutations de l'app, sous ses droits. */
 export function useReviewActions(
@@ -48,8 +48,8 @@ export function useReviewActions(
   const restoreTask = useRestoreTeamTask(orgId);
   return {
     reassign: async (task, member) => {
-      await updateTask.mutateAsync({ taskId: task.id, input: { assigneeIds: [member.userId] } });
-      record({ taskId: task.id, name: task.name, kind: 'reassigned', person: member.displayName, previous: previousOf(task) });
+      await updateTask.mutateAsync({ taskId: task.id, input: { assignees: assigneeChange(task.assigneeIds, [member.userId]) } });
+      record({ taskId: task.id, name: task.name, kind: 'reassigned', person: member.displayName, previous: previousOf(task, assigneeChange([member.userId], task.assigneeIds)) });
     },
     postpone: async (task, day) => {
       await updateTask.mutateAsync({ taskId: task.id, input: { deadline: day } });
@@ -65,7 +65,7 @@ export function useReviewActions(
       else {
         await updateTask.mutateAsync({
           taskId: d.taskId,
-          input: d.kind === 'reassigned' ? { assigneeIds: d.previous.assigneeIds } : { deadline: d.previous.deadline },
+          input: d.kind === 'reassigned' ? { assignees: d.previous.assignees ?? { add: d.previous.assigneeIds, remove: [] } } : { deadline: d.previous.deadline },
         });
       }
       forget(d.taskId);

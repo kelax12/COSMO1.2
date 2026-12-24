@@ -209,7 +209,7 @@ describe('LocalStorageOrganizationsRepository (démo, multi-org v2)', () => {
     const done = all.find((t) => t.completed && t.assigneeIds.length > 0);
     expect(open && done).toBeTruthy();
     const leaver = open!.assigneeIds[0];
-    await projects.updateTask(done!.id, { assigneeIds: [leaver] });
+    await projects.updateTask(done!.id, { assignees: { add: [leaver], remove: [] } });
     await projects.updateProject(open!.projectId, { ownerId: leaver });
     await repo.removeMember(DEMO_ORG_ID, leaver);
 

@@ -6,7 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { getCurrentUser } from '@/lib/auth-user';
 import { makeApiError, normalizeApiError } from '@/lib/normalizeApiError';
 import { IEventsRepository } from './repository';
-import { CalendarEvent, CreateEventInput, UpdateEventInput, EventFilters } from './types';
+import { BusySlot, CalendarEvent, CreateEventInput, UpdateEventInput, EventFilters } from './types';
 import { mapEventFromDb, mapEventToDb } from './mappers';
 import { PaginationParams, PaginatedResult, DEFAULT_PAGE_SIZE, assertValidCursor } from '@/lib/pagination.types';
 import { fetchAllByCursor, fetchAllPages, PAGE_SIZE } from '@/lib/fetch-all-pages';
@@ -174,6 +174,13 @@ export class SupabaseEventsRepository implements IEventsRepository {
       return data || [];
     }, PAGE_SIZE, UNCAPPED);
     return rows.map(mapEventFromDb);
+  }
+
+  async getBusyForUser(userId: string, startISO: string, endISO: string): Promise<BusySlot[]> {
+    if (!supabase) throw new Error('Supabase not configured');
+    const { data, error } = await supabase.rpc('get_member_busy', { p_user: userId, p_from: startISO, p_to: endISO });
+    if (error) throw normalizeApiError(error);
+    return (data ?? []).map((slot) => ({ start: slot.start_time, end: slot.end_time }));
   }
 
   async getByTaskId(taskId: string): Promise<CalendarEvent[]> {

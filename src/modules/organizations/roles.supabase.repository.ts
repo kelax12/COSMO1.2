@@ -140,8 +140,8 @@ export class SupabaseOrgRolesRepository implements IOrgRolesRepository {
   }
 
   async assignRole(input: AssignRoleInput): Promise<void> {
-    // Un seul rôle par personne, remplacé en UNE transaction (mig. 287). La RPC
-    // manque à `database.types.ts` tant que la migration est différée.
+    // Un seul rôle par personne, remplacé en UNE transaction (mig. 287).
+    // Client sans schéma : une fin absente s'envoie `null`.
     const { error: rpcError } = await (db() as unknown as SupabaseClient).rpc('set_org_member_role', {
       p_org: input.orgId,
       p_role: input.roleId,
@@ -152,7 +152,7 @@ export class SupabaseOrgRolesRepository implements IOrgRolesRepository {
     // Seule « la fonction n'existe pas » ouvre le repli : un refus reste un refus.
     if (rpcError.code !== 'PGRST202' && rpcError.code !== '42883') throw normalizeApiError(rpcError);
 
-    // Avant la mig. 287 : le nouveau rôle d'abord. Un échec laisse les anciens,
+    // Base sans la mig. 287 : le nouveau rôle d'abord. Un échec laisse les anciens,
     // jamais une personne retombée sur « Membre », qui peut avoir plus de droits.
     // Réattribuer = repartir de maintenant : un rôle échu redevient actif, un
     // rôle en cours voit sa fin déplacée (le trigger remet la notification à zéro).

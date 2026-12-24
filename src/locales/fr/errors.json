@@ -57,6 +57,7 @@
     "cannot_restrict_owner": "L'accès du propriétaire de l'entreprise ne se suspend pas : transférez d'abord la propriété.",
     "owner_must_transfer": "Le propriétaire de l'entreprise ne peut ni partir, ni être retiré, ni perdre son rôle : transférez d'abord la propriété.",
     "invalid_target": "La personne choisie pour reprendre ce travail ne fait pas partie de l'entreprise.",
+    "member_busy": "Ce créneau est déjà pris dans l'agenda de cette personne. Choisissez-en un autre.",
     "attachment_limit": "Cet élément a déjà 20 liens. Retirez-en un pour en ajouter.",
     "absence_overlap": "Une absence est déjà prévue à ces dates.",
     "absence_changed": "Cette absence a changé entre-temps. Rouvrez-la pour repartir de ses dates à jour.",

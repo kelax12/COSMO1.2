@@ -231,7 +231,7 @@
     },
     "src/components/organization/TeamTasksTab.tsx": {
       "complexity": [38],
-      "max-lines-per-function": [354]
+      "max-lines-per-function": [353]
     },
     "src/components/organization/TeamsSection.tsx": {
       "max-lines-per-function": [224]
@@ -291,7 +291,7 @@
       "max-lines-per-function": [214]
     },
     "src/modules/organizations/governance.local.repository.ts": {
-      "complexity": [42]
+      "complexity": [41]
     },
     "src/modules/team-okrs/supabase.repository.ts": {
       "complexity": [23, 23]
@@ -300,7 +300,7 @@
       "complexity": [38, 23]
     },
     "src/modules/team-projects/supabase.repository.ts": {
-      "complexity": [38, 21]
+      "complexity": [38]
     },
     "src/pages/AdminPage.tsx": {
       "complexity": [30],

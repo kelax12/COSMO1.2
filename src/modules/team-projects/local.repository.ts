@@ -32,6 +32,7 @@ import {
   TeamProjectTaskStats,
   TeamMemberWorkload,
 } from './types';
+import { applyAssigneeChange } from './assignees';
 import * as portfolio from './local.portfolio';
 import * as activity from './local.activity';
 import { applyDemoTaskRules } from './local.task-rules';
@@ -342,7 +343,7 @@ export class LocalStorageTeamProjectsRepository implements ITeamProjectsReposito
     // CHECK `team_tasks_dates_order` (mig. 153), rejoué ici.
     if (task.startDate && task.deadline && task.startDate > task.deadline) throw makeApiError('invalid_input');
     if (input.estimatedTime !== undefined) task.estimatedTime = input.estimatedTime ?? undefined;
-    if (input.assigneeIds !== undefined) task.assigneeIds = input.assigneeIds;
+    if (input.assignees) task.assigneeIds = applyAssigneeChange(task.assigneeIds, input.assignees);
     if (input.projectId !== undefined) task.projectId = input.projectId;
     if (input.categoryId !== undefined) task.categoryId = input.categoryId;
     applyStatusInput(task, input);

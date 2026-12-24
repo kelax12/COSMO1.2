@@ -278,13 +278,13 @@ describe('SupabaseTeamProjectsRepository — tâches', () => {
     supabaseMock.queueTable('team_tasks', { data: taskRow });
     await repo.updateTask('tk1', {
       name: 'Renommée', description: '', priority: 1, deadline: '',
-      estimatedTime: 90, assigneeIds: ['u3'], projectId: 'p2', completed: true,
+      estimatedTime: 90, projectId: 'p2', completed: true,
       orgId: 'attacker-org', createdBy: 'attacker-uid', // forgés : ignorés
     } as never);
 
     const patch = supabaseMock.argsOf('team_tasks', 'update')?.[0] as Record<string, unknown>;
     expect(Object.keys(patch).sort()).toEqual([
-      'assignee_ids', 'completed', 'completed_at', 'deadline',
+      'completed', 'completed_at', 'deadline',
       'description', 'estimated_time', 'name', 'priority', 'project_id',
     ]);
     expect(patch.description).toBeNull(); // '' → null
@@ -292,6 +292,13 @@ describe('SupabaseTeamProjectsRepository — tâches', () => {
     expect(patch.completed).toBe(true);
     expect(typeof patch.completed_at).toBe('string');
     expect(supabaseMock.argsOf('team_tasks', 'eq')).toEqual(['id', 'tk1']);
+  });
+
+  it('updateTask: les assignés partent par écart, jamais par liste (mig. 299)', async () => {
+    supabaseMock.queueRpc('change_team_task_assignees', { data: taskRow });
+    await repo.updateTask('tk1', { assignees: { add: ['u3'], remove: ['u1'] } });
+    expect(supabaseMock.rpcCalls).toEqual([{ fn: 'change_team_task_assignees', args: { p_task: 'tk1', p_add: ['u3'], p_remove: ['u1'] } }]);
+    expect(supabaseMock.argsOf('team_tasks', 'update')).toBeUndefined();
   });
 
   it('updateTask: completed false → completed_at null', async () => {

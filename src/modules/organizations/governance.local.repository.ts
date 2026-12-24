@@ -87,9 +87,7 @@ export class LocalStorageOrgGovernanceRepository implements IOrgGovernanceReposi
     if (!transfer || input.tasksTo) {
       for (const t of await this.projects.getTasks(orgId)) {
         if (t.completed || !t.assigneeIds.includes(userId)) continue;
-        const next = t.assigneeIds.filter((id) => id !== userId);
-        if (input.tasksTo && !next.includes(input.tasksTo)) next.push(input.tasksTo);
-        await this.projects.updateTask(t.id, { assigneeIds: next });
+        await this.projects.updateTask(t.id, { assignees: { add: input.tasksTo ? [input.tasksTo] : [], remove: [userId] } });
       }
     }
 

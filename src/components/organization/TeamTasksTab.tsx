@@ -1,7 +1,7 @@
 import { Suspense, useCallback, useMemo, useState } from 'react';
 import { subtreeOf, useOrgNotifications, useMyOrgPermissions, unreadCommentCountByTask, type OrgMember } from '@/modules/organizations';
 import {
-  TEAM_TASKS_READ_LIMIT, useCreateTeamTask, useUpdateTeamTask, useDeleteTeamTask, useRestoreTeamTask,
+  assigneeChange, TEAM_TASKS_READ_LIMIT, useCreateTeamTask, useUpdateTeamTask, useDeleteTeamTask, useRestoreTeamTask,
   useTeamTaskDependencies,
   type TeamTask, type TeamTaskStatus, type TeamProjectHealth, type CreateTeamTaskInput, type UpdateTeamTaskInput,
 } from '@/modules/team-projects';
@@ -24,7 +24,6 @@ import type { TeamTasksRowHandlers } from './TeamTasksTableRow';
 import { usePermissionHints } from './permission-hints';
 import { useTeamTasksBulk } from './use-team-tasks-bulk';
 import { useTeamTasksRead } from './use-team-tasks-read';
-import { mergeAssignees } from './use-team-tasks-selection';
 import { TeamProjectsKanban } from './team-projects.lazy';
 import {
   useOrgTaskFilters, hasActiveTaskFilter, matchesScope, matchesAttributes, isGroupableSort,
@@ -295,7 +294,7 @@ const TeamTasksTab = ({ orgId, members, currentUserId, canEditDependencies, isAd
     updateTask.mutate({ taskId: task.id, input: { status } });
 
   const setAssignees = (task: TeamTask, assigneeIds: string[]) =>
-    updateTask.mutate({ taskId: task.id, input: { assigneeIds } });
+    updateTask.mutate({ taskId: task.id, input: { assignees: assigneeChange(task.assigneeIds, assigneeIds) } });
 
   // Édition EN LIGNE : priorité et échéance sans ouvrir la fiche.
   const setCustomStatus = (task: TeamTask, customStatusId: string) =>
@@ -490,8 +489,7 @@ const TeamTasksTab = ({ orgId, members, currentUserId, canEditDependencies, isAd
         orgId={orgId}
         task={assigningTask}
         members={members}
-        onSave={(opened, chosen) =>
-          setAssignees(opened, mergeAssignees(opened.assigneeIds, chosen, (tasks.find((task) => task.id === opened.id) ?? opened).assigneeIds))}
+        onSave={setAssignees}
         onClose={() => setAssigningTask(null)}
       />
 

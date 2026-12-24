@@ -36,6 +36,9 @@ export const eventsKeys = {
   member: (userId: string) => [...eventsKeys.all, 'member', userId] as const,
   memberWindow: (userId: string, startISO: string, endISO: string) =>
     [...eventsKeys.all, 'member', userId, 'window', startISO, endISO] as const,
+  /** Hors de `member()` : ses caches sont patchés comme des événements, ceux-ci n'en sont pas. */
+  memberBusy: (userId: string, startISO: string, endISO: string) =>
+    [...eventsKeys.all, 'member-busy', userId, startISO, endISO] as const,
 };
 
 /**

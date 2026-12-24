@@ -168,7 +168,7 @@ export const PROMISES_ENTREPRISE: LandingPromise[] = [
       { key: 'enterprise.security.s2d', includes: 'les événements personnels' },
     ],
     proofs: [
-      { file: 'supabase/migration/244_select_permissive_unique.sql', has: 'NOT is_private AND user_id = ANY (public.my_managed_user_ids())' },
+      { file: 'supabase/migration/298_agenda_personnel_occupe.sql', has: 'NOT is_private AND created_by <> user_id' },
       { file: 'src/components/EventModal.tsx', has: 'const isPrivate = !enterprisePublic;' },
       { file: 'CLAUDE.md', has: '**jamais** les modules perso réutilisés' },
     ],

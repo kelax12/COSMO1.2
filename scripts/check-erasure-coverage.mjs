@@ -86,7 +86,7 @@ const DECISIONS = {
   org_member_roles: { decision: 'cascade' },
   // Absences (mig. 275) : deux dates, sans motif. `user_id` cascade vers
   // `auth.users`, et la clé vers `organization_members` les efface au départ.
-  org_absences: { decision: 'cascade' },
+  org_absences: { decision: 'cascade' }, team_project_message_reads: { decision: 'cascade' }, // non-lus (mig. 274)
   // Audience « Personnaliser » d'un OKR (mig. 205, 2026-09-29), décidée le
   // 2026-10-01 : `user_id` est nu, la ligne part par sa clé composite vers
   // `organization_members`, qui part avec le compte. Vérifié en base le même

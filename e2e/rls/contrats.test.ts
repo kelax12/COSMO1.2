@@ -70,6 +70,8 @@ import { organizationsContract } from '@/test/contracts/__test__/organizations.c
 import { teamProjectsContract } from '@/test/contracts/__test__/team-projects.contract';
 import { orgAbsencesContract } from '@/test/contracts/__test__/org-absences.contract';
 import { SupabaseOrgAbsencesRepository } from '@/modules/org-absences/supabase.repository';
+import { teamLinksContract } from '@/test/contracts/__test__/team-links.contract';
+import { SupabaseTeamLinksRepository } from '@/modules/team-attachments/supabase.repository';
 
 const SIDE = 'Supabase (base locale, RLS)';
 
@@ -184,6 +186,18 @@ orgAbsencesContract(SIDE, async () => {
     userId: user.id,
     newTaskId: async (deadline) =>
       (await work.createTask(orgId, { projectId, name: 'Tâche à couvrir', deadline, assigneeIds: [user.id] })).id,
+  };
+});
+teamLinksContract(SIDE, async () => {
+  const work = new SupabaseTeamProjectsRepository();
+  const projectId = (await work.createProject(orgId, { name: 'Projet des liens' })).id;
+  return {
+    repo: new SupabaseTeamLinksRepository(),
+    work,
+    orgId,
+    userId: user.id,
+    projectId,
+    newTaskId: async () => (await work.createTask(orgId, { projectId, name: 'Tâche aux liens' })).id,
   };
 });
 

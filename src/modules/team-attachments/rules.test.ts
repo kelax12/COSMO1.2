@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { linkRights, normalizeUrl, safeHref, siteOf } from './rules';
 import type { TeamLink } from './types';
@@ -34,8 +34,11 @@ describe('normalizeUrl', () => {
     expect(normalizeUrl(base + 'é'.repeat(1000))).toEqual({ error: 'tooLong' });
   });
 
+  // Différée, puis déplacée dans `migration/` à l'application.
+  const SQL_285 = ['supabase/migration', 'supabase/migration-differee'].map((d) => `${d}/285_team_attachments.sql`).find(existsSync) ?? '';
+
   it('la contrainte de la mig. 285 accepte et refuse les mêmes', () => {
-    const sql = readFileSync('supabase/migration-differee/285_team_attachments.sql', 'utf8');
+    const sql = readFileSync(SQL_285, 'utf8');
     const source = /CHECK \(url ~\* '(.+)'\)/.exec(sql)?.[1] ?? '';
     const re = new RegExp(source.split('[:space:]').join('\\s').split('[:cntrl:]').join('\\x00-\\x1f\\x7f'), 'i');
     for (const url of ACCEPTED) expect(re.test(ok(url)), url).toBe(true);
@@ -44,7 +47,7 @@ describe('normalizeUrl', () => {
 
   it('la preuve 285 embarque la migration telle quelle', () => {
     const lf = (path: string) => readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
-    const body = lf('supabase/migration-differee/285_team_attachments.sql').replace(/^(BEGIN|COMMIT);\n+/gm, '').trimEnd();
+    const body = lf(SQL_285).replace(/^(BEGIN|COMMIT);\n+/gm, '').trimEnd();
     expect(lf('supabase/proofs/285.proof.sql')).toContain(body);
   });
 });
