@@ -325,8 +325,8 @@
       "max-lines-per-function": [392]
     },
     "src/pages/OKRPage.tsx": {
-      "complexity": [27],
-      "max-lines-per-function": [325]
+      "complexity": [22],
+      "max-lines-per-function": [298]
     },
     "src/pages/StatisticsPage.tsx": {
       "complexity": [22],
