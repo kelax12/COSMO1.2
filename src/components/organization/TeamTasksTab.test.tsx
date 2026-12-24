@@ -150,6 +150,20 @@ describe('TeamTasksTab, actions sur une tâche', () => {
 });
 
 describe('TeamTasksTab, droits en mode entreprise', () => {
+  it('grise les assignés d’une tâche que la personne ne peut pas modifier', async () => {
+    session.userId = MEMBER_ID;
+    denyPermissions(MEMBER_ID, ['task.editAny']);
+    const seeded = await new LocalStorageTeamProjectsRepository().getTasks(ORG_ID);
+    localStorage.setItem(TEAM_TASKS_STORAGE_KEY, JSON.stringify(
+      seeded.map((task) => (task.name === 'Kit presse' ? { ...task, createdBy: 'autre', assigneeIds: ['autre'] } : task)),
+    ));
+    renderTab();
+    await screen.findByText('Kit presse');
+    const button = () => screen.getByRole('button', { name: pf.t('taskTable.editAssigneesAria', { name: 'Kit presse' }) }) as HTMLButtonElement;
+    await waitFor(() => expect(button().title).not.toBe(''));
+    expect(button().disabled).toBe(true);
+  });
+
   it('grise « Nouvelle tâche » et dit pourquoi pour un membre sans le droit de créer', async () => {
     session.userId = MEMBER_ID;
     denyPermissions(MEMBER_ID, ['task.create']);

@@ -378,7 +378,7 @@ const TeamTasksTableRow = forwardRef<HTMLTableRowElement, TeamTasksTableRowProps
       )}
       {show('assignees') && (
         <td onClick={(e) => e.stopPropagation()} className={cell}>
-          <button type="button" disabled={!handlers.assign} onClick={() => handlers.assign?.(task)} aria-label={pf.t('taskTable.editAssigneesAria', { name: task.name })} className={cellBtn}>
+          <button type="button" disabled={!handlers.assign || !!editReason} title={editReason} onClick={() => handlers.assign?.(task)} aria-label={pf.t('taskTable.editAssigneesAria', { name: task.name })} className={cellBtn}>
             <AssigneesCell task={task} memberById={memberById} currentUserId={currentUserId} />
           </button>
         </td>
@@ -415,7 +415,7 @@ const TeamTasksTableRow = forwardRef<HTMLTableRowElement, TeamTasksTableRowProps
               <Pencil aria-hidden="true" /> {t('projects.tasksTabEdit')}
             </DropdownMenuItem>
             {handlers.assign && (
-              <DropdownMenuItem onClick={() => handlers.assign?.(task)}>
+              <DropdownMenuItem disabled={!!editReason} title={editReason} onClick={() => handlers.assign?.(task)}>
                 <UserPlus aria-hidden="true" /> {t('projects.tasksTabAssignAction')}
               </DropdownMenuItem>
             )}

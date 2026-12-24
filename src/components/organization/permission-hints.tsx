@@ -10,10 +10,13 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { cloneElement, type ReactElement } from 'react';
-import { useMyOrgPermissions, type OrgPermissionKey } from '@/modules/organizations';
+import { useMyOrgPermissions, useOrgMembers, type OrgPermissionKey } from '@/modules/organizations';
+import { useTeamProjectMembers } from '@/modules/team-projects';
+import { useAuth } from '@/modules/auth/AuthContext';
 import { useT } from '@/i18n/useT';
 
 interface TaskLike {
+  projectId?: string;
   createdBy?: string | null;
   assigneeIds: readonly string[];
 }
@@ -22,6 +25,20 @@ interface TaskLike {
 export const usePermissionHints = (orgId: string | undefined) => {
   const perms = useMyOrgPermissions(orgId);
   const { t } = useT('org');
+  const { user } = useAuth();
+  const { data: members } = useOrgMembers(orgId);
+  const isAdmin = members?.some((m) => m.userId === user?.id && m.role === 'admin');
+  const { data: projectMembers } = useTeamProjectMembers(orgId);
+  /**
+   * Le rôle de projet (mig. 190) élargit ou restreint le droit d'organisation :
+   * responsable et contributeur modifient toute tâche du projet, le lecteur
+   * seulement celles qui lui sont assignées. Un administrateur n'y est pas soumis.
+   */
+  const canEditTask = (task: TaskLike): boolean => {
+    const role = isAdmin ? undefined : projectMembers?.find((m) => m.projectId === task.projectId && m.userId === user?.id)?.role;
+    if (role === 'viewer') return !!user && task.assigneeIds.includes(user.id);
+    return !!role || perms.canEditTask(task);
+  };
   const rightName = (key: OrgPermissionKey) => t(`permissions.key.${key}` as 'permissions.key.task.create');
   return {
     ...perms,
@@ -30,7 +47,7 @@ export const usePermissionHints = (orgId: string | undefined) => {
       perms.can[key] ? undefined : t('permissions.denied', { right: rightName(key) }),
     /** Raison d'un refus de modifier CETTE tâche (miroir de `team_tasks_update`). */
     taskEditReason: (task: TaskLike): string | undefined =>
-      perms.canEditTask(task) ? undefined : t('permissions.deniedTaskEdit', { right: rightName('task.editAny') }),
+      canEditTask(task) ? undefined : t('permissions.deniedTaskEdit', { right: rightName('task.editAny') }),
     /** Raison d'un refus de supprimer CETTE tâche (miroir de `delete_team_task`). */
     taskDeleteReason: (task: TaskLike): string | undefined =>
       perms.canDeleteTask(task) ? undefined : t('permissions.deniedTaskDelete', { right: rightName('task.deleteAny') }),
