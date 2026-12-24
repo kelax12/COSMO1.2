@@ -24,6 +24,7 @@ import TeamTasksTable from './TeamTasksTable';
 import type { TeamTasksRowHandlers } from './TeamTasksTableRow';
 import { usePermissionHints } from './permission-hints';
 import { useTeamTasksBulk } from './use-team-tasks-bulk';
+import { mergeAssignees } from './use-team-tasks-selection';
 import { TeamProjectsKanban } from './team-projects.lazy';
 import {
   useOrgTaskFilters, hasActiveTaskFilter, matchesScope, matchesAttributes, isGroupableSort,
@@ -506,7 +507,10 @@ const TeamTasksTab = ({ orgId, members, currentUserId, canEditDependencies, isAd
         orgId={orgId}
         task={assigningTask}
         members={members}
-        onSave={setAssignees}
+        onSave={(opened, chosen) => {
+          const current = tasks.find((task) => task.id === opened.id) ?? opened;
+          setAssignees(current, mergeAssignees(opened.assigneeIds, chosen, current.assigneeIds));
+        }}
         onClose={() => setAssigningTask(null)}
       />
 

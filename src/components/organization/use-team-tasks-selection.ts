@@ -49,6 +49,16 @@ export const nextAssignees = (current: string[], userId: string | null): string[
   userId === null ? [] : current.includes(userId) ? current : [...current, userId];
 
 /**
+ * Assignés à écrire quand on enregistre un choix fait sur `opened` : les ajouts
+ * et retraits de la personne, appliqués à la tâche du moment. Écrire la liste
+ * du formulaire effaçait un collègue assigné entre-temps.
+ */
+export const mergeAssignees = (opened: string[], chosen: string[], current: string[]): string[] => [
+  ...current.filter((id) => chosen.includes(id) || !opened.includes(id)),
+  ...chosen.filter((id) => !opened.includes(id) && !current.includes(id)),
+];
+
+/**
  * Statut d'avant, à réécrire par « Annuler ». `completed` seul ramenait une
  * tâche « en revue » à « à faire » (trigger mig. 091), et `status` seul perdait
  * le statut propre au projet (mig. 197).
