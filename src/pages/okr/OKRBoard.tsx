@@ -2,10 +2,12 @@ import React, { Suspense } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { recalcProgress } from '@/modules/okrs';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
-import { formatDate, formatNumber } from '@/i18n/format';
+import { useCategories } from '@/modules/categories';
+import { formatDate } from '@/i18n/format';
 import { useT } from '@/i18n/useT';
 import type { Objective } from './okr-page-logic';
 import { objectivePace } from './okr-board-logic';
+import OKRListRow from './OKRListRow';
 import OKRDetail, { type OKRDetailActions } from './OKRDetail';
 
 const ProOKRList = lazyWithRetry(() => import('./ProOKRList'), ['okr', 'org']);
@@ -41,36 +43,34 @@ const PACE_COLOR = {
   onTrack: 'text-[rgb(var(--color-text-secondary))]',
 };
 
-const ObjectiveItem = ({ objective, selected, onSelect }: {
+const ObjectiveItem = ({ objective, selected, wide, onSelect }: {
   objective: Objective;
   selected: boolean;
+  wide: boolean;
   onSelect: (id: string | null) => void;
 }) => {
   const { t, tp } = useT('okr');
+  const { data: categories = [] } = useCategories();
   const pace = objectivePace(objective);
   const date = formatDate(new Date(objective.endDate), { day: 'numeric', month: 'long' });
   return (
-    <button
-      type="button"
+    <OKRListRow
+      title={objective.title}
+      progress={recalcProgress(objective.keyResults).progress}
+      category={categories.find((c) => c.id === objective.category)}
+      endDate={objective.endDate}
+      wide={wide}
+      selected={selected}
       onClick={() => onSelect(selected ? null : objective.id)}
-      aria-expanded={selected}
-      className={`w-full rounded-lg px-3 py-2.5 text-left transition-colors ${
-        selected ? 'bg-[rgb(var(--color-accent)/0.1)]' : 'hover:bg-[rgb(var(--color-hover))]'
-      }`}
-    >
-      <span className="flex items-baseline gap-2 text-body text-[rgb(var(--color-text-primary))]">
-        <span className="min-w-0 flex-1 break-words">{objective.title}</span>
-        <span className="shrink-0 tabular-nums">
-          {formatNumber(recalcProgress(objective.keyResults).progress / 100, { style: 'percent' })}
+      status={(
+        <span className={PACE_COLOR[pace.kind]}>
+          {pace.kind === 'overdue' && t('board.overdue')}
+          {pace.kind === 'late' && tp('board.late', pace.count)}
+          {pace.kind === 'ahead' && (wide ? t('board.aheadShort') : t('board.ahead', { date }))}
+          {pace.kind === 'onTrack' && (wide ? t('board.onTrackShort') : t('board.onTrack', { date }))}
         </span>
-      </span>
-      <span className={`mt-0.5 block text-label ${PACE_COLOR[pace.kind]}`}>
-        {pace.kind === 'overdue' && t('board.overdue')}
-        {pace.kind === 'late' && tp('board.late', pace.count)}
-        {pace.kind === 'ahead' && t('board.ahead', { date })}
-        {pace.kind === 'onTrack' && t('board.onTrack', { date })}
-      </span>
-    </button>
+      )}
+    />
   );
 };
 
@@ -93,11 +93,11 @@ const OKRBoard: React.FC<Props> = ({
         <ul className="space-y-0.5">
           {objectives.map((o) => (
             <li key={o.id}>
-              <ObjectiveItem objective={o} selected={o.id === selected?.id} onSelect={onSelect} />
+              <ObjectiveItem objective={o} selected={o.id === selected?.id} wide={!panel} onSelect={onSelect} />
             </li>
           ))}
         </ul>
-        {showPro && <Suspense fallback={null}><ProOKRList query={query} /></Suspense>}
+        {showPro && <Suspense fallback={null}><ProOKRList query={query} wide={!panel} /></Suspense>}
         <button
           ref={completedRef}
           type="button"

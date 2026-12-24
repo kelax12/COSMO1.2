@@ -76,6 +76,8 @@
     "late_other": "{{count}} rezultata kasni",
     "ahead": "Ispred plana, završava {{date}}",
     "onTrack": "Po planu, završava {{date}}",
+    "aheadShort": "Ispred plana",
+    "onTrackShort": "Po planu",
     "elapsed": "uz {{percent}} proteklog vremena",
     "daysLeft_one": "preostao je {{count}} dan",
     "daysLeft_few": "preostala su {{count}} dana",

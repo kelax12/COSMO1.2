@@ -76,6 +76,8 @@
     "late_other": "{{count}} résultats en retard",
     "ahead": "En avance, fin le {{date}}",
     "onTrack": "Dans les temps, fin le {{date}}",
+    "aheadShort": "En avance",
+    "onTrackShort": "Dans les temps",
     "elapsed": "pour {{percent}} du temps écoulé",
     "daysLeft_one": "il reste {{count}} jour",
     "daysLeft_many": "il reste {{count}} de jours",

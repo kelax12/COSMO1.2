@@ -1,0 +1,60 @@
+import React from 'react';
+import { NO_CATEGORY_COLOR } from '@/lib/category-colors';
+import { formatDate, formatNumber } from '@/i18n/format';
+
+interface Props {
+  title: string;
+  /** Sous le titre : rythme, ou part de la personne. */
+  status: React.ReactNode;
+  /** Progression, 0 à 100. */
+  progress: number;
+  category?: { name: string; color?: string | null };
+  endDate?: string;
+  /** Liste pleine largeur : ligne plus haute, catégorie et échéance en colonnes. */
+  wide: boolean;
+  onClick: () => void;
+  /** `undefined` : le clic mène ailleurs, il n'ouvre pas de détail ici. */
+  selected?: boolean;
+}
+
+const COLUMN = 'min-w-0 text-sm text-[rgb(var(--color-text-secondary))]';
+
+/** Une ligne de la liste des objectifs, personnels ou d'entreprise. */
+const OKRListRow: React.FC<Props> = ({ title, status, progress, category, endDate, wide, onClick, selected }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    aria-expanded={selected}
+    className={`grid w-full gap-x-4 rounded-lg px-3 text-left transition-colors ${
+      wide
+        ? 'grid-cols-[minmax(0,1fr)_120px_130px_56px] items-center py-4 xl:grid-cols-[minmax(0,1fr)_200px_170px_64px]'
+        : 'grid-cols-[minmax(0,1fr)_auto] py-2.5'
+    } ${selected ? 'bg-[rgb(var(--color-accent)/0.1)]' : 'hover:bg-[rgb(var(--color-hover))]'}`}
+  >
+    <span className="min-w-0">
+      <span className="block break-words text-body text-[rgb(var(--color-text-primary))]">{title}</span>
+      {wide && <span className="mt-0.5 block text-label">{status}</span>}
+    </span>
+    {wide && (
+      <>
+        <span className={`${COLUMN} flex items-center gap-2`}>
+          {category && (
+            <>
+              <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: category.color || NO_CATEGORY_COLOR }} aria-hidden="true" />
+              <span className="truncate">{category.name}</span>
+            </>
+          )}
+        </span>
+        <span className={COLUMN}>
+          {endDate && formatDate(new Date(endDate), { day: 'numeric', month: 'long', year: 'numeric' })}
+        </span>
+      </>
+    )}
+    <span className="text-right text-body tabular-nums text-[rgb(var(--color-text-primary))]">
+      {formatNumber(progress / 100, { style: 'percent', maximumFractionDigits: 0 })}
+    </span>
+    {!wide && <span className="col-span-2 mt-0.5 text-label">{status}</span>}
+  </button>
+);
+
+export default OKRListRow;

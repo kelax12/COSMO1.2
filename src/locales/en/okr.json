@@ -73,6 +73,8 @@
     "late_other": "{{count}} results behind",
     "ahead": "Ahead, ends {{date}}",
     "onTrack": "On track, ends {{date}}",
+    "aheadShort": "Ahead",
+    "onTrackShort": "On track",
     "elapsed": "with {{percent}} of the time gone",
     "daysLeft_one": "{{count}} day left",
     "daysLeft_other": "{{count}} days left",
