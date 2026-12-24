@@ -13,17 +13,24 @@ const fakeRepo = {
   shareTask: vi.fn(),
   getMyTaskShares: vi.fn(),
   getRelatedTaskShares: vi.fn(),
+  acceptSharedList: vi.fn(),
 };
 
-vi.mock('@/lib/repository.factory', () => ({ getFriendsRepository: () => fakeRepo }));
+const lists = { create: vi.fn(), addTaskToList: vi.fn(), delete: vi.fn() };
+const tasks = { create: vi.fn(), delete: vi.fn() };
+vi.mock('@/lib/repository.factory', () => ({
+  getFriendsRepository: () => fakeRepo,
+  getListsRepository: () => lists,
+  getTasksRepository: () => tasks,
+}));
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn(), warning: vi.fn() } }));
 vi.mock('@/modules/auth/AuthContext', () => ({ useAuth: () => ({ user: { id: 'me' } }) }));
 
 import {
   useFriends, useFriendRequests, useSendFriendRequest,
-  useAcceptFriendRequest, useRemoveFriend, useShareTask,
+  useAcceptFriendRequest, useRemoveFriend, useShareTask, useAcceptSharedList,
 } from './hooks';
-import type { Friend } from './types';
+import type { Friend, SharedListGrant } from './types';
 
 const friend: Friend = { id: 'f1', name: 'Alice', email: 'alice@test.dev', userId: 'alice-uid' };
 
@@ -57,6 +64,23 @@ describe('useFriendRequests', () => {
     const { result } = renderHook(() => useFriendRequests(), { wrapper });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.data).toHaveLength(1);
+  });
+});
+
+describe('useAcceptSharedList', () => {
+  const grant = { id: 'g1', name: 'Courses', color: 'blue', tasks: [{ name: 'Pain' }, { name: 'Lait' }] } as unknown as SharedListGrant;
+
+  it('un échec en route retire les copies déjà créées : réessayer ne double rien', async () => {
+    lists.create.mockResolvedValue({ id: 'l1' });
+    tasks.create.mockResolvedValueOnce({ id: 't1' }).mockRejectedValueOnce(new Error('réseau'));
+    const { wrapper } = makeWrapper();
+    const { result } = renderHook(() => useAcceptSharedList(), { wrapper });
+    await act(async () => {
+      await expect(result.current.mutateAsync(grant)).rejects.toThrow('réseau');
+    });
+    expect(tasks.delete.mock.calls).toEqual([['t1']]);
+    expect(lists.delete).toHaveBeenCalledWith('l1');
+    expect(fakeRepo.acceptSharedList).not.toHaveBeenCalled();
   });
 });
 

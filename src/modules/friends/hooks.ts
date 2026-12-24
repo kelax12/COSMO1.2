@@ -304,21 +304,34 @@ export const useAcceptSharedList = () => {
         type: 'manual',
       });
 
-      for (const snap of grant.tasks) {
-        const input: CreateTaskInput = {
-          name: snap.name,
-          description: snap.description,
-          priority: snap.priority,
-          category: snap.category,
-          deadline: snap.deadline,
-          estimatedTime: snap.estimatedTime,
-          bookmarked: snap.bookmarked,
-          completed: snap.completed,
-          subtasks: snap.subtasks,
-          recurrence: snap.recurrence,
-        };
-        const created = await tasksRepo.create(input);
-        await listsRepo.addTaskToList(created.id, newList.id);
+      const createdIds: string[] = [];
+      // Échec en cours de copie : on retire ce qui vient d'être créé, sinon la
+      // liste partielle reste et un nouvel essai double tout. L'acceptation est
+      // hors du filet : sa réponse perdue ne doit pas effacer une copie complète.
+      try {
+        for (const snap of grant.tasks) {
+          const input: CreateTaskInput = {
+            name: snap.name,
+            description: snap.description,
+            priority: snap.priority,
+            category: snap.category,
+            deadline: snap.deadline,
+            estimatedTime: snap.estimatedTime,
+            bookmarked: snap.bookmarked,
+            completed: snap.completed,
+            subtasks: snap.subtasks,
+            recurrence: snap.recurrence,
+          };
+          const created = await tasksRepo.create(input);
+          createdIds.push(created.id);
+          await listsRepo.addTaskToList(created.id, newList.id);
+        }
+      } catch (error) {
+        await Promise.allSettled([
+          ...createdIds.map((id) => tasksRepo.delete(id)),
+          listsRepo.delete(newList.id),
+        ]);
+        throw error;
       }
 
       await repository.acceptSharedList(grant.id);
