@@ -54,6 +54,7 @@
     "cannot_restrict_self": "You cannot suspend or limit your own access.",
     "okr_parent_cycle": "This objective cannot contribute to one of its own sub-objectives.",
     "cannot_restrict_owner": "The company owner's access cannot be suspended: transfer ownership first.",
+    "owner_must_transfer": "The company owner cannot leave, be removed or lose the admin role: transfer ownership first.",
     "invalid_target": "The person chosen to take over this work is not in the company.",
     "attachment_limit": "This item already has 20 links. Remove one to add another.",
     "absence_overlap": "An absence is already planned on these dates.",

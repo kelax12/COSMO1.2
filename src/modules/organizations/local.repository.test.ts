@@ -128,11 +128,21 @@ describe('LocalStorageOrganizationsRepository (démo, multi-org v2)', () => {
     await expect(repo.updateOrganization(SECOND_ORG_ID, { name: 'Hack' })).rejects.toThrow();
   });
 
-  it('quitter Atelier Lune (membre) fonctionne, mais pas Nova Studio (dernier admin)', async () => {
+  it('quitter Atelier Lune (membre) fonctionne, mais pas Nova Studio (propriétaire)', async () => {
     await seedSecondOrg(repo);
     await repo.leaveOrganization(SECOND_ORG_ID);
     expect((await repo.getMyOrganizations()).length).toBe(1);
-    await expect(repo.leaveOrganization(DEMO_ORG_ID)).rejects.toThrow();
+    await expect(repo.leaveOrganization(DEMO_ORG_ID)).rejects.toMatchObject({ code: 'owner_must_transfer' });
+  });
+
+  it('le propriétaire ne part, n’est retiré ni rétrogradé qu’après avoir transmis la propriété', async () => {
+    await repo.setMemberRole(DEMO_ORG_ID, 'friend-1', 'admin');
+    const refus = { code: 'owner_must_transfer' };
+    await expect(repo.leaveOrganization(DEMO_ORG_ID)).rejects.toMatchObject(refus);
+    await expect(repo.removeMember(DEMO_ORG_ID, 'demo-user')).rejects.toMatchObject(refus);
+    await expect(repo.setMemberRole(DEMO_ORG_ID, 'demo-user', 'member')).rejects.toMatchObject(refus);
+    await repo.transferOwnership(DEMO_ORG_ID, 'friend-1');
+    await expect(repo.leaveOrganization(DEMO_ORG_ID)).resolves.toBeUndefined();
   });
 
   it('rejette le double-traitement d\'une demande', async () => {

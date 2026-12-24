@@ -324,10 +324,16 @@ export class LocalStorageOrganizationsRepository implements IOrganizationsReposi
     return members.filter((m) => m.orgId === orgId && m.role === 'admin').length;
   }
 
+  /** Mig. 290 : le propriétaire transmet la propriété avant de partir ou de perdre son rôle. */
+  private assertNotOwner(orgId: string, userId: string): void {
+    if (this.getOrgsArray().find((o) => o.id === orgId)?.ownerId === userId) throw makeApiError('owner_must_transfer');
+  }
+
   async setMemberRole(orgId: string, userId: string, role: OrgRole): Promise<void> {
     const members = this.getMembersArray();
     const member = members.find((m) => m.orgId === orgId && m.userId === userId);
     if (!member) throw makeApiError('not_found');
+    if (role !== 'admin') this.assertNotOwner(orgId, userId);
     if (member.role === 'admin' && role !== 'admin' && this.adminCount(members, orgId) <= 1) {
       throw makeApiError('last_admin');
     }
@@ -342,6 +348,7 @@ export class LocalStorageOrganizationsRepository implements IOrganizationsReposi
     const members = this.getMembersArray();
     const member = members.find((m) => m.orgId === orgId && m.userId === userId);
     if (!member) throw makeApiError('not_found');
+    this.assertNotOwner(orgId, userId);
     if (member.role === 'admin' && this.adminCount(members, orgId) <= 1) {
       throw makeApiError('last_admin');
     }
@@ -360,6 +367,7 @@ export class LocalStorageOrganizationsRepository implements IOrganizationsReposi
     const members = this.getMembersArray();
     const me = members.find((m) => m.orgId === orgId && m.userId === DEMO_USER_ID);
     if (!me) throw makeApiError('not_org_member');
+    this.assertNotOwner(orgId, DEMO_USER_ID);
     if (me.role === 'admin' && this.adminCount(members, orgId) <= 1) {
       throw makeApiError('last_admin');
     }
