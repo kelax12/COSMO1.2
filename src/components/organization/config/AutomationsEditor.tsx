@@ -9,6 +9,7 @@ import type { TeamProject, TeamTaskStatus } from '@/modules/team-projects';
 import { useT } from '@/i18n/useT';
 import { STATUS_ORDER, STATUS_META } from '../team-projects.helpers';
 import { FIELD, BUTTON, ICON_BTN, LABEL, HINT } from './config-ui';
+import { LoadFailed } from '../OrgPagePrimitives';
 import MenuSelect from '@/components/organization/MenuSelect';
 
 interface Props {
@@ -28,7 +29,8 @@ interface Props {
 const AutomationsEditor = ({ orgId, members, projects, projectId, canEdit }: Props) => {
   const { t } = useT('orgConfig');
   const org = useT('org');
-  const { data: all = [], isSuccess: loaded } = useAutomations(orgId);
+  const { t: ta } = useT('orgAdmin');
+  const { data: all = [], isSuccess: loaded, isLoadingError, refetch } = useAutomations(orgId);
   const create = useCreateAutomation(orgId);
   const toggle = useSetAutomationEnabled(orgId);
   const remove = useDeleteAutomation(orgId);
@@ -69,7 +71,9 @@ const AutomationsEditor = ({ orgId, members, projects, projectId, canEdit }: Pro
 
   return (
     <div className="space-y-3">
-      {!loaded ? null : rules.length === 0 ? (
+      {!loaded ? (
+        <LoadFailed when={isLoadingError} message={ta('loadErrors.automations')} onRetry={() => void refetch()} />
+      ) : rules.length === 0 ? (
         <p className="text-xs text-[rgb(var(--color-text-muted))]">{t('automations.empty')}</p>
       ) : (
         <ul className="divide-y divide-[rgb(var(--color-border))] rounded-xl border border-[rgb(var(--color-border))]">

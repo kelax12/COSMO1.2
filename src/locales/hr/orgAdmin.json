@@ -1973,5 +1973,14 @@
     "noReport": "Nema zapisnika.",
     "loadFailed": "Pregled se nije mogao učitati.",
     "retry": "Pokušajte ponovno"
+  },
+  "loadErrors": {
+    "teams": "Timove nije moguće učitati.",
+    "projects": "Projekte nije moguće učitati.",
+    "tasks": "Zadatke nije moguće učitati.",
+    "trash": "Koš za smeće nije moguće učitati.",
+    "automations": "Pravila nije moguće učitati.",
+    "statuses": "Statuse nije moguće učitati.",
+    "permissions": "Prava nije moguće učitati."
   }
 }

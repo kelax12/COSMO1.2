@@ -7,6 +7,7 @@ import { useT } from '@/i18n/useT';
 import { STATUS_ORDER, STATUS_META } from '../team-projects.helpers';
 import AutomationsEditor from './AutomationsEditor';
 import { CARD, TITLE, HINT, FIELD, BUTTON, ICON_BTN, LABEL } from './config-ui';
+import { LoadFailed } from '../OrgPagePrimitives';
 import MenuSelect from '@/components/organization/MenuSelect';
 import CustomColorSwatch from '@/components/CustomColorSwatch';
 
@@ -26,7 +27,8 @@ interface Props {
 const ProjectWorkflowSection = ({ project, members, canEdit }: Props) => {
   const { t } = useT('orgConfig');
   const org = useT('org');
-  const { data: all = [], isSuccess: loaded } = useProjectStatuses(project.orgId);
+  const { t: ta } = useT('orgAdmin');
+  const { data: all = [], isSuccess: loaded, isLoadingError, refetch } = useProjectStatuses(project.orgId);
   const create = useCreateProjectStatus(project.orgId);
   const remove = useDeleteProjectStatus(project.orgId);
   const statuses = all.filter((s) => s.projectId === project.id);
@@ -50,7 +52,9 @@ const ProjectWorkflowSection = ({ project, members, canEdit }: Props) => {
         <div>
           <h3 className={TITLE}>{t('statuses.title')}</h3>
           <p className={`${HINT} mb-2`}>{t('statuses.hint')}</p>
-          {!loaded ? null : statuses.length === 0 ? (
+          {!loaded ? (
+            <LoadFailed when={isLoadingError} message={ta('loadErrors.statuses')} onRetry={() => void refetch()} />
+          ) : statuses.length === 0 ? (
             <p className="text-xs text-[rgb(var(--color-text-muted))]">{t('statuses.empty')}</p>
           ) : (
             <ul className="flex flex-wrap gap-1.5">

@@ -1,4 +1,4 @@
-import { OrgEmptyState } from './OrgPagePrimitives';
+import { LoadFailed, OrgEmptyState } from './OrgPagePrimitives';
 import { OrgTabSkeleton } from './OrgLoadingSkeletons';
 import { Suspense, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
@@ -131,7 +131,7 @@ const TeamsSection = ({ orgId, members, currentUserId, isAdmin, canCreateTeam }:
 
   // C-40 : sans `isLoading`, l'écran affirme une absence qu'il ne connaît pas encore
   // (la valeur par défaut `[]` se lit comme un compte vide).
-  const { data: teams = [], isLoading: loadingTeams } = useOrgTeams(orgId);
+  const { data: teams = [], isLoading: loadingTeams, isLoadingError: teamsFailed, refetch: retryTeams } = useOrgTeams(orgId);
   const { data: memberships = [] } = useOrgTeamMembers(orgId);
   const { data: projects = [], isLoading: loadingProjects } = useTeamProjects(orgId);
   // Chiffres des cartes : une lecture par organisation, jamais une par équipe.
@@ -181,6 +181,8 @@ const TeamsSection = ({ orgId, members, currentUserId, isAdmin, canCreateTeam }:
 
       {loadingTeams ? (
         <OrgTabSkeleton label={ta('page.tabLoading')} />
+      ) : teamsFailed ? (
+        <LoadFailed when message={ta('loadErrors.teams')} onRetry={() => void retryTeams()} />
       ) : teams.length === 0 ? (
         <OrgEmptyState
           Icon={UsersRound}

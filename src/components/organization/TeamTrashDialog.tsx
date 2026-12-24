@@ -21,6 +21,7 @@ import { useAuth } from '@/modules/auth/AuthContext';
 import { useT } from '@/i18n/useT';
 import { useLocale } from '@/i18n/store';
 import { formatRelativeTime } from '@/i18n/format';
+import { LoadFailed } from './OrgPagePrimitives';
 
 interface TeamTrashDialogProps {
   orgId: string;
@@ -55,12 +56,13 @@ interface TrashRow {
  */
 const TeamTrashDialog = ({ orgId, projects, members }: TeamTrashDialogProps) => {
   const { t, tp } = useT('org');
+  const { t: ta } = useT('orgAdmin');
   const locale = useLocale();
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [confirmPurge, setConfirmPurge] = useState<string | null>(null);
-  const { data: taskTrash = [], isLoading: loadingTasks } = useTeamTrash(orgId);
-  const { data: okrTrash = [], isLoading: loadingOkrs } = useTeamOKRTrash(orgId);
+  const { data: taskTrash = [], isLoading: loadingTasks, isLoadingError: tasksFailed, refetch: retryTasks } = useTeamTrash(orgId);
+  const { data: okrTrash = [], isLoading: loadingOkrs, isLoadingError: okrsFailed, refetch: retryOkrs } = useTeamOKRTrash(orgId);
   const restoreTask = useRestoreTeamTask(orgId);
   const restoreOkr = useRestoreTeamOKR(orgId);
   const purgeTask = usePurgeTeamTask(orgId);
@@ -92,7 +94,12 @@ const TeamTrashDialog = ({ orgId, projects, members }: TeamTrashDialogProps) => 
 
   // Pendant le chargement on ne dit rien (C-40) : le bouton n'apparaît qu'une
   // fois qu'on SAIT qu'il y a quelque chose à restaurer.
-  if (loadingTasks || loadingOkrs || rows.length === 0) return null;
+  if (loadingTasks || loadingOkrs) return null;
+  // Une lecture en échec n'est pas une corbeille vide : le bouton disparaissait.
+  if (tasksFailed || okrsFailed) {
+    return <LoadFailed when message={ta('loadErrors.trash')} onRetry={() => { void retryTasks(); void retryOkrs(); }} />;
+  }
+  if (rows.length === 0) return null;
 
   const restore = (row: TrashRow) => (row.kind === 'task' ? restoreTask.mutate(row.id) : restoreOkr.mutate(row.id));
   const purge = (row: TrashRow) => {

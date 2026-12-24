@@ -6,7 +6,7 @@ import { startOfDay, subDays } from 'date-fns';
 import { useOrgTeams, useOrgTeamMembers } from '@/modules/org-teams';
 import type { OrgMember } from '@/modules/organizations';
 import { useTeamProjects, useTeamTaskWorkingSet, useTeamProjectTaskStats } from '@/modules/team-projects';
-import { OrgBreadcrumb } from './OrgPagePrimitives';
+import { LoadFailed, OrgBreadcrumb } from './OrgPagePrimitives';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import TeamMembersPanel from './TeamMembersPanel';
 import { EditTeamModal } from './CreateTeamModal';
@@ -97,7 +97,7 @@ const TeamHeaderStats = ({ teamId, visible, hasProjects, open, overdue }: TeamHe
  */
 const TeamPage = ({ orgId, teamId, members, currentUserId, isAdmin }: TeamPageProps) => {
   const { t, tp } = useT('org');
-  const { data: teams = [], isLoading: loadingTeams } = useOrgTeams(orgId);
+  const { data: teams = [], isLoading: loadingTeams, isLoadingError: teamsFailed, refetch: retryTeams } = useOrgTeams(orgId);
   const { data: memberships = [] } = useOrgTeamMembers(orgId);
   const { data: projects = [] } = useTeamProjects(orgId);
   const { okrs, okrExec } = useOkrsWithExecution(orgId);
@@ -139,6 +139,7 @@ const TeamPage = ({ orgId, teamId, members, currentUserId, isAdmin }: TeamPagePr
   );
 
   if (loadingTeams) return <OrgTabSkeleton label={ta('page.tabLoading')} />;
+  if (teamsFailed) return <LoadFailed when message={ta('loadErrors.teams')} onRetry={() => void retryTeams()} />;
   if (!team) {
     // Id inconnu, équipe supprimée, ou lien venu d'une autre organisation :
     // la RLS rend la même absence dans les trois cas, l'écran aussi.

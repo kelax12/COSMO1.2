@@ -20,7 +20,7 @@ import { PORTFOLIO_CARD_THRESHOLD, matchesProjectSearch, sortProjects } from './
 import { matchesProjectFilters } from './project-filters';
 import { readEntityParam } from './deep-link.helpers';
 import { useTeamProjectsActions } from './use-team-projects-actions';
-import { OrgEmptyState } from './OrgPagePrimitives';
+import { LoadFailed, OrgEmptyState } from './OrgPagePrimitives';
 import { ProjectsSkeleton, ProjectsPulse, ProjectsSearchBar } from './ProjectsPulse';
 import TeamProjectCard from './TeamProjectCard';
 // Vues et surfaces à la demande : chargées au premier affichage (budget du chunk).
@@ -505,6 +505,7 @@ const TeamProjectsTab = ({ orgId, members, currentUserId, canEditDependencies, i
   const { can, canAssign } = useMyOrgPermissions(orgId);
   const hints = usePermissionHints(orgId);
   const { tp } = useT('org');
+  const { t: ta } = useT('orgAdmin');
   const { t: pf, tp: tpf } = useT('portfolio');
   const { prefs, updatePrefs } = useProjectsUiPrefs(orgId);
   // Création : LE formulaire unique de l'organisation (org-create.context).
@@ -522,8 +523,8 @@ const TeamProjectsTab = ({ orgId, members, currentUserId, canEditDependencies, i
   useRememberedTaskFilters(orgId, 'projects');
   const { team: teamFilter, q: query } = filters;
 
-  const { data: allProjects = [], isLoading: loadingProjects } = useTeamProjects(orgId);
-  const { data: allTasks = [] } = useTeamTasks(orgId);
+  const { data: allProjects = [], isLoading: loadingProjects, isLoadingError: projectsFailed, refetch: retryProjects } = useTeamProjects(orgId);
+  const { data: allTasks = [], isLoadingError: tasksFailed, refetch: retryTasks } = useTeamTasks(orgId);
   const { data: teams = [] } = useOrgTeams(orgId);
   const { data: categories = [] } = useTeamCategories(orgId);
   const { projectMembers, statsById, isLeadOf } = useProjectAccess(orgId, currentUserId); // mig. 190, 191
@@ -588,6 +589,7 @@ const TeamProjectsTab = ({ orgId, members, currentUserId, canEditDependencies, i
     updatePrefs((prev) => ({ collapsed: { ...prev.collapsed, [projectId]: !(prev.collapsed[projectId] ?? collapsedByDefault) } }));
 
   if (loadingProjects) return <ProjectsSkeleton />;
+  if (projectsFailed) return <LoadFailed when message={ta('loadErrors.projects')} onRetry={() => void retryProjects()} />;
 
   const ctx: ProjectsCtx = {
     orgId, members, currentUserId, teams, allProjects, allTasks, can, actions, canEditProjectFor, openProject,
@@ -687,6 +689,7 @@ const TeamProjectsTab = ({ orgId, members, currentUserId, canEditDependencies, i
 
   return (
     <div className="space-y-4">
+      <LoadFailed when={tasksFailed} message={ta('loadErrors.tasks')} onRetry={() => void retryTasks()} />
       {activeProjects.length > 0 && (
         <ProjectsPulse projectCount={activeProjects.length} totalEstimated={totalEstimated} />
       )}

@@ -1872,5 +1872,14 @@
     "noReport": "No summary.",
     "loadFailed": "The review could not be loaded.",
     "retry": "Try again"
+  },
+  "loadErrors": {
+    "teams": "Teams could not be loaded.",
+    "projects": "Projects could not be loaded.",
+    "tasks": "Tasks could not be loaded.",
+    "trash": "The trash could not be loaded.",
+    "automations": "Rules could not be loaded.",
+    "statuses": "Statuses could not be loaded.",
+    "permissions": "Permissions could not be loaded."
   }
 }

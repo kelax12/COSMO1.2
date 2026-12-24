@@ -1973,5 +1973,14 @@
     "noReport": "Aucun compte rendu.",
     "loadFailed": "La revue n'a pas pu être chargée.",
     "retry": "Réessayer"
+  },
+  "loadErrors": {
+    "teams": "Les équipes n'ont pas pu être chargées.",
+    "projects": "Les projets n'ont pas pu être chargés.",
+    "tasks": "Les tâches n'ont pas pu être chargées.",
+    "trash": "La corbeille n'a pas pu être chargée.",
+    "automations": "Les règles n'ont pas pu être chargées.",
+    "statuses": "Les statuts n'ont pas pu être chargés.",
+    "permissions": "Les droits n'ont pas pu être chargés."
   }
 }

@@ -15,6 +15,7 @@ import TeamTaskModal from './TeamTaskModal';
 import AssignMembersDialog from './AssignMembersDialog';
 import AssignEventDialog from './AssignEventDialog';
 import { TeamTasksSkeleton } from './OrgLoadingSkeletons';
+import { LoadFailed } from './OrgPagePrimitives';
 import TruncatedDataNotice from './TruncatedDataNotice';
 import { useTeamTaskLists } from './use-team-task-lists';
 import TeamTasksHeader from './TeamTasksHeader';
@@ -84,7 +85,8 @@ const TeamTasksTab = ({ orgId, members, currentUserId, canEditDependencies, isAd
   const { t, tp } = useT('org');
   const { t: tt } = useT('tasks');
   const { user } = useAuth();
-  const { data: allProjects = [], isLoading: loadingProjects } = useTeamProjects(orgId);
+  const { t: ta } = useT('orgAdmin');
+  const { data: allProjects = [], isLoading: loadingProjects, isLoadingError: projectsFailed, refetch: retryProjects } = useTeamProjects(orgId);
 
   // Filtres : le MÊME état que l'onglet Projets, dans l'URL (task-filters.ts).
   const { filters, setFilters } = useOrgTaskFilters('open');
@@ -122,7 +124,7 @@ const TeamTasksTab = ({ orgId, members, currentUserId, canEditDependencies, isAd
   // Pages serveur (mig. 191) : au-delà de mille, « Charger plus » lit la page
   // suivante au lieu de laisser les tâches suivantes hors de portée.
   const {
-    data: taskPages, isLoading: loadingTasks, hasNextPage, fetchNextPage, isFetchingNextPage,
+    data: taskPages, isLoading: loadingTasks, isLoadingError: tasksFailed, refetch: retryTasks, hasNextPage, fetchNextPage, isFetchingNextPage,
   } = useTeamTaskPages(orgId, statusFilter === 'all' ? null : recentSince, { live: true });
   const tasks = useMemo(() => taskPages?.pages.flat() ?? [], [taskPages]);
   const isLoading = loadingProjects || loadingTasks || loadingDependencies;
@@ -407,6 +409,11 @@ const TeamTasksTab = ({ orgId, members, currentUserId, canEditDependencies, isAd
           projet » à une organisation qui en a douze. */}
       {isLoading ? (
         <TeamTasksSkeleton label={t('projects.tasksTabLoading')} />
+      ) : projectsFailed || tasksFailed ? (
+        <>
+          <LoadFailed when={projectsFailed} message={ta('loadErrors.projects')} onRetry={() => void retryProjects()} />
+          <LoadFailed when={tasksFailed} message={ta('loadErrors.tasks')} onRetry={() => void retryTasks()} />
+        </>
       ) : projects.length === 0 ? (
         <p className="text-sm text-[rgb(var(--color-text-muted))] py-10 text-center">
           {t('projects.tasksTabNoProject')}
