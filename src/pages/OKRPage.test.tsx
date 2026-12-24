@@ -50,10 +50,12 @@ const KR_TITLE = 'Terminer 8 semaines sans tâche en retard';
 const OBJECTIVE = 'Améliorer ma productivité Q2 2026';
 
 /** Aucun objectif n'est ouvert à l'arrivée : choisir celui qui porte `KR_TITLE`. */
-async function openObjective(title = OBJECTIVE): Promise<void> {
-  const list = await screen.findByRole('navigation', { name: okr.t('page.titleShort') });
-  fireEvent.click(await within(list).findByRole('button', { name: new RegExp(`^${title}`) }));
-  await screen.findByRole('heading', { level: 2, name: title });
+async function openObjective(title = OBJECTIVE): Promise<HTMLElement> {
+  const list = await screen.findByRole('list', { name: okr.t('page.titleShort') });
+  const button = await within(list).findByRole('button', { name: title });
+  fireEvent.click(button);
+  await waitFor(() => expect(button.getAttribute('aria-expanded')).toBe('true'));
+  return button;
 }
 
 describe('OKRPage, rendu des données', () => {
@@ -61,7 +63,6 @@ describe('OKRPage, rendu des données', () => {
     renderApp(<OKRPage />, { route: '/okr' });
     await openObjective();
 
-    // Le titre figure dans la liste et dans le détail.
     expect((await screen.findAllByText('Améliorer ma productivité Q2 2026')).length).toBeGreaterThan(0);
     expect(screen.getAllByText(KR_TITLE).length).toBeGreaterThan(0);
     expect(screen.getAllByText('Compléter 90 tâches').length).toBeGreaterThan(0);
@@ -126,29 +127,26 @@ describe('OKRPage, avancement d’un résultat clé', () => {
   });
 });
 
-describe('OKRPage, liste et détail', () => {
-  it('ouvre à droite l’objectif choisi à gauche, lui seul', async () => {
+describe('OKRPage, panneaux', () => {
+  it('déplie chaque objectif sur place, sans refermer les autres', async () => {
     renderApp(<OKRPage />, { route: '/okr' });
-
-    await openObjective();
-    expect(screen.getByText(KR_TITLE)).toBeTruthy();
-
+    const first = await openObjective();
     await openObjective('Lancer mon projet');
-    expect(screen.getByText('Atteindre 20 premiers utilisateurs')).toBeTruthy();
-    expect(screen.queryByText(KR_TITLE)).toBeNull();
+
+    expect(first.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getAllByRole('spinbutton')).toHaveLength(6);
   });
 
-  it('n’ouvre aucun objectif à l’arrivée, et masque le détail quand on reclique', async () => {
+  it('n’ouvre aucun objectif à l’arrivée, et replie celui qu’on reclique', async () => {
     renderApp(<OKRPage />, { route: '/okr' });
-    const list = await screen.findByRole('navigation', { name: okr.t('page.titleShort') });
-    const item = await within(list).findByRole('button', { name: new RegExp(`^${OBJECTIVE}`) });
-    expect(screen.queryByRole('heading', { level: 2, name: OBJECTIVE })).toBeNull();
+    // Fermé, un panneau montre déjà ses résultats clés, sans champ à remplir.
+    expect(await screen.findByText(KR_TITLE)).toBeTruthy();
     expect(screen.queryByRole('spinbutton')).toBeNull();
 
-    await openObjective();
-    fireEvent.click(item);
-    await waitFor(() => expect(screen.queryByRole('heading', { level: 2, name: OBJECTIVE })).toBeNull());
-    expect(screen.queryByRole('spinbutton')).toBeNull();
+    const button = await openObjective();
+    expect(screen.getAllByRole('spinbutton')).toHaveLength(3);
+    fireEvent.click(button);
+    await waitFor(() => expect(screen.queryByRole('spinbutton')).toBeNull());
   });
 
   it('garde les cartes sur téléphone', async () => {
@@ -156,7 +154,7 @@ describe('OKRPage, liste et détail', () => {
     renderApp(<OKRPage />, { route: '/okr' });
     await screen.findAllByText(KR_TITLE);
 
-    expect(screen.queryByRole('navigation', { name: okr.t('page.titleShort') })).toBeNull();
+    expect(screen.queryByRole('list', { name: okr.t('page.titleShort') })).toBeNull();
     expect(screen.getAllByText('Compléter 90 tâches').length).toBeGreaterThan(0);
   });
 });
@@ -199,8 +197,9 @@ describe('OKRPage, création et suppression', () => {
     expect(cree.keyResults.map((k) => k.title)).toEqual(['Courir 3 fois par semaine']);
     expect(cree.keyResults[0].targetValue).toBe(36);
     expect(cree.keyResults[0].currentValue).toBe(0);
-    // Le nouvel objectif s'ouvre à droite.
-    expect(await screen.findByRole('heading', { level: 2, name: 'Courir un semi-marathon' })).toBeTruthy();
+    // Le nouvel objectif s'ouvre tout de suite.
+    const created = await screen.findByRole('button', { name: 'Courir un semi-marathon' });
+    expect(created.getAttribute('aria-expanded')).toBe('true');
   });
 
   it('supprime un objectif après confirmation', async () => {

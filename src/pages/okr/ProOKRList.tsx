@@ -9,6 +9,7 @@ import { useOkrExecution } from '@/components/organization/use-okr-execution';
 import { buildOrgLink } from '@/components/organization/deep-link.helpers';
 import { formatNumber } from '@/i18n/format';
 import { useT } from '@/i18n/useT';
+import OKRPanelFrame from './OKRPanelFrame';
 import { isMyTeamKR, myProOkrs } from './pro-okrs';
 
 const percent = (value: number) => formatNumber(value / 100, { style: 'percent', maximumFractionDigits: 0 });
@@ -22,22 +23,24 @@ const OrgGroup = ({ name, okrs, userId, onOpen }: {
   const { t } = useT('okr');
   const { links, statsById } = useOkrExecution(okrs[0].orgId);
   return (
-    <section className="mt-3 border-t border-[rgb(var(--color-border))] pt-4">
-      <h2 className="px-3 pb-1 text-label text-[rgb(var(--color-text-muted))]">{t('board.withOrg', { org: name })}</h2>
-      <ul>
+    <section className="mt-8">
+      <h2 className="pb-3 text-sm text-[rgb(var(--color-text-secondary))]">{t('board.withOrg', { org: name })}</h2>
+      <ul className="space-y-4">
         {okrs.map((okr) => (
           <li key={okr.id}>
-            <button type="button" onClick={() => onOpen(okr)} className="w-full rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-[rgb(var(--color-hover))]">
-              <span className="flex items-baseline gap-2 text-body text-[rgb(var(--color-text-primary))]">
-                <span className="min-w-0 flex-1 break-words">{okr.title}</span>
-                <span className="shrink-0 tabular-nums">{percent(okrRatioPercent(okr.keyResults, links, statsById))}</span>
-              </span>
-              <span className="mt-0.5 flex items-center gap-1 text-label text-[rgb(var(--color-text-muted))]">
-                {t('board.yourShare', { percent: percent(okrRatioPercent(okr.keyResults.filter((kr) => isMyTeamKR(kr, userId)), links, statsById)) })}
-                <ArrowUpRight size={13} aria-hidden="true" />
-                <span className="sr-only">{t('pro.openInOrg')}</span>
-              </span>
-            </button>
+            <OKRPanelFrame
+              title={okr.title}
+              heading="h3"
+              progress={okrRatioPercent(okr.keyResults, links, statsById)}
+              onToggle={() => onOpen(okr)}
+              status={(
+                <p className="flex items-center gap-1 text-[rgb(var(--color-text-secondary))]">
+                  {t('board.yourShare', { percent: percent(okrRatioPercent(okr.keyResults.filter((kr) => isMyTeamKR(kr, userId)), links, statsById)) })}
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                  <span className="sr-only">{t('pro.openInOrg')}</span>
+                </p>
+              )}
+            />
           </li>
         ))}
       </ul>

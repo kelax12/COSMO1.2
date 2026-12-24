@@ -33,6 +33,8 @@ test('créer un OKR et faire progresser un résultat clé', async ({ page, makeA
   await expect(page.getByText(keyResult).filter({ visible: true }).first()).toBeVisible();
 
   // ── Faire progresser le résultat clé : deux saisies ──────────────
+  const openObjective = () => page.getByRole('button', { name: objective, exact: true }).click({ timeout: 30_000 });
+  await openObjective();
   const progress = page.getByRole('spinbutton', { name: `Avancement de ${keyResult} sur 100` }).filter({ visible: true }).first();
   await expect(progress).toHaveValue('0');
   await progress.fill('1');
@@ -49,6 +51,7 @@ test('créer un OKR et faire progresser un résultat clé', async ({ page, makeA
 
   // ── Rechargement : la progression est relue, pas rejouée ──────────
   await reload(page);
+  await openObjective();
   await expect(
     page.getByRole('spinbutton', { name: `Avancement de ${keyResult} sur 100` }).filter({ visible: true }).first(),
   ).toHaveValue('2', { timeout: 30_000 });
