@@ -23,10 +23,10 @@
 | Fonctions Vercel | **4** | fichiers `.ts` de `api/` (hors tests et `_*`) |
 | `CLAUDE.md` | **21** | racine et dossiers, hors `node_modules`, `.claude`, `.worktrees` |
 | Docs vivantes de `docs/` | **39** | fichiers `.md` de `docs/`, hors `archive/` et `adr/` |
-| Tables du schéma `public` | **97** | `CREATE TABLE public.` dans `supabase/schema.sql` |
-| dont sous RLS | **97** | `ENABLE ROW LEVEL SECURITY` dans `supabase/schema.sql` |
-| Policies RLS | **220** | `CREATE POLICY` dans `supabase/schema.sql` |
-| Fonctions SQL de `public` | **301** | `CREATE FUNCTION public.` dans `supabase/schema.sql` |
+| Tables du schéma `public` | **99** | `CREATE TABLE public.` dans `supabase/schema.sql` |
+| dont sous RLS | **99** | `ENABLE ROW LEVEL SECURITY` dans `supabase/schema.sql` |
+| Policies RLS | **226** | `CREATE POLICY` dans `supabase/schema.sql` |
+| Fonctions SQL de `public` | **313** | `CREATE FUNCTION public.` dans `supabase/schema.sql` |
 
 ## Se mesurent, ne s'écrivent pas
 
