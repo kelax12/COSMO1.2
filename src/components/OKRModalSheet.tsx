@@ -217,10 +217,11 @@ export default function OKRModalSheet({ isOpen, onClose, categories, editingObje
           onCancel={onClose}
           onSubmit={handleSave}
         />
-        <SheetHeader className="max-sm:pt-0 max-sm:-mt-12 max-sm:pointer-events-none max-sm:items-center sm:border-b sm:border-[rgb(var(--color-border-muted))]">
+        {/* En édition sur ordinateur : titre seul, à la taille de « Modifier la tâche » ; la description reste pour les lecteurs d'écran. */}
+        <SheetHeader className={`max-sm:pt-0 max-sm:-mt-12 max-sm:pointer-events-none max-sm:items-center sm:border-b sm:border-[rgb(var(--color-border-muted))] ${isEdit ? 'sm:py-2.5' : ''}`}>
           {/* Titre agrandi sur mobile (redesign), desktop inchangé. */}
-          <SheetTitle className="sm:text-xl max-sm:text-body max-sm:font-semibold">{isEdit ? t('card.editObjective') : t('page.newObjective')}</SheetTitle>
-          <SheetDescription className="max-sm:sr-only">{t('modal.description')}</SheetDescription>
+          <SheetTitle className={`${isEdit ? 'sm:text-lg' : 'sm:text-xl'} max-sm:text-body max-sm:font-semibold`}>{isEdit ? t('card.editObjective') : t('page.newObjective')}</SheetTitle>
+          <SheetDescription className={isEdit ? 'sr-only' : 'max-sm:sr-only'}>{t('modal.description')}</SheetDescription>
         </SheetHeader>
 
         {/* min-h-0 : sans lui, l'enfant flex-1 garde sa hauteur de contenu et le

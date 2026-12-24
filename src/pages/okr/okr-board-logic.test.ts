@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { KeyResult } from '@/modules/okrs';
 import type { Objective } from './okr-page-logic';
-import { elapsedRatio, krRatio, objectivePace, parseKrInput, progressCurve } from './okr-board-logic';
+import { curveAt, elapsedRatio, krRatio, objectivePace, parseKrInput, progressCurve } from './okr-board-logic';
 
 const NOW = new Date('2026-06-11T12:00:00.000Z');
 const kr = (id: string, currentValue: number, targetValue: number): KeyResult =>
@@ -73,5 +73,16 @@ describe('parseKrInput', () => {
     expect(parseKrInput('7,5')).toBe(7.5);
     expect(parseKrInput('0')).toBe(0);
     for (const bad of ['', 'abc', '-3', '1e999']) expect(parseKrInput(bad)).toBeNull();
+  });
+});
+
+describe('curveAt', () => {
+  const points = [{ x: 0, y: 10 }, { x: 0.2, y: 30 }, { x: 0.5, y: 30 }];
+  it('lit la courbe entre deux points, et rien après le dernier', () => {
+    expect(curveAt(points, 0)).toEqual({ x: 0, y: 10 });
+    expect(curveAt(points, 0.1)?.y).toBeCloseTo(20);
+    expect(curveAt(points, 0.5)?.y).toBe(30);
+    expect(curveAt(points, 0.6)).toBeNull();
+    expect(curveAt([], 0.1)).toBeNull();
   });
 });

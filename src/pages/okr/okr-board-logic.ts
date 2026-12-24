@@ -73,6 +73,16 @@ export function progressCurve(
   return [...points, { x: elapsed, y: recalcProgress(o.keyResults).progress }];
 }
 
+/** Point de la courbe à l'abscisse `x`, entre deux points connus ; `null` là où elle n'est pas tracée. */
+export function curveAt(points: readonly CurvePoint[], x: number): CurvePoint | null {
+  const next = points.findIndex((p) => p.x >= x);
+  if (next < 0 || x < points[0].x) return null;
+  const to = points[next];
+  const from = points[next - 1] ?? to;
+  const part = to.x > from.x ? (x - from.x) / (to.x - from.x) : 1;
+  return { x, y: from.y + part * (to.y - from.y) };
+}
+
 /** Saisie d'un avancement : virgule acceptée, `null` si ce n'est pas un nombre positif. */
 export function parseKrInput(raw: string): number | null {
   const text = raw.trim().replace(',', '.');
