@@ -85,21 +85,12 @@ describe('todayLocal', () => {
 });
 
 describe('listTasks', () => {
-  it('selectionne les colonnes canoniques et trie par echeance', async () => {
+  it('selectionne les colonnes canoniques et trie par echeance, puis priorite 1 (tres haute) en premier', async () => {
     const client = makeFakeClient({ data: [], error: null });
     await listTasks(client, {});
     expect(client.calls).toContainEqual(['from', 'tasks']);
     expect(client.calls).toContainEqual(['select', TASK_COLUMNS]);
-    expect(client.calls.some(([m, col]) => m === 'order' && col === 'due_date')).toBe(true);
-  });
-
-  it('a echeance egale, la plus haute priorite (1) sort en premier', async () => {
-    const client = makeFakeClient({ data: [], error: null });
-    await listTasks(client, {});
-    expect(client.calls.filter(([m]) => m === 'order')).toEqual([
-      ['order', 'due_date', { ascending: true }],
-      ['order', 'priority', { ascending: true }],
-    ]);
+    expect(client.calls.filter(([m]) => m === 'order')).toEqual([['order', 'due_date', { ascending: true }], ['order', 'priority', { ascending: true }]]);
   });
 
   it('filtre sur completed quand l option est fournie', async () => {
