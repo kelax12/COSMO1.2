@@ -200,11 +200,11 @@ describe('SupabaseOrgConfigRepository — statuts de projet (mig. 197)', () => {
 });
 
 describe('SupabaseOrgConfigRepository — automatisations (mig. 198)', () => {
-  it('getAutomations: scopé org_id, trié par position, mappé', async () => {
+  it('getAutomations: scopé org_id, trié comme la base les exécute (position, puis création), mappé', async () => {
     supabaseMock.queueTable('team_automations', { data: [automationRow] });
     const list = await repo.getAutomations('org1');
     expect(supabaseMock.argsOf('team_automations', 'eq')).toEqual(['org_id', 'org1']);
-    expect(supabaseMock.argsOf('team_automations', 'order')).toEqual(['position']);
+    expect(supabaseMock.callsFor('team_automations').filter((c) => c.method === 'order').map((c) => c.args[0])).toEqual(['position', 'created_at']);
     expect(list).toEqual([{
       id: 'a1', orgId: 'org1', projectId: 'p1', name: 'Auto', triggerKind: 'status_changed',
       triggerValue: 'done', actionKind: 'notify_member', actionValue: 'assignees',

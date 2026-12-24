@@ -154,7 +154,7 @@ export class SupabaseOrgConfigRepository implements IOrgConfigRepository {
 
   // ── 198 ──
   async getAutomations(orgId: string): Promise<Automation[]> {
-    const { data, error } = await client().from('team_automations').select('*').eq('org_id', orgId).order('position');
+    const { data, error } = await client().from('team_automations').select('*').eq('org_id', orgId).order('position').order('created_at');
     if (error) throw normalizeApiError(error);
     return (data as AutomationRow[]).map(mapAutomation);
   }
