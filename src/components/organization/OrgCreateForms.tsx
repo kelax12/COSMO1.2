@@ -7,7 +7,7 @@
 
 import { toast } from '@/lib/toast';
 import { useAuth } from '@/modules/auth/AuthContext';
-import { useActiveOrganization, useMyOrgPermissions, useOrgMembers } from '@/modules/organizations';
+import { useMyOrgPermissions, useOrgMembers } from '@/modules/organizations';
 import { useCreateTeamWithMembers, useOrgTeams, type CreateTeamFullInput } from '@/modules/org-teams';
 import {
   useCreateTeamProjectWithTasks,
