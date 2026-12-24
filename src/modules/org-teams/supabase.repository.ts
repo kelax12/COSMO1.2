@@ -134,7 +134,8 @@ export class SupabaseOrgTeamsRepository implements IOrgTeamsRepository {
     const { error } = await supabase
       .from('org_team_members')
       .insert({ team_id: teamId, org_id: orgId, user_id: userId });
-    if (error) throw normalizeApiError(error);
+    // Déjà ajoutée par quelqu'un d'autre : le résultat demandé est là (la démo fait pareil).
+    if (error && error.code !== '23505') throw normalizeApiError(error);
   }
 
   async removeTeamMember(teamId: string, userId: string): Promise<void> {
@@ -152,11 +153,14 @@ export class SupabaseOrgTeamsRepository implements IOrgTeamsRepository {
     // Whitelist stricte : `is_lead` est la SEULE colonne modifiable de cette
     // table. Le trigger `freeze_team_membership_identity` (mig. 107) refuse de
     // toute façon un changement d'identité, mais on ne l'émet même pas.
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('org_team_members')
       .update({ is_lead: isLead })
       .eq('team_id', teamId)
-      .eq('user_id', userId);
+      .eq('user_id', userId)
+      .select('user_id');
     if (error) throw normalizeApiError(error);
+    // Zéro ligne (refus RLS, personne partie) ne lève rien : cf. `updateTeam`.
+    if (!data || data.length === 0) throw makeApiError('not_allowed');
   }
 }

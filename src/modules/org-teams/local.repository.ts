@@ -189,8 +189,9 @@ export class LocalStorageOrgTeamsRepository implements IOrgTeamsRepository {
     // appartenance existante — jamais de création implicite.
     const all = this.getMembershipsArray();
     const row = all.find((m) => m.teamId === teamId && m.userId === userId);
+    if (!row) throw makeApiError('not_allowed');
     this.saveMemberships(all.map((m) => (m === row ? { ...m, isLead } : m)));
-    if (row && row.isLead !== isLead) {
+    if (row.isLead !== isLead) {
       appendDemoAudit({
         orgId: row.orgId, action: isLead ? 'team.lead_granted' : 'team.lead_revoked',
         targetType: 'team', targetId: teamId, targetUserId: userId,

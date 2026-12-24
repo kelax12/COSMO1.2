@@ -34,6 +34,11 @@ describe('LocalStorageOrgTeamsRepository (démo)', () => {
     expect(memberships.filter((m) => m.teamId === team.id).length).toBe(0);
   });
 
+  it('nommer responsable une personne qui n est plus dans l équipe échoue, comme en base', async () => {
+    await repo.removeTeamMember('team-design', 'friend-1');
+    await expect(repo.setTeamLead('team-design', 'friend-1', true)).rejects.toBeTruthy();
+  });
+
   it('supprimer une équipe purge ses appartenances', async () => {
     await repo.deleteTeam({ teamId: 'team-design', targetTeamId: 'team-dev', archiveProjects: false });
     expect((await repo.getTeams(ORG)).length).toBe(2);

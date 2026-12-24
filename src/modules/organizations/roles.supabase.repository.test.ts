@@ -174,11 +174,18 @@ describe('createRole / updateRole / deleteRole', () => {
     expect(row.assign_targets).not.toBe(input.assignTargets);
   });
 
+  it('updateRole : aucune ligne modifiée → erreur, pas « rôle enregistré »', async () => {
+    supabaseMock.queueTable('org_roles', { data: [] });
+    await expect(repo.updateRole('r1', input)).rejects.toBeTruthy();
+  });
+
   it('updateRole : sans org_id (figé par trigger), filtre sur id', async () => {
+    supabaseMock.queueTable('org_roles', { data: [{ id: 'r1' }] });
     await repo.updateRole('r1', input);
     expect(supabaseMock.callsFor('org_roles')).toEqual([
       { method: 'update', args: [{ name: 'Pilote', color: '#3b82f6', granted_keys: ['task.create', 'okr.create'], assign_targets: ['self'] }] },
       { method: 'eq', args: ['id', 'r1'] },
+      { method: 'select', args: ['id'] },
     ]);
   });
 

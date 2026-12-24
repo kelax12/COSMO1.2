@@ -97,12 +97,25 @@ describe('SupabaseOrgTeamsRepository', () => {
   });
 
   it('setTeamLead: whitelist is_lead, cible la paire (team, user)', async () => {
-    supabaseMock.queueTable('org_team_members', { data: null, error: null });
+    supabaseMock.queueTable('org_team_members', { data: [{ user_id: 'u2' }], error: null });
     await repo.setTeamLead('t1', 'u2', true);
 
     // `is_lead` est la SEULE colonne émise : l'identité de l'appartenance est
     // immuable côté base (trigger mig. 107), on ne tente même pas de l'écrire.
     expect(supabaseMock.argsOf('org_team_members', 'update')).toEqual([{ is_lead: true }]);
+  });
+
+  // Même piège que `updateTeam` : personne partie entre-temps, ou refus de la RLS.
+  it('setTeamLead: aucune ligne modifiée → erreur, pas « responsable nommé »', async () => {
+    supabaseMock.queueTable('org_team_members', { data: [], error: null });
+    await expect(repo.setTeamLead('t1', 'u2', true)).rejects.toBeTruthy();
+  });
+
+  it('addTeamMember: une personne déjà ajoutée par quelqu’un d’autre n’est pas un échec', async () => {
+    supabaseMock.queueTable('org_team_members', { data: null, error: { message: 'dup', code: '23505' } });
+    await expect(repo.addTeamMember('t1', 'org1', 'u2')).resolves.toBeUndefined();
+    supabaseMock.queueTable('org_team_members', { data: null, error: { message: 'denied', code: '42501' } });
+    await expect(repo.addTeamMember('t1', 'org1', 'u2')).rejects.toBeTruthy();
   });
 
   it('setTeamLead: normalise les erreurs DB (refus RLS)', async () => {
@@ -190,7 +203,7 @@ describe('SupabaseOrgTeamsRepository', () => {
   });
 
   it('addTeamMember: normalise les erreurs DB', async () => {
-    supabaseMock.queueTable('org_team_members', { data: null, error: { message: 'dup', code: '23505' } });
+    supabaseMock.queueTable('org_team_members', { data: null, error: { message: 'denied', code: '42501' } });
     await expect(repo.addTeamMember('t1', 'org1', 'u2')).rejects.toBeTruthy();
   });
 

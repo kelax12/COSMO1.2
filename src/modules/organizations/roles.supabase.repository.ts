@@ -128,8 +128,10 @@ export class SupabaseOrgRolesRepository implements IOrgRolesRepository {
   }
 
   async updateRole(roleId: string, input: SaveCustomRoleInput): Promise<void> {
-    const { error } = await db().from('org_roles').update(toRoleWrite(input)).eq('id', roleId);
+    const { data, error } = await db().from('org_roles').update(toRoleWrite(input)).eq('id', roleId).select('id');
     if (error) throw normalizeApiError(error);
+    // Rôle supprimé entre-temps ou refus RLS : zéro ligne, aucune erreur levée.
+    if (!data || data.length === 0) throw makeApiError('not_allowed');
   }
 
   async deleteRole(roleId: string): Promise<void> {
