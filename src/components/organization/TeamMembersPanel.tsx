@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Plus, UserMinus, Crown } from 'lucide-react';
 import {
   useAddTeamMember,
@@ -8,7 +8,7 @@ import {
   type OrgTeam,
   type OrgTeamMember,
 } from '@/modules/org-teams';
-import { subtreeOf, type OrgMember } from '@/modules/organizations';
+import type { OrgMember } from '@/modules/organizations';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -108,7 +108,6 @@ interface TeamMembersPanelProps {
   /** Appartenances de CETTE équipe. */
   memberships: OrgTeamMember[];
   currentUserId?: string;
-  isAdmin: boolean;
   /** Miroir de `can_manage_team` : nommer un responsable, retirer, ajouter. */
   canManage: boolean;
 }
@@ -118,7 +117,7 @@ interface TeamMembersPanelProps {
  * nommer ou révoquer un responsable, retrait, ajout. Sorti de `TeamsSection`
  * quand l'équipe a eu sa page (audit Membres).
  */
-const TeamMembersPanel = ({ titleId, titleClass, orgId, team, members, memberships, currentUserId, isAdmin, canManage }: TeamMembersPanelProps) => {
+const TeamMembersPanel = ({ titleId, titleClass, orgId, team, members, memberships, currentUserId, canManage }: TeamMembersPanelProps) => {
   const { t, tp } = useT('org');
   const addMember = useAddTeamMember(orgId);
   const removeMember = useRemoveTeamMember(orgId);
@@ -163,19 +162,8 @@ const TeamMembersPanel = ({ titleId, titleClass, orgId, team, members, membershi
   const memberIds = new Set(memberships.map((m) => m.userId));
   const leadIds = new Set(memberships.filter((m) => m.isLead).map((m) => m.userId));
   const teamMembers = sortTeamMembers(members.filter((m) => memberIds.has(m.userId)), memberships);
-  const mySubtree = useMemo(
-    () => (currentUserId ? subtreeOf(members, currentUserId) : new Set<string>()),
-    [members, currentUserId],
-  );
-  // Ajoutables : membres de l'org pas encore dans l'équipe ; un non-admin ne
-  // propose que soi + ses subordonnés (miroir de la policy d'insertion).
-  const addable = canManage
-    ? members.filter((m) => {
-        if (memberIds.has(m.userId)) return false;
-        if (isAdmin) return true;
-        return m.userId === currentUserId || mySubtree.has(m.userId);
-      })
-    : [];
+  // Qui gère l'équipe y ajoute tout membre (policy d'insertion, mig. 229).
+  const addable = canManage ? members.filter((m) => !memberIds.has(m.userId)) : [];
 
   const shown = expanded ? teamMembers : teamMembers.slice(0, TEAM_CHIPS_LIMIT);
   const hidden = teamMembers.length - shown.length;

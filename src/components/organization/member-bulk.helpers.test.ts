@@ -51,21 +51,21 @@ describe('canManageTeam · miroir de can_manage_team', () => {
 
 describe('partitionForTeam · miroir de org_team_members_insert', () => {
   it('admin : tout le monde sauf ceux déjà dedans', () => {
-    const p = partitionForTeam(sel('ann', 'bob', 'zoe'), team('led'), MEMBERSHIPS, MEMBERS, ADMIN);
+    const p = partitionForTeam(sel('ann', 'bob', 'zoe'), team('led'), MEMBERSHIPS, ADMIN);
     expect(uids(p.eligible)).toEqual(['bob', 'zoe']);
     expect(uids(p.unchanged)).toEqual(['ann']);
     expect(p.outOfScope).toEqual([]);
   });
 
-  it('responsable non admin : soi et son sous-arbre, jamais un pair', () => {
-    const p = partitionForTeam(sel('boss', 'kid', 'bob', 'zoe'), team('led'), MEMBERSHIPS, MEMBERS, BOSS);
+  it('responsable non admin : tout membre, comme la base (mig. 229)', () => {
+    const p = partitionForTeam(sel('boss', 'kid', 'bob', 'zoe'), team('led'), MEMBERSHIPS, BOSS);
     expect(uids(p.unchanged)).toEqual(['boss']);
-    expect(uids(p.eligible)).toEqual(['kid']);
-    expect(uids(p.outOfScope)).toEqual(['bob', 'zoe']);
+    expect(uids(p.eligible)).toEqual(['kid', 'bob', 'zoe']);
+    expect(p.outOfScope).toEqual([]);
   });
 
   it('une équipe que l on ne gère pas : personne n est éligible', () => {
-    const p = partitionForTeam(sel('kid'), team('x'), MEMBERSHIPS, MEMBERS, BOSS);
+    const p = partitionForTeam(sel('kid'), team('x'), MEMBERSHIPS, BOSS);
     expect(uids(p.outOfScope)).toEqual(['kid']);
   });
 });

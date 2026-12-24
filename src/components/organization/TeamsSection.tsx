@@ -351,7 +351,6 @@ const TeamsSection = ({ orgId, members, currentUserId, isAdmin, canCreateTeam }:
           members={members}
           memberships={memberships.filter((m) => m.teamId === editingTeam.id)}
           currentUserId={currentUserId}
-          isAdmin={isAdmin}
           onClose={() => setEditingTeamId(null)}
         />
       )}

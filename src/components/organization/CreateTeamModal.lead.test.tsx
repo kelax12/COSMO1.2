@@ -17,7 +17,7 @@ const setup = () => {
   const onSubmit = vi.fn().mockResolvedValue(undefined);
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <CreateTeamForm members={members} currentUserId="me" isAdmin onSubmit={onSubmit} onClose={() => {}} />
+      <CreateTeamForm members={members} currentUserId="me" onSubmit={onSubmit} onClose={() => {}} />
     </QueryClientProvider>,
   );
   fireEvent.change(screen.getByLabelText(/Nom de l'équipe/), { target: { value: 'Marketing' } });

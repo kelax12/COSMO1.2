@@ -20,6 +20,15 @@ const membership = (userId: string): OrgTeamMember => ({ teamId: 't1', orgId: 'o
 describe('EditTeamModal', () => {
   beforeAll(async () => { await ensureNamespaces(['org', 'orgAdmin'], 'fr'); });
 
+  it('qui gère la fiche se voit proposer tout membre, sans être administrateur', () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <EditTeamModal orgId="o" team={team} members={members} memberships={[membership('ann')]} currentUserId="ann" onClose={() => {}} />
+      </QueryClientProvider>,
+    );
+    expect(screen.getAllByText(/zoe/).length).toBeGreaterThan(0);
+  });
+
   it("un membre arrivé après l'ouverture n'est pas retiré à l'enregistrement", async () => {
     Object.values(repo).forEach((fn) => fn.mockReset().mockResolvedValue(undefined));
     const onClose = vi.fn();

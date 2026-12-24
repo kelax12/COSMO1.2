@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { subtreeOf, type OrgMember } from '@/modules/organizations';
+import type { OrgMember } from '@/modules/organizations';
 import MemberPickList from './MemberPickList';
 import { useEditTeamWithMembers, type CreateTeamFullInput, type OrgTeam, type OrgTeamMember } from '@/modules/org-teams';
 import { useT } from '@/i18n/useT';
@@ -26,18 +26,16 @@ export const TEAM_COLORS = [
 ] as const satisfies readonly { value: string; labelKey: KeyOf<'orgAdmin'> }[];
 
 interface CreateTeamModalProps {
+  /** Tous proposables : qui gère l'équipe y ajoute tout membre (mig. 229). */
   members: OrgMember[];
   currentUserId?: string;
-  /** Admin : peut ajouter n'importe qui ; manager : soi + son sous-arbre (miroir RLS). */
-  isAdmin: boolean;
   /** Membres précochés, en plus de l'utilisateur courant. */
   initialMemberIds?: string[];
   /** Nom pré-rempli. */
   initialName?: string;
   /**
    * Modification d'une équipe existante : le même formulaire,
-   * pré-rempli, avec la description en plus. Les membres actuels restent
-   * proposés même hors du périmètre d'ajout, pour pouvoir les décocher.
+   * pré-rempli, avec la description en plus.
    */
   edit?: { color: string; description: string; leadId: string | null };
   /** Crée (ou modifie) l'équipe, ses membres, son responsable. Rejette en cas d'échec. */
@@ -59,7 +57,7 @@ const labelStyle = { color: 'rgb(var(--color-text-secondary))' };
  * passe par `MemberPickList` : recherche et affichage par tranches, là où
  * elle rendait mille lignes d'un bloc.
  */
-export const CreateTeamForm = ({ members, currentUserId, isAdmin, initialMemberIds, initialName, edit, onSubmit, onClose, inline = false }: CreateTeamModalProps & {
+export const CreateTeamForm = ({ members, currentUserId, initialMemberIds, initialName, edit, onSubmit, onClose, inline = false }: CreateTeamModalProps & {
   /** Intégré dans une autre surface : pas de défilement propre, bords arrondis. */
   inline?: boolean;
 }) => {
@@ -78,15 +76,6 @@ export const CreateTeamForm = ({ members, currentUserId, isAdmin, initialMemberI
   const [leadId, setLeadId] = useState(edit ? edit.leadId ?? '' : currentUserId ?? '');
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-
-  // Membres proposables : admin → tout le monde ; manager → soi + sous-arbre,
-  // plus les membres déjà présents en modification.
-  const addable = useMemo(() => {
-    if (isAdmin) return members;
-    const mine = currentUserId ? subtreeOf(members, currentUserId) : new Set<string>();
-    const current = new Set(edit ? initialMemberIds : []);
-    return members.filter((m) => m.userId === currentUserId || mine.has(m.userId) || current.has(m.userId));
-  }, [members, currentUserId, isAdmin, edit, initialMemberIds]);
 
   // Couronner quelqu'un l'ajoute aux membres (il le serait de toute façon).
   const pickLead = (userId: string) => {
@@ -191,14 +180,14 @@ export const CreateTeamForm = ({ members, currentUserId, isAdmin, initialMemberI
             </span>
             {/* Responsable : gère les membres et les projets de l'équipe (mig. 107).
                 Il se désigne dans la liste même, par la couronne (maquette 1). */}
-            {addable.length === 0 ? (
+            {members.length === 0 ? (
               <p className="text-xs" style={{ color: 'rgb(var(--color-text-muted))' }}>
                 {t('team.noMember')}
               </p>
             ) : (
               <div className="rounded-xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] max-h-72 overflow-y-auto">
                 <MemberPickList
-                  members={addable}
+                  members={members}
                   value={selected}
                   onChange={pickMembers}
                   currentUserId={currentUserId}
@@ -309,7 +298,6 @@ interface EditTeamModalProps {
   /** Appartenances de CETTE équipe. */
   memberships: OrgTeamMember[];
   currentUserId?: string;
-  isAdmin: boolean;
   onClose: () => void;
 }
 
@@ -319,7 +307,7 @@ interface EditTeamModalProps {
  * remplace `TeamProfileEditor`, qui ne touchait qu'à la fiche. Rangée ici,
  * avec le formulaire qu'elle réutilise (garde `org-create.guard.test.ts`).
  */
-export const EditTeamModal = ({ orgId, team, members, memberships, currentUserId, isAdmin, onClose }: EditTeamModalProps) => {
+export const EditTeamModal = ({ orgId, team, members, memberships, currentUserId, onClose }: EditTeamModalProps) => {
   const editTeam = useEditTeamWithMembers(orgId);
   const currentIds = memberships.map((m) => m.userId);
   // Figé à l'ouverture : c'est ce que la personne voit et modifie.
@@ -334,7 +322,6 @@ export const EditTeamModal = ({ orgId, team, members, memberships, currentUserId
     <CreateTeamModal
       members={members}
       currentUserId={currentUserId}
-      isAdmin={isAdmin}
       initialName={opened.name}
       initialMemberIds={opened.memberIds}
       edit={{ color: opened.color, description: opened.description ?? '', leadId: opened.leadId }}

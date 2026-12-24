@@ -378,7 +378,6 @@ const TeamPage = ({ orgId, teamId, members, currentUserId, isAdmin }: TeamPagePr
             members={members}
             memberships={teamMemberships}
             currentUserId={currentUserId}
-            isAdmin={isAdmin}
             canManage={canManage}
           />
         </aside>
@@ -395,7 +394,6 @@ const TeamPage = ({ orgId, teamId, members, currentUserId, isAdmin }: TeamPagePr
           members={members}
           memberships={teamMemberships}
           currentUserId={currentUserId}
-          isAdmin={isAdmin}
           onClose={() => setEditing(false)}
         />
       )}

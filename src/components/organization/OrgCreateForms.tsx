@@ -28,14 +28,12 @@ interface OrgCreateFormsProps {
 const OrgCreateForms = ({ orgId, request, onClose }: OrgCreateFormsProps) => {
   const { t: tErrors } = useT('errors');
   const { user } = useAuth();
-  const { activeOrg } = useActiveOrganization();
   const { can } = useMyOrgPermissions(orgId);
   const { data: members = [] } = useOrgMembers(orgId);
   const { data: teams = [] } = useOrgTeams(orgId);
   const createProject = useCreateTeamProjectWithTasks(orgId);
   const setProjectMember = useSetProjectMember(orgId);
   const createTeamWithMembers = useCreateTeamWithMembers(orgId);
-  const isAdmin = activeOrg?.id === orgId && activeOrg.myRole === 'admin';
 
   if (request.kind === 'project') {
     // Le serveur refuserait : le bouton qui ouvre ce formulaire est grisé
@@ -79,7 +77,6 @@ const OrgCreateForms = ({ orgId, request, onClose }: OrgCreateFormsProps) => {
     <CreateTeamModal
       members={members}
       currentUserId={user?.id}
-      isAdmin={isAdmin}
       initialMemberIds={request.options.initialMemberIds}
       initialName={request.options.initialName}
       onSubmit={submitTeam}

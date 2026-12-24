@@ -89,7 +89,7 @@ export const useMemberBulkActions = ({
         id: team.id,
         label: team.name,
         color: team.color,
-        eligible: partitionForTeam(selected, team, memberships, members, actor).eligible.length,
+        eligible: partitionForTeam(selected, team, memberships, actor).eligible.length,
       }));
     }
     if (picker === 'manager') {
@@ -122,7 +122,7 @@ export const useMemberBulkActions = ({
   const addToTeam = async (teamId: string) => {
     const team = teams.find((x) => x.id === teamId);
     if (!team) return;
-    const p = partitionForTeam(selected, team, memberships, members, actor);
+    const p = partitionForTeam(selected, team, memberships, actor);
     if (p.eligible.length === 0) {
       toast.info(tOrgAdmin('directory.bulk.nothingToDo'));
       return;

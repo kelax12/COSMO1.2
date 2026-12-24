@@ -43,24 +43,20 @@ export interface Partition {
 }
 
 /**
- * Ajout à `team` : il faut gérer l'équipe, puis, hors admin, n'ajouter que
- * soi-même ou un membre de son sous-arbre (`is_above`).
+ * Ajout à `team` : qui gère l'équipe y ajoute tout membre (mig. 229).
  */
 export function partitionForTeam(
   selected: OrgMember[],
   team: OrgTeam,
   memberships: OrgTeamMember[],
-  members: OrgMember[],
   actor: Actor,
 ): Partition {
   const out: Partition = { eligible: [], unchanged: [], outOfScope: [] };
   const inTeam = new Set(memberships.filter((m) => m.teamId === team.id).map((m) => m.userId));
   const manages = canManageTeam(team, memberships, actor);
-  const mySubtree = actor.currentUserId ? subtreeOf(members, actor.currentUserId) : new Set<string>();
   for (const m of selected) {
     if (inTeam.has(m.userId)) out.unchanged.push(m);
-    else if (!manages) out.outOfScope.push(m);
-    else if (actor.isAdmin || m.userId === actor.currentUserId || mySubtree.has(m.userId)) out.eligible.push(m);
+    else if (manages) out.eligible.push(m);
     else out.outOfScope.push(m);
   }
   return out;
