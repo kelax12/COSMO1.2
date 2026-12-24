@@ -61,6 +61,12 @@ describe('applyCustomStatus (miroir de la mig. 197)', () => {
     expect(() => applyCustomStatus(task({ projectId: 'p2', customStatusId: 's1' }), null, statuses)).toThrow('custom_status_not_in_project');
   });
 
+  // La base le détache (ON DELETE SET NULL) : la tâche reste modifiable.
+  it('un statut propre supprimé depuis se détache, sans bloquer la modification', () => {
+    const prev = task({ status: 'review', customStatusId: 'supprime' });
+    expect(applyCustomStatus({ ...prev, priority: 1 }, prev, statuses)).toMatchObject({ customStatusId: null, status: 'review', priority: 1 });
+  });
+
   it('un statut COSMO changé sans lui le détache, un changement de projet aussi', () => {
     const prev = task({ status: 'review', customStatusId: 's1' });
     expect(applyCustomStatus({ ...prev, status: 'done' }, prev, statuses).customStatusId).toBeNull();

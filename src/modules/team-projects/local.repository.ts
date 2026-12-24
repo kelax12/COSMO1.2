@@ -171,7 +171,7 @@ export class LocalStorageTeamProjectsRepository implements ITeamProjectsReposito
     if (input.startDate && input.dueDate && input.startDate > input.dueDate) throw makeApiError('invalid_input');
     const project = await this.createProject(orgId, input);
     const now = new Date().toISOString();
-    const created: TeamTask[] = drafts.map((d) => ({
+    const created = drafts.map((d) => applyDemoTaskRules({
       id: crypto.randomUUID(),
       orgId,
       projectId: project.id,
@@ -189,7 +189,7 @@ export class LocalStorageTeamProjectsRepository implements ITeamProjectsReposito
       createdAt: now,
       updatedAt: now,
       categoryId: null,
-    }));
+    }, null));
     if (created.length > 0) this.saveTasks([...created, ...this.getTasksArray()]);
     return project.id;
   }
@@ -309,9 +309,9 @@ export class LocalStorageTeamProjectsRepository implements ITeamProjectsReposito
       estimatedTime: input.estimatedTime,
       assigneeIds: input.assigneeIds ?? [],
       createdBy: DEMO_USER_ID,
-      completed: false,
+      completed: input.status === 'done', // `init_team_task_status` (mig. 091)
       status: input.status ?? 'todo',
-      completedAt: null,
+      completedAt: input.status === 'done' ? now : null,
       createdAt: now,
       updatedAt: now,
       categoryId: input.categoryId ?? null,

@@ -53,6 +53,8 @@ export function applyCustomStatus<T extends TaskLike>(next: T, prev: TaskLike | 
   if (prev && next.projectId !== prev.projectId && next.customStatusId === prev.customStatusId) out.customStatusId = null;
   if (!out.customStatusId) return out;
   const st = statuses.find((s) => s.id === out.customStatusId);
+  // Statut supprimé depuis : la base l'a déjà mis à NULL (ON DELETE SET NULL).
+  if (!st && prev?.customStatusId === out.customStatusId) return { ...out, customStatusId: null };
   if (!st || st.projectId !== out.projectId) throw new Error('custom_status_not_in_project');
   if (prev && out.customStatusId === prev.customStatusId && out.status !== prev.status && out.status !== st.mapsTo) {
     out.customStatusId = null;

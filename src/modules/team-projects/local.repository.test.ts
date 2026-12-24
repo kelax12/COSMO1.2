@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach } from 'vitest';
+import { LocalStorageOrgConfigRepository } from '@/modules/org-config/local.repository';
 import { LocalStorageTeamProjectsRepository } from './local.repository';
 
 const ORG = 'org-demo-1';
@@ -24,6 +25,22 @@ describe('LocalStorageTeamProjectsRepository (démo)', () => {
     expect(tasks.every((t) => t.assigneeIds.length > 0)).toBe(true);
     // La multi-assignation est représentée dans les seeds (1 tâche sur 4).
     expect(tasks.some((t) => t.assigneeIds.length > 1)).toBe(true);
+  });
+
+  // Mig. 091 : le « + » de la colonne Terminé crée une tâche terminée, dans les deux modes.
+  it('une tâche créée au statut « terminé » est terminée', async () => {
+    const [project] = await repo.getProjects(ORG);
+    const created = await repo.createTask(ORG, { projectId: project.id, name: 'Livrée', status: 'done' });
+    expect(created.completed).toBe(true);
+    expect(created.completedAt).toBeTruthy();
+  });
+
+  it('les tâches créées avec un projet passent par les règles « à la création »', async () => {
+    await new LocalStorageOrgConfigRepository().createAutomation(ORG, {
+      projectId: null, name: 'Urgent', triggerKind: 'task_created', triggerValue: null, actionKind: 'set_priority', actionValue: '1',
+    });
+    const projectId = await repo.createProjectWithTasks(ORG, { name: 'Neuf' }, [{ name: 'Première' }]);
+    expect((await repo.getTasks(ORG)).find((t) => t.projectId === projectId)?.priority).toBe(1);
   });
 
   it('filtre par assigné (mes tâches) — matche dans le tableau', async () => {
