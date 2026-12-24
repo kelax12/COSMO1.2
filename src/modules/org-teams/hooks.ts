@@ -47,6 +47,10 @@ export interface CreateTeamFullInput {
  * Audit des popups : le responsable se nomme à la création. Il
  * est ajouté aux membres s'il n'y figurait pas, un responsable hors de son
  * équipe n'aurait aucun sens pour la RLS (mig. 107).
+ *
+ * Une fois l'équipe créée, un ajout refusé (déjà dit par son toast) n'arrête
+ * rien : rejeter laissait le formulaire ouvert, et réessayer créait une
+ * seconde équipe.
  */
 export const useCreateTeamWithMembers = (orgId: string) => {
   const createTeam = useCreateOrgTeam(orgId);
@@ -56,9 +60,9 @@ export const useCreateTeamWithMembers = (orgId: string) => {
     const team = await createTeam.mutateAsync({ name, color });
     const ids = leadId && !memberIds.includes(leadId) ? [...memberIds, leadId] : memberIds;
     for (const userId of ids) {
-      await addTeamMember.mutateAsync({ teamId: team.id, userId });
+      await addTeamMember.mutateAsync({ teamId: team.id, userId }).catch(() => undefined);
     }
-    if (leadId) await setTeamLead.mutateAsync({ teamId: team.id, userId: leadId, isLead: true });
+    if (leadId) await setTeamLead.mutateAsync({ teamId: team.id, userId: leadId, isLead: true }).catch(() => undefined);
     return team;
   };
 };
@@ -68,6 +72,13 @@ export interface EditTeamFullInput extends CreateTeamFullInput {
   description: string | null;
 }
 
+/** Les champs de la fiche que la personne a changés, et eux seuls. */
+const changedTeamFields = (opened: EditTeamFullInput, next: EditTeamFullInput): UpdateOrgTeamInput => ({
+  ...(next.name !== opened.name ? { name: next.name } : {}),
+  ...(next.color !== opened.color ? { color: next.color } : {}),
+  ...(next.description !== opened.description ? { description: next.description } : {}),
+});
+
 /**
  * Modification d'une équipe par le formulaire de création : fiche,
  * puis écart de membres, puis responsable. Les ajouts et la nouvelle couronne
@@ -76,6 +87,10 @@ export interface EditTeamFullInput extends CreateTeamFullInput {
  *
  * Le formulaire ne porte qu'une couronne : seul le responsable affiché
  * (`previousLeadId`) est remplacé, les autres responsables restent nommés.
+ *
+ * L'écart se mesure contre `opened`, l'équipe telle que le formulaire l'a
+ * montrée : comparer aux membres du moment retirait ceux qu'une autre personne
+ * venait d'ajouter. `currentIds` évite de rejouer un geste déjà fait.
  */
 export const useEditTeamWithMembers = (orgId: string) => {
   const updateTeam = useUpdateOrgTeam(orgId);
@@ -84,22 +99,24 @@ export const useEditTeamWithMembers = (orgId: string) => {
   const setTeamLead = useSetTeamLead(orgId);
   return async (
     teamId: string,
-    previous: { memberIds: string[]; leadId: string | null },
-    { name, color, description, memberIds, leadId }: EditTeamFullInput,
+    opened: EditTeamFullInput,
+    next: EditTeamFullInput,
+    currentIds: string[],
   ) => {
-    await updateTeam.mutateAsync({ teamId, input: { name, color, description } });
+    const { memberIds, leadId } = next;
+    await updateTeam.mutateAsync({ teamId, input: changedTeamFields(opened, next) });
     const ids = leadId && !memberIds.includes(leadId) ? [...memberIds, leadId] : memberIds;
-    for (const userId of ids.filter((id) => !previous.memberIds.includes(id))) {
+    for (const userId of ids.filter((id) => !opened.memberIds.includes(id) && !currentIds.includes(id))) {
       await addTeamMember.mutateAsync({ teamId, userId });
     }
-    if (leadId && leadId !== previous.leadId) {
+    if (leadId && leadId !== opened.leadId) {
       await setTeamLead.mutateAsync({ teamId, userId: leadId, isLead: true });
     }
-    for (const userId of previous.memberIds.filter((id) => !ids.includes(id))) {
+    for (const userId of opened.memberIds.filter((id) => !ids.includes(id) && currentIds.includes(id))) {
       await removeTeamMember.mutateAsync({ teamId, userId });
     }
-    if (previous.leadId && previous.leadId !== leadId && ids.includes(previous.leadId)) {
-      await setTeamLead.mutateAsync({ teamId, userId: previous.leadId, isLead: false });
+    if (opened.leadId && opened.leadId !== leadId && ids.includes(opened.leadId)) {
+      await setTeamLead.mutateAsync({ teamId, userId: opened.leadId, isLead: false });
     }
   };
 };

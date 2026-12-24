@@ -321,17 +321,24 @@ interface EditTeamModalProps {
  */
 export const EditTeamModal = ({ orgId, team, members, memberships, currentUserId, isAdmin, onClose }: EditTeamModalProps) => {
   const editTeam = useEditTeamWithMembers(orgId);
-  const memberIds = memberships.map((m) => m.userId);
-  const leadId = memberships.find((m) => m.isLead)?.userId ?? null;
+  const currentIds = memberships.map((m) => m.userId);
+  // Figé à l'ouverture : c'est ce que la personne voit et modifie.
+  const [opened] = useState(() => ({
+    name: team.name,
+    color: team.color,
+    description: team.description ?? null,
+    memberIds: currentIds,
+    leadId: memberships.find((m) => m.isLead)?.userId ?? null,
+  }));
   return (
     <CreateTeamModal
       members={members}
       currentUserId={currentUserId}
       isAdmin={isAdmin}
-      initialName={team.name}
-      initialMemberIds={memberIds}
-      edit={{ color: team.color, description: team.description ?? '', leadId }}
-      onSubmit={(input) => editTeam(team.id, { memberIds, leadId }, { ...input, description: input.description ?? null })}
+      initialName={opened.name}
+      initialMemberIds={opened.memberIds}
+      edit={{ color: opened.color, description: opened.description ?? '', leadId: opened.leadId }}
+      onSubmit={(input) => editTeam(team.id, opened, { ...input, description: input.description ?? null }, currentIds)}
       onClose={onClose}
     />
   );
