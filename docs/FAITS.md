@@ -9,7 +9,7 @@
 | Fait | Valeur | Source |
 |---|---|---|
 | Edge Functions déployables | **17** | dossiers de `supabase/functions/` portant un `index.ts` (hors `_shared`) |
-| Migrations SQL | **257** | fichiers `NNN_*.sql` de `supabase/migration/` |
+| Migrations SQL | **258** | fichiers `NNN_*.sql` de `supabase/migration/` |
 | Dernière migration | **297** | plus grand préfixe numérique de `supabase/migration/` |
 | Workflows GitHub | **30** | fichiers de `.github/workflows/` |
 | dont planifiés | **22** | workflows portant un `schedule:` |
