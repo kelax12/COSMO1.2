@@ -1,8 +1,7 @@
 import { Suspense, useCallback, useMemo, useState } from 'react';
-import { startOfDay, subDays } from 'date-fns';
 import { subtreeOf, useOrgNotifications, useMyOrgPermissions, unreadCommentCountByTask, type OrgMember } from '@/modules/organizations';
 import {
-  useTeamProjects, useTeamTaskPages, TEAM_TASKS_READ_LIMIT, useCreateTeamTask, useUpdateTeamTask, useDeleteTeamTask, useRestoreTeamTask,
+  TEAM_TASKS_READ_LIMIT, useCreateTeamTask, useUpdateTeamTask, useDeleteTeamTask, useRestoreTeamTask,
   useTeamTaskDependencies,
   type TeamTask, type TeamTaskStatus, type TeamProjectHealth, type CreateTeamTaskInput, type UpdateTeamTaskInput,
 } from '@/modules/team-projects';
@@ -24,6 +23,7 @@ import TeamTasksTable from './TeamTasksTable';
 import type { TeamTasksRowHandlers } from './TeamTasksTableRow';
 import { usePermissionHints } from './permission-hints';
 import { useTeamTasksBulk } from './use-team-tasks-bulk';
+import { useTeamTasksRead } from './use-team-tasks-read';
 import { mergeAssignees } from './use-team-tasks-selection';
 import { TeamProjectsKanban } from './team-projects.lazy';
 import {
@@ -87,7 +87,6 @@ const TeamTasksTab = ({ orgId, members, currentUserId, canEditDependencies, isAd
   const { t: tt } = useT('tasks');
   const { user } = useAuth();
   const { t: ta } = useT('orgAdmin');
-  const { data: allProjects = [], isLoading: loadingProjects, isLoadingError: projectsFailed, refetch: retryProjects } = useTeamProjects(orgId);
 
   // Filtres : le MÊME état que l'onglet Projets, dans l'URL (task-filters.ts).
   const { filters, setFilters } = useOrgTaskFilters('open');
@@ -114,21 +113,8 @@ const TeamTasksTab = ({ orgId, members, currentUserId, canEditDependencies, isAd
     [categories],
   );
 
-  // Lecture ciblée (audit) : hors filtre « Toutes », l'écran n'a
-  // besoin que des tâches OUVERTES et de celles terminées récemment (« terminées
-  // cette semaine » lit 7 jours, on en prend 30 de marge). Le serveur trie donc
-  // AVANT le plafond, et une vieille tâche encore ouverte ne sort plus de la
-  // liste parce que l'organisation en a créé mille autres depuis. « Toutes »
-  // reste la lecture complète, plafonnée, et le dit par un bandeau.
-  const recentSince = useMemo(() => startOfDay(subDays(new Date(), 30)).toISOString(), []);
-  // `live` : c'est l'écran où l'on regarde la liste arriver (cf. useTeamTasks).
-  // Pages serveur (mig. 191) : au-delà de mille, « Charger plus » lit la page
-  // suivante au lieu de laisser les tâches suivantes hors de portée.
-  const {
-    data: taskPages, isLoading: loadingTasks, isLoadingError: tasksFailed, refetch: retryTasks, hasNextPage, fetchNextPage, isFetchingNextPage,
-  } = useTeamTaskPages(orgId, statusFilter === 'all' ? null : recentSince, { live: true });
-  const tasks = useMemo(() => taskPages?.pages.flat() ?? [], [taskPages]);
-  const isLoading = loadingProjects || loadingTasks || loadingDependencies;
+  const { allProjects, tasks, loading, failed, retry, hasNextPage, fetchNextPage, isFetchingNextPage } = useTeamTasksRead(orgId, statusFilter === 'all');
+  const isLoading = loading || loadingDependencies;
   const truncated = !!hasNextPage;
   const createTask = useCreateTeamTask(orgId);
   const updateTask = useUpdateTeamTask(orgId);
@@ -410,11 +396,8 @@ const TeamTasksTab = ({ orgId, members, currentUserId, canEditDependencies, isAd
           projet » à une organisation qui en a douze. */}
       {isLoading ? (
         <TeamTasksSkeleton label={t('projects.tasksTabLoading')} />
-      ) : projectsFailed || tasksFailed ? (
-        <>
-          <LoadFailed when={projectsFailed} message={ta('loadErrors.projects')} onRetry={() => void retryProjects()} />
-          <LoadFailed when={tasksFailed} message={ta('loadErrors.tasks')} onRetry={() => void retryTasks()} />
-        </>
+      ) : failed ? (
+        <LoadFailed when message={ta(`loadErrors.${failed}`)} onRetry={retry} />
       ) : projects.length === 0 ? (
         <p className="text-sm text-[rgb(var(--color-text-muted))] py-10 text-center">
           {t('projects.tasksTabNoProject')}
@@ -507,10 +490,8 @@ const TeamTasksTab = ({ orgId, members, currentUserId, canEditDependencies, isAd
         orgId={orgId}
         task={assigningTask}
         members={members}
-        onSave={(opened, chosen) => {
-          const current = tasks.find((task) => task.id === opened.id) ?? opened;
-          setAssignees(current, mergeAssignees(opened.assigneeIds, chosen, current.assigneeIds));
-        }}
+        onSave={(opened, chosen) =>
+          setAssignees(opened, mergeAssignees(opened.assigneeIds, chosen, (tasks.find((task) => task.id === opened.id) ?? opened).assigneeIds))}
         onClose={() => setAssigningTask(null)}
       />
 

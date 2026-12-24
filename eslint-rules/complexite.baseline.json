@@ -124,7 +124,7 @@
     },
     "src/components/organization/MemberDirectory.tsx": {
       "complexity": [30],
-      "max-lines-per-function": [299]
+      "max-lines-per-function": [297]
     },
     "src/components/organization/MemberDirectoryRow.tsx": {
       "complexity": [38],
@@ -213,7 +213,7 @@
     },
     "src/components/organization/TeamPage.tsx": {
       "complexity": [30],
-      "max-lines-per-function": [304]
+      "max-lines-per-function": [302]
     },
     "src/components/organization/TeamProjectCard.tsx": {
       "complexity": [40],
@@ -230,11 +230,11 @@
       "max-lines-per-function": [382]
     },
     "src/components/organization/TeamTasksTab.tsx": {
-      "complexity": [40],
-      "max-lines-per-function": [355]
+      "complexity": [38],
+      "max-lines-per-function": [354]
     },
     "src/components/organization/TeamsSection.tsx": {
-      "max-lines-per-function": [231]
+      "max-lines-per-function": [224]
     },
     "src/components/organization/critical-path.helpers.ts": {
       "complexity": [29]

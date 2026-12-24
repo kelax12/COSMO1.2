@@ -87,6 +87,18 @@ const TeamHeaderStats = ({ teamId, visible, hasProjects, open, overdue }: TeamHe
 };
 
 /**
+ * Id inconnu, équipe supprimée, ou lien venu d'une autre organisation : la RLS
+ * rend la même absence dans les trois cas, l'écran aussi. Une lecture en échec
+ * n'en est pas une.
+ */
+const MissingTeam = ({ failed, onRetry }: { failed: boolean; onRetry: () => void }) => {
+  const { t } = useT('org');
+  const { t: ta } = useT('orgAdmin');
+  if (failed) return <LoadFailed when message={ta('loadErrors.teams')} onRetry={onRetry} />;
+  return <p className="text-sm text-[rgb(var(--color-text-muted))] py-8 text-center">{t('teamPage.notFound')}</p>;
+};
+
+/**
  * Page d'une équipe, `/entreprise/teams/:id` (audit Membres :
  * « l'équipe n'est qu'une étiquette »). Description, responsables, membres,
  * projets, OKR, statistiques et charge par membre, lus sous la RLS de
@@ -139,14 +151,11 @@ const TeamPage = ({ orgId, teamId, members, currentUserId, isAdmin }: TeamPagePr
   );
 
   if (loadingTeams) return <OrgTabSkeleton label={ta('page.tabLoading')} />;
-  if (teamsFailed) return <LoadFailed when message={ta('loadErrors.teams')} onRetry={() => void retryTeams()} />;
   if (!team) {
-    // Id inconnu, équipe supprimée, ou lien venu d'une autre organisation :
-    // la RLS rend la même absence dans les trois cas, l'écran aussi.
     return (
       <div className="space-y-3">
         {backLink}
-        <p className="text-sm text-[rgb(var(--color-text-muted))] py-8 text-center">{t('teamPage.notFound')}</p>
+        <MissingTeam failed={teamsFailed} onRetry={() => void retryTeams()} />
       </div>
     );
   }

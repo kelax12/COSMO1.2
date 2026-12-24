@@ -3,7 +3,7 @@
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
 import type { ReactElement } from 'react';
 import { screen, waitFor, fireEvent } from '@testing-library/react';
-import { renderApp, setViewport, resetOrgWorld, warmDemoCaches, demoMembers, lazyT, session, fakeAuth, ORG_ID, ADMIN_ID } from '@/test/org-ui-harness';
+import { renderApp, setViewport, resetOrgWorld, warmDemoCaches, demoMembers, lazyT, session, fakeAuth, ORG_ID } from '@/test/org-ui-harness';
 import type { OrgMember } from '@/modules/organizations';
 
 vi.mock('@/modules/auth/AuthContext', async (importOriginal) => ({
@@ -21,7 +21,6 @@ const projects = LocalStorageTeamProjectsRepository.prototype;
 const config = LocalStorageOrgConfigRepository.prototype;
 const ta = lazyT('orgAdmin');
 let members: OrgMember[] = [];
-const common = () => ({ orgId: ORG_ID, members, currentUserId: ADMIN_ID, isAdmin: true });
 
 /** Fait échouer la première lecture ; la suivante rend la vraie réponse. */
 const failOnce = <T extends object>(repo: T, method: keyof T & string) =>

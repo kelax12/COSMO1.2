@@ -59,6 +59,9 @@ export interface TeamTasksRowHandlers {
   deleteReason: (task: TeamTask) => string | undefined;
 }
 
+/** Assigner quelqu'un, c'est modifier la tâche : il faut les deux droits. */
+const canPickAssignees = (handlers: TeamTasksRowHandlers, editReason: string | undefined) => !!handlers.assign && !editReason;
+
 interface TeamTasksTableRowProps {
   task: TeamTask;
   project?: TeamProject;
@@ -378,7 +381,7 @@ const TeamTasksTableRow = forwardRef<HTMLTableRowElement, TeamTasksTableRowProps
       )}
       {show('assignees') && (
         <td onClick={(e) => e.stopPropagation()} className={cell}>
-          <button type="button" disabled={!handlers.assign || !!editReason} title={editReason} onClick={() => handlers.assign?.(task)} aria-label={pf.t('taskTable.editAssigneesAria', { name: task.name })} className={cellBtn}>
+          <button type="button" disabled={!canPickAssignees(handlers, editReason)} title={editReason} onClick={() => handlers.assign?.(task)} aria-label={pf.t('taskTable.editAssigneesAria', { name: task.name })} className={cellBtn}>
             <AssigneesCell task={task} memberById={memberById} currentUserId={currentUserId} />
           </button>
         </td>

@@ -1,6 +1,6 @@
 import { LoadFailed, OrgEmptyState } from './OrgPagePrimitives';
 import { OrgTabSkeleton } from './OrgLoadingSkeletons';
-import { Suspense, useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Plus, Trash2, Search, ChevronRight, MoreHorizontal, Pencil, Users, UsersRound } from 'lucide-react';
 import {
@@ -10,10 +10,9 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
-import { useCreateTeamTask, useUpdateTeamTask, useTeamProjectTaskStats } from '@/modules/team-projects';
+import { useTeamProjectTaskStats } from '@/modules/team-projects';
 import { useTeamOKRs } from '@/modules/team-okrs';
 import { useOkrExecution } from './use-okr-execution';
-import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import {
   useOrgTeams,
   useOrgTeamMembers,
@@ -28,7 +27,8 @@ import { buildOrgLink, orgTeamPath } from './deep-link.helpers';
 import {
   teamProjectsOf, teamOkrsOf, teamOverdueCount, averageOkrProgress, canManageTeam, canReadTeamFigures, sortTeamMembers,
 } from './team-page.helpers';
-import TeamAssignMenus, { AssignProjectDialog } from './TeamAssignMenus';
+import TeamAssignMenus from './TeamAssignMenus';
+import TeamMenuDialogs from './TeamMenuDialogs';
 import TeamAvatars from './TeamAvatars';
 import { EditTeamModal } from './CreateTeamModal';
 import { normalize } from './pyramid.helpers';
@@ -112,7 +112,6 @@ const TeamCardFigures = ({ team, visible, projectCount, overdue, okrs }: TeamCar
 };
 
 // Fiche de tâche : chargée seulement quand « Assigner une tâche » est choisi.
-const TeamTaskModal = lazyWithRetry(() => import('./TeamTaskModal'));
 
 /**
  * Équipes transverses de l'entreprise, section `/entreprise/teams`. Une carte
@@ -146,8 +145,6 @@ const TeamsSection = ({ orgId, members, currentUserId, isAdmin, canCreateTeam }:
   const [taskForTeam, setTaskForTeam] = useState<OrgTeam | null>(null);
   const [projectForTeam, setProjectForTeam] = useState<{ team: OrgTeam; project: TeamProject } | null>(null);
   const navigate = useNavigate();
-  const createTask = useCreateTeamTask(orgId);
-  const updateTask = useUpdateTeamTask(orgId);
 
   const teamsSearchable = teams.length > TEAMS_LIMIT;
   const q = normalize(teamQuery.trim());
@@ -335,27 +332,11 @@ const TeamsSection = ({ orgId, members, currentUserId, isAdmin, canCreateTeam }:
           )}
         </div>
       )}
-      {projectForTeam && (
-        <AssignProjectDialog
-          orgId={orgId}
-          {...projectForTeam}
-          orgMemberCount={members.length}
-          onClose={() => setProjectForTeam(null)}
-        />
-      )}
-      {taskForTeam && (
-        <Suspense fallback={null}>
-          <TeamTaskModal
-            isCreating
-            projects={teamProjectsOf(taskForTeam, projects).filter((p) => !p.archivedAt)}
-            members={members}
-            onCreate={(input) => createTask.mutateAsync(input)}
-            onUpdate={(taskId, input) => updateTask.mutateAsync({ taskId, input })}
-            onClose={() => setTaskForTeam(null)}
-            canEditDependencies={isAdmin}
-          />
-        </Suspense>
-      )}
+      <TeamMenuDialogs
+        orgId={orgId} members={members} projects={projects} isAdmin={isAdmin}
+        taskForTeam={taskForTeam} onCloseTask={() => setTaskForTeam(null)}
+        projectForTeam={projectForTeam} onCloseProject={() => setProjectForTeam(null)}
+      />
       {editingTeam && (
         <EditTeamModal
           orgId={orgId}

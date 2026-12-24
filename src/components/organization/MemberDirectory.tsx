@@ -2,8 +2,6 @@ import { useEffect, useMemo, useState, type ComponentProps, type ReactNode } fro
 import { useSearchParams } from 'react-router';
 import {
   useSetMemberRole,
-  useOrgMemberPermissions,
-  useSetMemberPermissions,
   useMyOrgPermissions,
   useOrgRoles,
   useOrgRoleAssignments,
@@ -16,7 +14,7 @@ import {
   effectivePermissions,
   type OrgMember,
 } from '@/modules/organizations';
-import { toast } from '@/lib/toast';
+import { usePermissionEditor } from './use-permission-editor';
 import { useOrgTeams, useOrgTeamMembers, type OrgTeam } from '@/modules/org-teams';
 import {
   useTeamProjects,
@@ -96,8 +94,7 @@ const MemberDirectory = ({ orgId, ownerId, members, currentUserId, isAdmin, invi
   const setRole = useSetMemberRole();
   // Un admin rétrogradé perd la main sur l'organisation : on le confirme.
   const [demoting, setDemoting] = useState<OrgMember | null>(null);
-  const { data: orgPermissions, isLoadingError: permissionsFailed, refetch: retryPermissions } = useOrgMemberPermissions(orgId);
-  const setPermissions = useSetMemberPermissions();
+  const { orgPermissions, setPermissions, editingPerms, openPermissions, closePermissions } = usePermissionEditor(orgId);
   const myPermissions = useMyOrgPermissions(orgId);
 
   const { data: orgTeams = [] } = useOrgTeams(orgId);
@@ -114,14 +111,7 @@ const MemberDirectory = ({ orgId, ownerId, members, currentUserId, isAdmin, invi
   const [sheet, setSheet] = useState<{ member: OrgMember; tab: string | null } | null>(null);
   const [assigning, setAssigning] = useState<OrgMember | null>(null);
   const [creatingTaskFor, setCreatingTaskFor] = useState<{ member: OrgMember; projectId: string | null } | null>(null);
-  const [editingPerms, setEditingPerms] = useState<OrgMember | null>(null);
   const [assigningRole, setAssigningRole] = useState<OrgMember | null>(null);
-  /** L'enregistrement réécrit TOUTE la ligne : sans l'avoir lue, la fiche l'effacerait. */
-  const openPermissions = (m: OrgMember) => {
-    if (!permissionsFailed) return setEditingPerms(m);
-    toast.error(tOrgAdmin('loadErrors.permissions'));
-    void retryPermissions();
-  };
 
   // Rôles personnalisés (mig. 219) : pastilles de l'annuaire, bandeau de la
   // fiche individuelle. « Actif » se juge au rendu, comme côté serveur.
@@ -444,10 +434,10 @@ const MemberDirectory = ({ orgId, ownerId, members, currentUserId, isAdmin, invi
           onSave={(input) =>
             setPermissions.mutate(
               { orgId, userId: editingPerms.userId, input },
-              { onSuccess: () => setEditingPerms(null) },
+              { onSuccess: closePermissions },
             )
           }
-          onClose={() => setEditingPerms(null)}
+          onClose={closePermissions}
         />
       )}
 
