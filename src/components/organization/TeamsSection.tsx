@@ -20,7 +20,7 @@ import {
   type OrgTeam,
 } from '@/modules/org-teams';
 import type { OrgMember } from '@/modules/organizations';
-import { useTeamProjects } from '@/modules/team-projects';
+import { useTeamProjects, type TeamProject } from '@/modules/team-projects';
 import { OrgCreateBoundary, useOrgCreate } from './org-create.context';
 import { PermissionGate, usePermissionHints } from './permission-hints';
 import DeleteTeamDialog from './DeleteTeamDialog';
@@ -28,7 +28,7 @@ import { buildOrgLink, orgTeamPath } from './deep-link.helpers';
 import {
   teamProjectsOf, teamOkrsOf, teamOverdueCount, averageOkrProgress, canManageTeam, canReadTeamFigures, sortTeamMembers,
 } from './team-page.helpers';
-import TeamAssignMenus from './TeamAssignMenus';
+import TeamAssignMenus, { AssignProjectDialog } from './TeamAssignMenus';
 import TeamAvatars from './TeamAvatars';
 import { EditTeamModal } from './CreateTeamModal';
 import { normalize } from './pyramid.helpers';
@@ -144,6 +144,7 @@ const TeamsSection = ({ orgId, members, currentUserId, isAdmin, canCreateTeam }:
   const [showAllTeams, setShowAllTeams] = useState(false);
   const [editingTeamId, setEditingTeamId] = useState<string | null>(null);
   const [taskForTeam, setTaskForTeam] = useState<OrgTeam | null>(null);
+  const [projectForTeam, setProjectForTeam] = useState<{ team: OrgTeam; project: TeamProject } | null>(null);
   const navigate = useNavigate();
   const createTask = useCreateTeamTask(orgId);
   const updateTask = useUpdateTeamTask(orgId);
@@ -275,6 +276,7 @@ const TeamsSection = ({ orgId, members, currentUserId, isAdmin, canCreateTeam }:
                           orgId={orgId}
                           team={team}
                           projects={projects}
+                          onAssignProject={(project) => setProjectForTeam({ team, project })}
                           onNewProject={() => create.openProject({ defaultTeamId: team.id })}
                           onNewTask={() => setTaskForTeam(team)}
                         />
@@ -332,6 +334,14 @@ const TeamsSection = ({ orgId, members, currentUserId, isAdmin, canCreateTeam }:
             </button>
           )}
         </div>
+      )}
+      {projectForTeam && (
+        <AssignProjectDialog
+          orgId={orgId}
+          {...projectForTeam}
+          orgMemberCount={members.length}
+          onClose={() => setProjectForTeam(null)}
+        />
       )}
       {taskForTeam && (
         <Suspense fallback={null}>

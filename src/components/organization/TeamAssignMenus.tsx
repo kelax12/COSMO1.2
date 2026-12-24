@@ -8,6 +8,10 @@ import {
   DropdownMenuSubContent,
 } from '@/components/ui/dropdown-menu';
 import type { OrgTeam } from '@/modules/org-teams';
+import { useMyOrgPermissions } from '@/modules/organizations';
+import { useAuth } from '@/modules/auth/AuthContext';
+import ConfirmProjectAudienceDialog from './ConfirmProjectAudienceDialog';
+import { useProjectAccess } from './use-project-access';
 import {
   useTeamTasks,
   useUpdateTeamProject,
@@ -44,9 +48,40 @@ interface TeamAssignMenusProps {
   team: OrgTeam;
   /** Projets de l'organisation. */
   projects: TeamProject[];
+  /** Le menu se ferme au clic : la confirmation vit chez l'appelant (`AssignProjectDialog`). */
+  onAssignProject: (project: TeamProject) => void;
   onNewProject: () => void;
   onNewTask: () => void;
 }
+
+/**
+ * Confirmation puis changement d'équipe : cela change QUI LIT le projet, comme
+ * depuis sa fiche, et se confirme donc de la même façon.
+ */
+export const AssignProjectDialog = ({ orgId, team, project, orgMemberCount, onClose }: {
+  orgId: string; team: OrgTeam; project: TeamProject; orgMemberCount: number; onClose: () => void;
+}) => {
+  const { t } = useT('org');
+  const updateProject = useUpdateTeamProject(orgId);
+  const assign = () => {
+    const previous = project.teamId ?? null;
+    void updateProject.mutateAsync({ projectId: project.id, input: { teamId: team.id } }).then(
+      () => showUndoToast(t('team.menu.projectAssigned', { team: team.name }), () =>
+        updateProject.mutate({ projectId: project.id, input: { teamId: previous } })),
+      () => undefined, // déjà dit par le toast de la mutation
+    );
+    onClose();
+  };
+  return (
+    <ConfirmProjectAudienceDialog
+      projectName={project.name}
+      targetTeamName={team.name}
+      orgMemberCount={orgMemberCount}
+      onConfirm={assign}
+      onCancel={onClose}
+    />
+  );
+};
 
 /**
  * « Assigner un projet » et « Assigner une tâche » d'une carte d'équipe :
@@ -56,27 +91,24 @@ interface TeamAssignMenusProps {
  * Projet existant : l'équipe devient son équipe principale (`teamId`).
  * Tâche existante : elle est déplacée dans un projet de l'équipe.
  */
-const TeamAssignMenus = ({ orgId, team, projects, onNewProject, onNewTask }: TeamAssignMenusProps) => {
+const TeamAssignMenus = ({ orgId, team, projects, onAssignProject, onNewProject, onNewTask }: TeamAssignMenusProps) => {
   const { t } = useT('org');
   const [projectQuery, setProjectQuery] = useState('');
   const [taskQuery, setTaskQuery] = useState('');
   const { data: tasks = [], isLoading: loadingTasks } = useTeamTasks(orgId, undefined, { background: true });
-  const updateProject = useUpdateTeamProject(orgId);
   const updateTask = useUpdateTeamTask(orgId);
+  const { user } = useAuth();
+  const { can } = useMyOrgPermissions(orgId);
+  const { isLeadOf } = useProjectAccess(orgId, user?.id);
+  /** Miroir de `team_projects_update` (mig. 190) : ne proposer que ce que la base acceptera. */
+  const canEditProject = (p: TeamProject) => can['project.edit'] || (!!user && p.ownerId === user.id) || isLeadOf(p);
 
   const open = projects.filter((p) => !p.archivedAt);
   const own = open.filter((p) => p.teamId === team.id);
   const ownIds = new Set(own.map((p) => p.id));
-  const otherProjects = open.filter((p) => p.teamId !== team.id && matches(p.name, projectQuery));
+  const otherProjects = open.filter((p) => p.teamId !== team.id && canEditProject(p) && matches(p.name, projectQuery));
   const otherTasks = tasks.filter((x) => !x.completed && !ownIds.has(x.projectId) && matches(x.name, taskQuery));
 
-  const assignProject = (p: TeamProject) => {
-    const previous = p.teamId ?? null;
-    updateProject.mutate({ projectId: p.id, input: { teamId: team.id } }, {
-      onSuccess: () => showUndoToast(t('team.menu.projectAssigned', { team: team.name }), () =>
-        updateProject.mutate({ projectId: p.id, input: { teamId: previous } })),
-    });
-  };
   const moveTask = (taskId: string, fromProjectId: string, to: TeamProject) =>
     updateTask.mutate({ taskId, input: { projectId: to.id } }, {
       onSuccess: () => showUndoToast(t('team.menu.taskAssigned', { project: to.name }), () =>
@@ -105,7 +137,7 @@ const TeamAssignMenus = ({ orgId, team, projects, onNewProject, onNewTask }: Tea
               <SearchBox value={projectQuery} onChange={setProjectQuery} placeholder={t('team.menu.searchProject')} />
               {otherProjects.length === 0 && empty(t('team.menu.noProjectToAssign'))}
               {otherProjects.slice(0, LIST_LIMIT).map((p) => (
-                <DropdownMenuItem key={p.id} onClick={() => assignProject(p)}>
+                <DropdownMenuItem key={p.id} onClick={() => onAssignProject(p)}>
                   <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: projectColorHex(p.color) }} aria-hidden="true" />
                   <span className={itemClass}>{p.name}</span>
                 </DropdownMenuItem>
