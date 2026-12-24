@@ -6,7 +6,7 @@ Règles transversales : [`../CLAUDE.md`](../CLAUDE.md). Droits : [`../organizati
 ## Une seule table (mig. `148`)
 
 - ✅ `team_categories` (rattachement par FK) est la table unique ; `team_okrs.category_id` remplace la colonne texte `team_okrs.category`.
-- 🔴 `org_okr_categories` et le module client `org-okr-categories` n'existent plus : tout code, page ou commentaire qui les nomme décrit un état mort.
+- ⚠️ `org_okr_categories` et le module client `org-okr-categories` n'existent plus : tout code, page ou commentaire qui les nomme décrit un état mort.
 - ❌ Un rattachement par nom : un renommage orphelinerait silencieusement les OKR qui la citent.
 
 ## Arbre

@@ -73,9 +73,10 @@ Sans variables `VITE_SUPABASE_*`, l'application tourne en démo sur `localStorag
 pour la plupart des changements d'interface. Le lancement contre un Supabase local est décrit dans
 [`README.md`](./README.md#lancer-contre-un-supabase-local).
 
-Les hooks de `.githooks/` font deux choses : `pre-commit` refuse l'indexation d'un fichier qui n'a
+Les hooks de `.githooks/` font trois choses : `pre-commit` refuse l'indexation d'un fichier qui n'a
 rien à faire dans un dépôt public (documents, exports, `.env`, dossier privé), `pre-push` refuse une
-poussée sur `main` tant que le dernier `CI noyau` de `main` est rouge.
+poussée sur `main` tant que le dernier `CI noyau` de `main` est rouge ou en cours, et `commit-msg`
+refuse un message public qui annonce un correctif de sécurité ou de base encore à appliquer.
 
 ## Les conventions du dépôt
 
@@ -93,8 +94,8 @@ poussée sur `main` tant que le dernier `CI noyau` de `main` est rouge.
   toucher `supabase/`, un repository ou la facturation, lire [`docs/SECURITY.md`](./docs/SECURITY.md).
 - **Les tests vivent à côté du code** : `monmodule.ts` a son `monmodule.test.ts`. Un correctif de bug
   arrive avec le test qui l'aurait attrapé, vu rouge avant le correctif.
-- **Les textes de l'interface passent par l'i18n maison** (`useT`, catalogues `src/locales/{fr,en}/*.json`),
-  jamais en dur, et chaque clé existe en français **et** en anglais (`npm run i18n:check`).
+- **Les textes de l'interface passent par l'i18n maison** (`useT`, catalogues `src/locales/{fr,en,hr}/*.json`),
+  jamais en dur, et chaque clé existe dans les trois langues (`npm run i18n:check`).
 - **Pas de tiret cadratin** (le caractère long, « em dash ») dans un texte livré, en français comme en
   anglais : ni dans l'interface, ni dans les catalogues, ni dans les docs. Utilisez une virgule, deux
   points ou un point.
@@ -109,12 +110,10 @@ Le détail par dossier est dans les `CLAUDE.md` (par exemple [`src/modules/CLAUD
 ## Avant de pousser
 
 ```bash
-npm run lint           # 0 erreur
-npm run typecheck      # 0 erreur
-npm run test:changed   # les tests liés à votre diff
+npm run verif:rapide   # lint du diff, tests liés, gardes d'interface
 ```
 
-Évitez de lancer toute la suite et les tests E2E en local : ils sont longs et la CI les joue.
+Le lint complet, `tsc -b`, toute la suite, le build et les tests E2E sont longs : la CI les joue.
 Détail : [`docs/TESTING.md`](./docs/TESTING.md).
 
 Les migrations SQL (`supabase/migration/`) ont leur propre règle : numérotées, appliquées à la main,

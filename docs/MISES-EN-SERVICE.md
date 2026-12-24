@@ -102,7 +102,7 @@ DELETE FROM auth.mfa_factors WHERE user_id = '<uid>';
 - 🔴 Bascule job par job : un job entre dans `JOBS_BASCULES` et perd son `schedule:` GitHub dans le même commit, après son premier `ok` dans `cron_runs`. `src/edge-cron-lease.guard.test.ts` refuse l'un sans l'autre.
 - ❌ `renewal-notice` et `seat-alert` partagent un déclencheur : ils basculent ensemble.
 - ✅ Deux ordonnanceurs ensemble sont sûrs (bail) ; un trou ne l'est pas.
-- ⚠️ La sonde pg_cron ne voit pas une panne de la base elle-même (seul `absent` la dit), : `uptime.yml` (secours, regard extérieur) garde son `schedule:` pour ce cas, l'alerte courante partant de la base (mig. `261`).
+- ⚠️ La sonde pg_cron ne voit pas une panne de la base elle-même (seul `absent` la dit) : `uptime.yml` (secours, regard extérieur) garde son `schedule:` pour ce cas, l'alerte courante partant de la base (mig. `261`).
 - Preuves rejouées par `e2e/rls/cron-journal.test.ts` sur pile réelle.
 
 Mise en place sur un projet neuf (gestes d'Axel), chaque étape vérifiée avant la suivante :

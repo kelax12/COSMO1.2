@@ -32,8 +32,8 @@ Cible : WCAG 2.1 AA (EAA, applicable depuis le 28 juin 2025). Notes /100 cessée
 
 ## Contraste et thèmes
 
-- ✅ Le token `--color-text-muted` porte dates, méta et labels de toute l'application : il est conforme dans les quatre thèmes (clair, dark, gris, noir). Un défaut de contraste est d'abord un défaut de token.
-- ✅ Le bouton principal (`--color-accent-solid`) : thème `gris` `#2f75d5`, `sombre` `#3472d8` (assombri au minimum nécessaire, chaque thème garde sa teinte), `clair` et `noir` déjà conformes. Options écartées : aligner sur le bleu du thème clair (jugé terne sur graphite) ; foncer le TEXTE du bouton (le bouton se lit désactivé).
+- ✅ Le token `--color-text-muted` porte dates, méta et labels de toute l'application : il est conforme dans les quatre thèmes (`light`, `dark`, `gris`, `noir`), y compris les deux qui ne sont plus proposés. Un défaut de contraste est d'abord un défaut de token.
+- ✅ Le bouton principal (`--color-accent-solid`) : thème `gris` `#1f6feb` (bleu COSMO), `dark` `#3472d8`, blanc dessus à plus de 4,5:1 (❌ les éclaircir sans remesurer), `clair` et `noir` déjà conformes. Options écartées : aligner sur le bleu du thème clair (jugé terne sur graphite) ; foncer le TEXTE du bouton (le bouton se lit désactivé).
 - ✅ `--color-error` = `red-600` (4,83:1), pas un arbitrage de marque.
 
 ### C-23 · pourquoi le bleu du thème clair reste à 4,31:1

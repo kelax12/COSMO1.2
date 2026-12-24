@@ -8,7 +8,7 @@ Règles transversales : [`../CLAUDE.md`](../CLAUDE.md).
 `/entreprise/<section>` (`tasks`, `projects`, `okr`, `teams`, `members`, `reports`, `settings`, `billing`, `stats`, `pyramid`) ; l'Aperçu reste `/entreprise`. Desktop : `OrgSidebar`, rendue par `Layout` À LA PLACE de la barre perso (232 px, 64 repliée, choix mémorisé, touche « [ ») ; mobile : `OrgSectionSwitcher` + feuille. Mêmes entrées, même ordre : `useOrgNavItems`. Droits et quota : `useOrgAccess`, partagé par la barre et la page. Sections : `org-sections.ts` ; liens : `deep-link.helpers.ts` (`buildOrgLink`).
 
 - ✅ « Équipes » = une entrée, deux vues (`OrgTeamsViews`) : `teams` et `members` (Personnes). `navEntryOf` dit l'entrée allumée.
-- 🔴 UNE pastille dans la navigation, sur Aperçu : `useApercuDecisions(...).count` (`apercu-decisions.hooks.ts`), mêmes helpers et mêmes clés de cache que « En attente de moi ». ❌ Un second calcul, ou une pastille ailleurs. Ouvrir la cloche ne lit pas les mentions (`markOrgNotificationsRead`) : elle ne doit pas faire baisser ce nombre.
+- ✅ UNE pastille dans la navigation, sur Aperçu : `useApercuDecisions(...).count` (`apercu-decisions.hooks.ts`), mêmes helpers et mêmes clés de cache que « En attente de moi ». ❌ Un second calcul, ou une pastille ailleurs. Ouvrir la cloche ne lit pas les mentions (`markOrgNotificationsRead`) : elle ne doit pas faire baisser ce nombre.
 - ✅ Revue de la semaine : page `/entreprise/review` (`components/organization/WeeklyReviewPage`), administrateur seul, ouverte depuis « À décider » (et Statistiques). ❌ Une entrée de navigation. Brouillon en `localStorage`, compte rendu dans `org_weekly_reviews.note` (2 000 caractères) sans nommer les personnes en tension, envoyé à personne.
 - ✅ « Créer » de l'en-tête (`OrgCreateMenu`) rouvre les fenêtres des écrans selon `creatableKinds`. ❌ Un formulaire propre à l'en-tête. Sur l'Aperçu seulement, en plein : ailleurs, chaque page a son bouton de création. ❌ Une barre de recherche dans l'en-tête : `Ctrl K`, et la feuille des sections sur téléphone.
 - ✅ Mobile : la pastille de l'onglet « Entreprise » lit ce même `count` (`OrgTabBadge`, chargé à la demande). ❌ Le nombre de la boîte sur l'avatar de la barre entreprise. ❌ Une santé écrite sans qu'elle soit déclarée (revue : `riskLine`). ❌ Une définition qui s'ouvre toute seule (`RoleTerm`).
@@ -99,4 +99,4 @@ Règles complètes : [`docs/PERFORMANCE.md`](../../../docs/PERFORMANCE.md) § «
 
 - ❌ Personnes : tout sauf `MemberPickList`. Création d'équipe ou de projet : tout sauf `org-create.context`.
 - ❌ `window.confirm` : `OrgConfirmDialog` (garde `org-confirm.guard`).
-- 🔴 `orgAdmin` : tout chargeur d'un écran qui s'en sert le déclare.
+- ⚠️ `orgAdmin` : tout chargeur d'un écran qui s'en sert le déclare.

@@ -20,7 +20,7 @@ Après le header, `landing/LandingGateway` aiguille vers l'un des deux :
 
 ## Header
 
-- 🔴 Le header est rendu par `LandingPage`, pas par les parcours. Sommaire perso dans la rangée dès `lg` ; sommaire entreprise en capsule dessous, calée sur `--landing-header-h` (`ResizeObserver`).
+- ✅ Le header est rendu par `LandingPage`, pas par les parcours. Sommaire perso dans la rangée dès `lg` ; sommaire entreprise en capsule dessous, calée sur `--landing-header-h` (`ResizeObserver`).
 - ❌ Un `top-[…]` en dur sous le header. ❌ Une hauteur variable sur le header collant (il est dans le flux : la page saute au scroll). La rangée mobile du sélecteur est hors du header pour cela.
 - ⚠️ Pastille active du sommaire : `left`/`width` mesurés par `offsetLeft` depuis le `<ul>` ; un `<li>` en `relative` ramène `offsetLeft` à 0.
 - ⚠️ `use-active-anchor.ts` tourne sur `requestAnimationFrame`, absent d'un panneau de navigateur masqué : mesurer en Playwright headless.
@@ -28,26 +28,26 @@ Après le header, `landing/LandingGateway` aiguille vers l'un des deux :
 ## DA perso : blanc, mouvement par le trait
 
 - 🔴 Le parcours perso ne dépend plus de `--color-accent-solid` (il suit le thème du visiteur : `#F0F0F0` en `noir`, bouton blanc sur page blanche). Surfaces en `blue-600` / `blue-700` ; texte d'accent en `-600` ou plus foncé (un `-400` échoue 3:1 sur blanc, `landing/data.ts`).
-- 🔴 `LandingSkeleton` (`App.tsx`, route `/`) est CLAIR : il est peint avant le chunk de la page.
-- 🔴 Le mouvement se fait par le TRAIT, jamais par la lumière : traces d'encre (`.hero-trace-h/v`), noeuds (`.hero-node`), filet (`.hero-dock-settle`), deux filets (`.cta-rule`). Les quatre aurores sont FIXES. Un flou coûte à chaque frame, vu ou non.
+- ⚠️ `LandingSkeleton` (`App.tsx`, route `/`) est CLAIR : il est peint avant le chunk de la page.
+- ✅ Le mouvement se fait par le TRAIT, jamais par la lumière : traces d'encre (`.hero-trace-h/v`), noeuds (`.hero-node`), filet (`.hero-dock-settle`), deux filets (`.cta-rule`). Les quatre aurores sont FIXES. Un flou coûte à chaque frame, vu ou non.
 - ❌ Un `filter: blur()` animé. Version « lumière » : [`docs/archive/LANDING-MOTION-DA-SOMBRE-2026-09-22.md`](../../../docs/archive/LANDING-MOTION-DA-SOMBRE-2026-09-22.md).
 - ⚠️ Un filet animé en `scaleX` ne se centre pas par `-translate-x-1/2` (GSAP fige des pixels) : `inset-x-0 mx-auto`.
 - ⚠️ Une opacité Tailwind n'existe qu'en multiples de 5 : `via-slate-900/16` ne produit AUCUN stop, sans erreur. Relire le `background-image` calculé.
-- 🔴 La couche de fond du hero perso est en `z-0`, JAMAIS `-z-10` : un descendant en z négatif est peint avant le fond du `<div>` racine et disparaît, rasterisé pour rien. Alphas des aurores calés pour du blanc.
+- ⚠️ La couche de fond du hero perso est en `z-0`, JAMAIS `-z-10` : un descendant en z négatif est peint avant le fond du `<div>` racine et disparaît, rasterisé pour rien. Alphas des aurores calés pour du blanc.
 - ⚠️ Un effet de fond ne se vérifie pas en relisant sa couleur : forcer un traceur en rouge par règle CSS `!important` (React réécrit `style` à chaque rendu).
-- 🔴 L'entrée du hero perso est en CSS (`src/index.css`, « Hero de la landing », keyframes pilotées par `--d` / `--tx`) : indépendante de GSAP, du chunk de page et des fontes. Chaque règle n'a qu'un `from` : l'état final est l'état par défaut. La route `/` a son squelette, jamais le `PageLoader` générique.
+- ✅ L'entrée du hero perso est en CSS (`src/index.css`, « Hero de la landing », keyframes pilotées par `--d` / `--tx`) : indépendante de GSAP, du chunk de page et des fontes. Chaque règle n'a qu'un `from` : l'état final est l'état par défaut. La route `/` a son squelette, jamais le `PageLoader` générique.
 - ❌ `SplitText` sur le H1 perso : le titre est révélé ligne par ligne, gradient et transform portés par le MÊME élément (`bg-clip-text` ne survit pas aux transforms des enfants).
 
 ## Vitrines (`FeaturesSection`, `/guide`)
 
-- 🔴 Vitrines en CLAIR sous `<ShowcaseTheme theme="light">` (`src/components/showcase/`). ⚠️ Le SOMBRE reste le défaut (`/guide` monte les vitrines sans fournisseur) : le JSX garde ses classes sombres, `showcase-light.css` les re-teint sous `[data-sc-theme="light"]`, les valeurs JS lisent `useShowcasePalette()`.
+- ✅ Vitrines en CLAIR sous `<ShowcaseTheme theme="light">` (`src/components/showcase/`). ⚠️ Le SOMBRE reste le défaut (`/guide` monte les vitrines sans fournisseur) : le JSX garde ses classes sombres, `showcase-light.css` les re-teint sous `[data-sc-theme="light"]`, les valeurs JS lisent `useShowcasePalette()`.
 - ❌ Re-teindre `.text-white` globalement : l'encre à inverser porte `sc-ink`.
 - ⚠️ Une classe sombre ajoutée sans sa règle claire reste noire en silence. Cliquet : `showcase-light.guard.test.ts` (comparer par classe exacte, jamais par préfixe).
-- 🔴 `TaskTableShowcase` suit `TaskTableDesktop` / `TaskRow` (priorité **1** = la plus urgente). ❌ `layout` Framer dans une maquette mise à l'échelle. Son bouton de pause vit hors de la maquette.
+- ⚠️ `TaskTableShowcase` suit `TaskTableDesktop` / `TaskRow` (priorité **1** = la plus urgente). ❌ `layout` Framer dans une maquette mise à l'échelle. Son bouton de pause vit hors de la maquette.
 
 ## Hero entreprise
 
-- 🔴 Un seul axe, celui de la lumière : titre, CTA et pile (`HeroStack`) centrés SOUS l'origine `top-center` du faisceau. ❌ Deux colonnes sans déplacer l'origine ; le bleu n'a que deux rôles (lumière, CTA). Raisons : en-tête d'`EnterpriseHero`.
+- ✅ Un seul axe, celui de la lumière : titre, CTA et pile (`HeroStack`) centrés SOUS l'origine `top-center` du faisceau. ❌ Deux colonnes sans déplacer l'origine ; le bleu n'a que deux rôles (lumière, CTA). Raisons : en-tête d'`EnterpriseHero`.
 - 🔴 Le shader `LightRays` se règle tout seul (C-68) : il descend d'un palier tant que la frame ne tient pas ; le mouvement se retire, jamais l'image. ❌ Le rendre fixe, le remplacer par une détection de rasteriseur logiciel, relancer l'échelle à pleine résolution. Mesures : `docs/PERFORMANCE.md` § Shader du hero ENTREPRISE.
 - 🔴 La vitrine du hero s'arrête (C-69, WCAG 2.2.2, niveau A) : `HeroAppIcon` est le bouton (96 px, 44 px réels mesurés par `e2e/touch-targets.spec.ts`), trois états `auto` / `pause` / `lecture` de `showcase/rotation-state.ts` (module pur, 13 cas), suspend au survol ET au focus, ne démarre PAS sous `prefers-reduced-motion`.
 - ❌ Déplacer le mouvement d'un composant à l'autre n'annule pas le critère. ❌ `aria-hidden` sur le bouton de pause : il vit sur le cadre décoratif.

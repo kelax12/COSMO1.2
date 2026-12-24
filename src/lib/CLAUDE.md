@@ -10,7 +10,7 @@ import { toast } from '@/lib/toast';   // ✅ façade différée
 import { toast } from 'sonner';        // ❌ y compris dans une page lazy
 ```
 
-- 🔴 `sonner` ne s'importe que dans `src/lib/toast.ts`, en `import()` dynamique. Un seul import statique dans une page lazy fait remonter le module dans le chunk d'entrée et le chemin critique ne maigrit pas (même avec `manualChunks`, Vite le `modulepreload`e). Garde : `src/lib/toast.guard.test.ts`.
+- ❌ `sonner` ne s'importe que dans `src/lib/toast.ts`, en `import()` dynamique. Un seul import statique dans une page lazy fait remonter le module dans le chunk d'entrée et le chemin critique ne maigrit pas (même avec `manualChunks`, Vite le `modulepreload`e). Garde : `src/lib/toast.guard.test.ts`.
 - ❌ `toast` depuis un repository ou depuis `normalizeApiError`.
 - ✅ La façade garde la surface de sonner (`.success` `.error` `.info` `.warning` `.message` `.loading` `.custom` `.dismiss`) mais ne rend aucun identifiant ; `toast.custom` reçoit le sien dans son rendu.
 - ⚠️ Le `<Toaster>` d'`App.tsx` est en `lazy()` derrière son PROPRE `<Suspense fallback={null}>` : suspendre sur la frontière des routes cacherait la page.
@@ -29,7 +29,7 @@ deadlineLocalDate(task.deadline)            // ✅ Date locale à midi, pour for
 isDueToday(...) / isOverdue(...)            // ✅ comparaisons de jours
 ```
 
-- 🔴 Base : `tasks.due_date date` (mig. `251`) a remplacé `tasks.deadline timestamptz`, retirée par la `253` (en production). Le repository, la démo et le CLI ne lisent et n'écrivent que `due_date` (règles : `src/modules/tasks/CLAUDE.md`).
+- ✅ Base : `tasks.due_date date` (mig. `251`) a remplacé `tasks.deadline timestamptz`, retirée par la `253` (en production). Le repository, la démo et le CLI ne lisent et n'écrivent que `due_date` (règles : `src/modules/tasks/CLAUDE.md`).
 - 🔴 Ancien instant → jour : `dayKeyFromStoredDeadline` (front, CLI) et `public.echeance_jour` (SQL) sont miroirs. Instant au quart d'heure près = minuit écrit dans le fuseau de son auteur, jour de l'instant + 13 h en UTC (exact de UTC-10 à UTC+13) ; autre instant : jour à Paris. Aucun fuseau n'est stocké par compte.
 - ⚠️ `toggle_task_complete_v2` garde sa signature : le front envoie minuit UTC du jour (`nextOccurrenceInstant`), la RPC écrit `due_date = echeance_jour(...)`.
 - ❌ Comparer des INSTANTS pour décider « en retard » : on compare des jours. Invisible depuis la métropole : ne pas conclure de l'avoir vu marcher.

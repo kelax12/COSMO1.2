@@ -5,7 +5,7 @@ Règles transversales : [`../CLAUDE.md`](../CLAUDE.md) ; droits : [`../organizat
 
 ## Où est quoi
 
-La classe `SupabaseTeamProjectsRepository` délègue en une ligne par méthode (plafond de 600 lignes par fichier, `src/architecture.guard.test.ts`).
+La classe `SupabaseTeamProjectsRepository` délègue en une ligne par méthode (taille de fichier : [`docs/ARCHITECTURE.md`](../../../docs/ARCHITECTURE.md) § 3).
 
 | Sujet | Supabase | Démo | Mig. |
 |---|---|---|---|

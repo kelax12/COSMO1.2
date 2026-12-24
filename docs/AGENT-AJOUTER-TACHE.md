@@ -5,13 +5,13 @@
 ## Commande (forme JSON, à préférer)
 
 ```bash
-npm run cosmo -- tasks add --input '{"name":"Nom de la tache","description":"Contexte detaille, multi-mots.","category":"SEO","priority":4}'
+npm run cosmo -- tasks add --input '{"name":"Nom de la tache","description":"Contexte detaille, multi-mots.","category":"SEO","priority":2}'
 ```
 
 Forme à drapeaux : chaque valeur avec espaces entre guillemets.
 
 ```bash
-npm run cosmo -- tasks add "Nom de la tache" --description "Contexte detaille" --category SEO --priority 4
+npm run cosmo -- tasks add "Nom de la tache" --description "Contexte detaille" --category SEO --priority 2
 ```
 
 Seul le nom est obligatoire.
@@ -19,7 +19,7 @@ Seul le nom est obligatoire.
 | Option | Défaut si omise |
 |---|---|
 | `--category <nom ou UUID>` | première catégorie par ordre alphabétique |
-| `--priority <1-5>` | `3` (1 = très basse, 5 = critique) |
+| `--priority <1-5>` | `3` (1 = très haute, 5 = très basse) |
 | `--deadline <YYYY-MM-DD>` | aujourd'hui (`""` = pas d'échéance) |
 | `--time <minutes>` | `30` |
 | `--description <texte>` | vide (le champ « commentaire » de la tâche dans l'app) |
@@ -49,7 +49,7 @@ Seul le nom est obligatoire.
 
 ```bash
 npm run cosmo -- tasks list
-npm run cosmo -- tasks update <id> --priority 5
+npm run cosmo -- tasks update <id> --priority 1
 npm run cosmo -- tasks done <id>
 npm run cosmo -- tasks reopen <id>
 npm run cosmo -- tasks delete <id> --confirm

@@ -1,6 +1,6 @@
 # Cosmo
 
-> Cosmo (aussi appelé « Cosmo App », « The Cosmo App » ou « thecosmo », site officiel : thecosmo.app) est une application web de productivité gratuite, en français, qui centralise quatre piliers dans un seul écosystème : gestion de tâches, suivi d'habitudes, agenda avec time-blocking et objectifs OKR (Objectives & Key Results). Un mode démo complet est accessible sans inscription. À ne pas confondre avec les applications mobiles homonymes : le seul site officiel est thecosmo.app.
+> Cosmo (aussi appelé « Cosmo App », « The Cosmo App » ou « thecosmo », site officiel : thecosmo.app) est une application web de productivité gratuite, en français, anglais et croate, qui centralise quatre piliers dans un seul écosystème : gestion de tâches, suivi d'habitudes, agenda avec time-blocking et objectifs OKR (Objectives & Key Results). Un mode démo complet est accessible sans inscription. À ne pas confondre avec les applications mobiles homonymes : le seul site officiel est thecosmo.app.
 
 Cosmo se différencie de Notion (espace de notes flexible mais sans structure de productivité native) et de Todoist (gestionnaire de tâches sans habitudes, OKR ni time-blocking) en connectant les quatre piliers dans une seule application.
 
@@ -11,20 +11,22 @@ Cosmo se différencie de Notion (espace de notes flexible mais sans structure de
 - Agenda : time-blocking par glisser-déposer, vues jour/semaine/mois
 - OKR : méthode Objectives & Key Results (Google, Intel, Netflix), progression calculée automatiquement
 - Statistiques multi-modules : temps investi sur tâches, habitudes, agenda et OKR
-- Collaboration : partage de tâches en équipe avec rôles Lecteur/Éditeur
+- Collaboration : partage de tâches entre amis avec rôles Lecteur/Éditeur, gratuit
+- Mode entreprise : organisation, équipes, projets, OKR d'équipe et permissions par membre, gratuit jusqu'à 5 membres
 - Mode démo instantané : application complète pré-remplie (100 tâches, 100 habitudes, 150 événements, 8 OKR), sans compte ni email
 - Mobile-first : fonctionne dans tout navigateur iOS/Android, mode sombre/clair
 
 ## Pages
 
-- [Accueil](https://thecosmo.app/) : présentation, fonctionnalités, FAQ (10 questions)
+- [Accueil](https://thecosmo.app/) : présentation, fonctionnalités, FAQ
+- [Mode entreprise](https://thecosmo.app/entreprise-presentation) : présentation et tarifs par paliers
 - [Guide d'utilisation](https://thecosmo.app/guide) : prise en main, tâches, habitudes, agenda, OKR, statistiques
 - [Inscription gratuite](https://thecosmo.app/signup)
 
 ## Infos
 
-- Langue : français (fr-FR)
-- Prix : gratuit (fonctionnalités principales sans limite)
+- Langues : français, anglais (https://thecosmo.app/en), croate (https://thecosmo.app/hr)
+- Prix : gratuit pour un usage personnel ; mode entreprise gratuit jusqu'à 5 membres, puis payant par paliers
 - Plateforme : web (aucun téléchargement)
 - Données : stockées sur Supabase avec Row Level Security ; en mode démo, données locales au navigateur
 

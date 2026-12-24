@@ -24,9 +24,8 @@
 - ❌ Jamais écrire l'état de tête ici : le lire à la sortie de `check:migration-coverage`.
 - ⚠️ Plusieurs sessions écrivent des migrations : relire le ledger ET `ls supabase/migration` avant de choisir un numéro.
 - Exceptions permanentes : `164`, `181`, `190`-`195`, `197`-`199` en base sans ligne au ledger (décision d'Axel) ; `196` retirée par la `200`. ❌ Jamais réappliquer la `164` (elle retire la branche « membre du projet » de la `190`).
-- ⚠️ `206` (suppression des jalons) s'applique APRÈS le front qui ne les lit plus.
-- ⚠️ `supabase/migration-differee/` : migration écrite, hors de toute base rejouée, à appliquer plus tard (aucune à ce jour ; `253` et `256` y ont attendu leur application). Le jour de l'application, la déplacer ici dans le commit qui consigne la relecture au catalogue.
-- ⚠️ `254` (jours prévus des habitudes) change le type de retour de `get_my_habits` et `toggle_habit_completion_v2` : la `248` ne se rejoue plus par-dessus (preuve 248 dépassée, texte seul vérifié). À appliquer AVANT le front qui écrit `scheduled_days`.
+- ⚠️ `supabase/migration-differee/` : migrations écrites, relues, PAS en production et hors de toute base rejouée. `ls` du dossier dit lesquelles, ❌ jamais une liste recopiée ici ; le front doit marcher sans elles. À l'application, déplacer le fichier dans `supabase/migration/` dans le commit qui consigne la relecture au catalogue, et chercher son numéro dans les docs (`git grep "NNN" -- '*.md'`) pour retirer les « non appliquée ». Edge Functions en attente : `supabase/functions-differees/`.
+- ⚠️ La `248` ne se rejoue pas par-dessus la `254` (type de retour de `get_my_habits` et `toggle_habit_completion_v2` changé) : preuve 248 dépassée, texte seul vérifié.
 - Les migrations `000_` formalisent l'existant de prod : no-op en production, elles alignent le dépôt sur la prod, jamais l'inverse.
 
 ## `npm run check:migration-coverage` (`C-79`)

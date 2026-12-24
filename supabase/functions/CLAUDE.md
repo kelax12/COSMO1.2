@@ -11,7 +11,7 @@
 - ⚠️ Déployer depuis la racine du dépôt, sur `main` : un arbre non commité se voit dans la garde.
 - ❌ Jamais se fier à une copie laissée sur le disque (`.deploy-tmp/` et consorts) : elle périme en silence.
 - 🔴 Un module `_shared/` modifié fait dériver TOUTES les fonctions qui l'importent. Avant de déployer : `grep -l "_shared/<module>" supabase/functions/*/index.ts`.
-- ✅ Déployer sans Docker : `supabase functions deploy <slug> --use-api`, depuis la racine.
+- ✅ Voie normale : `edge-deploy.yml`, après un `CI noyau` vert. Secours à la main, sans Docker : `supabase functions deploy <slug> --use-api`, depuis la racine.
 
 ## `npm run check:edge` et `check:edge-smoke`
 

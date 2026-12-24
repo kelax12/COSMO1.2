@@ -12,7 +12,7 @@ Règles transversales : [`CLAUDE.md`](../CLAUDE.md).
 - ❌ Lire un échec e2e local comme « la CI est rouge de toute façon » : des échecs ont été des défauts produit mesurés (cibles tactiles sous 44 px, WCAG 2.5.5 / 2.5.8).
 - ❌ Laisser traîner une sonde jetable non suivie par git : elle fausse tout recomptage local.
 - ⚠️ `supabase-stub` (port 3210) joue un parcours hors mode démo : `load` n'y arrive jamais (Realtime), attendre un sélecteur.
-- 🔴 Une alerte que personne n'ouvre est une archive : l'issue `ci-red` se lit.
+- ⚠️ Une alerte que personne n'ouvre est une archive : l'issue `ci-red` se lit.
 
 ## Références visuelles
 

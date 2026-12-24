@@ -115,7 +115,7 @@ Base de données (pas de rollback automatique) :
 
 1. Symptôme en prod : Sentry, filtré par `environment` et `release` ([`OBSERVABILITE.md`](./OBSERVABILITE.md)).
 2. Régression récente : rollback front immédiat (§ 3), enquête à froid.
-3. Erreurs base / RLS : `get_logs` et `get_advisors`.
+3. Erreurs base / RLS : `query_logs` et `get_advisors` (connecteur Supabase, lecture seule).
 4. Webhook Stripe : table `processed_stripe_events` et journaux de `stripe-webhook`.
 5. Fuite de secret : [`SECRETS-ET-COFFRE.md`](./SECRETS-ET-COFFRE.md#rotation-des-secrets).
 

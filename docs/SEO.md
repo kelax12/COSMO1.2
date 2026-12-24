@@ -58,7 +58,7 @@ Le HTML servi aux moteurs sort de `prerender/` (TypeScript), lancé par `npm run
 `public/screenshots/entreprise/*.webp` sont de vraies captures de l'espace entreprise en mode démo (`landing/entreprise/AppShot`, prérendu de `/entreprise-presentation`). ⚠️ Une capture périmée ment sur le produit : reprendre dès que l'UI entreprise change.
 
 1. Serveur de dev en mode démo forcé (`dev-landing-shots` dans `.claude/launch.json`, variables Supabase vides), puis `SHOTS_BASE=http://localhost:5521 node scripts/capture-entreprise-shots.mjs`.
-2. Le script pose `theme = 'noir'` avant la démo, neutralise ce qui ne s'affiche qu'une fois (glossaire, carte « Gardez votre organisation », bandeau démo) et replie la barre latérale.
+2. Le script pose `theme = 'gris'` avant la démo, neutralise ce qui ne s'affiche qu'une fois (glossaire, carte « Gardez votre organisation », bandeau démo) et replie la barre latérale.
 3. Viewport 1280 de large (au-delà, l'UI devient illisible réduite), cadrage 16/10 : colonne principale et panneau de navigation de droite.
 4. WebP 1600 px ré-encodés par le canvas de Chromium ; l'ensemble tient sous 1 Mo.
 5. Mettre à jour les `alt` (`enterprise.shot.*Alt` du catalogue `landing`, et les `<img>` de `prerender/content/entreprise.ts`) si le contenu des écrans change.
@@ -82,7 +82,7 @@ Le HTML servi aux moteurs sort de `prerender/` (TypeScript), lancé par `npm run
 `INDEXABLE_LOCALES` (`src/i18n/seo-urls.mjs`) liste les locales indexables ; `SUPPORTED_LOCALES` (`src/i18n/locale.ts`) celles qui sont servies. `es` est déclarée dans `ALL_LOCALES` et `route-slugs.json` mais non servie : c'est le mécanisme prévu.
 
 - ✅ `vercel.json` pose `noindex` sur les locales non indexables (règles racine `/(xx)` ET sous-arbre `/(xx)/(.*)`), sur `/en/(terms|legal-notice|privacy-policy)` (le français fait foi contractuellement), les invitations et les pages de mot de passe. `npm run i18n:check` exige la règle racine ET la règle sous-arbre.
-- ✅ Chaque page prérendue porte `hreflang` réciproques (`fr-FR`, `en-US`, `x-default`) dans le `<head>` et le sitemap, vers un fichier qui existe ; `canonical`, `lang` et `og:locale` suivent la locale.
+- ✅ Chaque page prérendue porte `hreflang` réciproques (`HREFLANG` de `src/i18n/seo-urls.mjs` : la langue seule, plus `x-default`) dans le `<head>` et le sitemap, vers un fichier qui existe ; `canonical`, `lang` et `og:locale` suivent la locale.
 
 Ouvrir une langue à l'indexation, dans cet ordre :
 

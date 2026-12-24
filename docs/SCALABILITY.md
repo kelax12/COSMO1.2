@@ -29,9 +29,9 @@ Notes /100 cessées (ADR 0012). Mesures, récits et tableaux : [`archive/SCALABI
 ## 4. Payload des `getAll()` : ne PAS trimmer
 
 - ✅ `tasks` est trimmé : `TASK_LIST_COLUMNS` est la source unique des colonnes de liste (aussi pour `get_my_tasks`) ; `getById` garde `select('*')` pour la modale.
-- ❌ Trimmer `events`, `habits`, `okrs`, `friends`, `categories` (restent en `select('*')`) : le gain mesuré est négligeable (`events.description` ≈ 6 % du poids de la table ; pour `habits` et `okrs` le gros du poids est `completions` et `key_results`, indispensables à l'affichage) et le prérequis (un `getById` par modale) coûte un refactor par module, avec un risque réel de vider des champs. Décision, pas un report.
-- ✅ Le vrai point de rupture de payload est `habits.completions` (une entrée par jour et par habitude, sans borne) : corrigé par `get_my_habits(p_days)` (mig. 119), la RPC déplace le CALCUL (série, total, première complétion, serveur, historique entier) → [`src/modules/habits/CLAUDE.md`](../src/modules/habits/CLAUDE.md). Toute nouvelle dérivation de `completions` pose la question : « a-t-elle besoin de plus que la fenêtre ? ».
-- ⚠️ `toggle_habit_completion` renvoie encore la ligne entière à chaque coche (résultat jeté, `onSuccess` invalide et refetch) : coût borné, à traiter seulement si le clic devient un point chaud mesuré.
+- ❌ Trimmer `events`, `okrs`, `friends`, `categories` (restent en `select('*')`) : le gain mesuré est négligeable (`events.description` ≈ 6 % du poids de la table ; pour `okrs` le gros du poids est `key_results`, indispensable à l'affichage) et le prérequis (un `getById` par modale) coûte un refactor par module, avec un risque réel de vider des champs. Décision, pas un report.
+- ✅ L'historique des habitudes (un jour par ligne dans `habit_completions`, sans borne) ne se lit que par `get_my_habits(p_days)` : la RPC rend la fenêtre et calcule série, total et première complétion sur l'historique entier → [`src/modules/habits/CLAUDE.md`](../src/modules/habits/CLAUDE.md). Toute nouvelle dérivation de `completions` pose la question : « a-t-elle besoin de plus que la fenêtre ? ».
+- ✅ `toggle_habit_completion_v2` ne rend que la fenêtre demandée (`p_days`), jamais l'historique entier.
 
 ## 5. Pagination UI
 

@@ -14,8 +14,8 @@ Format MADR léger : **Statut**, **Date**, **Contexte**, **Décision**, **Consé
   remplace, et on passe l'ancien en statut « remplacée par 00NN ». Un ADR corrigé en silence ne dit
   plus ce qui était vrai à sa date.
 - Statuts : `proposée`, `acceptée`, `remplacée par 00NN`, `abandonnée`.
-- Numérotation à quatre chiffres, nom de fichier `NNNN-sujet-en-minuscules.md`. Le suivant est le
-  **0023**, après avoir relu ce dossier.
+- Numérotation à quatre chiffres, nom de fichier `NNNN-sujet-en-minuscules.md`. Le suivant est celui
+  qui suit la dernière ligne de l'index, après avoir relu ce dossier.
 - ❌ Aucune liste de faiblesses ni de findings de sécurité ouverts : le dépôt est public (voir l'ADR 0008).
 
 ## Index
@@ -47,4 +47,4 @@ Format MADR léger : **Statut**, **Date**, **Contexte**, **Décision**, **Consé
 | [0023](./0023-fullcalendar-7-theme-classic-et-classes-cosmo.md) | FullCalendar 7, thème Classic et classes `cosmo-fc-*` | acceptée | 2026-12-20 |
 
 Le double backend de démonstration (`localStorage`) et sa parité avec Supabase n'ont pas encore leur
-ADR : il est en cours d'écriture dans un chantier à part.
+ADR : les règles vivent dans [`src/modules/CLAUDE.md`](../../src/modules/CLAUDE.md).

@@ -5,11 +5,11 @@
 
 ## Convention
 
-Le lecteur est un agent qui charge le fichier dans son contexte : chaque ligne coûte des tokens (ADR 0021).
+Le lecteur est un agent qui charge le fichier dans son contexte : chaque ligne coûte des tokens (ADR 0021), et il applique ce qui est écrit à la lettre.
 
 1. 🔴 Un fichier décrit l'état courant : ni date (sauf donnée lue par une garde : marqueur `<!-- … -->` ou `datesLues` de `docs/convention-exceptions.json`), ni historique, ni récit d'incident. Un récit va une fois dans `docs/archive/`, une décision dans `docs/adr/`.
 2. 🔴 Sous le titre, trois lignes au plus : `**Quand lire**` (chemins ou globs touchés) et `**Fait foi**` (code ou fichier source).
-3. ✅ Une règle par ligne, à l'impératif, avec ❌ ✅ 🔴 ⚠️, et son pourquoi en une proposition ou en renvoi (ADR, archive, `C-xx`, mig. `NNN`).
+3. ✅ Une règle par ligne, à l'impératif, en phrase complète, avec ❌ ✅ 🔴 ⚠️ (sens : `CLAUDE.md` en tête), et son pourquoi en une proposition ou en renvoi (ADR, archive, `C-xx`, mig. `NNN`).
 4. ✅ Chemins exacts entre accents graves, commandes copiables.
 5. ❌ Jamais un numéro de ligne d'un autre fichier : renvoyer à une ancre de section.
 6. ❌ Jamais un chiffre recopié : renvoyer à [`FAITS.md`](./FAITS.md) ou à la commande qui le mesure.
@@ -22,6 +22,16 @@ Le lecteur est un agent qui charge le fichier dans son contexte : chaque ligne c
 13. 🔴 Cliquet : `docs/convention-exceptions.json` porte la mesure des fichiers qui ne tiennent pas encore la convention. ❌ Jamais une entrée ajoutée ni une valeur relevée ; retirer ses entrées dans la livraison qui met le fichier en règle.
 14. ❌ Aucune note sur 100 (ADR 0012) : l'état de santé se lit dans [`INDICATEURS.md`](./INDICATEURS.md).
 15. ⚠️ Un doc vivant qui n'a plus rien d'ouvert part en archive. `docs/archive/**` n'est jamais l'état courant : le code fait foi contre une archive.
+
+### Écrire pour le modèle courant (Opus 5.6)
+
+- ✅ Dire la condition et le but (« en touchant X, faire Y, parce que Z ») : le modèle étend le pourquoi aux cas voisins. Un absolu sans condition s'applique partout, même où il gêne.
+- ✅ Réserver 🔴 à la perte de données, la faille, l'argent, la production. Un fichier où tout est 🔴 n'a plus de priorité, et rend le modèle trop prudent.
+- ✅ Dire quand c'est fini et ce qui est approuvé d'avance, sinon il s'arrête pour demander.
+- ❌ Deux règles qui se contredisent, même dans deux fichiers : il perd du temps à arbitrer. Corriger la moins juste, ne pas en ajouter une troisième.
+- ❌ « Réfléchis bien », « sois rigoureux », « vérifie tout », rappel de méthode générale : il le fait déjà, et le surfait si on insiste. N'écrire que ce que le code ne dit pas.
+- ❌ « Non appliqué », « à ce jour », « le jour de la mig. NNN » : un état futur ou provisoire périme en silence. Nommer la commande ou le dossier qui donne l'état.
+- ✅ Une consigne naît d'une erreur observée et se retire quand elle ne sert plus.
 
 ## Routeur · une ligne par doc vivante
 
@@ -64,4 +74,4 @@ Le lecteur est un agent qui charge le fichier dans son contexte : chaque ligne c
 | [`../README.md`](../README.md) · [`../CONTRIBUTING.md`](../CONTRIBUTING.md) · [`../SECURITY.md`](../SECURITY.md) | répondre à un humain : lancer, contribuer, signaler une faille |
 
 ⚠️ `docs/SECURITY.md` porte les règles internes ; `SECURITY.md` à la racine est la politique de divulgation publique.
-🔒 Les fichiers hors dépôt (`faille.md` et les autres) sont nommés dans `CLAUDE.md` § Hors dépôt : ❌ jamais un lien vers eux.
+🔒 Les fichiers hors dépôt (`faille.md` et les autres) sont nommés dans `CLAUDE.md` § Documentation et hors dépôt : ❌ jamais un lien vers eux.

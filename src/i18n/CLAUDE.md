@@ -1,4 +1,4 @@
-# `src/i18n/` · catalogues fr/en, slugs, locales
+# `src/i18n/` · catalogues fr, en, hr, slugs, locales
 
 **Quand lire** : en touchant `src/i18n/**`, `src/locales/**`, un `t(...)`, un `to=` localisé, une page légale. Détail : [`docs/I18N.md`](../../docs/I18N.md), [`docs/SEO.md`](../../docs/SEO.md). **Fait foi** : le code.
 Règles transversales : [`CLAUDE.md`](../../CLAUDE.md). Nombre de catalogues : [`docs/FAITS.md`](../../docs/FAITS.md).
@@ -12,7 +12,7 @@ const { t, tp } = useT('org');   // tp = pluriel ; clé plate dans le namespace
 
 - ✅ Catalogues JSON maison par namespace, `src/locales/{fr,en,hr}/*.json`, pas d'i18next. `fr` est la référence : le moteur retombe sur lui clé par clé.
 - ❌ Conclure d'un `npm run i18n:check` vert que l'anglais est traduit : il compare les clés, jamais le contenu. `i18n:identical` (cliquet 0) ferme les copies du français ; `i18n:pages` (C-99) compare le corps des pages prérendues, les pluriels et les dates.
-- 🔴 Les quatre gates ne mesurent pas la QUALITÉ : une traduction fausse mais différente les passe. Relire l'anglais est un geste humain (`M-50`).
+- ⚠️ Les gardes `i18n:*` ne mesurent pas la QUALITÉ : une traduction fausse mais différente les passe. Relire l'anglais et le croate est un geste humain (`M-50`).
 - ❌ Concaténer des fragments traduits : une clé = une phrase complète.
 - ❌ Identifier une erreur par son message : il est traduit.
 

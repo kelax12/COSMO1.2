@@ -14,7 +14,7 @@ Règles transversales : [`../CLAUDE.md`](../CLAUDE.md).
 - 🔴 `create`, `update`, `updateKeyResult` = un appel RPC (`create_okr`, `update_okr`, `advance_key_result`). ❌ Revenir à plusieurs requêtes : une coupure laisse un objectif à moitié écrit.
 - ✅ `step` (boutons ±) : écart ajouté à la valeur enregistrée. `currentValue` seul (saisie) : valeur absolue.
 - ✅ `openedKrValues` à l'édition : une valeur non retouchée garde celle de la base ; un KR ajouté ailleurs n'est pas retiré.
-- 🔴 La migration s'applique AVANT ce code : sans elle toute écriture d'OKR échoue (`PGRST202`), sans rien écrire.
+- ⚠️ Ces RPC viennent de la mig. `296`, en production : sur une base qui ne l'a pas (préprod, pile locale en retard), toute écriture d'OKR échoue en `PGRST202`, sans rien écrire.
 
 ## Progression écrite
 

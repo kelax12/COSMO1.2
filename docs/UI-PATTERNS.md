@@ -34,7 +34,7 @@ Notes /100 cessées (ADR 0012). Journal et diagnostics : [`archive/UI-PATTERNS-j
 
 ## Showcases de la landing
 
-`src/components/showcase/` : 5 desktop (`TaskTableShowcase`, `AgendaShowcase`, `OKRCardShowcase`, `HabitHeatmapShowcase`, `StatsShowcase`), 5 mobile (`MobileShowcases.tsx`), choisis par `useIsMobile()` ; ils reproduisent les composants réels. Dossier ignoré par ESLint. Règles : [`src/pages/landing/CLAUDE.md`](../src/pages/landing/CLAUDE.md).
+`src/components/showcase/` : 5 desktop (`TaskTableShowcase`, `AgendaShowcase`, `OKRCardShowcase`, `HabitHeatmapShowcase`, `StatsShowcase`), 5 mobile (`MobileShowcases.tsx`), choisis par `useIsMobile()` ; ils reproduisent les composants réels. Dossier linté (C-102), hors complexité. Règles : [`src/pages/landing/CLAUDE.md`](../src/pages/landing/CLAUDE.md).
 
 ## Onboarding et tutoriels
 
@@ -43,7 +43,7 @@ Notes /100 cessées (ADR 0012). Journal et diagnostics : [`archive/UI-PATTERNS-j
 Règles d'écriture : [`src/components/CLAUDE.md`](../src/components/CLAUDE.md) § Onboarding. Chaque parcours continue la DA de la landing d'où vient la personne, quel que soit le thème.
 
 - ✅ Perso : le planétaire (`src/components/onboarding/FirstRunSetup.tsx`, `perso/`) : COSMO comme système dont la personne est le centre, chaque module une orbite (bleu → fuchsia). Écran partagé : question à gauche, scène à droite (planétaire + aperçu, sous la forme exacte d'une carte de l'app) ; sur téléphone l'aperçu disparaît. Six écrans : présentation, tâches (cinq au plus, idées cliquables, touche N), agenda (montre la PREMIÈRE tâche posée dans un créneau, ne crée rien), habitude, objectif + résultat clé facultatif, bilan. Retour arrière sans recréation ; vrai créneau d'agenda facultatif relié à la première tâche ; durée d'habitude choisie ; cible chiffrée facultative ; bilan avec carte de statistiques et sorties concrètes ; thème de l'app suivi ; bouton « Animer » sous mouvement réduit (WCAG 2.3.3 interdit le mouvement non demandé, pas le mouvement).
-- ✅ Entreprise : `/entreprise/onboarding` = `OrgChoice` (créer | rejoindre) ; `OrgWelcomeVideo` ouvre un lecteur au premier passage dans `/entreprise` (`public/videos/onboarding-entreprise-v5.mp4`, sous-titres FR d'office hors locale fr, démarrage avec le son, repli muet + « Activer le son » si le navigateur refuse, aucun démarrage automatique sous mouvement réduit). Guide (`?guide=1`, `OrgGuideLauncher`). ❌ Recréer l'assistant en constellation (équipe, invitations, projet, cap) ou `MemberWelcome`.
+- ✅ Entreprise : `/entreprise/onboarding` = `OrgChoice` (créer | rejoindre) ; `OrgWelcomeVideo` ouvre un lecteur au premier passage dans `/entreprise`, hors démo (`public/videos/onboarding-entreprise-v5.mp4`, sous-titres FR d'office hors locale fr, démarrage avec le son, repli muet + « Activer le son » si le navigateur refuse, aucun démarrage automatique sous mouvement réduit). Guide (`?guide=1`, `OrgGuideLauncher`). ❌ Recréer l'assistant en constellation (équipe, invitations, projet, cap) ou `MemberWelcome`.
 - ✅ Chaque étape crée à sa validation (une part importante des inscrits ne revenait jamais après leur session d'inscription).
 - 🔴 La garde d'ouverture est un verrou (`latched`) : `useCreateTask` écrit la tâche dans le cache, relue à chaque rendu elle se refermait entre la 1ʳᵉ et la 2ᵉ question. Parcours : `e2e/stubbed/first-run.spec.ts`.
 - 🔴 Un id de résultat clé est un UUID : la base remplace un `kr-<horodatage>`, et l'écran ne retrouve plus son résultat clé. Témoin : l'appel `create_okr` de `first-run.spec.ts`.
@@ -52,7 +52,7 @@ Règles d'écriture : [`src/components/CLAUDE.md`](../src/components/CLAUDE.md) 
 - ✅ Mesure : mig. `213` (`get_admin_onboarding_funnel`, carte « Accueils » de la console admin) ; si la fonction manque, la carte le dit au lieu d'afficher des zéros.
 - ✅ Le sélecteur de modules n'existe plus (Agenda, Habitudes, OKR, Statistiques visibles par tous) ; `cosmo_onboarding_examples_created` reste LU, jamais écrit.
 - ✅ Debug : `localStorage.removeItem('cosmo_first_run_done')` sur un compte SANS tâche puis recharger ; `cosmo_org_welcome_seen_<org>_<user>` pour l'accueil membre. Hors démo : harnais `e2e/supabase-stub.ts` (`first-run.spec.ts`, `org-onboarding.spec.ts`).
-- ❌ `OnboardingOverlay` et tout overlay bloquant à l'entrée en démo : en démo guident les `PageTutorial` (l'accueil perso ne s'ouvre jamais en démo). Exception voulue : la vidéo d'accueil entreprise s'ouvre au premier passage sur `/entreprise` en démo (fermable en un geste, drapeau posé par la fixture e2e).
+- ❌ `OnboardingOverlay` et tout overlay bloquant à l'entrée en démo : en démo guident les `PageTutorial` (l'accueil perso ne s'ouvre jamais en démo). La vidéo d'accueil entreprise ne s'y ouvre pas seule non plus : un lien dans la barre de l'Aperçu la lance.
 
 ### `PageTutorial` (`src/components/tutorial/PageTutorial.tsx`)
 
@@ -75,9 +75,9 @@ Sur `/entreprise`, un bouton flottant (boussole) ouvre un tiroir d'actions class
 
 ## Thèmes
 
-- ✅ Trois valeurs : `light`, `dark`, `black`. Source unique : `src/lib/theme.ts` (`Theme`, `resolveInitialTheme`, `applyTheme`, `isTheme`), consommée par `src/main.tsx` et `src/hooks/useDarkMode.ts`. ❌ Redupliquer la résolution. Sur mobile, un visiteur sans `localStorage.theme` démarre en `black` ; `midnight` et `monochrome` sont migrés vers `black`.
-- ✅ `black` = palette GitHub dark (graphite + accent bleu) : fond `#24292e`, surfaces `#2b3137`, accent `#58a6ff` (texte, bordures) / `#1f6feb` (fonds pleins). Tokens dans `src/index.css → .black`, RGB (`--color-*`) et HSL (shadcn) synchronisés : ❌ les faire diverger. ❌ Le variant Tailwind `monochrome:` et la classe `.monochrome` (supprimés).
-- ✅ Bordures : `--color-border`, `--color-border-muted`, `--color-border-strong` (survol), dans les 3 thèmes. Le focus change la COULEUR vers `--color-accent` par `box-shadow` inset 1 px. ❌ `border-slate-*` / `hover:border-blue-*` en dur, `focus:border-2` (décale le contenu voisin).
+- ✅ Quatre valeurs (`Theme`) : `light`, `dark`, `gris`, `noir` ; proposées à l'écran : `VISIBLE_THEMES` seulement (`light` et `gris`), les deux autres ne valent que pour qui les a enregistrées. Source unique : `src/lib/theme.ts` (`resolveInitialTheme`, `defaultTheme`, `applyTheme`, `isTheme`), consommée par `src/main.tsx` et `src/hooks/useDarkMode.ts`. ❌ Redupliquer la résolution. Sans choix enregistré : `gris` sur mobile ; sur bureau, `gris` si le système est sombre, sinon `light`. `black`, `midnight` et `monochrome` (anciens noms) migrent vers `gris`.
+- ✅ `gris` = anthracite et accent bleu : tokens dans `src/index.css` → `.gris` (valeurs à lire là), RGB (`--color-*`) et HSL (shadcn) synchronisés : ❌ les faire diverger. `noir` = quasi-noir OLED, accent quasi blanc. Tout thème autre que `light` porte aussi la classe `dark`. ❌ Le variant Tailwind `monochrome:` et la classe `.monochrome` (supprimés).
+- ✅ Bordures : `--color-border`, `--color-border-muted`, `--color-border-strong` (survol), dans chaque thème. Le focus change la COULEUR vers `--color-accent` par `box-shadow` inset 1 px. ❌ `border-slate-*` / `hover:border-blue-*` en dur, `focus:border-2` (décale le contenu voisin).
 
 ## Échelle z-index
 
@@ -123,7 +123,7 @@ Règles courtes : [`src/modules/organizations/CLAUDE.md`](../src/modules/organiz
 ### Projet riche, portefeuille, page projet (mig. 153, M2)
 
 - ✅ Un projet porte `description`, `owner_id` (responsable), `status`, `start_date`, `due_date`, `is_template` + `template_payload` ; une tâche porte `start_date` (≤ `deadline`, CHECK). Dépendances entre projets : `team_project_dependencies` (`project_id` est BLOQUÉ par `depends_on_id`, même vocabulaire que les tâches). Page projet : `/entreprise/projects?project=<id>`, le paramètre RESTE dans l'URL (palette et panneau l'émettent).
-- ⚠️ Jalons retirés du front (la table `team_project_milestones` reste en base jusqu'à la mig. `206`, non appliquée).
+- ❌ Recréer les jalons : retirés du front et de la base (`team_project_milestones` supprimée, mig. `206`).
 
 ### Étape 6 (mig. 190-193) : rôles de projet, recherche, vues
 
@@ -158,6 +158,6 @@ En prod sans ligne au ledger : `supabase/migration/CLAUDE.md`.
 
 - ❌ Modifier `src/components/ui/` sans documenter l'exception ci-dessus. ❌ `as any` pour contourner TypeScript.
 - ❌ `toast.error()` depuis un repository ou `normalizeApiError`. ❌ Forcer `theme="dark"` sur le `Toaster` (`theme="system"`).
-- ❌ `const { data = [] } = useX()` sans lire `isLoading` quand la valeur alimente un chiffre, un compteur ou un état vide : le tableau vide se rend comme une AFFIRMATION (« 0 tâche », « aucun projet »). Squelette (`src/components/skeletons`, `OrgLoadingSkeletons`) en gris neutre `--color-hover`, jamais `bg-accent` (bleu vif dans 3 thèmes sur 4).
+- ❌ `const { data = [] } = useX()` sans lire `isLoading` quand la valeur alimente un chiffre, un compteur ou un état vide : le tableau vide se rend comme une AFFIRMATION (« 0 tâche », « aucun projet »). Squelette (`src/components/skeletons`, `OrgLoadingSkeletons`) en gris neutre `--color-hover`, jamais `bg-accent` (bleu vif, sauf en `noir`).
 - ❌ Confirmer un changement de contexte irréversible par un toast (dismissible, donc contournable) : dialogue bloquant (`AlertDialog`) pour un départ hors de la page, une perte de saisie, une navigation qui remplace l'écran.
 - ❌ Monter une entrée de navigation sur `{data && …}` : la barre se peint sans elle puis tout saute d'une ligne. Réserver la place à partir d'un indice persisté, jamais confondu avec une autorisation.

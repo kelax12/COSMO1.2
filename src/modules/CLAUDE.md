@@ -1,7 +1,7 @@
 # Modules · règles transversales
 
 **Quand lire** : en touchant `src/modules/**`. Carte module → fichiers, tables, RPC : [`docs/MODULES.md`](../../docs/MODULES.md) ; nombre de modules : [`docs/FAITS.md`](../../docs/FAITS.md). **Fait foi** : le code.
-Par module : [billing](billing/CLAUDE.md) · [tasks](tasks/CLAUDE.md) · [habits](habits/CLAUDE.md) · [okrs](okrs/CLAUDE.md) · [categories](categories/CLAUDE.md) · [team-categories](team-categories/CLAUDE.md) · [organizations](organizations/CLAUDE.md) · [team-projects](team-projects/CLAUDE.md).
+Par module : [billing](billing/CLAUDE.md) · [tasks](tasks/CLAUDE.md) · [habits](habits/CLAUDE.md) · [okrs](okrs/CLAUDE.md) · [profile](profile/CLAUDE.md) · [categories](categories/CLAUDE.md) · [team-categories](team-categories/CLAUDE.md) · [organizations](organizations/CLAUDE.md) · [team-projects](team-projects/CLAUDE.md).
 
 ## Double mode
 
@@ -33,7 +33,7 @@ src/modules/{module}/
 - ✅ Instanciation **uniquement** par `defineRepository(démo, production)` (`src/lib/define-repository.ts`), côté démo toujours `lazy` depuis `src/lib/demo-repositories.ts`. ❌ Import statique d'un `local.repository` / `local.seed` hors fichiers démo et tests.
 - ✅ Hors forme, motif écrit (aucun n'est un dépôt à deux modes : `follows` et `messages` y sont revenus, `team-projects/follows|messages.*repository.ts`) :
   - Supabase seul, pas de démo voulue : `share-link` (`friends/`, un lien suppose un second compte), `profile` (`user/profile.repository.ts`, vitrine auprès d'autres comptes), `member-activity` (`organizations/`, une RPC de lecture), `billing` (Stripe, premium perso coupé, démo sans objet).
-  - Morceau de `supabase.repository.ts` extrait pour tenir 600 lignes : `audience` (`team-projects/`, équipes associées et purge d'un projet).
+  - Morceau de `supabase.repository.ts` extrait pour sa taille : `audience` (`team-projects/`, équipes associées et purge d'un projet).
   - Démo tenue par les hooks : `notifications` (`organizations/`, lit `localStorage` dans `notifications.ts`, deux fonctions de marquage « lu »).
   - Pas un dépôt : `inbox` (`organizations/inbox.repository.ts`, mapping de la RPC `get_my_org_inbox`).
 - 🔴 Un baril importé pour un TYPE s'importe en `import type` (`npm run check:cycles`, C-103).
@@ -70,7 +70,7 @@ supabase.rpc('get_my_team_task_dependencies', { p_org: orgId }) // ✅ mig. 117
 
 - 🔴 Trois canaux, montés UNE fois dans `App.tsx` : `useSharedTasksRealtime` (`shared_tasks`), `useOrgInboxRealtime` (mig. 118), `useFriendsInboxRealtime` (mig. 120). ❌ Un canal dans un composant de page (un WebSocket par écran).
 - ❌ Un `refetchInterval` « pour être sûr » : chaque tick est une requête pour tout le monde. Une donnée qui doit se rafraîchir passe par Realtime ; sinon `refetchOnWindowFocus`. ❌ Remonter la cadence d'un sondage (chaque tick = `getAll()` complet).
-- ✅ Les seuls `refetchInterval` autorisés, tous non permanents : `organizations/hooks.ts` `useOrgMembers` (`live`) · `team-projects/hooks.ts` `useTeamTasks` (`live`) · `team-okrs/hooks.ts` `useTeamOKRs` (`live`) · `tasks/hooks.ts` `useTasks` (filet 5 min, seulement si collaboration active) · `billing/org-billing.hooks.ts` `useOrgSubscription` (1,5 s pendant 20 s au plus, retour de Stripe). Garde : `src/modules/polling.guard.test.ts`. ⚠️ Compter ne suffit pas : qualifier chacun.
+- ✅ Les seuls `refetchInterval` autorisés, tous non permanents : `organizations/hooks.ts` `useOrgMembers` (`live`) · `team-projects/hooks.ts` `useTeamTasks`, `useTeamTaskWorkingSet`, `useTeamTaskPages`, `useTeamTaskSlice` (`live`) · `team-okrs/hooks.ts` `useTeamOKRs` (`live`) · `tasks/hooks.ts` `useTasks` (filet 5 min, seulement si collaboration active) · `billing/org-billing.hooks.ts` `useOrgSubscription` (1,5 s pendant 20 s au plus, retour de Stripe). Garde : `src/modules/polling.guard.test.ts`. ⚠️ Compter ne suffit pas : qualifier chacun.
 - ⚠️ Une nouvelle table écoutée en Realtime entre dans la publication `supabase_realtime` ET passe en `REPLICA IDENTITY FULL` (sinon les DELETE ne portent que la clé primaire, les filtres client ne matchent jamais), cf. mig. 087.
 - 🔴 `connect-src` doit porter `wss:` : sans lui les canaux sont coupés en prod sans signal, et plus aucun sondage ne rattrape.
 
@@ -78,10 +78,10 @@ supabase.rpc('get_my_team_task_dependencies', { p_org: orgId }) // ✅ mig. 117
 
 ```typescript
 const { id: _id, ...rest } = snapshot;   // ❌ revient sous un NOUVEL id
-restoreCategoryMutation.mutate(snapshot); // ✅ useRestoreX, id d'origine conservé
+restoreTaskMutation.mutate(snapshot);     // ✅ useRestoreX, id d'origine conservé
 ```
 
-- ✅ `useRestoreX` existe pour `tasks`, `categories`, `events`, `lists`, `okrs`, `habits` (`habits/restore.hooks.ts`), commentaires de tâche d'équipe (`team-projects/restore-comment.hooks.ts`). Il passe l'id en SECOND argument de `create()`. Liste à recompter : `grep -rn "export const useRestore" src/`.
+- ✅ `useRestoreX` existe pour `tasks`, `events`, `lists`, `okrs`, `habits` (`habits/restore.hooks.ts`), tâches et OKR d'équipe, commentaires de tâche d'équipe (`team-projects/restore-comment.hooks.ts`). Il passe l'id en SECOND argument de `create()`. Liste à recompter : `grep -rn "export const useRestore" src/`.
 - 🔴 ❌ Un champ `id` dans l'input : un `id` forgé ouvre un oracle d'existence (23505 au lieu d'un succès). Contrat : `src/lib/restore-id.ts` ; garde `categories/supabase.repository.test.ts`.
 - ✅ Restaurer un OKR ramène aussi son journal `kr_completions` → [`okrs/CLAUDE.md`](okrs/CLAUDE.md).
 

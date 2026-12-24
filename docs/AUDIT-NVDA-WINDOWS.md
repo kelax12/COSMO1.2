@@ -71,7 +71,7 @@ Les quatre détecteurs M1 à M4 de [`AUDIT-VOICEOVER-IOS.md`](./AUDIT-VOICEOVER-
 | 6.1 | `/login`, mode formulaire, `Tab` sur chaque champ | chaque champ est annoncé avec son libellé et son type (« modifier, e-mail ») | un `placeholder` seul n'est pas un libellé |
 | 6.2 | soumettre vide | l'erreur est annoncée sans qu'il faille la chercher, et le champ fautif est identifiable | une erreur rouge muette est invisible pour NVDA |
 
-## 7. `/entreprise` · 8 min · thème noir
+## 7. `/entreprise` · 8 min · thème gris
 
 | # | Geste | Attendu | Piège connu |
 |---|---|---|---|

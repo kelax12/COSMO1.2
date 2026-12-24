@@ -181,7 +181,7 @@ Il a remplacé le sélecteur natif et n'a jamais été entendu. Montés par `Dat
 | 8.7 | un OKR dont l'échéance est passée | `OKRDeadlineReviewModal` s'ouvre seul : M1 annonce le TITRE de l'objectif. ⚠️ « Z » ne ferme qu'en phase d'édition | une modale qui s'ouvre seule et qu'un geste ne ferme pas est une impasse : noter dans quelle phase « Z » répond |
 | 8.8 | créer ou éditer un OKR | `OKRModalSheet` est une surface RADIX : jouer M1 à M4 quand même | cf. § 11 |
 
-## 9. `/entreprise` · 10 min · thème noir, zone la moins mesurée
+## 9. `/entreprise` · 10 min · thème gris, zone la moins mesurée
 
 Les correctifs D4, D5, E2 ont été écrits sans qu'un lecteur d'écran les vérifie.
 
@@ -191,7 +191,7 @@ Les correctifs D4, D5, E2 ont été écrits sans qu'un lecteur d'écran les vér
 | 9.2 | en-tête « Mes tâches (3) · 1 h 45 » | le séparateur s'entend | D5 : un `ml-2` n'existe pas pour un lecteur d'écran |
 | 9.3 | pastille de priorité | elle est annoncée | E2 : portée par `title=` seul, muet au toucher |
 | 9.4 | pyramide managériale | la structure se parcourt, et un membre est annoncé AVEC son rôle | jamais entendue |
-| 9.5 | barre d'onglets de l'organisation | l'onglet actif dit « page active » | `aria-current="page"` à la main dans `OrgTabsBar` |
+| 9.5 | sélecteur de section de l'organisation | la section active dit « page active » | `OrgSectionSwitcher` sur téléphone ; `OrgSidebar` porte `aria-current="page"` sur bureau |
 | 9.6 | annuaire › fiche d'un membre | `MemberSheet` : M1 « **Fiche de \<nom\>** » | |
 | 9.7 | annuaire › « … » › modifier les permissions | `MemberPermissionsSheet` : M1 « **Modifier les permissions de \<nom\>** », chaque droit « case à cocher » avec son état | formulaire le plus dense du produit |
 | 9.8 | annuaire › « … » › organiser le départ | le retrait passe par `OffboardMemberDialog` (assistant de départ) : mesurer son nom et son parcours | `ReassignManagerSheet` n'existe plus |
@@ -202,9 +202,9 @@ Les correctifs D4, D5, E2 ont été écrits sans qu'un lecteur d'écran les vér
 | 9.13 | ouvrir une tâche d'équipe | `TeamTaskModal` : M1 « **Modifier la tâche \<nom\>** » ou « **Nouvelle tâche d'équipe** ». ⚠️ exception M4 | |
 | 9.14 | assigner une tâche à un membre | `AssignTaskSheet` : M1 « **Attribuer une tâche à \<nom\>** » ou « **Ajouter une tâche non assignée** » | |
 | 9.15 | planifier une tâche d'équipe | `AssignEventDialog` : M1 « **Assigner l'événement** », puis le nom de la tâche | séparateur du nom accessible : noter s'il s'entend, se tait, ou coupe la phrase |
-| 9.16 | supprimer une catégorie d'OKR d'équipe | `DeleteCategoryConfirm` : M1 « **Supprimer « \<nom\> » ?** », AVEC son impact | C-02 : impact annoncé, réaffectation avant. Jamais entendu |
+| 9.16 | supprimer une catégorie d'OKR d'équipe | `DeleteTeamCategoryConfirm` : M1 « **Supprimer « \<nom\> » ?** », AVEC son impact | C-02 : impact annoncé, réaffectation avant. Jamais entendu |
 | 9.17 | revue de la semaine | retiré le 2026-12-22 : la revue est une page (`/entreprise/review`), plus une fenêtre | |
-| 9.18 | profil de l'entreprise | `OrgProfileSheet` : M1 « **Profil de l'entreprise** » | |
+| 9.18 | profil de l'entreprise | `OrgProfileForm`, dans Paramètres : « **Profil de l'entreprise** », sans dialogue | |
 | 9.19 | créer ou rejoindre une entreprise | `InviteOrJoinModal` : M1 « **Créer ou rejoindre une entreprise** » | monté dans `Layout`, atteignable de toute page protégée |
 | 9.20 | supprimer l'organisation | `DeleteOrganizationDialog` : M1 « **Supprimer \<nom\> ?** » | NE PAS confirmer : on mesure, on ne détruit pas le jeu de démo |
 | 9.21 | cloche de notifications | un POPOVER, pas une boîte de dialogue : on doit pouvoir en sortir au balayage | non modal, motivé : piéger le focus empêcherait de le fermer |

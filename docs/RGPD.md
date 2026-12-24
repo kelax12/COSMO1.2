@@ -48,7 +48,7 @@
 | `demo_devices` converti | 400 j | mig. `114` |
 | `user_activity_days` | 400 j | mig. `114`, portée par `touch_last_seen`, bornée à l'appelant (coût constant) |
 | `org_invitations` refusées | 30 j | pg_cron quotidien `cosmo-prune-declined-invitations` (mig. `112`) |
-| `profile_reports` traités | 1 an après traitement | pg_cron quotidien `cosmo-prune-profile-reports` (mig. `270`, non appliquée) |
+| `profile_reports` traités | 1 an après traitement | pg_cron quotidien `cosmo-prune-profile-reports` (mig. `270`) |
 
 - 🔴 400 j est le plus petit seuil qui préserve la comparaison d'une année sur l'autre de `get_admin_stats`.
 - ❌ Ne pas purger les invitations acceptées (historique de composition de l'organisation, tombent avec le membre par `ON DELETE CASCADE`) ni en attente (action en cours).

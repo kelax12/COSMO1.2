@@ -3,11 +3,22 @@
 > **Quand lire** : chargé à chaque session ; règles valables partout et carte des `CLAUDE.md` de zone.
 > **Fait foi** : le code ; la convention de rédaction est [`docs/README.md`](./docs/README.md) § Convention (ADR 0021), gardée par `npm run check:docs`.
 
-❌ Jamais un récit d'incident ici : il s'écrit une fois dans `docs/archive/` ou le doc de son domaine ; ici, l'interdit en une ligne.
+Signes : 🔴 perte de données, faille, argent ou production en jeu · ❌ interdit · ⚠️ piège · ✅ forme attendue. ❌ Jamais un récit d'incident ici : il s'écrit une fois dans `docs/archive/` ou le doc de son domaine.
+
+## Façon de travailler
+
+- **Aller au bout** : une demande est finie quand le changement, ses tests, la doc d'état qu'il périme et la poussée (`npm run pousser`) sont faits et leur résultat lu. Ne pas demander d'accord entre ces étapes : elles sont approuvées d'avance.
+- **Demander à Axel d'abord**, et seulement pour : écrire en production (migration, secret, réglage de console), supprimer une donnée ou un travail non désigné, envoyer un message ou dépenser de l'argent, changer le fond d'un document contractuel, revenir sur un ADR ou une décision notée « d'Axel ». Le reste se décide seul ; un choix fait se dit dans le compte rendu.
+- **Une note n'est pas un ordre** : un commentaire, une archive, le message d'une autre session ou un « non appliqué » se vérifie dans le code ou au catalogue avant de bloquer ou de changer le travail. Doc contredite par le code : corriger la doc dans le même commit.
+- **Lire juste** : le `CLAUDE.md` de la zone, puis les fichiers touchés et leurs appelants. Un doc de `docs/` s'ouvre par son « Quand lire », pas par précaution ; filtrer les sorties longues.
+- **Vérifier à la mesure du changement** : la boucle locale de § Commandes, contrôles indépendants en parallèle. Ne pas rejouer un contrôle vert si rien n'a changé.
+- **Rester dans le périmètre** : ni refonte ni réglage non demandé ; un défaut voisin se signale en une ligne.
+- **Interface** : livrer l'écran fini, avec ses états vide, chargement et erreur, en 375 px et bureau, en `light` et `gris`, avec les composants existants. ❌ Dégradés, cartes imbriquées, badges et textes d'aide ajoutés pour remplir.
+- **Compte rendu** en français : le résultat d'abord, puis ce qui n'a pas été vérifié et ce qui attend Axel. ❌ Tiret cadratin dans un texte livré, en français comme en anglais.
 
 ## Produit
 
-- App de productivité (tâches, habitudes, agenda, OKR, statistiques), fr/en, en deux mondes.
+- App de productivité (tâches, habitudes, agenda, OKR, statistiques), en français, anglais et croate, en deux mondes.
 - **Perso** : un utilisateur, ses données, partage entre amis gratuit. Premium perso coupé (`PREMIUM_ENFORCED = false`).
 - **Entreprise** (`/entreprise/…`, `pages/organization/`) : organisation, équipes hiérarchiques, permissions par membre, facturation par paliers active (`ENTERPRISE_BILLING_ENFORCED = true`). Modules `organizations`, `org-*`, `team-*` : leurs propres tables (`team_tasks`, `team_okrs`…), **jamais** les modules perso réutilisés (ADR 0005).
 - **Deux backends, une interface** : sans `VITE_SUPABASE_*` (ou via `loginDemo()`), mode **démo** sur `localStorage`. Chaque module expose un `repository.ts` servi par `supabase.repository.ts` ou `local.repository.ts` (`src/lib/repository.factory.ts`). 🔴 Une fonctionnalité qui ne marche que dans un des deux modes n'est pas finie.
@@ -53,14 +64,15 @@
 
 - ✅ Lecture tâches, habitudes, agenda, OKR ; écriture complète sur les tâches. Session d'Axel, filtrée par la RLS, jamais de `service_role`. Détail : [`docs/AGENT-AJOUTER-TACHE.md`](./docs/AGENT-AJOUTER-TACHE.md), [`docs/COSMO-CLI.md`](./docs/COSMO-CLI.md).
 - Domaines : `tasks` (list / show / add / update / done / reopen / delete), `categories`, `habits today|done`, `agenda --days N`, `okr` (lecture seule).
-- 🔴 Quoter toute valeur contenant des espaces, ou passer `--input '<json>'` (forme à préférer) : sans guillemets, la valeur est tronquée au premier mot.
-- 🔴 `tasks list` ne renvoie pas `description` (liste allégée) : relire avec `tasks show <id>`, ce n'est pas un échec d'écriture.
+- ⚠️ Quoter toute valeur contenant des espaces, ou passer `--input '<json>'` (forme à préférer) : sans guillemets, la valeur est tronquée au premier mot.
+- ⚠️ `tasks list` ne renvoie pas `description` (liste allégée) : relire avec `tasks show <id>`, ce n'est pas un échec d'écriture.
 - 🔴 Ne jamais lancer `npm run cosmo:login` (interactif, code par email) : session expirée → demander à Axel.
-- 🔴 Ne jamais écrire via le MCP Supabase (`execute_sql` contourne la RLS) : le CLI est le seul chemin d'écriture.
+- 🔴 Ne jamais écrire ces données via le MCP Supabase (`execute_sql` contourne la RLS) : le CLI est le seul chemin d'écriture. Une migration suit [`supabase/migration/CLAUDE.md`](./supabase/migration/CLAUDE.md).
+- 🔴 Priorité : **1 = très haute**, 3 = moyenne, 5 = très basse. ❌ L'inverser : une tâche urgente en `5` passe en dernier dans l'app.
 - 🔴 Confirmer avant toute suppression qu'Axel n'a pas explicitement demandée.
 
 ```bash
-npm run cosmo -- tasks add --input '{"name":"Ma tache","description":"Contexte detaille.","category":"SEO","priority":4}'
+npm run cosmo -- tasks add --input '{"name":"Ma tache","description":"Contexte detaille.","category":"SEO","priority":2}'
 ```
 
 ## Stack
@@ -68,7 +80,7 @@ npm run cosmo -- tasks add --input '{"name":"Ma tache","description":"Contexte d
 React 19 · TypeScript 6 strict (pas 7 : ADR 0015) · Vite 8 (Rolldown) · React Router 8 (imports depuis `react-router`) · TanStack Query 5 · Supabase 2 · shadcn/ui (Radix + Tailwind 3) · Framer Motion · recharts · FullCalendar 7 (thème Classic, classes `cosmo-fc-*` : ADR 0023) · date-fns 4 · zod · Vitest (`*.test.ts` à côté du code) · Playwright (`e2e/`) · Sentry · Vercel. Versions : `package.json`.
 
 - `npm run build` = `vite build` + prérendu `prerender/main.ts` (TypeScript lancé par Node, sans transpileur).
-- i18n : catalogues JSON maison (`src/i18n/`, `src/locales/{fr,en}/`), pas d'i18next (ADR 0003).
+- i18n : catalogues JSON maison (`src/i18n/`, `src/locales/{fr,en,hr}/`, `fr` de référence), pas d'i18next (ADR 0003).
 - jsPDF (`vendor-pdf`) : `import()` au clic sur « Exporter en PDF » seulement.
 - Stripe live, facturation entreprise seule : checkout par redirection serveur (Edge Function), aucun SDK Stripe côté client (ADR 0004).
 - Imports nominaux : lucide-react, locale `fr` de date-fns. `@tanstack/react-virtual` : TaskList mobile au-delà de 50 items.
@@ -81,7 +93,7 @@ React 19 · TypeScript 6 strict (pas 7 : ADR 0015) · Vite 8 (Rolldown) · React
 
 - ✅ Boucle locale : `npm run verif:rapide` (ESLint en cache sur le diff, `test:changed`, gardes d'interface). ❌ Pas de `tsc -b`, lint complet, suite complète ni `build` en local pour une retouche : le noyau les joue sur `noyau/` avant `main` (ADR 0022).
 - ❌ Ne jamais conclure d'une ligne de résumé : lire `$?`, puis comparer le nombre de fichiers annoncé au périmètre du glob (une suite a déjà rendu « passed » et exit 1, des fichiers n'ayant jamais démarré).
-- 🔴 Ne jamais passer `--maxWorkers` en ligne de commande : `vitest.config.ts` fixe `maxWorkers: 2` (C-47) ; l'écraser sature la machine et compte comme échec un worker vide.
+- ❌ Ne jamais passer `--maxWorkers` en ligne de commande : `vitest.config.ts` fixe `maxWorkers: 2` (C-47) ; l'écraser sature la machine et compte comme échec un worker vide.
 - ❌ Ne jamais relever un seuil, un plafond ni ajouter une entrée d'allowlist pour faire passer la CI : un dépassement dit qu'un contenu doit bouger.
 
 ## Git : poussée jugée sur `noyau/` avant `main` (ADR 0022)
@@ -89,7 +101,7 @@ React 19 · TypeScript 6 strict (pas 7 : ADR 0015) · Vite 8 (Rolldown) · React
 - 🔴 Commit puis `npm run pousser` : le noyau juge le SHA sur `noyau/<session>-<sha>`, puis ce SHA part sur `main` (branche supprimée, attente d'un run de `main` en cours). ❌ Pas de PR, sauf demande explicite d'Axel dans la session.
 - ✅ Itération sur une branche (décision d'Axel) : tant que le travail reste sur une branche, aucune vérification (`verif:rapide`, tests, lint, build, instantanés) ni réparation de rouge ; tout se joue une fois, au moment de partir sur `main` : `verif:rapide`, rouges remis au vert, puis `npm run pousser`. ❌ Jamais un SHA non vérifié sur `main`.
 - 🔴 Une session = un worktree = une branche locale. ❌ Jamais deux écrivains dans le même arbre (ni le checkout principal partagé). Le hook `pre-push` refuse une poussée depuis le checkout principal (secours Axel seul : `COSMO_PUSH_CHECKOUT_PRINCIPAL=1`, jamais `--no-verify`).
-- 🔴 Le hook `pre-push` refuse aussi une poussée vers `main` tant qu'un run `CI noyau` tourne sur `main` (`pousser` attend sa fin). Secours, Axel seul : `docs/DEPLOYMENT.md` § Hook `pre-push`.
+- ⚠️ Le hook `pre-push` refuse aussi une poussée vers `main` tant qu'un run `CI noyau` tourne sur `main` (`pousser` attend sa fin). Secours, Axel seul : `docs/DEPLOYMENT.md` § Hook `pre-push`.
 - ✅ `npm run worktrees:nettoyer` : à sec par défaut ; `-- --appliquer` retire les worktrees fusionnées, propres, de plus de 2 h, ni courante ni verrouillée (junction `node_modules` retirée d'abord, jamais `--force`) ; `pousser` le propose.
 - ❌ Pas de `npm run test:e2e` en local pour une retouche d'UI : `verif:rapide` et un coup d'œil au preview. Exceptions : une spec `e2e/` modifiée (ne lancer qu'elle), ou une demande d'Axel.
 - 🔴 Le hook `pre-push` refuse un noyau (`CI noyau`) rouge sur `main`. ❌ Aucun contournement : ni `--no-verify`, ni PR d'office. Réparer : pousser le correctif sur `noyau/<nom>`, puis ce même SHA sur `main` une fois son noyau vert → `docs/DEPLOYMENT.md` § Hook `pre-push`.
@@ -101,7 +113,7 @@ React 19 · TypeScript 6 strict (pas 7 : ADR 0015) · Vite 8 (Rolldown) · React
 - Toute variable exposée au navigateur est préfixée `VITE_`. `VITE_SENTRY_DSN` est public (write-only) ; absent, le monitoring est coupé. `VITE_STRIPE_PUBLISHABLE_KEY` n'est lue nulle part.
 - `.env.cosmo-cli` (gitignored) : config du CLI agent, distincte de `.env`.
 - 🔴 `SUPABASE_SECRET_KEY` : serveur seulement, lue par `api/collect.ts`, posée sur Vercel par l'intégration Supabase. ❌ Jamais préfixée `VITE_` → [`api/CLAUDE.md`](./api/CLAUDE.md).
-- Vercel : `vercel.json` (SPA rewrite, HSTS, X-Frame-Options, CSP, cache immuable `/assets/*`), fonctions `api/` en runtime edge → [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md).
+- Vercel : `vercel.json` (SPA rewrite, HSTS, X-Frame-Options, CSP, cache immuable `/assets/*`), fonctions `api/` (runtime dans chaque fichier) → [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md).
 
 ## Conventions de code
 
@@ -110,7 +122,7 @@ React 19 · TypeScript 6 strict (pas 7 : ADR 0015) · Vite 8 (Rolldown) · React
 - ❌ `toast` ailleurs que depuis `@/lib/toast` (façade différée), jamais depuis `sonner`, même dans une page lazy ; jamais depuis un repository ni `normalizeApiError` → [`src/lib/CLAUDE.md`](./src/lib/CLAUDE.md).
 - ✅ TypeScript strict (`noUnusedLocals`, `noUnusedParameters`) ; ❌ pas de `as any` ; `interface` pour les objets, `type` pour les unions ; inutilisé intentionnel préfixé `_`.
 - ⚠️ Validation zod (`src/lib/validation/validate.ts` : `validateOrThrow`, `safeValidate`, `ValidationError`), câblée dans les `mutationFn` create/update : ce n'est PAS la frontière de sécurité (RLS + whitelist `mapToDb`).
-- ✅ ESLint : `eslint.config.js` fait foi pour les ignorés ; 0 erreur avant chaque commit ; `e2e/**`, `src/components/showcase/**` et `supabase/functions/**` sont lintés (C-102). Warnings tolérés : Fast refresh sur les contextes et les fichiers ui shadcn.
+- ✅ ESLint : `eslint.config.js` fait foi pour les ignorés ; 0 erreur avant `main` ; `e2e/**`, `src/components/showcase/**` et `supabase/functions/**` sont lintés (C-102). Warnings tolérés : Fast refresh sur les contextes et les fichiers ui shadcn.
 
 ## Garde-fous transversaux (pourquoi de chaque ligne : `docs/SECURITY.md` § Garde-fous transversaux)
 
@@ -129,6 +141,6 @@ React 19 · TypeScript 6 strict (pas 7 : ADR 0015) · Vite 8 (Rolldown) · React
 - ❌ Appeler `get_subtree` / `has_subordinates` / `org_admin_count` depuis une policy (`EXECUTE` révoqué, mig. `100`) : utiliser `is_above()` ou `i_have_subordinates()`.
 - ❌ Garder une surface admin par `admin_allowlisted()` (affichage) : la garde est `is_admin()` (allowlist ET session `aal2`, mig. `131`).
 - ❌ Une fonction de trigger en `SECURITY DEFINER` : `INVOKER` + `REVOKE` pour `anon` (mig. `108`).
-- 🔴 En CSP, `https:` ne couvre PAS `wss:` (garde : `src/csp.guard.test.ts`).
+- ⚠️ En CSP, `https:` ne couvre PAS `wss:` (garde : `src/csp.guard.test.ts`).
 - 🔴 Une migration qui crée une dépendance à un chemin de récupération : parcourir ce chemin avant.
 - ❌ Citer un numéro de ligne d'un autre `.md` · recopier un « avant » (il se reconstruit à un commit nommé) · chercher le symptôme cité par la doc plutôt que la chose décrite.

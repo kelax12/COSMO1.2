@@ -12,7 +12,7 @@ Notes /100 cessées (ADR 0012). Journal et audit DA : [`archive/MOBILE-journal-d
 - ✅ FAB global (`src/components/Layout.tsx`, `fixed bottom-20 right-4 z-40 w-14 h-14 rounded-2xl`) : unique bouton de création. Il émet `open-task-create` sur `/tasks`, `open-agenda-create` sur `/agenda` (écouté par `AgendaPage`), `open-quick-add` ailleurs. ❌ Dupliquer un « + » dans l'en-tête d'une page.
 - ✅ Tutoriels : quand une page rend deux en-têtes (`md:hidden` + `hidden md:flex`), `findTarget` (`src/components/tutorial/page-tutorial-helpers.ts`) renvoie le premier élément VISIBLE (rect non nul).
 - ❌ Faire diverger mobile et desktop dans un composant sans `md:hidden` / `md:flex` / `useIsMobile()`.
-- ✅ Thèmes : `light`, `dark`, `black` ; résolution dans `src/lib/theme.ts` (`resolveInitialTheme`, `applyTheme`), avant le premier paint (`src/main.tsx`) et par `src/hooks/useDarkMode.ts`. Sur mobile, un visiteur sans choix démarre en `black`. Test : `src/lib/theme.test.ts`.
+- ✅ Thèmes : [`UI-PATTERNS.md`](./UI-PATTERNS.md) § Thèmes. Sur mobile, un visiteur sans choix démarre en `gris`, posé avant le premier paint (`src/main.tsx`). Test : `src/lib/theme.test.ts`.
 
 ## Design system mobile
 
@@ -88,7 +88,7 @@ Hover  : bg-[rgb(var(--color-hover))] (repos uniquement)
 
 ## Modals : bottom-sheet
 
-Tous les modals tâche (`TaskModal`, `AddTaskForm`, `AddToListModal`, `EventModal`, `ColorSettingsModal`, confirms de suppression) suivent ce squelette :
+Tous les modals tâche (`TaskModal`, `AddToListModal`, `EventModal`, `ColorSettingsModal`, confirms de suppression) suivent ce squelette :
 
 ```tsx
 <motion.div
@@ -117,7 +117,7 @@ Tous les modals tâche (`TaskModal`, `AddTaskForm`, `AddToListModal`, `EventModa
 
 - ✅ Échap + clic backdrop + verrouillage `body.overflow` ; header et footer sticky, le body scrolle seul ; boutons du footer empilés sur mobile (`flex-col-reverse`), inline sur desktop ; touch targets ≥ 44×44 ; `env(safe-area-inset-bottom)` partout. Piège de focus et Échap : `useModalA11y` ([`src/components/CLAUDE.md`](../src/components/CLAUDE.md)).
 - ❌ Un modal centré avec marge sur mobile : toujours bottom-sheet.
-- ✅ `TaskModal` et `AddTaskForm` sont plein écran sur mobile (override des classes shadcn `Dialog` : `top-0 left-0 translate-x-0 translate-y-0 max-w-none w-full h-[100dvh] sm:rounded-2xl sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:max-w-2xl`).
+- ✅ `TaskModal` est plein écran sur mobile (override des classes shadcn `Dialog` : `top-0 left-0 translate-x-0 translate-y-0 max-w-none w-full h-[100dvh] sm:rounded-2xl sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:max-w-2xl`).
 - ✅ `src/components/task-modal/` : `TaskModalMobileBody.tsx` est entièrement piloté par props (`MobileBodyProps`), avec `primitives.tsx` (`Cell`, `SectionCard`…) et `constants.ts` (`PRIORITY_OPTIONS`, `priorityColor`). ❌ Les refusionner.
 - ✅ Audit §3 (cité dans le code sous « docs/MOBILE.md §3 ») : une poignée de glissement qui ne fait rien n'a pas sa place sur un formulaire, elle y est retirée ; le geste se garde pour les feuilles qui se ferment au glissement.
 
@@ -137,7 +137,7 @@ La recherche et le lien « + d'options » ne sont plus dans la rangée haute de 
 - ✅ UI : titre HORS de la carte, casse normale, `text-title` gras ; séparateurs en retrait (à l'aplomb du libellé, arrêtés à 16 px du bord droit, aucun sous la dernière ligne) ; champ en pilule pleine ; carte en haut, champ en bas. La carte défile (`overflow-y-auto` + `min-h-0`).
 - ❌ Compter sur `focus:ring-*` ou `border-0` pour désarmer l'anneau d'un champ : `index.css` impose à tout `input` bordure 1 px et, au focus, bordure + halo d'accent en `!important`. Échappatoire : `no-input-chrome`, qui force aussi `border-radius: 0` : un champ arrondi est TRANSPARENT dans un conteneur qui porte la forme et le fond.
 - ✅ La carte « Tâches en cours » (légende des catégories) est masquée sous 768 px et son engrenage est repris dans l'en-tête mobile, à côté de la boîte de réception (libellé `common → colorLegend.edit`, jamais recopié). 🔴 Déplacer une surface, c'est déplacer ses COMMANDES.
-- 🔴 Pendant la recherche, tout ce qui est AU-DESSUS de la première tâche s'efface (en-tête et compteurs, barre des listes, tri, pilules de filtre actif, `SwipeHintBanner`). État : `pages/tasks/search-open.store.ts` (`TaskTable` ne peut pas recevoir une prop de plus sans dépasser 600 lignes). ⚠️ La classe de retour rend à chaque bloc son affichage naturel (`md:flex` pour une rangée `flex`, `md:block` sinon) : l'état d'ouverture survit à un élargissement de fenêtre.
+- 🔴 Pendant la recherche, tout ce qui est AU-DESSUS de la première tâche s'efface (en-tête et compteurs, barre des listes, tri, pilules de filtre actif, `SwipeHintBanner`). État : `pages/tasks/search-open.store.ts`. ⚠️ La classe de retour rend à chaque bloc son affichage naturel (`md:flex` pour une rangée `flex`, `md:block` sinon) : l'état d'ouverture survit à un élargissement de fenêtre.
 - ⚠️ Dès la première frappe le fond s'efface (`pointer-events-none`, seule la rangée du champ reste cliquable).
 - ⚠️ `z-50`, le cran publié des modales : `DemoBridgePrompt` (`z-[190]`) flotte par-dessus TOUTES les modales, c'est sa propriété. ❌ `z-[195]` (refusé par `design-system.guard` : l'échelle est fermée).
 - 🔴 Taper la barre doit LEVER le clavier : sur iOS `focus()` doit être appelé PENDANT la tâche du geste ; `useModalA11y` focalise dans un `useEffect` (après la peinture). Donc `flushSync(() => setOpen(true))` PUIS `inputRef.current.focus()` dans le gestionnaire de clic ; `useModalA11y` s'abstient quand le focus est déjà dans la surface.
@@ -160,7 +160,6 @@ La recherche et le lien « + d'options » ne sont plus dans la rangée haute de 
 |---|---|
 | `TasksPage.tsx` | H1 réduit (`text-lg sm:text-3xl`), calendrier inline, padding-bottom safe-area |
 | `TaskModal.tsx` | plein écran, une colonne, Supprimer en icône, pas de « Marquer complétée » |
-| `AddTaskForm.tsx` | `h-[100dvh]`, footer sticky empilé |
 | `AddToListModal.tsx`, `EventModal.tsx`, `ColorSettingsModal.tsx` | pattern bottom-sheet |
 
 ## iOS Safari : fetches parallèles (`src/main.tsx`)

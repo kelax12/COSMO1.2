@@ -13,7 +13,7 @@
 - Application web de productivité (SaaS) : tâches, habitudes, agenda, OKR, statistiques.
 - Mode entreprise : organisation, équipes, permissions, projets, rapports d'activité.
 - Gratuit avec offre premium et offre entreprise payantes (Stripe), clients consommateurs et pros.
-- Marché : France d'abord, interface fr/en, ouverture à l'Union européenne.
+- Marché : France d'abord, interface en français, anglais et croate, ouverture à l'Union européenne.
 - Classes de Nice pressenties : 9 (logiciel téléchargeable), 42 (SaaS, PaaS, conception de logiciel), 35 (gestion des affaires, organisation du travail).
 
 ## Méthode du relevé

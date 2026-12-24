@@ -36,6 +36,7 @@ Partir de `index.ts` (exports publics), puis ([`src/modules/CLAUDE.md`](../src/m
 | `weekly-share` | `weekly_shares`, bucket `weekly-share` (mig. `268`) | partage hebdo opt-in « Fait avec Cosmo » : instantané agrégé, lecture publique par la RPC `get_public_weekly_share` (jeton révocable par `revoke_weekly_share`), `noindex` sauf choix de l'auteur ; image PNG en `<canvas>` ; OG serveur par `api/hebdo.ts` | `pages/WeeklyReportPage.tsx`, `pages/PublicWeeklyPage.tsx` |
 | `friends` | `friends`, `friend_requests`, `shared_tasks`, `shared_lists`, `share_links` | partage gratuit, liens de partage, Realtime de la boîte | `components/share/`, `ShareListSheet.tsx` |
 | `user` | `profiles` | profil seul ; `useAuth` vient d'`auth`, jamais d'ici | `pages/SettingsPage.tsx` |
+| `profile` | `profiles`, `profile_reports`, `profile_moderation` | profil social (mig. `270`), masqué par `PROFILE_ENABLED` ; lecture par la seule RPC `get_profile` · [CLAUDE.md](../src/modules/profile/CLAUDE.md) | `pages/ProfilePage.tsx`, `pages/PublicProfilePage.tsx` |
 | `auth` | aucune | `AuthContext.tsx` (session, OAuth, inscription, démo), MFA ; unités abonnées à ses événements : `use-offline-cache`, `use-session-preload`, `use-last-seen`, `use-attribution` (`acquisition-claim.ts`, `affiliate-claim.ts`) | `pages/LoginPage.tsx`, `SignupPage.tsx` |
 | `ui-states` | aucune | états d'interface persistés | transverse |
 
@@ -64,9 +65,9 @@ Partir de `index.ts` (exports publics), puis ([`src/modules/CLAUDE.md`](../src/m
 |---|---|
 | Migrations SQL, RLS | `supabase/migration/` · [CLAUDE.md](../supabase/migration/CLAUDE.md) |
 | Edge Functions | `supabase/functions/` · [CLAUDE.md](../supabase/functions/CLAUDE.md) |
-| Fonctions Vercel (collecteur d'audience) | `api/` · [CLAUDE.md](../api/CLAUDE.md) |
+| Fonctions Vercel (collecteur d'audience, pages publiques de partage et de profil) | `api/` · [CLAUDE.md](../api/CLAUDE.md) |
 | Landing, SEO, prérendu | `src/pages/landing/`, `prerender/` |
-| Traductions | `src/locales/{fr,en}/`, `src/i18n/` |
+| Traductions | `src/locales/{fr,en,hr}/`, `src/i18n/` |
 | Gardes CI | `scripts/` · [CLAUDE.md](../scripts/CLAUDE.md) |
 | CLI sur les vraies données | `scripts/cosmo/` · [`COSMO-CLI.md`](./COSMO-CLI.md) |
 | Import de tâches (Todoist, TickTick, Notion, CSV) | `src/lib/task-import/` (analyse, plan, exécution), écran `pages/settings/ImportTasksDialog.tsx` |

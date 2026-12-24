@@ -14,7 +14,6 @@ Référence des noms attendus, pour que « M1 » ait un contenu vérifiable (nom
 | `InviteByEmailDialog` | Personnes ou Paramètres › inviter par e-mail | à relire dans le code | 9 |
 | `MemberBulkPicker` | annuaire › sélection multiple | à relire dans le code | 9 |
 | `OrgSectionSwitcher` | `/entreprise`, changement de section sur téléphone | à relire dans le code | 9 |
-| `OrgGlossarySheet` | un terme de rôle souligné (`RoleTerm`) | à relire dans le code | 9 |
 | `ProjectEditDialog` | projets › nouveau projet, ou page projet › modifier | à relire dans le code | 9 |
 | `PyramidPlacementSheet` | pyramide › placer une personne (sans point d'entrée depuis la mig. 229) | à relire dans le code | 9 |
 | `OrgWelcomeVideo` | premier passage dans `/entreprise` : lecteur de la vidéo d'accueil | à relire dans le code | 9 |
@@ -56,8 +55,8 @@ Référence des noms attendus, pour que « M1 » ait un contenu vérifiable (nom
 | `TeamTaskModal` | tâche d'équipe · ⚠️ exception M4 | Nouvelle tâche d'équipe · Modifier la tâche \<nom\> | 9.13 |
 | `AssignTaskSheet` | annuaire ou projets › assigner | Attribuer une tâche à \<nom\> | 9.14 |
 | `AssignEventDialog` | onglet tâches › planifier | Assigner l'événement, puis le nom de la tâche | 9.15 |
-| `DeleteCategoryConfirm` | OKR d'équipe › supprimer une catégorie | Supprimer « \<nom\> » ? | 9.16 |
-| `OrgProfileSheet` | `/entreprise` › profil | Profil de l'entreprise | 9.18 |
+| `DeleteTeamCategoryConfirm` | OKR d'équipe › supprimer une catégorie | Supprimer « \<nom\> » ? | 9.16 |
+| `OrgProfileForm` (dans la page, plus une feuille) | `/entreprise` › Paramètres | Profil de l'entreprise | 9.18 |
 | `InviteOrJoinModal` | `Layout`, créer ou rejoindre | Créer ou rejoindre une entreprise | 9.19 |
 | `DeleteOrganizationDialog` | `/entreprise` › supprimer | Supprimer \<nom\> ? | 9.20 |
 | `LoginModal` | landing › se connecter | Connexion ou inscription | 10.5 |

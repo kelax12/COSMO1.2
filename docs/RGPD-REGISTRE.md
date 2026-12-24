@@ -59,7 +59,7 @@ T1 à T10 et T12 vivent sur les tables applicatives de COSMO (nombre : [`FAITS.m
 - **Tables** : `tasks`, `task_dependencies`, `events`, `habits`, `okrs`, `key_results`, `kr_completions`, `categories`, `lists`, `user_activity_days`.
 - **Destinataires** : Supabase. Aucun autre.
 - **Conservation** : durée de vie du compte. Effacement immédiat à la demande.
-- **Portabilité** : export CSV depuis Paramètres, onglet Mes données, dont les dépendances entre tâches, le journal des résultats clés `kr_completions`, les rôles reçus en entreprise `org_member_roles` les absences `org_absences` et les liens ajoutés `team_attachments` (détail : [`RGPD.md`](./RGPD.md)).
+- **Portabilité** : export CSV depuis Paramètres, onglet Mes données, dont les dépendances entre tâches, le journal des résultats clés `kr_completions`, les rôles reçus en entreprise `org_member_roles`, les absences `org_absences` et les liens ajoutés `team_attachments` (détail : [`RGPD.md`](./RGPD.md)).
 
 ## T3 · Collaboration entre particuliers
 
@@ -166,7 +166,7 @@ T1 à T10 et T12 vivent sur les tables applicatives de COSMO (nombre : [`FAITS.m
 - **Destinataires** : Supabase ; Vercel (pages `/@pseudo` et carte d'aperçu servies par `api/profile-page.ts` et `api/profile-og.ts`) ; Discord, pour un signalement seulement : le pseudo visé et le motif, jamais l'auteur (alerte d'administration par le secret `cosmo_ops_webhook`).
 - **Conservation** : profil et réglages, durée de vie du compte. Signalement ouvert : jusqu'à son traitement ; signalement traité : 1 an après le traitement (décision d'Axel, assez pour repérer une récidive), purge quotidienne `pg_cron` `cosmo-prune-profile-reports` (mig. `270`). Masquage : jusqu'à ce qu'un administrateur le lève. Tout tombe avec le compte de l'auteur ou de la cible (`ON DELETE CASCADE`).
 - **Droits** : l'utilisateur rend son profil privé à tout moment (interrupteur, réglage par élément) ; la personne signalée n'est pas prévenue du signalement, mais peut demander l'accès aux signalements la concernant (art. 15), sans l'identité de leur auteur.
-- ⚠️ Mig. `270` non appliquée (phase 6) : tant que `select * from cron.job where jobname = 'cosmo-prune-profile-reports'` ne renvoie rien, la durée n'est pas appliquée.
+- ✅ Preuve que la durée est appliquée : `select * from cron.job where jobname = 'cosmo-prune-profile-reports'` rend une ligne.
 
 ## Transferts hors Union européenne
 

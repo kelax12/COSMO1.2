@@ -13,7 +13,7 @@ La table ne porte que la commande, sa classe et ce qu'elle regarde ; ❌ elle ne
 | `check:rls` | N | invariants RLS (règle 3 sans équivalent dans les advisors) | | `docs/SECURITY.md` |
 | `check:contrat` | N | `schema.sql`, `rpc-inventory.md`, types générés vs migrations (base vierge) | `ARC-07` | `supabase/migration/CLAUDE.md` |
 | `check:migration-coverage` | P | migrations ↔ ledger ET catalogue de PROD, quotidien | | `docs/SECURITY.md` |
-| `check:edge` | P | code **déployé** des Edge Functions vs dépôt, horaire | `C-35` | `supabase/functions/CLAUDE.md` |
+| `check:edge` | P | code **déployé** des Edge Functions vs dépôt, quotidien | `C-35` | `supabase/functions/CLAUDE.md` |
 | `check:edge-smoke` | P | comportement en ligne : une sonde par fonction, cron **sans jeton** | `C-91` | `supabase/functions/CLAUDE.md` |
 | `check:edge-coverage` | N | un témoin par Edge Function | `C-82` | `docs/TESTING.md` |
 | `check:deploy` | P | commit **servi** en prod vs dernier commit tagué vert | `T-8` | `docs/DEPLOYMENT.md` |
@@ -29,7 +29,7 @@ La table ne porte que la commande, sa classe et ce qu'elle regarde ; ❌ elle ne
 | `check:sabotages` | P | **rejeu** des témoins, hebdo | `C-81` | `docs/TESTING.md` |
 | `test:coverage:tooling` | P | plancher de couverture de `scripts/`, hebdo (`Sabotages`) | `C-82` | `docs/TESTING.md` |
 | `test:mutation` | P | force des assertions (Stryker), argent / données | `AM-3` | `docs/TESTING.md` |
-| `i18n:check` | N | parité des clés `fr` ↔ `en` | | `docs/I18N.md` |
+| `i18n:check` | N | parité des clés de `fr` avec chaque locale servie | | `docs/I18N.md` |
 | `i18n:scan` | N | chaînes d'interface en dur, cliquet **0** | `C-38` | `docs/I18N.md` |
 | `i18n:identical` | N | valeurs `en` copiées du `fr`, cliquet **0** | `C-21` | `docs/I18N.md` |
 | `i18n:namespaces` | N | catalogues rendus par le SHELL (`lazy-namespaces.guard.test.ts`) | | `docs/I18N.md` |
@@ -60,8 +60,8 @@ La table ne porte que la commande, sa classe et ce qu'elle regarde ; ❌ elle ne
 
 - ✅ Gardes SQL de prod (`acquisition`, `db-cost`, `retention` : un seul fichier, `scripts/check-sql-prod.mjs <acquisition|db-cost|retention>` ; `npm run check:<nom>` garde son nom, `acquisition` accepte `--live`) : `posture.yml` (les trois, avec `SUPABASE_ACCESS_TOKEN`) et `gardes-calendrier.yml` (acquisition, moitié documentaire). Secret absent = échec, sans exception.
 - ✅ Gardes de calendrier (`study`, `lecteurs-ecran`, `peremption-chantiers` : un seul fichier, `scripts/check-calendrier.mjs <study|lecteurs|chantiers>` ; puis `exercice-violation`, `acquisition`, `coffre`) : `gardes-calendrier.yml`, quotidien, issue `calendrier-red`. ❌ Jamais dans un job bloquant (CI-01) → `docs/TESTING.md` § CI.
-- ✅ Budget d'outillage (MAI-02) : fichiers et lignes de `scripts/`, workflows planifiés, tests `*.guard.test.*`, plafonds dans `scripts/outillage.reference.json`, joués par `check:faits`. Un nouvel outil en remplace un : retirer ou fusionner avant d'ajouter ; une baisse se recopie (`npm run faits:generer -- --recaler`), ❌ jamais de relèvement.  Le tri de la boîte contact vit hors dépôt (DEP-03), dans le dépôt privé de skills. Garde d'absence du drill : `restore-drill.mjs fraicheur`, témoin `restore-drill.guard.test.mjs`.
-- ✅ Hooks : `pre-push` refuse un noyau rouge (`CI noyau` seul), sans contournement → `docs/DEPLOYMENT.md` § 1 ; `pre-commit` lance `check:fichiers-sensibles --index` ; `commit-msg` (`--message`, rejoué sur la plage par le job CI) refuse un message public qui dit qu un correctif de sécurité ou de base « n est pas appliqué » (SEC-02) : ❌ appliquer AVANT de pousser, FILET de quelques formulations, pas une frontière. Disponibilité (OBS-02) : sonde et alerte dans la base (`cosmo-uptime` mig. `252`, `cosmo-sonde-alerte` mig. `261`, Discord, silence compris), sans GitHub ; `uptime.yml` = SECOURS extérieur ; `check-cron-runs.mjs` relit le verdict → `docs/MISES-EN-SERVICE.md`.
+- ✅ Budget d'outillage (MAI-02) : fichiers et lignes de `scripts/`, workflows planifiés, tests `*.guard.test.*`, plafonds dans `scripts/outillage.reference.json`, joués par `check:faits`. Un nouvel outil en remplace un : retirer ou fusionner avant d'ajouter ; une baisse se recopie (`npm run faits:generer -- --recaler`), ❌ jamais de relèvement. Le tri de la boîte contact vit hors dépôt (DEP-03), dans le dépôt privé de skills. Garde d'absence du drill : `restore-drill.mjs fraicheur`, témoin `restore-drill.guard.test.mjs`.
+- ✅ Hooks : `pre-push` refuse un noyau rouge (`CI noyau` seul), sans contournement → `docs/DEPLOYMENT.md` § 1 ; `pre-commit` lance `check:fichiers-sensibles --index` ; `commit-msg` (`--message`, rejoué sur la plage par le job CI) refuse un message public qui dit qu'un correctif de sécurité ou de base « n'est pas appliqué » (SEC-02) : ❌ appliquer AVANT de pousser, FILET de quelques formulations, pas une frontière. Disponibilité (OBS-02) : sonde et alerte dans la base (`cosmo-uptime` mig. `252`, `cosmo-sonde-alerte` mig. `261`, Discord, silence compris), sans GitHub ; `uptime.yml` = SECOURS extérieur ; `check-cron-runs.mjs` relit le verdict → `docs/MISES-EN-SERVICE.md`.
 - 🔴 `check:supabase-posture` compte une entrée PAR OCCURRENCE. Référence : `.github/references/supabase-posture.reference.json`, chaque compte avec la liste NOMMÉE de ses objets. Un rouge = de nouveaux objets en base : les relire au catalogue (`pg_get_functiondef`, `has_function_privilege`, `relacl`) AVANT `--update`, et écrire leurs noms dans la `_note`. ❌ Recaler pour faire taire. Rouge > 7 j : `docs/TESTING.md` ; recalage : `docs/SECURITY.md` § AM-5.
 
 ## Retrait d'une garde

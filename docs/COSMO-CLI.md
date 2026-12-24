@@ -41,12 +41,12 @@ Tâches (lecture et écriture) :
 | `npm run cosmo -- tasks list --full` | Avec `description` |
 | `npm run cosmo -- tasks show <id>` | Détail complet |
 | `npm run cosmo -- tasks add "<nom>" --category Perso` | Crée |
-| `npm run cosmo -- tasks update <id> --priority 5 --time 90` | Modifie |
+| `npm run cosmo -- tasks update <id> --priority 1 --time 90` | Modifie |
 | `npm run cosmo -- tasks done <id>` | Coche |
 | `npm run cosmo -- tasks reopen <id>` | Ré-ouvre |
 | `npm run cosmo -- tasks delete <id> --confirm` | Supprime définitivement |
 
-Champs de `update` : `--name`, `--priority` (1 = très basse, 5 = critique), `--category`, `--deadline` (`""` efface), `--time`, `--bookmark` / `--no-bookmark`.
+Champs de `update` : `--name`, `--priority` (1 = très haute, 5 = très basse), `--category`, `--deadline` (`""` efface), `--time`, `--bookmark` / `--no-bookmark`.
 
 Autres domaines :
 

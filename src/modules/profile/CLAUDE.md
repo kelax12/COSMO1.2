@@ -9,4 +9,4 @@
 - ⚠️ `username.ts` copie la SQL (mots réservés, dérivation du nom) : une retouche se reporte des deux côtés.
 - ⚠️ `get_my_habits` ne rend pas `visibility` : la visibilité d'une habitude se lit dans le profil du propriétaire.
 - Démo : profil du compte démo construit depuis les dépôts démo injectés (`DemoProfileSources`), réglages sous `cosmo_profile`, amis fictifs dans `local.seed.ts` (ids de `DEMO_FRIENDS`). Signalement : `demo_unavailable`.
-- ⚠️ La 270 est rangée dans `supabase/migration/` (décision d'Axel) mais pas encore appliquée en production : `src/generated/database.types.ts` est celui que la CI régénère du dépôt.
+- ⚠️ La mig. `270` est en production, mais la page reste masquée : `PROFILE_ENABLED = false` (`src/lib/profile-flag.ts`) retire ses points d'entrée, les routes restent montées. ❌ L'activer sans l'accord d'Axel.

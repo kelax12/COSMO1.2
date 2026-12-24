@@ -198,11 +198,11 @@ Règles, inventaire classé et retraits : [`scripts/CLAUDE.md`](../scripts/CLAUD
 
 ## Checklist avant push prod
 
-Avant `git push` sur `main` (déclenche le déploiement Vercel) :
+Avant `npm run pousser` (`main` déclenche le déploiement Vercel). Les points 1 à 4 disent qui juge quoi ; les suivants ne valent que si le diff les touche :
 
-1. ✅ `npm run lint` → 0 erreur (warnings préexistants tolérés).
-2. ✅ `npm run test:changed` → les tests liés au diff passent. La suite complète (`npm test`) est jouée par le noyau, bloquant ; en local seulement si la configuration de test a bougé.
-3. ✅ `npm run build` → succès ; aucun chunk first-paint > **150 kB gzip** (sauf `vendor-charts`, lazy attendu).
+1. ✅ En local : `npm run verif:rapide` (lint du diff, tests liés, gardes d'interface), code de sortie lu.
+2. ✅ Par le noyau, sur `noyau/` : lint complet, `tsc -b`, suite complète, build. ❌ Les rejouer en local, sauf si la configuration de test ou de build a bougé.
+3. ✅ Budget de bundle : `check:bundle` au noyau. En local seulement en touchant `vite.config.ts` ou un `import()` ([`PERFORMANCE.md`](./PERFORMANCE.md)).
 4. ✅ `npm run test:e2e` : joué par la CI après le push, pas en local ([`CLAUDE.md`](../CLAUDE.md) § Git) ; en local seulement sur demande d'Axel ou pour une spec modifiée. Décompte : `npx playwright test --list` ; 3 `skip` attendus (gestes tactiles sur chromium). Ports 3000 et 3210 libres.
 5. ✅ Smoke test mobile (preview 375×812) : login démo → Dashboard, créer/compléter une tâche (clic + swipe droit), navigation Tab bar, rien caché derrière la `MobileTabBar`.
 6. ✅ Si touche le journal des KR (`okr_journal`, `journalDelta`) : vérifier le graphique du dashboard en démo ET en prod.
@@ -210,7 +210,7 @@ Avant `git push` sur `main` (déclenche le déploiement Vercel) :
 8. ✅ Si touche un popover : clipping (overflow parents), z-index vs sidebar et tabbar, position au resize et scroll.
 9. ✅ Si touche un tutoriel : desktop ET mobile (flags distincts), les `data-tutorial-id` existent.
 10. ✅ Si touche une page nouvelle : `min-h-[100dvh]` + `pb-[calc(...)]` + landmark `<main>` (A-5) + h1 visible.
-11. ✅ Si touche `supabase/migration/*.sql` : checklist [`SECURITY.md`](./SECURITY.md) ; `mcp__supabase__get_advisors`.
-12. ✅ Si touche `supabase/functions/*.ts` : présence de `supabase/config.toml` (M-10), puis DÉPLOYER (`supabase functions deploy <slug>`) : un correctif commité et non déployé est le finding C-35 (`npm run check:edge` le dit après coup).
+11. ✅ Si touche `supabase/migration/*.sql` : checklist [`SECURITY.md`](./SECURITY.md) ; après application, `get_advisors` du connecteur Supabase.
+12. ✅ Si touche `supabase/functions/*.ts` : présence de `supabase/config.toml` (M-10), puis suivre `edge-deploy.yml`, qui déploie après un noyau vert ; `npm run check:edge` prouve que la version en ligne est celle du dépôt (C-35). À la main : `supabase functions deploy <slug> --use-api`, en secours.
 13. ✅ Si touche un `<button>` icon-only, un `<input>` ou une page publique : relancer le scan a11y (critical = 0).
 14. ✅ Si suspicion de bug iOS Safari : `?debug=1` (Eruda).

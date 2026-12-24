@@ -1,7 +1,7 @@
 # COSMO
 
 COSMO est une application de productivité : tâches, habitudes, agenda, objectifs (OKR) et
-statistiques, en français et en anglais. Elle existe en deux mondes qui ne partagent pas leurs tables.
+statistiques, en français, en anglais et en croate. Elle existe en deux mondes qui ne partagent pas leurs tables.
 
 - **Perso** : un utilisateur, ses données, le partage de tâches entre amis gratuit.
 - **Entreprise** (`/entreprise/...`) : une organisation, des équipes hiérarchiques, des permissions
@@ -44,6 +44,7 @@ les tests d'isolation RLS contre cette base.
 ## Tester
 
 ```bash
+npm run verif:rapide   # avant de pousser : lint du diff, tests liés, gardes d'interface
 npm run lint           # 0 erreur attendue
 npm run typecheck      # tsc -b, 0 erreur attendue
 npm run test           # Vitest, une passe

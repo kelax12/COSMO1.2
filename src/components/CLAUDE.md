@@ -13,7 +13,6 @@ Règles transversales : [`CLAUDE.md`](../../CLAUDE.md).
 - ❌ Échéance ou cible inventée : première tâche sans date, résultat clé sans nombre = binaire (cible 1).
 - 🔴 Une garde d'entrée se fige à l'entrée (`latched`) : relue à chaque rendu, l'accueil se referme sur sa première création.
 - 🔴 Un id de résultat clé est un UUID : la base remplace tout autre id. Témoin e2e : l'appel `create_okr` de `first-run.spec.ts`.
-- ⚠️ DA fixe de l'accueil perso (clair) : variables de thème redéclarées sur le conteneur (`LIGHT_SCOPE`).
 - ⚠️ Sous mouvement réduit, aucun SMIL monté (il ignore le réglage) : le dessin final tient seul.
 - ✅ Entreprise : `/entreprise/onboarding` = `OrgChoice` (créer | rejoindre). Une création passe par `OrgSizeStep` (facturation active, hors démo) : palier payant → `/entreprise/billing?tier=` (récapitulatif, jamais Stripe en direct), gratuit ou « plus tard » → `/entreprise`.
 - ❌ Recréer l'assistant de mise en place entreprise (équipe, invitations, projet, cap, constellation) : supprimé.
