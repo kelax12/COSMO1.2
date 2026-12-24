@@ -10,6 +10,7 @@ export type {
   CreateTeamOKRInput,
   CreateTeamKRInput,
   UpdateTeamOKRInput,
+  EditTeamOKRInput,
   UpdateTeamKRInput,
   SyncTeamKRInput,
 } from './types';

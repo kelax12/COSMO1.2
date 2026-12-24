@@ -140,7 +140,7 @@ const TeamOKRTab = ({ orgId }: TeamOKRTabProps) => {
   }, [categories]);
 
   const setCurrent = (kr: TeamKeyResult, value: number) =>
-    updateKR.mutate({ krId: kr.id, input: { currentValue: value } });
+    updateKR.mutate({ krId: kr.id, input: { currentValue: value }, seenValue: kr.currentValue });
 
   // Filtrage par catégories actives, par id — plus de détour par le nom
   // depuis que `team_okrs.category_id` est un vrai FK (mig. 148).

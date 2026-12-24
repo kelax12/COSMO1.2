@@ -6,16 +6,16 @@ import type { ProjectHealth } from './execution.types';
 import type {
   TeamOKR,
   CreateTeamOKRInput,
-  UpdateTeamOKRInput,
+  EditTeamOKRInput,
   UpdateTeamKRInput,
-  SyncTeamKRInput,
   TrashedTeamOKR,
 } from './types';
 
 export interface ITeamOKRsRepository {
   getAll(orgId: string): Promise<TeamOKR[]>;
   create(orgId: string, input: CreateTeamOKRInput): Promise<TeamOKR>;
-  update(okrId: string, input: UpdateTeamOKRInput): Promise<void>;
+  /** Entière ou refusée : aucune moitié d'édition ne reste en base. */
+  update(okrId: string, input: EditTeamOKRInput): Promise<void>;
   /** Déclare la santé (mig. 273) : même droit que `update`. La date vient du serveur. */
   setHealth(okrId: string, health: ProjectHealth): Promise<void>;
   /**
@@ -29,10 +29,10 @@ export interface ITeamOKRsRepository {
   restore(okrId: string): Promise<void>;
   /** Suppression DÉFINITIVE depuis la corbeille — admin seulement. */
   purge(okrId: string): Promise<void>;
-  updateKeyResult(krId: string, input: UpdateTeamKRInput): Promise<void>;
   /**
-   * Synchronise l'ensemble des KR d'un OKR (édition) : met à jour les KR
-   * existants (id présent), insère les nouveaux, supprime les absents.
+   * `seenValue` : valeur affichée quand la personne a tapé la sienne. Si la base
+   * n'a plus celle-là, rien n'est écrit (`kr_value_changed`) : l'avancement
+   * d'un collègue ne s'écrase pas en silence.
    */
-  syncKeyResults(okrId: string, orgId: string, krs: SyncTeamKRInput[]): Promise<void>;
+  updateKeyResult(krId: string, input: UpdateTeamKRInput, seenValue?: number): Promise<void>;
 }

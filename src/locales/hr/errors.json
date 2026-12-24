@@ -52,6 +52,7 @@
     "team_delete_forbidden": "Samo administrator ili osoba koja je izradila tim može ga izbrisati.",
     "not_allowed": "Nije vam dopušteno napraviti ovu promjenu.",
     "cannot_restrict_self": "Ne možete suspendirati ni ograničiti vlastiti pristup.",
+    "kr_value_changed": "Ovaj ključni rezultat u međuvremenu se promijenio: ništa nije spremljeno. Ponovno otvorite cilj da vidite novu vrijednost.",
     "okr_parent_cycle": "Ovaj cilj ne može doprinositi jednom od vlastitih podciljeva.",
     "cannot_restrict_owner": "Pristup vlasnika tvrtke ne može se suspendirati: najprije prenesite vlasništvo.",
     "owner_must_transfer": "Vlasnik tvrtke ne može otići, biti uklonjen ni izgubiti ulogu administratora: najprije prenesite vlasništvo.",

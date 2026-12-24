@@ -13,6 +13,7 @@ import type {
   UpdateTeamOKRInput,
   UpdateTeamKRInput,
   SyncTeamKRInput,
+  TeamOKR,
 } from './types';
 import { translator } from '@/i18n/useT';
 
@@ -90,10 +91,7 @@ export const useCreateTeamOKR = (orgId: string) => {
   });
 };
 
-/**
- * Édition complète d'un OKR : méta (titre/description/catégorie/date/équipes)
- * + synchronisation des KR (ajout/màj/suppression). Un seul toast final.
- */
+/** Édition complète d'un OKR, méta et KR dans la même écriture. */
 export const useEditTeamOKR = (orgId: string) => {
   const queryClient = useQueryClient();
   const repository = useRepo();
@@ -102,19 +100,19 @@ export const useEditTeamOKR = (orgId: string) => {
       okrId,
       meta,
       keyResults,
+      openedKrValues,
     }: {
       okrId: string;
       meta: UpdateTeamOKRInput;
       keyResults: SyncTeamKRInput[];
+      openedKrValues?: Record<string, number>;
     }) => {
       const validMeta = await validateAsync('teamOkr.update', meta);
-      await repository.update(okrId, validMeta as UpdateTeamOKRInput);
-      await repository.syncKeyResults(okrId, orgId, keyResults);
+      await repository.update(okrId, { ...(validMeta as UpdateTeamOKRInput), keyResults, openedKrValues });
     },
-    onSuccess: () => {
-      toast.success(translator('errors').t('success.objectiveUpdated'));
-      queryClient.invalidateQueries({ queryKey: teamOkrKeys.list(orgId) });
-    },
+    onSuccess: () => toast.success(translator('errors').t('success.objectiveUpdated')),
+    // Aussi après un refus : la liste doit montrer ce qui a changé ailleurs.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: teamOkrKeys.list(orgId) }),
     onError: (error: Error) => toast.error(translator('errors').t('mutation.updateObjective', { message: error.message })),
   });
 };
@@ -185,14 +183,25 @@ export const usePurgeTeamOKR = (orgId: string) => {
 export const useUpdateTeamKR = (orgId: string) => {
   const queryClient = useQueryClient();
   const repository = useRepo();
+  const queryKey = teamOkrKeys.list(orgId);
   return useMutation({
-    mutationFn: async ({ krId, input }: { krId: string; input: UpdateTeamKRInput }) => {
+    // En file : la seconde saisie compare la base à la valeur posée par la première.
+    scope: { id: `team-kr-${orgId}` },
+    mutationFn: async ({ krId, input, seenValue }: { krId: string; input: UpdateTeamKRInput; seenValue?: number }) => {
       const valid = await validateAsync('teamKr.update', input);
-      return repository.updateKeyResult(krId, valid as UpdateTeamKRInput);
+      return repository.updateKeyResult(krId, valid as UpdateTeamKRInput, seenValue);
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: teamOkrKeys.list(orgId) });
+    // La carte rend `seenValue` depuis ce cache : sans cette pose, deux saisies
+    // rapprochées d'une même personne se prendraient pour un conflit.
+    onMutate: async ({ krId, input: { currentValue } }) => {
+      if (currentValue === undefined) return;
+      await queryClient.cancelQueries({ queryKey });
+      queryClient.setQueryData<TeamOKR[]>(queryKey, (okrs) => okrs?.map((okr) => ({
+        ...okr,
+        keyResults: okr.keyResults.map((kr) => (kr.id === krId ? { ...kr, currentValue } : kr)),
+      })));
     },
     onError: (error: Error) => toast.error(translator('errors').t('mutation.updateKeyResult', { message: error.message })),
+    onSettled: () => queryClient.invalidateQueries({ queryKey }),
   });
 };

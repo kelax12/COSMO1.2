@@ -117,6 +117,18 @@ export interface UpdateTeamOKRInput {
   parentOkrId?: string | null;
 }
 
+/** Édition complète : l'objectif, son audience et ses résultats clés d'un seul geste. */
+export interface EditTeamOKRInput extends UpdateTeamOKRInput {
+  /** Liste voulue : id connu = modifié, sans id = ajouté, absent = retiré. */
+  keyResults?: SyncTeamKRInput[];
+  /**
+   * Valeurs à l'ouverture de la fiche, par id de KR. Une valeur non retouchée
+   * garde celle de la base ; une valeur changée des deux côtés est refusée
+   * (`kr_value_changed`) ; un KR ajouté ailleurs entre-temps n'est pas retiré.
+   */
+  openedKrValues?: Record<string, number>;
+}
+
 export interface UpdateTeamKRInput {
   title?: string;
   currentValue?: number;

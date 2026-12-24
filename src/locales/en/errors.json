@@ -52,6 +52,7 @@
     "team_delete_forbidden": "Only an admin or the team's creator can delete it.",
     "not_allowed": "You are not allowed to make this change.",
     "cannot_restrict_self": "You cannot suspend or limit your own access.",
+    "kr_value_changed": "This key result changed in the meantime: nothing was saved. Reopen the objective to see the new value.",
     "okr_parent_cycle": "This objective cannot contribute to one of its own sub-objectives.",
     "cannot_restrict_owner": "The company owner's access cannot be suspended: transfer ownership first.",
     "owner_must_transfer": "The company owner cannot leave, be removed or lose the admin role: transfer ownership first.",

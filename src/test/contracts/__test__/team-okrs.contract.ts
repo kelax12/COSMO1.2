@@ -94,10 +94,12 @@ export function teamOkrsContract(
     contractCase(opts, 'synchroniser les KR ajoute, modifie et retire (édition d’un OKR)', async () => {
       const created = await create();
       const [first] = created.keyResults;
-      await ctx.repo.syncKeyResults(created.id, ctx.orgId, [
-        { id: first.id, title: 'Signer 5 clients', targetValue: 5 },
-        { title: 'Nouveau KR', targetValue: 2 },
-      ]);
+      await ctx.repo.update(created.id, {
+        keyResults: [
+          { id: first.id, title: 'Signer 5 clients', targetValue: 5 },
+          { title: 'Nouveau KR', targetValue: 2 },
+        ],
+      });
       const read = await find(created.id);
       expect(read?.keyResults.map((k) => [k.title, k.targetValue]).sort()).toEqual(
         [
@@ -106,6 +108,34 @@ export function teamOkrsContract(
         ].sort(),
       );
       expect(read?.keyResults.find((k) => k.title === 'Signer 5 clients')?.id).toBe(first.id);
+    });
+
+    contractCase(opts, 'deux avancements simultanés : le second est refusé, le premier reste', async () => {
+      const created = await create();
+      const krId = created.keyResults[1].id;
+      await ctx.repo.updateKeyResult(krId, { currentValue: 4 }, 0);
+      await expect(ctx.repo.updateKeyResult(krId, { currentValue: 1 }, 0)).rejects.toMatchObject({ code: 'kr_value_changed' });
+      expect((await find(created.id))?.keyResults.find((k) => k.id === krId)?.currentValue).toBe(4);
+    });
+
+    contractCase(opts, 'éditer garde l’avancement d’un collègue, et refuse tout quand les deux ont changé la valeur', async () => {
+      const created = await create();
+      const [a, b] = created.keyResults;
+      const opened = { [a.id]: 0, [b.id]: 0 };
+      await ctx.repo.updateKeyResult(b.id, { currentValue: 4 }, 0);
+      const krs = (value: number) => [
+        { id: a.id, title: a.title, targetValue: 3, currentValue: 1 },
+        { id: b.id, title: b.title, targetValue: 10, currentValue: value },
+      ];
+      await ctx.repo.update(created.id, { title: 'Relu', keyResults: krs(0), openedKrValues: opened });
+      const values = async () => Object.fromEntries((await find(created.id))!.keyResults.map((k) => [k.id, k.currentValue]));
+      expect(await values()).toEqual({ [a.id]: 1, [b.id]: 4 });
+
+      await expect(
+        ctx.repo.update(created.id, { title: 'Refusé', keyResults: krs(7), openedKrValues: { [a.id]: 1, [b.id]: 0 } }),
+      ).rejects.toMatchObject({ code: 'kr_value_changed' });
+      expect((await find(created.id))?.title, 'le titre part avec le reste, ou pas du tout').toBe('Relu');
+      expect(await values()).toEqual({ [a.id]: 1, [b.id]: 4 });
     });
 
     contractCase(opts, 'supprimer met à la corbeille, restaurer ramène l’OKR ET ses KR, purger efface', async () => {
@@ -163,7 +193,7 @@ export function teamOkrsContract(
         keyResults: [{ title: 'Avec unité', targetValue: 3, unit: 'clients', progressMode: 'tasks' }],
       });
       const [first] = created.keyResults;
-      await ctx.repo.syncKeyResults(created.id, ctx.orgId, [{ id: first.id, title: 'Sans unité', targetValue: 3 }]);
+      await ctx.repo.update(created.id, { keyResults: [{ id: first.id, title: 'Sans unité', targetValue: 3 }] });
       const read = await krOf(created.id, 'Sans unité');
       expect([read?.id, read?.unit ?? null, read?.progressMode]).toEqual([first.id, null, 'manual']);
     });

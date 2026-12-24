@@ -57,11 +57,13 @@ describe('TeamOKRModal, modification', () => {
   it('l’avancement par les tâches survit quand les projets reliés n’ont pas pu être lus', async () => {
     okr = { ...okr, keyResults: okr.keyResults.map((k, i) => (i === 0 ? { ...k, progressMode: 'tasks' as const } : k)) };
     vi.spyOn(LocalStorageOkrExecutionRepository.prototype, 'getKRProjects').mockRejectedValue(new Error('réseau'));
-    const sync = vi.spyOn(LocalStorageTeamOKRsRepository.prototype, 'syncKeyResults');
+    const sync = vi.spyOn(LocalStorageTeamOKRsRepository.prototype, 'update');
     const { save } = await openSheet();
     fireEvent.click(save);
     await waitFor(() => expect(sync).toHaveBeenCalled());
-    expect(sync.mock.calls[0][2][0]).toMatchObject({ id: 'tkr-1', progressMode: 'tasks' });
+    const [, sent] = sync.mock.calls[0];
+    expect(sent.keyResults?.[0]).toMatchObject({ id: 'tkr-1', progressMode: 'tasks' });
+    expect(sent.openedKrValues).toEqual(Object.fromEntries(okr.keyResults.map((k) => [k.id, k.currentValue])));
   });
 
   it('ne se ferme pas pendant l’enregistrement : un refus garde la saisie', async () => {

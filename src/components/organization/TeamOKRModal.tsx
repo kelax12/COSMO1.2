@@ -246,7 +246,7 @@ export default function TeamOKRModal({ orgId, editingOKR, onClose, onDelete }: T
     try {
       if (isEdit && editingOKR) {
         const krs: SyncTeamKRInput[] = valid.map((k) => ({ id: k.id, ...krFields(k) }));
-        await editOKR.mutateAsync({ okrId: editingOKR.id, meta: { ...meta, description: description.trim() }, keyResults: krs });
+        await editOKR.mutateAsync({ okrId: editingOKR.id, meta: { ...meta, description: description.trim() }, keyResults: krs, openedKrValues: Object.fromEntries(editingOKR.keyResults.map((k) => [k.id, k.currentValue])) });
         const pairs = valid.filter((k) => k.id).map((k) => ({ krId: k.id as string, projectIds: k.projectIds }));
         // Un KR ajouté ici n'a son id qu'après la synchronisation : on relit
         // l'objectif et on le retrouve par son titre parmi les nouveaux.

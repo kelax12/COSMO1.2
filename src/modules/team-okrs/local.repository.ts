@@ -7,7 +7,7 @@
 
 import { ITeamOKRsRepository } from './repository';
 import type { ProjectHealth } from './execution.types';
-import { TeamOKR, TeamKeyResult, CreateTeamOKRInput, UpdateTeamOKRInput, UpdateTeamKRInput, SyncTeamKRInput, TrashedTeamOKR } from './types';
+import { TeamOKR, TeamKeyResult, CreateTeamOKRInput, EditTeamOKRInput, UpdateTeamKRInput, SyncTeamKRInput, TrashedTeamOKR } from './types';
 import { TEAM_OKRS_STORAGE_KEY, TEAM_OKR_TRASH_DAYS, TEAM_OKR_TRASH_STORAGE_KEY } from './constants';
 import { safeGetItem, safeSetItem, writeJsonOrThrow } from '@/lib/safe-json';
 import { makeApiError } from '@/lib/normalizeApiError';
@@ -48,6 +48,36 @@ function readOrSeed(): TeamOKR[] {
     safeSetItem(TEAM_OKRS_STORAGE_KEY, JSON.stringify(clone));
     return clone;
   }
+}
+
+/** Miroir de `update_team_okr` (mig. 296) ; les règles d'un KR viennent de `kr-rules.ts`. */
+function syncedKeyResults(okr: TeamOKR, krs: SyncTeamKRInput[], opened?: Record<string, number>): TeamKeyResult[] {
+  const existing = new Map(okr.keyResults.map((k) => [k.id, k]));
+  const next = krs.slice(0, 10).map((input): TeamKeyResult => {
+    const n = normalizeTeamKR(input);
+    const prev = input.id ? existing.get(input.id) : undefined;
+    const openedValue = prev && opened?.[prev.id];
+    if (prev && openedValue !== undefined) {
+      if (n.currentValue === Math.max(0, Math.min(openedValue, n.targetValue))) n.currentValue = prev.currentValue;
+      else if (prev.currentValue !== openedValue) throw makeApiError('kr_value_changed');
+    }
+    const completed = n.currentValue >= n.targetValue;
+    return {
+      // Seul le dernier point d'étape survit à la synchronisation, comme en base.
+      health: prev?.health,
+      healthUpdatedAt: prev?.healthUpdatedAt,
+      ...n,
+      completed,
+      id: prev?.id ?? crypto.randomUUID(),
+      okrId: okr.id,
+      orgId: okr.orgId,
+      unit: n.unit ?? undefined,
+      completedAt: completed ? prev?.completedAt ?? new Date().toISOString() : null,
+    };
+  });
+  const listed = new Set(next.map((k) => k.id));
+  // Un KR ajouté ailleurs depuis l'ouverture n'a pas été retiré par la personne.
+  return [...next, ...okr.keyResults.filter((k) => opened && !(k.id in opened) && !listed.has(k.id))];
 }
 
 export class LocalStorageTeamOKRsRepository implements ITeamOKRsRepository {
@@ -107,7 +137,7 @@ export class LocalStorageTeamOKRsRepository implements ITeamOKRsRepository {
     return okr;
   }
 
-  async update(okrId: string, input: UpdateTeamOKRInput): Promise<void> {
+  async update(okrId: string, input: EditTeamOKRInput): Promise<void> {
     const okrs = readOrSeed();
     const okr = okrs.find((o) => o.id === okrId);
     if (!okr) throw makeApiError('not_found');
@@ -129,6 +159,7 @@ export class LocalStorageTeamOKRsRepository implements ITeamOKRsRepository {
       }
       okr.parentOkrId = input.parentOkrId;
     }
+    if (input.keyResults) okr.keyResults = syncedKeyResults(okr, input.keyResults, input.openedKrValues);
     this.save(okrs);
   }
 
@@ -186,11 +217,12 @@ export class LocalStorageTeamOKRsRepository implements ITeamOKRsRepository {
     writeJsonOrThrow(TEAM_OKR_TRASH_STORAGE_KEY, readTrash().filter((e) => e.okr.id !== okrId));
   }
 
-  async updateKeyResult(krId: string, input: UpdateTeamKRInput): Promise<void> {
+  async updateKeyResult(krId: string, input: UpdateTeamKRInput, seenValue?: number): Promise<void> {
     const okrs = readOrSeed();
     for (const okr of okrs) {
       const kr = okr.keyResults.find((k) => k.id === krId);
       if (!kr) continue;
+      if (seenValue !== undefined && kr.currentValue !== seenValue) throw makeApiError('kr_value_changed');
       if (input.title !== undefined) kr.title = input.title;
       if (input.currentValue !== undefined) kr.currentValue = input.currentValue;
       if (input.targetValue !== undefined && input.targetValue > 0) kr.targetValue = input.targetValue;
@@ -208,28 +240,5 @@ export class LocalStorageTeamOKRsRepository implements ITeamOKRsRepository {
       return;
     }
     throw makeApiError('not_found');
-  }
-
-  async syncKeyResults(okrId: string, orgId: string, krs: SyncTeamKRInput[]): Promise<void> {
-    const okrs = readOrSeed();
-    const okr = okrs.find((o) => o.id === okrId);
-    if (!okr) throw makeApiError('not_found');
-    const existing = new Map(okr.keyResults.map((k) => [k.id, k]));
-    const next: TeamKeyResult[] = krs.slice(0, 10).map((input) => {
-      // Mêmes règles que la production (`kr-rules.ts`) : un champ absent revient
-      // à son défaut et la date d'achèvement suit l'écriture, comme l'UPDATE serveur.
-      const n = normalizeTeamKR(input);
-      const prev = input.id ? existing.get(input.id) : undefined;
-      return {
-        ...n,
-        id: prev?.id ?? crypto.randomUUID(),
-        okrId,
-        orgId,
-        unit: n.unit ?? undefined,
-        completedAt: n.completed ? new Date().toISOString() : null,
-      };
-    });
-    okr.keyResults = next;
-    this.save(okrs);
   }
 }

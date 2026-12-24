@@ -106,156 +106,100 @@ describe('SupabaseTeamOKRsRepository — getAll', () => {
   });
 });
 
-describe('SupabaseTeamOKRsRepository — create', () => {
-  it('create: created_by = auth.uid, org_id = paramètre ; KR normalisés (clamps) et liens équipes insérés', async () => {
-    supabaseMock.queueTable('team_okrs', { data: okrRow });
-    supabaseMock.queueTable('team_okr_teams', { data: null });
-    supabaseMock.queueTable('team_key_results', { data: [krRow] });
+// Équipes, personnes et KR partent avec l'objectif : une transaction (mig. 296).
+const rpcArgs = (fn: string) => supabaseMock.rpcCalls.filter((c) => c.fn === fn).map((c) => c.args as Record<string, unknown>);
+const created = (ids: string[] = []) =>
+  supabaseMock.queueRpc('create_team_okr', { data: { id: 'o9', created_at: '2026-07-01T10:00:00Z', key_result_ids: ids } });
 
+describe('SupabaseTeamOKRsRepository, create', () => {
+  it('create : un seul appel, KR normalisés, équipes sans doublon, aucune table touchée', async () => {
+    created(['k1', 'k2']);
     const result = await repo.create('org1', {
       title: 'Croissance', description: 'desc', categoryId: 'cat1',
-      startDate: '2026-07-01', endDate: '2026-09-30',
-      teamIds: ['t1', 't1', 't2'], // doublon : dédupliqué
-      keyResults: [{ title: 'MRR', targetValue: 10, currentValue: 25, unit: 'k€', weight: 3, estimatedTime: 45.4 }],
+      startDate: '2026-07-01', endDate: '2026-09-30', teamIds: ['t1', 't1', 't2'],
+      keyResults: [
+        { title: 'MRR', targetValue: 10, currentValue: 25, unit: 'k€', weight: 3, estimatedTime: 45.4 },
+        { title: 'Défauts', targetValue: 0, currentValue: -3 },
+      ],
     });
 
-    const okrInsert = supabaseMock.argsOf('team_okrs', 'insert')?.[0] as Record<string, unknown>;
-    // L'id est généré côté client (plus de SELECT de représentation — bug #9).
-    expect(typeof okrInsert.id).toBe('string');
-    expect(okrInsert).toEqual({
-      id: okrInsert.id,
-      org_id: 'org1', created_by: supabaseMock.user?.id, title: 'Croissance',
-      description: 'desc', category_id: 'cat1', start_date: '2026-07-01', end_date: '2026-09-30',
-      // Mig. 205 : l'audience part avec l'insertion, jamais après les liens.
-      audience: 'teams',
+    expect(supabaseMock.queries).toHaveLength(0);
+    expect(supabaseMock.rpcCalls).toHaveLength(1);
+    const [args] = rpcArgs('create_team_okr');
+    expect(args).toMatchObject({
+      p_org: 'org1', p_team_ids: ['t1', 't2'], p_member_ids: [],
+      p_okr: { title: 'Croissance', description: 'desc', category_id: 'cat1', start_date: '2026-07-01', end_date: '2026-09-30', audience: 'teams', parent_okr_id: null },
     });
-
-    const links = supabaseMock.argsOf('team_okr_teams', 'insert')?.[0] as Record<string, unknown>[];
-    expect(links).toEqual([
-      { okr_id: okrInsert.id, org_id: 'org1', team_id: 't1' },
-      { okr_id: okrInsert.id, org_id: 'org1', team_id: 't2' },
+    expect(args.p_key_results).toEqual([
+      { title: 'MRR', current_value: 10, target_value: 10, unit: 'k€', assignee_id: null, weight: 3, estimated_time: 45, progress_mode: 'manual', contributor_ids: [] },
+      { title: 'Défauts', current_value: 0, target_value: 1, unit: null, assignee_id: null, weight: 1, estimated_time: 30, progress_mode: 'manual', contributor_ids: [] },
     ]);
-
-    const [krInsert] = supabaseMock.argsOf('team_key_results', 'insert')?.[0] as Record<string, unknown>[];
-    expect(krInsert.okr_id).toBe(okrInsert.id);
-    expect(krInsert.org_id).toBe('org1');
-    expect(krInsert.current_value).toBe(10); // clampé sur target (25 → 10)
-    expect(krInsert.target_value).toBe(10);
-    expect(krInsert.weight).toBe(3);
-    expect(krInsert.estimated_time).toBe(45); // arrondi
-    expect(krInsert.completed).toBe(true);    // current >= target
-    expect(typeof krInsert.completed_at).toBe('string');
-
-    expect(result.teamIds).toEqual(['t1', 't2']);
-    expect(result.keyResults).toHaveLength(1);
+    expect(result).toMatchObject({ id: 'o9', createdBy: supabaseMock.user?.id, teamIds: ['t1', 't2'], createdAt: '2026-07-01T10:00:00Z' });
+    expect(result.keyResults.map((k) => [k.id, k.okrId, k.completed, k.completedAt])).toEqual([
+      ['k1', 'o9', true, '2026-07-01T10:00:00Z'],
+      ['k2', 'o9', false, null],
+    ]);
   });
 
-  it('create: les KR d’un lot portent des created_at strictement croissants (PAR-03)', async () => {
-    supabaseMock.queueTable('team_okrs', { data: okrRow });
-    supabaseMock.queueTable('team_key_results', { data: [] });
-
-    await repo.create('org1', {
-      title: 'Ordre',
-      keyResults: ['un', 'deux', 'trois'].map((title) => ({ title, targetValue: 1 })),
-    });
-
-    const rows = supabaseMock.argsOf('team_key_results', 'insert')?.[0] as { title: string; created_at: string }[];
-    expect(rows.map((r) => r.title)).toEqual(['un', 'deux', 'trois']);
-    const instants = rows.map((r) => Date.parse(r.created_at));
-    expect(instants[1]).toBeGreaterThan(instants[0]);
-    expect(instants[2]).toBeGreaterThan(instants[1]);
+  it('create : 20 équipes au plus ; personnes seulement en « Personnaliser »', async () => {
+    created();
+    created();
+    await repo.create('org1', { title: 'X', keyResults: [], teamIds: Array.from({ length: 30 }, (_, i) => `t${i}`), audience: 'teams', memberIds: ['u2'] });
+    await repo.create('org1', { title: 'X', keyResults: [], audience: 'custom', memberIds: ['u2', 'u2', 'u3'] });
+    const [teams, custom] = rpcArgs('create_team_okr');
+    expect(teams.p_team_ids).toHaveLength(20);
+    expect(teams.p_member_ids).toEqual([]);
+    expect(custom).toMatchObject({ p_team_ids: [], p_member_ids: ['u2', 'u3'], p_okr: { audience: 'custom' } });
   });
 
-  it('create: sans équipes ni KR → un seul INSERT (team_okrs)', async () => {
-    supabaseMock.queueTable('team_okrs', { data: okrRow });
-    const result = await repo.create('org1', { title: 'Simple', keyResults: [] });
-
-    expect(supabaseMock.queries.map((q) => q.table)).toEqual(['team_okrs']);
-    expect(result.teamIds).toEqual([]);
-    expect(result.keyResults).toEqual([]);
-  });
-
-  it('create: cap 20 équipes rattachées', async () => {
-    supabaseMock.queueTable('team_okrs', { data: okrRow });
-    supabaseMock.queueTable('team_okr_teams', { data: null });
-    await repo.create('org1', {
-      title: 'X', keyResults: [],
-      teamIds: Array.from({ length: 30 }, (_, i) => `t${i}`),
-    });
-
-    const links = supabaseMock.argsOf('team_okr_teams', 'insert')?.[0] as unknown[];
-    expect(links).toHaveLength(20);
-  });
-
-  it('create: KR — target ≤ 0 → 1, current négatif → 0, incomplet sans completed_at', async () => {
-    supabaseMock.queueTable('team_okrs', { data: okrRow });
-    supabaseMock.queueTable('team_key_results', { data: [] });
-    await repo.create('org1', {
-      title: 'X',
-      keyResults: [{ title: 'KR', targetValue: 0, currentValue: -3 }],
-    });
-
-    const [kr] = supabaseMock.argsOf('team_key_results', 'insert')?.[0] as Record<string, unknown>[];
-    expect(kr.target_value).toBe(1);
-    expect(kr.current_value).toBe(0);
-    expect(kr.weight).toBe(1);        // défaut
-    expect(kr.estimated_time).toBe(30); // défaut
-    expect(kr.completed).toBe(false);
-    expect(kr.completed_at).toBeNull();
-  });
-
-  it('create: rejette si non authentifié, sans INSERT ; erreur DB → rejet normalisé', async () => {
+  it('create : rejette si non authentifié, sans appel ; erreur DB → rejet normalisé', async () => {
     supabaseMock.user = null;
     await expect(repo.create('org1', { title: 'X', keyResults: [] })).rejects.toMatchObject({ code: 'not_authenticated' });
-    expect(supabaseMock.queries).toHaveLength(0);
+    expect(supabaseMock.rpcCalls).toHaveLength(0);
 
     supabaseMock.reset();
-    supabaseMock.queueTable('team_okrs', { data: null, error: { message: 'denied', code: '42501' } });
-    await expect(repo.create('org1', { title: 'X', keyResults: [] })).rejects.toBeTruthy();
+    supabaseMock.queueRpc('create_team_okr', { data: null, error: { message: 'denied', code: '42501' } });
+    await expect(repo.create('org1', { title: 'X', keyResults: [] })).rejects.toMatchObject({ code: '42501' });
   });
 });
 
 describe('SupabaseTeamOKRsRepository — update / remove', () => {
-  it('update: patch whitelisté ciblé par id ; "" → null sur les champs optionnels', async () => {
-    supabaseMock.queueTable('team_okrs', { data: null });
+  it('update : patch whitelisté, "" → null, `null` pour les listes à ne pas toucher', async () => {
     await repo.update('o1', { title: 'Nouveau', description: '', categoryId: 'cat2', startDate: '', endDate: '2026-12-31' });
-
-    const patch = supabaseMock.argsOf('team_okrs', 'update')?.[0] as Record<string, unknown>;
-    expect(patch).toEqual({
-      title: 'Nouveau', description: null, category_id: 'cat2', start_date: null, end_date: '2026-12-31',
-    });
-    expect(supabaseMock.argsOf('team_okrs', 'eq')).toEqual(['id', 'o1']);
-  });
-
-  it('update: patch vide sans teamIds → aucune requête', async () => {
-    await repo.update('o1', {});
-    expect(supabaseMock.queries).toHaveLength(0);
-  });
-
-  // Mig. 212 (E-3) : l'audience se remplace d'UN bloc, par la RPC qui vérifie
-  // le droit AVANT tout changement. En deux requêtes (supprimer, réinsérer), un
-  // manager qui ne voyait l'OKR que par son audience perdait ce droit entre les
-  // deux et l'OKR se refermait.
-  it('update: teamIds remplace l\'ensemble par set_team_okr_links (dédupliqué, cap 20), jamais en écriture directe', async () => {
-    await repo.update('o1', { teamIds: ['t2', 't2', 't3'] });
-
-    expect(supabaseMock.rpcCalls.find((c) => c.fn === 'set_team_okr_links')?.args).toEqual({
+    expect(rpcArgs('update_team_okr')).toEqual([{
       p_okr: 'o1',
-      p_team_ids: ['t2', 't3'],
-      p_member_ids: null,
-    });
-    expect(supabaseMock.queries.filter((q) => q.table === 'team_okr_teams' || q.table === 'team_okr_members')).toHaveLength(0);
+      p_patch: { title: 'Nouveau', description: null, category_id: 'cat2', start_date: null, end_date: '2026-12-31' },
+      p_team_ids: null, p_member_ids: null, p_key_results: null, p_opened: null,
+    }]);
   });
 
-  it('update: personnes nommées seulement en audience custom ; [] vide la liste ; erreur RPC → rejet normalisé', async () => {
-    await repo.update('o1', { audience: 'custom', memberIds: ['u1', 'u1', 'u2'] });
-    expect(supabaseMock.rpcCalls.slice(-1)[0]?.args).toEqual({ p_okr: 'o1', p_team_ids: null, p_member_ids: ['u1', 'u2'] });
+  it('update : rien à changer → aucun appel', async () => {
+    await repo.update('o1', {});
+    expect(supabaseMock.queries.length + supabaseMock.rpcCalls.length).toBe(0);
+  });
 
+  it('update : objectif, audience et KR dans le même appel, 10 KR au plus', async () => {
+    await repo.update('o1', {
+      title: 'x', audience: 'custom', teamIds: ['t2', 't2'], memberIds: ['u1', 'u1', 'u2'],
+      keyResults: [{ id: 'kr1', title: 'MRR', targetValue: 10, currentValue: 4 }, ...Array.from({ length: 14 }, (_, i) => ({ title: `KR ${i}`, targetValue: 5 }))],
+      openedKrValues: { kr1: 4 },
+    });
+    expect(supabaseMock.queries).toHaveLength(0);
+    expect(supabaseMock.rpcCalls).toHaveLength(1);
+    const [args] = rpcArgs('update_team_okr');
+    expect(args).toMatchObject({ p_patch: { title: 'x', audience: 'custom' }, p_team_ids: ['t2'], p_member_ids: ['u1', 'u2'], p_opened: { kr1: 4 } });
+    const krs = args.p_key_results as Record<string, unknown>[];
+    expect(krs).toHaveLength(10);
+    expect(krs[0]).toMatchObject({ id: 'kr1', current_value: 4, target_value: 10 });
+    expect(krs[1]).toMatchObject({ id: null, title: 'KR 0' });
+  });
+
+  it('update : hors « Personnaliser » la liste des personnes se vide ; un refus garde son code', async () => {
     await repo.update('o1', { audience: 'teams', memberIds: ['u1'], teamIds: [] });
-    expect(supabaseMock.rpcCalls.slice(-1)[0]?.args).toEqual({ p_okr: 'o1', p_team_ids: [], p_member_ids: [] });
+    expect(rpcArgs('update_team_okr')[0]).toMatchObject({ p_team_ids: [], p_member_ids: [] });
 
-    supabaseMock.queueRpc('set_team_okr_links', { error: { code: '42501', message: 'not_allowed' } });
-    await expect(repo.update('o1', { teamIds: ['t1'] })).rejects.toBeTruthy();
+    supabaseMock.queueRpc('update_team_okr', { data: null, error: { code: 'P0001', message: 'kr_value_changed' } });
+    await expect(repo.update('o1', { keyResults: [] })).rejects.toMatchObject({ code: 'kr_value_changed' });
   });
 
   // Mig. 193 : « supprimer » passe par la CORBEILLE. Un DELETE direct
@@ -287,7 +231,7 @@ describe('SupabaseTeamOKRsRepository — update / remove', () => {
 
 describe('SupabaseTeamOKRsRepository — key results', () => {
   it('updateKeyResult: patch whitelisté avec clamps (weight, estimatedTime) et completed_at dérivé', async () => {
-    supabaseMock.queueTable('team_key_results', { data: null });
+    supabaseMock.queueTable('team_key_results', { data: [{ id: 'kr1' }] });
     await repo.updateKeyResult('kr1', {
       title: 'MRR', currentValue: 7, targetValue: 12, unit: '',
       assigneeId: null, weight: 42, estimatedTime: -5, completed: true,
@@ -307,7 +251,7 @@ describe('SupabaseTeamOKRsRepository — key results', () => {
   });
 
   it('updateKeyResult: targetValue ≤ 0 refusé (B17) ; completed false → completed_at null', async () => {
-    supabaseMock.queueTable('team_key_results', { data: null });
+    supabaseMock.queueTable('team_key_results', { data: [{ id: 'kr1' }] });
     await repo.updateKeyResult('kr1', { targetValue: 0, completed: false });
 
     const patch = supabaseMock.argsOf('team_key_results', 'update')?.[0] as Record<string, unknown>;
@@ -319,114 +263,24 @@ describe('SupabaseTeamOKRsRepository — key results', () => {
     await expect(repo.updateKeyResult('kr1', { title: 'X' })).rejects.toBeTruthy();
   });
 
-  it('syncKeyResults: supprime les KR retirés, met à jour les existants, insère les nouveaux (cap 10)', async () => {
-    supabaseMock.queueTable('team_key_results', { data: [{ id: 'kr1' }, { id: 'kr-removed' }] }); // existants
-    supabaseMock.queueTable('team_key_results', { data: null }); // delete
-    supabaseMock.queueTable('team_key_results', { data: null }); // update kr1
-    supabaseMock.queueTable('team_key_results', { data: null }); // insert nouveau
-    await repo.syncKeyResults('o1', 'org1', [
-      { id: 'kr1', title: 'MRR', targetValue: 10, currentValue: 10 },
-      { title: 'Nouveau KR', targetValue: 5, currentValue: 2 },
-    ]);
-
-    // 1. Lecture des existants scopée sur l'OKR.
-    expect(supabaseMock.argsOf('team_key_results', 'select', 0)).toEqual(['id']);
-    expect(supabaseMock.argsOf('team_key_results', 'eq', 0)).toEqual(['okr_id', 'o1']);
-
-    // 2. Suppression des KR retirés uniquement.
-    expect(supabaseMock.argsOf('team_key_results', 'in', 1)).toEqual(['id', ['kr-removed']]);
-
-    // 3. Update du KR existant (complété : current >= target).
-    const updatePatch = supabaseMock.argsOf('team_key_results', 'update', 2)?.[0] as Record<string, unknown>;
-    expect(updatePatch.completed).toBe(true);
-    expect(typeof updatePatch.completed_at).toBe('string');
-    expect(supabaseMock.argsOf('team_key_results', 'eq', 2)).toEqual(['id', 'kr1']);
-
-    // 4. Insert du nouveau KR avec okr_id/org_id venus des paramètres.
-    const inserted = supabaseMock.argsOf('team_key_results', 'insert', 3)?.[0] as Record<string, unknown>;
-    expect(inserted.okr_id).toBe('o1');
-    expect(inserted.org_id).toBe('org1');
-    expect(inserted.title).toBe('Nouveau KR');
-    expect(inserted.completed).toBe(false);
-    expect(inserted.completed_at).toBeNull();
+  it('updateKeyResult : la valeur vue part en condition de la même écriture', async () => {
+    supabaseMock.queueTable('team_key_results', { data: [{ id: 'kr1' }] });
+    await repo.updateKeyResult('kr1', { currentValue: 7 }, 5);
+    const eqs = supabaseMock.callsFor('team_key_results').filter((c) => c.method === 'eq').map((c) => c.args);
+    expect(eqs).toEqual([['id', 'kr1'], ['current_value', 5]]);
+    expect(supabaseMock.queries).toHaveLength(1);
   });
 
-  it('syncKeyResults: un id inconnu est traité comme un INSERT (pas d\'update aveugle)', async () => {
-    supabaseMock.queueTable('team_key_results', { data: [] }); // aucun existant
-    supabaseMock.queueTable('team_key_results', { data: null }); // insert
-    await repo.syncKeyResults('o1', 'org1', [
-      { id: 'forged-id', title: 'KR', targetValue: 5 },
-    ]);
-
-    const tables = supabaseMock.queries.filter((q) => q.table === 'team_key_results');
-    expect(tables).toHaveLength(2); // select + insert, pas de delete ni update
-    expect(supabaseMock.argsOf('team_key_results', 'insert', 1)).toBeTruthy();
-    expect(supabaseMock.argsOf('team_key_results', 'update', 1)).toBeUndefined();
-  });
-
-  it('syncKeyResults: borne à 10 KR', async () => {
+  it('updateKeyResult : zéro ligne n’est jamais un succès, et le motif est le bon', async () => {
     supabaseMock.queueTable('team_key_results', { data: [] });
-    for (let i = 0; i < 10; i++) supabaseMock.queueTable('team_key_results', { data: null });
-    await repo.syncKeyResults('o1', 'org1',
-      Array.from({ length: 15 }, (_, i) => ({ title: `KR ${i}`, targetValue: 5 })),
-    );
+    supabaseMock.queueTable('team_key_results', { data: { current_value: 6 } });
+    await expect(repo.updateKeyResult('kr1', { currentValue: 7 }, 5)).rejects.toMatchObject({ code: 'kr_value_changed' });
 
-    const inserts = supabaseMock.queries.filter(
-      (q) => q.table === 'team_key_results' && q.calls.some((c) => c.method === 'insert'),
-    );
-    expect(inserts).toHaveLength(10);
-  });
+    supabaseMock.queueTable('team_key_results', { data: [] });
+    supabaseMock.queueTable('team_key_results', { data: { current_value: 5 } });
+    await expect(repo.updateKeyResult('kr1', { currentValue: 7 }, 5)).rejects.toMatchObject({ code: 'not_allowed' });
 
-  it('syncKeyResults: normalise les erreurs DB (lecture des existants)', async () => {
-    supabaseMock.queueTable('team_key_results', { data: null, error: { message: 'boom', code: '42P01' } });
-    await expect(repo.syncKeyResults('o1', 'org1', [])).rejects.toBeTruthy();
-  });
-});
-
-describe('SupabaseTeamOKRsRepository — audience (mig. 205)', () => {
-  it('create « Personnaliser » : audience posée à l’insertion, personnes insérées', async () => {
-    supabaseMock.queueTable('team_okrs', { data: okrRow });
-    supabaseMock.queueTable('team_okr_members', { data: null });
-
-    await repo.create('org1', { title: 'Confidentiel', audience: 'custom', memberIds: ['u2', 'u2', 'u3'], keyResults: [] });
-
-    const okrInsert = supabaseMock.argsOf('team_okrs', 'insert')?.[0] as Record<string, unknown>;
-    expect(okrInsert.audience).toBe('custom');
-    expect(supabaseMock.argsOf('team_okr_members', 'insert')?.[0]).toEqual([
-      { okr_id: okrInsert.id, org_id: 'org1', user_id: 'u2' },
-      { okr_id: okrInsert.id, org_id: 'org1', user_id: 'u3' },
-    ]);
-  });
-
-  it('personnes ignorées hors « Personnaliser »', async () => {
-    supabaseMock.queueTable('team_okrs', { data: okrRow });
-    await repo.create('org1', { title: 'Public', audience: 'org', memberIds: ['u2'], keyResults: [] });
-    expect(supabaseMock.queries.map((q) => q.table)).toEqual(['team_okrs']);
-  });
-
-  // Ordre GLOBAL entre `from()` et `rpc()` : les liens passent par une RPC
-  // depuis la mig. 212, et le mock range tables et RPC dans deux listes.
-  // `invocationCallOrder` des deux espions est la seule horloge commune.
-  const ordreRpcLiens = () => {
-    const i = supabaseMock.rpcCalls.findIndex((c) => c.fn === 'set_team_okr_links');
-    return supabaseMock.client.rpc.mock.invocationCallOrder[i];
-  };
-
-  it('🔴 fermer : l’audience part dans le PREMIER update, avant les liens', async () => {
-    await repo.update('o1', { title: 'x', audience: 'custom', teamIds: [], memberIds: ['u2'] });
-
-    expect(supabaseMock.queries[0].table).toBe('team_okrs');
-    expect(supabaseMock.argsOf('team_okrs', 'update')?.[0]).toEqual({ title: 'x', audience: 'custom' });
-    expect(supabaseMock.client.from.mock.invocationCallOrder[0]).toBeLessThan(ordreRpcLiens());
-  });
-
-  it('🔴 rouvrir à toute l’entreprise : l’audience part en DERNIER, liens déjà retirés', async () => {
-    await repo.update('o1', { audience: 'org', teamIds: [], memberIds: [] });
-
-    expect(supabaseMock.rpcCalls.find((c) => c.fn === 'set_team_okr_links')?.args)
-      .toEqual({ p_okr: 'o1', p_team_ids: [], p_member_ids: [] });
-    const ordresFrom = supabaseMock.client.from.mock.invocationCallOrder;
-    expect(ordresFrom.slice(-1)[0]).toBeGreaterThan(ordreRpcLiens());
-    expect(supabaseMock.queries.slice(-1)[0]?.calls.find((c) => c.method === 'update')?.args[0]).toEqual({ audience: 'org' });
+    supabaseMock.queueTable('team_key_results', { data: [] });
+    await expect(repo.updateKeyResult('kr1', { title: 'X' })).rejects.toMatchObject({ code: 'not_allowed' });
   });
 });
