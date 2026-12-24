@@ -4,7 +4,7 @@
 // Les policies laissent un compte écrire tout nom sous `<uid>/` : effacer un
 // seul nom connu n'efface pas le dossier.
 //
-// TS PUR, aucune API Deno, aucun `npm:` (`src/edge-account-erasure.guard.test.ts`).
+// TS PUR, aucune API Deno, aucun `npm:` (`src/edge-audit-serveur.guard.test.ts`).
 // ═══════════════════════════════════════════════════════════════════
 
 export interface StorageBucket {

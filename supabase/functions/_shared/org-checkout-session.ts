@@ -6,7 +6,7 @@
 // session du customer, pas le jour : deux clics simultanés la partagent, une
 // session payée ou expirée en ouvre une neuve.
 //
-// TS PUR, aucune API Deno, aucun `npm:` (`src/edge-account-erasure.guard.test.ts`).
+// TS PUR, aucune API Deno, aucun `npm:` (`src/edge-audit-serveur.guard.test.ts`).
 // ═══════════════════════════════════════════════════════════════════
 
 export interface CheckoutSessionLike {

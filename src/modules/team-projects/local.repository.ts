@@ -79,6 +79,28 @@ function readOrSeed<T>(key: string, seed: T): T {
   }
 }
 
+/**
+ * Reproduit le trigger `sync_team_task_status` de la mig. 091 : sans cette
+ * symétrie, le mode démo divergerait de la production dès qu'un statut est
+ * changé, et le kanban afficherait deux vérités différentes selon le mode.
+ */
+function applyStatusInput(task: TeamTask, input: UpdateTeamTaskInput): void {
+  if (input.status !== undefined) {
+    task.status = input.status;
+    if (input.status === 'done') {
+      task.completed = true;
+      task.completedAt = task.completedAt ?? new Date().toISOString();
+    } else {
+      task.completed = false;
+      task.completedAt = null;
+    }
+  } else if (input.completed !== undefined) {
+    task.completed = input.completed;
+    task.status = input.completed ? 'done' : 'todo';
+    task.completedAt = input.completed ? new Date().toISOString() : null;
+  }
+}
+
 export class LocalStorageTeamProjectsRepository implements ITeamProjectsRepository {
   private getProjectsArray(): TeamProject[] {
     return readOrSeed<TeamProject[]>(TEAM_PROJECTS_STORAGE_KEY, withSeedHealth(localizeSeed(DEMO_PROJECTS, { en: DEMO_PROJECTS_EN })));
@@ -323,23 +345,7 @@ export class LocalStorageTeamProjectsRepository implements ITeamProjectsReposito
     if (input.assigneeIds !== undefined) task.assigneeIds = input.assigneeIds;
     if (input.projectId !== undefined) task.projectId = input.projectId;
     if (input.categoryId !== undefined) task.categoryId = input.categoryId;
-    // Reproduit le trigger `sync_team_task_status` de la mig. 091 : sans cette
-    // symétrie, le mode démo divergerait de la production dès qu'un statut est
-    // changé, et le kanban afficherait deux vérités différentes selon le mode.
-    if (input.status !== undefined) {
-      task.status = input.status;
-      if (input.status === 'done') {
-        task.completed = true;
-        task.completedAt = task.completedAt ?? new Date().toISOString();
-      } else {
-        task.completed = false;
-        task.completedAt = null;
-      }
-    } else if (input.completed !== undefined) {
-      task.completed = input.completed;
-      task.status = input.completed ? 'done' : 'todo';
-      task.completedAt = input.completed ? new Date().toISOString() : null;
-    }
+    applyStatusInput(task, input);
     // Statut propre (mig. 197) puis règles (mig. 198), comme les triggers.
     if (input.customStatusId !== undefined) task.customStatusId = input.customStatusId;
     if (input.health !== undefined) task.health = input.health;

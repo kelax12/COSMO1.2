@@ -5,7 +5,7 @@
 // remboursement. ⚠️ Une panne Stripe REMONTE : l'appelant garde alors
 // l'identifiant et refuse d'aller plus loin, jamais « résilié » deviné.
 //
-// TS PUR, aucune API Deno, aucun `npm:` (`src/edge-account-erasure.guard.test.ts`).
+// TS PUR, aucune API Deno, aucun `npm:` (`src/edge-audit-serveur.guard.test.ts`).
 // ═══════════════════════════════════════════════════════════════════
 import { isResourceMissing } from './stripe-errors.ts'
 
