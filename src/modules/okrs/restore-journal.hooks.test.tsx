@@ -23,7 +23,6 @@ const okrRepo = {
   create: vi.fn(),
   delete: vi.fn(),
   getAll: vi.fn(),
-  restoreCompletions: vi.fn(),
 };
 
 vi.mock('@/lib/repository.factory', () => ({
@@ -62,7 +61,6 @@ function wrapper() {
 
 beforeEach(() => {
   okrRepo.create.mockReset().mockResolvedValue(okr);
-  okrRepo.restoreCompletions.mockReset().mockResolvedValue(undefined);
 });
 
 describe('useRestoreOkrWithJournal (C-01)', () => {
@@ -74,7 +72,7 @@ describe('useRestoreOkrWithJournal (C-01)', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     // C'est LE défaut : l'objectif revenait, le journal non.
-    expect(okrRepo.restoreCompletions).toHaveBeenCalledWith(completions);
+    expect(okrRepo.create.mock.calls[0][1].completions).toEqual(completions);
   });
 
   it('passe par le REPOSITORY OKR, jamais par le journal directement', async () => {
@@ -98,40 +96,18 @@ describe('useRestoreOkrWithJournal (C-01)', () => {
     expect(code).not.toContain('getKRCompletionsRepository');
   });
 
-  it('recree l objectif sous SON identifiant, AVANT le journal', async () => {
-    const order: string[] = [];
-    okrRepo.create.mockImplementation(async () => { order.push('okr'); return okr; });
-    okrRepo.restoreCompletions.mockImplementation(async () => { order.push('journal'); });
-
+  it('recree l objectif sous SON identifiant, journal dans la MEME ecriture', async () => {
     const { result } = renderHook(() => useRestoreOkrWithJournal(), { wrapper: wrapper() });
     act(() => { result.current.mutate({ okr, completions: [completion(0)] }); });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
-    // Les `okr_id` / `kr_id` du journal DESIGNENT l'objectif : l'inverse
-    // ecrirait des lignes orphelines.
-    expect(order).toEqual(['okr', 'journal']);
-
+    // Deux appels laisseraient l'objectif sans son journal si le second coupe.
+    expect(okrRepo.create).toHaveBeenCalledTimes(1);
     // L'identifiant passe par le SECOND argument de create() (contrat R-08),
     // jamais par le payload.
     const [payload, options] = okrRepo.create.mock.calls[0];
     expect(payload).not.toHaveProperty('id');
-    expect(options).toEqual({ restoreId: 'okr-1' });
-  });
-
-  it('transmet les champs du journal a l identique', async () => {
-    const { result } = renderHook(() => useRestoreOkrWithJournal(), { wrapper: wrapper() });
-    act(() => { result.current.mutate({ okr, completions: [completion(0)] }); });
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
-
-    expect(okrRepo.restoreCompletions).toHaveBeenCalledWith([
-      expect.objectContaining({
-        krId: 'kr-1',
-        okrId: 'okr-1',
-        completedAt: '2026-09-01T10:00:00.000Z',
-        krTitle: 'Dix clients',
-        okrTitle: 'Lancer COSMO',
-      }),
-    ]);
+    expect(options).toEqual({ restoreId: 'okr-1', completions: [completion(0)] });
   });
 
   it('reste utile quand aucun journal n a pu etre capture', async () => {
@@ -140,7 +116,7 @@ describe('useRestoreOkrWithJournal (C-01)', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     expect(okrRepo.create).toHaveBeenCalledTimes(1);
-    expect(okrRepo.restoreCompletions).toHaveBeenCalledWith([]);
+    expect(okrRepo.create.mock.calls[0][1].completions).toEqual([]);
   });
 
   it('un echec de restauration ne passe PAS en silence', async () => {

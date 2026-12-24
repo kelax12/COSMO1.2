@@ -19,26 +19,16 @@
 // 1. CAPTURER AVANT. Les lignes disparaissent avec l'OKR : elles doivent être
 //    lues avant le `delete`, pas après. C'est l'appelant qui capture, parce
 //    que lui seul sait quand il s'apprête à supprimer.
-// 2. RÉINSÉRER APRÈS. La restauration recrée d'abord l'objectif sous SON
-//    identifiant (les `kr_id` / `okr_id` du journal pointent dessus, un id
-//    neuf rendrait les lignes orphelines), puis rejoue le journal.
+// 2. RESTAURER ENSEMBLE. L'objectif revient sous SON identifiant et le journal
+//    dans la même écriture (`create(…, { completions })`, `create_okr` en base).
 //
-// ❌ JAMAIS UN INSERT CLIENT LIBRE, et la première version de ce hook s'y est
-//    trompée. Elle appelait `getKRCompletionsRepository().create()` — soit
-// exactement ce que l'arbitrage fait SUPPRIMER avec
-//    `useCreateKRCompletion` (« un INSERT client libre dans un journal
-//    append-only que ce fichier interdit par ailleurs »). Passer par le
-//    repository plutôt que par le hook gardait le défaut en changeant son nom.
-//
-//    L'écriture du journal appartient au REPOSITORY OKR
-//    (`restoreCompletions`), au même endroit que `recordKRReps` — le chemin
-//    que l'item C-01 désigne explicitement. Aucun code client ne touche plus
-//    `kr_completions`.
+// ❌ JAMAIS UN INSERT CLIENT LIBRE dans `kr_completions` : l'écriture du journal
+//    appartient au REPOSITORY OKR.
 //
 // ── LA BORNE ────────────────────────────────────────────────────────
 //
 // 🔴 `MAX_REPS_PER_WRITE` (faille B18) s'applique DANS LE REPOSITORY, là où
-// vit déjà celle de `recordKRReps` : le tableau vient d'une lecture, mais il
+// vit déjà celle de l'avancement : le tableau vient d'une lecture, mais il
 // traverse l'état d'un composant, donc un objet que des devtools peuvent
 // enrichir. La borner ici ET là serait la dupliquer ; la borner ici SEULEMENT
 // la laisserait contournable par un appel direct au repository.
@@ -82,11 +72,9 @@ export const useRestoreOkrWithJournal = () => {
     mutationFn: async ({ okr, completions }: RestoreOkrPayload) => {
       if (!(await settlePendingDelete(queryClient, 'okr', okr.id))) return okr;
       const { payload, options } = splitRestore(okr);
-      // L'objectif D'ABORD : les `okr_id` / `kr_id` du journal le désignent.
-      const restored = await repository.create(payload as CreateOKRInput, options);
-      // Puis le journal, par le repository — jamais depuis ici.
-      await repository.restoreCompletions(completions);
-      return restored;
+      // Objectif et journal dans la même écriture : l'un sans l'autre laisserait
+      // un trou au graphique, et un second essai buterait sur l'identifiant repris.
+      return repository.create(payload as CreateOKRInput, { ...options, completions });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: okrsKeys.all });

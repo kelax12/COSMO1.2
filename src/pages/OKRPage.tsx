@@ -22,7 +22,7 @@ import { useTutorial } from '@/components/tutorial/useTutorial';
 import { okrTutorialStepsDesktop } from '@/tutorials/okr.desktop';
 import { okrTutorialStepsMobile } from '@/tutorials/okr.mobile';
 import { useIsMobile } from '@/lib/hooks/use-mobile';
-import { changedOkrFields, shouldReopenOnDeadlineExtension, type Objective } from './okr/okr-page-logic';
+import { okrEdit, shouldReopenOnDeadlineExtension, type Objective } from './okr/okr-page-logic';
 import OKRCard from './okr/OKRCard';
 import { OKRListSkeleton } from '@/components/skeletons';
 import { DeleteObjectiveConfirm, OKRModalSheet } from './okr/lazy-dialogs';
@@ -76,7 +76,7 @@ const OKRPage: React.FC = () => {
   const [showCompletedModal, setShowCompletedModal] = useState(false);
   const finishedButtonRef = useRef<HTMLButtonElement>(null);
 
-  const updateKeyResult = (objectiveId: string, keyResultId: string, newValue: number) => {
+  const updateKeyResult = (objectiveId: string, keyResultId: string, newValue: number, step?: number) => {
     const obj = objectives.find((o) => o.id === objectiveId);
     const kr = obj?.keyResults.find((k) => k.id === keyResultId);
     if (kr) {
@@ -85,7 +85,8 @@ const OKRPage: React.FC = () => {
         keyResultId: keyResultId,
         updates: {
           currentValue: newValue,
-          completed: newValue >= kr.targetValue
+          completed: newValue >= kr.targetValue,
+          step,
         }
       });
     }
@@ -121,10 +122,9 @@ const OKRPage: React.FC = () => {
       // cours » dès qu'on repousse sa deadline dans le futur — sinon il
       // reste coincé dans « OKR terminés » (OKRModalSheet reconduit
       // `completed` tel quel, aucune case à cocher pour le décompléter).
-      const updates = shouldReopenOnDeadlineExtension(editingObjective, data.endDate)
-        ? { ...changedOkrFields(editingObjective, data), completed: false }
-        : changedOkrFields(editingObjective, data);
-      if (Object.keys(updates).length > 0) await updateOkrMutation.mutateAsync({ id: editingObjective.id, updates });
+      const reopened = shouldReopenOnDeadlineExtension(editingObjective, data.endDate);
+      const edit = okrEdit(editingObjective, data, reopened ? { completed: false } : {});
+      if (Object.keys(edit.updates).length > 0) await updateOkrMutation.mutateAsync(edit);
     } else {
       await createOkrMutation.mutateAsync({
         title: data.title,
@@ -176,10 +176,7 @@ const OKRPage: React.FC = () => {
   // vit dans son propre module. La page garde la MUTATION, le hook n'écrit
   // rien lui-même (`src/pages/okr/useDeadlineReview.ts`, extrait).
   const deadlineReview = useDeadlineReview(objectives, (updated) => {
-    updateOkrMutation.mutate({
-      id: updated.id,
-      updates: { ...changedOkrFields(objectives.find((o) => o.id === updated.id) ?? updated, updated), completed: true },
-    });
+    updateOkrMutation.mutate(okrEdit(objectives.find((o) => o.id === updated.id) ?? updated, updated, { completed: true }));
     toast.success(t('page.okrValidated'));
   });
 

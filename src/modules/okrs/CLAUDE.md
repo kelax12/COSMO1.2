@@ -5,13 +5,20 @@ Règles transversales : [`../CLAUDE.md`](../CLAUDE.md).
 
 ## Journal append-only `kr_completions`
 
-- 🔴 Quand un KR passe `completed: false → true`, les DEUX repositories insèrent une ligne dans `kr_completions` : `local.repository.ts → updateKeyResult` et `kr-journal.supabase.repository.ts → recordKRReps()` (appelé par `updateKeyResult` ET `updateKeyResultViaJsonb` de `supabase.repository.ts`). Sans elle le graphique du Dashboard reste à 0 en prod. ❌ Modifier sans vérifier le graphique, démo ET prod.
+- 🔴 Une ligne par unité gagnée, retirée quand la valeur baisse, écrite avec l'objectif dans la même transaction : `okr_journal` (mig. `296`) en base, `journalDelta` (`local.repository.ts`) en démo. Sans elle le graphique du Dashboard reste à 0 en prod. ❌ Modifier l'une sans l'autre, ni sans vérifier le graphique, démo ET prod.
 - ❌ Valider un calcul à deux implémentations (cliente, SQL) sur la seule démo.
-- 🔴 La démo rejoue les cascades de la base : supprimer un OKR (`okr_id`) ou retirer un KR à l'édition (`kr_id`, mig. `037`) purge ses lignes (`dropJournal`). Sans elle, « Annuler » doublait le journal. Contrat : `src/test/contracts/__test__/okrs.contract.ts`.
+- 🔴 La démo rejoue les cascades de la base : supprimer un OKR (`okr_id`) ou retirer un KR à l'édition (`kr_id`, mig. `037`) purge ses lignes. Sans elle, « Annuler » doublait le journal. Contrat : `src/test/contracts/__test__/okrs.contract.ts`.
+
+## Écriture : tout ou rien (mig. `296`)
+
+- 🔴 `create`, `update`, `updateKeyResult` = un appel RPC (`create_okr`, `update_okr`, `advance_key_result`). ❌ Revenir à plusieurs requêtes : une coupure laisse un objectif à moitié écrit.
+- ✅ `step` (boutons ±) : écart ajouté à la valeur enregistrée. `currentValue` seul (saisie) : valeur absolue.
+- ✅ `openedKrValues` à l'édition : une valeur non retouchée garde celle de la base ; un KR ajouté ailleurs n'est pas retiré.
+- 🔴 La migration s'applique AVANT ce code : sans elle toute écriture d'OKR échoue (`PGRST202`), sans rien écrire.
 
 ## Progression écrite
 
-- 🔴 `okrs.progress` s'écrit par `recalcProgress` seul (entier, 0 à 100, la base refuse le reste). `getProgress` (brut, au-delà de 100) : affichage.
+- 🔴 `okrs.progress` s'écrit par `recalcProgress` et son miroir SQL `okr_progress` seuls (entier, 0 à 100, la base refuse le reste). `getProgress` (brut, au-delà de 100) : affichage.
 - ✅ `useUpdateKeyResult` ramène un avancement négatif ou non fini à 0 avant écriture.
 
 ## Temps OKR (C-77)
@@ -21,8 +28,8 @@ Règles transversales : [`../CLAUDE.md`](../CLAUDE.md).
 
 ## « Annuler » rend aussi le journal (C-01)
 
-`kr_completions` cascade depuis `okrs` ET `key_results`. `useRestoreOkrWithJournal` (`restore-journal.hooks.ts`) capture les lignes AVANT le `delete`, recrée l'objectif sous SON id, puis rejoue le journal : l'ordre est impératif (un id neuf orpheline chaque ligne).
+`kr_completions` cascade depuis `okrs` ET `key_results`. `useRestoreOkrWithJournal` (`restore-journal.hooks.ts`) capture les lignes AVANT le `delete`, puis recrée l'objectif sous SON id avec son journal, en un appel : `create(…, { restoreId, completions })`.
 
-- 🔴 L'écriture appartient au REPOSITORY (`restoreCompletions`, dans `kr-journal.supabase.repository.ts`), à côté de `recordKRReps` ; ❌ un `create()` client (INSERT libre dans un journal append-only). La borne `MAX_REPS_PER_WRITE` (B18, cap 100/write) vit avec lui, jamais dupliquée dans le hook.
+- 🔴 L'écriture appartient au REPOSITORY OKR ; ❌ un INSERT client libre dans un journal append-only. La borne `MAX_REPS_PER_WRITE` (B18, cap 100/write) vit avec lui, jamais dupliquée dans le hook.
 - ⚠️ Les ids des lignes de journal ne sont pas restaurés, voulu : seul le contenu (`kr_id`, `okr_id`, `completed_at`) alimente le graphique.
 - ❌ Documenter une perte de données comme « limite acceptée » : un trou documenté reste un trou.

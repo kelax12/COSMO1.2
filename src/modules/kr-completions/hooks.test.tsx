@@ -60,4 +60,4 @@ describe('useKRCompletions', () => {
 // 🗑️ Le bloc `useCreateKRCompletion` a ete retire le 2026-09-05 (C-49) avec le
 // hook : c'etait un INSERT client libre dans un journal append-only, ce que ce
 // depot interdit par ailleurs. Les completions s'ecrivent par le repository OKR
-// (`recordKRCompletion`, `restoreCompletions`), jamais depuis un composant.
+// dans la meme ecriture que l'objectif, jamais depuis un composant.

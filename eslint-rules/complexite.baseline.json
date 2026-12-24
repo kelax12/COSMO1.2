@@ -294,7 +294,7 @@
       "complexity": [42]
     },
     "src/modules/team-okrs/supabase.repository.ts": {
-      "complexity": [25, 23]
+      "complexity": [23, 23]
     },
     "src/modules/team-projects/local.repository.ts": {
       "complexity": [38, 23]
@@ -326,7 +326,7 @@
     },
     "src/pages/OKRPage.tsx": {
       "complexity": [27],
-      "max-lines-per-function": [328]
+      "max-lines-per-function": [325]
     },
     "src/pages/StatisticsPage.tsx": {
       "complexity": [22],

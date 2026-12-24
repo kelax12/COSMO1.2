@@ -9,7 +9,7 @@
 //
 // ⚠️ Ce qui rend la reconstruction exacte : le journal porte UNE LIGNE PAR
 // UNITÉ de `currentValue` (une « rep »), appendée au + et retirée au −
-// (`appendKRReps` / `removeKRReps`, parité Supabase ↔ localStorage). Donc
+// (`okr_journal` en base, `journalDelta` en démo). Donc
 //     currentValue(début de période) = currentValue(maintenant) − reps de la période.
 // La valeur INITIALE d'un KR n'est jamais journalisée (état de base, cf.
 // repository) : elle reste donc dans le « avant », ce qui est exactement sa

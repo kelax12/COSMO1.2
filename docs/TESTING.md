@@ -205,7 +205,7 @@ Avant `git push` sur `main` (déclenche le déploiement Vercel) :
 3. ✅ `npm run build` → succès ; aucun chunk first-paint > **150 kB gzip** (sauf `vendor-charts`, lazy attendu).
 4. ✅ `npm run test:e2e` : joué par la CI après le push, pas en local ([`CLAUDE.md`](../CLAUDE.md) § Git) ; en local seulement sur demande d'Axel ou pour une spec modifiée. Décompte : `npx playwright test --list` ; 3 `skip` attendus (gestes tactiles sur chromium). Ports 3000 et 3210 libres.
 5. ✅ Smoke test mobile (preview 375×812) : login démo → Dashboard, créer/compléter une tâche (clic + swipe droit), navigation Tab bar, rien caché derrière la `MobileTabBar`.
-6. ✅ Si touche `recordKRCompletion()` : vérifier le graphique du dashboard en démo ET en prod.
+6. ✅ Si touche le journal des KR (`okr_journal`, `journalDelta`) : vérifier le graphique du dashboard en démo ET en prod.
 7. ✅ Si touche un modal : drag-to-close, ESC, clic backdrop.
 8. ✅ Si touche un popover : clipping (overflow parents), z-index vs sidebar et tabbar, position au resize et scroll.
 9. ✅ Si touche un tutoriel : desktop ET mobile (flags distincts), les `data-tutorial-id` existent.

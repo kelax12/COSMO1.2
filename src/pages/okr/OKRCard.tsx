@@ -22,7 +22,7 @@ interface OKRCardProps {
   setSelectedKeyResultForModal: React.Dispatch<React.SetStateAction<{ kr: KeyResult; obj: Objective } | null>>;
   setShowAddTaskModal: React.Dispatch<React.SetStateAction<boolean>>;
   setShowAddEventModal: React.Dispatch<React.SetStateAction<boolean>>;
-  updateKeyResult: (objectiveId: string, keyResultId: string, newValue: number) => void;
+  updateKeyResult: (objectiveId: string, keyResultId: string, newValue: number, step?: number) => void;
 }
 
 const OKRCardBase: React.FC<OKRCardProps> = ({
@@ -294,7 +294,7 @@ const OKRCardBase: React.FC<OKRCardProps> = ({
                           <div className="flex items-center gap-1.5">
                             <button
                               type="button"
-                              onClick={() => updateKeyResult(objective.id, keyResult.id, Math.max(0, keyResult.currentValue - 1))}
+                              onClick={() => updateKeyResult(objective.id, keyResult.id, Math.max(0, keyResult.currentValue - 1), -1)}
                               disabled={keyResult.currentValue <= 0}
                               aria-label={t('card.decrease', { title: keyResult.title })}
                               className="w-7 h-7 rounded-md border flex items-center justify-center text-sm font-bold transition-colors hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-30"
@@ -311,7 +311,7 @@ const OKRCardBase: React.FC<OKRCardProps> = ({
                               style={{ backgroundColor: 'rgb(var(--color-surface))', color: 'rgb(var(--color-text-primary))', borderColor: 'rgb(var(--color-border))' }} />
                             <button
                               type="button"
-                              onClick={() => updateKeyResult(objective.id, keyResult.id, keyResult.currentValue + 1)}
+                              onClick={() => updateKeyResult(objective.id, keyResult.id, keyResult.currentValue + 1, 1)}
                               aria-label={t('card.increase', { title: keyResult.title })}
                               className="w-7 h-7 rounded-md border flex items-center justify-center text-sm font-bold transition-colors hover:bg-slate-200 dark:hover:bg-slate-700"
                               style={{ borderColor: 'rgb(var(--color-border))', color: 'rgb(var(--color-text-secondary))' }}

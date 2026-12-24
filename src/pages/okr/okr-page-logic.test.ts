@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { changedOkrFields, getProgress, filterObjectivesByCategories, shouldReopenOnDeadlineExtension } from './okr-page-logic';
+import { changedOkrFields, okrEdit, getProgress, filterObjectivesByCategories, shouldReopenOnDeadlineExtension } from './okr-page-logic';
 import type { KeyResult } from '@/modules/okrs';
 
 const kr = (currentValue: number, targetValue: number): KeyResult =>
@@ -97,5 +97,18 @@ describe('changedOkrFields', () => {
   it('une date de même jour écrite en instant n est pas un changement', () => {
     const instant = { ...opened, endDate: new Date(2026, 11, 31).toISOString() };
     expect(changedOkrFields(instant, form)).toEqual({});
+  });
+});
+
+describe('okrEdit', () => {
+  it('joint les valeurs lues à l’ouverture, pas celles du formulaire', () => {
+    const opened = { id: 'o', title: 'A', description: '', category: '', completed: true, progress: 0, startDate: '2026-01-01', endDate: '2026-02-01', keyResults: [kr(4, 10)] };
+    const form = { ...opened, keyResults: [kr(9, 10)] };
+    expect(okrEdit(opened, form, { completed: false })).toEqual({
+      id: 'o',
+      updates: { keyResults: form.keyResults, progress: 0, completed: false },
+      openedKrValues: { k: 4 },
+    });
+    expect(okrEdit(opened, opened).updates).toEqual({});
   });
 });

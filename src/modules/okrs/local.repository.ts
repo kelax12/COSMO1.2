@@ -3,16 +3,15 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { deadlineDayKey } from '@/lib/deadline';
-import { OKR, CreateOKRInput, UpdateOKRInput, UpdateKeyResultInput, OKRFilters } from './types';
+import { OKR, KeyResult, CreateOKRInput, UpdateOKRInput, UpdateKeyResultInput, OKRFilters, OpenedKrValues } from './types';
 import { recalcProgress } from './progress';
 import { OKRS_STORAGE_KEY } from './constants';
 import { PaginationParams, PaginatedResult, DEFAULT_PAGE_SIZE } from '@/lib/pagination.types';
 import { KR_COMPLETIONS_STORAGE_KEY, MAX_REPS_PER_WRITE } from '@/modules/kr-completions/constants';
 import { KRCompletion } from '@/modules/kr-completions/types';
-import type { CreateOptions } from '@/lib/restore-id';
 import { safeGetItem, safeParseArray, safeSetItem, writeJsonOrThrow } from '@/lib/safe-json';
 import { makeApiError } from '@/lib/normalizeApiError';
-import type { IOKRsRepository } from './repository';
+import type { CreateOkrOptions, IOKRsRepository } from './repository';
 import { createDemoOkrs, localizeOkrs } from './local.seed';
 
 // ═══════════════════════════════════════════════════════════════════
@@ -29,6 +28,49 @@ const CATEGORY_MIGRATIONS: Record<string, string> = {
   'okrcat-3': 'cat-4',
   'okrcat-4': 'cat-5',
 };
+
+// ── Journal « KR réalisés » ───────────────────────────────────────────
+// Miroir de `okr_journal` (mig. 296) : une ligne par unité gagnée, à l'instant
+// de l'écriture (pas à `kr.completedAt`, qui date l'achèvement), les plus
+// récentes retirées en cas de baisse, `MAX_REPS_PER_WRITE` au plus (B18 : sans
+// borne, « 50000 » tapé dans le champ remplissait le stockage).
+
+const readJournal = (): KRCompletion[] =>
+  safeParseArray<KRCompletion>(safeGetItem(KR_COMPLETIONS_STORAGE_KEY)) ?? [];
+
+function journalDelta(journal: KRCompletion[], okr: OKR, kr: KeyResult, previousValue: number): KRCompletion[] {
+  const delta = Math.round(kr.currentValue - previousValue);
+  const count = Math.min(Math.abs(delta), MAX_REPS_PER_WRITE);
+  if (delta > 0) {
+    const completedAt = new Date().toISOString();
+    return [...journal, ...Array.from({ length: count }, () => ({
+      id: crypto.randomUUID(), krId: kr.id, okrId: okr.id, userId: 'demo-user',
+      completedAt, krTitle: kr.title, okrTitle: okr.title,
+    }))];
+  }
+  if (!(delta < 0)) return journal;
+  const removed = new Set(
+    journal
+      .filter((c) => c.krId === kr.id)
+      .sort((a, b) => b.completedAt.localeCompare(a.completedAt))
+      .slice(0, count)
+      .map((c) => c.id),
+  );
+  return journal.filter((c) => !removed.has(c.id));
+}
+
+/** Miroir de `update_okr` : une valeur non retouchée garde celle qui est enregistrée. */
+function mergeOpened(previous: KeyResult[], next: KeyResult[], opened?: OpenedKrValues): KeyResult[] {
+  if (!opened) return next;
+  const stored = new Map(previous.map((kr) => [kr.id, kr]));
+  const merged = next.map((kr) => {
+    const currentValue = stored.get(kr.id)?.currentValue;
+    if (currentValue === undefined || currentValue === kr.currentValue || opened[kr.id] !== kr.currentValue) return kr;
+    return { ...kr, currentValue, completed: kr.targetValue > 0 && currentValue >= kr.targetValue };
+  });
+  const listed = new Set(next.map((kr) => kr.id));
+  return [...merged, ...previous.filter((kr) => !listed.has(kr.id) && !(kr.id in opened))];
+}
 
 export class LocalStorageOKRsRepository implements IOKRsRepository {
   /**
@@ -56,10 +98,18 @@ export class LocalStorageOKRsRepository implements IOKRsRepository {
   }
 
   /**
-   * Save OKRs to localStorage
+   * Objectifs et journal ensemble, comme la transaction de la base : un stockage
+   * plein au second des deux remet le premier dans son état d'avant.
    */
-  private saveOKRs(okrs: OKR[]): void {
-    writeJsonOrThrow(OKRS_STORAGE_KEY, okrs);
+  private save(okrs: OKR[], journal?: KRCompletion[]): void {
+    const before = journal && readJournal();
+    if (journal) writeJsonOrThrow(KR_COMPLETIONS_STORAGE_KEY, journal);
+    try {
+      writeJsonOrThrow(OKRS_STORAGE_KEY, okrs);
+    } catch (error) {
+      if (before) safeSetItem(KR_COMPLETIONS_STORAGE_KEY, JSON.stringify(before));
+      throw error;
+    }
   }
 
   // ═══════════════════════════════════════════════════════════════════
@@ -111,7 +161,7 @@ export class LocalStorageOKRsRepository implements IOKRsRepository {
   // WRITE OPERATIONS
   // ═══════════════════════════════════════════════════════════════════
 
-  async create(input: CreateOKRInput, options?: CreateOptions): Promise<OKR> {
+  async create(input: CreateOKRInput, options?: CreateOkrOptions): Promise<OKR> {
     const okrs = this.getOKRs();
     const newOKR: OKR = {
       ...input,
@@ -122,18 +172,21 @@ export class LocalStorageOKRsRepository implements IOKRsRepository {
       // « Annuler », jamais d'un formulaire (R-08).
       id: options?.restoreId ?? crypto.randomUUID(),
     };
-    this.saveOKRs([...okrs, newOKR]);
-
-    // Journal append-only : on N'enregistre PAS la valeur initiale d'un KR à
-    // la création. `currentValue` de départ = état de base (progression
-    // antérieure au suivi dans l'app), pas des reps « réalisées aujourd'hui » —
-    // sinon créer un KR à 32/100 gonfle le graphe dashboard de 32 ce jour-là.
-    // Seuls les incréments ultérieurs (update/updateKeyResult) sont journalisés.
+    // La valeur initiale d'un KR n'entre PAS au journal : elle date d'avant le
+    // suivi, et un KR créé à 32/100 gonflerait le graphique de 32 ce jour-là.
+    // Seul un « Annuler » rejoue le sien (C-01), à ses horodatages d'origine et
+    // sous des identifiants neufs : rien ne référence une ligne de journal.
+    const krIds = new Set(newOKR.keyResults.map((kr) => kr.id));
+    const replayed = (options?.completions ?? [])
+      .slice(0, MAX_REPS_PER_WRITE)
+      .filter((c) => krIds.has(c.krId))
+      .map((c) => ({ ...c, id: crypto.randomUUID(), okrId: newOKR.id }));
+    this.save([...okrs, newOKR], replayed.length > 0 ? [...readJournal(), ...replayed] : undefined);
 
     return newOKR;
   }
 
-  async update(id: string, updates: UpdateOKRInput): Promise<OKR> {
+  async update(id: string, updates: UpdateOKRInput, openedKrValues?: OpenedKrValues): Promise<OKR> {
     const okrs = this.getOKRs();
     const index = okrs.findIndex(o => o.id === id);
 
@@ -141,9 +194,7 @@ export class LocalStorageOKRsRepository implements IOKRsRepository {
       throw makeApiError('not_found');
     }
 
-    // Snapshot AVANT update : pour calculer le delta de currentValue par KR
     const previous = okrs[index];
-    const previousKRsById = new Map(previous.keyResults.map(kr => [kr.id, kr]));
 
     // Whitelist updatable fields rather than spreading raw `updates` — keeps
     // the localStorage path aligned with the Supabase repo's `mapToDb` and
@@ -155,122 +206,29 @@ export class LocalStorageOKRsRepository implements IOKRsRepository {
     // Contrat ARC-01 : `mapOkrToDb` écrit `start_date`, la démo l'ignorait.
     if (updates.startDate !== undefined) allowed.startDate = deadlineDayKey(updates.startDate);
     if (updates.endDate !== undefined) allowed.endDate = deadlineDayKey(updates.endDate);
-    if (updates.keyResults !== undefined) allowed.keyResults = updates.keyResults;
     if (updates.completed !== undefined) allowed.completed = updates.completed;
     if (updates.progress !== undefined) allowed.progress = updates.progress;
+    if (updates.keyResults !== undefined) {
+      allowed.keyResults = mergeOpened(previous.keyResults, updates.keyResults, openedKrValues);
+      allowed.progress = recalcProgress(allowed.keyResults).progress;
+    }
     const updatedOKR: OKR = { ...previous, ...allowed };
     okrs[index] = updatedOKR;
-    this.saveOKRs(okrs);
 
-    // Journal append-only : delta de reps par KR, SYMÉTRIQUE ±.
-    //
-    // Le `Math.max(0, …)` d'origine écrasait toute baisse : baisser un
-    // `currentValue` en démo laissait les reps au journal, là où le repository
-    // Supabase appelle `removeKRReps`. Le graphique « KR réalisés » divergeait
-    // donc entre la démo et la prod, sur le même geste. `updateKeyResult` juste
-    // en dessous traitait déjà les deux sens : c'est ce chemin-ci qui manquait.
-    if (updates.keyResults) {
-      // Un KR retiré emporte son journal : en base, `kr_completions.kr_id`
-      // cascade depuis `key_results` (mig. 037). Contrat ARC-01.
-      const keptIds = new Set(updates.keyResults.map((kr) => kr.id));
-      const removedIds = new Set(previous.keyResults.map((kr) => kr.id).filter((krId) => !keptIds.has(krId)));
-      if (removedIds.size > 0) this.dropJournal((c) => removedIds.has(c.krId));
-      for (const kr of updates.keyResults) {
-        const prev = previousKRsById.get(kr.id);
-        const previousValue = prev?.currentValue ?? 0;
-        const delta = Math.round(kr.currentValue - previousValue);
-        if (delta > 0) {
-          this.appendKRReps(updatedOKR.id, kr, updatedOKR.title, delta);
-        } else if (delta < 0) {
-          this.removeKRReps(kr.id, -delta);
-        }
+    // Un KR retiré emporte son journal (`kr_id` cascade en base, mig. 037) ; les
+    // autres y inscrivent leur écart, dans les deux sens. Contrat ARC-01.
+    let journal: KRCompletion[] | undefined;
+    if (allowed.keyResults) {
+      const previousById = new Map(previous.keyResults.map((kr) => [kr.id, kr]));
+      const keptIds = new Set(allowed.keyResults.map((kr) => kr.id));
+      journal = readJournal().filter((c) => keptIds.has(c.krId) || !previousById.has(c.krId));
+      for (const kr of allowed.keyResults) {
+        journal = journalDelta(journal, updatedOKR, kr, previousById.get(kr.id)?.currentValue ?? 0);
       }
     }
+    this.save(okrs, journal);
 
     return updatedOKR;
-  }
-
-  /**
-   * Append-only : ajoute `count` lignes (1 par rep) dans le journal
-   * localStorage. Toutes timestampées à l'instant — utilisé par
-   * create() / update() / updateKeyResult().
-   *
-   * ⚠️ PARITÉ OBLIGATOIRE avec `recordKRReps` du repository Supabase, sur DEUX
-   * points que ce chemin-ci a manqués (audit A-2) :
-   *
-   *   1. LE CLAMP (faille B18). Le champ `currentValue` de `OKRCard` est un
-   *      `input[type=number]` sans `max`, qui remonte à CHAQUE frappe : taper
-   *      « 50000 » demandait 5 puis 50 puis 500 puis 5 000 puis 50 000 reps.
-   *      Sans borne, la boucle écrivait des dizaines de milliers de lignes,
-   *      bloquait le fil principal ~20 s, puis levait un `QuotaExceededError`
-   *      des 5 Mo de `localStorage` — mesuré. Le repository Supabase clampe à
-   *      100 depuis B18 ; ce chemin ne l'avait jamais fait.
-   *   2. L'HORODATAGE. `kr.completedAt` est la date à laquelle le KR a été
-   *      ACHEVÉ, pas celle de la rep qu'on ajoute. L'utiliser datait les
-   *      nouvelles reps d'un KR déjà terminé au jour de son achèvement : le
-   *      graphique « KR réalisés » du tableau de bord ne montrait rien pour
-   *      aujourd'hui. Le serveur a toujours utilisé `now()`.
-   */
-  private appendKRReps(okrId: string, kr: { id: string; title: string; completedAt?: string | null }, okrTitle: string, count: number): void {
-    if (count <= 0) return;
-    const safeCount = Math.min(count, MAX_REPS_PER_WRITE);
-    const completions: KRCompletion[] =
-      safeParseArray<KRCompletion>(safeGetItem(KR_COMPLETIONS_STORAGE_KEY)) ?? [];
-    const completedAt = new Date().toISOString();
-    for (let i = 0; i < safeCount; i++) {
-      completions.push({
-        id: crypto.randomUUID(),
-        krId: kr.id,
-        okrId,
-        userId: 'demo-user',
-        completedAt,
-        krTitle: kr.title,
-        okrTitle,
-      });
-    }
-    writeJsonOrThrow(KR_COMPLETIONS_STORAGE_KEY, completions);
-  }
-
-  /**
-   * C-01 — rejoue le journal d'un OKR restauré. Contrat et raison dans
-   * `IOKRsRepository.restoreCompletions`.
-   *
-   * ⚠️ Les horodatages d'ORIGINE sont conservés : c'est tout l'intérêt. Les
-   * réécrire à `now()` remettrait les N points d'un coup sur aujourd'hui, ce
-   * qui n'est pas restaurer un graphique mais en inventer un autre.
-   */
-  async restoreCompletions(completions: KRCompletion[]): Promise<void> {
-    if (completions.length === 0) return;
-    const bounded = completions.slice(0, MAX_REPS_PER_WRITE);
-    const existing: KRCompletion[] =
-      safeParseArray<KRCompletion>(safeGetItem(KR_COMPLETIONS_STORAGE_KEY)) ?? [];
-    writeJsonOrThrow(KR_COMPLETIONS_STORAGE_KEY, [
-      ...existing,
-      // Identifiant NEUF : un journal est un ensemble d'événements, rien ne
-      // référence une de ses lignes. Seul son contenu alimente le graphique.
-      ...bounded.map((c) => ({ ...c, id: crypto.randomUUID() })),
-    ]);
-  }
-
-  /**
-   * Symétrique de appendKRReps : retire les `count` reps les plus récentes
-   * pour ce KR (par completedAt DESC). Appelé quand currentValue diminue.
-   */
-  private removeKRReps(krId: string, count: number): void {
-    if (count <= 0) return;
-    const safeCount = Math.min(count, MAX_REPS_PER_WRITE);
-    const completions = safeParseArray<KRCompletion>(safeGetItem(KR_COMPLETIONS_STORAGE_KEY));
-    if (!completions) return;
-    const toRemoveIds = new Set(
-      completions
-        .filter(c => c.krId === krId)
-        .sort((a, b) => b.completedAt.localeCompare(a.completedAt))
-        .slice(0, safeCount)
-        .map(c => c.id)
-    );
-    if (toRemoveIds.size === 0) return;
-    const remaining = completions.filter(c => !toRemoveIds.has(c.id));
-    writeJsonOrThrow(KR_COMPLETIONS_STORAGE_KEY, remaining);
   }
 
   async delete(id: string): Promise<void> {
@@ -279,19 +237,10 @@ export class LocalStorageOKRsRepository implements IOKRsRepository {
     // Idempotent, comme le DELETE de la base (0 ligne, pas d'erreur), contrat ARC-01.
     if (filtered.length === okrs.length) return;
 
-    this.saveOKRs(filtered);
     // En base, `kr_completions.okr_id` cascade depuis `okrs` (mig. 009) : sans
     // cette purge, « Annuler » (C-01) rejouait le journal par-dessus lui-même
     // et le doublait. Contrat ARC-01.
-    this.dropJournal((c) => c.okrId === id);
-  }
-
-  /** Retire du journal les lignes visées (miroir des ON DELETE CASCADE). */
-  private dropJournal(match: (c: KRCompletion) => boolean): void {
-    const completions = safeParseArray<KRCompletion>(safeGetItem(KR_COMPLETIONS_STORAGE_KEY));
-    if (!completions) return;
-    const remaining = completions.filter((c) => !match(c));
-    if (remaining.length !== completions.length) writeJsonOrThrow(KR_COMPLETIONS_STORAGE_KEY, remaining);
+    this.save(filtered, readJournal().filter((c) => c.okrId !== id));
   }
 
   // ═══════════════════════════════════════════════════════════════════
@@ -333,11 +282,15 @@ export class LocalStorageOKRsRepository implements IOKRsRepository {
       throw makeApiError('not_found');
     }
 
-    // Snapshot before update — capture le currentValue d'origine pour delta
-    const previousCurrentValue = okr.keyResults[krIndex].currentValue;
+    const stored = okr.keyResults[krIndex];
+    const { step, ...fields } = updates;
 
     // Update the key result + auto-set completedAt (equivalent to Supabase trigger)
-    const merged = { ...okr.keyResults[krIndex], ...updates };
+    const merged = { ...stored, ...fields };
+    if (step !== undefined) {
+      merged.currentValue = Math.max(0, stored.currentValue + step);
+      merged.completed = merged.targetValue > 0 && merged.currentValue >= merged.targetValue;
+    }
     if (merged.completed && !merged.completedAt) {
       merged.completedAt = new Date().toISOString();
     }
@@ -353,15 +306,7 @@ export class LocalStorageOKRsRepository implements IOKRsRepository {
     okr.completed = completed;
 
     okrs[okrIndex] = okr;
-    this.saveOKRs(okrs);
-
-    // ── Journal : delta de reps (1 ligne = 1 rep), symétrique ±  ──
-    const delta = Math.round(merged.currentValue - previousCurrentValue);
-    if (delta > 0) {
-      this.appendKRReps(okrId, merged, okr.title, delta);
-    } else if (delta < 0) {
-      this.removeKRReps(merged.id, -delta);
-    }
+    this.save(okrs, journalDelta(readJournal(), okr, merged, stored.currentValue));
 
     return okr;
   }

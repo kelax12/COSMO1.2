@@ -1,14 +1,12 @@
 // ═══════════════════════════════════════════════════════════════════
-// OKRS MODULE - Lecture et synchronisation de la table key_results
-// (extrait de supabase.repository.ts : déplacement pur, aucun changement)
+// OKRS MODULE - Lecture de la table key_results (écriture : mig. 296)
 // ═══════════════════════════════════════════════════════════════════
 
 import { supabase } from '@/lib/supabase';
-import { normalizeApiError, makeApiError } from '@/lib/normalizeApiError';
 import { warnIfTruncated } from '@/lib/pagination.warning';
 import { fetchAllPages, MAX_ROWS } from '@/lib/fetch-all-pages';
 import type { KeyResult } from './types';
-import { OKRRow, KRRow, mapKRFromDb, mapKRToDb } from './mappers';
+import { OKRRow, KRRow, mapKRFromDb } from './mappers';
 import { fromJson } from '@/lib/db-contract';
 
 // ─── Fetch KRs from dedicated table, fallback to JSONB ──────────────────
@@ -71,49 +69,4 @@ export async function fetchKRsForOkrs(okrRows: OKRRow[]): Promise<Map<string, Ke
   }
 
   return krMap;
-}
-
-// ─── Sync KRs to dedicated table (upsert) ───────────────────────────────
-
-export async function syncKRsToTable(okrId: string, userId: string, keyResults: KeyResult[]): Promise<void> {
-  if (!supabase) return;
-
-  // Faille B6 — `upsert` alone never DELETEs KRs removed client-side; the
-  // orphaned rows then reappear on the next read via `fetchKRsForOkrs`.
-  // Mirror the canonical state: (1) upsert the new/updated rows, then
-  // (2) delete any rows in `key_results` whose id is no longer present.
-  if (keyResults.length > 0) {
-    const rows = keyResults.map(kr => mapKRToDb(kr, okrId, userId));
-    const { error: upsertError } = await supabase
-      .from('key_results')
-      .upsert(rows, { onConflict: 'id' });
-    if (upsertError) throw normalizeApiError(upsertError);
-
-    // M-1 — Validate every KR id is a UUID before interpolating into the
-    // PostgREST `not.in.(...)` filter. A crafted id like `aaa","bbb")` would
-    // break the closing paren and either neutralize the filter (orphans
-    // never deleted) or tautologize it (data loss). RLS scopes us to our
-    // own rows so impact is auto-DoS, but the contract is "never inline
-    // client-controlled strings into PostgREST filters".
-    const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    const keepIds = keyResults.map(kr => kr.id);
-    if (keepIds.some(id => !UUID_RE.test(id))) {
-      throw makeApiError('invalid_input');
-    }
-    const { error: deleteError } = await supabase
-      .from('key_results')
-      .delete()
-      .eq('okr_id', okrId)
-      .eq('user_id', userId)
-      .not('id', 'in', `(${keepIds.map(id => `"${id}"`).join(',')})`);
-    if (deleteError) throw normalizeApiError(deleteError);
-  } else {
-    // All KRs removed → drop every row for this OKR.
-    const { error } = await supabase
-      .from('key_results')
-      .delete()
-      .eq('okr_id', okrId)
-      .eq('user_id', userId);
-    if (error) throw normalizeApiError(error);
-  }
 }

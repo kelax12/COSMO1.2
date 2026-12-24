@@ -61,19 +61,6 @@ export const mapKRFromDb = (row: KRRow): KeyResult => ({
   weight: krWeight(row),
 });
 
-export const mapKRToDb = (kr: KeyResult, okrId: string, userId: string) => ({
-  id: kr.id,
-  okr_id: okrId,
-  user_id: userId,
-  title: kr.title,
-  unit: kr.unit,
-  current_value: kr.currentValue,
-  target_value: kr.targetValue,
-  estimated_time: kr.estimatedTime,
-  completed: kr.completed,
-  weight: krWeight(kr),
-});
-
 export const mapOkrFromDb = (row: OKRRow, keyResults: KeyResult[]): OKR => ({
   id: row.id,
   title: row.title,

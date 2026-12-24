@@ -6,7 +6,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from '@/lib/toast';
 import { getOKRsRepository } from '@/lib/repository.factory';
 import { IOKRsRepository } from './repository';
-import { OKR, CreateOKRInput, UpdateOKRInput, UpdateKeyResultInput } from './types';
+import { OKR, CreateOKRInput, UpdateOKRInput, UpdateKeyResultInput, OpenedKrValues } from './types';
 import { okrsKeys } from './constants';
 import { recalcProgress, sanitizeKrValue } from './progress';
 import { krCompletionKeys } from '@/modules/kr-completions/constants';
@@ -101,9 +101,8 @@ export const useCreateOkr = () => {
   });
 };
 
-// Une écriture à la fois : le journal se déduit de la valeur PRÉCÉDENTE en
-// base. Deux requêtes en parallèle comptaient le même écart deux fois, et la
-// plus lente posait la valeur finale.
+// Une écriture à la fois : la base met en file deux requêtes du même objectif,
+// mais pas dans l'ordre des frappes. La plus lente poserait la valeur finale.
 const OKR_WRITES = { id: 'okr-writes' } as const;
 const KR_PROGRESS = ['okr', 'kr-progress'] as const;
 
@@ -116,9 +115,13 @@ export const useUpdateOkr = () => {
 
   return useMutation({
     scope: OKR_WRITES,
-    mutationFn: async ({ id, updates }: { id: string; updates: UpdateOKRInput }) => {
+    mutationFn: async ({ id, updates, openedKrValues }: {
+      id: string;
+      updates: UpdateOKRInput;
+      openedKrValues?: OpenedKrValues;
+    }) => {
       await validateAsync('okr.update', updates);
-      return repository.update(id, updates);
+      return repository.update(id, updates, openedKrValues);
     },
 
     // Optimistic update
@@ -233,13 +236,14 @@ export const useUpdateKeyResult = () => {
       const previousOKRs = queryClient.getQueryData<OKR[]>(okrsKeys.lists());
 
       // Optimistically update the key result
+      const { step: _step, ...shown } = sanitizeKrUpdates(updates);
       if (previousOKRs) {
         queryClient.setQueryData<OKR[]>(okrsKeys.lists(), (old) =>
           old?.map((okr) => {
             if (okr.id === okrId) {
               const updatedKeyResults = okr.keyResults.map((kr) => {
                 if (kr.id !== keyResultId) return kr;
-                const merged = { ...kr, ...sanitizeKrUpdates(updates) };
+                const merged = { ...kr, ...shown };
                 // Auto-set completedAt (mirrors localStorage repo + Supabase trigger)
                 if (merged.completed && !merged.completedAt) {
                   merged.completedAt = new Date().toISOString();

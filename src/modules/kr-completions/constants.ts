@@ -39,8 +39,8 @@ export function krCompletionsWindowStart(now: Date = new Date()): string {
  *
  * Elle vit ici, et pas dans l'un des deux repositories, parce qu'elle a déjà
  * divergé : le repository Supabase clampait, le repository localStorage non
- * (audit A-2). Une règle métier qui n'existe que d'un côté diverge en silence,
- * exactement comme `recordKRCompletion` que CLAUDE.md protège déjà.
+ * (audit A-2). Une règle métier qui n'existe que d'un côté diverge en silence.
+ * La base porte la même borne (`okr_journal`, mig. 296).
  *
  * 100 reps par écriture couvre tout usage réel ; au-delà, c'est une saisie
  * aberrante (le champ de progression d'un KR est un `input[type=number]` sans

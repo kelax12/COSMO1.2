@@ -255,10 +255,47 @@ export function okrsContract(side: string, make: () => Promise<OkrsContractConte
       expect(captured).toHaveLength(3);
       await ctx.okrs.delete(created.id);
       expect((await ctx.krCompletions.getFiltered({ okrId: created.id })).length, 'cascade du journal').toBe(0);
-      await ctx.okrs.create(okrInput([{ ...a, currentValue: 3 }]), { restoreId: created.id });
-      await ctx.okrs.restoreCompletions(captured);
+      await ctx.okrs.create(okrInput([{ ...a, currentValue: 3 }]), { restoreId: created.id, completions: captured });
       const replayed = await ctx.krCompletions.getFiltered({ okrId: created.id });
       expect(replayed.map((c) => Date.parse(c.completedAt)).sort()).toEqual(captured.map((c) => Date.parse(c.completedAt)).sort());
+    });
+
+    contractCase(opts, 'un « +1 » s’ajoute à la valeur enregistrée, pas à celle de l’écran', async () => {
+      const a = kr({ targetValue: 5 });
+      const created = await ctx.okrs.create(okrInput([a]));
+      await ctx.okrs.updateKeyResult(created.id, a.id, { currentValue: 3 });
+      // Un second onglet, resté à 0, envoie 1 avec un pas de 1.
+      const after = await ctx.okrs.updateKeyResult(created.id, a.id, { currentValue: 1, step: 1 });
+      expect(after.keyResults[0].currentValue).toBe(4);
+      const done = await ctx.okrs.updateKeyResult(created.id, a.id, { currentValue: 2, completed: false, step: 1 });
+      expect([done.keyResults[0].currentValue, done.keyResults[0].completed, done.progress]).toEqual([5, true, 100]);
+      expect((await ctx.krCompletions.getFiltered({ krId: a.id })).length).toBe(5);
+    });
+
+    contractCase(opts, 'éditer l’objectif garde un avancement fait ailleurs depuis l’ouverture', async () => {
+      const [a, b] = [kr({ targetValue: 10 }), kr({ targetValue: 10 })];
+      const created = await ctx.okrs.create(okrInput([a, b]));
+      await ctx.okrs.updateKeyResult(created.id, a.id, { currentValue: 6 });
+      const opened = { [a.id]: 0, [b.id]: 0 };
+      const saved = await ctx.okrs.update(
+        created.id,
+        { title: 'Renommé', keyResults: [{ ...a, title: 'KR renommé' }, { ...b, currentValue: 2 }] },
+        opened,
+      );
+      const read = (await ctx.okrs.getById(created.id))!;
+      expect(read.keyResults.map((k) => [k.title === 'KR renommé', k.currentValue]).sort()).toEqual([[false, 2], [true, 6]]);
+      expect([saved.progress, read.progress]).toEqual([40, 40]);
+      expect((await ctx.krCompletions.getFiltered({ okrId: created.id })).length).toBe(8);
+    });
+
+    contractCase(opts, 'éditer l’objectif ne retire pas un résultat clé ajouté ailleurs', async () => {
+      const [a, late] = [kr({ targetValue: 10 }), kr({ targetValue: 10 })];
+      const created = await ctx.okrs.create(okrInput([a]));
+      await ctx.okrs.update(created.id, { keyResults: [a, late] }, { [a.id]: 0 });
+      await ctx.okrs.update(created.id, { keyResults: [a] }, { [a.id]: 0 });
+      expect((await ctx.okrs.getById(created.id))!.keyResults.map((k) => k.id).sort()).toEqual([a.id, late.id].sort());
+      await ctx.okrs.update(created.id, { keyResults: [a] }, { [a.id]: 0, [late.id]: 0 });
+      expect((await ctx.okrs.getById(created.id))!.keyResults.map((k) => k.id)).toEqual([a.id]);
     });
 
     contractCase(opts, 'C-77 : un KR sans durée estimée ne compte aucune minute', async () => {

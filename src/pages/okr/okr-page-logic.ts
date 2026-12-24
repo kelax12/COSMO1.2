@@ -1,6 +1,6 @@
 // Logique pure de OKRPage — extraite pour être testable.
 // Comportement déplacé verbatim depuis OKRPage.tsx.
-import type { OKR, KeyResult } from '@/modules/okrs';
+import type { OKR, KeyResult, OpenedKrValues } from '@/modules/okrs';
 import { krWeight } from '@/modules/okrs';
 import { deadlineDayKey } from '@/lib/deadline';
 
@@ -73,6 +73,20 @@ export function changedOkrFields(opened: Objective, form: Omit<Objective, 'id'>)
   }
   return changed;
 }
+
+/**
+ * L'écriture d'une édition : les champs changés, et les valeurs lues à
+ * l'ouverture pour que la base garde ce qui a avancé depuis sans être retouché.
+ */
+export const okrEdit = (
+  opened: Objective,
+  form: Omit<Objective, 'id'>,
+  forced: Partial<Pick<Objective, 'completed'>> = {},
+): { id: string; updates: Partial<Omit<Objective, 'id'>>; openedKrValues: OpenedKrValues } => ({
+  id: opened.id,
+  updates: { ...changedOkrFields(opened, form), ...forced },
+  openedKrValues: Object.fromEntries(opened.keyResults.map((k) => [k.id, k.currentValue])),
+});
 
 // Filtre les objectifs NON COMPLÉTÉS (les complétés vivent dans leur propre
 // écran, « OKR terminés ») selon l'ensemble de catégories actives :

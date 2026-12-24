@@ -194,13 +194,9 @@ export const setBusinessPending = (pending: boolean): void => {
  * qui fait fermer l'onglet. Sa cible chiffrée est facultative aussi : sans
  * nombre, le résultat clé est binaire (cible 1).
  *
- * L'id du résultat clé est un UUID, jamais `kr-<horodatage>`. Le dépôt
- * Supabase refuse tout id de KR qui n'en est pas un avant de l'interpoler
- * dans un filtre PostgREST (M-1, `syncKRsToTable` → `invalid_input`) : cet
- * accueil insérait l'objectif puis échouait sur son résultat clé, et la
- * personne lisait « Impossible de créer l'OKR » à sa toute première minute.
- * Trouvé en rejouant l'accueil hors démo ; le parcours e2e ne
- * le voyait pas, il comptait les écritures parties, pas la réponse.
+ * L'id du résultat clé est un UUID, jamais `kr-<horodatage>`. La colonne est un
+ * UUID : la base remplacerait tout autre id, et l'écran ne retrouverait plus
+ * le résultat clé qu'il vient de créer.
  */
 /** Même repli que `OKRModalSheet` pour un navigateur sans `randomUUID`. */
 const newKeyResultId = (): string =>

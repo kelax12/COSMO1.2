@@ -59,7 +59,7 @@ CREATE TRIGGER trg_prevent_user_id_change BEFORE UPDATE ON <name>
 - ❌ Jamais de fichier mort style Next.js (V9).
 - ❌ Jamais `navigate(X)` ou `window.location.href = X` avec X venu d'une URL ou d'une saisie non validée ; `redirectTo` OAuth restreint dans Supabase Auth.
 - ❌ Jamais interpoler `params.cursor` / `params.cursorDate` dans un `.or()` PostgREST : `assertValidCursor` de `@/lib/pagination.types` dans chaque `getPage` paginé (N6, H-1).
-- ❌ Jamais interpoler un id client dans `.or()` / `.not('in', …)` sans valider l'UUID (`syncKRsToTable`, M-1).
+- ❌ Jamais interpoler un id client dans `.or()` / `.not('in', …)` sans valider l'UUID (M-1).
 - ❌ Jamais une chaîne utilisateur dans le `dangerouslySetInnerHTML` d'un `<style>` sans whitelist (`#[0-9a-f]{3,8}`, `var(--…)`, `hsl()`, `rgb()`, `chart.tsx`, M-11).
 - ❌ Jamais `cosmo:qcache:*` après un `SIGNED_OUT` : purge par préfixe (L-11).
 - ❌ Jamais `error.message` à Sentry sans `beforeSend` qui retire emails et UUID (M-9).

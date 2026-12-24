@@ -57,7 +57,20 @@ export type UpdateOKRInput = Partial<Omit<OKR, 'id'>>;
 /**
  * Input type for updating a KeyResult
  */
-export type UpdateKeyResultInput = Partial<Omit<KeyResult, 'id'>>;
+export type UpdateKeyResultInput = Partial<Omit<KeyResult, 'id'>> & {
+  /**
+   * Geste « +1 / −1 » : l'écart s'ajoute à la valeur ENREGISTRÉE, pas à celle
+   * de l'écran, et l'état terminé s'en déduit. `currentValue` ne sert alors qu'à
+   * l'affichage immédiat. Absent : `currentValue` remplace la valeur.
+   */
+  step?: number;
+};
+
+/**
+ * Valeur de chaque résultat clé à l'ouverture de la fiche, par identifiant. Une
+ * valeur laissée telle quelle garde celle de la base, avancée ailleurs entre-temps.
+ */
+export type OpenedKrValues = Record<string, number>;
 
 /**
  * Filter options for querying OKRs

@@ -12,6 +12,7 @@ export type {
   CreateOKRInput, 
   UpdateOKRInput,
   UpdateKeyResultInput,
+  OpenedKrValues,
   OKRFilters,
   OKRStatus,
 } from './types';

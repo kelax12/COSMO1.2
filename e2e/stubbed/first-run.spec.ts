@@ -51,6 +51,11 @@ async function openDashboard(
   const stub = await installSupabaseStub(page);
   // Le compte est vide par defaut : c'est la condition meme de l'accueil.
   stub.reply('rpc/get_my_tasks', tasks);
+  // La doublure ne renvoie pas l'écho d'une RPC : la ligne créée, en court.
+  stub.reply('rpc/create_okr', {
+    id: '99999999-9999-4999-8999-999999999999', title: 'Lancer la v2 du produit', description: '', category: null,
+    progress: 0, completed: false, key_results: [], start_date: '2026-01-01', end_date: '2026-12-31',
+  });
   // ⚠️ Ni `load` ni `domcontentloaded` : les trois pieges du serveur de
   // developpement sont absorbes par `gotoStubbed`, qui attend une ancre reelle.
   // Le premier d'entre eux etait deja connu ici (le WebSocket Realtime qui
@@ -142,27 +147,16 @@ test.describe('C-27 — accueil du premier compte (FirstRunSetup)', () => {
 
     // Le bilan, puis la sortie.
     await expect(page.getByText('Objectif : Lancer la v2 du produit')).toBeVisible();
-    await expect.poll(() => stub.writesTo('okrs').length, { timeout: 30_000 }).toBe(1);
-    // 🔴 2026-10-03 : le résultat clé partait avec un id `kr-<horodatage>`.
-    // `syncKRsToTable` l'upserte, PUIS refuse tout id qui n'est pas un UUID
-    // (`invalid_input`) avant de nettoyer les résultats clés retirés : la
-    // personne lisait « Impossible de créer l'OKR » à sa première minute. Ce
-    // parcours comptait les écritures sur `okrs` et ne pouvait pas le voir.
-    // ⚠️ Le témoin est le DELETE, pas l'upsert : l'upsert part AVANT la
-    // garde, il passait donc aussi avec le défaut (vérifié en le remettant).
-    // Le DELETE, lui, n'existe que si la garde a laissé passer l'id.
-    await expect
-      .poll(() => stub.writesTo('key_results').filter((w) => w.method === 'DELETE').length, { timeout: 30_000 })
-      .toBe(1);
+    // Objectif et résultat clé partent dans un seul appel (mig. 296).
+    await expect.poll(() => stub.writesTo('rpc/create_okr').length, { timeout: 30_000 }).toBe(1);
     await expect(page.getByText(/impossible de créer l'okr/i)).toHaveCount(0);
     await page.getByRole('button', { name: /entrer dans cosmo/i }).click();
     await expect(dialog).toBeHidden();
-    const okrWrites = stub.writesTo('okrs');
-    const okr = (okrWrites[0].body as Array<Record<string, unknown>>)[0];
-    expect(okr.title).toBe('Lancer la v2 du produit');
-    expect(JSON.stringify(okr.key_results ?? okr.keyResults ?? '')).toContain(
-      'Publier la page de vente',
-    );
+    const sent = stub.writesTo('rpc/create_okr')[0].body as { p_okr: { title: string }; p_key_results: { id: string; title: string }[] };
+    expect(sent.p_okr.title).toBe('Lancer la v2 du produit');
+    expect(sent.p_key_results.map((k) => k.title)).toEqual(['Publier la page de vente']);
+    // Un id qui n'est pas un UUID ne retrouverait plus son résultat clé en base.
+    expect(sent.p_key_results[0].id).toMatch(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i);
 
     // Le drapeau est pose a la SORTIE, jamais a l'entree.
     expect(await page.evaluate(() => localStorage.getItem('cosmo_first_run_done'))).toBe('1');

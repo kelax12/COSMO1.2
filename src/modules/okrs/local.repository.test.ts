@@ -5,7 +5,7 @@
 //   - guard targetValue>0 sur le recalcul de progression (B17) ;
 //   - whitelist des champs updatables (B19) ;
 //   - symétrie reps ± (append/remove) selon le delta de currentValue.
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { LocalStorageOKRsRepository } from './local.repository';
 import { OKRS_STORAGE_KEY } from './constants';
 import { KR_COMPLETIONS_STORAGE_KEY, MAX_REPS_PER_WRITE } from '@/modules/kr-completions/constants';
@@ -219,10 +219,13 @@ describe('journal KR — parité démo ↔ Supabase', () => {
   // INSERT client libre dans un journal append-only est interdit. La borne
   // B18 doit donc vivre ICI, avec celle de `appendKRReps`.
 
+  const { id: _id, ...restored } = okr({ keyResults: [kr({ id: 'k1', currentValue: 2 })] });
+
   it('rejoue le journal d un OKR restaure, en conservant les horodatages', async () => {
     // Les reecrire a `now()` remettrait les N points d'un coup sur
     // aujourd'hui : ce n'est pas restaurer un graphique, c'est en inventer un.
-    await repo.restoreCompletions([
+    seedOkrs([]);
+    await repo.create(restored, { restoreId: 'o1', completions: [
       {
         id: 'ignore', krId: 'k1', okrId: 'o1', userId: 'demo-user',
         completedAt: '2026-06-01T10:00:00.000Z', krTitle: 'K', okrTitle: 'O',
@@ -231,7 +234,7 @@ describe('journal KR — parité démo ↔ Supabase', () => {
         id: 'ignore2', krId: 'k1', okrId: 'o1', userId: 'demo-user',
         completedAt: '2026-07-01T10:00:00.000Z', krTitle: 'K', okrTitle: 'O',
       },
-    ]);
+    ] });
     const rows = journal();
     expect(rows).toHaveLength(2);
     expect(rows.map((r) => r.completedAt)).toEqual([
@@ -251,13 +254,29 @@ describe('journal KR — parité démo ↔ Supabase', () => {
       id: `c-${i}`, krId: 'k1', okrId: 'o1', userId: 'demo-user',
       completedAt: '2026-06-01T10:00:00.000Z', krTitle: 'K', okrTitle: 'O',
     }));
-    await repo.restoreCompletions(flood);
+    seedOkrs([]);
+    await repo.create(restored, { restoreId: 'o1', completions: flood });
     expect(journal()).toHaveLength(MAX_REPS_PER_WRITE);
   });
 
   it('un journal vide n ecrit rien', async () => {
-    await repo.restoreCompletions([]);
+    seedOkrs([]);
+    await repo.create(restored, { restoreId: 'o1', completions: [] });
     expect(journal()).toHaveLength(0);
+  });
+
+  it('stockage plein : ni l’objectif ni le journal ne changent (tout ou rien)', async () => {
+    seedOkrs([okr({ id: 'o1', keyResults: [kr({ id: 'k1', currentValue: 1 })] })]);
+    await repo.updateKeyResult('o1', 'k1', { currentValue: 2 });
+    const before = [localStorage.getItem(OKRS_STORAGE_KEY), localStorage.getItem(KR_COMPLETIONS_STORAGE_KEY)];
+    const real = Storage.prototype.setItem;
+    const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
+      if (key === OKRS_STORAGE_KEY) throw new DOMException('plein', 'QuotaExceededError');
+      real.call(this, key, value);
+    });
+    await expect(repo.updateKeyResult('o1', 'k1', { currentValue: 9 })).rejects.toMatchObject({ code: 'storage_full' });
+    full.mockRestore();
+    expect([localStorage.getItem(OKRS_STORAGE_KEY), localStorage.getItem(KR_COMPLETIONS_STORAGE_KEY)]).toEqual(before);
   });
 
   it('borne aussi le retrait symétrique', async () => {
