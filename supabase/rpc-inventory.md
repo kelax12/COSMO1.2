@@ -16,12 +16,12 @@ Regenerer : npm run contrat:generer (Docker, supabase start, node scripts/apply-
 
 | Mesure | Nombre |
 |---|---|
-| Fonctions | 313 |
+| Fonctions | 314 |
 | Executables par `anon` | 8 |
-| Executables par `authenticated` | 151 |
-| Executables par `service_role` | 306 |
+| Executables par `authenticated` | 152 |
+| Executables par `service_role` | 307 |
 | Droit accorde a `PUBLIC` | 3 |
-| SECURITY DEFINER | 187 |
+| SECURITY DEFINER | 188 |
 | SECURITY DEFINER sans `search_path` fige | 0 |
 | SECURITY DEFINER executables par `anon` | 4 |
 
@@ -133,6 +133,7 @@ Aucune.
 | `enforce_team_task_project_role()` (trigger) | INVOKER | `""` | - | - | oui | ~`src/components/organization/apercu-decisions.ts` |
 | `enforce_username_rules()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `enqueue_team_task_webhook(p_task uuid, p_event text)` | DEFINER | `""` | - | oui | oui | - |
+| `event_from_my_org(p_user uuid, p_creator uuid)` | DEFINER | `""` | - | oui | oui | - |
 | `event_occurrences(p_start timestamp with time zone, p_end timestamp with time zone, p_recurrence text, p_days integer[], p_exceptions text[], p_from timestamp with time zone, p_to timestamp with time zone, p_tz text)` | INVOKER | `""` | - | - | oui | - |
 | `events_enforce_created_by()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `events_refuse_member_busy()` (trigger) | INVOKER | `""` | - | - | oui | - |

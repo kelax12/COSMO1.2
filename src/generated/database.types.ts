@@ -2476,6 +2476,9 @@ isOneToOne: false
 "enqueue_team_task_webhook":
 { Args: { "p_event": string,"p_task": string }; Returns: undefined
                            },
+"event_from_my_org":
+{ Args: { "p_creator": string,"p_user": string }; Returns: boolean
+                           },
 "event_occurrences":
 { Args: { "p_days": (number)[],"p_end": string,"p_exceptions": (string)[],"p_from": string,"p_recurrence": string,"p_start": string,"p_to": string,"p_tz": string }; Returns: {
               "end_time": string,"start_time": string

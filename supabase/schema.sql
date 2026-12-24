@@ -1478,6 +1478,7 @@ BEGIN
       FROM public.events e
      WHERE e.user_id IN (SELECT user_id FROM scope_members)
        AND NOT e.is_private AND e.created_by <> e.user_id
+       AND EXISTS (SELECT 1 FROM public.organization_members c WHERE c.org_id = p_org AND c.user_id = e.created_by)
        AND COALESCE(e.recurrence, 'none') = 'none'
        AND e.end_time > v_from AND e.end_time <= v_to
     UNION ALL
@@ -1490,6 +1491,7 @@ BEGIN
       ) occ
      WHERE e.user_id IN (SELECT user_id FROM scope_members)
        AND NOT e.is_private AND e.created_by <> e.user_id
+       AND EXISTS (SELECT 1 FROM public.organization_members c WHERE c.org_id = p_org AND c.user_id = e.created_by)
        AND e.recurrence IN ('daily', 'weekly', 'custom')
        AND (e.start_time AT TIME ZONE p_tz)::date <= p_day
        AND (
@@ -3943,6 +3945,28 @@ $$;
 
 
 --
+-- Name: event_from_my_org(uuid, uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.event_from_my_org(p_user uuid, p_creator uuid) RETURNS boolean
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  SELECT EXISTS (
+    SELECT 1
+      FROM public.organization_members me
+      JOIN public.organization_members c ON c.org_id = me.org_id AND c.user_id = p_creator
+      JOIN public.organization_members u ON u.org_id = me.org_id AND u.user_id = p_user
+     WHERE me.user_id = (SELECT auth.uid())
+       AND me.suspended_at IS NULL
+       AND (me.access_expires_at IS NULL OR me.access_expires_at > now())
+       AND p_creator <> p_user
+       AND p_user <> me.user_id
+       AND (me.role = 'admin' OR p_user IN (SELECT public.get_subtree(me.org_id, me.user_id))));
+$$;
+
+
+--
 -- Name: event_occurrences(timestamp with time zone, timestamp with time zone, text, integer[], text[], timestamp with time zone, timestamp with time zone, text); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -3955,16 +3979,17 @@ CREATE FUNCTION public.event_occurrences(p_start timestamp with time zone, p_end
           OR (p_recurrence = 'custom' AND COALESCE(cardinality(p_days), 0) = 0))
      AND p_end > p_from AND p_start < p_to
   UNION ALL
-  SELECT occ.s, occ.s + (p_end - p_start)
-    FROM generate_series(
-           GREATEST((p_start AT TIME ZONE p_tz)::date, ((p_from - (p_end - p_start)) AT TIME ZONE p_tz)::date)::timestamp,
+  SELECT occ.s, occ.s + l.duree
+    FROM (SELECT LEAST(p_end - p_start, interval '400 days') AS duree) l
+   CROSS JOIN LATERAL generate_series(
+           GREATEST((p_start AT TIME ZONE p_tz)::date, ((p_from - l.duree) AT TIME ZONE p_tz)::date)::timestamp,
            (p_to AT TIME ZONE p_tz)::date::timestamp, interval '1 day') AS d(jour)
    CROSS JOIN LATERAL (SELECT (d.jour + (p_start AT TIME ZONE p_tz)::time) AT TIME ZONE p_tz AS s) occ
    WHERE (p_recurrence = 'daily'
           OR (p_recurrence = 'weekly' AND extract(dow FROM d.jour) = extract(dow FROM p_start AT TIME ZONE p_tz))
           OR (p_recurrence = 'custom' AND extract(dow FROM d.jour)::int = ANY (COALESCE(p_days, '{}'))))
-     AND occ.s + (p_end - p_start) > p_from AND occ.s < p_to
-     AND NOT (to_char(occ.s AT TIME ZONE 'UTC', 'YYYY-MM-DD') = ANY (COALESCE(p_exceptions, '{}')));
+     AND occ.s + l.duree > p_from AND occ.s < p_to
+     AND (to_char(occ.s AT TIME ZONE 'UTC', 'YYYY-MM-DD') = ANY (COALESCE(p_exceptions, '{}'))) IS NOT TRUE;
 $$;
 
 
@@ -5057,7 +5082,7 @@ BEGIN
        CROSS JOIN LATERAL public.event_occurrences(
               e.start_time, e.end_time, e.recurrence, e.recurrence_days, e.exceptions, p_from, v_to, v_tz) o
        WHERE e.user_id = p_user
-         AND (e.is_private OR e.created_by IS NULL OR e.created_by = e.user_id)
+         AND (e.is_private OR public.event_from_my_org(e.user_id, e.created_by) IS NOT TRUE)
          AND e.start_time < v_to
          AND (e.end_time > p_from OR e.recurrence <> 'none')
          AND o.end_time > o.start_time
@@ -6886,12 +6911,15 @@ CREATE FUNCTION public.member_slot_taken(p_user uuid, p_start timestamp with tim
     LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path TO ''
     AS $$
+  WITH f AS (
+    SELECT LEAST(GREATEST(p_end, p_start + interval '90 days'), p_start + interval '400 days') AS fin)
   SELECT EXISTS (
     SELECT 1
-      FROM public.get_member_busy(p_user, p_start, GREATEST(p_end, p_start + interval '90 days')) b
-      JOIN public.event_occurrences(p_start, p_end, p_recurrence, p_days, p_exceptions,
-             p_start, GREATEST(p_end, p_start + interval '90 days'), public.member_timezone(p_user)) o
-        ON o.start_time < b.end_time AND o.end_time > b.start_time);
+      FROM f
+     CROSS JOIN LATERAL public.get_member_busy(p_user, p_start, f.fin) b
+     CROSS JOIN LATERAL public.event_occurrences(p_start, p_end, p_recurrence, p_days, p_exceptions,
+             p_start, f.fin, public.member_timezone(p_user)) o
+     WHERE o.start_time < b.end_time AND o.end_time > b.start_time);
 $$;
 
 
@@ -19782,7 +19810,7 @@ CREATE POLICY "Users can view own categories" ON public.categories FOR SELECT US
 -- Name: events Users can view own events; Type: POLICY; Schema: public; Owner: -
 --
 
-CREATE POLICY "Users can view own events" ON public.events FOR SELECT USING (((( SELECT auth.uid() AS uid) = user_id) OR ((NOT is_private) AND (created_by <> user_id) AND (user_id = ANY (public.my_managed_user_ids())))));
+CREATE POLICY "Users can view own events" ON public.events FOR SELECT USING (((( SELECT auth.uid() AS uid) = user_id) OR ((NOT is_private) AND (created_by <> user_id) AND (user_id = ANY (public.my_managed_user_ids())) AND public.event_from_my_org(user_id, created_by))));
 
 
 --
@@ -22594,6 +22622,15 @@ GRANT ALL ON FUNCTION public.enforce_username_rules() TO service_role;
 REVOKE ALL ON FUNCTION public.enqueue_team_task_webhook(p_task uuid, p_event text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.enqueue_team_task_webhook(p_task uuid, p_event text) TO authenticated;
 GRANT ALL ON FUNCTION public.enqueue_team_task_webhook(p_task uuid, p_event text) TO service_role;
+
+
+--
+-- Name: FUNCTION event_from_my_org(p_user uuid, p_creator uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.event_from_my_org(p_user uuid, p_creator uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.event_from_my_org(p_user uuid, p_creator uuid) TO authenticated;
+GRANT ALL ON FUNCTION public.event_from_my_org(p_user uuid, p_creator uuid) TO service_role;
 
 
 --
