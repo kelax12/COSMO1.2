@@ -25,19 +25,19 @@ const legacy = (over: Partial<Habit> = {}) => ({
 describe('LocalStorageHabitsRepository · habit_completions locale (DAT-02)', () => {
   it('une coche est une ligne dans la clé dédiée, l’habitude ne porte plus de carte', async () => {
     await repo.fetchHabits();
-    await repo.toggleCompletion('h001', '2027-06-15');
-    expect(readRows().h001).toContain('2027-06-15');
+    await repo.toggleCompletion('h001', '2020-06-15');
+    expect(readRows().h001).toContain('2020-06-15');
     expect(readStoredHabits().every((h) => !('completions' in h))).toBe(true);
     // Décocher retire la ligne.
-    await repo.toggleCompletion('h001', '2027-06-15');
-    expect(readRows().h001).not.toContain('2027-06-15');
+    await repo.toggleCompletion('h001', '2020-06-15');
+    expect(readRows().h001).not.toContain('2020-06-15');
   });
 
   it('les jours se relisent après rechargement (nouveau repository, même stockage)', async () => {
     await repo.fetchHabits();
-    await repo.toggleCompletion('h001', '2027-06-15');
+    await repo.toggleCompletion('h001', '2020-06-15');
     const again = (await new LocalStorageHabitsRepository().fetchHabits()).find((h) => h.id === 'h001');
-    expect(again?.completions['2027-06-15']).toBe(true);
+    expect(again?.completions['2020-06-15']).toBe(true);
   });
 
   it('reprise d’une démo existante : les jours cochés de l’ancienne carte passent dans les lignes', async () => {
@@ -81,7 +81,7 @@ describe('LocalStorageHabitsRepository · habit_completions locale (DAT-02)', ()
 
   it('supprimer l’habitude supprime ses lignes (cascade)', async () => {
     await repo.fetchHabits();
-    await repo.toggleCompletion('h001', '2027-06-15');
+    await repo.toggleCompletion('h001', '2020-06-15');
     await repo.deleteHabit('h001');
     expect(readRows().h001).toBeUndefined();
   });
@@ -137,6 +137,7 @@ describe('LocalStorageHabitsRepository · fuseau (clés gelées)', () => {
     else process.env.TZ = original;
   });
 
+  // Date antérieure aux données de démo, semées autour du jour réel : une date future finissait par y tomber.
   // Le jour coché est la clé que l'appelant a choisie : un changement de fuseau
   // ne la déplace pas, et la cocher à nouveau la retire (jamais un doublon).
   it('un jour coché dans un fuseau se relit identique dans un autre, et se décoche', async () => {
@@ -144,14 +145,14 @@ describe('LocalStorageHabitsRepository · fuseau (clés gelées)', () => {
     vi.setSystemTime(new Date('2026-11-15T20:00:00Z'));
     process.env.TZ = 'Pacific/Auckland';
     await repo.fetchHabits();
-    await repo.toggleCompletion('h001', '2026-12-24');
+    await repo.toggleCompletion('h001', '2020-06-15');
 
     process.env.TZ = 'America/Los_Angeles';
     const reread = await new LocalStorageHabitsRepository().fetchHabits();
-    expect(reread.find((h) => h.id === 'h001')?.completions['2026-12-24']).toBe(true);
-    expect(readRows().h001.filter((d) => d === '2026-12-24')).toHaveLength(1);
+    expect(reread.find((h) => h.id === 'h001')?.completions['2020-06-15']).toBe(true);
+    expect(readRows().h001.filter((d) => d === '2020-06-15')).toHaveLength(1);
 
-    const off = await new LocalStorageHabitsRepository().toggleCompletion('h001', '2026-12-24');
-    expect(off.completions).not.toHaveProperty('2026-12-24');
+    const off = await new LocalStorageHabitsRepository().toggleCompletion('h001', '2020-06-15');
+    expect(off.completions).not.toHaveProperty('2020-06-15');
   });
 });
