@@ -2197,6 +2197,28 @@ isOneToOne: false
 "admin_stats_excluded_uids":
 { Args: Record<PropertyKey, never>; Returns: (string)[]
                            },
+"advance_key_result":
+{ Args: { "p_kr": string,"p_okr": string,"p_patch": Json,"p_step"?: number }; Returns: {
+              "category": string | null,
+"completed": boolean,
+"created_at": string | null,
+"description": string,
+"end_date": string,
+"id": string,
+"key_results": NonNullable<Json>,
+"progress": number,
+"start_date": string,
+"title": string,
+"updated_at": string | null,
+"user_id": string,
+"visibility": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "okrs"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "affiliate_attach":
 { Args: { "p_affiliate_id": string,"p_email": string }; Returns: string
                            },
@@ -2268,6 +2290,28 @@ isOneToOne: false
 "count_friend_request_lookup":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
+"create_okr":
+{ Args: { "p_completions"?: Json,"p_id"?: string,"p_key_results": Json,"p_okr": Json }; Returns: {
+              "category": string | null,
+"completed": boolean,
+"created_at": string | null,
+"description": string,
+"end_date": string,
+"id": string,
+"key_results": NonNullable<Json>,
+"progress": number,
+"start_date": string,
+"title": string,
+"updated_at": string | null,
+"user_id": string,
+"visibility": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "okrs"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "create_org_email_invitations":
 { Args: { "p_access_days"?: number,"p_emails": (string)[],"p_manager"?: string,"p_org": string,"p_team_ids"?: (string)[] }; Returns: {
               "email": string,"status": string,"token": string
@@ -2292,6 +2336,9 @@ isOneToOne: false
       } },
 "create_profile_for_new_user":
 { Args: { "p_email": string,"p_id": string,"p_meta": Json }; Returns: undefined
+                           },
+"create_team_okr":
+{ Args: { "p_key_results": Json,"p_member_ids": (string)[],"p_okr": Json,"p_org": string,"p_team_ids": (string)[] }; Returns: Json
                            },
 "create_team_project_with_tasks":
 { Args: { "p_milestones"?: Json,"p_org": string,"p_project": Json,"p_tasks"?: Json }; Returns: string
@@ -2714,6 +2761,48 @@ isOneToOne: false
 "offboard_org_member":
 { Args: { "p_krs_to"?: string,"p_leads_to"?: string,"p_mode"?: string,"p_org": string,"p_projects_to"?: string,"p_reports_to"?: string,"p_tasks_to"?: string,"p_user": string }; Returns: Json
                            },
+"okr_journal":
+{ Args: { "p_after": number,"p_before": number,"p_kr": string,"p_okr": string }; Returns: undefined
+                           },
+"okr_kr_id":
+{ Args: { "p_okr": string,"p_raw": string }; Returns: string
+                           },
+"okr_kr_rows":
+{ Args: { "p_krs": Json,"p_okr": string }; Returns: {
+              "completed": boolean,"completed_at": string,"current_value": number,"estimated_time": number,"id": string,"ord": number,"raw_id": string,"target_value": number,"title": string,"unit": string,"weight": number
+            }[]
+                           },
+"okr_kr_snapshot":
+{ Args: { "p_okr": string,"p_order": (string)[] }; Returns: Json
+                           },
+"okr_lock":
+{ Args: { "p_okr": string }; Returns: {
+              "category": string | null,
+"completed": boolean,
+"created_at": string | null,
+"description": string,
+"end_date": string,
+"id": string,
+"key_results": NonNullable<Json>,
+"progress": number,
+"start_date": string,
+"title": string,
+"updated_at": string | null,
+"user_id": string,
+"visibility": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "okrs"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"okr_num":
+{ Args: { "p_default": number,"p_raw": string }; Returns: number
+                           },
+"okr_progress":
+{ Args: { "p_okr": string }; Returns: Record<string, unknown>
+                           },
 "org_admin_count":
 { Args: { "p_org": string }; Returns: number
                            },
@@ -2930,6 +3019,9 @@ isOneToOne: false
 "set_member_role":
 { Args: { "p_org": string,"p_role": string,"p_user": string }; Returns: undefined
                            },
+"set_team_okr_audience":
+{ Args: { "p_audience": string,"p_member_ids": (string)[],"p_okr": string,"p_team_ids": (string)[] }; Returns: undefined
+                           },
 "set_team_okr_links":
 { Args: { "p_member_ids": (string)[],"p_okr": string,"p_team_ids": (string)[] }; Returns: undefined
                            },
@@ -3034,6 +3126,31 @@ isOneToOne: false
                            },
 "trash_team_task":
 { Args: { "p_task": string }; Returns: undefined
+                           },
+"update_okr":
+{ Args: { "p_key_results"?: Json,"p_okr": string,"p_opened"?: Json,"p_patch": Json }; Returns: {
+              "category": string | null,
+"completed": boolean,
+"created_at": string | null,
+"description": string,
+"end_date": string,
+"id": string,
+"key_results": NonNullable<Json>,
+"progress": number,
+"start_date": string,
+"title": string,
+"updated_at": string | null,
+"user_id": string,
+"visibility": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "okrs"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"update_team_okr":
+{ Args: { "p_key_results"?: Json,"p_member_ids"?: (string)[],"p_okr": string,"p_opened"?: Json,"p_patch": Json,"p_team_ids"?: (string)[] }; Returns: undefined
                            },
 "username_from_name":
 { Args: { "p_name": string }; Returns: string

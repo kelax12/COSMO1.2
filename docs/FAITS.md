@@ -26,7 +26,7 @@
 | Tables du schéma `public` | **97** | `CREATE TABLE public.` dans `supabase/schema.sql` |
 | dont sous RLS | **97** | `ENABLE ROW LEVEL SECURITY` dans `supabase/schema.sql` |
 | Policies RLS | **220** | `CREATE POLICY` dans `supabase/schema.sql` |
-| Fonctions SQL de `public` | **288** | `CREATE FUNCTION public.` dans `supabase/schema.sql` |
+| Fonctions SQL de `public` | **301** | `CREATE FUNCTION public.` dans `supabase/schema.sql` |
 
 ## Se mesurent, ne s'écrivent pas
 
