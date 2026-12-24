@@ -49,7 +49,7 @@ beforeEach(() => {
 const KR_TITLE = 'Terminer 8 semaines sans tâche en retard';
 const OBJECTIVE = 'Améliorer ma productivité Q2 2026';
 
-/** La liste s'ouvre sur l'objectif le plus récent : choisir celui qui porte `KR_TITLE`. */
+/** Aucun objectif n'est ouvert à l'arrivée : choisir celui qui porte `KR_TITLE`. */
 async function openObjective(title = OBJECTIVE): Promise<void> {
   const list = await screen.findByRole('navigation', { name: okr.t('page.titleShort') });
   fireEvent.click(await within(list).findByRole('button', { name: new RegExp(`^${title}`) }));
@@ -136,6 +136,19 @@ describe('OKRPage, liste et détail', () => {
     await openObjective('Lancer mon projet');
     expect(screen.getByText('Atteindre 20 premiers utilisateurs')).toBeTruthy();
     expect(screen.queryByText(KR_TITLE)).toBeNull();
+  });
+
+  it('n’ouvre aucun objectif à l’arrivée, et masque le détail quand on reclique', async () => {
+    renderApp(<OKRPage />, { route: '/okr' });
+    const list = await screen.findByRole('navigation', { name: okr.t('page.titleShort') });
+    const item = await within(list).findByRole('button', { name: new RegExp(`^${OBJECTIVE}`) });
+    expect(screen.queryByRole('heading', { level: 2, name: OBJECTIVE })).toBeNull();
+    expect(screen.queryByRole('spinbutton')).toBeNull();
+
+    await openObjective();
+    fireEvent.click(item);
+    await waitFor(() => expect(screen.queryByRole('heading', { level: 2, name: OBJECTIVE })).toBeNull());
+    expect(screen.queryByRole('spinbutton')).toBeNull();
   });
 
   it('garde les cartes sur téléphone', async () => {

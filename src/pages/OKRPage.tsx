@@ -71,8 +71,10 @@ const OKRPage: React.FC = () => {
   const [editingObjective, setEditingObjective] = useState<Objective | null>(null);
   const [showAddObjective, setShowAddObjective] = useState(false);
   const [deletingObjective, setDeletingObjective] = useState<string | null>(null);
-  // Objectif ouvert à droite, sur ordinateur (`null` = le premier de la liste).
+  // Objectif ouvert à droite, sur ordinateur (`null` = aucun, seule la liste s'affiche).
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // ESSAI, à retirer une fois le design choisi : page avec ou sans groupes.
+  const [flat, setFlat] = useState(false);
   // « OKR terminés » : cible de l'animation du popup d'échéance.
   const [showCompletedModal, setShowCompletedModal] = useState(false);
   const finishedButtonRef = useRef<HTMLButtonElement>(null);
@@ -281,10 +283,18 @@ const OKRPage: React.FC = () => {
       />
 
       <div className="hidden md:flex mb-6 items-center justify-between gap-3">
-        <div className="min-w-0">
+        <div className="flex min-w-0 items-center gap-3">
           <PageHeading variant="standard" className="mb-2">
             {t('page.titleShort')}
           </PageHeading>
+          {/* ESSAI, à retirer une fois le design choisi (texte en dur, hors catalogue). */}
+          <button
+            type="button"
+            onClick={() => setFlat((f) => !f)}
+            className="mb-2 min-h-9 rounded-lg border border-dashed border-[rgb(var(--color-border))] px-3 text-label text-[rgb(var(--color-text-secondary))] transition-colors hover:bg-[rgb(var(--color-hover))]"
+          >
+            {flat ? 'Test : remettre les groupes' : 'Test : retirer les groupes'}
+          </button>
         </div>
         {!isMobile && createButton}
       </div>
@@ -318,6 +328,7 @@ const OKRPage: React.FC = () => {
             objectives={filters.visibleObjectives}
             selectedId={selectedId}
             onSelect={setSelectedId}
+            flat={flat}
             query={filters.needle}
             unfiltered={filters.unfiltered}
             showPro={filters.showPro}

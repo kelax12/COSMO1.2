@@ -11,11 +11,16 @@ import OKRDetail, { type OKRDetailActions } from './OKRDetail';
 const ProOKRList = lazyWithRetry(() => import('./ProOKRList'), ['okr', 'org']);
 
 const GROUP = 'rounded-2xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))]';
+/** Repère du tutoriel et du guide : le détail ouvert, sinon la liste. */
+const FIRST_CARD = { 'data-tutorial-id': 'okr-first-card', 'data-guide-id': 'perso-okr-first-card' };
 
 interface Props extends OKRDetailActions {
   objectives: Objective[];
   selectedId: string | null;
-  onSelect: (id: string) => void;
+  /** `null` : l'objectif ouvert est recliqué, son détail se masque. */
+  onSelect: (id: string | null) => void;
+  /** ESSAI, à retirer une fois le design choisi : sans cadre ni fond de groupe. */
+  flat: boolean;
   /** Recherche de la page, en minuscules (vide = tout). */
   query: string;
   /** Aucun filtre posé : l'absence d'objectif n'est pas une recherche sans résultat. */
@@ -31,7 +36,7 @@ interface Props extends OKRDetailActions {
 const ObjectiveItem = ({ objective, selected, onSelect }: {
   objective: Objective;
   selected: boolean;
-  onSelect: (id: string) => void;
+  onSelect: (id: string | null) => void;
 }) => {
   const { t, tp } = useT('okr');
   const pace = objectivePace(objective);
@@ -40,8 +45,8 @@ const ObjectiveItem = ({ objective, selected, onSelect }: {
   return (
     <button
       type="button"
-      onClick={() => onSelect(objective.id)}
-      aria-current={selected || undefined}
+      onClick={() => onSelect(selected ? null : objective.id)}
+      aria-expanded={selected}
       className={`w-full rounded-lg px-3 py-2.5 text-left transition-colors ${
         selected ? 'bg-[rgb(var(--color-accent)/0.1)]' : 'hover:bg-[rgb(var(--color-hover))]'
       }`}
@@ -62,16 +67,22 @@ const ObjectiveItem = ({ objective, selected, onSelect }: {
   );
 };
 
-/** Page Objectifs sur ordinateur : tous les objectifs à gauche, celui choisi à droite. */
+/** Page Objectifs sur ordinateur : la liste, et à droite l'objectif choisi s'il y en a un. */
 const OKRBoard: React.FC<Props> = ({
-  objectives, selectedId, onSelect, query, unfiltered, showPro, completedCount, onOpenCompleted, onCreate, completedRef, ...actions
+  objectives, selectedId, onSelect, flat, query, unfiltered, showPro, completedCount, onOpenCompleted, onCreate, completedRef, ...actions
 }) => {
   const { t } = useT('okr');
-  const selected = objectives.find((o) => o.id === selectedId) ?? objectives[0];
+  const selected = objectives.find((o) => o.id === selectedId);
+  // Sans objectif choisi, la liste occupe toute la largeur ; sans aucun objectif, le panneau dit pourquoi.
+  const panel = Boolean(selected) || objectives.length === 0;
 
   return (
-    <div className="grid grid-cols-[230px_minmax(0,1fr)] gap-5 xl:grid-cols-[290px_minmax(0,1fr)]">
-      <nav aria-label={t('page.titleShort')} className={`${GROUP} flex flex-col p-3`}>
+    <div className={`grid ${flat ? 'gap-10' : 'gap-5'} ${panel ? 'grid-cols-[230px_minmax(0,1fr)] xl:grid-cols-[290px_minmax(0,1fr)]' : 'grid-cols-1'}`}>
+      <nav
+        aria-label={t('page.titleShort')}
+        {...(panel ? {} : FIRST_CARD)}
+        className={`flex flex-col ${flat ? '-mx-3' : `${GROUP} p-3`}`}
+      >
         <ul className="space-y-0.5">
           {objectives.map((o) => (
             <li key={o.id}>
@@ -92,11 +103,10 @@ const OKRBoard: React.FC<Props> = ({
         </button>
       </nav>
 
-      <section
+      {panel && <section
         aria-label={selected?.title ?? t('page.titleShort')}
-        data-tutorial-id="okr-first-card"
-        data-guide-id="perso-okr-first-card"
-        className={`${GROUP} min-w-0 px-7 py-6`}
+        {...FIRST_CARD}
+        className={`min-w-0 ${flat ? 'pt-2' : `${GROUP} px-7 py-6`}`}
       >
         {selected ? (
           <OKRDetail key={selected.id} objective={selected} {...actions} />
@@ -113,7 +123,7 @@ const OKRBoard: React.FC<Props> = ({
             )}
           </div>
         )}
-      </section>
+      </section>}
     </div>
   );
 };
