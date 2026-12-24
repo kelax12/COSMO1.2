@@ -15,7 +15,7 @@ import { teamProjectKeys, type TeamProject, type TeamProjectHealth, type TeamPro
 import { PROJECT_STATUSES } from './portfolio.helpers';
 import MemberAvatar from './MemberAvatar';
 import OrgConfirmDialog from './OrgConfirmDialog';
-import { useBulkRun } from './use-bulk-run';
+import { useBulkRun, type BulkOutcome } from './use-bulk-run';
 import { HEALTH_DOT, HEALTHS } from './health-state.helpers';
 import { useT } from '@/i18n/useT';
 
@@ -47,25 +47,32 @@ const ProjectBulkBar = ({ selected, members, canEdit, canArchive, onDone, onExit
   const { t: pf } = useT('portfolio');
   const { execute, pending } = useBulkRun([teamProjectKeys.all]);
   const repo = () => getTeamProjectsRepository();
+  /** Un refus laisse la sélection : les projets concernés restent à réessayer. */
+  const finish = ({ failed }: BulkOutcome) => { if (failed === 0) onDone(); };
 
   const setStatus = (status: TeamProjectStatus) =>
-    void execute(selected.filter((p) => p.status !== status), (p) => repo().updateProject(p.id, { status })).then(onDone);
+    void execute(selected.filter((p) => p.status !== status), (p) => repo().updateProject(p.id, { status })).then(finish);
 
   // État (même menu que les KR) : « Atteint » passe par le statut « Terminé ».
   // La note du point précédent, souvent d'une autre personne, ne suit pas.
   const setHealth = (health: TeamProjectHealth) =>
-    void execute(selected.filter((p) => (p.health ?? null) !== health), (p) => repo().updateProject(p.id, { health, healthNote: null })).then(onDone);
+    void execute(selected.filter((p) => (p.health ?? null) !== health), (p) => repo().updateProject(p.id, { health, healthNote: null })).then(finish);
 
   const setOwner = (ownerId: string | null) =>
-    void execute(selected.filter((p) => (p.ownerId ?? null) !== ownerId), (p) => repo().updateProject(p.id, { ownerId })).then(onDone);
+    void execute(selected.filter((p) => (p.ownerId ?? null) !== ownerId), (p) => repo().updateProject(p.id, { ownerId })).then(finish);
 
   const archive = () => {
     const targets = selected.filter((p) => !p.archivedAt);
-    void execute(targets, (p) => repo().updateProject(p.id, { archived: true })).then(({ done }) => {
-      onDone();
-      if (done > 0) {
-        showUndoToast(tpa('bulk.projectsArchived', done), () =>
-          void execute(targets, (p) => repo().updateProject(p.id, { archived: false })));
+    // Seuls ceux que CE geste a archivés se désarchivent par « Annuler ».
+    const archived: TeamProject[] = [];
+    void execute(targets, async (p) => {
+      await repo().updateProject(p.id, { archived: true });
+      archived.push(p);
+    }).then((outcome) => {
+      finish(outcome);
+      if (archived.length > 0) {
+        showUndoToast(tpa('bulk.projectsArchived', archived.length), () =>
+          void execute(archived, (p) => repo().updateProject(p.id, { archived: false })));
       }
     });
   };
@@ -78,8 +85,14 @@ const ProjectBulkBar = ({ selected, members, canEdit, canArchive, onDone, onExit
     const targets = [...selected];
     void execute(targets, async (p) => {
       if (!p.archivedAt) await repo().updateProject(p.id, { archived: true });
-      await repo().purgeArchivedProject(p.id);
-    }).then(() => { setConfirmDelete(false); onDone(); });
+      try {
+        await repo().purgeArchivedProject(p.id);
+      } catch (error) {
+        // Suppression refusée : le projet actif ne reste pas archivé pour autant.
+        if (!p.archivedAt) await repo().updateProject(p.id, { archived: false });
+        throw error;
+      }
+    }).then((outcome) => { setConfirmDelete(false); finish(outcome); });
   };
 
   return (
