@@ -16,12 +16,12 @@ Regenerer : npm run contrat:generer (Docker, supabase start, node scripts/apply-
 
 | Mesure | Nombre |
 |---|---|
-| Fonctions | 301 |
+| Fonctions | 313 |
 | Executables par `anon` | 8 |
-| Executables par `authenticated` | 144 |
-| Executables par `service_role` | 294 |
+| Executables par `authenticated` | 151 |
+| Executables par `service_role` | 306 |
 | Droit accorde a `PUBLIC` | 3 |
-| SECURITY DEFINER | 183 |
+| SECURITY DEFINER | 187 |
 | SECURITY DEFINER sans `search_path` fige | 0 |
 | SECURITY DEFINER executables par `anon` | 4 |
 
@@ -89,6 +89,7 @@ Aucune.
 | `can_manage_team_okr_audience(p_okr uuid)` | DEFINER | `""` | - | oui | oui | - |
 | `can_restore_team_okr(p_org uuid, p_deleted_by uuid)` | DEFINER | `""` | - | - | oui | - |
 | `can_restore_team_task(p_org uuid, p_project uuid, p_deleted_by uuid)` | DEFINER | `""` | - | - | oui | - |
+| `change_team_task_assignees(p_task uuid, p_add uuid[], p_remove uuid[])` | INVOKER | `""` | - | oui | oui | `src/modules/team-projects/supabase.repository.ts`<br>~`src/modules/team-projects/assignees.ts` |
 | `claim_acquisition_source(p_source text, p_campaign text)` | DEFINER | `""` | - | oui | oui | `src/modules/auth/acquisition-claim.ts` |
 | `claim_affiliate(p_slug text)` | DEFINER | `""` | - | oui | oui | `src/modules/auth/affiliate-claim.ts`<br>~`src/lib/affiliation.ts` |
 | `claim_org_invite(p_token uuid)` | DEFINER | `""` | - | oui | oui | `src/modules/organizations/supabase.repository.ts` |
@@ -111,6 +112,7 @@ Aucune.
 | `cron_runs_close()` | INVOKER | `""` | - | - | - | - |
 | `cron_runs_verdict(p_now timestamp with time zone)` | INVOKER | `""` | - | - | - | - |
 | `cron_sonde_alerte(p_now timestamp with time zone)` | INVOKER | `""` | - | - | - | - |
+| `decide_team_task_review(p_task uuid, p_accept boolean)` | DEFINER | `""` | - | oui | oui | `src/modules/team-projects/supabase.review.ts`<br>~`src/components/organization/apercu-decisions.ts`<br>~`src/modules/team-projects/local.review.ts` |
 | `delete_organization(p_org uuid)` | DEFINER | `""` | - | oui | oui | `src/modules/organizations/supabase.repository.ts`<br>~`src/components/organization/DeleteOrganizationDialog.tsx`<br>~`src/components/organization/OrgSettingsSection.tsx`<br>~`src/pages/organization/useDeleteOrgFlow.ts` |
 | `delete_team_with_transfer(p_team uuid, p_target uuid, p_archive_projects boolean)` | INVOKER | `""` | - | oui | oui | `src/modules/org-teams/supabase.repository.ts`<br>~`src/modules/org-teams/local.repository.ts`<br>~`src/modules/org-teams/repository.ts` |
 | `drop_muted_org_notification()` (trigger) | INVOKER | `""` | - | - | oui | ~`src/components/organization/OrgNotificationSettingsDialog.tsx` |
@@ -123,6 +125,7 @@ Aucune.
 | `enforce_org_seats()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `enforce_org_settings_default_role()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `enforce_profile_integrity()` (trigger) | INVOKER | `""` | - | - | oui | - |
+| `enforce_team_attachment_limit()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `enforce_team_category_tree()` (trigger) | INVOKER | `""` | - | - | oui | ~`src/components/organization/TeamCategoryTreeManager.tsx`<br>~`src/components/organization/TeamCategoryTreeSelect.tsx`<br>~`src/modules/team-categories/local.repository.ts`<br>~`src/modules/team-categories/tree.ts` |
 | `enforce_team_project_archive_scope()` (trigger) | INVOKER | `""` | - | - | oui | ~`src/modules/team-projects/repository.ts` |
 | `enforce_team_project_edit_scope()` (trigger) | INVOKER | `""` | - | - | oui | ~`src/components/organization/ProjectEditDialog.tsx` |
@@ -130,7 +133,9 @@ Aucune.
 | `enforce_team_task_project_role()` (trigger) | INVOKER | `""` | - | - | oui | ~`src/components/organization/apercu-decisions.ts` |
 | `enforce_username_rules()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `enqueue_team_task_webhook(p_task uuid, p_event text)` | DEFINER | `""` | - | oui | oui | - |
+| `event_occurrences(p_start timestamp with time zone, p_end timestamp with time zone, p_recurrence text, p_days integer[], p_exceptions text[], p_from timestamp with time zone, p_to timestamp with time zone, p_tz text)` | INVOKER | `""` | - | - | oui | - |
 | `events_enforce_created_by()` (trigger) | INVOKER | `""` | - | - | oui | - |
+| `events_refuse_member_busy()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `expire_org_member_roles()` | DEFINER | `""` | - | - | oui | - |
 | `forbid_consent_mutation()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `forbid_payment_mutation()` (trigger) | INVOKER | `""` | - | - | oui | - |
@@ -145,6 +150,7 @@ Aucune.
 | `get_admin_traffic(p_days integer)` | DEFINER | `""` | - | oui | oui | - |
 | `get_admin_usage_by_feature()` | DEFINER | `""` | - | oui | oui | `src/modules/admin/supabase.repository.ts`<br>~`src/pages/admin/FeatureUsageCard.tsx` |
 | `get_incoming_request_senders()` | DEFINER | `public, pg_temp` | - | oui | oui | `src/modules/friends/supabase.repository.ts`<br>~`src/modules/friends/types.ts` |
+| `get_member_busy(p_user uuid, p_from timestamp with time zone, p_to timestamp with time zone)` | DEFINER | `""` | - | oui | oui | `src/modules/events/supabase.repository.ts`<br>~`src/modules/events/window.ts` |
 | `get_my_habits(p_days integer, p_today date)` | INVOKER | `""` | - | oui | oui | `src/modules/habits/supabase.repository.ts`<br>~`src/modules/habits/deleted-snapshot.ts`<br>~`src/modules/habits/mappers.ts`<br>~`src/modules/habits/types.ts`<br>~`src/modules/profile/constants.ts`<br>~`src/pages/settings/DataTab.tsx` |
 | `get_my_org_inbox()` | INVOKER | `public` | - | oui | oui | `src/modules/organizations/supabase.repository.ts` |
 | `get_my_org_invitations()` | DEFINER | `""` | - | oui | oui | `src/modules/organizations/supabase.repository.ts` |
@@ -192,7 +198,10 @@ Aucune.
 | `log_team_task_creation()` (trigger) | DEFINER | `""` | - | - | oui | ~`src/modules/team-projects/types.ts` |
 | `manages_user(p_user uuid)` | DEFINER | `""` | - | oui | oui | - |
 | `mark_display_name_auto()` (trigger) | INVOKER | `""` | - | - | oui | - |
+| `mark_team_project_read(p_project uuid, p_upto timestamp with time zone)` | INVOKER | `""` | - | oui | oui | `src/modules/team-projects/messages.supabase.repository.ts` |
 | `member_departure_impact(p_org uuid, p_user uuid)` | DEFINER | `""` | - | oui | oui | `src/modules/organizations/governance.supabase.repository.ts`<br>~`src/components/organization/OffboardMemberDialog.tsx` |
+| `member_slot_taken(p_user uuid, p_start timestamp with time zone, p_end timestamp with time zone, p_recurrence text, p_days integer[], p_exceptions text[])` | DEFINER | `""` | - | oui | oui | - |
+| `member_timezone(p_user uuid)` | DEFINER | `""` | - | - | oui | - |
 | `my_assign_targets(p_org uuid)` | DEFINER | `""` | - | oui | oui | ~`src/modules/organizations/permissions.ts` |
 | `my_managed_user_ids()` | DEFINER | `""` | - | oui | oui | - |
 | `my_org_badge_tasks()` | DEFINER | `""` | - | oui | oui | - |
@@ -299,6 +308,7 @@ Aucune.
 | `set_member_access(p_org uuid, p_user uuid, p_suspended boolean, p_expires_at timestamp with time zone)` | DEFINER | `""` | - | oui | oui | `src/modules/organizations/governance.supabase.repository.ts`<br>~`src/components/organization/MemberDirectory.tsx`<br>~`src/components/organization/MemberLifecycleActions.tsx`<br>~`src/modules/organizations/governance.local.repository.ts` |
 | `set_member_manager(p_org uuid, p_user uuid, p_manager uuid)` | DEFINER | `""` | - | oui | oui | `src/modules/organizations/supabase.repository.ts`<br>~`src/components/organization/member-bulk.helpers.ts`<br>~`src/components/organization/pyramid.helpers.ts` |
 | `set_member_role(p_org uuid, p_user uuid, p_role text)` | DEFINER | `""` | - | oui | oui | `src/modules/organizations/supabase.repository.ts` |
+| `set_org_member_role(p_org uuid, p_role uuid, p_user uuid, p_ends_at timestamp with time zone)` | INVOKER | `""` | - | oui | oui | `src/modules/organizations/roles.supabase.repository.ts` |
 | `set_tasks_updated_at()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `set_team_okr_audience(p_okr uuid, p_audience text, p_team_ids uuid[], p_member_ids uuid[])` | DEFINER | `""` | - | oui | oui | - |
 | `set_team_okr_links(p_okr uuid, p_team_ids uuid[], p_member_ids uuid[])` | DEFINER | `""` | - | oui | oui | - |
@@ -311,12 +321,14 @@ Aucune.
 | `task_dependency_would_cycle(p_task_id uuid, p_depends_on_id uuid)` | DEFINER | `""` | - | oui | oui | - |
 | `task_visibility_owner_only()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `team_automation_before_write()` (trigger) | INVOKER | `""` | - | - | oui | - |
+| `team_okr_health_stamp()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `team_okr_trash_guard()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `team_project_dependency_before_insert()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `team_project_dependency_would_cycle(p_project uuid, p_depends_on uuid)` | DEFINER | `""` | - | oui | oui | - |
 | `team_project_health_stamp()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `team_project_member_before_write()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `team_project_status_before_write()` (trigger) | INVOKER | `""` | - | - | oui | - |
+| `team_project_unread_count(p_project uuid)` | INVOKER | `""` | - | oui | oui | `src/modules/team-projects/messages.supabase.repository.ts` |
 | `team_task_before_update()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `team_task_dependency_would_cycle(p_task uuid, p_depends_on uuid)` | DEFINER | `""` | - | oui | oui | - |
 | `team_task_validation_gate()` (trigger) | INVOKER | `""` | - | - | oui | - |

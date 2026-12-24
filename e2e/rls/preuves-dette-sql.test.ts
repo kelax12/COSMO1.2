@@ -32,7 +32,8 @@ import { connecter } from './catalogue';
 const PREUVES: { preuve: string; migration: string; dossier?: string; depassee?: string }[] = [
   { preuve: '242.proof.sql', migration: '242_ferme_par_defaut_anon.sql' },
   { preuve: '243.proof.sql', migration: '243_regle_unique_projet_equipe.sql' },
-  { preuve: '244.proof.sql', migration: '244_select_permissive_unique.sql' },
+  { preuve: '244.proof.sql', migration: '244_select_permissive_unique.sql',
+    depassee: 'mig. 298 : la lecture de `events` est resserrée ; la preuve 298 rejoue cette lecture.' },
   // DAT-02 (V13.3, V13.4) : séries, totaux et temps investi inchangés par le
   // passage de `habits.completions` à `habit_completions`.
   { preuve: '248.proof.sql', migration: '248_habit_completions.sql',
@@ -63,23 +64,27 @@ const PREUVES: { preuve: string; migration: string; dossier?: string; depassee?:
   { preuve: '269.proof.sql', migration: '269_partage_hebdo_lecture_image.sql' },
   // Profil social (pseudo, visibilité, profil @pseudo, signalement, activité) : rangée, pas encore appliquée.
   { preuve: '270.proof.sql', migration: '270_profil_social.sql' },
+  // Agenda personnel d'un membre : « Occupé » pour l'entreprise, jamais le contenu.
+  { preuve: '298.proof.sql', migration: '298_agenda_personnel_occupe.sql' },
 ];
 
 const lire = (chemin: string) => readFileSync(join(process.cwd(), chemin), 'utf8').replace(/\r\n/g, '\n');
+/** Un bloc `DO` ne porte ni BEGIN ni COMMIT : le texte se compare sans eux. */
+const sansTransaction = (sql: string) => sql.split('\n').filter((l) => l !== 'BEGIN;' && l !== 'COMMIT;').join('\n').trim();
 const db = await connecter();
 
 afterAll(async () => {
   await db.end();
 });
 
-describe('supabase/proofs : preuves 242 à 244, 248 à 251, 253, 254, 256, 259, 263 à 266, 269, 270 rejouées sur la base fraîche', () => {
+describe('supabase/proofs : preuves 242 à 244, 248 à 251, 253, 254, 256, 259, 263 à 266, 269, 270, 298 rejouées sur la base fraîche', () => {
   for (const { preuve, migration, dossier = 'supabase/migration', depassee } of PREUVES) {
     it(`${preuve} embarque le texte exact de ${migration}`, () => {
       const texte = lire(`supabase/proofs/${preuve}`);
       const m = texte.match(/EXECUTE \$mig\$\n([\s\S]*?)\n\$mig\$;/);
       expect(m, `${preuve} : aucun bloc EXECUTE $mig$ … $mig$`).not.toBeNull();
-      expect(m![1], `${preuve} : le texte embarqué a dérivé de ${migration}`).toBe(
-        lire(`${dossier}/${migration}`).replace(/\n+$/, ''),
+      expect(sansTransaction(m![1]), `${preuve} : le texte embarqué a dérivé de ${migration}`).toBe(
+        sansTransaction(lire(`${dossier}/${migration}`)),
       );
     });
 

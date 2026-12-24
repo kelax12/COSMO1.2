@@ -1043,7 +1043,7 @@ BEGIN
   IF v_role IS NOT NULL THEN
     INSERT INTO public.org_member_roles (org_id, role_id, user_id, starts_at, ends_at)
     VALUES (NEW.org_id, v_role, NEW.user_id, now(), NULL)
-    ON CONFLICT (role_id, user_id) DO NOTHING;
+    ON CONFLICT DO NOTHING;
   END IF;
   RETURN NEW;
 END;
@@ -1472,11 +1472,12 @@ BEGIN
       FROM kr_now n
   ),
   scope_events AS (
+    -- Seulement ce que l'entreprise a posé, jamais l'agenda personnel.
     -- Événements uniques qui se terminent dans la journée…
     SELECT e.user_id, e.title, e.start_time AS s, e.end_time AS f
       FROM public.events e
      WHERE e.user_id IN (SELECT user_id FROM scope_members)
-       AND NOT e.is_private
+       AND NOT e.is_private AND e.created_by <> e.user_id
        AND COALESCE(e.recurrence, 'none') = 'none'
        AND e.end_time > v_from AND e.end_time <= v_to
     UNION ALL
@@ -1488,7 +1489,7 @@ BEGIN
         SELECT ((p_day + (e.start_time AT TIME ZONE p_tz)::time)::timestamp AT TIME ZONE p_tz) AS s
       ) occ
      WHERE e.user_id IN (SELECT user_id FROM scope_members)
-       AND NOT e.is_private
+       AND NOT e.is_private AND e.created_by <> e.user_id
        AND e.recurrence IN ('daily', 'weekly', 'custom')
        AND (e.start_time AT TIME ZONE p_tz)::date <= p_day
        AND (
@@ -1832,6 +1833,96 @@ CREATE FUNCTION public.can_restore_team_task(p_org uuid, p_project uuid, p_delet
        OR p_deleted_by = (select auth.uid())
        OR (public.my_org_perm(p_org, 'task.deleteAny') AND public.can_access_team_project(p_project))
      );
+$$;
+
+
+--
+-- Name: team_tasks; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.team_tasks (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    org_id uuid NOT NULL,
+    project_id uuid NOT NULL,
+    name text NOT NULL,
+    description text,
+    priority integer DEFAULT 3 NOT NULL,
+    deadline date,
+    estimated_time integer,
+    created_by uuid DEFAULT auth.uid(),
+    completed boolean DEFAULT false NOT NULL,
+    completed_at timestamp with time zone,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    assignee_ids uuid[] DEFAULT '{}'::uuid[] NOT NULL,
+    status text DEFAULT 'todo'::text NOT NULL,
+    category_id uuid,
+    deleted_at timestamp with time zone,
+    deleted_by uuid,
+    start_date date,
+    custom_status_id uuid,
+    health text,
+    validator_id uuid,
+    CONSTRAINT team_tasks_dates_order CHECK (((start_date IS NULL) OR (deadline IS NULL) OR (start_date <= deadline))),
+    CONSTRAINT team_tasks_health_check CHECK (((health IS NULL) OR (health = ANY (ARRAY['on_track'::text, 'at_risk'::text, 'off_track'::text])))),
+    CONSTRAINT team_tasks_name_check CHECK (((char_length(name) >= 1) AND (char_length(name) <= 500))),
+    CONSTRAINT team_tasks_priority_check CHECK (((priority >= 1) AND (priority <= 5))),
+    CONSTRAINT team_tasks_status_check CHECK ((status = ANY (ARRAY['todo'::text, 'in_progress'::text, 'review'::text, 'blocked'::text, 'done'::text])))
+);
+
+
+--
+-- Name: COLUMN team_tasks.status; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.team_tasks.status IS 'Statut de flux : todo | in_progress | review | blocked | done. Synchronisé avec `completed` par trigger dans les deux sens (mig. 091) ; `completed` reste la colonne lue par le front existant.';
+
+
+--
+-- Name: COLUMN team_tasks.validator_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.team_tasks.validator_id IS 'Qui valide la tâche (mig. 233). NULL = aucune validation : cochée, elle est terminée. Renseigné : terminée par un autre, elle passe en review.';
+
+
+--
+-- Name: change_team_task_assignees(uuid, uuid[], uuid[]); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.change_team_task_assignees(p_task uuid, p_add uuid[], p_remove uuid[]) RETURNS public.team_tasks
+    LANGUAGE plpgsql
+    SET search_path TO ''
+    AS $$
+DECLARE
+  v_now uuid[];
+  v_new uuid[];
+  v_row public.team_tasks;
+BEGIN
+  -- Verrou d'abord : la lecture rend la liste laissée par l'écriture précédente.
+  SELECT t.assignee_ids INTO v_now FROM public.team_tasks t WHERE t.id = p_task FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'not_found' USING ERRCODE = 'P0002';
+  END IF;
+
+  SELECT COALESCE(array_agg(x.u ORDER BY x.o), '{}') INTO v_new
+    FROM (
+      SELECT u, min(o) AS o
+        FROM unnest(v_now || COALESCE(p_add, '{}')) WITH ORDINALITY AS l(u, o)
+       WHERE u IS NOT NULL
+         AND (u <> ALL (COALESCE(p_remove, '{}')) OR u = ANY (COALESCE(p_add, '{}')))
+       GROUP BY u
+    ) x;
+
+  IF v_new IS DISTINCT FROM v_now THEN
+    UPDATE public.team_tasks SET assignee_ids = v_new WHERE id = p_task RETURNING * INTO v_row;
+  ELSE
+    SELECT * INTO v_row FROM public.team_tasks WHERE id = p_task;
+  END IF;
+  IF v_row.id IS NULL THEN
+    RAISE EXCEPTION 'not_found' USING ERRCODE = 'P0002';
+  END IF;
+  RETURN v_row;
+END;
 $$;
 
 
@@ -3024,6 +3115,56 @@ $$;
 
 
 --
+-- Name: decide_team_task_review(uuid, boolean); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.decide_team_task_review(p_task uuid, p_accept boolean) RETURNS boolean
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+DECLARE
+  v_uid  uuid := (SELECT auth.uid());
+  v_task record;
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '42501';
+  END IF;
+  IF p_task IS NULL THEN
+    RETURN false;
+  END IF;
+  IF p_accept IS NULL THEN
+    RAISE EXCEPTION 'invalid_input' USING ERRCODE = 'P0001';
+  END IF;
+
+  -- Verrou : deux décisions simultanées ne passent pas toutes les deux.
+  SELECT t.org_id, t.project_id, t.validator_id, t.status, t.completed
+    INTO v_task
+    FROM public.team_tasks t
+   WHERE t.id = p_task AND t.deleted_at IS NULL
+   FOR UPDATE;
+
+  -- `is_org_member` : ni ancien membre, ni suspendu, ni accès expiré.
+  IF NOT FOUND
+     OR NOT public.is_org_member(v_task.org_id)
+     OR NOT public.can_access_team_project(v_task.project_id) THEN
+    RAISE EXCEPTION 'not_found' USING ERRCODE = 'P0002';
+  END IF;
+  IF v_task.validator_id IS DISTINCT FROM v_uid THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
+  END IF;
+  IF v_task.status <> 'review' OR v_task.completed THEN
+    RAISE EXCEPTION 'review_not_pending' USING ERRCODE = 'P0001';
+  END IF;
+
+  UPDATE public.team_tasks
+     SET status = CASE WHEN p_accept THEN 'done' ELSE 'in_progress' END
+   WHERE id = p_task;
+  RETURN true;
+END;
+$$;
+
+
+--
 -- Name: delete_organization(uuid); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -3523,6 +3664,32 @@ $$;
 
 
 --
+-- Name: enforce_team_attachment_limit(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.enforce_team_attachment_limit() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO ''
+    AS $$
+DECLARE
+  v_count integer;
+BEGIN
+  PERFORM pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended(COALESCE(NEW.task_id, NEW.project_id)::text, 285));
+  IF NEW.task_id IS NOT NULL THEN
+    SELECT count(*) INTO v_count FROM public.team_attachments a WHERE a.task_id = NEW.task_id;
+  ELSE
+    SELECT count(*) INTO v_count FROM public.team_attachments a WHERE a.project_id = NEW.project_id;
+  END IF;
+  IF v_count >= 20 THEN
+    RAISE EXCEPTION 'attachment_limit';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+
+--
 -- Name: enforce_team_category_tree(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -3776,6 +3943,32 @@ $$;
 
 
 --
+-- Name: event_occurrences(timestamp with time zone, timestamp with time zone, text, integer[], text[], timestamp with time zone, timestamp with time zone, text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.event_occurrences(p_start timestamp with time zone, p_end timestamp with time zone, p_recurrence text, p_days integer[], p_exceptions text[], p_from timestamp with time zone, p_to timestamp with time zone, p_tz text) RETURNS TABLE(start_time timestamp with time zone, end_time timestamp with time zone)
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$
+  SELECT p_start, p_end
+   WHERE (COALESCE(p_recurrence, 'none') = 'none'
+          OR (p_recurrence = 'custom' AND COALESCE(cardinality(p_days), 0) = 0))
+     AND p_end > p_from AND p_start < p_to
+  UNION ALL
+  SELECT occ.s, occ.s + (p_end - p_start)
+    FROM generate_series(
+           GREATEST((p_start AT TIME ZONE p_tz)::date, ((p_from - (p_end - p_start)) AT TIME ZONE p_tz)::date)::timestamp,
+           (p_to AT TIME ZONE p_tz)::date::timestamp, interval '1 day') AS d(jour)
+   CROSS JOIN LATERAL (SELECT (d.jour + (p_start AT TIME ZONE p_tz)::time) AT TIME ZONE p_tz AS s) occ
+   WHERE (p_recurrence = 'daily'
+          OR (p_recurrence = 'weekly' AND extract(dow FROM d.jour) = extract(dow FROM p_start AT TIME ZONE p_tz))
+          OR (p_recurrence = 'custom' AND extract(dow FROM d.jour)::int = ANY (COALESCE(p_days, '{}'))))
+     AND occ.s + (p_end - p_start) > p_from AND occ.s < p_to
+     AND NOT (to_char(occ.s AT TIME ZONE 'UTC', 'YYYY-MM-DD') = ANY (COALESCE(p_exceptions, '{}')));
+$$;
+
+
+--
 -- Name: events_enforce_created_by(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -3793,6 +3986,26 @@ BEGIN
     IF NEW.created_by IS DISTINCT FROM OLD.created_by AND auth.uid() IS NOT NULL THEN
       NEW.created_by := OLD.created_by;
     END IF;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+
+--
+-- Name: events_refuse_member_busy(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.events_refuse_member_busy() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO ''
+    AS $$
+BEGIN
+  IF (SELECT auth.uid()) IS NULL OR NEW.user_id = (SELECT auth.uid()) THEN
+    RETURN NEW;
+  END IF;
+  IF public.member_slot_taken(NEW.user_id, NEW.start_time, NEW.end_time, NEW.recurrence, NEW.recurrence_days, NEW.exceptions) THEN
+    RAISE EXCEPTION 'member_busy' USING ERRCODE = 'P0001';
   END IF;
   RETURN NEW;
 END;
@@ -4822,6 +5035,39 @@ $$;
 
 
 --
+-- Name: get_member_busy(uuid, timestamp with time zone, timestamp with time zone); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.get_member_busy(p_user uuid, p_from timestamp with time zone, p_to timestamp with time zone) RETURNS TABLE(start_time timestamp with time zone, end_time timestamp with time zone)
+    LANGUAGE plpgsql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+DECLARE
+  v_tz text := public.member_timezone(p_user);
+  v_to timestamptz := LEAST(p_to, p_from + interval '400 days');
+BEGIN
+  IF COALESCE(p_user = ANY (public.my_managed_user_ids()), false) IS FALSE THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501';
+  END IF;
+  RETURN QUERY
+  SELECT lower(plage), upper(plage)
+    FROM (
+      SELECT unnest(range_agg(tstzrange(o.start_time, o.end_time))) AS plage
+        FROM public.events e
+       CROSS JOIN LATERAL public.event_occurrences(
+              e.start_time, e.end_time, e.recurrence, e.recurrence_days, e.exceptions, p_from, v_to, v_tz) o
+       WHERE e.user_id = p_user
+         AND (e.is_private OR e.created_by IS NULL OR e.created_by = e.user_id)
+         AND e.start_time < v_to
+         AND (e.end_time > p_from OR e.recurrence <> 'none')
+         AND o.end_time > o.start_time
+    ) x
+   ORDER BY 1;
+END;
+$$;
+
+
+--
 -- Name: get_my_habits(integer, date); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -5468,55 +5714,6 @@ $$;
 --
 
 COMMENT ON FUNCTION public.get_my_team_task_dependencies(p_org uuid) IS 'Lecture indexable des dependances de taches d equipe. Ferme le trou laisse par la mig. 113 (cf. SCALABILITY.md 2bis) : la policy delegue son perimetre a team_tasks et payait donc can_access_team_project PAR ARETE. Perimetre derive de auth.uid() ; p_org est un filtre, pas une portee.';
-
-
---
--- Name: team_tasks; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.team_tasks (
-    id uuid DEFAULT gen_random_uuid() NOT NULL,
-    org_id uuid NOT NULL,
-    project_id uuid NOT NULL,
-    name text NOT NULL,
-    description text,
-    priority integer DEFAULT 3 NOT NULL,
-    deadline date,
-    estimated_time integer,
-    created_by uuid DEFAULT auth.uid(),
-    completed boolean DEFAULT false NOT NULL,
-    completed_at timestamp with time zone,
-    created_at timestamp with time zone DEFAULT now() NOT NULL,
-    updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    assignee_ids uuid[] DEFAULT '{}'::uuid[] NOT NULL,
-    status text DEFAULT 'todo'::text NOT NULL,
-    category_id uuid,
-    deleted_at timestamp with time zone,
-    deleted_by uuid,
-    start_date date,
-    custom_status_id uuid,
-    health text,
-    validator_id uuid,
-    CONSTRAINT team_tasks_dates_order CHECK (((start_date IS NULL) OR (deadline IS NULL) OR (start_date <= deadline))),
-    CONSTRAINT team_tasks_health_check CHECK (((health IS NULL) OR (health = ANY (ARRAY['on_track'::text, 'at_risk'::text, 'off_track'::text])))),
-    CONSTRAINT team_tasks_name_check CHECK (((char_length(name) >= 1) AND (char_length(name) <= 500))),
-    CONSTRAINT team_tasks_priority_check CHECK (((priority >= 1) AND (priority <= 5))),
-    CONSTRAINT team_tasks_status_check CHECK ((status = ANY (ARRAY['todo'::text, 'in_progress'::text, 'review'::text, 'blocked'::text, 'done'::text])))
-);
-
-
---
--- Name: COLUMN team_tasks.status; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON COLUMN public.team_tasks.status IS 'Statut de flux : todo | in_progress | review | blocked | done. Synchronisé avec `completed` par trigger dans les deux sens (mig. 091) ; `completed` reste la colonne lue par le front existant.';
-
-
---
--- Name: COLUMN team_tasks.validator_id; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON COLUMN public.team_tasks.validator_id IS 'Qui valide la tâche (mig. 233). NULL = aucune validation : cochée, elle est terminée. Renseigné : terminée par un autre, elle passe en review.';
 
 
 --
@@ -6639,6 +6836,21 @@ $$;
 
 
 --
+-- Name: mark_team_project_read(uuid, timestamp with time zone); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.mark_team_project_read(p_project uuid, p_upto timestamp with time zone) RETURNS void
+    LANGUAGE sql
+    SET search_path TO ''
+    AS $$
+  INSERT INTO public.team_project_message_reads AS r (project_id, user_id, last_read_at)
+  VALUES (p_project, (SELECT auth.uid()), LEAST(p_upto, now()))
+  ON CONFLICT (project_id, user_id)
+  DO UPDATE SET last_read_at = GREATEST(r.last_read_at, EXCLUDED.last_read_at);
+$$;
+
+
+--
 -- Name: member_departure_impact(uuid, uuid); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -6663,6 +6875,38 @@ CREATE FUNCTION public.member_departure_impact(p_org uuid, p_user uuid) RETURNS 
     'krs', (SELECT count(*) FROM public.team_key_results
              WHERE org_id = p_org AND assignee_id = p_user)
   ) END;
+$$;
+
+
+--
+-- Name: member_slot_taken(uuid, timestamp with time zone, timestamp with time zone, text, integer[], text[]); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.member_slot_taken(p_user uuid, p_start timestamp with time zone, p_end timestamp with time zone, p_recurrence text, p_days integer[], p_exceptions text[]) RETURNS boolean
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  SELECT EXISTS (
+    SELECT 1
+      FROM public.get_member_busy(p_user, p_start, GREATEST(p_end, p_start + interval '90 days')) b
+      JOIN public.event_occurrences(p_start, p_end, p_recurrence, p_days, p_exceptions,
+             p_start, GREATEST(p_end, p_start + interval '90 days'), public.member_timezone(p_user)) o
+        ON o.start_time < b.end_time AND o.end_time > b.start_time);
+$$;
+
+
+--
+-- Name: member_timezone(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.member_timezone(p_user uuid) RETURNS text
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  SELECT COALESCE((
+    SELECT s.timezone FROM public.organization_members m
+      JOIN public.org_settings s ON s.org_id = m.org_id
+     WHERE m.user_id = p_user ORDER BY m.joined_at LIMIT 1), 'Europe/Paris');
 $$;
 
 
@@ -10269,6 +10513,24 @@ $$;
 
 
 --
+-- Name: set_org_member_role(uuid, uuid, uuid, timestamp with time zone); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.set_org_member_role(p_org uuid, p_role uuid, p_user uuid, p_ends_at timestamp with time zone) RETURNS void
+    LANGUAGE plpgsql
+    SET search_path TO ''
+    AS $$
+BEGIN
+  DELETE FROM public.org_member_roles
+   WHERE org_id = p_org AND user_id = p_user AND role_id <> p_role;
+  INSERT INTO public.org_member_roles (org_id, role_id, user_id, starts_at, ends_at)
+  VALUES (p_org, p_role, p_user, now(), p_ends_at)
+  ON CONFLICT (role_id, user_id) DO UPDATE SET starts_at = now(), ends_at = EXCLUDED.ends_at;
+END;
+$$;
+
+
+--
 -- Name: set_tasks_updated_at(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -10637,6 +10899,22 @@ $_$;
 
 
 --
+-- Name: team_okr_health_stamp(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.team_okr_health_stamp() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO ''
+    AS $$
+BEGIN
+  -- La date envoyée par un client n'est jamais retenue.
+  NEW.health_updated_at := CASE WHEN NEW.health IS NULL THEN NULL ELSE now() END;
+  RETURN NEW;
+END;
+$$;
+
+
+--
 -- Name: team_okr_trash_guard(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -10803,6 +11081,33 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
+$$;
+
+
+--
+-- Name: team_project_unread_count(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.team_project_unread_count(p_project uuid) RETURNS integer
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$
+  SELECT count(*)::integer FROM (
+    SELECT 1
+      FROM public.team_project_messages m
+     WHERE m.project_id = p_project
+       AND m.author_id IS DISTINCT FROM (SELECT auth.uid())
+       AND m.created_at <= now()
+       AND m.created_at > (
+         SELECT GREATEST(om.joined_at, r.last_read_at)
+           FROM public.team_projects p
+           JOIN public.organization_members om
+             ON om.org_id = p.org_id AND om.user_id = (SELECT auth.uid())
+           LEFT JOIN public.team_project_message_reads r
+             ON r.project_id = p.id AND r.user_id = om.user_id
+          WHERE p.id = p_project)
+     LIMIT 100
+  ) unread;
 $$;
 
 
@@ -12052,7 +12357,8 @@ CREATE FUNCTION public.write_org_audit(p_org uuid, p_action text, p_target_type 
     SET search_path TO ''
     AS $$
   INSERT INTO public.org_audit_log (org_id, actor_id, action, target_type, target_id, target_user_id, meta)
-  SELECT p_org, auth.uid(), p_action, p_target_type, p_target_id, p_target_user, p_meta
+  SELECT p_org, (SELECT u.id FROM auth.users u WHERE u.id = auth.uid()), p_action, p_target_type, p_target_id,
+         (SELECT u.id FROM auth.users u WHERE u.id = p_target_user), p_meta
    WHERE EXISTS (SELECT 1 FROM public.organizations WHERE id = p_org);
 $$;
 
@@ -13391,6 +13697,26 @@ CREATE VIEW public.tasks_pending_invites WITH (security_invoker='true') AS
 
 
 --
+-- Name: team_attachments; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.team_attachments (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    org_id uuid NOT NULL,
+    task_id uuid,
+    project_id uuid,
+    author_id uuid DEFAULT auth.uid(),
+    title text,
+    url text NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT team_attachments_one_parent CHECK ((num_nonnulls(task_id, project_id) = 1)),
+    CONSTRAINT team_attachments_title CHECK (((char_length(title) <= 160) AND (btrim(title) <> ''::text))),
+    CONSTRAINT team_attachments_url_length CHECK ((char_length(url) <= 2000)),
+    CONSTRAINT team_attachments_url_safe CHECK ((url ~* '^https?://[^/?#@\\[:space:][:cntrl:]]+([/?#][^[:space:][:cntrl:]]*)?$'::text))
+);
+
+
+--
 -- Name: team_automations; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -13622,7 +13948,10 @@ CREATE TABLE public.team_okrs (
     deleted_at timestamp with time zone,
     deleted_by uuid,
     audience text DEFAULT 'org'::text NOT NULL,
+    health text,
+    health_updated_at timestamp with time zone,
     CONSTRAINT team_okrs_audience_check CHECK ((audience = ANY (ARRAY['org'::text, 'teams'::text, 'custom'::text]))),
+    CONSTRAINT team_okrs_health_check CHECK (((health IS NULL) OR (health = ANY (ARRAY['on_track'::text, 'at_risk'::text, 'off_track'::text])))),
     CONSTRAINT team_okrs_parent_not_self CHECK (((parent_okr_id IS NULL) OR (parent_okr_id <> id))),
     CONSTRAINT team_okrs_title_check CHECK (((char_length(title) >= 1) AND (char_length(title) <= 200)))
 );
@@ -13637,6 +13966,17 @@ CREATE TABLE public.team_project_followers (
     user_id uuid NOT NULL,
     org_id uuid NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: team_project_message_reads; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.team_project_message_reads (
+    project_id uuid NOT NULL,
+    user_id uuid NOT NULL,
+    last_read_at timestamp with time zone NOT NULL
 );
 
 
@@ -14266,6 +14606,14 @@ ALTER TABLE ONLY public.org_member_permissions
 
 
 --
+-- Name: org_member_roles org_member_roles_one_per_member; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.org_member_roles
+    ADD CONSTRAINT org_member_roles_one_per_member UNIQUE (org_id, user_id);
+
+
+--
 -- Name: org_member_roles org_member_roles_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -14650,6 +14998,14 @@ ALTER TABLE ONLY public.tasks
 
 
 --
+-- Name: team_attachments team_attachments_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.team_attachments
+    ADD CONSTRAINT team_attachments_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: team_automations team_automations_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -14767,6 +15123,14 @@ ALTER TABLE ONLY public.team_project_followers
 
 ALTER TABLE ONLY public.team_project_members
     ADD CONSTRAINT team_project_members_pkey PRIMARY KEY (project_id, user_id);
+
+
+--
+-- Name: team_project_message_reads team_project_message_reads_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.team_project_message_reads
+    ADD CONSTRAINT team_project_message_reads_pkey PRIMARY KEY (project_id, user_id);
 
 
 --
@@ -15620,6 +15984,13 @@ CREATE INDEX idx_payment_records_org ON public.payment_records USING btree (org_
 
 
 --
+-- Name: idx_profile_moderation_suspended_by; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_profile_moderation_suspended_by ON public.profile_moderation USING btree (suspended_by);
+
+
+--
 -- Name: idx_profiles_affiliate; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -15757,6 +16128,34 @@ CREATE INDEX idx_tasks_user_created ON public.tasks USING btree (user_id, create
 --
 
 CREATE INDEX idx_tasks_user_id ON public.tasks USING btree (user_id);
+
+
+--
+-- Name: idx_team_attachments_author; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_team_attachments_author ON public.team_attachments USING btree (author_id);
+
+
+--
+-- Name: idx_team_attachments_org; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_team_attachments_org ON public.team_attachments USING btree (org_id);
+
+
+--
+-- Name: idx_team_attachments_project; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_team_attachments_project ON public.team_attachments USING btree (project_id) WHERE (project_id IS NOT NULL);
+
+
+--
+-- Name: idx_team_attachments_task; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_team_attachments_task ON public.team_attachments USING btree (task_id) WHERE (task_id IS NOT NULL);
 
 
 --
@@ -16058,6 +16457,13 @@ CREATE INDEX idx_team_project_members_org ON public.team_project_members USING b
 --
 
 CREATE INDEX idx_team_project_members_user ON public.team_project_members USING btree (user_id, org_id);
+
+
+--
+-- Name: idx_team_project_message_reads_user; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_team_project_message_reads_user ON public.team_project_message_reads USING btree (user_id);
 
 
 --
@@ -16803,6 +17209,13 @@ CREATE TRIGGER trg_events_enforce_created_by BEFORE INSERT OR UPDATE ON public.e
 
 
 --
+-- Name: events trg_events_refuse_member_busy; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_events_refuse_member_busy BEFORE INSERT ON public.events FOR EACH ROW EXECUTE FUNCTION public.events_refuse_member_busy();
+
+
+--
 -- Name: team_tasks trg_f_team_task_automations; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -17160,6 +17573,13 @@ CREATE TRIGGER trg_tasks_updated_at BEFORE UPDATE ON public.tasks FOR EACH ROW E
 
 
 --
+-- Name: team_attachments trg_team_attachments_limit; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_team_attachments_limit BEFORE INSERT ON public.team_attachments FOR EACH ROW EXECUTE FUNCTION public.enforce_team_attachment_limit();
+
+
+--
 -- Name: team_automations trg_team_automation_before_write; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -17192,6 +17612,13 @@ CREATE TRIGGER trg_team_labels_org_immutable BEFORE UPDATE OF org_id ON public.t
 --
 
 CREATE TRIGGER trg_team_lists_org_immutable BEFORE UPDATE OF org_id ON public.team_lists FOR EACH ROW EXECUTE FUNCTION public.prevent_org_id_change();
+
+
+--
+-- Name: team_okrs trg_team_okr_health_stamp; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_team_okr_health_stamp BEFORE INSERT OR UPDATE OF health, health_updated_at ON public.team_okrs FOR EACH ROW EXECUTE FUNCTION public.team_okr_health_stamp();
 
 
 --
@@ -17234,6 +17661,13 @@ CREATE TRIGGER trg_team_project_member_before_write BEFORE INSERT OR UPDATE ON p
 --
 
 CREATE TRIGGER trg_team_project_members_org_immutable BEFORE UPDATE OF org_id ON public.team_project_members FOR EACH ROW EXECUTE FUNCTION public.prevent_org_id_change();
+
+
+--
+-- Name: team_project_message_reads trg_team_project_message_reads_user_id_immutable; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_team_project_message_reads_user_id_immutable BEFORE UPDATE ON public.team_project_message_reads FOR EACH ROW EXECUTE FUNCTION public.prevent_user_id_change();
 
 
 --
@@ -17806,6 +18240,14 @@ ALTER TABLE ONLY public.org_invite_links
 
 
 --
+-- Name: org_member_permissions org_member_permissions_member_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.org_member_permissions
+    ADD CONSTRAINT org_member_permissions_member_fkey FOREIGN KEY (org_id, user_id) REFERENCES public.organization_members(org_id, user_id) ON DELETE CASCADE;
+
+
+--
 -- Name: org_member_permissions org_member_permissions_org_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -18350,6 +18792,38 @@ ALTER TABLE ONLY public.tasks
 
 
 --
+-- Name: team_attachments team_attachments_author_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.team_attachments
+    ADD CONSTRAINT team_attachments_author_id_fkey FOREIGN KEY (author_id) REFERENCES auth.users(id) ON DELETE SET NULL;
+
+
+--
+-- Name: team_attachments team_attachments_org_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.team_attachments
+    ADD CONSTRAINT team_attachments_org_id_fkey FOREIGN KEY (org_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
+-- Name: team_attachments team_attachments_project_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.team_attachments
+    ADD CONSTRAINT team_attachments_project_id_fkey FOREIGN KEY (project_id) REFERENCES public.team_projects(id) ON DELETE CASCADE;
+
+
+--
+-- Name: team_attachments team_attachments_task_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.team_attachments
+    ADD CONSTRAINT team_attachments_task_id_fkey FOREIGN KEY (task_id) REFERENCES public.team_tasks(id) ON DELETE CASCADE;
+
+
+--
 -- Name: team_automations team_automations_created_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -18707,6 +19181,22 @@ ALTER TABLE ONLY public.team_project_members
 
 ALTER TABLE ONLY public.team_project_members
     ADD CONSTRAINT team_project_members_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+
+
+--
+-- Name: team_project_message_reads team_project_message_reads_project_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.team_project_message_reads
+    ADD CONSTRAINT team_project_message_reads_project_id_fkey FOREIGN KEY (project_id) REFERENCES public.team_projects(id) ON DELETE CASCADE;
+
+
+--
+-- Name: team_project_message_reads team_project_message_reads_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.team_project_message_reads
+    ADD CONSTRAINT team_project_message_reads_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 
 
 --
@@ -19292,7 +19782,7 @@ CREATE POLICY "Users can view own categories" ON public.categories FOR SELECT US
 -- Name: events Users can view own events; Type: POLICY; Schema: public; Owner: -
 --
 
-CREATE POLICY "Users can view own events" ON public.events FOR SELECT USING (((( SELECT auth.uid() AS uid) = user_id) OR ((NOT is_private) AND (user_id = ANY (public.my_managed_user_ids())))));
+CREATE POLICY "Users can view own events" ON public.events FOR SELECT USING (((( SELECT auth.uid() AS uid) = user_id) OR ((NOT is_private) AND (created_by <> user_id) AND (user_id = ANY (public.my_managed_user_ids())))));
 
 
 --
@@ -20397,6 +20887,53 @@ CREATE POLICY tasks_update_own_or_editor ON public.tasks FOR UPDATE USING (((( S
 
 
 --
+-- Name: team_attachments; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.team_attachments ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: team_attachments team_attachments_delete; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY team_attachments_delete ON public.team_attachments FOR DELETE TO authenticated USING ((
+CASE
+    WHEN (task_id IS NOT NULL) THEN public.can_access_team_task(task_id)
+    ELSE public.can_access_team_project(project_id)
+END AND ((author_id = ( SELECT auth.uid() AS uid)) OR public.is_org_admin(org_id) OR (EXISTS ( SELECT 1
+   FROM public.team_projects p
+  WHERE ((p.id = COALESCE(team_attachments.project_id, ( SELECT t.project_id
+           FROM public.team_tasks t
+          WHERE (t.id = team_attachments.task_id)))) AND ((p.owner_id = ( SELECT auth.uid() AS uid)) OR (public.my_project_role(p.id) = 'lead'::text))))))));
+
+
+--
+-- Name: team_attachments team_attachments_insert; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY team_attachments_insert ON public.team_attachments FOR INSERT TO authenticated WITH CHECK (((author_id = ( SELECT auth.uid() AS uid)) AND
+CASE
+    WHEN (task_id IS NOT NULL) THEN public.can_access_team_task(task_id)
+    ELSE public.can_access_team_project(project_id)
+END AND (EXISTS ( SELECT 1
+   FROM public.team_projects p
+  WHERE ((p.id = COALESCE(team_attachments.project_id, ( SELECT t.project_id
+           FROM public.team_tasks t
+          WHERE (t.id = team_attachments.task_id)))) AND (p.org_id = team_attachments.org_id) AND (p.archived_at IS NULL) AND (public.is_org_admin(p.org_id) OR (public.my_project_role(p.id) IS DISTINCT FROM 'viewer'::text)))))));
+
+
+--
+-- Name: team_attachments team_attachments_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY team_attachments_select ON public.team_attachments FOR SELECT TO authenticated USING (
+CASE
+    WHEN (task_id IS NOT NULL) THEN public.can_access_team_task(task_id)
+    ELSE public.can_access_team_project(project_id)
+END);
+
+
+--
 -- Name: team_automations; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -20848,6 +21385,33 @@ CREATE POLICY team_project_members_select ON public.team_project_members FOR SEL
 --
 
 CREATE POLICY team_project_members_update ON public.team_project_members FOR UPDATE USING (public.can_edit_team_project(project_id)) WITH CHECK (public.can_edit_team_project(project_id));
+
+
+--
+-- Name: team_project_message_reads; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.team_project_message_reads ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: team_project_message_reads team_project_message_reads_insert; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY team_project_message_reads_insert ON public.team_project_message_reads FOR INSERT TO authenticated WITH CHECK (((user_id = ( SELECT auth.uid() AS uid)) AND public.can_access_team_project(project_id)));
+
+
+--
+-- Name: team_project_message_reads team_project_message_reads_select; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY team_project_message_reads_select ON public.team_project_message_reads FOR SELECT TO authenticated USING (((user_id = ( SELECT auth.uid() AS uid)) AND public.can_access_team_project(project_id)));
+
+
+--
+-- Name: team_project_message_reads team_project_message_reads_update; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY team_project_message_reads_update ON public.team_project_message_reads FOR UPDATE TO authenticated USING ((user_id = ( SELECT auth.uid() AS uid))) WITH CHECK (((user_id = ( SELECT auth.uid() AS uid)) AND public.can_access_team_project(project_id)));
 
 
 --
@@ -21653,6 +22217,24 @@ GRANT ALL ON FUNCTION public.can_restore_team_task(p_org uuid, p_project uuid, p
 
 
 --
+-- Name: TABLE team_tasks; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.team_tasks TO anon;
+GRANT ALL ON TABLE public.team_tasks TO authenticated;
+GRANT ALL ON TABLE public.team_tasks TO service_role;
+
+
+--
+-- Name: FUNCTION change_team_task_assignees(p_task uuid, p_add uuid[], p_remove uuid[]); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.change_team_task_assignees(p_task uuid, p_add uuid[], p_remove uuid[]) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.change_team_task_assignees(p_task uuid, p_add uuid[], p_remove uuid[]) TO authenticated;
+GRANT ALL ON FUNCTION public.change_team_task_assignees(p_task uuid, p_add uuid[], p_remove uuid[]) TO service_role;
+
+
+--
 -- Name: FUNCTION claim_acquisition_source(p_source text, p_campaign text); Type: ACL; Schema: public; Owner: -
 --
 
@@ -21842,6 +22424,15 @@ REVOKE ALL ON FUNCTION public.cron_sonde_alerte(p_now timestamp with time zone) 
 
 
 --
+-- Name: FUNCTION decide_team_task_review(p_task uuid, p_accept boolean); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.decide_team_task_review(p_task uuid, p_accept boolean) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.decide_team_task_review(p_task uuid, p_accept boolean) TO authenticated;
+GRANT ALL ON FUNCTION public.decide_team_task_review(p_task uuid, p_accept boolean) TO service_role;
+
+
+--
 -- Name: FUNCTION delete_organization(p_org uuid); Type: ACL; Schema: public; Owner: -
 --
 
@@ -21941,6 +22532,14 @@ GRANT ALL ON FUNCTION public.enforce_profile_integrity() TO service_role;
 
 
 --
+-- Name: FUNCTION enforce_team_attachment_limit(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.enforce_team_attachment_limit() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.enforce_team_attachment_limit() TO service_role;
+
+
+--
 -- Name: FUNCTION enforce_team_category_tree(); Type: ACL; Schema: public; Owner: -
 --
 
@@ -21998,11 +22597,27 @@ GRANT ALL ON FUNCTION public.enqueue_team_task_webhook(p_task uuid, p_event text
 
 
 --
+-- Name: FUNCTION event_occurrences(p_start timestamp with time zone, p_end timestamp with time zone, p_recurrence text, p_days integer[], p_exceptions text[], p_from timestamp with time zone, p_to timestamp with time zone, p_tz text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.event_occurrences(p_start timestamp with time zone, p_end timestamp with time zone, p_recurrence text, p_days integer[], p_exceptions text[], p_from timestamp with time zone, p_to timestamp with time zone, p_tz text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.event_occurrences(p_start timestamp with time zone, p_end timestamp with time zone, p_recurrence text, p_days integer[], p_exceptions text[], p_from timestamp with time zone, p_to timestamp with time zone, p_tz text) TO service_role;
+
+
+--
 -- Name: FUNCTION events_enforce_created_by(); Type: ACL; Schema: public; Owner: -
 --
 
 REVOKE ALL ON FUNCTION public.events_enforce_created_by() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.events_enforce_created_by() TO service_role;
+
+
+--
+-- Name: FUNCTION events_refuse_member_busy(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.events_refuse_member_busy() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.events_refuse_member_busy() TO service_role;
 
 
 --
@@ -22122,6 +22737,15 @@ GRANT ALL ON FUNCTION public.get_admin_usage_by_feature() TO service_role;
 REVOKE ALL ON FUNCTION public.get_incoming_request_senders() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.get_incoming_request_senders() TO authenticated;
 GRANT ALL ON FUNCTION public.get_incoming_request_senders() TO service_role;
+
+
+--
+-- Name: FUNCTION get_member_busy(p_user uuid, p_from timestamp with time zone, p_to timestamp with time zone); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.get_member_busy(p_user uuid, p_from timestamp with time zone, p_to timestamp with time zone) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.get_member_busy(p_user uuid, p_from timestamp with time zone, p_to timestamp with time zone) TO authenticated;
+GRANT ALL ON FUNCTION public.get_member_busy(p_user uuid, p_from timestamp with time zone, p_to timestamp with time zone) TO service_role;
 
 
 --
@@ -22266,15 +22890,6 @@ GRANT ALL ON TABLE public.team_task_dependencies TO service_role;
 REVOKE ALL ON FUNCTION public.get_my_team_task_dependencies(p_org uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.get_my_team_task_dependencies(p_org uuid) TO authenticated;
 GRANT ALL ON FUNCTION public.get_my_team_task_dependencies(p_org uuid) TO service_role;
-
-
---
--- Name: TABLE team_tasks; Type: ACL; Schema: public; Owner: -
---
-
-GRANT ALL ON TABLE public.team_tasks TO anon;
-GRANT ALL ON TABLE public.team_tasks TO authenticated;
-GRANT ALL ON TABLE public.team_tasks TO service_role;
 
 
 --
@@ -22598,12 +23213,38 @@ GRANT ALL ON FUNCTION public.mark_display_name_auto() TO service_role;
 
 
 --
+-- Name: FUNCTION mark_team_project_read(p_project uuid, p_upto timestamp with time zone); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.mark_team_project_read(p_project uuid, p_upto timestamp with time zone) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.mark_team_project_read(p_project uuid, p_upto timestamp with time zone) TO authenticated;
+GRANT ALL ON FUNCTION public.mark_team_project_read(p_project uuid, p_upto timestamp with time zone) TO service_role;
+
+
+--
 -- Name: FUNCTION member_departure_impact(p_org uuid, p_user uuid); Type: ACL; Schema: public; Owner: -
 --
 
 REVOKE ALL ON FUNCTION public.member_departure_impact(p_org uuid, p_user uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.member_departure_impact(p_org uuid, p_user uuid) TO authenticated;
 GRANT ALL ON FUNCTION public.member_departure_impact(p_org uuid, p_user uuid) TO service_role;
+
+
+--
+-- Name: FUNCTION member_slot_taken(p_user uuid, p_start timestamp with time zone, p_end timestamp with time zone, p_recurrence text, p_days integer[], p_exceptions text[]); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.member_slot_taken(p_user uuid, p_start timestamp with time zone, p_end timestamp with time zone, p_recurrence text, p_days integer[], p_exceptions text[]) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.member_slot_taken(p_user uuid, p_start timestamp with time zone, p_end timestamp with time zone, p_recurrence text, p_days integer[], p_exceptions text[]) TO authenticated;
+GRANT ALL ON FUNCTION public.member_slot_taken(p_user uuid, p_start timestamp with time zone, p_end timestamp with time zone, p_recurrence text, p_days integer[], p_exceptions text[]) TO service_role;
+
+
+--
+-- Name: FUNCTION member_timezone(p_user uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.member_timezone(p_user uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.member_timezone(p_user uuid) TO service_role;
 
 
 --
@@ -23511,6 +24152,15 @@ GRANT ALL ON FUNCTION public.set_member_role(p_org uuid, p_user uuid, p_role tex
 
 
 --
+-- Name: FUNCTION set_org_member_role(p_org uuid, p_role uuid, p_user uuid, p_ends_at timestamp with time zone); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.set_org_member_role(p_org uuid, p_role uuid, p_user uuid, p_ends_at timestamp with time zone) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.set_org_member_role(p_org uuid, p_role uuid, p_user uuid, p_ends_at timestamp with time zone) TO authenticated;
+GRANT ALL ON FUNCTION public.set_org_member_role(p_org uuid, p_role uuid, p_user uuid, p_ends_at timestamp with time zone) TO service_role;
+
+
+--
 -- Name: FUNCTION set_tasks_updated_at(); Type: ACL; Schema: public; Owner: -
 --
 
@@ -23612,6 +24262,14 @@ GRANT ALL ON FUNCTION public.team_automation_before_write() TO service_role;
 
 
 --
+-- Name: FUNCTION team_okr_health_stamp(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.team_okr_health_stamp() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.team_okr_health_stamp() TO service_role;
+
+
+--
 -- Name: FUNCTION team_okr_trash_guard(); Type: ACL; Schema: public; Owner: -
 --
 
@@ -23658,6 +24316,15 @@ GRANT ALL ON FUNCTION public.team_project_member_before_write() TO service_role;
 
 REVOKE ALL ON FUNCTION public.team_project_status_before_write() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.team_project_status_before_write() TO service_role;
+
+
+--
+-- Name: FUNCTION team_project_unread_count(p_project uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.team_project_unread_count(p_project uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.team_project_unread_count(p_project uuid) TO authenticated;
+GRANT ALL ON FUNCTION public.team_project_unread_count(p_project uuid) TO service_role;
 
 
 --
@@ -24576,6 +25243,49 @@ GRANT ALL ON TABLE public.tasks_pending_invites TO service_role;
 
 
 --
+-- Name: TABLE team_attachments; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.team_attachments TO service_role;
+GRANT SELECT,DELETE ON TABLE public.team_attachments TO authenticated;
+
+
+--
+-- Name: COLUMN team_attachments.org_id; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT INSERT(org_id) ON TABLE public.team_attachments TO authenticated;
+
+
+--
+-- Name: COLUMN team_attachments.task_id; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT INSERT(task_id) ON TABLE public.team_attachments TO authenticated;
+
+
+--
+-- Name: COLUMN team_attachments.project_id; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT INSERT(project_id) ON TABLE public.team_attachments TO authenticated;
+
+
+--
+-- Name: COLUMN team_attachments.title; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT INSERT(title) ON TABLE public.team_attachments TO authenticated;
+
+
+--
+-- Name: COLUMN team_attachments.url; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT INSERT(url) ON TABLE public.team_attachments TO authenticated;
+
+
+--
 -- Name: TABLE team_automations; Type: ACL; Schema: public; Owner: -
 --
 
@@ -24678,6 +25388,35 @@ GRANT ALL ON TABLE public.team_okrs TO service_role;
 GRANT ALL ON TABLE public.team_project_followers TO anon;
 GRANT ALL ON TABLE public.team_project_followers TO authenticated;
 GRANT ALL ON TABLE public.team_project_followers TO service_role;
+
+
+--
+-- Name: TABLE team_project_message_reads; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.team_project_message_reads TO service_role;
+GRANT SELECT ON TABLE public.team_project_message_reads TO authenticated;
+
+
+--
+-- Name: COLUMN team_project_message_reads.project_id; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT INSERT(project_id) ON TABLE public.team_project_message_reads TO authenticated;
+
+
+--
+-- Name: COLUMN team_project_message_reads.user_id; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT INSERT(user_id) ON TABLE public.team_project_message_reads TO authenticated;
+
+
+--
+-- Name: COLUMN team_project_message_reads.last_read_at; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT INSERT(last_read_at),UPDATE(last_read_at) ON TABLE public.team_project_message_reads TO authenticated;
 
 
 --

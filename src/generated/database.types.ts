@@ -623,6 +623,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "org_member_permissions_member_fkey"
+      columns: ["org_id","user_id"]
+isOneToOne: true
+      referencedRelation: "organization_members"
+      referencedColumns: ["org_id","user_id"]
+    },{
       foreignKeyName: "org_member_permissions_org_id_fkey"
       columns: ["org_id"]
 isOneToOne: false
@@ -645,7 +651,7 @@ isOneToOne: false
                     {
       foreignKeyName: "org_member_roles_member_fkey"
       columns: ["org_id","user_id"]
-isOneToOne: false
+isOneToOne: true
       referencedRelation: "organization_members"
       referencedColumns: ["org_id","user_id"]
     },{
@@ -1326,6 +1332,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"team_attachments": {
+                  Row: {
+                    "author_id": string | null,"created_at": string,"id": string,"org_id": string,"project_id": string | null,"task_id": string | null,"title": string | null,"url": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id"?: string | null,"created_at"?: string,"id"?: string,"org_id": string,"project_id"?: string | null,"task_id"?: string | null,"title"?: string | null,"url": string
+                  }
+                  Update: {
+                    "author_id"?: string | null,"created_at"?: string,"id"?: string,"org_id"?: string,"project_id"?: string | null,"task_id"?: string | null,"title"?: string | null,"url"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "team_attachments_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "team_attachments_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "team_projects"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "team_attachments_task_id_fkey"
+      columns: ["task_id"]
+isOneToOne: false
+      referencedRelation: "team_tasks"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"team_automations": {
                   Row: {
                     "action_kind": string,"action_value": string,"created_at": string,"created_by": string | null,"enabled": boolean,"id": string,"name": string,"org_id": string,"position": number,"project_id": string | null,"trigger_kind": string,"trigger_value": string | null
@@ -1588,14 +1626,14 @@ isOneToOne: false
                   ]
                 },"team_okrs": {
                   Row: {
-                    "audience": string,"category_id": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"description": string | null,"end_date": string | null,"id": string,"org_id": string,"parent_okr_id": string | null,"start_date": string | null,"title": string
+                    "audience": string,"category_id": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"description": string | null,"end_date": string | null,"health": string | null,"health_updated_at": string | null,"id": string,"org_id": string,"parent_okr_id": string | null,"start_date": string | null,"title": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "audience"?: string,"category_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"description"?: string | null,"end_date"?: string | null,"id"?: string,"org_id": string,"parent_okr_id"?: string | null,"start_date"?: string | null,"title": string
+                    "audience"?: string,"category_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"description"?: string | null,"end_date"?: string | null,"health"?: string | null,"health_updated_at"?: string | null,"id"?: string,"org_id": string,"parent_okr_id"?: string | null,"start_date"?: string | null,"title": string
                   }
                   Update: {
-                    "audience"?: string,"category_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"description"?: string | null,"end_date"?: string | null,"id"?: string,"org_id"?: string,"parent_okr_id"?: string | null,"start_date"?: string | null,"title"?: string
+                    "audience"?: string,"category_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"description"?: string | null,"end_date"?: string | null,"health"?: string | null,"health_updated_at"?: string | null,"id"?: string,"org_id"?: string,"parent_okr_id"?: string | null,"start_date"?: string | null,"title"?: string
                   }
                   Relationships: [
                     {
@@ -1696,6 +1734,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "team_project_members_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "team_projects"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"team_project_message_reads": {
+                  Row: {
+                    "last_read_at": string,"project_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "last_read_at": string,"project_id": string,"user_id": string
+                  }
+                  Update: {
+                    "last_read_at"?: string,"project_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "team_project_message_reads_project_id_fkey"
       columns: ["project_id"]
 isOneToOne: false
       referencedRelation: "team_projects"
@@ -2267,6 +2325,37 @@ isOneToOne: false
 "can_restore_team_task":
 { Args: { "p_deleted_by": string,"p_org": string,"p_project": string }; Returns: boolean
                            },
+"change_team_task_assignees":
+{ Args: { "p_add": (string)[],"p_remove": (string)[],"p_task": string }; Returns: {
+              "assignee_ids": (string)[],
+"category_id": string | null,
+"completed": boolean,
+"completed_at": string | null,
+"created_at": string,
+"created_by": string | null,
+"custom_status_id": string | null,
+"deadline": string | null,
+"deleted_at": string | null,
+"deleted_by": string | null,
+"description": string | null,
+"estimated_time": number | null,
+"health": string | null,
+"id": string,
+"name": string,
+"org_id": string,
+"priority": number,
+"project_id": string,
+"start_date": string | null,
+"status": string,
+"updated_at": string,
+"validator_id": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "team_tasks"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "claim_acquisition_source":
 { Args: { "p_campaign"?: string,"p_source": string }; Returns: boolean
                            },
@@ -2372,6 +2461,9 @@ isOneToOne: false
 "cron_sonde_alerte":
 { Args: { "p_now"?: string }; Returns: string
                            },
+"decide_team_task_review":
+{ Args: { "p_accept": boolean,"p_task": string }; Returns: boolean
+                           },
 "delete_organization":
 { Args: { "p_org": string }; Returns: undefined
                            },
@@ -2383,6 +2475,11 @@ isOneToOne: false
                            },
 "enqueue_team_task_webhook":
 { Args: { "p_event": string,"p_task": string }; Returns: undefined
+                           },
+"event_occurrences":
+{ Args: { "p_days": (number)[],"p_end": string,"p_exceptions": (string)[],"p_from": string,"p_recurrence": string,"p_start": string,"p_to": string,"p_tz": string }; Returns: {
+              "end_time": string,"start_time": string
+            }[]
                            },
 "expire_org_member_roles":
 { Args: Record<PropertyKey, never>; Returns: number
@@ -2414,6 +2511,11 @@ isOneToOne: false
 "get_incoming_request_senders":
 { Args: Record<PropertyKey, never>; Returns: {
               "avatar_url": string,"display_name": string,"request_id": string,"sender_id": string
+            }[]
+                           },
+"get_member_busy":
+{ Args: { "p_from": string,"p_to": string,"p_user": string }; Returns: {
+              "end_time": string,"start_time": string
             }[]
                            },
 "get_my_habits":
@@ -2714,8 +2816,17 @@ isOneToOne: false
 "manages_user":
 { Args: { "p_user": string }; Returns: boolean
                            },
+"mark_team_project_read":
+{ Args: { "p_project": string,"p_upto": string }; Returns: undefined
+                           },
 "member_departure_impact":
 { Args: { "p_org": string,"p_user": string }; Returns: Json
+                           },
+"member_slot_taken":
+{ Args: { "p_days": (number)[],"p_end": string,"p_exceptions": (string)[],"p_recurrence": string,"p_start": string,"p_user": string }; Returns: boolean
+                           },
+"member_timezone":
+{ Args: { "p_user": string }; Returns: string
                            },
 "my_assign_targets":
 { Args: { "p_org": string }; Returns: (string)[]
@@ -3019,6 +3130,9 @@ isOneToOne: false
 "set_member_role":
 { Args: { "p_org": string,"p_role": string,"p_user": string }; Returns: undefined
                            },
+"set_org_member_role":
+{ Args: { "p_ends_at": string,"p_org": string,"p_role": string,"p_user": string }; Returns: undefined
+                           },
 "set_team_okr_audience":
 { Args: { "p_audience": string,"p_member_ids": (string)[],"p_okr": string,"p_team_ids": (string)[] }; Returns: undefined
                            },
@@ -3036,6 +3150,9 @@ isOneToOne: false
                            },
 "team_project_dependency_would_cycle":
 { Args: { "p_depends_on": string,"p_project": string }; Returns: boolean
+                           },
+"team_project_unread_count":
+{ Args: { "p_project": string }; Returns: number
                            },
 "team_task_dependency_would_cycle":
 { Args: { "p_depends_on": string,"p_task": string }; Returns: boolean
