@@ -88,6 +88,18 @@ const toKeyResults = (drafts: KRDraft[]): KeyResult[] =>
       weight: Math.min(10, Math.max(1, Math.round(Number(k.weight) || 1))),
     }));
 
+/** En édition sur ordinateur : titre seul, à la taille de « Modifier la tâche » ; la description reste pour les lecteurs d'écran. */
+const OKRSheetHeader = ({ isEdit }: { isEdit: boolean }) => {
+  const { t } = useT('okr');
+  return (
+    <SheetHeader className={`max-sm:pt-0 max-sm:-mt-12 max-sm:pointer-events-none max-sm:items-center sm:border-b sm:border-[rgb(var(--color-border-muted))] ${isEdit ? 'sm:py-2.5' : ''}`}>
+      {/* Titre agrandi sur mobile (redesign), desktop inchangé. */}
+      <SheetTitle className={`${isEdit ? 'sm:text-lg' : 'sm:text-xl'} max-sm:text-body max-sm:font-semibold`}>{isEdit ? t('card.editObjective') : t('page.newObjective')}</SheetTitle>
+      <SheetDescription className={isEdit ? 'sr-only' : 'max-sm:sr-only'}>{t('modal.description')}</SheetDescription>
+    </SheetHeader>
+  );
+};
+
 export default function OKRModalSheet({ isOpen, onClose, categories, editingObjective, onSubmit }: OKRModalSheetProps) {
   const { t, tp } = useT('okr');
   const { t: tCommon } = useT('common');
@@ -217,12 +229,7 @@ export default function OKRModalSheet({ isOpen, onClose, categories, editingObje
           onCancel={onClose}
           onSubmit={handleSave}
         />
-        {/* En édition sur ordinateur : titre seul, à la taille de « Modifier la tâche » ; la description reste pour les lecteurs d'écran. */}
-        <SheetHeader className={`max-sm:pt-0 max-sm:-mt-12 max-sm:pointer-events-none max-sm:items-center sm:border-b sm:border-[rgb(var(--color-border-muted))] ${isEdit ? 'sm:py-2.5' : ''}`}>
-          {/* Titre agrandi sur mobile (redesign), desktop inchangé. */}
-          <SheetTitle className={`${isEdit ? 'sm:text-lg' : 'sm:text-xl'} max-sm:text-body max-sm:font-semibold`}>{isEdit ? t('card.editObjective') : t('page.newObjective')}</SheetTitle>
-          <SheetDescription className={isEdit ? 'sr-only' : 'max-sm:sr-only'}>{t('modal.description')}</SheetDescription>
-        </SheetHeader>
+        <OKRSheetHeader isEdit={isEdit} />
 
         {/* min-h-0 : sans lui, l'enfant flex-1 garde sa hauteur de contenu et le
             viewport Radix ne scrolle jamais (flexbox min-height:auto). */}

@@ -50,7 +50,7 @@
       "max-lines-per-function": [229]
     },
     "src/components/OKRModalSheet.tsx": {
-      "max-lines-per-function": [354]
+      "max-lines-per-function": [350]
     },
     "src/components/QuickAddBar.tsx": {
       "max-lines-per-function": [214]
