@@ -19,6 +19,13 @@ interface Props {
 
 const COLUMN = 'min-w-0 text-sm text-[rgb(var(--color-text-secondary))]';
 
+/** Les lignes, séparées d'un filet léger ; la liste étroite respire un peu plus. */
+export const OKRList = ({ wide, children }: { wide: boolean; children: React.ReactNode }) => (
+  <ul className={`divide-y divide-[rgb(var(--color-border))] [&>li:first-child]:pt-0 [&>li:last-child]:pb-0 ${wide ? '[&>li]:py-1' : '[&>li]:py-2'}`}>
+    {children}
+  </ul>
+);
+
 /** Une ligne de la liste des objectifs, personnels ou d'entreprise. */
 const OKRListRow: React.FC<Props> = ({ title, status, progress, category, endDate, wide, onClick, selected }) => (
   <button

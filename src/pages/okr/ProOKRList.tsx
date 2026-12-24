@@ -10,7 +10,7 @@ import { useOkrExecution } from '@/components/organization/use-okr-execution';
 import { buildOrgLink } from '@/components/organization/deep-link.helpers';
 import { formatNumber } from '@/i18n/format';
 import { useT } from '@/i18n/useT';
-import OKRListRow from './OKRListRow';
+import OKRListRow, { OKRList } from './OKRListRow';
 import { isMyTeamKR, myProOkrs } from './pro-okrs';
 
 const percent = (value: number) => formatNumber(value / 100, { style: 'percent', maximumFractionDigits: 0 });
@@ -28,7 +28,7 @@ const OrgGroup = ({ name, okrs, userId, wide, onOpen }: {
   return (
     <section className="mt-3 border-t border-[rgb(var(--color-border))] pt-4">
       <h2 className="px-3 pb-1 text-label text-[rgb(var(--color-text-muted))]">{t('board.withOrg', { org: name })}</h2>
-      <ul>
+      <OKRList wide={wide}>
         {okrs.map((okr) => (
           <li key={okr.id}>
             <OKRListRow
@@ -48,7 +48,7 @@ const OrgGroup = ({ name, okrs, userId, wide, onOpen }: {
             />
           </li>
         ))}
-      </ul>
+      </OKRList>
     </section>
   );
 };

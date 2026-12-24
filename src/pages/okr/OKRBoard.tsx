@@ -7,7 +7,7 @@ import { formatDate } from '@/i18n/format';
 import { useT } from '@/i18n/useT';
 import type { Objective } from './okr-page-logic';
 import { objectivePace } from './okr-board-logic';
-import OKRListRow from './OKRListRow';
+import OKRListRow, { OKRList } from './OKRListRow';
 import OKRDetail, { type OKRDetailActions } from './OKRDetail';
 
 const ProOKRList = lazyWithRetry(() => import('./ProOKRList'), ['okr', 'org']);
@@ -90,13 +90,13 @@ const OKRBoard: React.FC<Props> = ({
         {...(panel ? {} : FIRST_CARD)}
         className={`flex flex-col ${flat ? '-mx-3' : `${GROUP} p-3`}`}
       >
-        <ul className="space-y-0.5">
+        <OKRList wide={!panel}>
           {objectives.map((o) => (
             <li key={o.id}>
               <ObjectiveItem objective={o} selected={o.id === selected?.id} wide={!panel} onSelect={onSelect} />
             </li>
           ))}
-        </ul>
+        </OKRList>
         {showPro && <Suspense fallback={null}><ProOKRList query={query} wide={!panel} /></Suspense>}
         <button
           ref={completedRef}
