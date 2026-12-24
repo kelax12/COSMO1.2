@@ -33,6 +33,14 @@ interface Props extends OKRDetailActions {
   completedRef?: React.Ref<HTMLButtonElement>;
 }
 
+const LATE = 'text-red-700 dark:text-red-400';
+const PACE_COLOR = {
+  overdue: LATE,
+  late: LATE,
+  ahead: 'text-emerald-700 dark:text-emerald-400',
+  onTrack: 'text-[rgb(var(--color-text-secondary))]',
+};
+
 const ObjectiveItem = ({ objective, selected, onSelect }: {
   objective: Objective;
   selected: boolean;
@@ -40,7 +48,6 @@ const ObjectiveItem = ({ objective, selected, onSelect }: {
 }) => {
   const { t, tp } = useT('okr');
   const pace = objectivePace(objective);
-  const late = pace.kind === 'late' || pace.kind === 'overdue';
   const date = formatDate(new Date(objective.endDate), { day: 'numeric', month: 'long' });
   return (
     <button
@@ -57,7 +64,7 @@ const ObjectiveItem = ({ objective, selected, onSelect }: {
           {formatNumber(recalcProgress(objective.keyResults).progress / 100, { style: 'percent' })}
         </span>
       </span>
-      <span className={`mt-0.5 block text-label ${late ? 'text-amber-700 dark:text-amber-300' : 'text-[rgb(var(--color-text-secondary))]'}`}>
+      <span className={`mt-0.5 block text-label ${PACE_COLOR[pace.kind]}`}>
         {pace.kind === 'overdue' && t('board.overdue')}
         {pace.kind === 'late' && tp('board.late', pace.count)}
         {pace.kind === 'ahead' && t('board.ahead', { date })}
