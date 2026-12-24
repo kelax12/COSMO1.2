@@ -16,6 +16,7 @@ import {
   effectivePermissions,
   type OrgMember,
 } from '@/modules/organizations';
+import { toast } from '@/lib/toast';
 import { useOrgTeams, useOrgTeamMembers, type OrgTeam } from '@/modules/org-teams';
 import {
   useTeamProjects,
@@ -95,7 +96,7 @@ const MemberDirectory = ({ orgId, ownerId, members, currentUserId, isAdmin, invi
   const setRole = useSetMemberRole();
   // Un admin rétrogradé perd la main sur l'organisation : on le confirme.
   const [demoting, setDemoting] = useState<OrgMember | null>(null);
-  const { data: orgPermissions = [] } = useOrgMemberPermissions(orgId);
+  const { data: orgPermissions, isLoadingError: permissionsFailed, refetch: retryPermissions } = useOrgMemberPermissions(orgId);
   const setPermissions = useSetMemberPermissions();
   const myPermissions = useMyOrgPermissions(orgId);
 
@@ -115,6 +116,12 @@ const MemberDirectory = ({ orgId, ownerId, members, currentUserId, isAdmin, invi
   const [creatingTaskFor, setCreatingTaskFor] = useState<{ member: OrgMember; projectId: string | null } | null>(null);
   const [editingPerms, setEditingPerms] = useState<OrgMember | null>(null);
   const [assigningRole, setAssigningRole] = useState<OrgMember | null>(null);
+  /** L'enregistrement réécrit TOUTE la ligne : sans l'avoir lue, la fiche l'effacerait. */
+  const openPermissions = (m: OrgMember) => {
+    if (!permissionsFailed) return setEditingPerms(m);
+    toast.error(tOrgAdmin('loadErrors.permissions'));
+    void retryPermissions();
+  };
 
   // Rôles personnalisés (mig. 219) : pastilles de l'annuaire, bandeau de la
   // fiche individuelle. « Actif » se juge au rendu, comme côté serveur.
@@ -167,7 +174,7 @@ const MemberDirectory = ({ orgId, ownerId, members, currentUserId, isAdmin, invi
   const myEffective = useMemo(() => {
     const me = currentUserId ? members.find((m) => m.userId === currentUserId) : undefined;
     if (!me) return null;
-    const mine = orgPermissions.find((o) => o.userId === me.userId) ?? null;
+    const mine = orgPermissions?.find((o) => o.userId === me.userId) ?? null;
     return effectivePermissions({ member: me, overrides: mine, memberDefaults });
   }, [members, orgPermissions, currentUserId, memberDefaults]);
 
@@ -321,7 +328,7 @@ const MemberDirectory = ({ orgId, ownerId, members, currentUserId, isAdmin, invi
                 onOpen={(tab) => openMember(m, tab)}
                 onSetRole={(role) => (role === 'member' && m.role === 'admin' ? setDemoting(m) : setRole.mutate({ orgId, userId: m.userId, role }))}
                 onAssign={() => setAssigning(m)}
-                onEditPermissions={() => setEditingPerms(m)}
+                onEditPermissions={() => openPermissions(m)}
                 onAssignRole={() => setAssigningRole(m)}
                 lifecycleItems={lifecycle.menuItems(m)}
               />
@@ -424,7 +431,7 @@ const MemberDirectory = ({ orgId, ownerId, members, currentUserId, isAdmin, invi
         />
       )}
 
-      {editingPerms && myEffective && (
+      {editingPerms && myEffective && orgPermissions && (
         <MemberPermissionsSheet
           member={editingPerms}
           members={members}

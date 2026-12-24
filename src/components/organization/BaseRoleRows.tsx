@@ -12,6 +12,7 @@ import { useSaveOrgSettings } from '@/modules/org-config';
 import { useT } from '@/i18n/useT';
 import { toast } from '@/lib/toast';
 import RoleEditorSheet from './RoleEditorSheet';
+import { LoadFailed } from './OrgPagePrimitives';
 
 interface BaseRoleRowsProps {
   orgId: string;
@@ -28,7 +29,7 @@ interface BaseRoleRowsProps {
 const BaseRoleRows = ({ orgId, members, assignments, isAdmin }: BaseRoleRowsProps) => {
   const { t } = useT('org');
   const { t: ta, tp } = useT('orgAdmin');
-  const { memberDefaults, isLoading } = useOrgMemberDefaults(orgId);
+  const { memberDefaults, isLoading, isLoadingError, refetch } = useOrgMemberDefaults(orgId);
   const save = useSaveOrgSettings(orgId);
   const [editing, setEditing] = useState(false);
 
@@ -60,10 +61,11 @@ const BaseRoleRows = ({ orgId, members, assignments, isAdmin }: BaseRoleRowsProp
       </li>
       <li className={row}>
         <UserRound size={14} aria-hidden="true" className="shrink-0 text-[rgb(var(--color-text-muted))]" />
-        <button type="button" disabled={!isAdmin || isLoading} onClick={() => setEditing(true)} className="flex-1 min-w-0 text-left">
+        <button type="button" disabled={!isAdmin || isLoading || isLoadingError} onClick={() => setEditing(true)} className="flex-1 min-w-0 text-left">
           <span className={name}>{t('roles.member')}</span>
-          <span className={hint}>{tp('customRoles.permissionCount', granted.length)}</span>
+          {!isLoadingError && <span className={hint}>{tp('customRoles.permissionCount', granted.length)}</span>}
         </button>
+        <LoadFailed when={isLoadingError} message={ta('loadErrors.permissions')} onRetry={() => void refetch()} />
         <span className={badge}>{tp('customRoles.holders', plain)}</span>
         <span className="w-8 shrink-0" aria-hidden="true" />
       </li>

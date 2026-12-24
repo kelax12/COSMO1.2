@@ -14,11 +14,12 @@ import { getOrgConfigRepository } from '@/modules/org-config/repository.instance
 
 /** `null` tant que rien n'est réglé (ou chargé) : défaut historique. */
 export const useOrgMemberDefaults = (orgId: string | undefined) => {
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isLoadingError, refetch } = useQuery({
     queryKey: orgConfigKeys.settings(orgId ?? ''),
     queryFn: () => getOrgConfigRepository().getSettings(orgId as string),
     enabled: !!orgId,
     staleTime: 1000 * 60,
   });
-  return { memberDefaults: data?.memberDefaultPerms ?? null, isLoading: !!orgId && isLoading };
+  // `isLoadingError` : un `null` par échec n'est pas « rien n'est réglé », et l'enregistrer l'écraserait.
+  return { memberDefaults: data?.memberDefaultPerms ?? null, isLoading: !!orgId && isLoading, isLoadingError, refetch };
 };

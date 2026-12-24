@@ -8,6 +8,7 @@ import {
 } from '@/modules/organizations';
 import MemberAvatar from './MemberAvatar';
 import MemberPermissionsSheet from './MemberPermissionsSheet';
+import { LoadFailed } from './OrgPagePrimitives';
 import { filterMembersByQuery } from './member-search.helpers';
 import { useT } from '@/i18n/useT';
 
@@ -36,7 +37,7 @@ const OrgSettingsPermissions = ({ orgId, members, currentUserId, isAdmin }: OrgS
   const { t } = useT('org');
   const { t: tOrgAdmin, tp: tpOrgAdmin } = useT('orgAdmin');
   const myPermissions = useMyOrgPermissions(orgId);
-  const { data: overrides = [], isLoading } = useOrgMemberPermissions(orgId);
+  const { data: overrides = [], isLoading, isLoadingError, refetch } = useOrgMemberPermissions(orgId);
   const setPermissions = useSetMemberPermissions();
   const [query, setQuery] = useState('');
   const [onlyCustom, setOnlyCustom] = useState(false);
@@ -79,6 +80,9 @@ const OrgSettingsPermissions = ({ orgId, members, currentUserId, isAdmin }: OrgS
 
       {isLoading ? (
         <p className="text-sm text-[rgb(var(--color-text-muted))]">{tOrgAdmin('settings.loading')}</p>
+      ) : isLoadingError ? (
+        // Une fiche ouverte sans avoir lu les réglages les remplacerait par du vide.
+        <LoadFailed when message={tOrgAdmin('loadErrors.permissions')} onRetry={() => void refetch()} />
       ) : rows.length === 0 ? (
         <p className="text-sm text-[rgb(var(--color-text-muted))]">{tOrgAdmin('settings.permissionsEmpty')}</p>
       ) : (
