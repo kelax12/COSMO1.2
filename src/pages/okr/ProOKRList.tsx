@@ -26,7 +26,9 @@ const OrgGroup = ({ name, okrs, userId, wide, onOpen }: {
   const { links, statsById } = useOkrExecution(okrs[0].orgId);
   const { data: categories = [] } = useTeamCategories(okrs[0].orgId);
   return (
-    <section className="mt-3 border-t border-[rgb(var(--color-border))] pt-4">
+    <section className="pt-2 [section+&]:mt-3 [section+&]:border-t [section+&]:border-[rgb(var(--color-border))] [section+&]:pt-4">
+      {/* Bande pleine largeur entre les objectifs personnels et la première entreprise : plus forte que le filet entre deux lignes. */}
+      <div aria-hidden="true" className="-mx-3 mb-4 mt-1 hidden h-2.5 border-y border-[rgb(var(--color-border))] bg-[rgb(var(--color-background))] [ul+section>&]:block" />
       <h2 className="px-3 pb-1 text-label text-[rgb(var(--color-text-muted))]">{t('board.withOrg', { org: name })}</h2>
       <OKRList wide={wide}>
         {okrs.map((okr) => (

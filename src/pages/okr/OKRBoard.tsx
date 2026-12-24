@@ -90,13 +90,15 @@ const OKRBoard: React.FC<Props> = ({
         {...(panel ? {} : FIRST_CARD)}
         className={`flex flex-col ${flat ? '-mx-3' : `${GROUP} p-3`}`}
       >
-        <OKRList wide={!panel}>
-          {objectives.map((o) => (
-            <li key={o.id}>
-              <ObjectiveItem objective={o} selected={o.id === selected?.id} wide={!panel} onSelect={onSelect} />
-            </li>
-          ))}
-        </OKRList>
+        {objectives.length > 0 && (
+          <OKRList wide={!panel}>
+            {objectives.map((o) => (
+              <li key={o.id}>
+                <ObjectiveItem objective={o} selected={o.id === selected?.id} wide={!panel} onSelect={onSelect} />
+              </li>
+            ))}
+          </OKRList>
+        )}
         {showPro && <Suspense fallback={null}><ProOKRList query={query} wide={!panel} /></Suspense>}
         <button
           ref={completedRef}
