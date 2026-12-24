@@ -231,7 +231,7 @@ const OKRPage: React.FC = () => {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="min-h-[100dvh] p-4 sm:p-8 pb-[calc(64px+env(safe-area-inset-bottom)+88px)] md:pb-8 max-w-7xl mx-auto"
+      className="min-h-[100dvh] p-4 sm:p-8 pb-[calc(64px+env(safe-area-inset-bottom)+88px)] md:pb-8 md:px-4 max-w-7xl md:max-w-[calc(50%+40rem)] mx-auto"
       style={{ backgroundColor: 'rgb(var(--color-background))' }}>
 
       {/* ── Mobile : en-tête canonique (cf. docs/MOBILE.md) ──
