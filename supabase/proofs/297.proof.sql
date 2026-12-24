@@ -33,7 +33,7 @@ BEGIN
 --     partagé avec la demande par pseudo), et plus dans le compteur commun.
 --   · Quand l'organisation impose ses domaines, une invitation d'ami demande une
 --     adresse vérifiée par un fournisseur d'identité. Sans elle : invitation
---     nominative par e-mail, que seule la boîte destinataire reçoit.
+--     nominative, réservée au compte qui porte cette adresse.
 --
 -- Ordre : après 288 et 290, aucun changement de front. Idempotente.
 

@@ -2224,6 +2224,9 @@ isOneToOne: false
 "can_access_team_task":
 { Args: { "p_task": string }; Returns: boolean
                            },
+"can_add_team_task":
+{ Args: { "p_project": string }; Returns: boolean
+                           },
 "can_assign_to":
 { Args: { "p_org": string,"p_target": string }; Returns: boolean
                            },
@@ -2261,6 +2264,9 @@ isOneToOne: false
                            },
 "consume_rate_limit":
 { Args: { "p_key": string,"p_limit": number,"p_window": string }; Returns: boolean
+                           },
+"count_friend_request_lookup":
+{ Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "create_org_email_invitations":
 { Args: { "p_access_days"?: number,"p_emails": (string)[],"p_manager"?: string,"p_org": string,"p_team_ids"?: (string)[] }; Returns: {
@@ -2710,6 +2716,12 @@ isOneToOne: false
                            },
 "org_admin_count":
 { Args: { "p_org": string }; Returns: number
+                           },
+"org_domain_address_proven":
+{ Args: { "p_org": string,"p_user": string }; Returns: boolean
+                           },
+"org_has_other_active_admin":
+{ Args: { "p_org": string,"p_user": string }; Returns: boolean
                            },
 "org_member_can_invite":
 { Args: { "p_org": string,"p_user": string }; Returns: boolean

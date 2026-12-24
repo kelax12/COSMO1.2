@@ -16,12 +16,12 @@ Regenerer : npm run contrat:generer (Docker, supabase start, node scripts/apply-
 
 | Mesure | Nombre |
 |---|---|
-| Fonctions | 280 |
+| Fonctions | 288 |
 | Executables par `anon` | 8 |
-| Executables par `authenticated` | 129 |
-| Executables par `service_role` | 273 |
+| Executables par `authenticated` | 131 |
+| Executables par `service_role` | 281 |
 | Droit accorde a `PUBLIC` | 3 |
-| SECURITY DEFINER | 178 |
+| SECURITY DEFINER | 182 |
 | SECURITY DEFINER sans `search_path` fige | 0 |
 | SECURITY DEFINER executables par `anon` | 4 |
 
@@ -81,6 +81,7 @@ Aucune.
 | `can_access_team_okr(p_okr uuid)` | DEFINER | `""` | - | oui | oui | - |
 | `can_access_team_project(p_project uuid)` | DEFINER | `""` | - | oui | oui | ~`src/components/organization/audience.helpers.ts`<br>~`src/components/organization/visibility.helpers.ts`<br>~`src/modules/team-projects/messages.repository.ts`<br>~`src/modules/team-projects/supabase.access.ts`<br>~`src/modules/team-projects/supabase.repository.ts` |
 | `can_access_team_task(p_task uuid)` | DEFINER | `""` | - | oui | oui | - |
+| `can_add_team_task(p_project uuid)` | DEFINER | `""` | - | oui | oui | - |
 | `can_assign_to(p_org uuid, p_target uuid)` | DEFINER | `""` | - | oui | oui | ~`src/modules/organizations/permissions.ts` |
 | `can_edit_team_project(p_project uuid)` | INVOKER | `""` | - | oui | oui | ~`src/components/organization/config/ProjectWorkflowSection.tsx` |
 | `can_manage_team(p_team uuid)` | DEFINER | `""` | - | oui | oui | ~`src/components/organization/TeamMembersPanel.tsx`<br>~`src/components/organization/member-bulk.helpers.ts`<br>~`src/components/organization/team-page.helpers.ts`<br>~`src/modules/org-teams/hooks.ts`<br>~`src/modules/org-teams/repository.ts` |
@@ -93,6 +94,7 @@ Aucune.
 | `claim_share_link(p_token uuid)` | DEFINER | `""` | - | oui | oui | `src/modules/friends/share-link.hooks.ts`<br>~`src/components/ShareInviteClaimer.tsx` |
 | `consume_email_lookup_quota(p_cost integer)` | DEFINER | `""` | - | - | oui | - |
 | `consume_rate_limit(p_key text, p_limit integer, p_window interval)` | DEFINER | `""` | - | - | oui | `supabase/functions/_shared/rate-limit.ts` |
+| `count_friend_request_lookup()` | DEFINER | `""` | - | oui | oui | - |
 | `create_org_email_invitations(p_org uuid, p_emails text[], p_manager uuid, p_team_ids uuid[], p_access_days integer)` | DEFINER | `""` | - | oui | oui | `src/modules/organizations/governance.supabase.repository.ts`<br>~`src/components/organization/InviteByEmailDialog.tsx`<br>~`src/components/organization/OrgInviteSection.tsx`<br>~`src/components/organization/OrgMembersSection.tsx`<br>~`src/components/organization/OrgSettingsSection.tsx`<br>~`supabase/functions/send-org-invite/index.ts` |
 | `create_organization(p_name text)` | DEFINER | `""` | - | oui | oui | `src/modules/organizations/supabase.repository.ts` |
 | `create_profile_for_new_user(p_id uuid, p_email text, p_meta jsonb)` | DEFINER | `""` | - | - | oui | - |
@@ -115,6 +117,7 @@ Aucune.
 | `enforce_org_member_role_write()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `enforce_org_permission_ceiling()` (trigger) | INVOKER | `""` | - | - | oui | ~`src/components/organization/MemberDirectory.tsx`<br>~`src/components/organization/MemberPermissionsSheet.tsx`<br>~`src/modules/organizations/permissions.ts`<br>~`src/modules/organizations/repository.ts` |
 | `enforce_org_role_write()` (trigger) | INVOKER | `""` | - | - | oui | - |
+| `enforce_org_seats()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `enforce_org_settings_default_role()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `enforce_profile_integrity()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `enforce_team_category_tree()` (trigger) | INVOKER | `""` | - | - | oui | ~`src/components/organization/TeamCategoryTreeManager.tsx`<br>~`src/components/organization/TeamCategoryTreeSelect.tsx`<br>~`src/modules/team-categories/local.repository.ts`<br>~`src/modules/team-categories/tree.ts` |
@@ -129,6 +132,7 @@ Aucune.
 | `forbid_consent_mutation()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `forbid_payment_mutation()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `freeze_team_membership_identity()` (trigger) | INVOKER | `""` | - | - | oui | ~`src/modules/org-teams/supabase.repository.ts` |
+| `friend_request_client_columns()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `generate_due_activity_reports()` | DEFINER | `""` | - | - | oui | - |
 | `generate_join_code()` | INVOKER | `""` | - | - | oui | - |
 | `get_admin_onboarding_funnel(p_days integer)` | DEFINER | `""` | - | oui | oui | `src/modules/admin/supabase.repository.ts` |
@@ -211,6 +215,8 @@ Aucune.
 | `offboard_org_member(p_org uuid, p_user uuid, p_tasks_to uuid, p_reports_to uuid, p_leads_to uuid, p_projects_to uuid, p_krs_to uuid, p_mode text)` | DEFINER | `""` | - | oui | oui | `src/modules/organizations/governance.supabase.repository.ts`<br>~`src/components/organization/MemberDirectory.tsx`<br>~`src/components/organization/MemberLifecycleActions.tsx`<br>~`src/components/organization/OffboardMemberDialog.tsx`<br>~`src/modules/organizations/governance.local.repository.ts`<br>~`src/modules/organizations/hooks.ts` |
 | `on_project_owner_change()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `org_admin_count(p_org uuid)` | DEFINER | `""` | - | - | oui | - |
+| `org_domain_address_proven(p_org uuid, p_user uuid)` | DEFINER | `""` | - | - | oui | - |
+| `org_has_other_active_admin(p_org uuid, p_user uuid)` | DEFINER | `""` | - | - | oui | - |
 | `org_member_can_invite(p_org uuid, p_user uuid)` | DEFINER | `""` | - | - | oui | - |
 | `org_member_default_perm(p_org uuid, p_key text)` | DEFINER | `""` | - | - | oui | ~`src/modules/organizations/permissions.ts` |
 | `org_notifications_to_email(p_mode text)` | DEFINER | `""` | - | - | oui | `supabase/functions/org-digest/index.ts`<br>~`supabase/functions/_shared/org-digest-build.ts` |
@@ -227,6 +233,7 @@ Aucune.
 | `owns_task(p_task_id uuid)` | DEFINER | `""` | - | oui | oui | ~`src/modules/friends/share-link.repository.ts` |
 | `payment_records_affiliate()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `post_kr_checkin(p_kr uuid, p_value numeric, p_status text, p_note text)` | INVOKER | `""` | - | oui | oui | `src/modules/team-okrs/execution.supabase.repository.ts`<br>~`src/modules/team-okrs/execution.local.repository.ts`<br>~`src/modules/team-okrs/local.repository.ts`<br>~`src/modules/team-okrs/types.ts` |
+| `prevent_org_id_change()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `prevent_org_immutables()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `prevent_task_dependency_cycle()` (trigger) | INVOKER | `""` | - | - | oui | ~`src/modules/tasks/local.repository.ts` |
 | `prevent_team_task_dependency_cycle()` (trigger) | INVOKER | `""` | - | - | oui | - |
@@ -284,6 +291,7 @@ Aucune.
 | `set_member_role(p_org uuid, p_user uuid, p_role text)` | DEFINER | `""` | - | oui | oui | `src/modules/organizations/supabase.repository.ts` |
 | `set_tasks_updated_at()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `set_team_okr_links(p_okr uuid, p_team_ids uuid[], p_member_ids uuid[])` | DEFINER | `""` | - | oui | oui | `src/modules/team-okrs/supabase.repository.ts` |
+| `shared_task_client_columns()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `shares_org_with(p_target uuid)` | DEFINER | `""` | - | oui | oui | - |
 | `suggest_my_username()` | DEFINER | `""` | - | oui | oui | `src/modules/profile/supabase.repository.ts`<br>~`src/pages/profile/UsernameDialog.tsx` |
 | `sync_profile_email()` (trigger) | DEFINER | `""` | - | - | oui | - |

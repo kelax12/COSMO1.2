@@ -1491,13 +1491,13 @@ CREATE FUNCTION public.can_access_team_okr(p_okr uuid) RETURNS boolean
     SELECT 1 FROM public.team_okrs o
     WHERE o.id = p_okr
       AND o.deleted_at IS NULL
+      AND public.is_org_member(o.org_id)
       AND (
         public.is_org_admin(o.org_id)
         OR (
           o.audience = 'org'
           AND NOT EXISTS (SELECT 1 FROM public.team_okr_teams l WHERE l.okr_id = o.id)
           AND NOT EXISTS (SELECT 1 FROM public.team_okr_members m WHERE m.okr_id = o.id)
-          AND public.is_org_member(o.org_id)
         )
         OR EXISTS (
           SELECT 1 FROM public.team_okr_teams l
@@ -1510,7 +1510,6 @@ CREATE FUNCTION public.can_access_team_okr(p_okr uuid) RETURNS boolean
         )
         OR (
           o.audience = 'custom'
-          AND public.is_org_member(o.org_id)
           AND EXISTS (
             SELECT 1 FROM public.team_okr_members m
             WHERE m.okr_id = o.id
@@ -1561,6 +1560,23 @@ CREATE FUNCTION public.can_access_team_task(p_task uuid) RETURNS boolean
     WHERE t.id = p_task
       AND t.deleted_at IS NULL
       AND public.can_access_team_project(t.project_id)
+  );
+$$;
+
+
+--
+-- Name: can_add_team_task(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.can_add_team_task(p_project uuid) RETURNS boolean
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  SELECT public.can_access_team_project(p_project) OR EXISTS (
+    SELECT 1 FROM public.team_projects p
+     WHERE p.id = p_project
+       AND p.created_by = (SELECT auth.uid())
+       AND public.is_org_member(p.org_id)
   );
 $$;
 
@@ -2116,6 +2132,25 @@ BEGIN
   RETURNING rl.hits INTO v_hits;
 
   RETURN v_hits <= p_limit;
+END;
+$$;
+
+
+--
+-- Name: count_friend_request_lookup(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.count_friend_request_lookup() RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+DECLARE
+  v_uid uuid := (SELECT auth.uid());
+BEGIN
+  IF v_uid IS NOT NULL
+     AND NOT public.consume_rate_limit('friend_request:' || v_uid::text, 20, interval '1 day') THEN
+    RAISE EXCEPTION 'rate_limited' USING ERRCODE = 'P0001';
+  END IF;
 END;
 $$;
 
@@ -2810,22 +2845,22 @@ BEGIN
 
   -- Organisation inexistante et organisation d'autrui rendent le MÊME refus :
   -- les distinguer serait un oracle d'existence sur `organizations`.
-  IF v_owner IS NULL OR v_owner <> auth.uid() THEN
+  IF v_owner IS NULL OR v_owner <> auth.uid() OR NOT public.is_org_member(p_org) THEN
     RAISE EXCEPTION 'not_org_owner';
   END IF;
 
   -- 🔴 CE REFUS EST LE FILET SERVEUR, PAS LE PARCOURS.
   --
   -- L'arbitrage du 2026-09-03 décide : « la suppression résilie ET REMBOURSE »
-  -- — on résilie, on rembourse la période en cours, puis on supprime, EN UN
+  -- : on résilie, on rembourse la période en cours, puis on supprime, EN UN
   -- SEUL GESTE, « aucun débit orphelin ». C'est ce que fait l'écran :
   -- `OrganizationPage` appelle `stripe-org-refund` (C-65) et n'enchaîne sur
   -- `delete_organization` QUE si le remboursement a réussi.
   --
   -- Cette garde-ci ne double pas ce parcours, elle le rend obligatoire. La RPC
   -- est la seule porte vers un DELETE sur `organizations` (aucune policy
-  -- DELETE) : sans elle, un appel direct — devtools, script, futur écran
-  -- distrait — supprimerait l'organisation en laissant l'abonnement courir.
+  -- DELETE) : sans elle, un appel direct : devtools, script, futur écran
+  -- distrait : supprimerait l'organisation en laissant l'abonnement courir.
   -- Un contrôle qui vit dans l'écran seul n'est pas un contrôle.
   --
   -- ⚠️ Elle ne se déclenche donc JAMAIS sur le parcours nominal : au moment où
@@ -2919,7 +2954,18 @@ CREATE FUNCTION public.drop_muted_org_notification() RETURNS trigger
     SET search_path TO ''
     AS $$
 BEGIN
-  IF NEW.kind <> 'org_removed' AND EXISTS (
+  IF NEW.kind = 'org_removed' THEN
+    RETURN NEW;
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM public.organization_members m
+     WHERE m.org_id = NEW.org_id AND m.user_id = NEW.user_id
+       AND m.suspended_at IS NULL
+       AND (m.access_expires_at IS NULL OR m.access_expires_at > now())
+  ) THEN
+    RETURN NULL;
+  END IF;
+  IF EXISTS (
     SELECT 1 FROM public.org_notification_settings s
      WHERE s.org_id = NEW.org_id AND s.user_id = NEW.user_id
        AND NEW.kind = ANY (s.muted_kinds)
@@ -3193,6 +3239,27 @@ BEGIN
   NEW.granted_keys := ARRAY(SELECT DISTINCT k FROM unnest(NEW.granted_keys) AS k ORDER BY 1);
   NEW.assign_targets := ARRAY(SELECT DISTINCT t FROM unnest(NEW.assign_targets) AS t ORDER BY 1);
   NEW.updated_at := now();
+  RETURN NEW;
+END;
+$$;
+
+
+--
+-- Name: enforce_org_seats(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.enforce_org_seats() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO ''
+    AS $$
+BEGIN
+  IF (SELECT auth.uid()) IS NULL THEN
+    RETURN NEW;
+  END IF;
+  PERFORM 1 FROM public.organizations WHERE id = NEW.org_id FOR NO KEY UPDATE;
+  IF NOT public.org_seats_allowed(NEW.org_id) THEN
+    RAISE EXCEPTION 'seat_limit_reached';
+  END IF;
   RETURN NEW;
 END;
 $$;
@@ -3645,6 +3712,36 @@ BEGIN
      OR NEW.org_id  IS DISTINCT FROM OLD.org_id
   THEN
     RAISE EXCEPTION 'Team membership identity is immutable';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+
+--
+-- Name: friend_request_client_columns(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.friend_request_client_columns() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO ''
+    AS $$
+BEGIN
+  IF current_user NOT IN ('authenticated', 'anon') THEN
+    RETURN NEW;
+  END IF;
+  IF TG_OP = 'INSERT' THEN
+    PERFORM public.count_friend_request_lookup();
+    NEW.receiver_id := NULL;
+    NEW.sender_email := NULL;
+    RETURN NEW;
+  END IF;
+  IF NEW.id IS DISTINCT FROM OLD.id
+     OR NEW.sender_id IS DISTINCT FROM OLD.sender_id
+     OR NEW.receiver_id IS DISTINCT FROM OLD.receiver_id
+     OR NEW.email IS DISTINCT FROM OLD.email
+     OR NEW.sender_email IS DISTINCT FROM OLD.sender_email THEN
+    RAISE EXCEPTION 'friend_request_identity_immutable' USING ERRCODE = '42501';
   END IF;
   RETURN NEW;
 END;
@@ -5937,7 +6034,7 @@ CREATE FUNCTION public.i_have_subordinates(p_org uuid) RETURNS boolean
     LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path TO ''
     AS $$
-  SELECT EXISTS (
+  SELECT public.is_org_member(p_org) AND EXISTS (
     SELECT 1 FROM public.organization_members
     WHERE org_id = p_org AND manager_id = (SELECT auth.uid())
   );
@@ -6037,6 +6134,12 @@ BEGIN
     RAISE EXCEPTION 'already_a_member';
   END IF;
 
+  -- Même règle que les invitations par e-mail (`enforce_org_invite_domain`).
+  IF EXISTS (SELECT 1 FROM public.org_settings s WHERE s.org_id = p_org AND s.invite_domain_only)
+     AND NOT public.org_domain_address_proven(p_org, p_invitee) THEN
+    RAISE EXCEPTION 'email_domain_not_allowed';
+  END IF;
+
   INSERT INTO public.org_invitations (org_id, inviter_id, invitee_id)
   VALUES (p_org, auth.uid(), p_invitee)
   ON CONFLICT (org_id, invitee_id) DO UPDATE
@@ -6059,7 +6162,8 @@ CREATE FUNCTION public.is_above(p_org uuid, p_user uuid) RETURNS boolean
     LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path TO ''
     AS $$
-  SELECT p_user IN (SELECT public.get_subtree(p_org, auth.uid()));
+  SELECT public.is_org_member(p_org)
+     AND p_user IN (SELECT public.get_subtree(p_org, auth.uid()));
 $$;
 
 
@@ -6123,8 +6227,7 @@ CREATE FUNCTION public.is_org_manager(p_org uuid) RETURNS boolean
     LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path TO ''
     AS $$
-  SELECT public.is_org_admin(p_org)
-      OR public.has_subordinates(p_org, auth.uid());
+  SELECT public.is_org_admin(p_org) OR public.i_have_subordinates(p_org);
 $$;
 
 
@@ -6188,6 +6291,8 @@ BEGIN
   IF auth.uid() IS NULL THEN
     RAISE EXCEPTION 'Not authenticated';
   END IF;
+  -- Un seul mouvement de gouvernance à la fois dans une organisation.
+  PERFORM 1 FROM public.organizations WHERE id = p_org FOR NO KEY UPDATE;
 
   SELECT role, manager_id INTO v_role, v_parent FROM public.organization_members
   WHERE org_id = p_org AND user_id = auth.uid()
@@ -6196,7 +6301,10 @@ BEGIN
     RAISE EXCEPTION 'Not a member of this organization';
   END IF;
 
-  IF v_role = 'admin' AND public.org_admin_count(p_org) <= 1 THEN
+  IF EXISTS (SELECT 1 FROM public.organizations WHERE id = p_org AND owner_id = auth.uid()) THEN
+    RAISE EXCEPTION 'owner_must_transfer' USING ERRCODE = 'P0001';
+  END IF;
+  IF v_role = 'admin' AND NOT public.org_has_other_active_admin(p_org, auth.uid()) THEN
     RAISE EXCEPTION 'Transfer the admin role before leaving';
   END IF;
 
@@ -6397,6 +6505,8 @@ CREATE FUNCTION public.my_managed_user_ids() RETURNS uuid[]
     JOIN public.organization_members target
       ON target.org_id = me.org_id
     WHERE me.user_id = auth.uid()
+      AND me.suspended_at IS NULL
+      AND (me.access_expires_at IS NULL OR me.access_expires_at > now())
       AND target.user_id IS NOT NULL
       AND target.user_id <> auth.uid()
       AND (
@@ -7183,6 +7293,8 @@ BEGIN
   IF auth.uid() IS NULL THEN
     RAISE EXCEPTION 'Not authenticated';
   END IF;
+  -- Un seul mouvement de gouvernance à la fois dans une organisation.
+  PERFORM 1 FROM public.organizations WHERE id = p_org FOR NO KEY UPDATE;
   IF NOT public.is_org_admin(p_org) THEN
     RAISE EXCEPTION 'not_allowed' USING ERRCODE = '42501';
   END IF;
@@ -7280,6 +7392,9 @@ BEGIN
   IF p_mode = 'remove' THEN
     PERFORM public.remove_member(p_org, p_user);
   ELSIF p_mode = 'suspend' THEN
+    IF p_user = auth.uid() THEN
+      RAISE EXCEPTION 'cannot_restrict_self' USING ERRCODE = 'P0001';
+    END IF;
     IF EXISTS (SELECT 1 FROM public.organizations WHERE id = p_org AND owner_id = p_user) THEN
       RAISE EXCEPTION 'cannot_restrict_owner' USING ERRCODE = 'P0001';
     END IF;
@@ -7322,6 +7437,47 @@ CREATE FUNCTION public.org_admin_count(p_org uuid) RETURNS integer
     AS $$
   SELECT COUNT(*)::int FROM public.organization_members
   WHERE org_id = p_org AND role = 'admin';
+$$;
+
+
+--
+-- Name: org_domain_address_proven(uuid, uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.org_domain_address_proven(p_org uuid, p_user uuid) RETURNS boolean
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  SELECT EXISTS (
+    SELECT 1
+      FROM auth.users u
+      JOIN public.org_verified_domains d
+        ON d.org_id = p_org AND d.verified_at IS NOT NULL
+       AND d.domain = lower(split_part(u.email, '@', 2))
+      JOIN auth.identities i
+        ON i.user_id = u.id AND i.provider <> 'email'
+       AND lower(i.identity_data ->> 'email') = lower(u.email)
+       AND i.identity_data ->> 'email_verified' = 'true'
+     WHERE u.id = p_user
+  );
+$$;
+
+
+--
+-- Name: org_has_other_active_admin(uuid, uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.org_has_other_active_admin(p_org uuid, p_user uuid) RETURNS boolean
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.organization_members m
+     WHERE m.org_id = p_org AND m.role = 'admin'
+       AND m.user_id IS DISTINCT FROM p_user
+       AND m.suspended_at IS NULL
+       AND (m.access_expires_at IS NULL OR m.access_expires_at > now())
+  );
 $$;
 
 
@@ -7581,11 +7737,15 @@ CREATE FUNCTION public.org_webhook_deliveries_due(p_limit integer DEFAULT 100) R
     LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path TO ''
     AS $$
-  SELECT d.id, w.id, w.url, w.format, w.secret, d.event, d.payload, d.attempts
-    FROM public.org_webhook_deliveries d
-    JOIN public.org_webhooks w ON w.id = d.webhook_id
-   WHERE d.delivered_at IS NULL AND d.attempts < 5 AND w.enabled
-   ORDER BY d.created_at
+  SELECT q.id, q.webhook_id, q.url, q.format, q.secret, q.event, q.payload, q.attempts
+    FROM (
+      SELECT d.id, w.id AS webhook_id, w.url, w.format, w.secret, d.event, d.payload, d.attempts, d.created_at,
+             row_number() OVER (PARTITION BY w.org_id ORDER BY d.created_at, d.id) AS tour
+        FROM public.org_webhook_deliveries d
+        JOIN public.org_webhooks w ON w.id = d.webhook_id
+       WHERE d.delivered_at IS NULL AND d.attempts < 5 AND w.enabled
+    ) q
+   ORDER BY q.tour, q.created_at, q.id
    LIMIT LEAST(GREATEST(p_limit, 1), 500);
 $$;
 
@@ -7743,6 +7903,23 @@ BEGIN
     RAISE EXCEPTION 'not_found' USING ERRCODE = 'P0002';
   END IF;
   PERFORM public.insert_kr_checkin_row(p_kr, v_org, p_value, p_status, p_note);
+END;
+$$;
+
+
+--
+-- Name: prevent_org_id_change(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.prevent_org_id_change() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO ''
+    AS $$
+BEGIN
+  IF NEW.org_id IS DISTINCT FROM OLD.org_id THEN
+    RAISE EXCEPTION 'org_id is immutable' USING ERRCODE = '42501';
+  END IF;
+  RETURN NEW;
 END;
 $$;
 
@@ -8186,6 +8363,8 @@ CREATE FUNCTION public.purge_user_from_team_assignments(p_user uuid) RETURNS voi
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO ''
     AS $$
+DECLARE
+  v_email text;
 BEGIN
   IF p_user IS NULL THEN
     RETURN;
@@ -8199,6 +8378,46 @@ BEGIN
   UPDATE public.team_key_results
     SET contributor_ids = array_remove(contributor_ids, p_user)
     WHERE contributor_ids @> ARRAY[p_user];
+
+  UPDATE public.org_activity_reports r
+     SET payload = r.payload || jsonb_build_object(
+           'tasks', COALESCE((
+             SELECT jsonb_agg(CASE WHEN t.e ->> 'byId' = p_user::text
+                                   THEN t.e || '{"byId": null, "byName": null}'::jsonb
+                                   ELSE t.e END ORDER BY t.n)
+               FROM jsonb_array_elements(r.payload -> 'tasks') WITH ORDINALITY AS t(e, n)
+           ), '[]'::jsonb),
+           'events', COALESCE((
+             SELECT jsonb_agg(v.e ORDER BY v.n)
+               FROM jsonb_array_elements(r.payload -> 'events') WITH ORDINALITY AS v(e, n)
+              WHERE v.e ->> 'userId' IS DISTINCT FROM p_user::text
+           ), '[]'::jsonb))
+   WHERE r.payload -> 'tasks'  @> jsonb_build_array(jsonb_build_object('byId', p_user))
+      OR r.payload -> 'events' @> jsonb_build_array(jsonb_build_object('userId', p_user));
+
+  UPDATE public.org_invite_links
+     SET email = NULL
+   WHERE email IS NOT NULL AND claimed_by = p_user;
+
+  SELECT lower(u.email) INTO v_email
+    FROM auth.users u
+   WHERE u.id = p_user
+     AND EXISTS (SELECT 1 FROM auth.identities i
+                  WHERE i.user_id = u.id
+                    AND i.provider <> 'email'
+                    AND lower(i.identity_data ->> 'email') = lower(u.email)
+                    AND i.identity_data ->> 'email_verified' = 'true');
+
+  IF COALESCE(v_email, '') <> '' THEN
+    UPDATE public.org_invite_links
+       SET email = NULL
+     WHERE claimed_at IS NOT NULL AND claimed_by IS NULL AND lower(email) = v_email;
+    DELETE FROM public.friend_requests
+     WHERE receiver_id IS NULL AND lower(email) = v_email;
+    UPDATE public.tasks t
+       SET pending_invites = ARRAY(SELECT i FROM unnest(t.pending_invites) AS i WHERE lower(i) <> v_email)
+     WHERE EXISTS (SELECT 1 FROM unnest(t.pending_invites) AS i WHERE lower(i) = v_email);
+  END IF;
 END;
 $$;
 
@@ -8352,39 +8571,35 @@ CREATE FUNCTION public.remove_friendship(p_friend_row_id uuid) RETURNS void
     SET search_path TO ''
     AS $$
 DECLARE
-  v_caller UUID := auth.uid();
-  v_caller_email TEXT;
-  v_friend_email TEXT;
+  v_caller       uuid := (SELECT auth.uid());
+  v_caller_email text;
+  v_friend       uuid;
+  v_friend_email text;
 BEGIN
   IF v_caller IS NULL THEN
     RAISE EXCEPTION 'Not authenticated';
   END IF;
 
-  SELECT f.email INTO v_friend_email
-  FROM public.friends f
-  WHERE f.id = p_friend_row_id
-    AND f.user_id = v_caller;
-
-  IF v_friend_email IS NULL THEN
+  SELECT f.friend_user_id, f.email INTO v_friend, v_friend_email
+    FROM public.friends f
+   WHERE f.id = p_friend_row_id AND f.user_id = v_caller;
+  IF NOT FOUND THEN
     RETURN;
   END IF;
 
-  SELECT email INTO v_caller_email
-  FROM auth.users
-  WHERE id = v_caller;
-
-  DELETE FROM public.friends
-  WHERE id = p_friend_row_id
-    AND user_id = v_caller;
-
-  IF v_caller_email IS NOT NULL THEN
-    DELETE FROM public.friends
-    WHERE lower(email) = lower(v_caller_email)
-      AND user_id <> v_caller
-      AND user_id IN (
-        SELECT id FROM auth.users WHERE lower(email) = lower(v_friend_email)
-      );
+  -- Ligne ancienne, sans identifiant : l'adresse reste le seul lien.
+  IF v_friend IS NULL THEN
+    SELECT u.id INTO v_friend FROM auth.users u WHERE lower(u.email) = lower(v_friend_email);
   END IF;
+  SELECT u.email INTO v_caller_email FROM auth.users u WHERE u.id = v_caller;
+
+  DELETE FROM public.friends WHERE id = p_friend_row_id AND user_id = v_caller;
+
+  DELETE FROM public.friends f
+   WHERE f.user_id = v_friend
+     AND f.user_id <> v_caller
+     AND (f.friend_user_id = v_caller
+       OR (f.friend_user_id IS NULL AND lower(f.email) = lower(v_caller_email)));
 END;
 $$;
 
@@ -8404,6 +8619,8 @@ BEGIN
   IF auth.uid() IS NULL THEN
     RAISE EXCEPTION 'Not authenticated';
   END IF;
+  -- Un seul mouvement de gouvernance à la fois dans une organisation.
+  PERFORM 1 FROM public.organizations WHERE id = p_org FOR NO KEY UPDATE;
 
   IF NOT public.is_org_admin(p_org) THEN
     RAISE EXCEPTION 'Only an admin can remove members';
@@ -8416,7 +8633,10 @@ BEGIN
     RAISE EXCEPTION 'Member not found';
   END IF;
 
-  IF v_role = 'admin' AND public.org_admin_count(p_org) <= 1 THEN
+  IF EXISTS (SELECT 1 FROM public.organizations WHERE id = p_org AND owner_id = p_user) THEN
+    RAISE EXCEPTION 'owner_must_transfer' USING ERRCODE = 'P0001';
+  END IF;
+  IF v_role = 'admin' AND NOT public.org_has_other_active_admin(p_org, p_user) THEN
     RAISE EXCEPTION 'Cannot remove the last admin';
   END IF;
 
@@ -8519,7 +8739,9 @@ BEGIN
         url := v_hook,
         body := jsonb_build_object('content',
                   format(E'🚩 [cosmo/profil] Signalement de @%s (motif : %s). Console admin, section Signalements.',
-                         v_name, p_reason)),
+                         v_name, p_reason),
+                -- Le pseudo est un texte libre : le message ne notifie personne.
+                'allowed_mentions', jsonb_build_object('parse', '[]'::jsonb)),
         headers := jsonb_build_object('Content-Type', 'application/json', 'User-Agent', 'cosmo-profil'),
         timeout_milliseconds := 10000
       );
@@ -8842,14 +9064,16 @@ BEGIN
 
   -- Re-validation à l'acceptation : l'inviteur a pu être retiré de l'org
   -- entre-temps. Une invitation ne survit pas à celui qui l'a émise.
-  IF NOT EXISTS (
-    SELECT 1 FROM public.organization_members
-    WHERE org_id = v_inv.org_id AND user_id = v_inv.inviter_id
-  ) THEN
+  -- Membre actif ET encore en droit d'inviter, comme pour un lien.
+  IF NOT public.org_member_can_invite(v_inv.org_id, v_inv.inviter_id) THEN
     RAISE EXCEPTION 'inviter_no_longer_member';
   END IF;
+  IF EXISTS (SELECT 1 FROM public.org_settings s WHERE s.org_id = v_inv.org_id AND s.invite_domain_only)
+     AND NOT public.org_domain_address_proven(v_inv.org_id, auth.uid()) THEN
+    RAISE EXCEPTION 'email_domain_not_allowed';
+  END IF;
 
-  -- Freemium (dormant tant que le flag n'est pas activé) — même garde que
+  -- Freemium (dormant tant que le flag n'est pas activé) : même garde que
   -- claim_org_invite et respond_join_request.
   IF NOT public.org_seats_allowed(v_inv.org_id) THEN
     RAISE EXCEPTION 'seat_limit_reached';
@@ -9579,6 +9803,8 @@ BEGIN
   IF auth.uid() IS NULL THEN
     RAISE EXCEPTION 'Not authenticated';
   END IF;
+  -- Un seul mouvement de gouvernance à la fois dans une organisation.
+  PERFORM 1 FROM public.organizations WHERE id = p_org FOR NO KEY UPDATE;
   IF NOT public.is_org_admin(p_org) THEN
     RAISE EXCEPTION 'not_allowed' USING ERRCODE = '42501';
   END IF;
@@ -9661,6 +9887,8 @@ BEGIN
   IF auth.uid() IS NULL THEN
     RAISE EXCEPTION 'Not authenticated';
   END IF;
+  -- Un seul mouvement de gouvernance à la fois dans une organisation.
+  PERFORM 1 FROM public.organizations WHERE id = p_org FOR NO KEY UPDATE;
 
   IF NOT public.is_org_admin(p_org) THEN
     RAISE EXCEPTION 'Only an admin can change roles';
@@ -9677,8 +9905,11 @@ BEGIN
     RAISE EXCEPTION 'Member not found';
   END IF;
 
+  IF p_role <> 'admin' AND EXISTS (SELECT 1 FROM public.organizations WHERE id = p_org AND owner_id = p_user) THEN
+    RAISE EXCEPTION 'owner_must_transfer' USING ERRCODE = 'P0001';
+  END IF;
   IF v_current_role = 'admin' AND p_role <> 'admin'
-     AND public.org_admin_count(p_org) <= 1 THEN
+     AND NOT public.org_has_other_active_admin(p_org, p_user) THEN
     RAISE EXCEPTION 'Cannot demote the last admin';
   END IF;
 
@@ -9738,6 +9969,34 @@ $$;
 
 
 --
+-- Name: shared_task_client_columns(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.shared_task_client_columns() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO ''
+    AS $$
+BEGIN
+  IF current_user NOT IN ('authenticated', 'anon') THEN
+    RETURN NEW;
+  END IF;
+  IF TG_OP = 'INSERT' THEN
+    NEW.accepted_at := NULL;
+    RETURN NEW;
+  END IF;
+  IF NEW.id IS DISTINCT FROM OLD.id
+     OR NEW.task_id IS DISTINCT FROM OLD.task_id
+     OR NEW.friend_id IS DISTINCT FROM OLD.friend_id
+     OR NEW.shared_by IS DISTINCT FROM OLD.shared_by THEN
+    RAISE EXCEPTION 'share_identity_immutable' USING ERRCODE = '42501';
+  END IF;
+  NEW.accepted_at := OLD.accepted_at;
+  RETURN NEW;
+END;
+$$;
+
+
+--
 -- Name: shares_org_with(uuid); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -9751,6 +10010,8 @@ CREATE FUNCTION public.shares_org_with(p_target uuid) RETURNS boolean
     JOIN public.organization_members theirs
       ON theirs.org_id = mine.org_id
     WHERE mine.user_id = auth.uid()
+      AND mine.suspended_at IS NULL
+      AND (mine.access_expires_at IS NULL OR mine.access_expires_at > now())
       AND theirs.user_id = p_target
   );
 $$;
@@ -10058,18 +10319,15 @@ CREATE FUNCTION public.team_project_dependency_would_cycle(p_project uuid, p_dep
     LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path TO ''
     AS $$
-  SELECT EXISTS (
-    SELECT 1 FROM public.team_projects p
-    WHERE p.id = p_project AND public.is_org_member(p.org_id)
-  )
-  AND EXISTS (
-    WITH RECURSIVE upstream(id, depth) AS (
-      SELECT p_depends_on, 0
-      UNION ALL
-      SELECT d.depends_on_id, u.depth + 1
+  SELECT public.can_access_team_project(p_project)
+     AND public.can_access_team_project(p_depends_on)
+     AND EXISTS (
+    WITH RECURSIVE upstream(id) AS (
+      SELECT p_depends_on
+      UNION
+      SELECT d.depends_on_id
         FROM public.team_project_dependencies d
         JOIN upstream u ON d.project_id = u.id
-       WHERE u.depth < 200
     )
     SELECT 1 FROM upstream WHERE id = p_project
   );
@@ -10758,7 +11016,7 @@ BEGIN
   END IF;
 
   -- Seul l'owner ACTUEL transfère (pas un simple admin).
-  IF v_owner IS DISTINCT FROM auth.uid() THEN
+  IF v_owner IS DISTINCT FROM auth.uid() OR NOT public.is_org_member(p_org) THEN
     RAISE EXCEPTION 'Only the owner can transfer ownership';
   END IF;
 
@@ -10769,6 +11027,8 @@ BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM public.organization_members
     WHERE org_id = p_org AND user_id = p_new_owner
+      AND suspended_at IS NULL
+      AND (access_expires_at IS NULL OR access_expires_at > now())
   ) THEN
     RAISE EXCEPTION 'New owner must be a member of the organization';
   END IF;
@@ -10778,10 +11038,10 @@ BEGIN
   UPDATE public.organizations SET owner_id = p_new_owner WHERE id = p_org;
 
   -- Le nouvel owner devient admin (idempotent) ; l'ancien owner RESTE
-  -- admin — il peut ensuite se rétrograder/partir via les flux existants
+  -- admin : il peut ensuite se rétrograder/partir via les flux existants
   -- (la garde « dernier admin » de leave_organization continue de protéger).
   UPDATE public.organization_members
-  SET role = 'admin'
+  SET role = 'admin', access_expires_at = NULL
   WHERE org_id = p_org AND user_id = p_new_owner;
 END;
 $$;
@@ -14429,6 +14689,13 @@ CREATE INDEX idx_okrs_user_id ON public.okrs USING btree (user_id);
 
 
 --
+-- Name: idx_org_absences_member; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_org_absences_member ON public.org_absences USING btree (org_id, user_id);
+
+
+--
 -- Name: idx_org_absences_org_end; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -15787,6 +16054,13 @@ CREATE TRIGGER tasks_visibility_owner_only BEFORE UPDATE OF visibility ON public
 
 
 --
+-- Name: friend_requests trg_a_friend_request_client_columns; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_a_friend_request_client_columns BEFORE INSERT OR UPDATE ON public.friend_requests FOR EACH ROW EXECUTE FUNCTION public.friend_request_client_columns();
+
+
+--
 -- Name: affiliate_contacts trg_affiliate_contacts_user_id_immutable; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -15945,6 +16219,13 @@ CREATE TRIGGER trg_enforce_org_permission_ceiling BEFORE INSERT OR UPDATE ON pub
 --
 
 CREATE TRIGGER trg_enforce_org_role_write BEFORE INSERT OR UPDATE ON public.org_roles FOR EACH ROW EXECUTE FUNCTION public.enforce_org_role_write();
+
+
+--
+-- Name: organization_members trg_enforce_org_seats; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_enforce_org_seats BEFORE INSERT ON public.organization_members FOR EACH ROW EXECUTE FUNCTION public.enforce_org_seats();
 
 
 --
@@ -16333,6 +16614,13 @@ CREATE TRIGGER trg_set_sender_email BEFORE INSERT OR UPDATE OF sender_id ON publ
 
 
 --
+-- Name: shared_tasks trg_shared_task_client_columns; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_shared_task_client_columns BEFORE INSERT OR UPDATE ON public.shared_tasks FOR EACH ROW EXECUTE FUNCTION public.shared_task_client_columns();
+
+
+--
 -- Name: team_tasks trg_sync_team_task_status; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -16361,10 +16649,45 @@ CREATE TRIGGER trg_team_automation_before_write BEFORE INSERT OR UPDATE ON publi
 
 
 --
+-- Name: team_categories trg_team_categories_org_immutable; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_team_categories_org_immutable BEFORE UPDATE OF org_id ON public.team_categories FOR EACH ROW EXECUTE FUNCTION public.prevent_org_id_change();
+
+
+--
+-- Name: team_key_results trg_team_key_results_org_immutable; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_team_key_results_org_immutable BEFORE UPDATE OF org_id ON public.team_key_results FOR EACH ROW EXECUTE FUNCTION public.prevent_org_id_change();
+
+
+--
+-- Name: team_labels trg_team_labels_org_immutable; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_team_labels_org_immutable BEFORE UPDATE OF org_id ON public.team_labels FOR EACH ROW EXECUTE FUNCTION public.prevent_org_id_change();
+
+
+--
+-- Name: team_lists trg_team_lists_org_immutable; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_team_lists_org_immutable BEFORE UPDATE OF org_id ON public.team_lists FOR EACH ROW EXECUTE FUNCTION public.prevent_org_id_change();
+
+
+--
 -- Name: team_okrs trg_team_okr_trash_guard; Type: TRIGGER; Schema: public; Owner: -
 --
 
 CREATE TRIGGER trg_team_okr_trash_guard BEFORE UPDATE ON public.team_okrs FOR EACH ROW EXECUTE FUNCTION public.team_okr_trash_guard();
+
+
+--
+-- Name: team_okrs trg_team_okrs_org_immutable; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_team_okrs_org_immutable BEFORE UPDATE OF org_id ON public.team_okrs FOR EACH ROW EXECUTE FUNCTION public.prevent_org_id_change();
 
 
 --
@@ -16389,10 +16712,31 @@ CREATE TRIGGER trg_team_project_member_before_write BEFORE INSERT OR UPDATE ON p
 
 
 --
+-- Name: team_project_members trg_team_project_members_org_immutable; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_team_project_members_org_immutable BEFORE UPDATE OF org_id ON public.team_project_members FOR EACH ROW EXECUTE FUNCTION public.prevent_org_id_change();
+
+
+--
 -- Name: team_project_statuses trg_team_project_status_before_write; Type: TRIGGER; Schema: public; Owner: -
 --
 
 CREATE TRIGGER trg_team_project_status_before_write BEFORE INSERT OR UPDATE ON public.team_project_statuses FOR EACH ROW EXECUTE FUNCTION public.team_project_status_before_write();
+
+
+--
+-- Name: team_project_statuses trg_team_project_statuses_org_immutable; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_team_project_statuses_org_immutable BEFORE UPDATE OF org_id ON public.team_project_statuses FOR EACH ROW EXECUTE FUNCTION public.prevent_org_id_change();
+
+
+--
+-- Name: team_projects trg_team_projects_org_immutable; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_team_projects_org_immutable BEFORE UPDATE OF org_id ON public.team_projects FOR EACH ROW EXECUTE FUNCTION public.prevent_org_id_change();
 
 
 --
@@ -18186,7 +18530,7 @@ CREATE POLICY "No client access to processed_stripe_events" ON public.processed_
 -- Name: friend_requests Senders can create requests; Type: POLICY; Schema: public; Owner: -
 --
 
-CREATE POLICY "Senders can create requests" ON public.friend_requests FOR INSERT WITH CHECK ((( SELECT auth.uid() AS uid) = sender_id));
+CREATE POLICY "Senders can create requests" ON public.friend_requests FOR INSERT WITH CHECK (((( SELECT auth.uid() AS uid) = sender_id) AND (status = 'pending'::text)));
 
 
 --
@@ -19454,7 +19798,7 @@ CREATE POLICY shared_tasks_select ON public.shared_tasks FOR SELECT USING (((( S
 -- Name: shared_tasks shared_tasks_update; Type: POLICY; Schema: public; Owner: -
 --
 
-CREATE POLICY shared_tasks_update ON public.shared_tasks FOR UPDATE USING ((( SELECT auth.uid() AS uid) = shared_by)) WITH CHECK ((( SELECT auth.uid() AS uid) = shared_by));
+CREATE POLICY shared_tasks_update ON public.shared_tasks FOR UPDATE USING (((( SELECT auth.uid() AS uid) = shared_by) AND public.owns_task(task_id))) WITH CHECK (((( SELECT auth.uid() AS uid) = shared_by) AND public.owns_task(task_id)));
 
 
 --
@@ -19683,7 +20027,7 @@ CREATE POLICY team_krs_delete ON public.team_key_results FOR DELETE USING (publi
 -- Name: team_key_results team_krs_insert; Type: POLICY; Schema: public; Owner: -
 --
 
-CREATE POLICY team_krs_insert ON public.team_key_results FOR INSERT WITH CHECK (public.my_org_perm(org_id, 'okr.create'::text));
+CREATE POLICY team_krs_insert ON public.team_key_results FOR INSERT WITH CHECK ((public.my_org_perm(org_id, 'okr.create'::text) AND public.can_manage_team_okr_audience(okr_id)));
 
 
 --
@@ -20300,7 +20644,7 @@ CREATE POLICY team_tasks_delete ON public.team_tasks FOR DELETE USING (public.is
 -- Name: team_tasks team_tasks_insert; Type: POLICY; Schema: public; Owner: -
 --
 
-CREATE POLICY team_tasks_insert ON public.team_tasks FOR INSERT WITH CHECK (((created_by = ( SELECT auth.uid() AS uid)) AND (public.my_org_perm(org_id, 'task.create'::text) OR (public.my_project_role(project_id) = ANY (ARRAY['lead'::text, 'contributor'::text])))));
+CREATE POLICY team_tasks_insert ON public.team_tasks FOR INSERT WITH CHECK (((created_by = ( SELECT auth.uid() AS uid)) AND (public.my_org_perm(org_id, 'task.create'::text) OR (public.my_project_role(project_id) = ANY (ARRAY['lead'::text, 'contributor'::text]))) AND public.can_add_team_task(project_id)));
 
 
 --
@@ -20712,6 +21056,15 @@ GRANT ALL ON FUNCTION public.can_access_team_task(p_task uuid) TO service_role;
 
 
 --
+-- Name: FUNCTION can_add_team_task(p_project uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.can_add_team_task(p_project uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.can_add_team_task(p_project uuid) TO authenticated;
+GRANT ALL ON FUNCTION public.can_add_team_task(p_project uuid) TO service_role;
+
+
+--
 -- Name: FUNCTION can_assign_to(p_org uuid, p_target uuid); Type: ACL; Schema: public; Owner: -
 --
 
@@ -20813,6 +21166,15 @@ GRANT ALL ON FUNCTION public.consume_email_lookup_quota(p_cost integer) TO servi
 
 REVOKE ALL ON FUNCTION public.consume_rate_limit(p_key text, p_limit integer, p_window interval) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.consume_rate_limit(p_key text, p_limit integer, p_window interval) TO service_role;
+
+
+--
+-- Name: FUNCTION count_friend_request_lookup(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.count_friend_request_lookup() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.count_friend_request_lookup() TO authenticated;
+GRANT ALL ON FUNCTION public.count_friend_request_lookup() TO service_role;
 
 
 --
@@ -21001,6 +21363,14 @@ GRANT ALL ON FUNCTION public.enforce_org_role_write() TO service_role;
 
 
 --
+-- Name: FUNCTION enforce_org_seats(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.enforce_org_seats() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.enforce_org_seats() TO service_role;
+
+
+--
 -- Name: FUNCTION enforce_org_settings_default_role(); Type: ACL; Schema: public; Owner: -
 --
 
@@ -21111,6 +21481,14 @@ GRANT ALL ON FUNCTION public.forbid_payment_mutation() TO service_role;
 
 REVOKE ALL ON FUNCTION public.freeze_team_membership_identity() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.freeze_team_membership_identity() TO service_role;
+
+
+--
+-- Name: FUNCTION friend_request_client_columns(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.friend_request_client_columns() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.friend_request_client_columns() TO service_role;
 
 
 --
@@ -21885,6 +22263,22 @@ GRANT ALL ON FUNCTION public.org_admin_count(p_org uuid) TO service_role;
 
 
 --
+-- Name: FUNCTION org_domain_address_proven(p_org uuid, p_user uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.org_domain_address_proven(p_org uuid, p_user uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.org_domain_address_proven(p_org uuid, p_user uuid) TO service_role;
+
+
+--
+-- Name: FUNCTION org_has_other_active_admin(p_org uuid, p_user uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.org_has_other_active_admin(p_org uuid, p_user uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.org_has_other_active_admin(p_org uuid, p_user uuid) TO service_role;
+
+
+--
 -- Name: FUNCTION org_member_can_invite(p_org uuid, p_user uuid); Type: ACL; Schema: public; Owner: -
 --
 
@@ -22013,6 +22407,14 @@ GRANT ALL ON FUNCTION public.payment_records_affiliate() TO service_role;
 REVOKE ALL ON FUNCTION public.post_kr_checkin(p_kr uuid, p_value numeric, p_status text, p_note text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.post_kr_checkin(p_kr uuid, p_value numeric, p_status text, p_note text) TO authenticated;
 GRANT ALL ON FUNCTION public.post_kr_checkin(p_kr uuid, p_value numeric, p_status text, p_note text) TO service_role;
+
+
+--
+-- Name: FUNCTION prevent_org_id_change(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.prevent_org_id_change() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.prevent_org_id_change() TO service_role;
 
 
 --
@@ -22506,6 +22908,14 @@ GRANT ALL ON FUNCTION public.set_tasks_updated_at() TO service_role;
 REVOKE ALL ON FUNCTION public.set_team_okr_links(p_okr uuid, p_team_ids uuid[], p_member_ids uuid[]) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.set_team_okr_links(p_okr uuid, p_team_ids uuid[], p_member_ids uuid[]) TO authenticated;
 GRANT ALL ON FUNCTION public.set_team_okr_links(p_okr uuid, p_team_ids uuid[], p_member_ids uuid[]) TO service_role;
+
+
+--
+-- Name: FUNCTION shared_task_client_columns(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.shared_task_client_columns() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.shared_task_client_columns() TO service_role;
 
 
 --
