@@ -8,5 +8,5 @@
 // ═══════════════════════════════════════════════════════════════════
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
 
-export const OrgConfigSettings = lazyWithRetry(() => import('./config/OrgConfigSettings'), ['csv', 'org', 'orgConfig', 'overlays', 'tasks']);
-export const ProjectWorkflowSection = lazyWithRetry(() => import('./config/ProjectWorkflowSection'), ['org', 'orgConfig', 'overlays']);
+export const OrgConfigSettings = lazyWithRetry(() => import('./config/OrgConfigSettings'), ['csv', 'org', 'orgAdmin', 'orgConfig', 'overlays', 'tasks']);
+export const ProjectWorkflowSection = lazyWithRetry(() => import('./config/ProjectWorkflowSection'), ['org', 'orgAdmin', 'orgConfig', 'overlays']);
