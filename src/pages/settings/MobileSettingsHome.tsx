@@ -5,7 +5,7 @@ import { useDarkMode } from '@/hooks/useDarkMode';
 import { useLocale } from '@/i18n/store';
 import { LOCALE_LABEL, SUPPORTED_LOCALES } from '@/i18n/locale';
 import { useTimezonePref } from '@/lib/timezone';
-import { THEME_LABEL, type Theme } from '@/lib/theme';
+import { THEME_LABEL, VISIBLE_THEMES, type Theme } from '@/lib/theme';
 import type { SettingsTab } from './primitives';
 
 /** Sous-pages de l'accueil mobile : les onglets, plus deux qui n'en étaient pas. */
@@ -139,7 +139,7 @@ export const MobileThemeList: React.FC = () => {
   const swatches: Record<Theme, string> = { light: '#ffffff', dark: '#1e293b', gris: '#2b3137', noir: '#0a0a0a' };
   return (
     <ul role="radiogroup" aria-label={t('theme.label')} className="rounded-2xl bg-[rgb(var(--color-surface))] px-4">
-      {(Object.keys(THEME_LABEL) as Theme[]).map((id) => (
+      {VISIBLE_THEMES.map((id) => (
         <li key={id} className="relative after:absolute after:bottom-0 after:right-0 after:left-8 after:h-px after:bg-[rgb(var(--color-border-muted))] last:after:hidden">
           <button
             type="button"
