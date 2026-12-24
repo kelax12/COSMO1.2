@@ -21,8 +21,6 @@ interface Props extends OKRDetailActions {
   selectedId: string | null;
   /** `null` : l'objectif ouvert est recliqué, son détail se masque. */
   onSelect: (id: string | null) => void;
-  /** ESSAI, à retirer une fois le design choisi : sans cadre ni fond de groupe. */
-  flat: boolean;
   /** Recherche de la page, en minuscules (vide = tout). */
   query: string;
   /** Aucun filtre posé : l'absence d'objectif n'est pas une recherche sans résultat. */
@@ -76,7 +74,7 @@ const ObjectiveItem = ({ objective, selected, wide, onSelect }: {
 
 /** Page Objectifs sur ordinateur : la liste, et à droite l'objectif choisi s'il y en a un. */
 const OKRBoard: React.FC<Props> = ({
-  objectives, selectedId, onSelect, flat, query, unfiltered, showPro, completedCount, onOpenCompleted, onCreate, completedRef, ...actions
+  objectives, selectedId, onSelect, query, unfiltered, showPro, completedCount, onOpenCompleted, onCreate, completedRef, ...actions
 }) => {
   const { t } = useT('okr');
   const selected = objectives.find((o) => o.id === selectedId);
@@ -84,11 +82,11 @@ const OKRBoard: React.FC<Props> = ({
   const panel = Boolean(selected) || objectives.length === 0;
 
   return (
-    <div className={`grid ${flat ? 'gap-10' : 'gap-5'} ${panel ? 'grid-cols-[230px_minmax(0,1fr)] xl:grid-cols-[290px_minmax(0,1fr)]' : 'grid-cols-1'}`}>
+    <div className={`grid gap-5 ${panel ? 'grid-cols-[230px_minmax(0,1fr)] xl:grid-cols-[290px_minmax(0,1fr)]' : 'grid-cols-1'}`}>
       <nav
         aria-label={t('page.titleShort')}
         {...(panel ? {} : FIRST_CARD)}
-        className={`flex flex-col ${flat ? '-mx-3' : `${GROUP} p-3`}`}
+        className={`${GROUP} flex flex-col p-3`}
       >
         {objectives.length > 0 && (
           <OKRList wide={!panel}>
@@ -115,7 +113,7 @@ const OKRBoard: React.FC<Props> = ({
       {panel && <section
         aria-label={selected?.title ?? t('page.titleShort')}
         {...FIRST_CARD}
-        className={`min-w-0 ${flat ? 'pt-2' : `${GROUP} px-7 py-6`}`}
+        className={`${GROUP} min-w-0 px-7 py-6`}
       >
         {selected ? (
           <OKRDetail key={selected.id} objective={selected} {...actions} />

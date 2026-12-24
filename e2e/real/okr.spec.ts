@@ -30,6 +30,9 @@ test('créer un OKR et faire progresser un résultat clé', async ({ page, makeA
   // ── Rechargement : l'objectif et son résultat clé viennent de la base ──
   await reload(page);
   await expect(page.getByText(objective).filter({ visible: true }).first()).toBeVisible({ timeout: 30_000 });
+  // Aucun objectif n'est ouvert à l'arrivée : ses résultats clés se lisent dans son détail.
+  const openObjective = () => page.getByRole('button', { name: new RegExp(`^${objective}`) }).click({ timeout: 30_000 });
+  await openObjective();
   await expect(page.getByText(keyResult).filter({ visible: true }).first()).toBeVisible();
 
   // ── Faire progresser le résultat clé : deux saisies ──────────────
@@ -49,6 +52,7 @@ test('créer un OKR et faire progresser un résultat clé', async ({ page, makeA
 
   // ── Rechargement : la progression est relue, pas rejouée ──────────
   await reload(page);
+  await openObjective();
   await expect(
     page.getByRole('spinbutton', { name: `Avancement de ${keyResult} sur 100` }).filter({ visible: true }).first(),
   ).toHaveValue('2', { timeout: 30_000 });
