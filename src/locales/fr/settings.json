@@ -104,9 +104,7 @@
     "hint": "Choisissez l'apparence qui vous convient le mieux.",
     "displayMode": "Mode d'affichage",
     "shortcuts": "Raccourcis clavier",
-    "shortcutsHint": "Aussi accessibles à tout moment avec la touche",
-    "themeListTest": "Clair · Sombre · Gris · Noir · Test",
-    "themeList": "Clair · Sombre · Gris · Noir"
+    "shortcutsHint": "Aussi accessibles à tout moment avec la touche"
   },
   "modules": {
     "hint": "Activez uniquement ce dont vous avez besoin. Les modules masqués disparaissent de la navigation ; vos données sont conservées. Tâches & Dashboard sont toujours présents.",

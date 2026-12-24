@@ -5,12 +5,22 @@
 // React, `src/components/ThemeToggle.tsx` pour la liste affichée) — trois
 // copies qui pouvaient diverger. Tout passe désormais par ce module.
 
+import type { KeyOf } from '@/i18n/catalog';
+
 export type Theme = 'light' | 'dark' | 'gris' | 'noir';
 
 export const THEME_STORAGE_KEY = 'theme';
 
 /** Thèmes proposés dans l'interface. 'dark' et 'noir' existent toujours mais sont masqués. */
 export const VISIBLE_THEMES: readonly Theme[] = ['light', 'gris'];
+
+/** Nom de chaque thème : clés du catalogue `common`, traduites à l'affichage. */
+export const THEME_LABEL: Record<Theme, KeyOf<'common'>> = {
+  light: 'theme.light',
+  dark: 'theme.dark',
+  gris: 'theme.grey',
+  noir: 'theme.black',
+};
 
 /** Breakpoint mobile — aligné sur `useIsMobile()` (src/lib/hooks/use-mobile.tsx). */
 const MOBILE_BREAKPOINT = 768;

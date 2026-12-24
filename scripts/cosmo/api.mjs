@@ -87,7 +87,8 @@ export async function listTasks(client, { completed, category, deadlineBefore, l
   if (category) query = query.eq('category', await resolveCategoryId(client, category));
   // Borne haute incluse, en jour : aucun fuseau en jeu.
   if (deadlineBefore) query = query.lte('due_date', deadlineDayKey(deadlineBefore));
-  query = query.order('due_date', { ascending: true }).order('priority', { ascending: false });
+  // Priorité croissante : 1 = très haute, 5 = très basse.
+  query = query.order('due_date', { ascending: true }).order('priority', { ascending: true });
   if (limit) query = query.limit(limit);
   const rows = unwrap(await query) ?? [];
   return rows.map(mapTaskFromRow);

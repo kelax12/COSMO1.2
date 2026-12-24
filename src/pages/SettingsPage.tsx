@@ -197,7 +197,7 @@ const SettingsPage: React.FC = () => {
 
           {/* ── APPARENCE ── */}
           {activeTab === 'appearance' && (
-            <AppearanceTab key="appearance" reduced={prefersReducedMotion} isMobile={isMobile} email={user.email} />
+            <AppearanceTab key="appearance" reduced={prefersReducedMotion} isMobile={isMobile} />
           )}
 
           {/* ── DONNÉES ── */}

@@ -104,9 +104,7 @@
     "hint": "Odaberite izgled koji vam najbolje odgovara.",
     "displayMode": "Način prikaza",
     "shortcuts": "Tipkovnički prečaci",
-    "shortcutsHint": "Dostupno i u bilo kojem trenutku tipkom",
-    "themeListTest": "Svijetla · Tamna · Siva · Crna · Test",
-    "themeList": "Svijetla · Tamna · Siva · Crna"
+    "shortcutsHint": "Dostupno i u bilo kojem trenutku tipkom"
   },
   "modules": {
     "hint": "Uključite samo ono što vam treba. Skriveni moduli nestaju iz navigacije; vaši se podaci čuvaju. Zadaci i nadzorna ploča uvijek su uključeni.",

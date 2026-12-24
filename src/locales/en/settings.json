@@ -104,9 +104,7 @@
     "hint": "Choose the look that suits you best.",
     "displayMode": "Display mode",
     "shortcuts": "Keyboard shortcuts",
-    "shortcutsHint": "Also available at any time with the key",
-    "themeListTest": "Light · Dark · Gray · Black · Test",
-    "themeList": "Light · Dark · Gray · Black"
+    "shortcutsHint": "Also available at any time with the key"
   },
   "modules": {
     "hint": "Turn on only what you need. Hidden modules disappear from the navigation; your data is kept. Tasks & Dashboard are always on.",

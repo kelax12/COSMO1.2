@@ -93,6 +93,15 @@ describe('listTasks', () => {
     expect(client.calls.some(([m, col]) => m === 'order' && col === 'due_date')).toBe(true);
   });
 
+  it('a echeance egale, la plus haute priorite (1) sort en premier', async () => {
+    const client = makeFakeClient({ data: [], error: null });
+    await listTasks(client, {});
+    expect(client.calls.filter(([m]) => m === 'order')).toEqual([
+      ['order', 'due_date', { ascending: true }],
+      ['order', 'priority', { ascending: true }],
+    ]);
+  });
+
   it('filtre sur completed quand l option est fournie', async () => {
     const client = makeFakeClient({ data: [], error: null });
     await listTasks(client, { completed: false });

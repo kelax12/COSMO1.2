@@ -4,6 +4,7 @@ import ThemeToggle from '@/components/ThemeToggle';
 import LocaleToggle from '@/components/LocaleToggle';
 import { SUPPORTED_LOCALES } from '@/i18n/locale';
 import { useT } from '@/i18n/useT';
+import { THEME_LABEL, VISIBLE_THEMES } from '@/lib/theme';
 import { SectionCard } from './primitives';
 import { MobileThemeList } from './MobileSettingsHome';
 import { tabMotion } from './tab-motion';
@@ -11,12 +12,10 @@ import { tabMotion } from './tab-motion';
 interface AppearanceTabProps {
   reduced: boolean | null;
   isMobile: boolean;
-  /** Email du compte : les comptes de test voient la liste de thèmes de test. */
-  email: string | undefined;
 }
 
 /** Onglet Apparence : thème, langue, raccourcis clavier (desktop). */
-export default function AppearanceTab({ reduced, isMobile, email }: AppearanceTabProps) {
+export default function AppearanceTab({ reduced, isMobile }: AppearanceTabProps) {
   const { t: tCommon } = useT('common');
   const { t } = useT('settings');
   return (
@@ -29,7 +28,7 @@ export default function AppearanceTab({ reduced, isMobile, email }: AppearanceTa
           className="flex items-center justify-between px-4 py-3.5 bg-[rgb(var(--color-background))] border border-[rgb(var(--color-border))] rounded-xl hover:border-[rgb(var(--color-accent))]/40 transition-colors">
           <div>
             <p className="text-sm font-semibold text-[rgb(var(--color-text-primary))]">{t('appearance.displayMode')}</p>
-            <p className="text-caption text-[rgb(var(--color-text-secondary))] mt-0.5">{email?.endsWith('@thecosmo.app') ? t('appearance.themeListTest') : t('appearance.themeList')}</p>
+            <p className="text-caption text-[rgb(var(--color-text-secondary))] mt-0.5">{VISIBLE_THEMES.map((id) => tCommon(THEME_LABEL[id])).join(' · ')}</p>
           </div>
           <ThemeToggle showLabel />
         </div>

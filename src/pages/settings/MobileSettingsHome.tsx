@@ -5,19 +5,11 @@ import { useDarkMode } from '@/hooks/useDarkMode';
 import { useLocale } from '@/i18n/store';
 import { LOCALE_LABEL, SUPPORTED_LOCALES } from '@/i18n/locale';
 import { useTimezonePref } from '@/lib/timezone';
-import type { Theme } from '@/lib/theme';
-import type { KeyOf } from '@/i18n/catalog';
+import { THEME_LABEL, type Theme } from '@/lib/theme';
 import type { SettingsTab } from './primitives';
 
 /** Sous-pages de l'accueil mobile : les onglets, plus deux qui n'en étaient pas. */
 export type MobileSettingsPage = SettingsTab | 'timezone' | 'org';
-
-const THEME_LABEL: Record<Theme, KeyOf<'common'>> = {
-  light: 'theme.light',
-  dark: 'theme.dark',
-  gris: 'theme.grey',
-  noir: 'theme.black',
-};
 
 interface User {
   name: string;
