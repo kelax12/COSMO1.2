@@ -14,6 +14,7 @@ import {
   renderApp, resetDemoWorld, setViewport, makeTask, storedTasks, fakeAuth, fakeBilling,
   dayKeyFromToday, TODAY_KEY, lazyT, findFiche, warmDemoCaches } from '@/test/tasks-ui-harness';
 import type { Task } from '@/modules/tasks';
+import { LocalStorageTasksRepository } from '@/modules/tasks/local.repository';
 
 vi.mock('@/modules/auth/AuthContext', async (orig) => ({
   ...(await orig<typeof import('@/modules/auth/AuthContext')>()),
@@ -86,13 +87,7 @@ describe('TasksPage · affichage', () => {
   });
 
   it('affiche l\'état d\'erreur et un bouton « Réessayer » quand le chargement échoue', async () => {
-    // Aucune tâche enregistrée et écriture refusée : le dépôt de démo échoue à l'amorçage.
-    localStorage.removeItem('cosmo_demo_tasks');
-    const realSetItem = Storage.prototype.setItem;
-    const refuse = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key: string, value: string) {
-      if (key === 'cosmo_demo_tasks') throw new Error('quota dépassé');
-      return realSetItem.call(this, key, value);
-    });
+    const refuse = vi.spyOn(LocalStorageTasksRepository.prototype, 'listAll').mockRejectedValue(new Error('lecture refusée'));
     renderApp(<TasksPage />);
     expect(await screen.findByText(tasksT.t('error.title'))).toBeTruthy();
     refuse.mockRestore();
