@@ -47,7 +47,7 @@
       "max-lines-per-function": [272]
     },
     "src/components/OKRDeadlineReviewModal.tsx": {
-      "max-lines-per-function": [236]
+      "max-lines-per-function": [229]
     },
     "src/components/OKRModalSheet.tsx": {
       "max-lines-per-function": [358]
