@@ -241,7 +241,6 @@ function ProjectsOverlays({ ctx, activeProjects, editProjectId, addTaskProjectId
           assignableMembers={members.filter((m) => canAssign(m.userId))}
           projects={activeProjects}
           listsOrgId={orgId}
-          selectedTaskIds={[...ctx.selection.selectedIds]}
         />
       )}
 
@@ -569,7 +568,7 @@ const TeamProjectsTab = ({ orgId, members, currentUserId, canEditDependencies, i
     deleteTask: actions.deleteTaskById,
     restoreTask: actions.restoreDeletedTask,
     deletedLabel: (count) => tp('projects.bulkDeleted', count),
-    updateTask: actions.updateTaskInput,
+    updateTask: actions.updateTaskAccepted,
     labels: {
       reassigned: (count) => tpf('bulk.reassigned', count),
       moved: (count) => tpf('bulk.moved', count),

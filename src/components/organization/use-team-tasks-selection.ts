@@ -20,13 +20,13 @@ interface Options {
   /** Tâches actuellement affichées — une sélection ne survit pas au filtre. */
   visibleTasks: TeamTask[];
   setCompleted: (task: TeamTask, completed: boolean) => void;
-  deleteTask: (taskId: string) => void;
+  deleteTask: (taskId: string) => Promise<unknown>;
   /** Recrée une tâche supprimée (annulation du lot). */
   restoreTask: (task: TeamTask) => void;
   /** Libellé de l'annulation groupée, déjà pluralisé par l'appelant. */
   deletedLabel: (count: number) => string;
   /** Patch d'une tâche — réassigner, déplacer, changer de statut. */
-  updateTask?: (task: TeamTask, input: UpdateTeamTaskInput) => void;
+  updateTask?: (task: TeamTask, input: UpdateTeamTaskInput) => Promise<unknown>;
   /** Libellés d'annulation des trois gestes de lot, déjà pluralisés. */
   labels?: {
     reassigned: (count: number) => string;
@@ -47,6 +47,24 @@ interface Options {
  */
 export const nextAssignees = (current: string[], userId: string | null): string[] =>
   userId === null ? [] : current.includes(userId) ? current : [...current, userId];
+
+/**
+ * Statut d'avant, à réécrire par « Annuler ». `completed` seul ramenait une
+ * tâche « en revue » à « à faire » (trigger mig. 091), et `status` seul perdait
+ * le statut propre au projet (mig. 197).
+ */
+export const statusBefore = (task: TeamTask): UpdateTeamTaskInput =>
+  ({ status: task.status, customStatusId: task.customStatusId ?? null });
+
+/** Projet d'avant : changer de projet détache le statut propre (mig. 197). */
+export const projectBefore = (task: TeamTask): UpdateTeamTaskInput =>
+  ({ projectId: task.projectId, customStatusId: task.customStatusId ?? null });
+
+/** Les tâches que le serveur a acceptées ; chaque refus est déjà dit par son toast. */
+const acceptedOf = async (tasks: TeamTask[], run: (task: TeamTask) => Promise<unknown>): Promise<TeamTask[]> => {
+  const results = await Promise.allSettled(tasks.map(run));
+  return tasks.filter((_, i) => results[i].status === 'fulfilled');
+};
 
 export const useTeamTasksSelection = ({
   visibleTasks, setCompleted, deleteTask, restoreTask, deletedLabel, updateTask, labels, canAssign,
@@ -86,11 +104,11 @@ export const useTeamTasksSelection = ({
 
   // Suppression groupée : une seule ligne d'annulation qui recrée TOUT le lot,
   // plutôt qu'un toast par tâche qui noierait l'écran.
-  const bulkDelete = () => {
-    const doomed = [...selectedTasks];
-    if (doomed.length === 0) return;
+  const bulkDelete = async () => {
+    const chosen = [...selectedTasks];
     clearSelection();
-    for (const task of doomed) deleteTask(task.id);
+    const doomed = await acceptedOf(chosen, (task) => deleteTask(task.id));
+    if (doomed.length === 0) return;
     showUndoToast(deletedLabel(doomed.length), () => {
       for (const task of doomed) restoreTask(task);
     });
@@ -100,30 +118,25 @@ export const useTeamTasksSelection = ({
    * Applique un patch à chaque tâche du lot qui CHANGE réellement, puis
    * propose d'annuler en réécrivant l'état d'avant, tâche par tâche.
    */
-  const applyWithUndo = (
+  const applyWithUndo = async (
     patchOf: (task: TeamTask) => UpdateTeamTaskInput | null,
     undoOf: (task: TeamTask) => UpdateTeamTaskInput,
     label: ((count: number) => string) | undefined,
   ) => {
     if (!updateTask) return;
-    const changed: TeamTask[] = [];
-    for (const task of selectedTasks) {
-      const patch = patchOf(task);
-      if (!patch) continue;
-      updateTask(task, patch);
-      changed.push(task);
-    }
+    const toChange = selectedTasks.filter((task) => patchOf(task) !== null);
     clearSelection();
+    const changed = await acceptedOf(toChange, (task) => updateTask(task, patchOf(task)!));
     if (changed.length > 0 && label) {
       showUndoToast(label(changed.length), () => {
-        for (const task of changed) updateTask(task, undoOf(task));
+        void acceptedOf(changed, (task) => updateTask(task, undoOf(task)));
       });
     }
   };
 
-  const bulkAssign = (userId: string | null) => {
+  const bulkAssign = async (userId: string | null) => {
     if (userId !== null && canAssign && !canAssign(userId)) return;
-    applyWithUndo(
+    await applyWithUndo(
       (task) => {
         const next = nextAssignees(task.assigneeIds, userId);
         return next.length === task.assigneeIds.length && next.every((id) => task.assigneeIds.includes(id))
@@ -138,7 +151,7 @@ export const useTeamTasksSelection = ({
   const bulkMove = (projectId: string) =>
     applyWithUndo(
       (task) => (task.projectId === projectId ? null : { projectId }),
-      (task) => ({ projectId: task.projectId }),
+      projectBefore,
       labels?.moved,
     );
 
@@ -146,7 +159,7 @@ export const useTeamTasksSelection = ({
   const bulkSetStatus = (status: TeamTaskStatus) =>
     applyWithUndo(
       (task) => (task.status === status ? null : { status }),
-      (task) => ({ status: task.status }),
+      statusBefore,
       labels?.statusChanged,
     );
 
@@ -175,6 +188,8 @@ export const useTeamTasksSelection = ({
   /** Tout ce que `BulkActionsBar` consomme, d'un seul tenant. */
   const bulkBarProps = {
     count: selectedTasks.length,
+    // Visibles seulement : `selectedIds` garde celles qu'un filtre a masquées.
+    selectedTaskIds: selectedTasks.map((t) => t.id),
     hasOpen: selectedTasks.some((t) => !t.completed),
     hasCompleted: selectedTasks.some((t) => t.completed),
     onComplete: () => bulkSetCompleted(true),

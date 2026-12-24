@@ -38,16 +38,18 @@ describe('nextAssignees', () => {
 describe('useTeamTasksSelection — lots avec « Annuler »', () => {
   const tasks = [
     task({ id: '1', projectId: 'p1', assigneeIds: ['a'], status: 'todo' }),
-    task({ id: '2', projectId: 'p2', assigneeIds: ['z'], status: 'review' }),
+    task({ id: '2', projectId: 'p2', assigneeIds: ['z'], status: 'review', customStatusId: 'recette' }),
   ];
-  let updateTask: ReturnType<typeof vi.fn<(task: TeamTask, input: UpdateTeamTaskInput) => void>>;
+  let updateTask: ReturnType<typeof vi.fn<(task: TeamTask, input: UpdateTeamTaskInput) => Promise<unknown>>>;
+  const deleteTask = vi.fn<(id: string) => Promise<unknown>>();
+  const restoreTask = vi.fn();
 
   const setup = (canAssign?: (id: string) => boolean) => {
     const hook = renderHook(() => useTeamTasksSelection({
       visibleTasks: tasks,
       setCompleted: vi.fn(),
-      deleteTask: vi.fn(),
-      restoreTask: vi.fn(),
+      deleteTask,
+      restoreTask,
       deletedLabel: (n) => `${n} supprimées`,
       updateTask,
       labels: { reassigned: (n) => `${n} réassignées`, moved: (n) => `${n} déplacées`, statusChanged: (n) => `${n} mises à jour` },
@@ -58,26 +60,28 @@ describe('useTeamTasksSelection — lots avec « Annuler »', () => {
   };
 
   beforeEach(() => {
-    updateTask = vi.fn<(task: TeamTask, input: UpdateTeamTaskInput) => void>();
+    updateTask = vi.fn<(task: TeamTask, input: UpdateTeamTaskInput) => Promise<unknown>>().mockResolvedValue(undefined);
+    deleteTask.mockReset().mockResolvedValue(undefined);
+    restoreTask.mockReset();
     capturedUndo = null;
     capturedLabel = '';
   });
 
-  it('déplace seulement ce qui change, puis l’annulation remet chaque projet d’origine', () => {
+  it('déplace seulement ce qui change, puis l’annulation remet chaque projet d’origine', async () => {
     const hook = setup();
-    act(() => hook.result.current.bulkMove('p2'));
+    await act(() => hook.result.current.bulkMove('p2'));
     expect(updateTask).toHaveBeenCalledTimes(1);
     expect(updateTask).toHaveBeenCalledWith(tasks[0], { projectId: 'p2' });
     expect(capturedLabel).toBe('1 déplacées');
     updateTask.mockClear();
     act(() => capturedUndo!());
-    expect(updateTask).toHaveBeenCalledWith(tasks[0], { projectId: 'p1' });
+    expect(updateTask).toHaveBeenCalledWith(tasks[0], { projectId: 'p1', customStatusId: null });
     expect(hook.result.current.selectedIds.size).toBe(0);
   });
 
-  it('réassigne en AJOUTANT, et l’annulation rend la liste d’avant', () => {
+  it('réassigne en AJOUTANT, et l’annulation rend la liste d’avant', async () => {
     const hook = setup();
-    act(() => hook.result.current.bulkAssign('b'));
+    await act(() => hook.result.current.bulkAssign('b'));
     expect(updateTask).toHaveBeenCalledWith(tasks[0], { assigneeIds: ['a', 'b'] });
     expect(updateTask).toHaveBeenCalledWith(tasks[1], { assigneeIds: ['z', 'b'] });
     updateTask.mockClear();
@@ -86,20 +90,49 @@ describe('useTeamTasksSelection — lots avec « Annuler »', () => {
     expect(updateTask).toHaveBeenCalledWith(tasks[1], { assigneeIds: ['z'] });
   });
 
-  it('refuse un ajout hors portée d’assignation (mig. 115) sans rien écrire', () => {
+  it('refuse un ajout hors portée d’assignation (mig. 115) sans rien écrire', async () => {
     const hook = setup((id) => id !== 'b');
-    act(() => hook.result.current.bulkAssign('b'));
+    await act(async () => hook.result.current.bulkAssign('b'));
     expect(updateTask).not.toHaveBeenCalled();
     expect(capturedUndo).toBeNull();
   });
 
-  it('change le statut par `status` seul, et l’annule tâche par tâche', () => {
+  it('change le statut par `status` seul, et l’annule tâche par tâche', async () => {
     const hook = setup();
-    act(() => hook.result.current.bulkSetStatus('review'));
+    await act(() => hook.result.current.bulkSetStatus('review'));
     expect(updateTask).toHaveBeenCalledTimes(1);
     expect(updateTask).toHaveBeenCalledWith(tasks[0], { status: 'review' });
     updateTask.mockClear();
     act(() => capturedUndo!());
-    expect(updateTask).toHaveBeenCalledWith(tasks[0], { status: 'todo' });
+    expect(updateTask).toHaveBeenCalledWith(tasks[0], { status: 'todo', customStatusId: null });
+  });
+
+  it('annuler un déplacement ou un statut rend aussi le statut propre au projet', async () => {
+    const hook = setup();
+    await act(() => hook.result.current.bulkSetStatus('done'));
+    act(() => capturedUndo!());
+    expect(updateTask).toHaveBeenCalledWith(tasks[1], { status: 'review', customStatusId: 'recette' });
+    act(() => hook.result.current.toggleSelect(tasks[1]));
+    await act(() => hook.result.current.bulkMove('p1'));
+    act(() => capturedUndo!());
+    expect(updateTask).toHaveBeenCalledWith(tasks[1], { projectId: 'p2', customStatusId: 'recette' });
+  });
+
+  it('n’annonce et n’annule que ce que le serveur a accepté', async () => {
+    const hook = setup();
+    updateTask.mockImplementation((t) => (t.id === '1' ? Promise.reject(new Error('refus')) : Promise.resolve()));
+    await act(() => hook.result.current.bulkAssign('b'));
+    expect(capturedLabel).toBe('1 réassignées');
+    act(() => { hook.result.current.toggleSelect(tasks[0]); });
+    deleteTask.mockRejectedValue(new Error('refus'));
+    capturedUndo = null;
+    await act(() => hook.result.current.bulkDelete());
+    expect(capturedUndo).toBeNull();
+  });
+
+  it('la barre ne reçoit que les tâches encore visibles', () => {
+    const hook = setup();
+    act(() => hook.result.current.toggleSelect(task({ id: 'masquee' })));
+    expect(hook.result.current.bulkBarProps.selectedTaskIds).toEqual(['1', '2']);
   });
 });

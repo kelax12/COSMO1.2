@@ -14,7 +14,7 @@ import {
   type TeamTask, type TeamTaskStatus, type UpdateTeamTaskInput,
 } from '@/modules/team-projects';
 import { useT } from '@/i18n/useT';
-import { nextAssignees } from './use-team-tasks-selection';
+import { nextAssignees, projectBefore, statusBefore } from './use-team-tasks-selection';
 import type { TeamTasksBulk } from './use-team-tasks-bulk';
 import { runTaskBulk, deadlinePatch, type TaskBulkOutcome } from './team-tasks-bulk.helpers';
 
@@ -91,13 +91,13 @@ export const useTeamTaskActions = (orgId: string, bulk: TeamTasksBulk) => {
       );
     },
     setStatus: (status: TeamTaskStatus) =>
-      patch((task) => (task.status === status ? null : { status }), (task) => ({ status: task.status })),
+      patch((task) => (task.status === status ? null : { status }), statusBefore),
     setCompleted: (completed: boolean) =>
-      patch((task) => (task.completed === completed ? null : { completed }), (task) => ({ completed: task.completed })),
+      patch((task) => (task.completed === completed ? null : { completed }), statusBefore),
     setPriority: (priority: number) =>
       patch((task) => (task.priority === priority ? null : { priority }), (task) => ({ priority: task.priority })),
     move: (projectId: string) =>
-      patch((task) => (task.projectId === projectId ? null : { projectId }), (task) => ({ projectId: task.projectId })),
+      patch((task) => (task.projectId === projectId ? null : { projectId }), projectBefore),
     remove: async () => {
       setPending(true);
       try {

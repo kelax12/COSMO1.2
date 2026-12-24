@@ -19,6 +19,7 @@ import {
   type TeamTask,
   type TeamTaskStatus,
   type UpdateTeamProjectInput,
+  type UpdateTeamTaskInput,
 } from '@/modules/team-projects';
 import { buildTemplatePayload, duplicateBlueprint } from './portfolio.helpers';
 import { useT } from '@/i18n/useT';
@@ -120,10 +121,10 @@ export const useTeamProjectsActions = ({
    */
   const setAssigneesWithUndo = (task: TeamTask, assigneeIds: string[]) => {
     const previous = task.assigneeIds;
-    updateTask.mutate({ taskId: task.id, input: { assigneeIds } });
-    showUndoToast(t('projects.reassigned'), () =>
-      updateTask.mutate({ taskId: task.id, input: { assigneeIds: previous } }),
-    );
+    updateTask.mutate({ taskId: task.id, input: { assigneeIds } }, {
+      onSuccess: () => showUndoToast(t('projects.reassigned'), () =>
+        updateTask.mutate({ taskId: task.id, input: { assigneeIds: previous } })),
+    });
   };
 
   const restoreDeletedTask = (task: TeamTask) => restoreTask.mutate(task.id);
@@ -151,6 +152,8 @@ export const useTeamProjectsActions = ({
     updateTaskAsync: updateTask.mutateAsync,
     updateTaskInput: (task: TeamTask, input: Parameters<typeof updateTask.mutate>[0]['input']) =>
       updateTask.mutate({ taskId: task.id, input }),
-    deleteTaskById: (taskId: string) => deleteTask.mutate(taskId),
+    /** Comme `updateTaskInput`, en attendant la réponse du serveur. */
+    updateTaskAccepted: (task: TeamTask, input: UpdateTeamTaskInput) => updateTask.mutateAsync({ taskId: task.id, input }),
+    deleteTaskById: (taskId: string) => deleteTask.mutateAsync(taskId),
   };
 };
