@@ -476,7 +476,8 @@
     "searchFriend": "Search for a friend…",
     "noFriendYet": "Add a friend first to share a list.",
     "noMatch": "No friend matches your search.",
-    "sheetLabel": "Share the list {{name}}"
+    "sheetLabel": "Share the list {{name}}",
+    "loadFailed": "Your friends could not be loaded."
   },
   "bulk": {
     "deleteCount_one": "Delete {{count}} task",

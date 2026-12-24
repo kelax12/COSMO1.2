@@ -43,7 +43,7 @@ const ShareListSheet: React.FC<ShareListSheetProps> = ({ list, tasks, onClose })
   // C-40 — sans `isLoading`, la feuille AFFIRMAIT « Ajoute d'abord un ami »
   // a quelqu'un qui en a : le premier rendu arrive avant la reponse, et la
   // valeur par defaut `[]` est indistinguable d'un carnet reellement vide.
-  const { data: friends = [], isLoading: loadingFriends } = useFriends();
+  const { data: friends = [], isLoading: loadingFriends, isLoadingError: friendsFailed, refetch: retryFriends } = useFriends();
   const shareListMutation = useShareList();
   const [search, setSearch] = useState('');
 
@@ -149,7 +149,12 @@ const ShareListSheet: React.FC<ShareListSheetProps> = ({ list, tasks, onClose })
 
             {/* Liste des amis */}
             <div className="px-3 pb-3 overflow-y-auto">
-              {loadingFriends ? null : selectableFriends.length === 0 ? (
+              {loadingFriends ? null : friendsFailed ? (
+                <p role="alert" className="px-2 py-8 text-center text-sm text-[rgb(var(--color-danger-text))]">
+                  {t('shareList.loadFailed')}{' '}
+                  <button type="button" onClick={() => void retryFriends()} className="min-h-11 font-semibold underline">{t('error.retry')}</button>
+                </p>
+              ) : selectableFriends.length === 0 ? (
                 <div className="px-2 py-8 text-center">
                   <UserPlus size={22} className="mx-auto mb-2 text-slate-400" aria-hidden="true" />
                   <p className="text-sm" style={{ color: 'rgb(var(--color-text-secondary))' }}>

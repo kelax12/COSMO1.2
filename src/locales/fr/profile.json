@@ -84,7 +84,9 @@
     "listTitle": "Vos amis",
     "empty": "Aucun ami pour l'instant.",
     "sentTitle": "Demandes envoyées",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "loadFailed": "Vos amis n'ont pas pu être chargés.",
+    "retry": "Réessayer"
   },
   "friend": {
     "notFound": "Ce profil n'est pas disponible.",

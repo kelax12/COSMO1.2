@@ -503,7 +503,8 @@
     "searchFriend": "Rechercher un ami…",
     "noFriendYet": "Ajoute d’abord un ami pour partager une liste.",
     "noMatch": "Aucun ami ne correspond à ta recherche.",
-    "sheetLabel": "Partager la liste {{name}}"
+    "sheetLabel": "Partager la liste {{name}}",
+    "loadFailed": "Tes amis n’ont pas pu être chargés."
   },
   "bulk": {
     "deleteCount_one": "Supprimer {{count}} tâche",

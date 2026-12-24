@@ -84,7 +84,9 @@
     "listTitle": "Your friends",
     "empty": "No friends yet.",
     "sentTitle": "Requests sent",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "loadFailed": "Your friends could not be loaded.",
+    "retry": "Try again"
   },
   "friend": {
     "notFound": "This profile is not available.",

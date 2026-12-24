@@ -31,7 +31,7 @@ const Card: React.FC<{ title: string; children: React.ReactNode }> = ({ title, c
 
 const FriendsTab: React.FC = () => {
   const { t } = useT('profile');
-  const { data: friends = [], isLoading } = useFriends();
+  const { data: friends = [], isLoading, isLoadingError, refetch } = useFriends();
   const { data: sent = [] } = useSentFriendRequests();
   const { incomingRequests } = useInboxItems();
   const accept = useAcceptFriendRequest();
@@ -70,6 +70,11 @@ const FriendsTab: React.FC = () => {
       <Card title={t('friends.listTitle')}>
         {isLoading ? (
           <p className="text-sm text-[rgb(var(--color-text-muted))]">{t('page.loading')}</p>
+        ) : isLoadingError ? (
+          <p role="alert" className="text-sm text-[rgb(var(--color-danger-text))]">
+            {t('friends.loadFailed')}{' '}
+            <button type="button" onClick={() => void refetch()} className="min-h-11 font-semibold underline">{t('friends.retry')}</button>
+          </p>
         ) : friends.length === 0 ? (
           <p className="text-sm text-[rgb(var(--color-text-secondary))]">{t('friends.empty')}</p>
         ) : (

@@ -503,7 +503,8 @@
     "searchFriend": "Potražite prijatelja…",
     "noFriendYet": "Najprije dodajte prijatelja kako biste podijelili popis.",
     "noMatch": "Nijedan prijatelj ne odgovara pretrazi.",
-    "sheetLabel": "Podijeli popis {{name}}"
+    "sheetLabel": "Podijeli popis {{name}}",
+    "loadFailed": "Tvoje prijatelje nije moguće učitati."
   },
   "bulk": {
     "deleteCount_one": "Izbriši {{count}} zadatak",

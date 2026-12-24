@@ -84,7 +84,9 @@
     "listTitle": "Vaši prijatelji",
     "empty": "Zasad nemate prijatelja.",
     "sentTitle": "Poslani zahtjevi",
-    "cancel": "Odustani"
+    "cancel": "Odustani",
+    "loadFailed": "Vaše prijatelje nije moguće učitati.",
+    "retry": "Pokušaj ponovno"
   },
   "friend": {
     "notFound": "Ovaj profil nije dostupan.",
