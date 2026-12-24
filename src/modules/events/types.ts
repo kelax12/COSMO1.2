@@ -54,6 +54,12 @@ export interface CalendarEvent {
   reviewDismissedAt?: string | null;
 }
 
+/** Plage prise dans l'agenda d'un membre, sans rien de son contenu (mig. 298). */
+export interface BusySlot {
+  start: string;
+  end: string;
+}
+
 /**
  * Input type for creating a new event
  * - id is generated automatically

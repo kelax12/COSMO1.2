@@ -6,7 +6,7 @@
 // porte que l'interface et ses types. Démo : `local.repository.ts`, seed :
 // `local.seed.ts`, production : `supabase.repository.ts`.
 
-import type { CalendarEvent, CreateEventInput, UpdateEventInput, EventFilters } from './types';
+import type { BusySlot, CalendarEvent, CreateEventInput, UpdateEventInput, EventFilters } from './types';
 import type { PaginationParams, PaginatedResult } from '@/lib/pagination.types';
 import type { CreateOptions } from '@/lib/restore-id';
 
@@ -42,10 +42,15 @@ export interface IEventsRepository {
    * (RLS `events_manager_select`, mig. 077). Même sémantique que getWindow.
    */
   getWindowForUser(userId: string, startISO: string, endISO: string): Promise<CalendarEvent[]>;
+  /**
+   * Plages prises par l'agenda PERSONNEL d'un membre (mig. 298) : ni titre, ni
+   * identifiant. `getWindowForUser` ne rend que ce que l'entreprise a posé.
+   */
+  getBusyForUser(userId: string, startISO: string, endISO: string): Promise<BusySlot[]>;
 
   // Write operations
   create(input: CreateEventInput, options?: CreateOptions): Promise<CalendarEvent>;
-  /** Crée un événement DANS l'agenda d'un subordonné (manager — RLS mig. 077). */
+  /** Crée un événement DANS l'agenda d'un subordonné. Lève `member_busy` sur une plage prise (mig. 298). */
   createForUser(userId: string, input: CreateEventInput): Promise<CalendarEvent>;
   update(id: string, updates: UpdateEventInput): Promise<CalendarEvent>;
   delete(id: string): Promise<void>;

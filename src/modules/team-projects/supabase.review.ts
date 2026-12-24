@@ -5,14 +5,13 @@ import { supabase } from '@/lib/supabase';
 import { normalizeApiError } from '@/lib/normalizeApiError';
 import { isMissingFromSchema } from './schema-missing';
 
-// Fonction absente de `database.types.ts` : client sans schéma, à retirer dès
-// que les types la portent.
+// Client sans schéma : la sonde envoie `null`, que les types n'admettent pas.
 const decide = (taskId: string | null, accept: boolean | null) => {
   if (!supabase) throw new Error('Supabase not configured');
   return (supabase as unknown as SupabaseClient).rpc('decide_team_task_review', { p_task: taskId, p_accept: accept });
 };
 
-/** Sonde sans effet (`p_task` NULL) : `false` tant que la mig. 282 n'est pas appliquée. */
+/** Sonde sans effet (`p_task` NULL) : `false` si la base n'a pas la mig. 282. */
 export async function canDecideAsValidator(): Promise<boolean> {
   const { error } = await decide(null, null);
   if (isMissingFromSchema(error)) return false;

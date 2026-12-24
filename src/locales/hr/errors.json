@@ -57,6 +57,7 @@
     "cannot_restrict_owner": "Pristup vlasnika tvrtke ne može se suspendirati: najprije prenesite vlasništvo.",
     "owner_must_transfer": "Vlasnik tvrtke ne može otići, biti uklonjen ni izgubiti ulogu administratora: najprije prenesite vlasništvo.",
     "invalid_target": "Osoba odabrana da preuzme ovaj posao nije u tvrtki.",
+    "member_busy": "Taj je termin već zauzet u kalendaru ove osobe. Odaberite drugi.",
     "attachment_limit": "Ova stavka već ima 20 poveznica. Uklonite jednu da biste dodali novu.",
     "absence_overlap": "Odsutnost je već planirana na te datume.",
     "absence_changed": "Ova se odsutnost u međuvremenu promijenila. Otvorite je ponovno da biste krenuli od ažuriranih datuma.",

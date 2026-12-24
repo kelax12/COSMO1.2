@@ -285,13 +285,13 @@ const TABLES_NON_EXPORTEES = {
   org_team_members: "Appartenance décidée par l'organisation.",
   organization_join_requests: "Contient les identifiants de l'organisation, donc de tiers.",
   organization_members: "Appartenance décidée par l'organisation.",
-  // Mig. 162 (branche gouvernance), déclarées le 2026-09-25 : la garde les voyait
-  // sans décision depuis la fusion de cette branche.
+  // Mig. 162, déclarées le 2026-09-25.
   team_task_followers: "Abonnements aux notifications d'une tâche d'équipe : un réglage d'interface qui pointe vers des données de l'organisation, pas un contenu fourni par la personne. ⚠️ Discutable, comme `org_notification_settings` : à rouvrir si l'export doit restituer les préférences.",
   team_project_followers: "Abonnements aux notifications d'un projet d'équipe : même raison que `team_task_followers`.",
   org_notification_settings: "Préférences de notification par organisation (types coupés, e-mail, résumé) : réglage d'interface, pas une donnée fournie au sens de l'art. 20. ⚠️ Discutable : à rouvrir si l'export doit restituer les réglages.",
   team_project_members: "Rôle sur un projet, décidé par qui pilote le projet (mig. 190), pas fourni par la personne.",
   team_okr_members: "Audience nommée d'un OKR d'équipe (mig. 205) : la personne y est inscrite par un manager, une décision de l'organisation sur la visibilité d'un objectif, pas une donnée fournie par la personne. Même raison que `team_project_members` (déclaré le 2026-10-01).",
+  team_project_message_reads: "Date de dernière lecture d'une discussion de projet (mig. 274) : un repère d'interface, posé par le système.",
   org_saved_views: "Combinaisons de filtres nommées (mig. 192) : un réglage d'interface, sans contenu de travail.",
   org_member_capacity: "Capacité hebdomadaire déclarée pour la personne, le plus souvent PAR son responsable (mig. 196) : une donnée de planification de l'organisation. ⚠️ Discutable quand la personne l'a saisie elle-même : à rouvrir si l'export doit restituer les réglages.",
   org_member_secondary_managers: "Lien hiérarchique secondaire décidé par l'organisation (mig. 196), qui désigne une AUTRE personne.",

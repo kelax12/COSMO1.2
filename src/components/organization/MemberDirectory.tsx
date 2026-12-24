@@ -246,7 +246,7 @@ const MemberDirectory = ({ orgId, ownerId, members, currentUserId, isAdmin, invi
 
   const assignToMember = (task: TeamTask, member: OrgMember) => {
     if (task.assigneeIds.includes(member.userId)) return;
-    updateTask.mutate({ taskId: task.id, input: { assigneeIds: [...task.assigneeIds, member.userId] } });
+    updateTask.mutate({ taskId: task.id, input: { assignees: { add: [member.userId], remove: [] } } });
   };
 
   const modalCreate = (input: CreateTeamTaskInput) => createTask.mutateAsync(input);

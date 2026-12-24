@@ -1,6 +1,7 @@
 -- ═══════════════════════════════════════════════════════════════════
 -- 285 · Liens sur les projets et les tâches d'équipe
 -- ═══════════════════════════════════════════════════════════════════
+-- Appliquée le 2026-12-24 (ledger 20261224175328), relue au catalogue.
 --
 -- Proposition : docs/propositions/2026-12-22-liens-et-fichiers.md (étape liens).
 -- Preuve : `supabase/proofs/285.proof.sql`.

@@ -1217,6 +1217,7 @@
     "editTaskOverdue": "Edit task {{name}} (overdue)"
   },
   "agendaSheet": {
+    "busy": "Busy",
     "addTask": "Add a task",
     "new": "New",
     "prevPeriod": "Previous period",

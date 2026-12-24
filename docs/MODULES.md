@@ -51,7 +51,7 @@ Partir de `index.ts` (exports publics), puis ([`src/modules/CLAUDE.md`](../src/m
 | `team-categories` | `team_categories` | table unique (mig. `148`) · [CLAUDE.md](../src/modules/team-categories/CLAUDE.md) |
 | `team-lists` | `team_lists`, `team_list_tasks` | épinglage par défaut (`default-pin.ts`) |
 | `org-absences` | `org_absences` | absences datées sans motif et relais (mig. `275`) : règles pures dans `cover.ts` (que couvrir) et `replacement.ts` (par qui), écriture par la RPC `save_org_absence` ; écrans dans `components/organization/absences/` |
-| `team-attachments` | `team_attachments` | liens d'un projet ou d'une tâche (mig. `285`, différée) : règles pures dans `rules.ts`, retraits annulables dans `removal-queue.ts` ; bloc dans `components/team-attachments/` ; règles → [`team-projects/CLAUDE.md`](../src/modules/team-projects/CLAUDE.md) § Liens |
+| `team-attachments` | `team_attachments` | liens d'un projet ou d'une tâche (mig. `285`) : règles pures dans `rules.ts`, retraits annulables dans `removal-queue.ts` ; bloc dans `components/team-attachments/` ; règles → [`team-projects/CLAUDE.md`](../src/modules/team-projects/CLAUDE.md) § Liens |
 | `org-config` | `org_settings`, `org_verified_domains`, `org_webhooks`, `team_automations`, `team_project_statuses` | automatisations, webhooks sortants ; `org_settings` porte aussi `member_default_perms` (mig. `232`) et `default_role_id` (mig. `230`) |
 | `org-reports` | `org_activity_reports` | rapports d'activité (mig. `202`) |
 | `billing` | `subscriptions`, `org_subscriptions`, `org_billing_contacts`, `org_seat_alerts` (mig. `240`, Edge `seat-alert` : alerte 80 % des sièges, quotidienne) | Stripe, paliers entreprise · [CLAUDE.md](../src/modules/billing/CLAUDE.md) |

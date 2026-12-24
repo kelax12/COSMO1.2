@@ -87,7 +87,12 @@ export const createTeamTaskSchema = z.object({
   validatorId: z.string().nullable().optional(),
 });
 
-export const updateTeamTaskSchema = createTeamTaskSchema.partial().extend({
+export const updateTeamTaskSchema = createTeamTaskSchema.omit({ assigneeIds: true }).partial().extend({
+  // Écart d'assignés (mig. 299), jamais la liste.
+  assignees: z.object({
+    add: z.array(z.string()).max(20, 'validation.teamProject.tooManyAssignees'),
+    remove: z.array(z.string()),
+  }).optional(),
   completed: z.boolean().optional(),
   // `null` retire la durée ; sans `nullable`, la coercition en ferait 0.
   estimatedTime: z.coerce.number().min(0, 'validation.teamProject.durationNegative').max(100000).nullable().optional(),

@@ -37,7 +37,7 @@ import { PRIORITY_META, isTaskOverdue, sortOpenTasks, priorityLabelOf } from './
 import type { OrgMember } from '@/modules/organizations';
 import TeamTaskModal from './TeamTaskModal';
 import AbsenceButton from './absences/AbsenceButton';
-import { ABSENCE_SKIN, useAbsenceBackground } from './absences/absence-calendar';
+import { MEMBER_CALENDAR, useMemberBackground } from './member-busy';
 import { useT } from '@/i18n/useT';
 import { getIntlTag } from '@/i18n/format';
 import type { KeyOf } from '@/i18n/catalog';
@@ -168,8 +168,8 @@ export const MemberAgendaBody = ({ member, onlyTaskId }: MemberAgendaBodyProps) 
     applyVisibleRange(arg.start, arg.end);
   };
 
-  const absenceDays = useAbsenceBackground(member);
-  const calendarEvents = [...(buildCalendarEvents(events) as EventInput[]), ...absenceDays];
+  const background = useMemberBackground(member, eventsWindow);
+  const calendarEvents = [...(buildCalendarEvents(events) as EventInput[]), ...background];
 
   // ── Drag & drop des tâches d'équipe vers le calendrier ─────────────
   useEffect(() => {
@@ -447,7 +447,7 @@ export const MemberAgendaBody = ({ member, onlyTaskId }: MemberAgendaBodyProps) 
               unselectAuto={true}
               unselectCancel=".modal-overlay,.modal-content,input,textarea,select,button,[data-radix-popper-content-wrapper]"
               eventContent={renderEventContent}
-              {...ABSENCE_SKIN}
+              {...MEMBER_CALENDAR}
               eventClass={(arg) => cosmoEventClass('rounded-lg shadow-sm border-0 cursor-pointer hover:shadow-md transition-all', arg)}
             />
           </div>

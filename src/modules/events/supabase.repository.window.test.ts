@@ -77,6 +77,12 @@ describe('SupabaseEventsRepository, lecture par fenêtre', () => {
     expect(supabaseMock.argsOf('events', 'or')?.[0]).toBe(buildWindowOrFilter(START, END));
   });
 
+  it('getBusyForUser: plages seules, par la RPC (mig. 298)', async () => {
+    supabaseMock.queueRpc('get_member_busy', { data: [{ start_time: START, end_time: END }] });
+    expect(await repo.getBusyForUser('subordonne-uid', START, END)).toEqual([{ start: START, end: END }]);
+    expect(supabaseMock.rpcCalls).toEqual([{ fn: 'get_member_busy', args: { p_user: 'subordonne-uid', p_from: START, p_to: END } }]);
+  });
+
   it('getWindowForUser: remonte l erreur PostgREST normalisee', async () => {
     supabaseMock.queueTable('events', { error: { message: 'denied', code: '42501' } });
     await expect(repo.getWindowForUser('x', START, END)).rejects.toBeTruthy();

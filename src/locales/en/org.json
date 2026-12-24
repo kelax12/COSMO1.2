@@ -475,12 +475,12 @@
   "consent": {
     "visibility": "Members see your name, your avatar and your activity on team projects (tasks, comments).",
     "agendaBefore": "Your managers and administrators can ",
-    "agendaBold": "view your calendar",
-    "agendaMiddle": " and add events to it, except the ones you mark ",
-    "agendaPrivate": "“Private”",
-    "agendaAfter": ", which stay invisible to them.",
+    "agendaBold": "see when you are busy",
+    "agendaMiddle": " in your personal calendar, ",
+    "agendaPrivate": "never what it contains",
+    "agendaAfter": ". They only see and add company events.",
     "personalSafe": "Your tasks, habits and personal data stay invisible to the company.",
-    "reports": "Your managers see the date of your latest activity on team work, and the daily activity reports show the team tasks you completed and the non-private events you held. Never your sign-ins."
+    "reports": "Your managers see the date of your latest activity on team work, and the daily activity reports show the team tasks you completed and the events the company added to your calendar. Never your sign-ins."
   },
   "assign": {
     "assignTo": "Assign a task to {{name}}",

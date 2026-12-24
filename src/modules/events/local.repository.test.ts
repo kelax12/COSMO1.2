@@ -80,4 +80,22 @@ describe('LocalStorageEventsRepository', () => {
     const updated = await repo.update(early.id, { title: 'Tôt 2', color: undefined });
     expect(updated.title).toBe('Tôt 2');
   });
+
+  it('agenda d’un membre : le personnel est « occupé », sans contenu, et bloque (mig. 298)', async () => {
+    const at = (day: number, h: number) => new Date(2090, 2, day, h).toISOString();
+    const prive = (id: string, start: string, end: string, extra = {}) => ({ id, title: 'Médecin', start, end, isPrivate: true, ...extra });
+    localStorage.setItem('cosmo_demo_member_events', JSON.stringify({ 'member-y': [
+      prive('p1', at(6, 9), at(6, 10)), prive('p2', at(6, 9), at(6, 11)),
+      prive('p3', at(7, 8), at(7, 9), { recurrence: 'weekly' }),
+    ] }));
+    const win = [at(6, 0), at(15, 0)] as const;
+    expect(await repo.getWindowForUser('member-y', ...win)).toEqual([]);
+    expect(await repo.getBusyForUser('member-y', ...win)).toEqual([
+      { start: at(6, 9), end: at(6, 11) }, { start: at(7, 8), end: at(7, 9) }, { start: at(14, 8), end: at(14, 9) },
+    ]);
+    const poser = (start: string, end: string, extra = {}) => repo.createForUser('member-y', { title: 'Point', start, end, ...extra });
+    await expect(poser(at(6, 10), at(6, 12))).rejects.toMatchObject({ code: 'member_busy' });
+    await expect(poser(at(8, 8), at(8, 9), { recurrence: 'daily' })).rejects.toMatchObject({ code: 'member_busy' });
+    expect((await poser(at(6, 11), at(6, 12))).title).toBe('Point');
+  });
 });

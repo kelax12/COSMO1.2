@@ -1,6 +1,7 @@
 -- ═══════════════════════════════════════════════════════════════════
 -- 272 · Index de la clé étrangère `profile_moderation.suspended_by`
 -- ═══════════════════════════════════════════════════════════════════
+-- Appliquée le 2026-12-24 (ledger 20261224175313), relue au catalogue.
 --
 -- Pourquoi : la mig. 270 crée `profile_moderation.suspended_by REFERENCES
 -- auth.users(id) ON DELETE SET NULL` sans index. L'advisor de performance

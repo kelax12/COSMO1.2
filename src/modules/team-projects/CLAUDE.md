@@ -18,7 +18,7 @@ La classe `SupabaseTeamProjectsRepository` délègue en une ligne par méthode (
 | Suivre une tâche ou un projet | `follows.supabase.repository.ts` | `follows.local.repository.ts` (interface `follows.repository.ts`) | 162 |
 | Chat d'un projet | `messages.supabase.repository.ts` | `messages.local.repository.ts` (interface `messages.repository.ts`) | 220, non-lus 274 |
 | Santé d'un projet | `supabase.repository.ts` | `local.health.ts` | 190 |
-| Décision du validateur | `supabase.review.ts` | `local.review.ts` | 282 (différée) |
+| Décision du validateur | `supabase.review.ts` | `local.review.ts` | 282 |
 | Seeds démo (« Nova Studio ») | | `local.seed.ts` | |
 
 ## Règles
@@ -31,17 +31,18 @@ La classe `SupabaseTeamProjectsRepository` délègue en une ligne par méthode (
 - ❌ Réexporter le dépôt démo ou les schémas zod depuis `index.ts` (chunk d'entrée) : fabrique `src/lib/demo-repositories.ts`, `@/lib/validation/lazy`.
 - ❌ Seeds avec `Math.random()` ; français de référence, anglais en recouvrement ([`src/i18n/CLAUDE.md`](../../i18n/CLAUDE.md)).
 - ❌ Restaurer un commentaire par recréation : `restore-comment.hooks.ts` (id d'origine, R-08).
-- ✅ La fiche montre la santé ACTUELLE et sa note, modifiables, jamais d'historique (décision d'Axel) : rien ne lit `team_project_health_points` (mig. `274`). ❌ Une ligne de faits ajoutée à la note.
-- ⚠️ Mig. `274` non appliquée : `getUnreadCount` rend `null` (« indisponible », jamais « vide ») et l'écran masque le repère de non-lus.
+- ✅ La fiche montre la santé ACTUELLE et sa note, modifiables, jamais d'historique (décision d'Axel). ❌ Une ligne de faits ajoutée à la note.
+- ⚠️ `getUnreadCount` rend `null` pour « indisponible », jamais « vide » : l'écran masque alors le repère de non-lus (mig. `274`).
+- 🔴 Assignés d'une tâche : jamais une liste, toujours l'écart `assignees: assigneeChange(vus, choisis)` (RPC `change_team_task_assignees`, mig. `299`) ; « Annuler » envoie l'écart inverse. Écrire la liste effacerait la personne qu'un collègue vient d'ajouter.
 - ❌ Jamais changer `health` sans envoyer `healthNote` (`null` pour l'effacer) : la note d'une autre personne resterait sous la nouvelle santé.
 - Seuls `42P01`, `PGRST205`, `42883`, `PGRST202` valent « absent » (`schema-missing.ts`).
-- 🔴 Le validateur désigné décide par `decideTaskReview` (RPC `decide_team_task_review`), jamais par `updateTask` : la policy ne le connaît pas. Mig. `282` non appliquée : `canDecideAsValidator` rend `false`, l'écran garde « Voir la fiche ». ❌ Élargir `team_tasks_update` à `validator_id` (ouvrirait titre, échéance, assignés).
+- 🔴 Le validateur désigné décide par `decideTaskReview` (RPC `decide_team_task_review`), jamais par `updateTask` : la policy ne le connaît pas. Mig. `282`. ❌ Élargir `team_tasks_update` à `validator_id` (ouvrirait titre, échéance, assignés).
 - ⚠️ Étiquettes (mig. 093) : retirées de l'interface, tables conservées. Ne pas les recâbler sans décision.
 
-## Liens (`src/modules/team-attachments`, mig. 285 différée)
+## Liens (`src/modules/team-attachments`, mig. 285)
 
 - Corbeille : les liens suivent la tâche (cachés, puis rendus ou effacés avec elle). Duplication et modèle de projet : aucun lien copié. Une tâche d'équipe ne se répète pas ; si elle le fait un jour, les liens ne se recopient pas.
 - Ajoute : qui voit l'élément, sauf le rôle `viewer` (un admin passe, comme pour une tâche) ; projet archivé : lecture seule. Retire : auteur, propriétaire ou `lead`, admin. Miroir : `linkRights`.
 - 🔴 Une adresse passe par `normalizeUrl` à la saisie, `safeHref` à l'affichage, une contrainte en base. ❌ Jamais d'appel vers le site visé (titre, icône, aperçu).
 - 🔴 Un retrait ne part que par `flushRemovals` (`removal-queue.ts`) : c'est ce qui évite la perte et le double envoi.
-- ⚠️ Mig. `285` absente : `getLinks` rend `null`, le bloc se masque. Le jour où elle passe dans `supabase/migration/` : décisions `check:portability`, types générés, et `teamLinksContract` à brancher dans `e2e/rls/contrats.test.ts`.
+- ⚠️ `getLinks` rend `null` si la table manque : le bloc se masque.

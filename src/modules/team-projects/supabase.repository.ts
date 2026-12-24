@@ -16,6 +16,7 @@ import {
   TeamTask,
   CreateTeamTaskInput,
   UpdateTeamTaskInput,
+  AssigneeChange,
   TeamTaskFilters,
   TeamTaskComment,
   CreateTeamTaskCommentInput,
@@ -55,6 +56,17 @@ import {
   type ActivityRow,
 } from './supabase.mappers';
 import type { DbPatch } from '@/lib/db-contract';
+
+/**
+ * `status` et `completed` sont synchronisés par le trigger de la mig. 091 : jamais
+ * les deux dans le même patch, il traite `status` en priorité et écraserait sans
+ * erreur un `completed` contradictoire.
+ */
+const statusPatch = ({ status, completed }: UpdateTeamTaskInput): DbPatch<'team_tasks'> => {
+  if (status !== undefined) return { status };
+  if (completed === undefined) return {};
+  return { completed, completed_at: completed ? new Date().toISOString() : null };
+};
 
 export class SupabaseTeamProjectsRepository implements ITeamProjectsRepository {
   // ─── Projets ───────────────────────────────────────────────────────
@@ -281,6 +293,15 @@ export class SupabaseTeamProjectsRepository implements ITeamProjectsRepository {
   async canDecideAsValidator(): Promise<boolean> { return (await review()).canDecideAsValidator(); }
   async decideTaskReview(taskId: string, accept: boolean): Promise<void> { return (await review()).decideTaskReview(taskId, accept); }
 
+  private async changeAssignees(taskId: string, change: AssigneeChange): Promise<TeamTask> {
+    if (!supabase) throw new Error('Supabase not configured');
+    const { data, error } = await supabase.rpc('change_team_task_assignees', {
+      p_task: taskId, p_add: change.add, p_remove: change.remove,
+    });
+    if (error) throw normalizeApiError(error);
+    return mapTask(data as TaskRow);
+  }
+
   async updateTask(taskId: string, input: UpdateTeamTaskInput): Promise<TeamTask> {
     if (!supabase) throw new Error('Supabase not configured');
     // Whitelist champ-par-champ — jamais org_id/created_by (mass-assignment V1).
@@ -291,22 +312,17 @@ export class SupabaseTeamProjectsRepository implements ITeamProjectsRepository {
     if (input.deadline !== undefined) patch.deadline = input.deadline || null;
     if (input.startDate !== undefined) patch.start_date = input.startDate || null;
     if (input.estimatedTime !== undefined) patch.estimated_time = input.estimatedTime;
-    if (input.assigneeIds !== undefined) patch.assignee_ids = input.assigneeIds;
     if (input.projectId !== undefined) patch.project_id = input.projectId;
     if (input.categoryId !== undefined) patch.category_id = input.categoryId;
     // Statut propre (mig. 197) : le trigger en déduit `status`, puis `completed`.
     if (input.customStatusId !== undefined) patch.custom_status_id = input.customStatusId;
     if (input.health !== undefined) patch.health = input.health;
     if (input.validatorId !== undefined) patch.validator_id = input.validatorId;
-    // `status` et `completed` sont synchronisés par le trigger de la mig. 091.
-    // On n'envoie donc JAMAIS les deux dans le même patch : le trigger traite
-    // `status` en priorité, et un `completed` contradictoire serait écrasé
-    // sans erreur — un bug silencieux plutôt qu'un échec visible.
-    if (input.status !== undefined) {
-      patch.status = input.status;
-    } else if (input.completed !== undefined) {
-      patch.completed = input.completed;
-      patch.completed_at = input.completed ? new Date().toISOString() : null;
+    Object.assign(patch, statusPatch(input));
+    // Assignés d'abord : le contrôle de portée refuse alors avant toute autre écriture.
+    if (input.assignees) {
+      const task = await this.changeAssignees(taskId, input.assignees);
+      if (Object.keys(patch).length === 0) return task;
     }
     const { data, error } = await supabase
       .from('team_tasks')

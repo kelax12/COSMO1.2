@@ -30,7 +30,9 @@ export type {
   TeamProjectDependency,
   TeamProjectTeam,
   DraftProjectTask,
+  AssigneeChange,
 } from './types';
+export { assigneeChange } from './assignees';
 
 export {
   teamProjectKeys,

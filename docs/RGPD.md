@@ -26,7 +26,7 @@
 | `org_removal_notices` | UUID du membre retiré et de l'auteur du retrait | action d'un admin |
 | `team_task_dependencies` | `created_by` | action utilisateur |
 | `team_task_comments` | contenu libre + `author_id` | saisie utilisateur |
-| `team_attachments` | adresse, titre + `author_id` (mig. `285`, non appliquée) | saisie utilisateur |
+| `team_attachments` | adresse, titre + `author_id` (mig. `285`) | saisie utilisateur |
 | `team_task_activity` | `actor_id`, nature de l'action, horodatage | trace applicative |
 | `org_notifications` | `user_id`, `actor_id`, libellé de l'événement | trace applicative |
 | `profile_reports` | auteur et cible d'un signalement, motif, dates (mig. `270`) | saisie utilisateur |

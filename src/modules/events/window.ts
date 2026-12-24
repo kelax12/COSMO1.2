@@ -11,7 +11,8 @@
 // testée, partagée entre le repo local (filtre JS) et le repo Supabase (le
 // filtre SQL .or() de buildWindowOrFilter doit refléter exactement eventInWindow).
 // ═══════════════════════════════════════════════════════════════════
-import { CalendarEvent, EventRecurrence } from './types';
+import type { BusySlot, CalendarEvent, EventRecurrence } from './types';
+import { expandRecurringEvents } from './recurrence';
 
 const RECURRING: ReadonlySet<EventRecurrence> = new Set<EventRecurrence>(['daily', 'weekly', 'custom']);
 
@@ -50,6 +51,24 @@ export function selectEventsInWindow(
   endISO: string,
 ): CalendarEvent[] {
   return events.filter((e) => eventInWindow(e, startISO, endISO));
+}
+
+/** Plages prises par ces événements, séries dépliées et chevauchements fusionnés (miroir de `get_member_busy`, mig. 298). */
+export function busySlots(events: CalendarEvent[], startISO: string, endISO: string): BusySlot[] {
+  const from = Date.parse(startISO);
+  const to = Date.parse(endISO);
+  // Une occurrence commencée la veille déborde dans la fenêtre : on déplie un jour plus tôt.
+  const slots = expandRecurringEvents(events, new Date(from - 86_400_000), new Date(to))
+    .map((e) => ({ start: Date.parse(e.start), end: Date.parse(e.end) }))
+    .filter((s) => s.end > s.start && s.end > from && s.start < to)
+    .sort((a, b) => a.start - b.start);
+  const merged: { start: number; end: number }[] = [];
+  for (const slot of slots) {
+    const last = merged[merged.length - 1];
+    if (last && slot.start <= last.end) last.end = Math.max(last.end, slot.end);
+    else merged.push({ ...slot });
+  }
+  return merged.map((s) => ({ start: new Date(s.start).toISOString(), end: new Date(s.end).toISOString() }));
 }
 
 /**

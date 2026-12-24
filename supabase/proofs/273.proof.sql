@@ -31,6 +31,7 @@ BEGIN
 -- ═══════════════════════════════════════════════════════════════════
 -- 273 · Santé déclarée d'un objectif d'entreprise
 -- ═══════════════════════════════════════════════════════════════════
+-- Appliquée le 2026-12-24 (ledger 20261224175319), relue au catalogue.
 --
 -- Preuve : `supabase/proofs/273.proof.sql`.
 --
@@ -88,8 +89,10 @@ $mig$;
   INSERT INTO public.organization_members(org_id,user_id,role,manager_id) VALUES
     (O,A,'admin',NULL),(O,E,'member',A),(O,L,'member',A),(O,S,'member',A),(O2,X,'admin',NULL)
     ON CONFLICT DO NOTHING;
+  PERFORM set_config('request.jwt.claim.sub', A::text, true);
   INSERT INTO public.org_member_permissions(org_id,user_id,can_create_okr) VALUES (O,E,true),(O,L,false),(O,S,true)
     ON CONFLICT (org_id,user_id) DO UPDATE SET can_create_okr = EXCLUDED.can_create_okr;
+  PERFORM set_config('request.jwt.claim.sub', '', true);
   UPDATE public.organization_members SET suspended_at = now() WHERE org_id = O AND user_id = S;
   INSERT INTO public.org_teams(id,org_id,name) VALUES (EQ,O,'EQ');
   INSERT INTO public.org_team_members(team_id,org_id,user_id) VALUES (EQ,O,L);

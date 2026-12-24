@@ -1,7 +1,7 @@
 // Dérivations pures du formulaire de `TeamTaskModal` : valeurs initiales,
 // détection d'un changement, charge utile commune à la création et à la mise
 // à jour. Sorties de la fiche pour être testées seules (ARCHITECTURE § 3).
-import type { TeamProject, TeamTask, TeamTaskStatus, UpdateTeamTaskInput } from '@/modules/team-projects';
+import { assigneeChange, type TeamProject, type TeamTask, type TeamTaskStatus, type UpdateTeamTaskInput } from '@/modules/team-projects';
 
 export const sameSet = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
 
@@ -137,7 +137,7 @@ export function buildTeamTaskPatch(form: TeamTaskFormValues, opened: TeamTaskFor
   if (form.estimatedTime !== opened.estimatedTime) {
     patch.estimatedTime = minutesOf(form.estimatedTime) === undefined ? null : next.estimatedTime;
   }
-  if (!sameSet(form.assigneeIds, opened.assigneeIds)) patch.assigneeIds = next.assigneeIds;
+  if (!sameSet(form.assigneeIds, opened.assigneeIds)) patch.assignees = assigneeChange(opened.assigneeIds, form.assigneeIds);
   if (form.projectId !== opened.projectId) patch.projectId = next.projectId;
   if (form.categoryId !== opened.categoryId) patch.categoryId = next.categoryId;
   if (form.validatorId !== opened.validatorId) patch.validatorId = next.validatorId;

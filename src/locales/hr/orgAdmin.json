@@ -1294,6 +1294,7 @@
     "editTaskOverdue": "Uredi zadatak {{name}} (kasni)"
   },
   "agendaSheet": {
+    "busy": "Zauzeto",
     "addTask": "Dodaj zadatak",
     "new": "Novo",
     "prevPeriod": "Prethodno razdoblje",

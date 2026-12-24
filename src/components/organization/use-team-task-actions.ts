@@ -10,7 +10,7 @@ import { useState } from 'react';
 import { toast } from '@/lib/toast';
 import { showUndoToast } from '@/lib/undo-toast';
 import {
-  useUpdateTeamTask, useDeleteTeamTask, useRestoreTeamTask,
+  assigneeChange, useUpdateTeamTask, useDeleteTeamTask, useRestoreTeamTask,
   type TeamTask, type TeamTaskStatus, type UpdateTeamTaskInput,
 } from '@/modules/team-projects';
 import { useT } from '@/i18n/useT';
@@ -85,9 +85,9 @@ export const useTeamTaskActions = (orgId: string, bulk: TeamTasksBulk) => {
       return patch(
         (task) => {
           const next = nextAssignees(task.assigneeIds, userId);
-          return next.length === task.assigneeIds.length ? null : { assigneeIds: next };
+          return next.length === task.assigneeIds.length ? null : { assignees: assigneeChange(task.assigneeIds, next) };
         },
-        (task) => ({ assigneeIds: task.assigneeIds }),
+        (task) => ({ assignees: assigneeChange(nextAssignees(task.assigneeIds, userId), task.assigneeIds) }),
       );
     },
     setStatus: (status: TeamTaskStatus) =>

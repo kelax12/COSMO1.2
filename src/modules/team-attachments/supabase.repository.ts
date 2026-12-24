@@ -8,8 +8,7 @@ import { isMissingFromSchema } from '@/modules/team-projects/schema-missing';
 import type { ITeamLinksRepository } from './repository';
 import type { AddLinkInput, LinkParent, TeamLink } from './types';
 
-// La mig. 285 n'est pas dans `src/generated/database.types.ts` : client sans
-// schéma, à retirer (et `DbRow<'team_attachments'>` à poser) une fois régénéré.
+// Client sans schéma : les lignes sont décrites par `LinkRow`.
 const client = (): SupabaseClient => {
   if (!supabase) throw new Error('Supabase not configured');
   return supabase as unknown as SupabaseClient;

@@ -20,6 +20,7 @@ import {
   type TeamTaskStatus,
   type UpdateTeamProjectInput,
   type UpdateTeamTaskInput,
+  assigneeChange,
 } from '@/modules/team-projects';
 import { buildTemplatePayload, duplicateBlueprint } from './portfolio.helpers';
 import { useT } from '@/i18n/useT';
@@ -109,7 +110,7 @@ export const useTeamProjectsActions = ({
   const toggleComplete = (task: TeamTask) =>
     updateTask.mutate({ taskId: task.id, input: { completed: !task.completed } });
   const setAssignees = (task: TeamTask, assigneeIds: string[]) =>
-    updateTask.mutate({ taskId: task.id, input: { assigneeIds } });
+    updateTask.mutate({ taskId: task.id, input: { assignees: assigneeChange(task.assigneeIds, assigneeIds) } });
   // `status` seul : le serveur synchronise `completed` (trigger mig. 091).
   const setStatus = (task: TeamTask, status: TeamTaskStatus) =>
     updateTask.mutate({ taskId: task.id, input: { status } });
@@ -121,9 +122,9 @@ export const useTeamProjectsActions = ({
    */
   const setAssigneesWithUndo = (task: TeamTask, assigneeIds: string[]) => {
     const previous = task.assigneeIds;
-    updateTask.mutate({ taskId: task.id, input: { assigneeIds } }, {
+    updateTask.mutate({ taskId: task.id, input: { assignees: assigneeChange(previous, assigneeIds) } }, {
       onSuccess: () => showUndoToast(t('projects.reassigned'), () =>
-        updateTask.mutate({ taskId: task.id, input: { assigneeIds: previous } })),
+        updateTask.mutate({ taskId: task.id, input: { assignees: assigneeChange(assigneeIds, previous) } })),
     });
   };
 

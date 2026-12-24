@@ -44,6 +44,7 @@ BEGIN
 -- ═══════════════════════════════════════════════════════════════════
 -- 285 · Liens sur les projets et les tâches d'équipe
 -- ═══════════════════════════════════════════════════════════════════
+-- Appliquée le 2026-12-24 (ledger 20261224175328), relue au catalogue.
 --
 -- Proposition : docs/propositions/2026-12-22-liens-et-fichiers.md (étape liens).
 -- Preuve : `supabase/proofs/285.proof.sql`.
@@ -186,7 +187,9 @@ $mig$;
   INSERT INTO public.org_team_members(team_id,org_id,user_id) VALUES (EQ,O,R);
   INSERT INTO public.team_projects(id,org_id,name,team_id,created_by,owner_id) VALUES
     (P1,O,'P1',NULL,A,R),(P2,O,'P2',EQ,A,R),(PA,O,'PA',NULL,A,R);
+  PERFORM set_config('request.jwt.claim.sub', A::text, true);
   UPDATE public.team_projects SET archived_at = now() WHERE id = PA;
+  PERFORM set_config('request.jwt.claim.sub', '', true);
   INSERT INTO public.team_project_members(project_id,org_id,user_id,role) VALUES (P1,O,L,'lead'),(P1,O,V,'viewer')
     ON CONFLICT (project_id, user_id) DO UPDATE SET role = EXCLUDED.role;
   INSERT INTO public.team_tasks(id,org_id,project_id,name,created_by) VALUES (T1,O,P1,'T1',A),(T2,O,P2,'T2',A);
@@ -347,6 +350,7 @@ $mig$;
 
   -- 16 · compte supprimé : le lien reste, sans auteur ; 17 · cascades
   DELETE FROM public.organization_members WHERE org_id = O AND user_id = C;
+  DELETE FROM public.org_audit_log WHERE org_id = O;
   DELETE FROM auth.users WHERE id = C;
   SELECT count(*) INTO n FROM public.team_attachments WHERE project_id = P1 AND author_id IS NULL;
   IF n = 20 THEN res := res || 'ok 16 compte supprime : liens sans nom'::text; ELSE ko := ko+1; res := res || ('ECHEC 16 ' || n); END IF;

@@ -156,6 +156,9 @@ export const seedMemberEvents = (uid: string): CalendarEvent[] => [
   memberEvent(uid, 4, 2, 10, 60, 'Atelier design', '#EC4899'),
   memberEvent(uid, 5, 3, 15, 45, '1:1 manager', '#F97316'),
   memberEvent(uid, 6, -2, 10, 60, 'Rétro sprint', '#EF4444'),
+  // Agenda personnel du membre : l'entreprise n'en voit que « Occupé ».
+  { ...memberEvent(uid, 7, 1, 16, 90, 'Personnel', '#64748B'), isPrivate: true },
+  { ...memberEvent(uid, 8, 3, 9, 60, 'Personnel', '#64748B'), isPrivate: true },
 ];
 
 export const KNOWN_DEMO_MEMBER_IDS = [

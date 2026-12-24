@@ -103,7 +103,7 @@
 ## Sécurité et gouvernance
 
 - Règles d'accès appliquées dans la base de données : une requête modifiée à la main ne permet pas de les contourner.
-- Vie privée : les tâches, habitudes et événements de l'espace personnel d'un membre restent privés. Les événements posés depuis l'espace entreprise sont visibles des administrateurs.
+- Vie privée : les tâches, habitudes et événements de l'espace personnel d'un membre restent privés. L'agenda personnel apparaît seulement « Occupé », sans contenu, et personne ne peut y poser un événement. Les événements posés depuis l'espace entreprise sont visibles des administrateurs.
 - Journal d'audit : chaque action de gouvernance (membres, équipes, projets, droits) est enregistrée et conservée un an, consultable et exportable par les admins.
 - Domaines vérifiés (par DNS), avec la possibilité de refuser les invitations vers une autre adresse (le code d'accès reste ouvert, sur validation).
 - Données non revendues, suppression de compte réelle, hébergement chez Supabase, conformité RGPD documentée.

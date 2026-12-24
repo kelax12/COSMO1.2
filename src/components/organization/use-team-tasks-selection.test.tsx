@@ -15,7 +15,7 @@ vi.mock('@/lib/undo-toast', () => ({
   showUndoToast: (label: string, onUndo: () => void) => { capturedLabel = label; capturedUndo = onUndo; },
 }));
 
-import { mergeAssignees, nextAssignees, useTeamTasksSelection } from './use-team-tasks-selection';
+import { nextAssignees, useTeamTasksSelection } from './use-team-tasks-selection';
 
 const task = (patch: Partial<TeamTask>): TeamTask => ({
   id: 't', orgId: 'o', projectId: 'p1', name: 'T', priority: 3, deadline: '',
@@ -32,15 +32,6 @@ describe('nextAssignees', () => {
   });
   it('null retire tout le monde', () => {
     expect(nextAssignees(['a', 'b'], null)).toEqual([]);
-  });
-});
-
-describe('mergeAssignees', () => {
-  it('garde un collègue assigné pendant que la fenêtre était ouverte', () => {
-    expect(mergeAssignees(['a', 'b'], ['b', 'c'], ['a', 'b', 'nouveau'])).toEqual(['b', 'nouveau', 'c']);
-  });
-  it('ne ramène pas quelqu’un retiré entre-temps, et ne double personne', () => {
-    expect(mergeAssignees(['a', 'b'], ['a', 'b', 'c'], ['a', 'c'])).toEqual(['a', 'c']);
   });
 });
 
@@ -91,12 +82,12 @@ describe('useTeamTasksSelection — lots avec « Annuler »', () => {
   it('réassigne en AJOUTANT, et l’annulation rend la liste d’avant', async () => {
     const hook = setup();
     await act(() => hook.result.current.bulkAssign('b'));
-    expect(updateTask).toHaveBeenCalledWith(tasks[0], { assigneeIds: ['a', 'b'] });
-    expect(updateTask).toHaveBeenCalledWith(tasks[1], { assigneeIds: ['z', 'b'] });
+    expect(updateTask).toHaveBeenCalledWith(tasks[0], { assignees: { add: ['b'], remove: [] } });
+    expect(updateTask).toHaveBeenCalledWith(tasks[1], { assignees: { add: ['b'], remove: [] } });
     updateTask.mockClear();
     act(() => capturedUndo!());
-    expect(updateTask).toHaveBeenCalledWith(tasks[0], { assigneeIds: ['a'] });
-    expect(updateTask).toHaveBeenCalledWith(tasks[1], { assigneeIds: ['z'] });
+    expect(updateTask).toHaveBeenCalledWith(tasks[0], { assignees: { add: [], remove: ['b'] } });
+    expect(updateTask).toHaveBeenCalledWith(tasks[1], { assignees: { add: [], remove: ['b'] } });
   });
 
   it('refuse un ajout hors portée d’assignation (mig. 115) sans rien écrire', async () => {

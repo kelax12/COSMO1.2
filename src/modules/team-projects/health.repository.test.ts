@@ -122,7 +122,7 @@ describe('démo', () => {
 });
 
 describe('preuves SQL', () => {
-  it.each(['273_team_okr_health', '274_team_project_health_points'])('%s : la preuve joue le texte exact de la migration', (name) => {
+  it.each(['273_team_okr_health', '274_team_project_message_reads'])('%s : la preuve joue le texte exact de la migration', (name) => {
     const lf = (path: string) => readFileSync(path, 'utf8').replace(/\r\n/g, '\n').trim();
     // Différée, puis déplacée dans `migration/` à l'application.
     let sql: string;

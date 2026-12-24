@@ -92,7 +92,7 @@ export const DECLARATIONS: Record<string, Declaration> = {
     'une catégorie suit les tâches partagées qui la portent',
     'propriétaire, et destinataires des tâches partagées qui la portent',
   ),
-  events: partagee('agenda : un événement peut être lié à une équipe', 'propriétaire ; membres de son équipe pour un événement d’équipe'),
+  events: partagee('agenda : un événement peut être lié à une équipe', 'propriétaire ; sa hiérarchie pour un événement posé par l’entreprise, jamais pour le reste (mig. 298)'),
   habits: proprietaire(),
   // Mig. 248 (DAT-02) : jours cochés, clé composée vers `habits (id, user_id)`.
   habit_completions: proprietaire(),
@@ -192,6 +192,10 @@ export const DECLARATIONS: Record<string, Declaration> = {
   org_webhooks: partagee('webhooks', `${ORG_ADMIN}`),
   org_weekly_reviews: partagee('revues hebdomadaires', `${ORG}`),
   org_withdrawals: partagee('rétractation entreprise', `${ORG_ADMIN}`),
+  team_attachments: partagee('liens d’un projet ou d’une tâche', `${ORG}, selon l’accès à l’élément`, {
+    // CHECK team_attachments_one_parent : un projet OU une tâche.
+    remplir: ['project_id'],
+  }),
   team_automations: partagee('automatisations', `${ORG} ; ${ORG_TESTS}`),
   team_categories: partagee("catégories d'entreprise", `${ORG} ; ${ORG_TESTS}`),
   team_key_results: partagee('résultats clés d’équipe', `${ORG} ; ${ORG_TESTS}`),
@@ -206,6 +210,8 @@ export const DECLARATIONS: Record<string, Declaration> = {
   team_project_dependencies: partagee('dépendances de projets', `${ORG} ; ${ORG_TESTS}`, lienVersUneAutreLigne('team_projects')),
   team_project_followers: partagee('abonnés d’un projet', `${ORG} ; ${ORG_TESTS}`),
   team_project_members: partagee('membres d’un projet', `${ORG} ; ${ORG_TESTS}`),
+  // Mig. 274 : dernière lecture, propre à chacun.
+  team_project_message_reads: proprietaire(),
   team_project_messages: partagee('messages de projet', `${ORG} ; ${ORG_TESTS}`),
   team_project_statuses: partagee('statuts de projet', `${ORG} ; ${ORG_TESTS}`),
   team_project_teams: partagee('équipes d’un projet', `${ORG} ; ${ORG_TESTS}`),

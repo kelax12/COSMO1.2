@@ -99,7 +99,7 @@ export class LocalStorageOrgAbsencesRepository implements IOrgAbsencesRepository
       coverRequestedAt: input.requestCover ? previous?.coverRequestedAt ?? new Date().toISOString() : null,
     };
     writeAbsences([...all.filter((a) => a.id !== saved.id), saved]);
-    for (const change of input.changes) await this.apply(change, input.userId, decor.tasks);
+    for (const change of input.changes) await this.apply(change, input.userId);
     return saved.id;
   }
 
@@ -111,16 +111,13 @@ export class LocalStorageOrgAbsencesRepository implements IOrgAbsencesRepository
     return { tasks, projects, projectMembers, projectTeams, teamMembers, members };
   }
 
-  private async apply(change: CoverChange, absentId: string, tasks: TeamTask[]): Promise<void> {
+  private async apply(change: CoverChange, absentId: string): Promise<void> {
     if (change.action === 'postpone') {
       await this.work.updateTask(change.id, { deadline: change.day });
     } else if (change.kind === 'project') {
       await this.work.updateProject(change.id, { ownerId: change.to });
     } else {
-      const others = tasks.find((t) => t.id === change.id)?.assigneeIds ?? [];
-      await this.work.updateTask(change.id, {
-        assigneeIds: [...others.filter((id) => id !== absentId && id !== change.to), change.to],
-      });
+      await this.work.updateTask(change.id, { assignees: { add: [change.to], remove: [absentId] } });
     }
   }
 

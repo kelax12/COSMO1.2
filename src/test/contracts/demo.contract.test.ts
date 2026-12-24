@@ -137,7 +137,6 @@ orgAbsencesContract(SIDE, async () => {
       (await work.createTask(DEMO_ORG_ID, { projectId, name: 'Tâche à couvrir', deadline, assigneeIds: [DEMO_USER_ID] })).id,
   };
 });
-// Côté base : à brancher avec la mig. 285 (team-projects/CLAUDE.md § Liens).
 teamLinksContract(SIDE, async () => {
   const work = new LocalStorageTeamProjectsRepository();
   const projectId = (await work.createProject(DEMO_ORG_ID, { name: 'Projet des liens' })).id;
