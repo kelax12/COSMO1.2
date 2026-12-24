@@ -1,0 +1,121 @@
+import React, { Suspense } from 'react';
+import { ChevronRight } from 'lucide-react';
+import { recalcProgress } from '@/modules/okrs';
+import { lazyWithRetry } from '@/lib/lazy-with-retry';
+import { formatDate, formatNumber } from '@/i18n/format';
+import { useT } from '@/i18n/useT';
+import type { Objective } from './okr-page-logic';
+import { objectivePace } from './okr-board-logic';
+import OKRDetail, { type OKRDetailActions } from './OKRDetail';
+
+const ProOKRList = lazyWithRetry(() => import('./ProOKRList'), ['okr', 'org']);
+
+const GROUP = 'rounded-2xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))]';
+
+interface Props extends OKRDetailActions {
+  objectives: Objective[];
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+  /** Recherche de la page, en minuscules (vide = tout). */
+  query: string;
+  /** Aucun filtre posé : l'absence d'objectif n'est pas une recherche sans résultat. */
+  unfiltered: boolean;
+  showPro: boolean;
+  completedCount: number;
+  onOpenCompleted: () => void;
+  onCreate: () => void;
+  /** Cible de l'animation du popup d'échéance. */
+  completedRef?: React.Ref<HTMLButtonElement>;
+}
+
+const ObjectiveItem = ({ objective, selected, onSelect }: {
+  objective: Objective;
+  selected: boolean;
+  onSelect: (id: string) => void;
+}) => {
+  const { t, tp } = useT('okr');
+  const pace = objectivePace(objective);
+  const late = pace.kind === 'late' || pace.kind === 'overdue';
+  const date = formatDate(new Date(objective.endDate), { day: 'numeric', month: 'long' });
+  return (
+    <button
+      type="button"
+      onClick={() => onSelect(objective.id)}
+      aria-current={selected || undefined}
+      className={`w-full rounded-lg px-3 py-2.5 text-left transition-colors ${
+        selected ? 'bg-[rgb(var(--color-accent)/0.1)]' : 'hover:bg-[rgb(var(--color-hover))]'
+      }`}
+    >
+      <span className="flex items-baseline gap-2 text-body text-[rgb(var(--color-text-primary))]">
+        <span className="min-w-0 flex-1 break-words">{objective.title}</span>
+        <span className="shrink-0 tabular-nums">
+          {formatNumber(recalcProgress(objective.keyResults).progress / 100, { style: 'percent' })}
+        </span>
+      </span>
+      <span className={`mt-0.5 block text-label ${late ? 'text-amber-700 dark:text-amber-300' : 'text-[rgb(var(--color-text-secondary))]'}`}>
+        {pace.kind === 'overdue' && t('board.overdue')}
+        {pace.kind === 'late' && tp('board.late', pace.count)}
+        {pace.kind === 'ahead' && t('board.ahead', { date })}
+        {pace.kind === 'onTrack' && t('board.onTrack', { date })}
+      </span>
+    </button>
+  );
+};
+
+/** Page Objectifs sur ordinateur : tous les objectifs à gauche, celui choisi à droite. */
+const OKRBoard: React.FC<Props> = ({
+  objectives, selectedId, onSelect, query, unfiltered, showPro, completedCount, onOpenCompleted, onCreate, completedRef, ...actions
+}) => {
+  const { t } = useT('okr');
+  const selected = objectives.find((o) => o.id === selectedId) ?? objectives[0];
+
+  return (
+    <div className="grid grid-cols-[230px_minmax(0,1fr)] gap-5 xl:grid-cols-[290px_minmax(0,1fr)]">
+      <nav aria-label={t('page.titleShort')} className={`${GROUP} flex flex-col p-3`}>
+        <ul className="space-y-0.5">
+          {objectives.map((o) => (
+            <li key={o.id}>
+              <ObjectiveItem objective={o} selected={o.id === selected?.id} onSelect={onSelect} />
+            </li>
+          ))}
+        </ul>
+        {showPro && <Suspense fallback={null}><ProOKRList query={query} /></Suspense>}
+        <button
+          ref={completedRef}
+          type="button"
+          onClick={onOpenCompleted}
+          className="mt-auto flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-sm text-[rgb(var(--color-text-secondary))] transition-colors hover:bg-[rgb(var(--color-hover))]"
+        >
+          <span className="flex-1">{t('page.completedOkrs')}</span>
+          {completedCount > 0 && <span className="tabular-nums">{completedCount}</span>}
+          <ChevronRight size={16} aria-hidden="true" />
+        </button>
+      </nav>
+
+      <section
+        aria-label={selected?.title ?? t('page.titleShort')}
+        data-tutorial-id="okr-first-card"
+        data-guide-id="perso-okr-first-card"
+        className={`${GROUP} min-w-0 px-7 py-6`}
+      >
+        {selected ? (
+          <OKRDetail key={selected.id} objective={selected} {...actions} />
+        ) : (
+          <div className="flex h-full min-h-60 flex-col items-center justify-center text-center">
+            <h2 className="text-lg font-medium text-[rgb(var(--color-text-primary))]">
+              {t(unfiltered ? 'page.empty.allTitle' : 'board.noMatch')}
+            </h2>
+            <p className="mt-1 max-w-md text-sm text-[rgb(var(--color-text-secondary))]">{t(unfiltered ? 'page.empty.noneDescription' : 'board.noMatchHint')}</p>
+            {unfiltered && (
+              <button type="button" onClick={onCreate} className="mt-5 min-h-11 rounded-lg bg-[rgb(var(--color-accent-solid))] px-4 text-sm font-semibold text-[rgb(var(--color-accent-solid-foreground))] transition-colors hover:bg-[rgb(var(--color-accent-solid-hover))]">
+                {t('page.createOkr')}
+              </button>
+            )}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+};
+
+export default OKRBoard;

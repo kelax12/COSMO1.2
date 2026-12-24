@@ -3,18 +3,14 @@ import { PageHeading } from '@/components/ui/typography';
 import { MobileHeader, ExtendedFab } from '@/components/mobile';
 import TouchTarget from '@/components/mobile/TouchTarget';
 import { Plus, CheckCircle2 } from 'lucide-react';
-import { OkrIcon } from '@/components/icons/cosmo-icons';
 import { getColorHex } from '@/lib/category-colors';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLocation } from 'react-router';
-import { useCreateEvent } from '@/modules/events';
 import { useOkrs, useCreateOkr, useUpdateOkr, useDeleteOkr, useRestoreOkrWithJournal, useUpdateKeyResult, KeyResult } from '@/modules/okrs';
 import { useKRCompletions, useLoadOkrJournal } from '@/modules/kr-completions';
 import { showUndoToast } from '@/lib/undo-toast';
 import { useCategories } from '@/modules/categories';
 import PageErrorState from '@/components/PageErrorState';
-import TaskModal from '@/components/TaskModal';
-import EventModal from '@/components/EventModal';
 import ColorSettingsModal from '@/components/ColorSettingsModal';
 import { toast } from '@/lib/toast';
 import PageTutorial from '@/components/tutorial/PageTutorial';
@@ -27,7 +23,9 @@ import OKRCard from './okr/OKRCard';
 import { OKRListSkeleton } from '@/components/skeletons';
 import { DeleteObjectiveConfirm, OKRModalSheet } from './okr/lazy-dialogs';
 import OKRFilterBar from './okr/OKRFilterBar';
-import { useOKRFilters } from './okr/useOKRFilters';
+import { okrView, useOKRFilters } from './okr/useOKRFilters';
+import OKREmptyState from './okr/OKREmptyState';
+import KeyResultModals from './okr/KeyResultModals';
 import { useT } from '@/i18n/useT';
 import { useDeadlineReview } from './okr/useDeadlineReview';
 import { useImportOkrEnAttente } from './okr/useImportOkrEnAttente';
@@ -36,6 +34,8 @@ import { formatDurationMinutes } from '@/lib/duration';
 
 // OKR d'entreprise dont je porte un KR : section chargée à la demande (cf. ProOKRBlock).
 const ProOKRBlock = lazyWithRetry(() => import('./okr/ProOKRBlock'), ['okr', 'org']);
+// Vue ordinateur : la liste et le détail. Le téléphone garde ses cartes (`OKRCard`).
+const OKRBoard = lazyWithRetry(() => import('./okr/OKRBoard'), ['okr']);
 // Deux modales qui ne s'ouvrent que sur un geste ou une échéance atteinte :
 // hors du chunk de la page (cliquet `check:bundle`).
 const OKRDeadlineReviewModal = lazyWithRetry(() => import('@/components/OKRDeadlineReviewModal'));
@@ -61,7 +61,6 @@ const OKRPage: React.FC = () => {
   const { data: allCompletions = [] } = useKRCompletions();
   const loadOkrJournal = useLoadOkrJournal();
   const updateKeyResultMutation = useUpdateKeyResult();
-  const createEventMutation = useCreateEvent();
   const { data: categories = [] } = useCategories();
   // Popup de gestion des catégories : créer, renommer, recolorer, supprimer
   // (le filtre n'est plus qu'un menu déroulant, `OKRFilterBar`).
@@ -72,6 +71,8 @@ const OKRPage: React.FC = () => {
   const [editingObjective, setEditingObjective] = useState<Objective | null>(null);
   const [showAddObjective, setShowAddObjective] = useState(false);
   const [deletingObjective, setDeletingObjective] = useState<string | null>(null);
+  // Objectif ouvert à droite, sur ordinateur (`null` = le premier de la liste).
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   // « OKR terminés » : cible de l'animation du popup d'échéance.
   const [showCompletedModal, setShowCompletedModal] = useState(false);
   const finishedButtonRef = useRef<HTMLButtonElement>(null);
@@ -126,7 +127,7 @@ const OKRPage: React.FC = () => {
       const edit = okrEdit(editingObjective, data, reopened ? { completed: false } : {});
       if (Object.keys(edit.updates).length > 0) await updateOkrMutation.mutateAsync(edit);
     } else {
-      await createOkrMutation.mutateAsync({
+      const created = await createOkrMutation.mutateAsync({
         title: data.title,
         description: data.description,
         category: data.category,
@@ -136,6 +137,7 @@ const OKRPage: React.FC = () => {
         startDate: data.startDate,
         endDate: data.endDate,
       });
+      setSelectedId(created.id);
     }
   };
 
@@ -182,12 +184,46 @@ const OKRPage: React.FC = () => {
 
   const completedCount = objectives.filter(o => o.completed).length;
 
+  const addKrAs = (openModal: (open: boolean) => void) => (kr: KeyResult, obj: Objective) => {
+    setSelectedKeyResultForModal({ kr, obj });
+    openModal(true);
+  };
+  const view = okrView({ isMobile, isPending: isLoadingOkrs, isError: isOkrsError, total: objectives.length, ...filters });
+
   // Les deux modales lazy se montent à leur PREMIÈRE ouverture, puis restent
   // montées : leur sortie animée (AnimatePresence) vit à l'intérieur.
   const [completedMounted, setCompletedMounted] = useState(false);
   if (showCompletedModal && !completedMounted) setCompletedMounted(true);
   const [reviewMounted, setReviewMounted] = useState(false);
   if (deadlineReview.okr && !reviewMounted) setReviewMounted(true);
+
+  const createButton = (
+    <motion.button
+      whileHover={{ scale: 1.05 }}
+      whileTap={{ scale: 0.95 }}
+      onClick={() => setShowAddObjective(true)}
+      data-tutorial-id="okr-create-button"
+      data-guide-id="perso-okr-new"
+      className="flex items-center justify-center gap-2 min-w-11 min-h-11 px-4 py-2 rounded-lg font-semibold text-sm text-[rgb(var(--color-accent-solid-foreground))] shadow-sm bg-[rgb(var(--color-accent-solid))] hover:bg-[rgb(var(--color-accent-solid-hover))] transition-all"
+      aria-label={t('page.createObjective')}
+    >
+      <Plus size={18} />
+      <span>{t('page.newObjective')}</span>
+    </motion.button>
+  );
+  const filterBar = (
+    <OKRFilterBar
+      query={filters.query}
+      onQuery={filters.setQuery}
+      categories={categories}
+      activeCategoryIds={filters.liveCategoryIds}
+      setActiveCategoryIds={filters.setActiveCategoryIds}
+      resolveColor={resolveColor}
+      onManageCategories={() => setShowCategoryManage(true)}
+      scope={filters.scope}
+      onScope={filters.setScope}
+    />
+  );
 
   return (
     <motion.div
@@ -244,50 +280,20 @@ const OKRPage: React.FC = () => {
         }
       />
 
-      <div className="hidden md:flex mb-8 items-start justify-between gap-3">
+      <div className="hidden md:flex mb-6 items-center justify-between gap-3">
         <div className="min-w-0">
           <PageHeading variant="standard" className="mb-2">
-            {t('page.title')}
+            {t('page.titleShort')}
           </PageHeading>
         </div>
-        {/* Bouton "OKR terminés" — cible de l'animation fly-to du popup deadline (pattern Calendrier de TasksPage). Desktop uniquement : équivalent mobile dans `MobileHeader.actions` ci-dessus. */}
-        {/* Cible de l'animation fly-to du popup d'échéance. Desktop seulement :
-            l'équivalent mobile vit dans `MobileHeader.actions`. */}
-        <button
-          ref={isMobile ? undefined : finishedButtonRef}
-          type="button"
-          onClick={() => setShowCompletedModal(true)}
-          className="shrink-0 min-h-11 text-sm font-medium text-[rgb(var(--color-accent))] hover:underline underline-offset-4"
-        >
-          {t('page.seeCompletedLink')}{completedCount > 0 ? ` (${completedCount})` : ''}
-        </button>
+        {!isMobile && createButton}
       </div>
-      <div className="okr-toolbar"><div className="hidden sm:flex justify-end mb-8 gap-3">
-        <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          onClick={() => setShowAddObjective(true)}
-          data-tutorial-id="okr-create-button"
-          data-guide-id="perso-okr-new"
-          className="flex items-center justify-center gap-2 min-w-11 min-h-11 px-4 py-2 rounded-lg font-semibold text-sm text-[rgb(var(--color-accent-solid-foreground))] shadow-sm bg-[rgb(var(--color-accent-solid))] hover:bg-[rgb(var(--color-accent-solid-hover))] transition-all"
-          aria-label={t('page.createObjective')}
-        >
-          <Plus size={18} />
-          <span>{t('page.newObjective')}</span>
-        </motion.button>
-      </div>
-
-      <OKRFilterBar
-        query={filters.query}
-        onQuery={filters.setQuery}
-        categories={categories}
-        activeCategoryIds={filters.liveCategoryIds}
-        setActiveCategoryIds={filters.setActiveCategoryIds}
-        resolveColor={resolveColor}
-        onManageCategories={() => setShowCategoryManage(true)}
-        scope={filters.scope}
-        onScope={filters.setScope}
-      /></div>
+      {isMobile ? (
+        <div className="okr-toolbar">
+          <div className="hidden sm:flex justify-end mb-8 gap-3">{createButton}</div>
+          {filterBar}
+        </div>
+      ) : filterBar}
 
       <ColorSettingsModal
         isOpen={showCategoryManage}
@@ -302,36 +308,31 @@ const OKRPage: React.FC = () => {
 
       {isLoadingOkrs && objectives.length === 0 && <OKRListSkeleton count={4} />}
 
-      {!isLoadingOkrs && filters.personalEmpty && (
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-          className="flex flex-col items-center justify-center py-20 px-6 text-center"
-        >
-          <div className="w-20 h-20 rounded-2xl bg-green-50 dark:bg-green-500/10 flex items-center justify-center mb-6 border border-green-100 dark:border-green-400/20">
-            <OkrIcon className="w-10 h-10 text-green-500 dark:text-green-400" strokeWidth={1.75} />
-          </div>
-          <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100 mb-2">
-            {filters.unfiltered
-              ? t('page.empty.allTitle')
-              : t('page.empty.filteredTitle')}
-          </h3>
-          <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mb-6">
-            {filters.unfiltered
-              ? t('page.empty.noneDescription')
-              : t('page.empty.filteredDescription')}
-          </p>
-          <button
-            onClick={() => setShowAddObjective(true)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-sm font-semibold transition-colors shadow-sm"
-          >
-            <Plus className="w-4 h-4" />
-            {t('page.createOkr')}
-          </button>
-        </motion.div>
+      {view.emptyState && (
+        <OKREmptyState unfiltered={filters.unfiltered} onCreate={() => setShowAddObjective(true)} />
       )}
 
+      {view.board ? (
+        <Suspense fallback={<OKRListSkeleton count={2} />}>
+          <OKRBoard
+            objectives={filters.visibleObjectives}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+            query={filters.needle}
+            unfiltered={filters.unfiltered}
+            showPro={filters.showPro}
+            completedCount={completedCount}
+            onOpenCompleted={() => setShowCompletedModal(true)}
+            onCreate={() => setShowAddObjective(true)}
+            completedRef={finishedButtonRef}
+            onEdit={handleEditObjective}
+            onDelete={setDeletingObjective}
+            onKrValue={updateKeyResult}
+            onAddToAgenda={addKrAs(setShowAddEventModal)}
+            onAddToTodo={addKrAs(setShowAddTaskModal)}
+          />
+        </Suspense>
+      ) : (<>
       <Suspense fallback={null}>
         <ProOKRBlock hidden={!filters.showPro} hasPersonal={filters.hasPersonal} query={filters.needle} />
       </Suspense>
@@ -356,6 +357,7 @@ const OKRPage: React.FC = () => {
             ))}
         </AnimatePresence>
       </div>
+      </>)}
 
       <OKRModalSheet
         isOpen={showAddObjective}
@@ -371,42 +373,13 @@ const OKRPage: React.FC = () => {
           deleteObjective={deleteObjective}
         />
 
-      <TaskModal
-        isOpen={showAddTaskModal}
-        onClose={() => setShowAddTaskModal(false)}
-        isCreating={true}
-        initialData={selectedKeyResultForModal ? {
-          name: selectedKeyResultForModal.kr.title,
-          estimatedTime: selectedKeyResultForModal.kr.estimatedTime,
-          category: selectedKeyResultForModal.obj.category,
-          krId: selectedKeyResultForModal.kr.id,
-          isFromOKR: true
-        } : undefined}
+      <KeyResultModals
+        selection={selectedKeyResultForModal}
+        showTask={showAddTaskModal}
+        onCloseTask={() => setShowAddTaskModal(false)}
+        showEvent={showAddEventModal}
+        onCloseEvent={() => setShowAddEventModal(false)}
       />
-
-      
-      {selectedKeyResultForModal && showAddEventModal &&
-        <EventModal
-          mode="add"
-          isOpen={showAddEventModal}
-          onClose={() => setShowAddEventModal(false)}
-            task={{
-              id: selectedKeyResultForModal.kr.id,
-              name: selectedKeyResultForModal.kr.title,
-              completed: selectedKeyResultForModal.kr.completed,
-              priority: 0,
-              category: selectedKeyResultForModal.obj.category,
-              estimatedTime: selectedKeyResultForModal.kr.estimatedTime,
-              deadline: selectedKeyResultForModal.obj.endDate,
-              bookmarked: false,
-              createdAt: '',
-            }}
-          onAddEvent={(event) => {
-            createEventMutation.mutate(event);
-            setShowAddEventModal(false);
-          }}
-        />
-      }
 
       {/* FAB Nouvel objectif — mobile only */}
       <ExtendedFab

@@ -16,12 +16,10 @@
     "personalSectionTitle": "Osobni OKR-ovi"
   },
   "page": {
-    "title": "OKR - ciljevi i ključni rezultati",
     "titleShort": "Ciljevi",
     "subtitle": "Postavljajte i pratite svoje ciljeve s mjerljivim rezultatima",
     "completedOkrs": "Dovršeni OKR-ovi",
     "seeCompleted": "Prikaži dovršene OKR-ove",
-    "seeCompletedLink": "Prikaži dovršene OKR-ove",
     "weeklyCheckin": "Tjedna provjera",
     "openWeeklyCheckin": "Otvori tjednu provjeru",
     "newObjective": "Novi cilj",
@@ -68,6 +66,30 @@
     "increase": "Povećaj {{title}}",
     "progressOf": "Napredak {{title}} od {{target}}",
     "objectiveActions": "Radnje cilja"
+  },
+  "board": {
+    "addToAgenda": "Dodaj u kalendar",
+    "addToTodo": "Dodaj na popis zadataka",
+    "overdue": "Rok je prošao",
+    "late_one": "{{count}} rezultat kasni",
+    "late_few": "{{count}} rezultata kasne",
+    "late_other": "{{count}} rezultata kasni",
+    "ahead": "Ispred plana, završava {{date}}",
+    "onTrack": "Po planu, završava {{date}}",
+    "elapsed": "uz {{percent}} proteklog vremena",
+    "daysLeft_one": "preostao je {{count}} dan",
+    "daysLeft_few": "preostala su {{count}} dana",
+    "daysLeft_other": "preostalo je {{count}} dana",
+    "lastDay": "zadnji dan",
+    "daysOver_one": "rok je prošao prije {{count}} dan",
+    "daysOver_few": "rok je prošao prije {{count}} dana",
+    "daysOver_other": "rok je prošao prije {{count}} dana",
+    "today": "Danas",
+    "planned": "Planirani tempo",
+    "withOrg": "S organizacijom {{org}}",
+    "yourShare": "Vaš dio: {{percent}}",
+    "noMatch": "Nijedan cilj ne odgovara",
+    "noMatchHint": "Promijenite pretragu ili filtre da biste pronašli svoje ciljeve."
   },
   "categories": {
     "manage": "Upravljaj kategorijama",

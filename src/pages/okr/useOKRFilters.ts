@@ -37,3 +37,18 @@ export function useOKRFilters(objectives: Objective[], categories: readonly { id
     showPro: scope !== 'perso',
   };
 }
+
+/** Ce que la page montre : liste et détail (ordinateur), état vide, ou les cartes. */
+export function okrView({ isMobile, isPending, isError, total, scope, personalEmpty }: {
+  isMobile: boolean;
+  isPending: boolean;
+  isError: boolean;
+  total: number;
+  scope: OKRScope | undefined;
+  personalEmpty: boolean;
+}): { board: boolean; emptyState: boolean } {
+  // Sans aucun objectif ni organisation, il n'y a rien à lister à gauche.
+  const nothingToList = total === 0 && (!scope || isPending || isError);
+  const board = !isMobile && !nothingToList && scope !== 'entreprise';
+  return { board, emptyState: !isPending && personalEmpty && !board };
+}

@@ -624,10 +624,9 @@ test('MESURE · CompletedOKRsModal (« OKR terminés »)', async ({ demoPage: pa
 
 test('MESURE · DeleteObjectiveConfirm (suppression d\'un objectif)', async ({ demoPage: page }) => {
   await navTo(page, /okr/i, /\/okr/);
-  await ouvrirAuClavier(
-    page,
-    page.getByRole('button', { name: /^supprimer l'objectif$/i }).filter({ visible: true }).first(),
-  );
+  await ouvrirAuClavier(page, page.getByRole('button', { name: /^actions de l'objectif$/i }).filter({ visible: true }).first());
+  // `press`, pas `ouvrirAuClavier` : le focus revient au bouton du menu, l'entrée a disparu.
+  await page.getByRole('menuitem', { name: /^supprimer l'objectif$/i }).press('Enter');
   // Confirmation destructive : `role="alertdialog"` (vu en CI le 2026-10-22, le cas
   // cherchait un `dialog` et expirait sur une surface pourtant ouverte).
   await mesurerSurface(

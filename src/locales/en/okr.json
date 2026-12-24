@@ -16,12 +16,10 @@
     "personalSectionTitle": "Personal OKRs"
   },
   "page": {
-    "title": "OKRs - Objectives & Key Results",
     "titleShort": "Objectives",
     "subtitle": "Set and track your objectives with measurable results",
     "completedOkrs": "Completed OKRs",
     "seeCompleted": "See the completed OKRs",
-    "seeCompletedLink": "See completed OKRs",
     "weeklyCheckin": "Weekly check-in",
     "openWeeklyCheckin": "Open the weekly check-in",
     "newObjective": "New objective",
@@ -66,6 +64,27 @@
     "increase": "Increase {{title}}",
     "progressOf": "{{title}} progress out of {{target}}",
     "objectiveActions": "Objective actions"
+  },
+  "board": {
+    "addToAgenda": "Add to calendar",
+    "addToTodo": "Add to to-do list",
+    "overdue": "Past due",
+    "late_one": "{{count}} result behind",
+    "late_other": "{{count}} results behind",
+    "ahead": "Ahead, ends {{date}}",
+    "onTrack": "On track, ends {{date}}",
+    "elapsed": "with {{percent}} of the time gone",
+    "daysLeft_one": "{{count}} day left",
+    "daysLeft_other": "{{count}} days left",
+    "lastDay": "last day",
+    "daysOver_one": "{{count}} day past due",
+    "daysOver_other": "{{count}} days past due",
+    "today": "Today",
+    "planned": "Planned pace",
+    "withOrg": "With {{org}}",
+    "yourShare": "Your part: {{percent}}",
+    "noMatch": "No matching objective",
+    "noMatchHint": "Change your search or filters to find your objectives."
   },
   "categories": {
     "manage": "Manage categories",

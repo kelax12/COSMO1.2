@@ -32,13 +32,14 @@ test('créer un OKR et faire progresser un résultat clé', async ({ page, makeA
   await expect(page.getByText(objective).filter({ visible: true }).first()).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText(keyResult).filter({ visible: true }).first()).toBeVisible();
 
-  // ── Faire progresser le résultat clé : deux crans ────────────────
-  const plus = page.getByRole('button', { name: `Augmenter ${keyResult}` }).filter({ visible: true }).first();
+  // ── Faire progresser le résultat clé : deux saisies ──────────────
   const progress = page.getByRole('spinbutton', { name: `Avancement de ${keyResult} sur 100` }).filter({ visible: true }).first();
   await expect(progress).toHaveValue('0');
-  await plus.click();
+  await progress.fill('1');
+  await progress.press('Enter');
   await expect(progress).toHaveValue('1');
-  await plus.click();
+  await progress.fill('2');
+  await progress.press('Enter');
   await expect(progress).toHaveValue('2');
 
   await expect.poll(async () => {

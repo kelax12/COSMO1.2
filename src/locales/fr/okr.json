@@ -16,12 +16,10 @@
     "personalSectionTitle": "OKR perso"
   },
   "page": {
-    "title": "OKR - Objectifs & Résultats Clés",
     "titleShort": "Objectifs",
     "subtitle": "Définissez et suivez vos objectifs avec des résultats mesurables",
     "completedOkrs": "OKR terminés",
     "seeCompleted": "Voir la liste des OKR terminés",
-    "seeCompletedLink": "Voir les OKR terminés",
     "weeklyCheckin": "Check-in hebdo",
     "openWeeklyCheckin": "Ouvrir le check-in hebdo",
     "newObjective": "Nouvel objectif",
@@ -68,6 +66,30 @@
     "increase": "Augmenter {{title}}",
     "progressOf": "Avancement de {{title}} sur {{target}}",
     "objectiveActions": "Actions de l'objectif"
+  },
+  "board": {
+    "addToAgenda": "Ajouter à l'agenda",
+    "addToTodo": "Ajouter à la to-do",
+    "overdue": "Échéance dépassée",
+    "late_one": "{{count}} résultat en retard",
+    "late_many": "{{count}} de résultats en retard",
+    "late_other": "{{count}} résultats en retard",
+    "ahead": "En avance, fin le {{date}}",
+    "onTrack": "Dans les temps, fin le {{date}}",
+    "elapsed": "pour {{percent}} du temps écoulé",
+    "daysLeft_one": "il reste {{count}} jour",
+    "daysLeft_many": "il reste {{count}} de jours",
+    "daysLeft_other": "il reste {{count}} jours",
+    "lastDay": "dernier jour",
+    "daysOver_one": "échéance dépassée de {{count}} jour",
+    "daysOver_many": "échéance dépassée de {{count}} de jours",
+    "daysOver_other": "échéance dépassée de {{count}} jours",
+    "today": "Aujourd'hui",
+    "planned": "Rythme prévu",
+    "withOrg": "Avec {{org}}",
+    "yourShare": "Votre part : {{percent}}",
+    "noMatch": "Aucun objectif ne correspond",
+    "noMatchHint": "Modifiez votre recherche ou vos filtres pour retrouver vos objectifs."
   },
   "categories": {
     "manage": "Gérer les catégories",

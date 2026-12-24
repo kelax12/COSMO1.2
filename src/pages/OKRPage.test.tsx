@@ -5,7 +5,7 @@
 // La vraie page, les vrais hooks React Query, le dépôt de démo
 // (`cosmo-okrs-v5`) : seule la session est simulée. Vérifie ce que voit la
 // personne : les objectifs et leurs résultats clés, l'état vide, l'avancement
-// d'un résultat clé (bouton, saisie, clôture à la cible), la création d'un
+// d'un résultat clé (saisie, clôture à la cible), la création d'un
 // objectif et sa suppression avec annulation.
 // ═══════════════════════════════════════════════════════════════════
 import { describe, it, expect, vi, beforeAll, beforeEach } from 'vitest';
@@ -35,7 +35,8 @@ const storedOkrs = () => JSON.parse(localStorage.getItem(OKRS_STORAGE_KEY) ?? '[
 const storedKr = (id: string) => storedOkrs().flatMap((o) => o.keyResults).find((k) => k.id === id);
 
 beforeAll(async () => {
-  await warmDemoCaches();
+  // Le panneau est chargé à la demande : compilé ici, il ne mange pas le délai des `findBy`.
+  await Promise.all([warmDemoCaches(), import('./okr/OKRBoard')]);
 });
 
 beforeEach(() => {
@@ -46,13 +47,21 @@ beforeEach(() => {
 });
 
 const KR_TITLE = 'Terminer 8 semaines sans tâche en retard';
+const OBJECTIVE = 'Améliorer ma productivité Q2 2026';
+
+/** La liste s'ouvre sur l'objectif le plus récent : choisir celui qui porte `KR_TITLE`. */
+async function openObjective(title = OBJECTIVE): Promise<void> {
+  const list = await screen.findByRole('navigation', { name: okr.t('page.titleShort') });
+  fireEvent.click(await within(list).findByRole('button', { name: new RegExp(`^${title}`) }));
+  await screen.findByRole('heading', { level: 2, name: title });
+}
 
 describe('OKRPage, rendu des données', () => {
   it('montre les objectifs en cours et leurs résultats clés', async () => {
     renderApp(<OKRPage />, { route: '/okr' });
+    await openObjective();
 
-    // Les cartes montrent leurs résultats clés dans deux mises en page (tableau et feuille
-    // mobile) : un texte peut donc figurer plusieurs fois, jamais zéro.
+    // Le titre figure dans la liste et dans le détail.
     expect((await screen.findAllByText('Améliorer ma productivité Q2 2026')).length).toBeGreaterThan(0);
     expect(screen.getAllByText(KR_TITLE).length).toBeGreaterThan(0);
     expect(screen.getAllByText('Compléter 90 tâches').length).toBeGreaterThan(0);
@@ -68,47 +77,81 @@ describe('OKRPage, rendu des données', () => {
 });
 
 describe('OKRPage, avancement d’un résultat clé', () => {
-  it('incrémente un résultat clé avec le bouton « + » et l’écrit dans le dépôt', async () => {
+  const field = async () =>
+    screen.findByRole('spinbutton', { name: okr.t('card.progressOf', { title: KR_TITLE, target: 8 }) }) as Promise<HTMLInputElement>;
+
+  it('n’écrit la saisie qu’en quittant le champ, et marque atteint à la cible', async () => {
     renderApp(<OKRPage />, { route: '/okr' });
-    await screen.findAllByText(KR_TITLE);
+    await openObjective();
+    const input = await field();
     const before = storedKr('kr-2')!.currentValue;
 
-    fireEvent.click(screen.getAllByRole('button', { name: okr.t('card.increase', { title: KR_TITLE }) })[0]);
+    fireEvent.change(input, { target: { value: '8' } });
+    expect(storedKr('kr-2')!.currentValue).toBe(before);
 
-    await waitFor(() => expect(storedKr('kr-2')!.currentValue).toBe(before + 1));
-    expect(storedKr('kr-2')!.completed).toBe(false);
-  });
-
-  it('décrémente sans jamais passer sous zéro', async () => {
-    renderApp(<OKRPage />, { route: '/okr' });
-    await screen.findAllByText(KR_TITLE);
-
-    const input = screen.getAllByRole('spinbutton', { name: okr.t('card.progressOf', { title: KR_TITLE, target: 8 }) })[0];
-    fireEvent.change(input, { target: { value: '0' } });
-    await waitFor(() => expect(storedKr('kr-2')!.currentValue).toBe(0));
-
-    fireEvent.click(screen.getAllByRole('button', { name: okr.t('card.decrease', { title: KR_TITLE }) })[0]);
-    await waitFor(() => expect(storedKr('kr-2')!.currentValue).toBe(0));
-  });
-
-  it('marque le résultat clé atteint dès que la saisie rejoint la cible', async () => {
-    renderApp(<OKRPage />, { route: '/okr' });
-    await screen.findAllByText(KR_TITLE);
-
-    fireEvent.change(
-      screen.getAllByRole('spinbutton', { name: okr.t('card.progressOf', { title: KR_TITLE, target: 8 }) })[0],
-      { target: { value: '8' } },
-    );
-
+    fireEvent.blur(input);
     await waitFor(() => expect(storedKr('kr-2')!.completed).toBe(true));
     expect(storedKr('kr-2')!.currentValue).toBe(8);
+  });
+
+  it('valide sur Entrée, abandonne sur Échap ou sur un champ vidé', async () => {
+    renderApp(<OKRPage />, { route: '/okr' });
+    await openObjective();
+    const input = await field();
+    const before = storedKr('kr-2')!.currentValue;
+
+    fireEvent.change(input, { target: { value: '1' } });
+    fireEvent.keyDown(input, { key: 'Escape' });
+    expect(input.value).toBe(String(before));
+
+    fireEvent.change(input, { target: { value: '' } });
+    fireEvent.blur(input);
+    expect(input.value).toBe(String(before));
+    expect(storedKr('kr-2')!.currentValue).toBe(before);
+
+    input.focus();
+    fireEvent.change(input, { target: { value: '2' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    await waitFor(() => expect(storedKr('kr-2')!.currentValue).toBe(2));
+  });
+
+  it('propose l’agenda et la to-do, rien d’autre', async () => {
+    renderApp(<OKRPage />, { route: '/okr' });
+    await openObjective();
+    await field();
+
+    fireEvent.keyDown(screen.getByRole('button', { name: okr.t('card.krActions', { title: KR_TITLE }) }), { key: 'Enter' });
+    const items = await screen.findAllByRole('menuitem');
+    expect(items.map((i) => i.textContent)).toEqual([okr.t('board.addToAgenda'), okr.t('board.addToTodo')]);
+  });
+});
+
+describe('OKRPage, liste et détail', () => {
+  it('ouvre à droite l’objectif choisi à gauche, lui seul', async () => {
+    renderApp(<OKRPage />, { route: '/okr' });
+
+    await openObjective();
+    expect(screen.getByText(KR_TITLE)).toBeTruthy();
+
+    await openObjective('Lancer mon projet');
+    expect(screen.getByText('Atteindre 20 premiers utilisateurs')).toBeTruthy();
+    expect(screen.queryByText(KR_TITLE)).toBeNull();
+  });
+
+  it('garde les cartes sur téléphone', async () => {
+    setViewport('mobile');
+    renderApp(<OKRPage />, { route: '/okr' });
+    await screen.findAllByText(KR_TITLE);
+
+    expect(screen.queryByRole('navigation', { name: okr.t('page.titleShort') })).toBeNull();
+    expect(screen.getAllByText('Compléter 90 tâches').length).toBeGreaterThan(0);
   });
 });
 
 describe('OKRPage, création et suppression', () => {
   it('ouvre le formulaire de création au clic sur « Nouvel objectif »', async () => {
     renderApp(<OKRPage />, { route: '/okr' });
-    await screen.findAllByText(KR_TITLE);
+    await openObjective();
 
     fireEvent.click(screen.getByRole('button', { name: okr.t('page.createObjective') }));
 
@@ -117,7 +160,7 @@ describe('OKRPage, création et suppression', () => {
 
   it('crée un objectif avec un résultat clé : le bouton reste grisé tant qu’il manque le titre ou un résultat clé', async () => {
     renderApp(<OKRPage />, { route: '/okr' });
-    await screen.findAllByText(KR_TITLE);
+    await openObjective();
     const avant = storedOkrs().length;
 
     fireEvent.click(screen.getByRole('button', { name: okr.t('page.createObjective') }));
@@ -143,19 +186,20 @@ describe('OKRPage, création et suppression', () => {
     expect(cree.keyResults.map((k) => k.title)).toEqual(['Courir 3 fois par semaine']);
     expect(cree.keyResults[0].targetValue).toBe(36);
     expect(cree.keyResults[0].currentValue).toBe(0);
-    // Le nouvel objectif apparaît dans la liste.
-    expect((await screen.findAllByText('Courir un semi-marathon')).length).toBeGreaterThan(0);
+    // Le nouvel objectif s'ouvre à droite.
+    expect(await screen.findByRole('heading', { level: 2, name: 'Courir un semi-marathon' })).toBeTruthy();
   });
 
   it('supprime un objectif après confirmation', async () => {
     renderApp(<OKRPage />, { route: '/okr' });
-    await screen.findAllByText('Améliorer ma productivité Q2 2026');
+    await openObjective();
 
-    fireEvent.click(screen.getAllByRole('button', { name: okr.t('card.deleteObjective') })[0]);
+    fireEvent.keyDown(await screen.findByRole('button', { name: okr.t('card.objectiveActions') }), { key: 'Enter' });
+    fireEvent.click(await screen.findByRole('menuitem', { name: okr.t('card.deleteObjective') }));
 
     const confirm = await screen.findByRole('alertdialog');
     fireEvent.click(within(confirm).getAllByRole('button').find((b) => /supprimer/i.test(b.textContent ?? ''))!);
 
-    await waitFor(() => expect(storedOkrs().length).toBeLessThan(4));
+    await waitFor(() => expect(storedOkrs().some((o) => o.title === OBJECTIVE)).toBe(false));
   });
 });
