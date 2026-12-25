@@ -43,8 +43,8 @@
       "complexity": [28]
     },
     "src/components/Layout.tsx": {
-      "complexity": [22],
-      "max-lines-per-function": [272]
+      "complexity": [21],
+      "max-lines-per-function": [258]
     },
     "src/components/OKRDeadlineReviewModal.tsx": {
       "max-lines-per-function": [229]
@@ -64,9 +64,6 @@
     },
     "src/components/TextType.tsx": {
       "complexity": [23]
-    },
-    "src/components/TodayHabits.tsx": {
-      "max-lines-per-function": [212]
     },
     "src/components/TodayTasks.tsx": {
       "max-lines-per-function": [202]
@@ -304,17 +301,17 @@
     },
     "src/pages/AgendaPage.tsx": {
       "complexity": [21],
-      "max-lines-per-function": [385]
+      "max-lines-per-function": [379]
     },
     "src/pages/DashboardPage.tsx": {
-      "max-lines-per-function": [286]
+      "max-lines-per-function": [261]
     },
     "src/pages/GuidePage.tsx": {
       "max-lines-per-function": [474]
     },
     "src/pages/HabitsPage.tsx": {
       "complexity": [23],
-      "max-lines-per-function": [243]
+      "max-lines-per-function": [230]
     },
     "src/pages/LandingPage.tsx": {
       "complexity": [29],
@@ -322,18 +319,18 @@
     },
     "src/pages/OKRPage.tsx": {
       "complexity": [22],
-      "max-lines-per-function": [298]
+      "max-lines-per-function": [286]
     },
     "src/pages/StatisticsPage.tsx": {
-      "complexity": [22],
-      "max-lines-per-function": [403]
+      "complexity": [21],
+      "max-lines-per-function": [395]
     },
     "src/pages/TasksPage.tsx": {
       "complexity": [25],
-      "max-lines-per-function": [409]
+      "max-lines-per-function": [406]
     },
     "src/pages/agenda/AgendaCalendarSection.tsx": {
-      "max-lines-per-function": [312]
+      "max-lines-per-function": [236]
     },
     "src/pages/okr/CategoryFilterBar.tsx": {
       "max-lines-per-function": [314]
@@ -347,9 +344,6 @@
     },
     "src/pages/statistics/HabitHeatmap.tsx": {
       "max-lines-per-function": [225]
-    },
-    "src/pages/tasks/MobileTaskSearch.tsx": {
-      "max-lines-per-function": [247]
     },
     "src/pages/tasks/TaskListsBar.tsx": {
       "max-lines-per-function": [340]

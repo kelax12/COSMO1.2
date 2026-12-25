@@ -22,6 +22,17 @@ import { useMountedAfterFirstOpen } from '@/lib/hooks/use-mounted-after-first-op
 const PremiumGateModalLazy = lazyWithRetry(() => import('@/components/PremiumGateModal'));
 const HabitHeatmapLazy = lazyWithRetry(() => import('./HabitHeatmap'));
 
+const StatisticsFamiliesLazy = lazyWithRetry(() => import('./StatisticsFamilies'));
+
+/** Les cinq familles, sous la tête de page : le chunk part dès le rendu, en parallèle des données. */
+export function StatisticsFamilies(props: React.ComponentProps<typeof StatisticsFamiliesLazy>) {
+  return (
+    <Suspense fallback={<div className="min-h-[60vh]" aria-hidden="true" />}>
+      <StatisticsFamiliesLazy {...props} />
+    </Suspense>
+  );
+}
+
 export function PremiumGateModal(props: React.ComponentProps<typeof PremiumGateModalLazy>) {
   const mounted = useMountedAfterFirstOpen(props.isOpen);
   if (!mounted) return null;

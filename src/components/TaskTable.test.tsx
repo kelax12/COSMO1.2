@@ -244,7 +244,8 @@ describe('TaskTable · ÉCHÉANCE (vague 13)', () => {
     renderApp(<ControlledTable />);
     await waitFor(() => expect(rowNames()).toHaveLength(5));
     expect(screen.getByText(tasksT.tp('table.overdueCount', 1))).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Tout replanifier' })).toBeTruthy();
+    // Deux fois : le bandeau (ordinateur) et la section « En retard » (téléphone), l'un des deux masqué en CSS.
+    expect(screen.getAllByRole('button', { name: 'Tout replanifier' })).toHaveLength(2);
   });
 
   it('ÉCHÉANCE · fuseau manuel : le jour affiché et le retard suivent le fuseau choisi, pas la machine', async () => {

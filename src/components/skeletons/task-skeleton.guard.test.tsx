@@ -34,12 +34,13 @@ describe('squelette de tâche — même forme que la ligne', () => {
     // Les mêmes valeurs doivent exister dans `TaskCard`, sinon l'une des deux
     // a bougé sans l'autre.
     const card = source('src/components/task-table/TaskCard.tsx');
-    expect(card).toContain('px-3 py-2.5');
-    expect(card).toContain("minHeight: '60px'");
+    expect(card).toContain('gap-0.5 py-2"');
+    expect(card).toContain('relative -mx-gutter');
+    expect(card).toContain("minHeight: '62px'");
 
-    expect(classes).toContain('px-3');
-    expect(classes).toContain('py-2.5');
-    expect(classes).toContain('min-h-[60px]');
+    expect(classes).toContain('-mx-gutter');
+    expect(classes).toContain('py-2');
+    expect(classes).toContain('min-h-[62px]');
   });
 
   it('sépare par un filet, comme la liste', () => {

@@ -23,7 +23,7 @@ import { useDelayed } from '@/lib/hooks/use-delayed';
  */
 export function TaskCardSkeleton() {
   return (
-    <div className="flex items-center gap-3 px-3 py-2.5 min-h-[60px] border-b border-[rgb(var(--color-border))] md:min-h-0 md:p-3 md:rounded-xl md:border md:bg-[rgb(var(--color-surface))]">
+    <div className="flex items-center gap-3 -mx-gutter px-gutter py-2 min-h-[62px] border-b border-[rgb(var(--color-border-muted))] md:mx-0 md:min-h-0 md:p-3 md:rounded-xl md:border md:border-[rgb(var(--color-border))] md:bg-[rgb(var(--color-surface))]">
       {/* La barre de catégorie de 4 px qui vivait ici n'existe plus dans la
           ligne : `TaskCard` commence par sa case à cocher. Le squelette avait
           donc DÉRIVÉ une seconde fois, exactement comme l'avertit l'en-tête de

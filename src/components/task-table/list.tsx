@@ -129,7 +129,8 @@ export const VirtualizedTaskList: React.FC<VirtualizedTaskListProps> = (props) =
       );
   };
 
-  const virtualized = rows.length >= VIRTUALIZE_THRESHOLD;
+  // Le seuil compte des tâches : les titres de section ne le rapprochent pas.
+  const virtualized = rows.filter((row) => row.kind !== 'section').length >= VIRTUALIZE_THRESHOLD;
   const { items, measureElement, padTop, padBottom } = useScrollVirtualizer({
     ref: listRef,
     count: virtualized ? rows.length : 0,

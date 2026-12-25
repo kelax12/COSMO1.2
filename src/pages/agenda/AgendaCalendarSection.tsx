@@ -17,6 +17,7 @@ import classicTheme from '@fullcalendar/react/themes/classic';
 import '@fullcalendar/react/skeleton.css';
 import '@fullcalendar/react/themes/classic/theme.css';
 import '@fullcalendar/react/themes/classic/palette.css';
+import './mobile-calendar.css';
 import { motion, useAnimationControls, useReducedMotion } from 'framer-motion';
 import MemberAvatar from '@/components/organization/MemberAvatar';
 import { getIntlTag, formatTime } from '@/i18n/format';
@@ -27,7 +28,7 @@ import { getInitialScrollTime, shiftEventsForDisplay, type FullCalendarEvent } f
 import { dayCellNameFromContent } from '@/lib/fullcalendar-a11y';
 import { COSMO_CALENDAR_SKIN, cosmoEventClass } from '@/lib/fullcalendar-theme';
 import { useTimezonePref, displayNow } from '@/lib/timezone';
-import { type MobileView, mobileCalendarStyles, MobileDayStrip, WeekdayLetters } from './MobileAgenda';
+import { type MobileView, MobileDayStrip, WeekdayLetters } from './MobileAgenda';
 import EventMarks from './EventMarks';
 import MobileEventBlock from './MobileEventBlock';
 import type { MobileZoomOrder } from './useAgendaMobileView';
@@ -275,7 +276,6 @@ const AgendaCalendarSection = ({
             eventContent={(info) => <MobileEventBlock info={info} badge={info.event.extendedProps.needsReview ? renderReviewBadge?.(info.event.id) : null} />}
             eventClass={(arg) => cosmoEventClass('rounded-[12px] border-0 cursor-pointer cosmo-event-tinted', arg, conflictIds.has(arg.event.id))}
           />
-          <style>{mobileCalendarStyles}</style>
         </motion.div>
       )}
 
