@@ -3,11 +3,12 @@
 // Même schéma que `TaskStateFields` : enregistrée à CHAQUE choix, hors du
 // formulaire de la fiche. Réservée au propriétaire : un collaborateur
 // éditeur ne la change pas (trigger `visibility_owner_only`), il ne la voit
-// donc pas. `null` = « Comme la catégorie ».
+// donc pas. `null` = « Comme la catégorie ». Masquée avec la page Profil.
 import { useT } from '@/i18n/useT';
 import { normalizeApiError } from '@/lib/normalizeApiError';
 import { toast } from '@/lib/toast';
 import { useIsDemo } from '@/lib/app-mode.store';
+import { PROFILE_ENABLED } from '@/lib/profile-flag';
 import VisibilitySelect from '@/components/profile/VisibilitySelect';
 import { useAuth } from '@/modules/auth/AuthContext';
 import { useSetItemVisibility } from '@/modules/profile';
@@ -25,7 +26,7 @@ const TaskVisibilityField = ({ taskId, card = false }: { taskId: string; card?: 
   const isDemo = useIsDemo();
   const task = useKnownTask(taskId);
   const setVisibility = useSetItemVisibility();
-  if (!task) return null;
+  if (!PROFILE_ENABLED || !task) return null;
   // Démo : une tâche reçue porte `sharedBy` ; production : le propriétaire est `userId`.
   const isOwner = isDemo ? !task.sharedBy : task.userId === user?.id;
   if (!isOwner) return null;
