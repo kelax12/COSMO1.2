@@ -18,6 +18,9 @@ export const okrTutorialStepsMobile: TutorialStep[] = [
   {
     titleKey: 'okrMobile.step3Title',
     descriptionKey: 'okrMobile.step3Desc',
+    target: '[data-tutorial-id="create-tab"]',
+    cardPlacement: 'top',
+    action: 'pulse',
   },
   {
     titleKey: 'okrMobile.step4Title',

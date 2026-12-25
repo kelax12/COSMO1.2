@@ -6,7 +6,7 @@
 // task-filtering.ts).
 // ═══════════════════════════════════════════════════════════════════
 import React, { useRef, useState } from "react";
-import { useWindowVirtualizer } from "@tanstack/react-virtual";
+import { useScrollVirtualizer } from "@/lib/hooks/use-scroll-virtualizer";
 import { motion, AnimatePresence } from "framer-motion";
 import { Bookmark, Calendar, MoreHorizontal, UserPlus, Copy, Trash2, Pencil, ListPlus, ListChecks, Hourglass } from "lucide-react";
 import {
@@ -27,6 +27,8 @@ import { addDaysToKey, getTimezonePref, todayKeyInTz } from "@/lib/timezone";
 import { Friend } from "@/modules/friends";
 import { TaskCard } from "./TaskCard";
 import { TeamTaskCardLite } from "./TeamTaskCardLite";
+import { MobileSectionHeader } from "./MobileSectionHeader";
+import type { SectionRow } from "./mobile-sections";
 import { isTaskOverdue, formatDeadlineSmart } from "./helpers";
 import { useRowOpen } from '@/hooks/use-row-open';
 import { useT } from '@/i18n/useT';
@@ -50,10 +52,12 @@ export { formatDate, formatDeadlineSmart, formatDuration } from "./helpers";
 // pour ne monter que les cards visibles + un overscan de 5.
 // ═══════════════════════════════════════════════════════════════════
 const VIRTUALIZE_THRESHOLD = 50;
-const ESTIMATED_CARD_HEIGHT = 76; // mesuré : ~68px card + 8px mb-2
+const ESTIMATED_CARD_HEIGHT = 62;
 
 interface VirtualizedTaskListProps {
-  rows: UnifiedTaskRow[];
+  rows: (UnifiedTaskRow | SectionRow)[];
+  /** « Tout replanifier », porté par la section « En retard ». */
+  onSnoozeAll?: (deadline: string) => void;
   addToListMode: boolean;
   /**
    * Ce que la case de gauche fait vraiment : ranger dans une LISTE, ou
@@ -82,6 +86,10 @@ export const VirtualizedTaskList: React.FC<VirtualizedTaskListProps> = (props) =
   const { rows } = props;
   const listRef = useRef<HTMLDivElement>(null);
 
+  // Une ligne rangée sous son jour n'a pas à le redire ; « Plus tard » si.
+  const sectioned = rows[0]?.kind === 'section';
+  const firstTaskId = rows.find((row) => row.kind === 'perso')?.id;
+
   const cardProps = (task: Task) => ({
     task,
     addToListMode: props.addToListMode,
@@ -101,32 +109,37 @@ export const VirtualizedTaskList: React.FC<VirtualizedTaskListProps> = (props) =
     friends: props.friends,
   });
 
-  const renderRow = (row: UnifiedTaskRow, index: number, refProp?: React.Ref<HTMLDivElement>) =>
-    row.kind === 'perso'
-      ? <TaskCard key={row.id} ref={refProp} {...cardProps(row.task)} isFirst={index === 0} />
+  const renderRow = (row: UnifiedTaskRow | SectionRow, index: number, refProp?: React.Ref<HTMLDivElement>) => {
+    if (row.kind === 'section') {
+      return <MobileSectionHeader key={row.id} ref={refProp} row={row} onSnoozeAll={props.onSnoozeAll} />;
+    }
+    const layout = { sectioned, separated: index > 0 && rows[index - 1].kind !== 'section' };
+    return row.kind === 'perso'
+      ? <TaskCard key={row.id} ref={refProp} {...cardProps(row.task)} {...layout} isFirst={row.id === firstTaskId} />
       : (
         <TeamTaskCardLite
           key={row.id}
           ref={refProp}
+          {...layout}
           task={row.task}
           project={row.project}
           onToggleComplete={props.onToggleTeamComplete}
           onEdit={props.onEditTeamTask}
         />
       );
+  };
 
-  // useWindowVirtualizer : le scroll est sur la fenêtre (les pages COSMO
-  // scrollent au niveau document, pas dans un container fixe). Offset retire
-  // la position absolue de la liste relative au top de la page.
-  const virtualizer = useWindowVirtualizer({
-    count: rows.length,
+  const virtualized = rows.length >= VIRTUALIZE_THRESHOLD;
+  const { items, measureElement, padTop, padBottom } = useScrollVirtualizer({
+    ref: listRef,
+    count: virtualized ? rows.length : 0,
     estimateSize: () => ESTIMATED_CARD_HEIGHT,
-    overscan: 5,
-    scrollMargin: listRef.current?.offsetTop ?? 0,
+    getItemKey: (index) => rows[index]?.id ?? index,
+    overscan: 8,
   });
 
   // En dessous du seuil, garder AnimatePresence pour les anims
-  if (rows.length < VIRTUALIZE_THRESHOLD) {
+  if (!virtualized) {
     return (
       <AnimatePresence mode="popLayout">
         {rows.map((row, index) => renderRow(row, index))}
@@ -136,35 +149,13 @@ export const VirtualizedTaskList: React.FC<VirtualizedTaskListProps> = (props) =
 
   // Au-delà : virtualisation (pas d'AnimatePresence — incompatible avec le
   // mounting/unmounting agressif du virtualizer)
-  const items = virtualizer.getVirtualItems();
   return (
-    <div
-      ref={listRef}
-      style={{
-        height: `${virtualizer.getTotalSize()}px`,
-        width: '100%',
-        position: 'relative',
-      }}
-    >
-      {items.map(virtualItem => {
-        const row = rows[virtualItem.index];
-        return (
-          <div
-            key={row.id}
-            data-index={virtualItem.index}
-            ref={virtualizer.measureElement}
-            style={{
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              width: '100%',
-              transform: `translateY(${virtualItem.start - (listRef.current?.offsetTop ?? 0)}px)`,
-            }}
-          >
-            {renderRow(row, virtualItem.index)}
-          </div>
-        );
-      })}
+    <div ref={listRef} style={{ paddingTop: padTop, paddingBottom: padBottom }}>
+      {items.map((virtualItem) => (
+        <div key={virtualItem.key} data-index={virtualItem.index} ref={measureElement}>
+          {renderRow(rows[virtualItem.index], virtualItem.index)}
+        </div>
+      ))}
     </div>
   );
 };

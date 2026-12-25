@@ -25,14 +25,18 @@ test('démo : créer une tâche l\'ajoute à la liste', async ({ demoPage: page 
   await navTo(page, /to ?do|tâches|tasks/i, /\/tasks/);
   await expect(page.getByRole('heading').first()).toBeVisible({ timeout: 10_000 });
 
-  // Bouton de création : « Créer une nouvelle tâche » (header desktop,
-  // `hidden md:flex`) ou « Créer une tâche » (FAB mobile monté par Layout).
-  // Les deux coexistent dans le DOM → filter({ visible: true }).
-  const createBtn = page
-    .getByRole('button', { name: /^créer une (nouvelle )?tâche$/i })
-    .filter({ visible: true })
-    .first();
-  await createBtn.click({ timeout: 10_000 });
+  // Bureau : le bouton de l'en-tête. Téléphone : l'onglet « Créer », puis « Tâche ».
+  const surTelephone = (page.viewportSize()?.width ?? 1280) < 768;
+  if (surTelephone) {
+    await page.locator('[data-tutorial-id="create-tab"]').click({ timeout: 10_000 });
+    await page.locator('[data-mobile-create-sheet]').getByRole('button', { name: /^tâche$/i }).click({ timeout: 10_000 });
+  } else {
+    await page
+      .getByRole('button', { name: /^créer une (nouvelle )?tâche$/i })
+      .filter({ visible: true })
+      .first()
+      .click({ timeout: 10_000 });
+  }
 
   const dialog = page.getByRole('dialog', { name: /créer une nouvelle tâche/i });
   await expect(dialog).toBeVisible({ timeout: 5_000 });
@@ -73,13 +77,12 @@ test('démo : créer une tâche l\'ajoute à la liste', async ({ demoPage: page 
 
   // La tâche est bien persistée : on la retrouve par la recherche.
   // Bureau : le champ est dans la barre de filtres. Téléphone : il n'existe
-  // qu'une fois la recherche ouverte (« Ouvrir la recherche », ancrée en bas),
+  // qu'une fois la recherche ouverte (la loupe de l'en-tête, « Ouvrir la recherche »),
   // et Entrée la referme pour rendre la liste filtrée.
   // ⚠️ Le chemin se décide par la LARGEUR, le critère même de `useIsMobile`
   // (< 768 px), jamais par un `isVisible()` : celui-ci répond sans attendre,
   // et sous WebKit la fenêtre de création est encore en train de se refermer
   // à cet instant — le test concluait « bureau » et ne cliquait jamais.
-  const surTelephone = (page.viewportSize()?.width ?? 1280) < 768;
   if (surTelephone) {
     await page.getByRole('button', { name: /^ouvrir la recherche/i }).filter({ visible: true }).first().click({ timeout: 15_000 });
   }

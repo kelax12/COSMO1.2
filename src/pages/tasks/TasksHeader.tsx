@@ -1,21 +1,19 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { CalendarDays } from 'lucide-react';
+import { CalendarDays, Search } from 'lucide-react';
 import { PageHeading } from '@/components/ui/typography';
-import { MobileHeader } from '@/components/mobile';
+import { MobileHeader, TouchTarget } from '@/components/mobile';
 import MobileDisplaySheet from './MobileDisplaySheet';
+import MobileSortButton from './MobileSortButton';
+import { openTaskSearch } from './search-open.store';
 import ColorSettingsModal from '@/components/ColorSettingsModal';
 import { useT } from '@/i18n/useT';
-import { OVERDUE_FOCUS_EVENT } from '@/lib/hooks/use-overdue-focus';
 import ViewModeToggle from '@/components/task-board/ViewModeToggle';
 
 interface TasksHeaderProps {
   showDeadlineCalendar: boolean;
   onToggleCalendar: () => void;
-  /** Nombre de tâches non terminées dans la vue courante. */
-  openCount: number;
-  /** Combien de ces tâches sont en retard. */
-  overdueCount: number;
+  sort: React.ComponentProps<typeof MobileSortButton>;
 }
 
 /**
@@ -36,75 +34,32 @@ interface TasksHeaderProps {
 const TasksHeader: React.FC<TasksHeaderProps> = ({
   showDeadlineCalendar,
   onToggleCalendar,
-  openCount,
-  overdueCount,
+  sort,
 }) => {
-  const { t, tp } = useT('tasks');
+  const { t } = useT('tasks');
   // Reglages de couleurs des categories. L'engrenage vivait dans le coin de la
   // carte « Taches en cours », masquee sur mobile : sans
   // ce report, la seule porte vers ces reglages disparaissait avec elle.
   const [showColorSettings, setShowColorSettings] = useState(false);
 
-  // Maquette 04 — « En-tête large qui se rétracte » : au repos le titre porte
-  // ce qu'il y a à faire, au premier défilement il ne reste que « Tâches ».
-  // Deux phrases complètes séparées par un point médian, jamais une phrase
-  // recousue à partir de fragments : « en retard » n'existe pas seul.
-  //
-  // ── Maquette 122 : un nombre nu ne mène nulle part ───────────────────
-  //
-  // Relevé sur les captures : la barre d'onglets affiche « 2 »
-  // et « 1 », l'en-tête entreprise « 3 », la boîte de réception « 5 » ici et
-  // « 8 » sur l'accueil, et ce sous-titre dit « 1 en retard ». Tous ces
-  // compteurs portent déjà un libellé accessible complet — vérifié un par un
-  // : `MobileTabBar`, `TasksInboxMenu` (`inbox.withCount`, badge
-  // `aria-hidden`) et `OrgNotificationsBell` (`notifications.bellUnread`).
-  // La moitié accessibilité de la maquette était donc DÉJÀ faite.
-  //
-  // Ce qui manquait est l'autre moitié : « 1 en retard » obligeait à chercher
-  // soi-même ce qu'il désignait. Il devient TAPABLE et applique le filtre
-  // rapide « Retard », qui existait déjà dans `TaskQuickFilters`.
-  //
-  // ⚠️ L'état de ce filtre vit dans `TaskTable`, deux niveaux plus bas. On
-  // passe donc par un évènement, comme `open-task-create` ou `open-quick-add`
-  // le font déjà dans ce dépôt, plutôt que de remonter l'état jusqu'ici pour
-  // un seul appui.
-  const focusOverdue = () => {
-    window.dispatchEvent(new CustomEvent(OVERDUE_FOCUS_EVENT));
-  };
-
-  const mobileSummary = (
-    <>
-      <span>{tp('header.openCount', openCount)}</span>
-      {overdueCount > 0 && (
-        <>
-          <span aria-hidden="true"> · </span>
-          <button
-            type="button"
-            onClick={focusOverdue}
-            className="text-[rgb(var(--color-danger-text))] font-medium underline-offset-2 hover:underline focus-visible:outline-none focus-visible:underline"
-            aria-label={`${tp('header.overdueCount', overdueCount)}, ${tp('header.overdueFilter', overdueCount)}`}
-          >
-            {tp('header.overdueCount', overdueCount)}
-          </button>
-        </>
-      )}
-    </>
-  );
 
   return (
     <>
       {/* ── Mobile ── */}
       <MobileHeader
         title={t('header.title')}
-        subtitle={mobileSummary}
         actions={
           <>
-            {/* Loupe retirée du header mobile : redondante avec la barre de
-                recherche visible juste en dessous. La recherche globale reste
-                accessible via la palette (Cmd/Ctrl+K) et l'onglet « Plus ». */}
-            {/* Maquette 140 : vue tableau, couleurs et mini-calendrier
-                règlent tous trois la façon dont la liste se montre. Ils
-                quittent l'en-tête (quatre icônes) pour la feuille « Affichage ». */}
+            <TouchTarget
+              aria-label={t('search.open')}
+              aria-haspopup="dialog"
+              onClick={openTaskSearch}
+              data-tutorial-id="tasks-search"
+              className="text-[rgb(var(--color-text-primary))]"
+            >
+              <Search size={22} aria-hidden="true" />
+            </TouchTarget>
+            <MobileSortButton {...sort} />
             <MobileDisplaySheet
               showDeadlineCalendar={showDeadlineCalendar}
               onToggleCalendar={onToggleCalendar}

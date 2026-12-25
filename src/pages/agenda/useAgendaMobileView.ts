@@ -22,6 +22,7 @@
 // Extrait (C-09). `dateClick` + animation de bascule : .
 // ═══════════════════════════════════════════════════════════════════
 import { useRef, useState } from 'react';
+import { addWeeks, isSameMonth } from 'date-fns';
 import type { CalendarRef } from '@fullcalendar/react';
 import type { DateSelectInfo, DatesSetInfo } from '@fullcalendar/react';
 import type { DateClickInfo } from '@fullcalendar/react';
@@ -71,8 +72,13 @@ export function useAgendaMobileView({ onDateSelect, applyVisibleRange }: Params)
   };
 
   const handleMobileSetView = (view: MobileView) => {
+    // Le mois affiché commence le 1er : en le quittant, on arrive sur aujourd'hui s'il y est.
+    const today = new Date();
+    const landing = viewModeRef.current === 'dayGridMonth' && isSameMonth(mobileSelectedDate, today) ? today : mobileSelectedDate;
     applyViewMode(view);
-    mobileCalendarRef.current?.getApi().changeView(view);
+    // La clé remonte le calendrier sur `initialDate` : l'état doit déjà porter la date d'arrivée.
+    setMobileSelectedDate(landing);
+    mobileCalendarRef.current?.getApi().changeView(view, landing);
     setMobileCalendarKey((prev) => prev + 1);
   };
 
@@ -125,8 +131,15 @@ export function useAgendaMobileView({ onDateSelect, applyVisibleRange }: Params)
     onDateSelect(selectInfo);
   };
 
-  const handleMobileMonthPrev = () => { mobileCalendarRef.current?.getApi().prev(); };
-  const handleMobileMonthNext = () => { mobileCalendarRef.current?.getApi().next(); };
+  /** Période d'à côté : un mois en vue Mois, une semaine sinon (comme un balayage du bandeau). */
+  const handleMobileStep = (direction: 1 | -1) => {
+    if (viewModeRef.current !== 'dayGridMonth') {
+      handleMobileSelectDate(addWeeks(mobileSelectedDate, direction));
+      return;
+    }
+    const api = mobileCalendarRef.current?.getApi();
+    if (direction === 1) api?.next(); else api?.prev();
+  };
 
   const handleMobileDatesSet = (info: DatesSetInfo) => {
     setMobileSelectedDate(info.view.currentStart);
@@ -144,8 +157,7 @@ export function useAgendaMobileView({ onDateSelect, applyVisibleRange }: Params)
     handleMobileSelectDate,
     handleMobileDateClick,
     handleMobileDateSelect,
-    handleMobileMonthPrev,
-    handleMobileMonthNext,
+    handleMobileStep,
     handleMobileDatesSet,
   };
 }

@@ -5,7 +5,7 @@ import { BulkAddToListModal, TaskToEventModal } from './task-table/lazy-dialogs'
 import { useBilling } from '@/modules/billing/billing.context';
 import TaskModal from './TaskModal';
 import AddToListModal from './AddToListModal';
-import { VirtualizedTaskList } from './task-table/list';
+import MobileTaskView from './task-table/MobileTaskView';
 import { useUnifiedTaskRows } from './task-table/useUnifiedTaskRows';
 import { useTeamTasksInList } from './task-table/useTeamTasksInList';
 import TaskTableDesktop from './task-table/TaskTableDesktop';
@@ -16,11 +16,9 @@ import { useTaskDeletion } from './task-table/useTaskDeletion';
 import TaskQuickFilters from './task-table/TaskQuickFilters';
 import { useQuickFilter } from './task-table/quick-filter.store';
 import OverdueBanner from './task-table/OverdueBanner';
-import SwipeHintBanner from './task-table/SwipeHintBanner';
 import TaskBulkActionsBar from './task-table/TaskBulkActionsBar';
 import { ArchiveFeedMore, ArchiveCaption } from './task-table/ArchiveLoadMore';
-import { useArchiveView, endOfListVisible, type ArchiveFeed } from './task-table/useArchiveView';
-import { SeeCompletedButton } from './task-table/SeeCompletedButton';
+import { useArchiveView, type ArchiveFeed } from './task-table/useArchiveView';
 import TeamTaskModal from './organization/TeamTaskModal';
 import { useBottomSheet } from '@/hooks/use-bottom-sheet';
 
@@ -40,7 +38,6 @@ import {
 } from '@/modules/tasks';
 
 import { usePriorityRange } from '@/modules/ui-states';
-import { getSnoozeOptions } from '@/modules/tasks/snooze';
 import { isTaskOverdue } from './task-table/helpers';
 import { useLists, useAddTaskToList, useRemoveTaskFromList } from '@/modules/lists';
 import { useCategories } from '@/modules/categories';
@@ -252,36 +249,9 @@ function useTaskRowActions({ tasks, toggleCompleteMutation, toggleBookmarkMutati
 }
 
 /**
- * Maquette 50 : « La fin de la liste se dit ». Sans marqueur, on ne sait
- * jamais si l'on a tout vu ou si le chargement continue (liste virtualisée
- * au-delà de 50 items). Une ligne suffit, et elle porte le seul ailleurs qui
- * existe : les tâches terminées.
- */
-function EndOfList({ count, showCompleted, onShowCompleted, completedQuery, hiddenCompletedCount }: {
-  count: number;
-  showCompleted: boolean;
-  onShowCompleted?: () => void;
-  completedQuery?: TaskQuery | null;
-  hiddenCompletedCount: number;
-}) {
-  const { tp } = useT('tasks');
-  return (
-    <div className="pt-4 pb-2 text-center">
-      <p className="text-caption text-[rgb(var(--color-text-muted))]">
-        {showCompleted
-          ? tp('table.endOfListCompleted', count)
-          : tp('table.endOfList', count)}
-      </p>
-      {onShowCompleted && <SeeCompletedButton query={completedQuery} fallbackCount={hiddenCompletedCount} onShow={onShowCompleted} />}
-    </div>
-  );
-}
-
-/**
  * Bandeau « En retard » (#9) : visible dès qu'une tâche a dépassé sa deadline,
- * replanification groupée en un clic. Desktop uniquement : sur mobile, chaque
- * tâche en retard porte déjà sa propre solution de report
- * (`OverdueQuickActions` sur la carte), le bandeau global disparaît.
+ * replanification groupée en un clic. Desktop uniquement : sur mobile, c'est
+ * l'action du titre de section « En retard » (`list.tsx`).
  */
 function DesktopOverdueBanner({ count, onSnoozeAll }: { count: number; onSnoozeAll: (deadline: string) => void }) {
   if (count === 0) return null;
@@ -289,44 +259,8 @@ function DesktopOverdueBanner({ count, onSnoozeAll }: { count: number; onSnoozeA
     <div className="hidden md:block">
       <OverdueBanner
         count={count}
-        options={getSnoozeOptions()}
         onSnoozeAll={onSnoozeAll}
       />
-    </div>
-  );
-}
-
-/** Vue mobile : cartes virtualisées, suite de l'archive, fin de liste. */
-function MobileTaskView({ rows, rowProps, addToListMode, archiveView, showCompleted, onShowCompleted, completedQuery, hiddenCompletedCount }: {
-  rows: ReturnType<typeof useUnifiedTaskRows>['unifiedRows'];
-  rowProps: Omit<React.ComponentProps<typeof VirtualizedTaskList>, 'rows'>;
-  addToListMode: boolean;
-  archiveView: ReturnType<typeof useArchiveView>;
-  showCompleted: boolean;
-  onShowCompleted?: () => void;
-  completedQuery?: TaskQuery | null;
-  hiddenCompletedCount: number;
-}) {
-  return (
-    <div className="md:hidden">
-      <SwipeHintBanner addToListMode={addToListMode} rowCount={rows.length} />
-      <VirtualizedTaskList
-        rows={rows}
-        {...rowProps}
-      />
-
-      <ArchiveFeedMore feed={archiveView.feed} />
-
-      {/* Maquette 50 : « La fin de la liste se dit » (cf. `EndOfList`). */}
-      {endOfListVisible(rows.length, addToListMode, archiveView) && (
-        <EndOfList
-          count={rows.length}
-          showCompleted={showCompleted}
-          onShowCompleted={onShowCompleted}
-          completedQuery={completedQuery}
-          hiddenCompletedCount={hiddenCompletedCount}
-        />
-      )}
     </div>
   );
 }
@@ -639,6 +573,8 @@ const TaskTable: React.FC<TaskTableProps> = ({
         onShowCompleted={hasActiveFilter && onShowCompletedChange ? () => onShowCompletedChange(true) : undefined}
         completedQuery={completedQuery}
         hiddenCompletedCount={hiddenCompletedCount}
+        reversed={localSortField === 'deadline' && sortDirection === 'desc'}
+        onSnoozeAll={overdueTasks.length > 0 ? handleSnoozeAllOverdue : undefined}
       />
 
       <TaskListPlaceholders

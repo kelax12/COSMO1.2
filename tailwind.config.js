@@ -26,6 +26,7 @@ export default {
 			// Utiliser `text-display/title/headline/body/label/caption` sur mobile
 			// plutôt que `text-[Npx]` : c'est ce qui garantit la cohérence.
 			fontSize: {
+				hero: ['var(--t-hero)', { lineHeight: '1.02', letterSpacing: '-0.045em' }],
 				display: ['var(--t-display)', { lineHeight: '1.15', letterSpacing: '-0.02em' }],
 				title: ['var(--t-title)', { lineHeight: '1.25', letterSpacing: '-0.015em' }],
 				headline: ['var(--t-headline)', { lineHeight: '1.3', letterSpacing: '-0.01em' }],

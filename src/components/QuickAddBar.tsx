@@ -171,7 +171,7 @@ const QuickAddBar = () => {
                 }}
                 placeholder={`Ex : ${(isMobile ? PLACEHOLDER_EXAMPLES_MOBILE : PLACEHOLDER_EXAMPLES)[placeholderIdx]}`}
                 aria-label={t('quickAdd.createAria')}
-                className="flex-1 min-w-0 bg-transparent outline-none text-base sm:text-lg font-medium placeholder:font-normal"
+                className={`${isMobile ? 'no-input-chrome ' : ''}flex-1 min-w-0 bg-transparent outline-none text-base sm:text-lg font-medium placeholder:font-normal`}
                 style={{ color: 'rgb(var(--color-text-primary))' }}
                 enterKeyHint="done"
               />

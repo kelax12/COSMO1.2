@@ -138,10 +138,9 @@ export function useAgendaEventActions({
     setTimeout(unselectCalendar, 100);
   };
 
-  // FAB global (`Layout.tsx`) : sur /agenda, il est l'unique point de création,
-  // le « + » de l'en-tête mobile ayant été retiré comme doublon.
+  // Onglet « Créer » (`MobileCreateSheet`) : l'unique point de création de l'agenda mobile.
   useEffect(() => {
-    const handler = () => handleOpenAddModal();
+    const handler = (e: Event) => { e.preventDefault(); handleOpenAddModal(); };
     window.addEventListener('open-agenda-create', handler);
     return () => window.removeEventListener('open-agenda-create', handler);
     /* eslint-disable-next-line react-hooks/exhaustive-deps --

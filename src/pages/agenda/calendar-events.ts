@@ -65,6 +65,8 @@ export interface FullCalendarEvent {
     taskId?: string;
     isRecurringInstance: boolean;
     createdBy?: string;
+    /** Couleur de la catégorie telle quelle : sur téléphone le texte n'est pas blanc, rien à assombrir. */
+    baseColor?: string;
     /** Créneau de tâche terminé qui attend une décision (pastille « ! »). */
     needsReview: boolean;
     /** Tâche liée déjà validée (check vert, à la place de la pastille). */
@@ -116,6 +118,7 @@ export function buildCalendarEvents(
       taskId: event.taskId,
       isRecurringInstance: event.id.includes('::'),
       createdBy: event.createdBy,
+      baseColor: color,
       needsReview: reviewEventIds.has(event.id),
       taskDone: doneEventIds.has(event.id),
     },

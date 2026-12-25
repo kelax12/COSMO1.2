@@ -12,7 +12,7 @@ import { formatPrice } from '@/i18n/format';
 import type { KeyOf } from '@/i18n/catalog';
 import ScrollHighlight from './ScrollHighlight';
 import { ENTERPRISE_FREE_OFFER } from './free-offer';
-import { TAP_AREA_44_Y } from '@/components/mobile';
+import { TAP_AREA_44_Y } from '@/components/mobile/tap-area';
 
 type Tier = (typeof ENTERPRISE_PRICING_TIERS)[number];
 

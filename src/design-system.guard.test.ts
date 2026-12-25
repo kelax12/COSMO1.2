@@ -33,7 +33,7 @@ import path from 'path';
  *  mini-graphique / badge de la boîte de réception) — même exception
  *  qu'OKR/Statistiques/Agenda — donc restent hors de ce tableau.
  *  `TodayTasks.tsx`, `MobileCollapsible.tsx`, `DemoConversionBanner.tsx`,
- *  `ActiveOKRs.tsx`, `TodayHabits.tsx` et `CollaborativeTasks.tsx` sont
+ *  et `CollaborativeTasks.tsx` sont
  *  entièrement sur l'échelle mobile et y entrent. */
 const ENFORCED_SCOPE = [
   'src/components/mobile',
@@ -42,8 +42,16 @@ const ENFORCED_SCOPE = [
   'src/components/TodayTasks.tsx',
   'src/components/MobileCollapsible.tsx',
   'src/components/DemoConversionBanner.tsx',
-  'src/components/ActiveOKRs.tsx',
-  'src/components/TodayHabits.tsx',
+  'src/pages/dashboard/mobile',
+  'src/components/task-table/MobileTaskView.tsx',
+  'src/components/task-table/MobileSectionHeader.tsx',
+  'src/components/task-table/TaskCard.tsx',
+  'src/pages/agenda/MobileAgenda.tsx',
+  'src/pages/agenda/MobileEventBlock.tsx',
+  'src/pages/habits/MobileHabitBoard.tsx',
+  'src/pages/okr/MobileObjectiveCard.tsx',
+  'src/pages/okr/MobileOKRFilters.tsx',
+  'src/pages/statistics/MobileStatistics.tsx',
   'src/components/CollaborativeTasks.tsx',
 ];
 

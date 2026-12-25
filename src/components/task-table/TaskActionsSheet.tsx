@@ -12,13 +12,15 @@
 // C-53 : surface modale maison → `useModalA11y` (piège de focus, Échap,
 // restitution au déclencheur), pas un `onKeyDown` réinventé à la main.
 // ═══════════════════════════════════════════════════════════════════
-import React from 'react';
+import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Pencil, Bookmark, UserPlus, Calendar, ListPlus, Trash2, CheckCircle2 } from 'lucide-react';
+import { Pencil, Bookmark, UserPlus, Calendar, CalendarClock, ListPlus, Redo2, Trash2, CheckCircle2 } from 'lucide-react';
 import { useSheetMotion, useSheetDrag, useRecedeWhileOpen } from '@/components/mobile/mobile-motion';
 import { useModalA11y } from '@/hooks/use-modal-a11y';
 import { useT } from '@/i18n/useT';
+import { DatePopup } from '@/components/ui/date-picker';
+import { addDaysToKey, getTimezonePref, todayKeyInTz } from '@/lib/timezone';
 import { formatDate } from './helpers';
 
 export interface TaskActionsSheetTask {
@@ -41,6 +43,8 @@ interface TaskActionsSheetProps {
   onScheduleTask: (id: string) => void;
   onAddToList: (id: string) => void;
   onDeleteTask: (id: string) => void;
+  /** Présent sur une tâche en retard : la reporter sans ouvrir la fiche. */
+  onSnooze?: (id: string, deadline: string) => void;
 }
 
 const ROW_ICON = { size: 20, strokeWidth: 1.75 } as const;
@@ -57,11 +61,15 @@ const TaskActionsSheet: React.FC<TaskActionsSheetProps> = ({
   onScheduleTask,
   onAddToList,
   onDeleteTask,
+  onSnooze,
 }) => {
   const { t } = useT('tasks');
   const sheetMotion = useSheetMotion();
   const sheetDrag = useSheetDrag(onClose);
   const isOpen = open && !!task;
+  const [pickingDate, setPickingDate] = useState(false);
+  // 🔴 Le jour du fuseau CHOISI, jamais celui de la machine : il s'écrit.
+  const todayKey = todayKeyInTz(getTimezonePref());
   const { ref, dialogProps } = useModalA11y<HTMLDivElement>({
     open: isOpen,
     onClose,
@@ -137,6 +145,21 @@ const TaskActionsSheet: React.FC<TaskActionsSheetProps> = ({
 
             {/* Actions — icône nue + libellé, pleine largeur, sans grille */}
             <div className="py-1">
+              {onSnooze && [
+                { key: 'tomorrow', label: t('card.postponeTomorrow'), Icon: Redo2, action: (id: string) => onSnooze(id, addDaysToKey(todayKey, 1)) },
+                { key: 'date', label: t('table.pickADate'), Icon: CalendarClock, action: () => setPickingDate(true) },
+              ].map(({ key, label, Icon, action }) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => run(action)}
+                  className="w-full flex items-center gap-4 px-5 min-h-[52px] text-left active:opacity-50 transition-opacity"
+                >
+                  <Icon {...ROW_ICON} aria-hidden="true" style={{ color: 'rgb(var(--color-text-secondary))', flexShrink: 0 }} />
+                  <span className="text-body" style={{ color: 'rgb(var(--color-text-primary))' }}>{label}</span>
+                </button>
+              ))}
+
               <button
                 type="button"
                 onClick={() => run(onEdit)}
@@ -218,7 +241,20 @@ const TaskActionsSheet: React.FC<TaskActionsSheetProps> = ({
     </AnimatePresence>
   );
 
-  return createPortal(content, document.body);
+  return (
+    <>
+      {createPortal(content, document.body)}
+      {pickingDate && task && onSnooze && (
+        <DatePopup
+          title={t('table.pickADate')}
+          minDate={todayKey}
+          allowClear={false}
+          onClose={() => setPickingDate(false)}
+          onSelect={(day) => { if (day) onSnooze(task.id, day); }}
+        />
+      )}
+    </>
+  );
 };
 
 export default TaskActionsSheet;

@@ -238,13 +238,14 @@
     /* ──────────────────────────────────────────────────────────────
        Tokens dimensionnels MOBILE (design system — cf. docs/MOBILE.md)
 
-       Échelle fermée à 6 crans. Toute nouvelle taille de texte mobile
+       Échelle fermée à 7 crans. Toute nouvelle taille de texte mobile
        DOIT sortir de cette liste — c'est ce qui donne la cohérence
        type Spotify. Plancher absolu : 11px (--t-caption).
        Ces tokens sont indépendants des thèmes : ils ne portent
        aucune couleur et ne sont donc jamais overridés par
        .dark / .gris / .noir.
        ────────────────────────────────────────────────────────────── */
+    --t-hero: 2.75rem;      /* 44px — LE chiffre d'un écran (un seul par page) */
     --t-display: 1.75rem;   /* 28px — titre de page */
     --t-title: 1.375rem;    /* 22px — titre de section majeur */
     --t-headline: 1.0625rem;/* 17px — titre de carte, header compacté */
@@ -1957,64 +1958,6 @@ a:focus-visible:not([class*="ring-"]):not([class*="focus-visible:"]),
   }
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   Dashboard mobile — tous les textes +1px, header exclu
-   ═══════════════════════════════════════════════════════════════════
-   Portée à `.dashboard-mobile-text-boost` (posée sur le conteneur du
-   Dashboard qui suit `MobileHeader` — un FRÈRE, pas un descendant : le
-   header est donc exclu par construction, sans sélecteur `:not()`).
-
-   Hors de tout `@layer` exprès : les classes `.text-*` de Tailwind
-   vivent dans son layer `utilities`, qui gagne sur `@layer components`
-   quelle que soit la spécificité. Une règle NON layered gagne toujours
-   sur une règle layered — c'est le seul moyen fiable de surcharger
-   `text-sm` etc. sans toucher au fichier de config Tailwind (qui, lui,
-   s'appliquerait à toute l'app, pas seulement à cette page).
-
-   Deux familles de classes de texte coexistent sur cette page :
-   l'échelle fermée à 6 crans (`text-caption/label/body/headline/
-   title/display`, pilotée par les tokens `--t-*` ci-dessus) et les
-   tailles Tailwind brutes restées sur quelques titres non migrés
-   (`text-xl` de TodayHabits/ActiveOKRs, etc.). Les deux sont couvertes. */
-@media (max-width: 767px) {
-  .dashboard-mobile-text-boost {
-    --t-display: calc(1.75rem + 1px);
-    --t-title: calc(1.375rem + 1px);
-    --t-headline: calc(1.0625rem + 1px);
-    --t-body: calc(0.9375rem + 1px);
-    --t-label: calc(0.8125rem + 1px);
-    --t-caption: calc(0.6875rem + 1px);
-  }
-  .dashboard-mobile-text-boost .text-xs { font-size: calc(0.75rem + 1px); }
-  .dashboard-mobile-text-boost .text-sm { font-size: calc(0.875rem + 1px); }
-  .dashboard-mobile-text-boost .text-base { font-size: calc(1rem + 1px); }
-  .dashboard-mobile-text-boost .text-lg { font-size: calc(1.125rem + 1px); }
-  .dashboard-mobile-text-boost .text-xl { font-size: calc(1.25rem + 1px); }
-  .dashboard-mobile-text-boost .text-2xl { font-size: calc(1.5rem + 1px); }
-  .dashboard-mobile-text-boost .text-3xl { font-size: calc(1.875rem + 1px); }
-  .dashboard-mobile-text-boost .text-4xl { font-size: calc(2.25rem + 1px); }
-}
-
-/* ═══════════════════════════════════════════════════════════════════
-   Titre d'une tache dans la liste mobile — +1px
-   ═══════════════════════════════════════════════════════════════════
-   Meme mecanique que `.dashboard-mobile-text-boost` juste au-dessus, et
-   pour la meme raison : hors de tout `@layer`, sinon les classes `.text-*`
-   de Tailwind (layer `utilities`) gagneraient quelle que soit la
-   specificite. On redefinit les TOKENS plutot que `font-size`, donc la
-   regle suit le cran applique par le composant sans avoir a le connaitre.
-
-   Deux crans, et c'est voulu : `TaskCard` monte a `text-body` quand la
-   tache est EN RETARD, et reste a `text-label` sinon (`TeamTaskCardLite`
-   aussi, maquette 88). Ne redefinir qu'un seul des deux ferait disparaitre
-   cet ecart, qui est le signal du retard. */
-@media (max-width: 767px) {
-  .task-title-boost {
-    --t-label: calc(0.8125rem + 1px);
-    --t-body: calc(0.9375rem + 1px);
-  }
-}
-
 /* Aperçu en widgets (2026-10-20) : sur téléphone, toute commande d'un widget
    offre une cible de 44 x 44 px (WCAG 2.5.5, garde e2e touch-targets). Une
    seule règle plutôt qu'une classe sur chacun des boutons des widgets. */
@@ -2046,19 +1989,6 @@ html:not(.dark) .tasks-table-clair .data-table tbody tr:nth-child(n) {
 }
 html:not(.dark) .tasks-table-clair .data-table tbody tr:hover {
   background-color: rgb(var(--table-row-hover));
-}
-
-/* Page OKR, mode clair seul : recherche, filtres et « Nouvel objectif » dans une barre blanche ; les cartes blanches restent sur le fond de page. */
-@media (min-width: 640px) {
-  html:not(.dark) .okr-toolbar {
-    margin-bottom: 2rem;
-    padding: 1rem 1.25rem;
-    border: 1px solid rgb(var(--color-border));
-    border-radius: 0.75rem;
-    background-color: rgb(255 255 255);
-  }
-  html:not(.dark) .okr-toolbar > div:first-child { margin-bottom: 1rem; }
-  html:not(.dark) .okr-toolbar > div:last-child { margin-bottom: 0; }
 }
 
 /* Changement de thème en marée (src/lib/theme-transition.ts). Le navigateur
@@ -2162,21 +2092,64 @@ html:not(.dark) .tasks-table-clair .data-table tbody tr:hover {
    Palier 1, page : --color-background (assombri ici, mobile seulement).
    Palier 2, section : --color-surface (cartes .card-plain-mobile, lignes
    de tâche). Palier 3, feuille : --color-elevated.
-   Avant : page #F8FAFC et carte #FFFFFF, 1,05:1, l'œil n'y voyait qu'un fond.
-   Après : 1,12:1 en Clair (l'écart page/carte d'iOS), 1,22:1 en Gris.
    Hors @layer : gagne sur les thèmes déclarés dans @layer base, d'où des
    sélecteurs par thème explicites. Sombre et Noir (masqués) inchangés. */
 @media (max-width: 767px) {
   html:not(.dark):not(.gris):not(.noir) {
-    --color-background: 242 242 247;   /* #F2F2F7 */
-    --background: 240 24% 96%;
-    /* Le gris muted d'origine tombait à 4,25:1 sur ce fond : un cran plus
-       sombre, 4,63:1 sur la page et 5,16:1 sur une carte (AA). */
-    --color-text-muted: 100 110 125;
+    --color-background: 243 244 248;   /* #F3F4F8 */
+    --background: 228 26% 96%;
+    --color-chip-bg: 227 231 238;      /* #E3E7EE */
+    --color-text-muted: 89 101 119;    /* #596577 : 5,4:1 sur la page */
+    --color-border-muted: 224 228 235; /* les filets se posent AUSSI sur la page, pas seulement sur une carte */
+    --wash-mix: 34%;
   }
   html.gris {
-    --color-background: 15 16 18;      /* #0F1012, la base qui recule */
-    --background: 220 9% 6%;
+    --color-background: 20 23 27;      /* #14171B, la base qui recule */
+    --background: 214 15% 9%;
+    --color-surface: 37 39 43;         /* carte : 7 % de blanc sur la page */
+    --color-hover: 48 51 56;
+    --color-elevated: 35 40 46;        /* feuille, #23282E */
+    --color-chip-bg: 46 49 53;         /* 11 % de blanc sur la page */
+    --color-text-primary: 247 249 251;
+    --color-text-muted: 166 176 187;   /* #A6B0BB */
+    --color-border-muted: 52 56 61;
+    --wash-mix: 62%;
+  }
+
+  /* ── Les six écrans principaux (maquettes 386 à 391) ──
+     `.m-page` : gouttière, crans de texte et halo de tête. Titre de section
+     20 px, titre de ligne 16 px ; les crans changent par leurs JETONS, donc
+     les composants n'ont rien à connaître. Le halo est un fond, pas un calque :
+     il défile avec la page et ne peut rien recouvrir. */
+  .m-page {
+    --t-title: 1.25rem;
+    --t-body: 1rem;
+    --r-card: 1.125rem;
+    background-image: linear-gradient(
+      color-mix(in srgb, rgb(79 85 208) calc(var(--wash-mix, 0%) * var(--wash-force, 0.5)), rgb(var(--color-background))),
+      rgb(var(--color-background))
+    );
+    background-repeat: no-repeat;
+    background-size: 100% 230px;
+  }
+  /* Statistiques : les cartes communes aux deux largeurs prennent la forme des
+     cartes mobiles (surface nue, 16 px, sans cadre ni ombre). */
+  .m-stats .card {
+    border: 0;
+    border-radius: var(--r-card);
+    box-shadow: none;
+    padding: 1rem;
+  }
+
+  /* L'accueil : halo plein, deux fois plus haut. */
+  .m-page-hero {
+    --wash-force: 1;
+    background-image: linear-gradient(
+      color-mix(in srgb, rgb(79 85 208) var(--wash-mix, 0%), rgb(var(--color-background))),
+      color-mix(in srgb, rgb(79 85 208) calc(var(--wash-mix, 0%) * 0.45), rgb(var(--color-background))) 45%,
+      rgb(var(--color-background))
+    );
+    background-size: 100% 460px;
   }
 
   /* Palier 2 : les sections deviennent des cartes, sans bordure ni ombre. */

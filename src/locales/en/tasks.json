@@ -5,13 +5,7 @@
     "calendar": "Calendar",
     "showCalendar": "Show the calendar",
     "hideCalendar": "Hide the calendar",
-    "deadlineCalendar": "Due-date calendar",
-    "openCount_one": "{{count}} task to do",
-    "openCount_other": "{{count}} tasks to do",
-    "overdueCount_one": "{{count}} overdue",
-    "overdueCount_other": "{{count}} overdue",
-    "overdueFilter_one": "Show the overdue task",
-    "overdueFilter_other": "Show the {{count}} overdue tasks"
+    "deadlineCalendar": "Due-date calendar"
   },
   "error": {
     "title": "Could not load your tasks",
@@ -123,8 +117,6 @@
     "colDeadline": "Due date",
     "colDuration": "Duration",
     "colActions": "Actions",
-    "gestureHint": "Swipe right to complete · left or hold for options",
-    "dismissHint": "Dismiss the hint",
     "emptyCompleted": "No completed tasks",
     "empty": "No tasks",
     "emptyCompletedHint": "Complete tasks to see them here",
@@ -222,7 +214,6 @@
     "delete": "Delete task",
     "removeFromList": "Remove from the list",
     "receivedFrom": "Received from {{name}}",
-    "overdueActions": "Deal with this overdue task",
     "favorite": "Add to bookmarks",
     "unfavorite": "Remove from bookmarks",
     "bookmarked": "Bookmarked",
@@ -549,5 +540,10 @@
   },
   "lot7Tasks": {
     "smart": "Smart"
+  },
+  "sections": {
+    "late": "Overdue",
+    "later": "Later",
+    "none": "No due date"
   }
 }

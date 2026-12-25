@@ -7,7 +7,7 @@ import FullCalendar from '@fullcalendar/react';
 import dayGridPlugin from '@fullcalendar/react/daygrid';
 import timeGridPlugin from '@fullcalendar/react/timegrid';
 import interactionPlugin from '@fullcalendar/react/interaction';
-import type { CalendarRef, DateClickInfo, EventReceiveInfo, EventResizeDoneInfo, DateSelectInfo, EventClickInfo, EventDropInfo, DatesSetInfo, EventInput, EventApi } from '@fullcalendar/react';
+import type { CalendarRef, DateClickInfo, EventReceiveInfo, EventResizeDoneInfo, DateSelectInfo, EventClickInfo, EventDropInfo, DatesSetInfo, EventInput, EventApi, EventDisplayInfo } from '@fullcalendar/react';
 // Données de locale FullCalendar : sans elles `firstDay` retombe sur l'anglais (semaine commençant le DIMANCHE). Un import par langue de l'app (`BCP47_TAG`, l'anglais est intégré) : `locales-all` pèse ~10 kB gzip en v7, au-delà du plafond de `vendor-calendar`. Une langue ajoutée à l'app s'ajoute ici.
 // Thème : Classic (FullCalendar 7 n'embarque plus de CSS) ; nos couleurs passent par ses variables et nos classes, dans `src/index.css` § FullCalendar.
 import frLocale from '@fullcalendar/react/locales/fr';
@@ -18,18 +18,18 @@ import '@fullcalendar/react/skeleton.css';
 import '@fullcalendar/react/themes/classic/theme.css';
 import '@fullcalendar/react/themes/classic/palette.css';
 import { motion, useAnimationControls, useReducedMotion } from 'framer-motion';
-import { format } from 'date-fns';
-import { CheckSquare, Check } from 'lucide-react';
 import MemberAvatar from '@/components/organization/MemberAvatar';
-import { getDateLocale, getIntlTag } from '@/i18n/format';
+import { getIntlTag, formatTime } from '@/i18n/format';
 import { useT } from '@/i18n/useT';
 import { useOrgMembers, useActiveOrganization } from '@/modules/organizations';
 import { useAuth } from '@/modules/auth/AuthContext';
-import { EVENT_TEXT_COLOR, getInitialScrollTime, shiftEventsForDisplay, type FullCalendarEvent } from './calendar-events';
+import { getInitialScrollTime, shiftEventsForDisplay, type FullCalendarEvent } from './calendar-events';
 import { dayCellNameFromContent } from '@/lib/fullcalendar-a11y';
 import { COSMO_CALENDAR_SKIN, cosmoEventClass } from '@/lib/fullcalendar-theme';
 import { useTimezonePref, displayNow } from '@/lib/timezone';
-import { type MobileView, mobileCalendarStyles, MobileDayStrip } from './MobileAgenda';
+import { type MobileView, mobileCalendarStyles, MobileDayStrip, WeekdayLetters } from './MobileAgenda';
+import EventMarks from './EventMarks';
+import MobileEventBlock from './MobileEventBlock';
 import type { MobileZoomOrder } from './useAgendaMobileView';
 import { useFocusableScrollers } from './useFocusableScrollers';
 
@@ -75,12 +75,6 @@ interface AgendaCalendarSectionProps {
   /** Pastille « ce créneau attend une décision », rendue par la PAGE : un emplacement, ce fichier ne sait rien de ce qu'elle ouvre (la frontière du haut tient). `null` pour un événement qui n'attend rien. */
   renderReviewBadge?: (eventId: string) => React.ReactNode;
 }
-
-/** Titre d'un événement mobile : blanc, comme sur le bureau (`EVENT_TEXT_COLOR`). */
-const eventTextColor = (_color: string) => EVENT_TEXT_COLOR;
-
-/** Repli d'un événement sans couleur : l'accent PLEIN et son texte prévu. */
-const FALLBACK_EVENT_BG = 'rgb(var(--color-accent-solid))';
 
 const UNSELECT_CANCEL =
   '.modal-overlay,.modal-content,input,textarea,select,button,.cosmo-fc-event,[data-radix-popper-content-wrapper]';
@@ -149,76 +143,20 @@ const AgendaCalendarSection = ({
     return ids;
   }, [calendarEvents]);
 
-  // Contenu d'un événement : titre, avatar de l'auteur s'il n'est pas moi (mode entreprise), indicateurs en haut à droite.
-  // Deux indicateurs jamais fusionnés : l'icône TÂCHE (état permanent, informative, non cliquable) et la pastille « ! » (état transitoire : créneau terminé sans décision, elle PORTE une action).
-  const renderEventInner = (
-    title: string,
-    createdBy: string | undefined,
-    centered: boolean,
-    eventId: string,
-    hasTask: boolean,
-    needsReview: boolean,
-    taskDone: boolean,
-    /** Mobile : couleur en APLAT, texte blanc, sans avatar (maquettes 161 retirée, 169). Le bloc FullCalendar reste transparent (`cosmo-event-tinted`). */
-    tint?: string,
-  ) => {
-    // Maquette 169 : pas d'avatar dans le bloc sur mobile (deux couleurs dans
-    // un centimètre carré) ; l'auteur reste dans le détail de l'événement.
-    const author = !tint && createdBy && createdBy !== user?.id ? memberById.get(createdBy) : undefined;
+  // Contenu d'un événement sur ordinateur : titre, avatar de l'auteur s'il n'est pas moi (mode entreprise), repères de tâche. Sur téléphone : `MobileEventBlock`.
+  const renderDesktopEvent = ({ event }: EventDisplayInfo) => {
+    const { createdBy, taskId, needsReview, taskDone } = event.extendedProps;
+    const author = createdBy && createdBy !== user?.id ? memberById.get(createdBy as string) : undefined;
     return (
-      <div
-        className={`relative h-full w-full flex items-center gap-1 p-1 text-xs cursor-pointer ${centered ? 'justify-center' : ''} ${tint ? 'rounded-lg px-1.5' : ''}`}
-        style={tint ? { backgroundColor: tint, color: tint === FALLBACK_EVENT_BG ? 'rgb(var(--color-accent-solid-foreground))' : eventTextColor(tint) } : undefined}
-      >
+      <div className="relative h-full w-full flex items-center justify-center gap-1 p-1 text-xs cursor-pointer">
         {author && (
           <span className="shrink-0 rounded-full ring-1 ring-white/70" title={t('event.addedBy', { name: author.displayName })}>
             <MemberAvatar avatar={author.avatar} name={author.displayName} size={16} />
           </span>
         )}
-        <span
-          // Bureau : la couleur vient de `textColor` (calendar-events.ts), que
-          // FullCalendar pose sur le bloc ; un `text-white` ici l'écrasait.
-          className={`font-medium truncate leading-tight ${centered ? 'text-center' : ''} ${hasTask ? 'pr-5' : ''}`}
-        >
-          {title}
-        </span>
-        {hasTask && (
-          <span className="absolute top-0.5 right-0.5 flex flex-col items-center gap-0.5">
-            {/* Informatif : `pointer-events-none` pour que le clic traverse
-                jusqu'au bloc, qui ouvre l'événement comme partout ailleurs. */}
-            {/* Même icône que l'entrée « Tâches » de la barre de navigation
-                (`Layout.tsx`) : c'est la même notion, elle doit se reconnaître.
-                Taille +20% en diagonale par rapport au premier jet (12px de
-                côté → 14,4px) — demandé explicitement, la pastille en dessous
-                reçoit le même facteur. */}
-            <CheckSquare
-              className={`h-[14.4px] w-[14.4px] shrink-0 pointer-events-none ${tint ? 'text-[rgb(var(--color-text-secondary))]' : 'opacity-75'}`}
-              aria-label={t('event.linkedToTask')}
-            />
-            {/* Le clic ne doit pas remonter au bloc : il ouvrirait l'EventModal
-                par-dessus le menu qu'on vient juste de demander. */}
-            {needsReview && renderReviewBadge && (
-              <span onClick={(e) => e.stopPropagation()}>{renderReviewBadge(eventId)}</span>
-            )}
-            {/* Tâche déjà validée : check vert à la place de la pastille.
-                Les deux conditions ne sont jamais vraies ensemble
-                (`findDoneTaskEvents` exige `task.completed`,
-                `findOverdueTaskSlots` l'exclut) — pas de `!needsReview` requis
-                ici, mais explicite pour que ça reste vrai si l'une des deux
-                définitions bouge un jour. Purement informatif, comme l'icône
-                tâche au-dessus : pas de menu, rien à décider une fois la tâche
-                faite. */}
-            {!needsReview && taskDone && (
-              <span
-                className="flex h-[19.2px] w-[19.2px] shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white shadow ring-1 ring-emerald-900/30"
-                title={t('event.taskDone')}
-                aria-label={t('event.taskDone')}
-              >
-                <Check className="h-3 w-3 pointer-events-none" aria-hidden="true" strokeWidth={3} />
-              </span>
-            )}
-          </span>
-        )}
+        {/* La couleur vient de `contrastColor` (calendar-events.ts), posée par FullCalendar sur le bloc ; un `text-white` ici l'écraserait. */}
+        <span className={`font-medium truncate leading-tight text-center ${taskId ? 'pr-5' : ''}`}>{event.title}</span>
+        {taskId && <EventMarks needsReview={!!needsReview} taskDone={!!taskDone} badge={renderReviewBadge?.(event.id)} />}
       </div>
     );
   };
@@ -268,38 +206,22 @@ const AgendaCalendarSection = ({
   }, [zoomToken, reduceMotion, zoomControls]);
 
 
-  // Label du jour sélectionné
-  const mobileDayLabel = (() => {
-    const raw = format(mobileSelectedDate, 'EEEE d MMMM yyyy', { locale: getDateLocale() });
-    return raw.charAt(0).toUpperCase() + raw.slice(1);
-  })();
-
   return (
     <>
-      {/* ── MOBILE : bandeau jours + label (masqué en vue mois) ── */}
-      {!isMonthView && (
-        <div
-          data-tutorial-id="agenda-mobile-day-strip"
-          className="md:hidden border-b shrink-0"
-          style={{ backgroundColor: 'rgb(var(--color-surface))', borderColor: 'rgb(var(--color-border))' }}
-        >
-          <MobileDayStrip selectedDate={mobileSelectedDate} onSelectDate={onMobileSelectDate} />
-          <p
-            className="text-center pb-2 text-sm font-medium"
-            style={{ color: 'rgb(var(--color-text-secondary))' }}
-          >
-            {mobileDayLabel}
-          </p>
-        </div>
-      )}
+      {isMobile && (isMonthView
+        ? <div className="shrink-0 pb-1.5 pt-3"><WeekdayLetters /></div>
+        : (
+          <div data-tutorial-id="agenda-mobile-day-strip" className="shrink-0">
+            <MobileDayStrip selectedDate={mobileSelectedDate} onSelectDate={onMobileSelectDate} span={mobileViewMode === 'timeGrid2Day' ? 2 : 1} />
+          </div>
+        ))}
 
-      {/* ── MOBILE CALENDAR ── */}
       {isMobile && (
         <motion.div
           ref={mobileShellRef}
           animate={zoomControls}
           data-tutorial-id="agenda-mobile-calendar"
-          // Pas de `pb` : le conteneur `flex-1` s'arrête au-dessus de la tab bar, le FAB `fixed` flotte sans réduire le calendrier.
+          // Pas de `pb` : le conteneur `flex-1` s'arrête au-dessus de la tab bar.
           className="md:hidden mobile-calendar flex-1 overflow-hidden"
         >
           <FullCalendar
@@ -323,7 +245,7 @@ const AgendaCalendarSection = ({
             locales={CALENDAR_LOCALES}
             locale={calendarLocale}
             slotMinTime="00:00:00"
-            slotMinHeight={26}
+            slotMinHeight={27}
             slotMaxTime="24:00:00"
             scrollTime={calendarScrollTime}
             now={calendarNow}
@@ -349,19 +271,9 @@ const AgendaCalendarSection = ({
             unselectCancel={UNSELECT_CANCEL}
             datesSet={onMobileDatesSet}
             dayCellDidMount={dayCellNameFromContent}
-            eventContent={(eventInfo) =>
-              renderEventInner(
-                eventInfo.event.title,
-                eventInfo.event.extendedProps?.createdBy as string | undefined,
-                false,
-                eventInfo.event.id,
-                Boolean(eventInfo.event.extendedProps?.taskId),
-                Boolean(eventInfo.event.extendedProps?.needsReview),
-                Boolean(eventInfo.event.extendedProps?.taskDone),
-                eventInfo.event.color || FALLBACK_EVENT_BG,
-              )
-            }
-            eventClass={(arg) => cosmoEventClass('rounded-lg shadow-sm border-0 cursor-pointer cosmo-event-tinted', arg, conflictIds.has(arg.event.id))}
+            nowIndicatorHeaderContent={({ date }) => formatTime(date, { hour: '2-digit', minute: '2-digit' })}
+            eventContent={(info) => <MobileEventBlock info={info} badge={info.event.extendedProps.needsReview ? renderReviewBadge?.(info.event.id) : null} />}
+            eventClass={(arg) => cosmoEventClass('rounded-[12px] border-0 cursor-pointer cosmo-event-tinted', arg, conflictIds.has(arg.event.id))}
           />
           <style>{mobileCalendarStyles}</style>
         </motion.div>
@@ -424,17 +336,7 @@ const AgendaCalendarSection = ({
               dayCellDidMount={dayCellNameFromContent}
               unselectAuto={true}
               unselectCancel={UNSELECT_CANCEL}
-              eventContent={(eventInfo) =>
-                renderEventInner(
-                  eventInfo.event.title,
-                  eventInfo.event.extendedProps?.createdBy as string | undefined,
-                  true,
-                  eventInfo.event.id,
-                  Boolean(eventInfo.event.extendedProps?.taskId),
-                  Boolean(eventInfo.event.extendedProps?.needsReview),
-                  Boolean(eventInfo.event.extendedProps?.taskDone),
-                )
-              }
+              eventContent={renderDesktopEvent}
               eventClass={(arg) => cosmoEventClass('rounded-lg shadow-sm border-0 cursor-pointer hover:shadow-md transition-all hover:scale-105', arg, conflictIds.has(arg.event.id))}
             />
           </div>

@@ -2,15 +2,12 @@
 // Le mode sélection, vu depuis l'extérieur de `TaskTable`
 //
 // Deux choses, et une seule raison : la barre de recherche mobile
-// (`MobileTaskSearch`), ancrée en bas de l'écran, hors de l'arbre de
+// (`MobileTaskSearch`), hors de l'arbre de
 // `TaskTable`.
 //
 //   1. ENTRER dans le mode depuis sa suggestion « Sélectionner » — un appui,
-//      un sens, donc un évènement `window`, comme `focus-overdue-tasks` ;
-//   2. SAVOIR qu'on y est, pour s'effacer : la barre d'actions groupées se
-//      pose à `safe-area + 84px`, exactement là où vit la barre de recherche.
-//      Deux barres empilées au même endroit, et l'une des deux ne sert à rien
-//      pendant qu'on coche des tâches.
+//      un sens, donc un évènement `window`, comme `open-task-create` ;
+//   2. SAVOIR qu'on y est, pour s'effacer pendant qu'on coche.
 //
 // ⚠️ `active` est un MIROIR, pas la source. La vérité reste dans
 // `useTaskSelection` (entrer, sortir, ce qui est coché). Un seul écrivain :

@@ -9,7 +9,7 @@
 import React, { useRef, useState } from 'react';
 import { NavLink, useParams } from 'react-router';
 import { Camera } from 'lucide-react';
-import { MobileHeader } from '@/components/mobile';
+import { BackButton, MobileHeader } from '@/components/mobile';
 import { Button } from '@/components/ui/button';
 import { PageHeading } from '@/components/ui/typography';
 import UserAvatar from '@/components/UserAvatar';
@@ -134,7 +134,7 @@ const ProfilePage: React.FC<{ tab: ProfileTab }> = ({ tab }) => {
 
   return (
     <div className="p-4 md:p-8 max-w-5xl mx-auto pb-[calc(64px+env(safe-area-inset-bottom))] md:pb-8">
-      <MobileHeader title={t('page.title')} />
+      <MobileHeader leading={<BackButton />} title={t('page.title')} />
       <div className="mb-6 hidden md:block">
         <PageHeading variant="standard">{t('page.title')}</PageHeading>
       </div>

@@ -91,6 +91,15 @@
       "quitDemoTitle": "Napustiti demo?",
       "quitDemoBody": "Vratit ćete se na početnu stranicu.",
       "confirm": "Potvrdi"
+    },
+    "create": "Izradi",
+    "back": "Natrag",
+    "createSheet": {
+      "title": "Izradi",
+      "task": "Zadatak",
+      "event": "Događaj",
+      "habit": "Navika",
+      "objective": "Cilj"
     }
   },
   "actions": {
@@ -228,7 +237,8 @@
     "retry": "Pokušaj ponovno",
     "title": "Nije moguće učitati {{subject}}",
     "subjectAgenda": "vaš kalendar",
-    "subjectOkr": "vaše OKR-ove"
+    "subjectOkr": "vaše OKR-ove",
+    "subjectTasks": "zadatke"
   },
   "demoBanner": {
     "aria": "Demo način",
@@ -372,7 +382,13 @@
     "daysAgo": "prije {{count}} d",
     "overdueBy_one": "{{count}} dan kašnjenja",
     "overdueBy_few": "{{count}} dana kašnjenja",
-    "overdueBy_other": "{{count}} dana kašnjenja"
+    "overdueBy_other": "{{count}} dana kašnjenja",
+    "late_one": "{{count}} dan kašnjenja",
+    "late_few": "{{count}} dana kašnjenja",
+    "late_other": "{{count}} dana kašnjenja",
+    "days_one": "{{count}} dan",
+    "days_few": "{{count}} dana",
+    "days_other": "{{count}} dana"
   },
   "offline": {
     "label": "Izvan mreže",

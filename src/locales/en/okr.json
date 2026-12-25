@@ -7,7 +7,8 @@
     "scopeAria": "Show personal objectives, company objectives or both",
     "scopeAll": "All",
     "scopePerso": "Personal",
-    "scopeEntreprise": "Company"
+    "scopeEntreprise": "Company",
+    "categoryShort": "Categories"
   },
   "pro": {
     "sectionTitle": "Work OKRs",
@@ -63,7 +64,8 @@
     "decrease": "Decrease {{title}}",
     "increase": "Increase {{title}}",
     "progressOf": "{{title}} progress out of {{target}}",
-    "objectiveActions": "Objective actions"
+    "objectiveActions": "Objective actions",
+    "valueOf": "{{value}} of {{target}}"
   },
   "board": {
     "addToAgenda": "Add to calendar",

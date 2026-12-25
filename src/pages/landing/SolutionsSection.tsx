@@ -9,7 +9,7 @@ import type { LucideIcon } from 'lucide-react';
 import { HabitIcon, OkrIcon } from '@/components/icons/cosmo-icons';
 import { gsap, SplitText, useGSAP } from '@/lib/gsap';
 import { useIsMobile } from '@/lib/hooks/use-mobile';
-import { TAP_AREA_44_Y } from '@/components/mobile';
+import { TAP_AREA_44_Y } from '@/components/mobile/tap-area';
 import { USE_CASES } from './data';
 import { useT } from '@/i18n/useT';
 import { useLandingTrack } from './use-landing-track';

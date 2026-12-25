@@ -96,7 +96,7 @@ export function useTodayItems(): UseTodayItemsResult {
  * n'en écrit jamais une à la place de l'autre. Récurrence serveur côté perso,
  * triggers de statut côté équipe — un chemin unifié les casserait tous deux.
  *
- * Extrait de `TodayUnified` quand `TodayMoments` (maquette 28) est devenu un
+ * Extrait de `TodayUnified` parce que `HomeTasks` (accueil mobile) est un
  * second consommateur : deux copies de cet aiguillage, c'est la garantie qu'un
  * jour l'une des deux cochera dans la mauvaise table.
  */

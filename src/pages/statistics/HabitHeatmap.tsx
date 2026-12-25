@@ -169,7 +169,7 @@ export const HabitHeatmap = React.memo<{ habits: Habit[]; now: Date; embedded?: 
     <div className="flex items-center gap-1.5 mt-3 justify-end flex-shrink-0">
       <span className="text-[9px] font-medium select-none" style={{ color: 'rgb(var(--color-text-muted))' }}>{t('heatmap.less')}</span>
       {[0, 0.1, 0.3, 0.55, 0.8, 1].map((r, i) => (
-        <div key={i} style={{ width: CELL, height: CELL, borderRadius: CELL_RADIUS, backgroundColor: getCellColor(r), border: `1px solid ${CELL_BORDER}`, flexShrink: 0 }} />
+        <div key={i} style={{ width: Math.min(CELL, 20), height: Math.min(CELL, 20), borderRadius: Math.min(CELL_RADIUS, 6), backgroundColor: getCellColor(r), border: `1px solid ${CELL_BORDER}`, flexShrink: 0 }} />
       ))}
       <span className="text-[9px] font-medium select-none" style={{ color: 'rgb(var(--color-text-muted))' }}>{t('heatmap.more')}</span>
     </div>

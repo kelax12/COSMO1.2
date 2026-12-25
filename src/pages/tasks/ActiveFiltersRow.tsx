@@ -2,6 +2,7 @@ import React from 'react';
 import { X } from 'lucide-react';
 import type { TaskList } from '@/modules/lists';
 import { VIRTUAL_TODAY_ID } from './task-page-filter';
+import { useIsMobile } from '@/lib/hooks/use-mobile';
 import { useT } from '@/i18n/useT';
 
 /**
@@ -25,6 +26,8 @@ interface Props {
   onClearList: () => void;
   onClearCategories: () => void;
   onClearSearch: () => void;
+  /** La barre des listes est affichée au-dessus : sur mobile, la pastille de la liste choisie s'y lit déjà. */
+  listInBar?: boolean;
   /** Posée par la page : elle s'efface pendant la recherche mobile. */
   className?: string;
 }
@@ -37,16 +40,19 @@ const PILL =
   + 'dark:hover:bg-[rgb(var(--color-accent-solid-hover))]/20 transition-colors';
 
 const ActiveFiltersRow: React.FC<Props> = ({
-  selectedListId,
+  selectedListId: listId,
   lists,
   selectedCategories,
   searchTerm,
   onClearList,
   onClearCategories,
   onClearSearch,
+  listInBar = false,
   className = '',
 }) => {
+  const isMobile = useIsMobile();
   const { t } = useT('tasks');
+  const selectedListId = isMobile && listInBar ? null : listId;
   const hasSearch = searchTerm.trim() !== '';
   const activeCount = [selectedListId, selectedCategories.length > 0, hasSearch].filter(Boolean).length;
   if (activeCount === 0) return null;

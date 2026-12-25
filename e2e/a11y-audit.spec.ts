@@ -225,7 +225,8 @@ test.describe('a11y audit', () => {
       .locator('[data-tutorial-id="agenda-view-switcher"], [data-tutorial-id="agenda-mobile-view-switcher"]')
       .filter({ visible: true })
       .first();
-    const boutons = switcher.getByRole('button');
+    // `locator('button')` : boutons au bureau, boutons radio sur téléphone.
+    const boutons = switcher.locator('button');
     // `networkidle` peut tomber avant que la page lazy soit peinte, et `count()`
     // n'attend rien : il rendrait 0.
     await expect(boutons.first()).toBeVisible();

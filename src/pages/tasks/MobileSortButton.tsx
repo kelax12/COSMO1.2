@@ -1,21 +1,13 @@
 import React, { useState } from 'react';
-import { ArrowUpDown, ArrowDown, ArrowUp, Check } from 'lucide-react';
-import BottomSheet from '@/components/mobile/BottomSheet';
+import { createPortal } from 'react-dom';
+import { ArrowDownWideNarrow, ArrowDown, ArrowUp, Check } from 'lucide-react';
+import { BottomSheet, TouchTarget } from '@/components/mobile';
 import { useT } from '@/i18n/useT';
 import type { KeyOf } from '@/i18n/catalog';
 
 /**
- * Le tri de la page Tâches, sur mobile : une pilule dans la barre ancrée.
- *
- * Il vivait dans un `<select>` en haut de page (`TaskFilter`), seul rescapé
- * d'une rangée dont la recherche et « + d'options » étaient déjà partis. Un
- * menu déroulant natif en haut d'écran pour un réglage qu'on change souvent,
- * c'était la dernière commande hors de portée du pouce.
- *
- * ⚠️ La pilule AFFICHE le critère courant. Le menu déroulant le faisait, et le
- * remplacer par une icône seule aurait retiré l'information en même temps que
- * la commande : on ne saurait plus dans quel ordre on lit sa liste sans ouvrir
- * la feuille.
+ * Le tri de la page Tâches, sur mobile : une icône de l'en-tête. Son libellé
+ * accessible dit le critère courant, la feuille le coche.
  *
  * Desktop : `TaskFilter` garde son `<select>`, ce composant est `md:hidden`.
  */
@@ -44,19 +36,17 @@ const MobileSortButton: React.FC<Props> = ({ field, direction, onFieldChange, on
 
   return (
     <>
-      <button
-        type="button"
+      <TouchTarget
         onClick={() => setOpen(true)}
         aria-label={`${t('sort.label')} : ${current ? t(current.shortKey) : t('sort.label')}`}
         aria-haspopup="dialog"
-        className="md:hidden shrink-0 flex items-center gap-1.5 h-12 max-w-[45%] rounded-full bg-[rgb(var(--color-chip-bg))] px-4 text-[rgb(var(--color-text-secondary))]"
+        className="text-[rgb(var(--color-text-primary))]"
       >
-        <ArrowUpDown size={16} aria-hidden="true" className="shrink-0" />
-        <span className="truncate text-label font-medium">
-          {current ? t(current.shortKey) : t('sort.label')}
-        </span>
-      </button>
+        <ArrowDownWideNarrow size={22} aria-hidden="true" />
+      </TouchTarget>
 
+      {/* Portail : l'en-tête est `sticky z-30`, un contexte d'empilement sous la barre du bas. */}
+      {createPortal(
       <BottomSheet open={open} onClose={() => setOpen(false)} ariaLabel={t('sort.label')}>
         <div className="px-gutter pb-4">
           <h2 className="text-title font-bold py-3 text-[rgb(var(--color-text-primary))]">
@@ -106,7 +96,9 @@ const MobileSortButton: React.FC<Props> = ({ field, direction, onFieldChange, on
             </span>
           </button>
         </div>
-      </BottomSheet>
+      </BottomSheet>,
+      document.body,
+      )}
     </>
   );
 };

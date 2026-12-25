@@ -18,7 +18,11 @@ export { default as Segmented } from './Segmented';
 export { default as TouchTarget } from './TouchTarget';
 export { default as BottomSheet } from './BottomSheet';
 export { default as SectionDivider } from './SectionDivider';
-export { default as ExtendedFab } from './ExtendedFab';
+export { AvatarMenuButton, BackButton, OPEN_MOBILE_MENU } from './HeaderLeading';
+export { default as CheckDot } from './CheckDot';
+export { default as SectionTitle, SectionLink } from './SectionTitle';
+export { default as FilterChip } from './FilterChip';
+export { default as ProgressTrack } from './ProgressTrack';
 export { default as RollingNumber } from './RollingNumber';
 export type { SegmentedOption } from './Segmented';
 export { TAP_AREA_44_Y, TAP_AREA_44 } from './tap-area';
@@ -29,5 +33,4 @@ export {
   FADE_TRANSITION,
   haptic,
   prefersReducedMotion,
-  useScrolledDown,
 } from './mobile-motion';

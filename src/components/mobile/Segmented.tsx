@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { CONTROL_TRANSITION, haptic } from './mobile-motion';
+import { TAP_AREA_44_Y } from './tap-area';
 
 export interface SegmentedOption<T extends string> {
   value: T;
@@ -45,8 +46,7 @@ function Segmented<T extends string>({
       role="radiogroup"
       aria-label={ariaLabel}
       className={cn(
-        'inline-flex items-center gap-0.5 p-0.5 rounded-card',
-        'bg-[rgb(var(--color-chip-bg))] border border-[rgb(var(--color-chip-border))]',
+        'inline-flex items-center rounded-[12px] bg-[rgb(var(--color-chip-bg))] p-[3px]',
         className,
       )}
     >
@@ -65,21 +65,21 @@ function Segmented<T extends string>({
               onChange(option.value);
             }}
             className={cn(
-              // `min-h-touch` sur chaque segment : un contrôle segmenté reste
-              // une cible tactile à part entière, pas un mini-onglet.
-              'relative px-3 min-h-touch rounded-row text-label font-medium',
+              // 38 px dessinés, 44 px de cible : un segment reste une cible tactile.
+              TAP_AREA_44_Y,
+              'relative h-[38px] flex-1 rounded-[9px] px-3 text-label font-medium',
               'transition-colors focus-visible:outline-none focus-visible:ring-2',
               'focus-visible:ring-[rgb(var(--color-accent))]/50',
               active
-                ? 'text-[rgb(var(--color-text-primary))]'
-                : 'text-[rgb(var(--color-text-muted))]',
+                ? 'text-[rgb(var(--color-background))]'
+                : 'text-[rgb(var(--color-text-primary))]',
             )}
           >
             {active && (
               <motion.span
                 layoutId={layoutId}
                 transition={CONTROL_TRANSITION}
-                className="absolute inset-0 rounded-row bg-[rgb(var(--color-surface))] shadow-sm"
+                className="absolute inset-0 rounded-[9px] bg-[rgb(var(--color-text-primary))]"
               />
             )}
             <span className="relative z-10 whitespace-nowrap">{option.label}</span>

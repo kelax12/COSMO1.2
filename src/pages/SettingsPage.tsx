@@ -31,7 +31,7 @@ import { useAvatarActions } from './settings/useAvatarUpload';
 import { useAccountActions, type ConfirmConfig } from './settings/useAccountActions';
 import OrganizationSettingsCard from '@/components/organization/OrganizationSettingsCard';
 import { PageHeading } from '@/components/ui/typography';
-import { MobileHeader } from '@/components/mobile';
+import { BackButton, MobileHeader } from '@/components/mobile';
 import { CONTACT_EMAIL } from '@/lib/contact.mjs';
 
 /** Compte OAuth (fournisseur autre que l'email), hors démo. */
@@ -135,10 +135,8 @@ const SettingsPage: React.FC = () => {
   const pickPhoto = () => fileInputRef.current?.click();
 
   return (
-    // pb mobile : 64px tab bar + 88px pour que le FAB quick-add ne masque
-    // jamais le bouton « Sauvegarder » en bas de page (parité HabitsPage).
     <div
-      className="min-h-[100dvh] lg:h-full lg:min-h-0 bg-[rgb(var(--color-background))] transition-colors duration-300 flex pb-[calc(64px+env(safe-area-inset-bottom)+88px)] md:pb-0">
+      className="min-h-[100dvh] lg:h-full lg:min-h-0 bg-[rgb(var(--color-background))] transition-colors duration-300 flex pb-6 md:pb-0">
 
       {/* ──────── SIDEBAR ──────── */}
       <SettingsSidebar
@@ -237,7 +235,7 @@ function SettingsMobileShell({ isMobile, page, user, initials, onOpen, onLogout 
   return (
     <>
       {/* Maquette 206 : plus de sous-titre générique sur mobile. */}
-      {(!isMobile || page === null) && <MobileHeader title={t('page.title')} />}
+      {(!isMobile || page === null) && <MobileHeader leading={<BackButton />} title={t('page.title')} />}
       {isMobile && page === null && (
         <MobileSettingsHome user={user} initials={initials} hasOrganization onOpen={onOpen} onLogout={onLogout} />
       )}

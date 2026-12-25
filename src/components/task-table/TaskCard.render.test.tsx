@@ -12,7 +12,6 @@ import type { Task } from '@/modules/tasks';
 vi.mock('./TaskActionsSheet', () => ({
   default: ({ open }: { open: boolean }) => (open ? <div data-testid="actions-sheet" /> : null),
 }));
-vi.mock('./OverdueQuickActions', () => ({ OverdueQuickActions: () => <div data-testid="overdue-actions" /> }));
 vi.mock('./TaskStateBadges', () => ({ default: () => null }));
 vi.mock('@/modules/categories', () => ({
   useCategoryLookup: () => (id: string) => (id === 'c1' ? { id: 'c1', name: 'Travail', color: '#123456' } : undefined),
@@ -88,27 +87,27 @@ describe('TaskCard · cases', () => {
   });
 });
 
-describe('TaskCard · méta et pastilles', () => {
-  it('catégorie, sans échéance, priorité P2', () => {
+describe('TaskCard · méta et actions', () => {
+  it('la catégorie se lit, la priorité non : sa place est au bouton d actions', () => {
     mount();
     expect(screen.getByText('Travail')).toBeTruthy();
-    expect(screen.getByText('card.noDeadline')).toBeTruthy();
-    expect(screen.getByText('P2')).toBeTruthy();
+    expect(screen.queryByText(/^P\d$/)).toBeNull();
+    expect(screen.queryByTestId('actions-sheet')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'card.actionsFor:Écrire le rapport' }));
+    expect(screen.getByTestId('actions-sheet')).toBeTruthy();
   });
 
-  it('catégorie masquée en mode liste ; priorité 0 masquée', () => {
+  it('mode liste : ni catégorie ni bouton d actions', () => {
     mount({ addToListMode: true }, { priority: 0 });
     expect(screen.queryByText('Travail')).toBeNull();
-    expect(screen.queryByText(/^P\d$/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'card.actionsFor:Écrire le rapport' })).toBeNull();
   });
 
-  it('en retard : alerte et actions rapides (hors mode liste)', () => {
+  it('en retard : l alerte se lit dans la méta, le bouton d actions ouvre la feuille', () => {
     mount({}, { deadline: '2020-01-01T10:00:00.000Z' });
     expect(screen.getByText('card.overdue')).toBeTruthy();
-    expect(screen.getByTestId('overdue-actions')).toBeTruthy();
-    cleanup();
-    mount({ addToListMode: true }, { deadline: '2020-01-01T10:00:00.000Z' });
-    expect(screen.queryByTestId('overdue-actions')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'card.actionsFor:Écrire le rapport' }));
+    expect(screen.getByTestId('actions-sheet')).toBeTruthy();
   });
 
   it('sous-tâches comptées', () => {

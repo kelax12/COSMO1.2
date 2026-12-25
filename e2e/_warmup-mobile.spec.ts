@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { TITRE_ACCUEIL_MOBILE } from './fixtures';
 
 /**
  * ═══════════════════════════════════════════════════════════════════
@@ -112,12 +113,8 @@ test.describe('Préalable, chauffer le serveur de démo pour WebKit', () => {
     }
     await page.waitForURL(/\/dashboard/, { timeout: 120_000 });
 
-    // ⚠️ On attend le titre que la taille courante rend RÉELLEMENT : sous
-    // 768 px, le « Bonjour, <prénom> » est `hidden md:block` et le h1 est LA
-    // DATE. Attendre `/bonjour/i` ici serait structurellement impossible à
-    // tenir sur un viewport mobile, et c'est le défaut qui a rendu le project
-    // `mobile-safari` intégralement rouge jusqu'au 2026-09-06.
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(/\d/, {
+    // Sous 768 px, le h1 est le chiffre du jour (`HomeHero`), pas « Bonjour ».
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(TITRE_ACCUEIL_MOBILE, {
       timeout: 180_000,
     });
   });

@@ -5,16 +5,7 @@
     "calendar": "Kalendar",
     "showCalendar": "Prikaži kalendar",
     "hideCalendar": "Sakrij kalendar",
-    "deadlineCalendar": "Kalendar rokova",
-    "openCount_one": "{{count}} otvoren zadatak",
-    "openCount_few": "{{count}} otvorena zadatka",
-    "openCount_other": "{{count}} otvorenih zadataka",
-    "overdueCount_one": "{{count}} kasni",
-    "overdueCount_few": "{{count}} kasne",
-    "overdueCount_other": "{{count}} kasni",
-    "overdueFilter_one": "Prikaži zakašnjeli zadatak",
-    "overdueFilter_few": "Prikaži {{count}} zakašnjela zadatka",
-    "overdueFilter_other": "Prikaži {{count}} zakašnjelih zadataka"
+    "deadlineCalendar": "Kalendar rokova"
   },
   "error": {
     "title": "Nije moguće učitati vaše zadatke",
@@ -129,8 +120,6 @@
     "colDeadline": "Rok",
     "colDuration": "Trajanje",
     "colActions": "Radnje",
-    "gestureHint": "Povucite udesno za dovršetak · ulijevo ili zadržite za opcije",
-    "dismissHint": "Zatvori savjet",
     "emptyCompleted": "Nema obavljenih zadataka",
     "empty": "Nema zadataka",
     "emptyCompletedHint": "Obavite zadatke da biste ih vidjeli ovdje",
@@ -244,7 +233,6 @@
     "delete": "Izbriši zadatak",
     "removeFromList": "Ukloni s popisa",
     "receivedFrom": "Primljeno od: {{name}}",
-    "overdueActions": "Riješite ovaj zakašnjeli zadatak",
     "favorite": "Dodaj u oznake",
     "unfavorite": "Ukloni iz oznaka",
     "bookmarked": "Označeno",
@@ -578,5 +566,10 @@
   },
   "lot7Tasks": {
     "smart": "Pametno"
+  },
+  "sections": {
+    "late": "Kasni",
+    "later": "Kasnije",
+    "none": "Bez roka"
   }
 }

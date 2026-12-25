@@ -35,10 +35,11 @@ import { filterTasksForPage, VIRTUAL_TODAY_ID } from './tasks/task-page-filter';
 import TaskListsBar from './tasks/TaskListsBar';
 import { colorOptions, resolveListColor } from './tasks/list-colors';
 import TasksHeader from './tasks/TasksHeader';
-import { isTaskOverdue } from '@/components/task-table/helpers';
 import TasksErrorState from './tasks/TasksErrorState';
 import MobileTaskSearch from './tasks/MobileTaskSearch';
 import ActiveFiltersRow from './tasks/ActiveFiltersRow';
+import ActiveQuickFilterChip from './tasks/ActiveQuickFilterChip';
+import { enterDelay } from './tasks/enter-delay';
 import { useHiddenWhileSearching } from './tasks/search-open.store';
 import { useChipLongPress } from './tasks/useChipLongPress';
 import { useTaskLists } from './tasks/useTaskLists';
@@ -118,7 +119,7 @@ const TasksPage: React.FC = () => {
   // filtrée est repoussée sous le champ et il n'en reste qu'une ligne et demie
   // entre le dernier bandeau et le clavier. `md:block` : le desktop n'ouvre
   // jamais cet écran, mais une largeur qui change ne doit rien pouvoir cacher.
-  const { block: hiddenWhileSearching, flex: hiddenWhileSearchingFlex } = useHiddenWhileSearching();
+  const { block: hiddenWhileSearching, flex: hiddenWhileSearchingFlex, header: headerClass } = useHiddenWhileSearching();
 
   // ═══════════════════════════════════════════════════════════════════
   // État de filtrage LOCAL (migrés depuis TaskContext)
@@ -150,10 +151,10 @@ const TasksPage: React.FC = () => {
   const [summaryAtBottom, setSummaryAtBottom] = useState(true);
   const bottomSummaryRef = useRef<HTMLDivElement>(null);
 
-  // Le FAB « + » global (Layout) ouvre le formulaire de création COMPLET sur
+  // L'onglet « Créer » (`MobileCreateSheet`) ouvre le formulaire de création COMPLET sur
   // cette page (et non la capture rapide QuickAddBar, jugée hors sujet ici).
   useEffect(() => {
-    const openCreate = () => setShowAddTaskForm(true);
+    const openCreate = (e: Event) => { e.preventDefault(); setShowAddTaskForm(true); };
     window.addEventListener('open-task-create', openCreate);
     return () => window.removeEventListener('open-task-create', openCreate);
   }, []);
@@ -173,7 +174,11 @@ const TasksPage: React.FC = () => {
   };
 
   useEffect(() => {
-    const state = location.state as { openTaskId?: string } | null;
+    const state = location.state as { openTaskId?: string; openCreate?: boolean } | null;
+    if (state?.openCreate) {
+      setShowAddTaskForm(true);
+      window.history.replaceState({}, document.title);
+    }
     if (state?.openTaskId) {
       setSelectedTaskId(state.openTaskId);
       window.history.replaceState({}, document.title);
@@ -235,17 +240,6 @@ const TasksPage: React.FC = () => {
   // Archive « Terminées » en pages serveur, mêmes filtres (V14.1, PER-01).
   const archiveProps = useTasksPageArchive({ searchTerm, selectedCategories, priorityRange, selectedListId, selectingTasksForListId, lists, categories, showCompleted });
 
-  // Résumé de l'en-tête mobile (maquette 04). Il porte sur la vue COURANTE
-  // (`filteredTasks`), pas sur la base entière : un compteur qui ignore le
-  // filtre actif contredirait la liste affichée juste en dessous.
-  const headerCounts = useMemo(() => {
-    const open = filteredTasks.filter(task => !task.completed);
-    return {
-      openCount: open.length,
-      overdueCount: open.filter(task => isTaskOverdue(task.deadline, task.completed)).length,
-    };
-  }, [filteredTasks]);
-
   // Compteur de tâches par liste (calculé une fois, partagé entre toutes les
   // chips). Seules les tâches NON terminées comptent — le chiffre représente
   // le reste à faire de la liste, pas son volume total.
@@ -279,15 +273,14 @@ const TasksPage: React.FC = () => {
       animate={{ opacity: 1 }}
       // Gouttière mobile = --gutter (16px), unique pour toute l'app.
       // `sm:p-8` reprend la main dès 640px : le desktop est inchangé.
-      className="p-gutter sm:p-8 h-fit pb-[calc(64px+env(safe-area-inset-bottom)+144px)] md:pb-8"
+      className="m-page p-gutter pt-2 sm:p-8 h-fit min-h-full pb-6 md:min-h-0 md:pb-8"
     >
       <div className="flex flex-col gap-row sm:gap-8">
-        <div className={hiddenWhileSearching}>
+        <div className={headerClass}>
         <TasksHeader
           showDeadlineCalendar={showDeadlineCalendar}
           onToggleCalendar={() => setShowDeadlineCalendar(!showDeadlineCalendar)}
-          openCount={headerCounts.openCount}
-          overdueCount={headerCounts.overdueCount}
+          sort={{ field: filter, direction: sortDirection, onFieldChange: handleFilterChange, onToggleDirection: toggleSortDirection }}
         />
         </div>
 
@@ -309,7 +302,7 @@ const TasksPage: React.FC = () => {
           <motion.div 
             initial={{ x: -20, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
-            transition={{ delay: 0.4 }}
+            transition={enterDelay(isMobile, 0.4)}
             className={summaryAtBottom ? "" : "xl:col-span-3"}
           >
             {/* `card-plain-mobile` : la liste sort de la carte sous 768px.
@@ -373,9 +366,7 @@ const TasksPage: React.FC = () => {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.6 }}
-                  // `hidden md:flex` : sur mobile cette rangee ne contient plus
-                  // rien. La recherche est descendue en bas d'ecran, « + d'options »
-                  // a ete retire, et le tri est passe dans la barre ancree.
+                  // Desktop seulement : sur mobile, recherche et tri sont dans l'en-tête.
                   className="hidden md:flex flex-col md:flex-row justify-between items-stretch md:items-start mb-3 sm:mb-8 gap-6"
                 >
                   <div className="flex-1 w-full" data-tutorial-id="tasks-filter" data-guide-id="perso-tasks-filter">
@@ -413,10 +404,14 @@ const TasksPage: React.FC = () => {
                   Vue Liste sur desktop : rendue au bout de la rangée Favoris /
                   Terminées (cf. `activeFilters` passé à TaskTable), pas ici. */}
               {!showAddTaskForm && (
+                <>
+                <div className={hiddenWhileSearching}><ActiveQuickFilterChip /></div>
                 <ActiveFiltersRow
                   {...activeFiltersProps}
+                  listInBar={!showCompleted}
                   className={`${hiddenWhileSearchingFlex} ${tasksView === 'board' || selectingTasksForListId ? '' : 'md:hidden'}`}
                 />
+                </>
               )}
 
               <CreateTaskModal isOpen={showAddTaskForm} setOpen={setShowAddTaskForm} />
@@ -424,7 +419,7 @@ const TasksPage: React.FC = () => {
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.7 }}
+                transition={enterDelay(isMobile, 0.7)}
                 data-tutorial-id="tasks-list"
               >
                 {isTasksLoading && tasks.length === 0 ? (
@@ -509,20 +504,10 @@ const TasksPage: React.FC = () => {
         </AnimatePresence>
       </div>
 
-      {/* Création mobile (#22) : point d'entrée unique = le « + » de la barre
-          du bas (`MobileTaskSearch`, data-tutorial-id="tasks-create", maquette
-          150 ; c'était le FAB global de Layout). Les deux FABs
-          locaux (éclair + plus) ont été retirés : deux affordances pour une
-          même intention créaient une hésitation à chaque création. Le modal
-          complet reste accessible en tapant une tâche existante (enrichir
-          après capture). */}
-
-      {/* Recherche ancrée en bas (mobile) — hors du flux, ne défile jamais.
-          Montée ici et pas dans `TaskFilter` : une barre `fixed` n'a rien à
-          faire dans une rangée qui défile avec la page. */}
+      {/* Écran de recherche (mobile), ouvert par la loupe de l'en-tête. La
+          création passe par l'onglet « Créer ». */}
       <MobileTaskSearch searchTerm={searchTerm} onSearchTermChange={setSearchTerm}
-        listPicker={{ lists: orderedLists, selectedListId, onSelect: handleListSelect, todayHidden }}
-        sort={{ field: filter, direction: sortDirection, onFieldChange: handleFilterChange, onToggleDirection: toggleSortDirection }} />
+        listPicker={{ lists: orderedLists, selectedListId, onSelect: handleListSelect, todayHidden }} />
 
       {/* Menu d'actions de liste (mobile) — appui long sur une chip */}
       <ListActionsSheet

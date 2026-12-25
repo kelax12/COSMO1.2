@@ -110,16 +110,12 @@
     "emptyDescription": "Počnite dijeliti zadatke sa svojim timom"
   },
   "habits": {
-    "allDone": "Sve je gotovo 🎉 {{done}}/{{total}} obavljeno",
     "progress": "{{done}}/{{total}} obavljeno • {{duration}}",
     "create": "+ Nova navika",
     "empty": "Nema navika za danas",
     "streak_one": "{{count}} dan",
     "streak_few": "{{count}} dana",
     "streak_other": "{{count}} dana",
-    "doneCount_one": "{{count}} obavljena",
-    "doneCount_few": "{{count}} obavljene",
-    "doneCount_other": "{{count}} obavljeno",
     "showLess": "Prikaži manje",
     "showMore_one": "Prikaži više (još {{count}})",
     "showMore_few": "Prikaži više (još {{count}})",
@@ -156,13 +152,7 @@
     "heading": "Današnje navike",
     "loading": "Učitavanje…"
   },
-  "moments": {
-    "morning": "Jutros",
-    "afternoon": "Poslijepodne",
-    "evening": "Večeras"
-  },
   "dayClosed": {
-    "title": "Sve je obavljeno.",
     "tasks_one": "{{count}} zadatak",
     "tasks_few": "{{count}} zadatka",
     "tasks_other": "{{count}} zadataka",
@@ -171,8 +161,7 @@
     "habits_other": "{{count}} navika",
     "events_one": "{{count}} događaj",
     "events_few": "{{count}} događaja",
-    "events_other": "{{count}} događaja",
-    "at": "Dan zaključen u {{time}}."
+    "events_other": "{{count}} događaja"
   },
   "widgets": {
     "names": {
@@ -250,5 +239,29 @@
       "approveName": "Odobrite „{{name}}“",
       "sendBackName": "Vratite „{{name}}“"
     }
+  },
+  "home": {
+    "tasksLeft_one": "{{count}} zadatak",
+    "tasksLeft_few": "{{count}} zadatka",
+    "tasksLeft_other": "{{count}} zadataka",
+    "toFinish": "za završiti",
+    "allDone1": "Sve je",
+    "allDone2": "završeno",
+    "nothing1": "Nema zadataka",
+    "nothing2": "danas",
+    "late_one": "{{count}} kasni",
+    "late_few": "{{count}} kasne",
+    "late_other": "{{count}} kasni",
+    "noneLate": "Ništa ne kasni",
+    "moreTasks_one": "Još {{count}} zadatak",
+    "moreTasks_few": "Još {{count}} zadatka",
+    "moreTasks_other": "Još {{count}} zadataka",
+    "habitsDone_one": "{{count}} navika obavljena",
+    "habitsDone_few": "{{count}} navike obavljene",
+    "habitsDone_other": "{{count}} navika obavljeno",
+    "open": "Otvori",
+    "seeAll": "Prikaži sve",
+    "noEvent": "Danas nema događaja",
+    "progressAria": "{{title}}: {{pct}} %"
   }
 }

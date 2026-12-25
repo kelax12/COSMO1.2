@@ -144,7 +144,8 @@ export async function openTasksPage(page: Page): Promise<void> {
   // 🔴 Attendre un élément DE LA PAGE, pas un délai : l'URL passe à `/tasks`
   // alors que le chunk lazy n'a pas encore remplacé le dashboard. Trois sondes
   // successives ont mesuré le tableau de bord en croyant lire la page Tâches.
-  await expect(page.getByRole('button', { name: /^créer une (nouvelle )?tâche$/i }).first())
+  // La liste, pas le bouton de création : sur téléphone il est dans la barre d'onglets, commune à toutes les pages.
+  await expect(page.locator('[data-tutorial-id="tasks-list"]'))
     .toBeVisible({ timeout: 30_000 });
   const skip = page.getByRole('button', { name: /ignorer le check-in/i });
   if (await skip.isVisible().catch(() => false)) await skip.click();

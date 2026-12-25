@@ -115,5 +115,12 @@
     "month": "Month",
     "all": "All",
     "weekOf": "Week of {{date}}"
+  },
+  "board": {
+    "ofToday": "of {{total}} today",
+    "allDone": "of {{total}}, all done",
+    "today": "today",
+    "streak_one": "{{count}} day in a row",
+    "streak_other": "{{count}} days in a row"
   }
 }

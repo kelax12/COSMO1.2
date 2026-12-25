@@ -8,6 +8,7 @@ import { render, screen, fireEvent, act } from '@testing-library/react';
 import SectionHeader from './SectionHeader';
 import Segmented from './Segmented';
 import TouchTarget from './TouchTarget';
+import { TAP_AREA_44_Y } from './tap-area';
 import BottomSheet from './BottomSheet';
 
 describe('SectionHeader', () => {
@@ -60,7 +61,8 @@ describe('Segmented', () => {
       <Segmented options={OPTIONS} value="week" onChange={vi.fn()} ariaLabel="Vue du calendrier" />,
     );
     for (const radio of screen.getAllByRole('radio')) {
-      expect(radio.className).toContain('min-h-touch');
+      // 38 px dessinés : la zone de 44 px vient du `::before` de `TAP_AREA_44_Y`.
+      for (const c of TAP_AREA_44_Y.split(' ')) expect(radio.classList.contains(c)).toBe(true);
     }
   });
 });

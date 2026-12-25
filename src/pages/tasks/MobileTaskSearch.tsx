@@ -1,24 +1,21 @@
 import React, { useCallback, useEffect, useRef } from 'react';
-import { flushSync } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { AlertTriangle, Bookmark, CheckCircle2, CheckSquare, Plus, Search, Sparkles, Users, X } from 'lucide-react';
+import { AlertTriangle, Bookmark, CheckCircle2, CheckSquare, Search, Sparkles, Users, X } from 'lucide-react';
 import { useModalA11y } from '@/hooks/use-modal-a11y';
 import { measureKeyboardInset, useKeyboardInset } from '@/lib/hooks/use-keyboard-inset';
-import { useQuickFilter, setQuickFilter } from '@/components/task-table/quick-filter.store';
+import { useQuickFilter } from '@/components/task-table/quick-filter.store';
 import { requestSelectMode, useSelectModeActive } from '@/components/task-table/select-mode.store';
 import type { QuickFilter } from '@/components/task-table/TaskQuickFilters';
 import type { TaskList } from '@/modules/lists';
 import { VIRTUAL_TODAY_ID } from './task-page-filter';
 import { resolveListColor } from './list-colors';
-import { setSearchOpen, useSearchOpen } from './search-open.store';
-import MobileSortButton from './MobileSortButton';
+import { SEARCH_INPUT_ID, setSearchOpen, useSearchOpen } from './search-open.store';
 import { useT } from '@/i18n/useT';
 import type { KeyOf } from '@/i18n/catalog';
 
 /**
- * Recherche de la page Tâches, ancrée en bas, MOBILE UNIQUEMENT (`md:hidden`), modèle Notes (iOS) : barre du bas qui ne défile jamais, un champ vide propose des entrées.
- * Les cinq suggestions sont EXACTEMENT les pastilles de `TaskQuickFilters` (store partagé, `quick-filter.store.ts`) : aucun filtre nouveau.
- * 🔴 Le filtre rapide actif se RETIRE depuis ici : la barre de pastilles est masquée sur mobile, sans la pilule il n'y aurait aucun retour à toutes les tâches.
+ * Écran de recherche de la page Tâches, MOBILE UNIQUEMENT (`md:hidden`), ouvert par la loupe de l'en-tête (`openTaskSearch`) : champ au-dessus du clavier, et des entrées proposées tant qu'il est vide.
+ * Les cinq suggestions sont EXACTEMENT les pastilles de `TaskQuickFilters` (store partagé, `quick-filter.store.ts`) : aucun filtre nouveau. Le filtre actif se retire par `ActiveQuickFilterChip`.
  */
 
 interface Props {
@@ -31,13 +28,6 @@ interface Props {
     onSelect: (listId: string) => void;
     /** « Aujourd'hui » peut etre masquee par la personne : on ne la propose pas. */
     todayHidden: boolean;
-  };
-  /** Le tri : groupé comme `listPicker`. */
-  sort: {
-    field: string;
-    direction: 'asc' | 'desc';
-    onFieldChange: (value: string) => void;
-    onToggleDirection: () => void;
   };
 }
 
@@ -64,38 +54,18 @@ type Row = {
   dot?: string;
 };
 
-/** Libellé de la pilule « filtre rapide actif », posée dans la barre fermée. */
-const ACTIVE_LABEL_KEY: Record<Exclude<QuickFilter, 'none'>, KeyOf<'tasks'>> = {
-  bookmarked: 'table.quickFilter.bookmarked',
-  completed: 'table.quickFilter.completedShort',
-  overdue: 'table.quickFilter.overdue',
-  collaboration: 'table.quickFilter.collaboration',
-};
-
 /** Montée du viewport visuel AU-DESSUS de sa valeur au repos à partir de laquelle un clavier est tenu pour ouvert. Relatif, jamais absolu : le repos vaut 0 sur émulateur et ~60 à 100 px dans Safari iOS. */
 const KEYBOARD_LIFT_PX = 80;
 
-const MobileTaskSearch: React.FC<Props> = ({ searchTerm, onSearchTermChange, listPicker, sort }) => {
+const MobileTaskSearch: React.FC<Props> = ({ searchTerm, onSearchTermChange, listPicker }) => {
   const { t } = useT('tasks');
-  const { t: tCommon } = useT('common');
-  // L'ouverture vit dans un store : `TasksPage` efface son en-tête, ses listes
-  // et son tri pendant la recherche, et `SwipeHintBanner` s'efface aussi, deux
-  // niveaux plus bas. Cf. `search-open.store.ts`.
+  // L'ouverture vit dans un store : la page efface son en-tête et ses filtres pendant la recherche.
   const open = useSearchOpen();
   const inputRef = useRef<HTMLInputElement>(null);
   const { activeQuickFilter, toggleQuickFilter } = useQuickFilter();
   const keyboardInset = useKeyboardInset(open);
-  // Pendant la sélection, la barre s'efface : la barre d'actions groupées se
-  // pose exactement à sa place (`safe-area + 84px`), et on ne cherche pas une
-  // tâche pendant qu'on en coche cinq.
+  // On ne cherche pas une tâche pendant qu'on en coche cinq.
   const selectModeActive = useSelectModeActive();
-
-  // ── Ouvrir DOIT lever le clavier ──
-  // 🔴 Sur iOS, `focus()` n'ouvre le clavier que PENDANT la tâche du geste ; `useModalA11y` focalise dans un `useEffect` (autre tâche). `flushSync` commite l'ouverture dans le clic : le champ existe déjà, `useModalA11y` ne le déplace pas (focus déjà dans la surface).
-  const openAndFocus = useCallback(() => {
-    flushSync(() => setSearchOpen(true));
-    inputRef.current?.focus();
-  }, []);
 
   const close = useCallback(() => setSearchOpen(false), []);
   const { ref: panelRef, dialogProps } = useModalA11y<HTMLDivElement>({
@@ -175,8 +145,6 @@ const MobileTaskSearch: React.FC<Props> = ({ searchTerm, onSearchTermChange, lis
     })),
   ];
 
-  const barBottom = 'calc(4rem + env(safe-area-inset-bottom) + 0.5rem)';
-
   // Champ vide = écran plein, opaque, suggestions. Dès la première frappe le fond s'efface : la liste de tâches reste visible, seul le champ ancré demeure.
   const showSuggestions = searchTerm.trim() === '';
 
@@ -184,81 +152,6 @@ const MobileTaskSearch: React.FC<Props> = ({ searchTerm, onSearchTermChange, lis
 
   return (
     <>
-      {/* La barre fermée s'efface pendant que l'overlay est ouvert : son champ
-          y est repris, plus bas, au-dessus du clavier. Sans ce retrait elle
-          réapparaît DERRIÈRE le voile dès qu'un caractère est saisi (la carte
-          de suggestions, qui la masquait, disparaît alors) : deux champs de
-          recherche l'un au-dessus de l'autre, dont un inerte. */}
-      <div
-        className={`${open ? 'hidden' : ''} md:hidden fixed inset-x-0 z-30 px-gutter flex items-center gap-2`}
-        style={{ bottom: barBottom }}
-        data-tutorial-id="tasks-search"
-      >
-        <div className="flex flex-1 min-w-0 items-center gap-2 rounded-full border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] shadow-lg shadow-black/10 pl-4 pr-2 h-12">
-          <button
-            type="button"
-            onClick={openAndFocus}
-            className="flex flex-1 items-center gap-2 min-w-0 h-full text-left"
-            aria-label={`${t('search.open')} : ${searchTerm || t('search.placeholder')}`}
-            aria-haspopup="dialog"
-          >
-            <Search size={18} aria-hidden="true" className="shrink-0 text-[rgb(var(--color-text-muted))]" />
-            <span
-              className={`truncate text-label ${
-                searchTerm ? 'text-[rgb(var(--color-text-primary))]' : 'text-[rgb(var(--color-text-muted))]'
-              }`}
-            >
-              {searchTerm || t('search.placeholder')}
-            </span>
-          </button>
-
-          {activeQuickFilter !== 'none' && (
-            <button
-              type="button"
-              onClick={() => setQuickFilter('none')}
-              className="shrink-0 inline-flex items-center gap-1 rounded-full bg-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-accent-solid-foreground))] pl-3 pr-2 py-1.5 text-caption font-medium"
-              aria-label={t('search.clearQuickFilter', { name: t(ACTIVE_LABEL_KEY[activeQuickFilter]) })}
-            >
-              <span>{t(ACTIVE_LABEL_KEY[activeQuickFilter])}</span>
-              <X size={13} aria-hidden="true" />
-            </button>
-          )}
-
-          {searchTerm && activeQuickFilter === 'none' && (
-            <button
-              type="button"
-              onClick={() => onSearchTermChange('')}
-              className="shrink-0 flex h-9 w-9 items-center justify-center rounded-full text-[rgb(var(--color-text-muted))] hover:bg-[rgb(var(--color-hover))]"
-              aria-label={t('filter.clearSearch')}
-            >
-              <X size={16} aria-hidden="true" />
-            </button>
-          )}
-        </div>
-
-        {/* Le tri quitte la rangee du haut pour se poser ici, sous le pouce. */}
-        <MobileSortButton
-          field={sort.field}
-          direction={sort.direction}
-          onFieldChange={sort.onFieldChange}
-          onToggleDirection={sort.onToggleDirection}
-        />
-
-        {/* Maquette 150 : le « + » rejoint la barre. Trois couches flottaient
-            l'une sur l'autre (FAB, cette barre, la barre d'onglets) et le FAB
-            couvrait la pastille de la dernière ligne visible. Même évènement
-            que l'ancien FAB global de `/tasks`, même nom accessible. */}
-        <button
-          type="button"
-          onClick={() => window.dispatchEvent(new CustomEvent('open-task-create'))}
-          aria-label={tCommon('nav.createTask')}
-          data-tutorial-id="tasks-create"
-          className="shrink-0 flex h-12 w-12 items-center justify-center rounded-2xl bg-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-accent-solid-foreground))] shadow-lg shadow-black/10 active:scale-95 transition-transform"
-        >
-          <Plus size={24} aria-hidden="true" />
-        </button>
-      </div>
-
       <AnimatePresence>
         {open && (
           <motion.div
@@ -357,7 +250,7 @@ const MobileTaskSearch: React.FC<Props> = ({ searchTerm, onSearchTermChange, lis
                 <Search size={18} aria-hidden="true" className="shrink-0 text-[rgb(var(--color-text-muted))]" />
                 <input
                   ref={inputRef}
-                  id="search-tasks-mobile"
+                  id={SEARCH_INPUT_ID}
                   type="search"
                   inputMode="search"
                   enterKeyHint="search"

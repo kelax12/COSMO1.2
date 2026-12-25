@@ -10,13 +10,16 @@
     "nextPeriod": "Next period",
     "backToToday": "Back to today",
     "today": "Today",
-    "calendarScroller": "Calendar grid"
+    "calendarScroller": "Calendar grid",
+    "expandMonth": "Show the whole month",
+    "collapseWeek": "Collapse to the week"
   },
   "view": {
     "day": "Day",
     "week": "Week",
     "month": "Month",
-    "twoDays": "2D"
+    "twoDays": "2D",
+    "aria": "Calendar view"
   },
   "event": {
     "uncategorized": "Uncategorized",
@@ -25,7 +28,8 @@
     "eventDeleted": "Event deleted",
     "copySuffix": "(copy)",
     "linkedToTask": "Linked to a task",
-    "taskDone": "Task completed"
+    "taskDone": "Task completed",
+    "timeRange": "{{start}} to {{end}}"
   },
   "quickCreate": {
     "aria": "Quick event creation",

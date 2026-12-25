@@ -7,7 +7,8 @@
     "scopeAria": "Afficher les objectifs perso, entreprise ou les deux",
     "scopeAll": "Tout",
     "scopePerso": "Perso",
-    "scopeEntreprise": "Entreprise"
+    "scopeEntreprise": "Entreprise",
+    "categoryShort": "Catégories"
   },
   "pro": {
     "sectionTitle": "OKR pro",
@@ -65,7 +66,8 @@
     "decrease": "Diminuer {{title}}",
     "increase": "Augmenter {{title}}",
     "progressOf": "Avancement de {{title}} sur {{target}}",
-    "objectiveActions": "Actions de l'objectif"
+    "objectiveActions": "Actions de l'objectif",
+    "valueOf": "{{value}} sur {{target}}"
   },
   "board": {
     "addToAgenda": "Ajouter à l'agenda",

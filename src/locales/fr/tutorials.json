@@ -25,10 +25,10 @@
     "step5Title": "Créer un événement",
     "step6Title": "Toucher un créneau libre",
     "step1Desc": "Vue verticale par jour, optimisée pour le scroll au pouce. Touchez les zones surlignées pour découvrir l'essentiel.",
-    "step2Desc": "Faites glisser horizontalement pour parcourir vos prochaines journées. Touchez une date pour la centrer dans la grille ci-dessous.",
+    "step2Desc": "Balayez la semaine pour passer à la suivante, touchez une date pour l'ouvrir. Le chevron affiche le mois entier.",
     "step3Desc": "Jour pour le détail heure par heure, 2J pour comparer deux jours, Mois pour le contexte large. Bascule en un toucher.",
     "step4Desc": "Ce bouton ouvre vos tâches non planifiées. Touchez-en une pour lui choisir un créneau.",
-    "step5Desc": "Le bouton « + » en bas de l'écran ouvre le formulaire en bottom-sheet, pré-rempli à l'heure courante du jour sélectionné.",
+    "step5Desc": "Touchez « Créer » en bas à droite, puis « Événement ». Il est pré-rempli à l'heure courante.",
     "step6Desc": "Maintenez votre doigt sur une plage horaire vide dans la grille pour créer un événement directement à cette heure."
   },
   "habitsDesktop": {
@@ -45,11 +45,11 @@
     "step1Title": "Construire vos habitudes",
     "step3Title": "Créer une habitude",
     "step4Title": "Valider d'un tap",
-    "step5Title": "Mini heatmap",
+    "step5Title": "Votre semaine d'un coup d'œil",
     "step1Desc": "Une habitude = un comportement à répéter chaque jour ou plusieurs fois par semaine. Un tap suffit pour valider la journée.",
-    "step3Desc": "Le bouton flottant en bas à droite ouvre le formulaire. Nom, couleur, cadence : 30 secondes pour configurer.",
-    "step4Desc": "Touchez le bouton ✓ sur une habitude pour marquer aujourd'hui comme fait. La carte change de couleur. Re-tapez pour défaire en cas d'erreur.",
-    "step5Desc": "Sous chaque habitude, une bande montre vos 30 derniers jours : plus c'est rempli, plus votre constance est élevée. Coup d'œil rapide sur votre régularité."
+    "step3Desc": "Touchez « Créer » en bas à droite, puis « Habitude ». Nom, couleur, cadence : 30 secondes pour configurer.",
+    "step4Desc": "Touchez le jour en cours, sur la ligne d'une habitude, pour la valider. Touchez de nouveau pour défaire en cas d'erreur.",
+    "step5Desc": "Chaque habitude montre sa semaine et sa série en cours : plus les ronds sont pleins, plus votre constance est élevée."
   },
   "okrDesktop": {
     "step1Title": "Définissez votre cap.",
@@ -68,9 +68,9 @@
     "step4Title": "Une carte = un objectif",
     "step5Title": "Le lien stratégique : tâches → KR",
     "step1Desc": "OKR = Objective (un cap ambitieux) + Key Results (3-5 indicateurs chiffrés). La méthode des startups pour avancer dans la bonne direction.",
-    "step2Desc": "Faites glisser les chips horizontalement pour filtrer vos objectifs (Travail, Perso, Santé…). Touchez « Tous » pour réinitialiser.",
-    "step3Desc": "Le bouton flottant en bas à droite ouvre le formulaire. Définissez 3 à 5 KR mesurables, pas plus, sinon vous diluez votre énergie.",
-    "step4Desc": "Tapez la carte pour ouvrir le détail. La jauge à droite indique la santé globale. Chaque KR a sa barre de progression, ajustable au tap.",
+    "step2Desc": "« Catégories » filtre vos objectifs (Travail, Perso, Santé…). La loupe, en haut, les cherche par leur nom.",
+    "step3Desc": "Touchez « Créer » en bas à droite, puis « Objectif ». Définissez 3 à 5 KR mesurables, pas plus, sinon vous diluez votre énergie.",
+    "step4Desc": "Le grand pourcentage dit où en est l'objectif. Touchez-le pour déplier ses résultats clés, puis − et + pour les faire avancer.",
     "step5Desc": "Astuce : créez d'abord vos OKR. Ensuite, créez des tâches qui font progresser un KR. Votre dashboard reflètera l'avancement réel."
   },
   "tasksDesktop": {
@@ -94,11 +94,11 @@
     "step4Title": "Affichage",
     "step5Title": "Créer une tâche",
     "step6Title": "Geste : glisser à droite pour valider",
-    "step1Desc": "Ici vous gérez toutes vos tâches. Glissez une ligne vers la droite pour la valider, vers la gauche pour les options.",
+    "step1Desc": "Ici vous gérez toutes vos tâches. Le rond à gauche valide, le bouton « ⋯ » à droite ouvre toutes les actions.",
     "step2Desc": "Vos listes (Travail, Courses, Voyage…) se trouvent ici. Touchez une liste pour filtrer. Faites glisser le carrousel pour voir toutes vos listes.",
-    "step3Desc": "La recherche vit en bas de l'écran, sous le pouce. Champ vide, elle propose ses filtres : Favoris, Fait, Retard, Collaboration, Sélectionner.",
+    "step3Desc": "La loupe cherche dans vos tâches. Champ vide, elle propose ses filtres : Favoris, Fait, Retard, Collaboration, Sélectionner.",
     "step4Desc": "Ce bouton règle la façon dont la liste se montre : vue liste ou tableau, mini-calendrier de vos échéances, couleurs des catégories.",
-    "step5Desc": "Le + en bas à droite ouvre la création d'une tâche. Un nom suffit, tout le reste est facultatif.",
+    "step5Desc": "L'onglet « Créer », en bas à droite, ajoute une tâche. Un nom suffit, tout le reste est facultatif.",
     "step6Desc": "Sur une tâche, glissez votre doigt vers la droite. Une zone verte « Valider » apparaît. Lâchez : la tâche est cochée (avec une légère vibration)."
   }
 }

@@ -55,7 +55,7 @@ const TodayUnified = ({ compact = false }: TodayUnifiedProps) => {
   const navigate = useNavigate();
   const { items, isLoading, hasOrg } = useTodayItems();
   // Chaque source garde SON chemin d'écriture — porté par le hook depuis que
-  // `TodayMoments` (mobile) le partage.
+  // `HomeTasks` (mobile) le partage.
   const complete = useCompleteTodayItem();
 
   const { user } = useAuth();

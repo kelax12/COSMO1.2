@@ -22,7 +22,7 @@ const twMerge = extendTailwindMerge({
     theme: { spacing: ['gutter'] },
     classGroups: {
       'font-size': [
-        { text: ['display', 'title', 'headline', 'body', 'label', 'caption'] },
+        { text: ['hero', 'display', 'title', 'headline', 'body', 'label', 'caption'] },
       ],
     },
   },

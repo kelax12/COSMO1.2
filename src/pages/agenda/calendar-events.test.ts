@@ -61,6 +61,7 @@ describe('buildCalendarEvents', () => {
       isRecurringInstance: false,
       needsReview: false,
       taskDone: false,
+      baseColor: '#3B82F6',
     });
   });
 

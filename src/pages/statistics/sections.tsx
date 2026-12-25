@@ -13,6 +13,7 @@ import { okrTimeByObjective, parseLocalDate } from '@/lib/workTimeCalculator';
 import type { WorkTimePeriodData } from './types';
 import { okrProgressSplit } from './okr-progress';
 import { completionColor } from './completion-color';
+import { timeByEventColor } from './agenda-time';
 import { formatDate } from '@/i18n/format';
 import { useT } from '@/i18n/useT';
 import { formatDurationMinutes } from '@/lib/duration';
@@ -288,15 +289,7 @@ export const AgendaStatistics: React.FC<{
   const getColorValue = (hex: string | undefined) => hex || '#64748B';
   const formatTime = formatDurationMinutes;
 
-  const timeByColor = useMemo(() => {
-    const uniqueHexColors = [...new Set(events.map(e => e.color).filter((c): c is string => Boolean(c)))];
-    return uniqueHexColors.map(hexColor => {
-      const colorEvents = events.filter(e => e.color === hexColor);
-      const totalMinutes = colorEvents.reduce((sum, e) => sum + (new Date(e.end).getTime() - new Date(e.start).getTime()) / 60000, 0);
-      const cat = categories.find(c => c.color.toLowerCase() === hexColor.toLowerCase());
-      return { color: hexColor, name: cat?.name || hexColor, minutes: totalMinutes, count: colorEvents.length };
-    }).filter(item => item.minutes > 0).sort((a, b) => b.minutes - a.minutes);
-  }, [events, categories]);
+  const timeByColor = useMemo(() => timeByEventColor(events, categories), [events, categories]);
 
   const totalMinutesAll = timeByColor.reduce((sum, item) => sum + item.minutes, 0);
   const maxMinutes = Math.max(...timeByColor.map(c => c.minutes), 1);

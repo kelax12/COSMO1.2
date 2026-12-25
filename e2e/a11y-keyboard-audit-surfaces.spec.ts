@@ -324,7 +324,7 @@ test('MESURE · ImportTasksDialog (« Importer », paramètres)', async ({ demoP
   await mesurerSurface(page, 'ImportTasksDialog', page.getByRole('dialog').last());
 });
 
-test('MESURE · MobileTaskSearch (recherche ancrée en bas, mobile)', async ({ demoPage: page }) => {
+test('MESURE · MobileTaskSearch (loupe de l\'en-tête, mobile)', async ({ demoPage: page }) => {
   await passerEnMobile(page);
   await openTasksPage(page);
   await ouvrirAuClavier(page, visible(page.getByRole('button', { name: /^ouvrir la recherche/i })));

@@ -10,13 +10,16 @@
     "nextPeriod": "Sljedeće razdoblje",
     "backToToday": "Natrag na danas",
     "today": "Danas",
-    "calendarScroller": "Mreža kalendara"
+    "calendarScroller": "Mreža kalendara",
+    "expandMonth": "Prikaži cijeli mjesec",
+    "collapseWeek": "Sažmi na tjedan"
   },
   "view": {
     "day": "Dan",
     "week": "Tjedan",
     "month": "Mjesec",
-    "twoDays": "2 dana"
+    "twoDays": "2 dana",
+    "aria": "Prikaz kalendara"
   },
   "event": {
     "uncategorized": "Bez kategorije",
@@ -25,7 +28,8 @@
     "eventDeleted": "Događaj je izbrisan",
     "copySuffix": "(kopija)",
     "linkedToTask": "Povezano sa zadatkom",
-    "taskDone": "Zadatak je dovršen"
+    "taskDone": "Zadatak je dovršen",
+    "timeRange": "{{start}} do {{end}}"
   },
   "quickCreate": {
     "aria": "Brza izrada događaja",

@@ -12,9 +12,10 @@
 // n'échoue, et la régression serait invisible en revue.
 // ═══════════════════════════════════════════════════════════════════
 import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { ensureNamespaces } from '@/i18n/catalog';
+import { OPEN_MOBILE_MENU } from '@/components/mobile';
 
 let activeOrg: { id: string } | null = null;
 let orgLoading = false;
@@ -40,8 +41,8 @@ vi.mock('@/components/organization/apercu-decisions.hooks', () => ({
 vi.mock('@/modules/auth/AuthContext', () => ({ useAuth: () => ({ user: { id: 'me' } }) }));
 vi.mock('@/modules/friends', () => ({ usePendingRequestCount: () => 0 }));
 vi.mock('@/modules/tasks', () => ({ useTasks: () => ({ data: [] }) }));
-// La feuille « Plus » monte des providers dont ce test n'a pas besoin.
-vi.mock('./MobileMoreSheet', () => ({ default: () => null }));
+// Le menu de l'avatar monte des providers dont ce test n'a pas besoin.
+vi.mock('./MobileMoreSheet', () => ({ default: ({ open }: { open: boolean }) => (open ? <div data-testid="menu" /> : null) }));
 
 const { default: MobileTabBar } = await import('./MobileTabBar');
 
@@ -76,13 +77,34 @@ describe('MobileTabBar — place de l’espace entreprise', () => {
     expect(found.some((l) => /Habitudes/.test(l))).toBe(false);
   });
 
-  it('la barre ne dépasse jamais 5 éléments, Plus compris', () => {
+  it('la barre ne dépasse jamais 5 éléments, Créer compris', () => {
     activeOrg = { id: 'org-1' };
     render(<MemoryRouter><MobileTabBar /></MemoryRouter>);
-    // 4 liens + le bouton « Plus ». C'est la contrainte de largeur à 375 px,
+    // 4 liens + le bouton « Créer ». C'est la contrainte de largeur à 375 px,
     // pas une préférence : au-delà, les libellés se tronquent.
     expect(screen.getAllByRole('link')).toHaveLength(4);
     expect(screen.getAllByRole('listitem')).toHaveLength(5);
+  });
+
+  it('« Créer » propose les quatre créations, et une tâche se saisit sur place', async () => {
+    render(<MemoryRouter initialEntries={['/dashboard']}><MobileTabBar /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: 'Créer' }));
+    const sheet = await screen.findByRole('dialog');
+    const names = within(sheet).getAllByRole('button').map((b) => b.textContent).filter(Boolean);
+    expect(names).toEqual(['Tâche', 'Événement', 'Habitude', 'Objectif']);
+
+    const quickAdd = vi.fn();
+    window.addEventListener('open-quick-add', quickAdd);
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Tâche' }));
+    window.removeEventListener('open-quick-add', quickAdd);
+    expect(quickAdd).toHaveBeenCalledTimes(1);
+  });
+
+  it('🔴 l’évènement de l’avatar ouvre le menu : seul accès mobile à Objectifs, Statistiques et Paramètres', () => {
+    render(<MemoryRouter><MobileTabBar /></MemoryRouter>);
+    expect(screen.queryByTestId('menu')).toBeNull();
+    act(() => { window.dispatchEvent(new CustomEvent(OPEN_MOBILE_MENU)); });
+    expect(screen.getByTestId('menu')).toBeTruthy();
   });
 
   // ── F3 : la barre ne change pas d'identité sous le doigt ────────────

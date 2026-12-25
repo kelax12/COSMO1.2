@@ -110,16 +110,12 @@
     "emptyDescription": "Commencez à partager des tâches avec votre équipe"
   },
   "habits": {
-    "allDone": "Journée bouclée 🎉 {{done}}/{{total}} complétées",
     "progress": "{{done}}/{{total}} complétées • {{duration}}",
     "create": "+ Créer une habitude",
     "empty": "Aucune habitude pour aujourd'hui",
     "streak_one": "{{count}} jour",
     "streak_many": "{{count}} de jours",
     "streak_other": "{{count}} jours",
-    "doneCount_one": "{{count}} faite",
-    "doneCount_many": "{{count}} de faites",
-    "doneCount_other": "{{count}} faites",
     "showLess": "Voir moins",
     "showMore_one": "Voir plus ({{count}} restante)",
     "showMore_many": "Voir plus ({{count}} de restantes)",
@@ -156,13 +152,7 @@
     "heading": "Habitudes du jour",
     "loading": "Chargement…"
   },
-  "moments": {
-    "morning": "Ce matin",
-    "afternoon": "Cet après-midi",
-    "evening": "Ce soir"
-  },
   "dayClosed": {
-    "title": "Tout est fait.",
     "tasks_one": "{{count}} tâche",
     "tasks_many": "{{count}} de tâches",
     "tasks_other": "{{count}} tâches",
@@ -171,8 +161,7 @@
     "habits_other": "{{count}} habitudes",
     "events_one": "{{count}} rendez-vous",
     "events_many": "{{count}} de rendez-vous",
-    "events_other": "{{count}} rendez-vous",
-    "at": "Journée bouclée à {{time}}."
+    "events_other": "{{count}} rendez-vous"
   },
   "widgets": {
     "names": {
@@ -250,5 +239,29 @@
       "approveName": "Valider « {{name}} »",
       "sendBackName": "Renvoyer « {{name}} »"
     }
+  },
+  "home": {
+    "tasksLeft_one": "{{count}} tâche",
+    "tasksLeft_many": "{{count}} de tâches",
+    "tasksLeft_other": "{{count}} tâches",
+    "toFinish": "à terminer",
+    "allDone1": "Tout est",
+    "allDone2": "terminé",
+    "nothing1": "Aucune tâche",
+    "nothing2": "aujourd'hui",
+    "late_one": "dont {{count}} en retard",
+    "late_many": "dont {{count}} en retard",
+    "late_other": "dont {{count}} en retard",
+    "noneLate": "Aucun retard",
+    "moreTasks_one": "{{count}} autre tâche",
+    "moreTasks_many": "{{count}} d'autres tâches",
+    "moreTasks_other": "{{count}} autres tâches",
+    "habitsDone_one": "{{count}} habitude faite",
+    "habitsDone_many": "{{count}} d'habitudes faites",
+    "habitsDone_other": "{{count}} habitudes faites",
+    "open": "Ouvrir",
+    "seeAll": "Voir tout",
+    "noEvent": "Aucun rendez-vous aujourd'hui",
+    "progressAria": "{{title}} : {{pct}} %"
   }
 }

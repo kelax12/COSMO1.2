@@ -23,6 +23,7 @@ import { useFriendsInboxRealtime } from '@/modules/friends/useFriendsInboxRealti
 // Vite + React Router, hébergé sur Vercel (cf. vercel.json).
 import { Analytics } from '@vercel/analytics/react';
 import { useCookieConsent } from '@/lib/use-cookie-consent';
+import { useIsMobile } from '@/lib/hooks/use-mobile';
 
 // Providers
 import { AuthProvider } from '@/modules/auth/AuthContext';
@@ -46,9 +47,12 @@ const Toaster = lazy(() => loadSonner().then((m) => ({ default: m.Toaster })));
 /** L'accueil entreprise (`/entreprise/onboarding`) a une DA nuit FIXE : ses toasts sont sombres, `system` partout ailleurs. */
 const ThemedToaster = () => {
   const { pathname } = useLocation();
+  const isMobile = useIsMobile();
   return (
     <Toaster
-      position="top-right"
+      // Téléphone : au-dessus de la barre d'onglets, jamais sur les commandes de l'en-tête.
+      position={isMobile ? 'bottom-center' : 'top-right'}
+      mobileOffset={{ bottom: 'calc(76px + env(safe-area-inset-bottom))' }}
       richColors
       closeButton
       theme={pathname.endsWith('/entreprise/onboarding') ? 'dark' : 'system'}

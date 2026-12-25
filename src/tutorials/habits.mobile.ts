@@ -11,7 +11,7 @@ export const habitsTutorialStepsMobile: TutorialStep[] = [
   {
     titleKey: 'habitsMobile.step3Title',
     descriptionKey: 'habitsMobile.step3Desc',
-    target: '[data-tutorial-id="habits-fab"]',
+    target: '[data-tutorial-id="create-tab"]',
     cardPlacement: 'top',
     action: 'pulse',
   },

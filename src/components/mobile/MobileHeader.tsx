@@ -1,9 +1,15 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
+import { AvatarMenuButton } from './HeaderLeading';
 
 interface MobileHeaderProps {
+  /**
+   * Ce qui précède le titre. Par défaut l'avatar, seul accès mobile au menu ;
+   * `<BackButton />` sur un écran ouvert depuis ce menu.
+   */
+  leading?: React.ReactNode;
   /** `ReactNode` et non `string` : le Dashboard y met une salutation animée. */
-  title: React.ReactNode;
+  title?: React.ReactNode;
   /**
    * Titre affiché une fois compacté, à la place de `title` (redesign
    *, OKR). Absent = `title` reste affiché tel quel dans les deux
@@ -37,6 +43,7 @@ interface MobileHeaderProps {
  * lisible sans voler d'espace une fois qu'on lit la liste.
  */
 const MobileHeader: React.FC<MobileHeaderProps> = ({
+  leading = <AvatarMenuButton />,
   title,
   compactTitle,
   subtitle,
@@ -135,8 +142,8 @@ const MobileHeader: React.FC<MobileHeaderProps> = ({
           // transparente en haut de page, matière floutée dès que le contenu
           // passe dessous. Même matière que la tab bar : les deux barres se
           // répondent. Filet d'un demi-pixel, pas d'ombre.
-          ? 'py-2 bg-[rgb(var(--color-background)/0.72)] backdrop-blur-xl backdrop-saturate-150 border-b-[0.5px] border-[rgb(var(--color-border))]'
-          : 'pt-0.5 pb-1 bg-transparent border-b border-transparent',
+          ? 'py-1 bg-[rgb(var(--color-background)/0.94)] backdrop-blur-xl backdrop-saturate-150 border-b-[0.5px] border-[rgb(var(--color-border))]'
+          : 'py-1 bg-transparent border-b border-transparent',
         className,
       )}
     >
@@ -148,16 +155,21 @@ const MobileHeader: React.FC<MobileHeaderProps> = ({
           que lui (le bouton fait 44px, le texte compact ~24px). Valable sur
           TOUTES les pages qui utilisent `MobileHeader`, pas seulement le
           Dashboard. */}
-      <div className={cn('flex justify-between gap-3', compact ? 'items-center' : 'items-start')}>
-        <div className="min-w-0 flex-1">
-          <h1
+      <div className={cn('flex justify-between gap-3', compact || !subtitle ? 'items-center' : 'items-start')}>
+        {leading}
+        <div className={cn('min-w-0 flex-1', subtitle && !compact && 'pt-1.5')}>
+          {title === undefined
+            // Page dont le titre vit dans son bloc de tête (Accueil) : l'en-tête
+            // ne porte un repère qu'une fois ce bloc sorti de l'écran.
+            ? compact && <p className="text-headline font-bold text-[rgb(var(--color-text-primary))] truncate">{compactTitle}</p>
+            : <h1
             className={cn(
               'font-bold text-[rgb(var(--color-text-primary))] truncate',
-              compact ? 'text-headline' : 'text-display',
+              compact ? 'text-headline' : 'text-display tracking-[-0.035em]',
             )}
           >
             {compact && compactTitle !== undefined ? compactTitle : title}
-          </h1>
+          </h1>}
           {/* ── Maquette 110 : un sous-titre coupé en plein mot ──────────
               `truncate` le bornait à UNE ligne : « Définissez et suivez vos
               objectifs avec des rés… » sur /okr, et la même coupure sur

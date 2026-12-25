@@ -91,13 +91,13 @@ Appareil : iPhone 13, iOS 18.5, Safari 18.5
 | 2.3 | naviguer `/dashboard` → `/tasks` → `/habits` par la barre d'onglets | même question à chaque fois, et le curseur ne retombe pas tout en haut du document à chaque route | |
 | 2.4 | si l'accueil de premier lancement s'ouvre | `FirstRunSetup` : M1 « **Bienvenue dans COSMO** », puis M2, M3, M4 | il ne s'ouvre que sur un compte VIDE (`taskCount === 0`), une fois par appareil ; en démo les seeds le remplissent : noter ⬜, ne pas le forcer |
 
-## 3. Navigation mobile : barre d'onglets et feuille « Plus » · 5 min
+## 3. Navigation mobile : barre d'onglets, « Créer » et menu de l'avatar · 5 min
 
 | # | Geste | Attendu | Piège connu |
 |---|---|---|---|
 | 3.1 | atteindre la barre d'onglets | annoncée « **Navigation mobile** », et l'onglet courant dit « page active » ou « sélectionné » | `aria-current="page"` vient du `NavLink` de React Router ; jamais entendu |
 | 3.2 | atteindre un badge | le nombre AVEC son sens : « 3 demandes en attente », « 2 notifications entreprise », « 5 tâches pour aujourd'hui ». Jamais « 3 » seul | libellés `common:nav.badge.*` ; la question est leur audibilité |
-| 3.3 | ouvrir « Plus » | M1 « **Plus d'options** », puis M2 | `MobileMoreSheet` est le SEUL accès mobile à OKR, Statistiques, Réglages et à la déconnexion |
+| 3.3 | sur l'Accueil, toucher l'avatar en haut à gauche | M1 « **Plus d'options** », puis M2 | `MobileMoreSheet` est le SEUL accès mobile à OKR, Statistiques, Réglages et à la déconnexion |
 | 3.4 | balayer à droite en boucle dans la feuille | M3 : on ne ressort pas sur la page dessous | |
 | 3.5 | « Z » à 2 doigts | M4 : elle se ferme, le curseur revient sur « Plus d'options » | |
 | 3.6 | dans la feuille, atteindre l'entrée de la page où l'on se trouve | elle dit « page active » | `aria-current="page"` posé à la main ici |
@@ -211,7 +211,7 @@ Les correctifs D4, D5, E2 ont été écrits sans qu'un lecteur d'écran les vér
 
 ## 10. Formulaires, erreurs et signalement · 7 min
 
-Se déconnecter (feuille « Plus »), puis `/login`.
+Se déconnecter (menu ouvert par l'avatar), puis `/login`.
 
 | # | Geste | Attendu | Piège connu |
 |---|---|---|---|
@@ -234,7 +234,7 @@ Se déconnecter (feuille « Plus »), puis `/login`.
 
 VoiceOver ÉTEINT, sauf la dernière :
 
-- **Texte plus grand** au maximum (Accessibilité › Affichage et taille du texte) : la mise en page tient-elle sur `/dashboard`, `/tasks` et la feuille « Plus » ?
+- **Texte plus grand** au maximum (Accessibilité › Affichage et taille du texte) : la mise en page tient-elle sur `/dashboard`, `/tasks` et le menu ouvert par l'avatar ?
 - **Réduire les animations** : les feuilles s'ouvrent-elles vraiment ? (`MobileMoreSheet` pouvait s'ouvrir à 0 px visible, sans issue vers les réglages.)
 - **Thème sombre** : l'icône des sélecteurs de date natifs est-elle visible sur `/agenda` ?
 - **VoiceOver rallumé, iPhone en anglais** (Réglages › Général › Langue) : rouvrir `MobileMoreSheet`, `ListActionsSheet` (4.8), `MobileAddToList` (4.7), `WeeklyCheckinModal` (8.6), `MemberPlacementSheet` (9.10), puis les liens du pied de landing (1.6). **Attendu** : tout en anglais, et les quatre liens contractuels ouvrent leur page. Les surfaces 🇫🇷 diront leur nom en français : finding attendu, à consigner avec le verbatim.

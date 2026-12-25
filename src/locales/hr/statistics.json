@@ -23,7 +23,8 @@
     "day": "Dan",
     "week": "Tjedan",
     "month": "Mjesec",
-    "year": "Godina"
+    "year": "Godina",
+    "aria": "Razdoblje"
   },
   "summary": {
     "today": "Danas",
@@ -76,7 +77,8 @@
     "periodYear": "(365 d)",
     "taskCount_one": "{{count}} zadatak",
     "taskCount_few": "{{count}} zadatka",
-    "taskCount_other": "{{count}} zadataka"
+    "taskCount_other": "{{count}} zadataka",
+    "agendaByCategory": "Kalendar po kategorijama"
   },
   "heatmap": {
     "less": "Manje",

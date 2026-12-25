@@ -25,10 +25,10 @@
     "step5Title": "Izradite događaj",
     "step6Title": "Dodirnite slobodan termin",
     "step1Desc": "Okomiti dnevni prikaz, izrađen za pomicanje palcem. Dodirnite istaknuta područja da otkrijete osnove.",
-    "step2Desc": "Povucite vodoravno za pregled nadolazećih dana. Dodirnite datum da ga centrirate u mreži ispod.",
+    "step2Desc": "Povucite tjedan za prelazak na sljedeći, dodirnite datum da ga otvorite. Strelica prikazuje cijeli mjesec.",
     "step3Desc": "Dan za detalje sat po sat, 2 D za usporedbu dvaju dana, Mjesec za širi kontekst. Jedan dodir za promjenu.",
     "step4Desc": "Ovaj gumb otvara vaše nezakazane zadatke. Dodirnite jedan da mu odaberete termin.",
-    "step5Desc": "Gumb „+“ na dnu zaslona otvara obrazac u donjem listu, unaprijed ispunjen trenutnim vremenom na odabranom danu.",
+    "step5Desc": "Dodirnite „Izradi“ dolje desno, zatim „Događaj“. Unaprijed je ispunjen trenutačnim vremenom.",
     "step6Desc": "Pritisnite i držite prazan vremenski raspon u mreži da izradite događaj točno u taj sat."
   },
   "habitsDesktop": {
@@ -45,11 +45,11 @@
     "step1Title": "Izgradnja navika",
     "step3Title": "Izradite naviku",
     "step4Title": "Označite je jednim dodirom",
-    "step5Title": "Mini toplinska karta",
+    "step5Title": "Vaš tjedan na prvi pogled",
     "step1Desc": "Navika je ponašanje koje ponavljate svaki dan ili nekoliko puta tjedno. Jedan dodir dovoljan je da označite dan.",
-    "step3Desc": "Plutajući gumb dolje desno otvara obrazac. Naziv, boja, ritam: 30 sekundi za postavljanje.",
-    "step4Desc": "Dodirnite gumb ✓ na navici da označite današnji dan kao obavljen. Kartica mijenja boju. Dodirnite ponovno da poništite pogrešan dodir.",
-    "step5Desc": "Ispod svake navike traka prikazuje vaših posljednjih 30 dana: što je punija, to ste dosljedniji. Brz uvid u vašu redovitost."
+    "step3Desc": "Dodirnite „Izradi“ dolje desno, zatim „Navika“. Naziv, boja, ritam: 30 sekundi za postavljanje.",
+    "step4Desc": "Dodirnite današnji dan u retku navike da je označite. Dodirnite ponovno da poništite pogrešan dodir.",
+    "step5Desc": "Svaka navika prikazuje svoj tjedan i trenutačni niz: što je više krugova ispunjeno, to ste dosljedniji."
   },
   "okrDesktop": {
     "step1Title": "Odredite svoj smjer.",
@@ -68,9 +68,9 @@
     "step4Title": "Jedna kartica, jedan cilj",
     "step5Title": "Strateška veza: zadaci → KR-ovi",
     "step1Desc": "OKR = Objective (ambiciozan smjer) + Key Results (3-5 brojčanih pokazatelja). Metoda kojom se startupovi kreću u pravom smjeru.",
-    "step2Desc": "Povucite oznake u stranu da filtrirate svoje ciljeve (Posao, Osobno, Zdravlje…). Dodirnite „Sve“ za poništavanje.",
-    "step3Desc": "Plutajući gumb dolje desno otvara obrazac. Postavite 3 do 5 mjerljivih KR-ova, ne više, inače se raspršite.",
-    "step4Desc": "Dodirnite karticu da otvorite detalje. Pokazatelj desno prikazuje ukupno stanje. Svaki KR ima vlastitu traku napretka, podesivu dodirom.",
+    "step2Desc": "„Kategorije“ filtrira vaše ciljeve (Posao, Osobno, Zdravlje…). Povećalo na vrhu traži ih po nazivu.",
+    "step3Desc": "Dodirnite „Izradi“ dolje desno, zatim „Cilj“. Postavite 3 do 5 mjerljivih KR-ova, ne više, inače se raspršite.",
+    "step4Desc": "Veliki postotak pokazuje dokle je cilj stigao. Dodirnite ga da otvorite ključne rezultate, zatim − i + da ih pomaknete.",
     "step5Desc": "Savjet: najprije izradite OKR-ove. Zatim izradite zadatke koji pomiču KR naprijed. Vaša nadzorna ploča odražavat će stvarni napredak."
   },
   "tasksDesktop": {
@@ -94,11 +94,11 @@
     "step4Title": "Prikaz",
     "step5Title": "Izradite zadatak",
     "step6Title": "Pokret: povucite udesno za dovršetak",
-    "step1Desc": "Ovdje upravljate svim svojim zadacima. Povucite redak udesno da ga dovršite, ulijevo za opcije.",
+    "step1Desc": "Ovdje upravljate svim svojim zadacima. Krug lijevo dovršava zadatak, gumb „⋯“ desno otvara sve radnje.",
     "step2Desc": "Ovdje su vaši popisi (Posao, Kupovina, Putovanja…). Dodirnite popis za filtriranje. Povucite vrtuljak da ih sve vidite.",
-    "step3Desc": "Pretraga je na dnu zaslona, ispod vašeg palca. Ostavite je praznom i ponudit će svoje filtre: Favoriti, Obavljeno, Zakašnjelo, Podijeljeno, Odaberi.",
+    "step3Desc": "Povećalo pretražuje vaše zadatke. Ostavite polje praznim i ponudit će filtre: Favoriti, Obavljeno, Zakašnjelo, Podijeljeno, Odaberi.",
     "step4Desc": "Ovaj gumb određuje kako se popis prikazuje: prikaz popisa ili ploče, mini kalendar vaših rokova, boje kategorija.",
-    "step5Desc": "+ dolje desno izrađuje zadatak. Dovoljan je naziv, sve ostalo je neobavezno.",
+    "step5Desc": "Kartica „Izradi“, dolje desno, dodaje zadatak. Dovoljan je naziv, sve ostalo je neobavezno.",
     "step6Desc": "Na zadatku povucite prstom udesno. Pojavljuje se zeleno područje „Dovrši“. Pustite: zadatak je označen (uz lagano vibriranje)."
   }
 }

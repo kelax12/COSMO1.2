@@ -1,7 +1,6 @@
 import React, { useMemo, useState, Suspense } from 'react';
 import { Link } from 'react-router';
 import { PageHeading } from '@/components/ui/typography';
-import { MobileHeader } from '@/components/mobile';
 import { useRevealVariants } from '@/components/mobile/mobile-motion';
 import { motion, useReducedMotion } from 'framer-motion';
 import { cn } from '@/lib/utils';
@@ -25,7 +24,7 @@ const InboxMenuSlot = () => (
 );
 import TodayTasks from '@/components/TodayTasks';
 import TodayUnified from '@/components/TodayUnified';
-import MobileDashboardFeed from '@/components/dashboard/MobileDashboardFeed';
+import MobileHome from './dashboard/mobile/MobileHome';
 import { useActiveOrganization } from '@/modules/organizations';
 import CollaborativeTasks from '@/components/CollaborativeTasks';
 import { selectCollaborativeTasks } from '@/components/collaborative-tasks.helpers';
@@ -33,7 +32,7 @@ import MiniBarChart from '@/components/MiniBarChart';
 import TextType from '@/components/TextType';
 import MobileCollapsible from '@/components/MobileCollapsible';
 import { useIsMobile } from '@/lib/hooks/use-mobile';
-import { formatDate, formatTime } from '@/i18n/format';
+import { formatTime } from '@/i18n/format';
 import { useStatCards } from './dashboard/useStatCards';
 import { deadlineDayKey } from '@/lib/deadline';
 import { useT } from '@/i18n/useT';
@@ -67,11 +66,6 @@ import {
   type BaseDashboardWidgetId,
 } from './dashboard/dashboard-widgets';
 
-/** Capitale en tête, le reste intact (« samedi 10 oct. » → « Samedi 10 oct. »). */
-function capitalizeFirst(text: string): string {
-  return text.charAt(0).toLocaleUpperCase() + text.slice(1);
-}
-
 // SocialRequests retiré du corps de page : les demandes d'amis ET les tâches
 // partagées à accepter sont désormais regroupées dans InboxMenu (bouton boîte
 // de réception en haut de page, avec pastille de notification).
@@ -95,13 +89,13 @@ const shouldPlayTypingToday = (): boolean => {
   }
 };
 
-const DashboardPage: React.FC = () => {
+/** Le grand écran : salutation, résumé et widgets. Le téléphone a `MobileHome`. */
+const DesktopDashboard: React.FC = () => {
   const { t, tp } = useT('dashboard');
   // La vue « Aujourd'hui » unifiee (#29) n'a de sens qu'avec une DEUXIEME
   // source de taches : le titre de section lui-meme est donc conditionne, pas
   // seulement son contenu.
   const { activeOrg } = useActiveOrganization();
-  const isMobile = useIsMobile();
   const [viewMode, setViewMode] = useState<ViewMode>('day');
   const [widgetToolbarSlot, setWidgetToolbarSlot] = useState<HTMLDivElement | null>(null);
   const [playTyping] = useState(shouldPlayTypingToday);
@@ -286,86 +280,20 @@ const DashboardPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-[rgb(var(--color-background))] p-3 sm:p-6 lg:p-8 pb-[calc(64px+env(safe-area-inset-bottom)+88px)] md:pb-8 transition-colors duration-300">
-      {/* ── Mobile : en-tête canonique (cf. docs/MOBILE.md) ──
-          Maquette 02, « Le même écran, sans la coque » : plus de salutation.
-          Elle occupait la ligne la plus haute et la plus grande de l'écran
-          pour dire quelque chose que la personne sait déjà — son propre
-          prénom. À la place, la date du jour, qui est le seul repère dont la
-          liste a besoin.
-
-          Le résumé contextuel juste en dessous n'est PAS passé en
-          `subtitle` : il contient des liens cliquables, et un `subtitle`
-          disparaît quand l'en-tête se compacte. On perdrait des points
-          d'entrée au premier scroll.
-
-          🔴 Rendu HORS du `motion.div variants={containerVariants}` : `position:
-          sticky` reste collé tant que son PARENT direct reste dans le
-          viewport, pas au-delà. Le bloc salutation ne fait que ~150 px — mesuré
-          dans le navigateur, le header sortait par le HAUT dès 150 px de
-          scroll au lieu de rester collé. Sorti à ce niveau (le `<div
-          min-h-[100dvh]>`, qui fait toute la hauteur de la page), il reste
-          collé sur tout le scroll, comme `TasksHeader` sur `/tasks`.
-          🔴 Sorti du `space-y-4` du conteneur, PAS juste posé en premier
-          enfant à l'intérieur : `space-y-*` de Tailwind marge le second
-          enfant même si le premier est `md:hidden` (il ne matche pas
-          `:not([hidden])`, c'est un `display:none` par media query, pas
-          l'attribut `hidden`). Le laisser dedans ajoutait un espacement de
-          16 px entre la date et le résumé qui n'existait pas avant — mesuré
-          dans le navigateur — et un espace fantôme identique tout en haut du
-          rendu desktop, où le header est invisible mais compte encore comme
-          premier enfant. */}
-      <MobileHeader
-        // La page a `p-3` sous `sm:`, pas la gouttière (1rem) que l'en-tête
-        // compense par défaut : sans cet alignement il débordait de 4 px à
-        // droite, 8 px à 200 % de police (WCAG 1.4.4, C-97).
-        className="-mx-3 px-3 sm:-mx-6 sm:px-6"
-        // Maquette 129 : « samedi 10 oct. » ouvrait le titre sur une
-        // minuscule (juste en pleine phrase, pas en tête de page).
-        title={capitalizeFirst(formatDate(new Date(), {
-          weekday: 'long',
-          day: 'numeric',
-          month: 'short',
-        }))}
-        // `-my-1.5` sur le bouton, PAS sur ce qui suit le header : réduit sa
-        // boîte à marge (44px → ~32px, la hauteur du titre) pour que la ligne
-        // d'en-tête garde la hauteur du TEXTE plutôt que celle du bouton, sans
-        // toucher au flux après le header. Contrairement à l'essai précédent
-        // (`-mt-4` sur le bloc suivant), rien ici ne chevauche la boîte du
-        // header sticky — la marge négative reste interne à sa propre ligne.
-        actions={<div className="-my-1.5"><InboxMenuSlot /></div>}
-      />
+    <div className="min-h-[100dvh] bg-[rgb(var(--color-background))] p-3 sm:p-6 lg:p-8 transition-colors duration-300">
       <motion.div
-        // `dashboard-mobile-text-boost` (index.css) : +1px sur tous les
-        // textes de cette page en-dessous de 768px. Posée ici — frère de
-        // `MobileHeader`, pas ancêtre — pour exclure le header par
-        // construction plutôt que par un sélecteur `:not()`.
-        className="dashboard-mobile-text-boost max-w-[1600px] mx-auto space-y-4 sm:space-y-6 lg:space-y-8"
+        className="max-w-[1600px] mx-auto space-y-4 sm:space-y-6 lg:space-y-8"
         variants={containerVariants}
         initial="hidden"
         animate="visible"
       >
-        {/* Salutation (desktop) + résumé contextuel (desktop ET mobile,
-            directement sous la date).
-            ⚠️ Un `-mt-*` a été essayé ici pour compenser la hauteur du
-            bouton de la boîte de réception (44px vs 32px de texte), mais un
-            margin négatif qui fait chevaucher ce bloc sur la boîte du header
-            sticky juste au-dessus est exactement le genre de construction
-            qui casse le scroll tactile sur certains navigateurs mobiles
-            (zone de chevauchement qui intercepte le geste). Retiré : mieux
-            vaut un petit espace visible qu'un scroll cassé. */}
+        {/* Salutation et résumé contextuel */}
           <motion.div
             variants={itemVariants}
           >
-            {/* ⚠️ Le titre est la DATE, pas le mot « Aujourd'hui » de la
-                maquette : ce mot nomme déjà la section dépliable juste en
-                dessous (`sections.today`, vue unifiée perso + équipe). Mesuré
-                dans le navigateur en 375 px — deux « Aujourd'hui » à 100 px
-                d'écart, l'un en h1 l'autre en h2. La date remplit la même
-                fonction de repère et ne double aucun libellé. */}
             <div className="flex items-start justify-between gap-3">
             <div className="flex-1 min-w-0">
-                <PageHeading variant="hero" className="mb-1 sm:mb-2 lg:mb-3 hidden md:block">
+                <PageHeading variant="hero" className="mb-1 sm:mb-2 lg:mb-3">
                   <span>{t('greeting')}</span>
                 {playTyping ? (
                   <TextType
@@ -446,11 +374,8 @@ const DashboardPage: React.FC = () => {
                 })()}
               </motion.p>
             </div>
-            {/* Boîte de réception : demandes d'amis + tâches partagées à accepter.
-                Sur mobile elle est désormais dans `MobileHeader.actions`, alignée
-                avec la date (elle occupait sinon la ligne du résumé, plus bas et
-                dépareillée du reste de l'en-tête). */}
-            <div className="hidden md:flex flex-col shrink-0 pt-1 items-end gap-3">
+            {/* Boîte de réception : demandes d'amis + tâches partagées à accepter. */}
+            <div className="flex flex-col shrink-0 pt-1 items-end gap-3">
               <InboxMenuSlot />
               {/* Barre « Modifier les widgets » montée ici par la grille (portail). */}
               <div ref={setWidgetToolbarSlot} />
@@ -458,35 +383,26 @@ const DashboardPage: React.FC = () => {
             </div>
           </motion.div>
 
-        {/* ── Mobile : le fil découpé en trois moments (maquette 28) ──
-            Rendez-vous et tâches mélangés, rendu pour TOUT LE MONDE, puis
-            Habitudes et OKR sans carte. Le mobile n'a pas de widgets. */}
-        {isMobile && (
-          <motion.div className="flex flex-col gap-6" variants={itemVariants}>
-            <MobileDashboardFeed />
-          </motion.div>
-        )}
-
-        {/* ── Desktop : widgets, même système que l'Aperçu
+        {/* ── Widgets, même système que l'Aperçu
             entreprise : « Modifier », formats S/M/L, déplacement, fenêtre
             « Ajouter un widget ». La disposition vit dans le navigateur. */}
-        {!isMobile && (
-          <motion.div variants={itemVariants}>
-            <ApercuWidgetGrid
-              layout={layout}
-              onChange={onLayoutChange}
-              renderWidget={renderWidget}
-              catalog={catalog}
-              toolbarSlot={widgetToolbarSlot}
-            />
-          </motion.div>
-        )}
+        <motion.div variants={itemVariants}>
+          <ApercuWidgetGrid
+            layout={layout}
+            onChange={onLayoutChange}
+            renderWidget={renderWidget}
+            catalog={catalog}
+            toolbarSlot={widgetToolbarSlot}
+          />
+        </motion.div>
 
       </motion.div>
 
     </div>
   );
 };
+
+const DashboardPage: React.FC = () => (useIsMobile() ? <MobileHome /> : <DesktopDashboard />);
 
 export default DashboardPage;
 

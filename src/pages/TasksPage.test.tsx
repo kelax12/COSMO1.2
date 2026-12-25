@@ -74,12 +74,6 @@ describe('TasksPage · affichage', () => {
     expect(rowNames()).toEqual(['Bravo contrat', 'Delta budget', 'Alpha budget', 'Charlie facture']);
   });
 
-  it('résume le travail à faire et le retard dans l\'en-tête', async () => {
-    await openPage();
-    expect(screen.getAllByText(tasksT.tp('header.openCount', 4)).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(tasksT.tp('header.overdueCount', 1)).length).toBeGreaterThan(0);
-  });
-
   it('propose « Créer une tâche » quand il n\'y a aucune tâche', async () => {
     resetDemoWorld([]);
     renderApp(<TasksPage />);
@@ -201,7 +195,7 @@ describe('TasksPage · ÉCHÉANCE (vague 13)', () => {
   it('ÉCHÉANCE · à 23 h 59, la tâche du jour reste dans « Aujourd\'hui » et le retard ne change pas', async () => {
     vi.setSystemTime(new Date(`${TODAY_KEY}T23:59:00`));
     await openPage();
-    expect(screen.getAllByText(tasksT.tp('header.overdueCount', 1)).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/^En retard/).length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole('button', { name: /^Aujourd'hui/ }));
     await waitFor(() => expect(rowNames()).toEqual(['Delta budget']));
   });
@@ -219,7 +213,6 @@ describe('TasksPage · LONGUE LISTE (vague 14)', () => {
     resetDemoWorld(many(300));
     renderApp(<TasksPage />);
     await waitFor(() => expect(rowNames()).toHaveLength(300), { timeout: 10000 });
-    expect(screen.getAllByText(tasksT.tp('header.openCount', 300)).length).toBeGreaterThan(0);
   });
 
   it('LONGUE LISTE · la recherche porte sur toute la liste chargée, pas sur ce qui est affiché', async () => {

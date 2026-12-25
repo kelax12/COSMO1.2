@@ -4,12 +4,12 @@
 // Il vivait en `useState` dans `TaskTable`, seul endroit qui l'affichait
 // (`TaskQuickFilters`). Depuis la refonte mobile de la recherche, une seconde
 // surface le pilote ET doit le LIRE pour marquer la suggestion active : la
-// barre de recherche ancrée en bas (`MobileTaskSearch`), qui n'est pas dans
+// recherche mobile (`MobileTaskSearch`), qui n'est pas dans
 // l'arbre de `TaskTable`.
 //
 // ⚠️ Un évènement `window` ne suffisait plus. C'est la convention du dépôt
 // pour traverser une hiérarchie pour UN appui (`open-task-create`,
-// `focus-overdue-tasks`), mais un évènement va dans un seul sens : la barre
+// `open-quick-add`), mais un évènement va dans un seul sens : la barre
 // resterait aveugle au filtre courant. D'où un store externe — même forme que
 // `app-mode.store.ts`, `useSyncExternalStore`, aucune dépendance.
 //
@@ -45,8 +45,7 @@ export function setQuickFilter(next: QuickFilter): void {
  * Filtre rapide courant + bascule.
  *
  * `toggle` BASCULE : rappelé avec le filtre déjà actif, il l'éteint. C'est le
- * comportement des pastilles, et la raison pour laquelle `useOverdueFocus`
- * vérifie l'état avant d'appeler.
+ * comportement des pastilles.
  */
 export function useQuickFilter(): {
   activeQuickFilter: QuickFilter;

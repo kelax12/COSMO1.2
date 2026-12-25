@@ -1,10 +1,9 @@
 import React, { Suspense, useState, useEffect, useRef } from 'react';
 import { PageHeading } from '@/components/ui/typography';
-import { MobileHeader, ExtendedFab } from '@/components/mobile';
-import TouchTarget from '@/components/mobile/TouchTarget';
-import { Plus, CheckCircle2 } from 'lucide-react';
+import { BackButton, MobileHeader, TouchTarget } from '@/components/mobile';
+import { Plus, CheckCircle2, Search } from 'lucide-react';
 import { getColorHex } from '@/lib/category-colors';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useLocation } from 'react-router';
 import { useOkrs, useCreateOkr, useUpdateOkr, useDeleteOkr, useRestoreOkrWithJournal, useUpdateKeyResult, KeyResult } from '@/modules/okrs';
 import { useKRCompletions, useLoadOkrJournal } from '@/modules/kr-completions';
@@ -19,7 +18,8 @@ import { okrTutorialStepsDesktop } from '@/tutorials/okr.desktop';
 import { okrTutorialStepsMobile } from '@/tutorials/okr.mobile';
 import { useIsMobile } from '@/lib/hooks/use-mobile';
 import { okrEdit, shouldReopenOnDeadlineExtension, type Objective } from './okr/okr-page-logic';
-import OKRCard from './okr/OKRCard';
+import MobileObjectiveCard from './okr/MobileObjectiveCard';
+import MobileOKRFilters from './okr/MobileOKRFilters';
 import { OKRListSkeleton } from '@/components/skeletons';
 import { DeleteObjectiveConfirm, OKRModalSheet } from './okr/lazy-dialogs';
 import OKRFilterBar from './okr/OKRFilterBar';
@@ -30,11 +30,10 @@ import { useT } from '@/i18n/useT';
 import { useDeadlineReview } from './okr/useDeadlineReview';
 import { useImportOkrEnAttente } from './okr/useImportOkrEnAttente';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
-import { formatDurationMinutes } from '@/lib/duration';
 
 // OKR d'entreprise dont je porte un KR : section chargée à la demande (cf. ProOKRBlock).
 const ProOKRBlock = lazyWithRetry(() => import('./okr/ProOKRBlock'), ['okr', 'org']);
-// Vue ordinateur : la liste et le détail. Le téléphone garde ses cartes (`OKRCard`).
+// Vue ordinateur : la liste et le détail. Le téléphone a ses cartes (`MobileObjectiveCard`).
 const OKRBoard = lazyWithRetry(() => import('./okr/OKRBoard'), ['okr']);
 // Deux modales qui ne s'ouvrent que sur un geste ou une échéance atteinte :
 // hors du chunk de la page (cliquet `check:bundle`).
@@ -42,7 +41,7 @@ const OKRDeadlineReviewModal = lazyWithRetry(() => import('@/components/OKRDeadl
 const CompletedOKRsModal = lazyWithRetry(() => import('@/components/CompletedOKRsModal'));
 
 const OKRPage: React.FC = () => {
-  const { t, tp } = useT('okr');
+  const { t } = useT('okr');
   const { t: tCommon } = useT('common');
   const isMobile = useIsMobile();
   const tutorial = useTutorial(isMobile ? 'okr_mobile' : 'okr_desktop', 600, !isMobile);
@@ -75,6 +74,7 @@ const OKRPage: React.FC = () => {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // « OKR terminés » : cible de l'animation du popup d'échéance.
   const [showCompletedModal, setShowCompletedModal] = useState(false);
+  const [searching, setSearching] = useState(false);
   const finishedButtonRef = useRef<HTMLButtonElement>(null);
 
   const updateKeyResult = (objectiveId: string, keyResultId: string, newValue: number, step?: number) => {
@@ -153,9 +153,6 @@ const OKRPage: React.FC = () => {
   // Résout une couleur : accepte un hex (#3B82F6) ou un nom ('blue')
   const resolveColor = (color: string) => (color.startsWith('#') ? color : getColorHex(color));
 
-  // Maquette 139 : une seule écriture des durées (`@/lib/duration`).
-  const formatTime = formatDurationMinutes;
-
   useEffect(() => {
     const state = location.state as {selectedOKRId?: string; openCreate?: boolean;};
     if (state?.selectedOKRId) {
@@ -211,51 +208,29 @@ const OKRPage: React.FC = () => {
       <span>{t('page.newObjective')}</span>
     </motion.button>
   );
-  const filterBar = (
-    <OKRFilterBar
-      query={filters.query}
-      onQuery={filters.setQuery}
-      categories={categories}
-      activeCategoryIds={filters.liveCategoryIds}
-      setActiveCategoryIds={filters.setActiveCategoryIds}
-      resolveColor={resolveColor}
-      onManageCategories={() => setShowCategoryManage(true)}
-      scope={filters.scope}
-      onScope={filters.setScope}
-    />
-  );
+  const filterProps = {
+    query: filters.query,
+    onQuery: filters.setQuery,
+    categories,
+    activeCategoryIds: filters.liveCategoryIds,
+    setActiveCategoryIds: filters.setActiveCategoryIds,
+    resolveColor,
+    onManageCategories: () => setShowCategoryManage(true),
+    scope: filters.scope,
+    onScope: filters.setScope,
+  };
 
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="min-h-[100dvh] p-4 sm:p-8 pb-[calc(64px+env(safe-area-inset-bottom)+88px)] md:pb-8 md:px-4 max-w-7xl md:max-w-[calc(50%+40rem)] mx-auto"
-      style={{ backgroundColor: 'rgb(var(--color-background))' }}>
+      className="m-page min-h-full p-gutter pb-6 pt-2 md:min-h-[100dvh] md:p-8 md:px-4 max-w-7xl md:max-w-[calc(50%+40rem)] mx-auto">
 
-      {/* ── Mobile : en-tête canonique (cf. docs/MOBILE.md) ──
-          Titre grand au repos, compacté au scroll. Le bloc desktop ci-dessous
-          est l'ancien rendu, masqué sous `md`.
-          🔴 « OKR terminés » vit désormais DANS `actions` : le poser en
-          ligne séparée sous le header (comme avant) est le bug déjà corrigé
-          sur le Dashboard — l'icône ne restait pas alignée avec le titre une
-          fois le header compacté au scroll. Sur mobile elle perd aussi sa
-          bordure/pilule au profit d'un `TouchTarget` icône seule, même
-          traitement que la boîte de réception du Dashboard et de
-          `TasksInboxMenu`. */}
-      {/* Titre raccourci au repos : le titre complet
-          (`page.title`) ne tient pas dans le `text-display` du grand titre
-          et tronquait en « OKR - Objectifs & R... ». `page.titleShort` reste
-          seul, au repos ET compacté : maquette 182, la page
-          changeait de nom au premier défilement (« OKR - Objectifs &
-          Résultats Clés »). */}
-      {/* Maquette 110 : « OKR - Objectifs » disait deux fois la même chose,
-          avec un tiret en plein titre, et l'onglet dit déjà « OKR ». Le
-          sous-titre devient un ÉTAT (combien d'objectifs actifs) : une phrase
-          de brochure n'apprend rien à quelqu'un qui revient tous les jours. */}
+      {/* « OKR terminés » vit DANS `actions` : posé à part, il ne suivait pas l'en-tête compacté. */}
       <MobileHeader
+        leading={<BackButton />}
         title={t('page.titleShort')}
-        subtitle={tp('page.activeCount', objectives.filter((o) => !o.completed).length)}
-        actions={
+        actions={<>
           <TouchTarget
             // `flyTargetRef` (OKRDeadlineReviewModal, ligne plus bas) anime un
             // objectif complété JUSQU'À ce bouton : sur mobile c'est CELUI-CI
@@ -265,9 +240,9 @@ const OKRPage: React.FC = () => {
             ref={isMobile ? finishedButtonRef : undefined}
             onClick={() => setShowCompletedModal(true)}
             aria-label={t('page.seeCompleted')}
-            className="relative"
+            className="relative text-[rgb(var(--color-text-primary))]"
           >
-            <CheckCircle2 size={20} aria-hidden="true" />
+            <CheckCircle2 size={22} aria-hidden="true" />
             {completedCount > 0 && (
               <span
                 className="absolute top-1.5 right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-emerald-600 text-white text-caption font-bold flex items-center justify-center shadow-sm ring-2 ring-[rgb(var(--color-background))]"
@@ -277,7 +252,14 @@ const OKRPage: React.FC = () => {
               </span>
             )}
           </TouchTarget>
-        }
+          <TouchTarget
+            onClick={() => setSearching(true)}
+            aria-label={t('filters.searchLabel')}
+            className="-mr-2.5 text-[rgb(var(--color-text-primary))]"
+          >
+            <Search size={22} aria-hidden="true" />
+          </TouchTarget>
+        </>}
       />
 
       <div className="hidden md:flex mb-6 items-center justify-between gap-3">
@@ -288,12 +270,9 @@ const OKRPage: React.FC = () => {
         </div>
         {!isMobile && createButton}
       </div>
-      {isMobile ? (
-        <div className="okr-toolbar">
-          <div className="hidden sm:flex justify-end mb-8 gap-3">{createButton}</div>
-          {filterBar}
-        </div>
-      ) : filterBar}
+      {isMobile
+        ? <MobileOKRFilters {...filterProps} searching={searching} onCloseSearch={() => setSearching(false)} />
+        : <OKRFilterBar {...filterProps} />}
 
       <ColorSettingsModal
         isOpen={showCategoryManage}
@@ -337,25 +316,22 @@ const OKRPage: React.FC = () => {
         <ProOKRBlock hidden={!filters.showPro} hasPersonal={filters.hasPersonal} query={filters.needle} />
       </Suspense>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <AnimatePresence mode="popLayout">
-            {filters.visibleObjectives.map((objective, index) => (
-              <OKRCard
-                key={objective.id}
-                objective={objective}
-                index={index}
-                getCategoryById={getCategoryById}
-                resolveColor={resolveColor}
-                formatTime={formatTime}
-                handleEditObjective={handleEditObjective}
-                setDeletingObjective={setDeletingObjective}
-                setSelectedKeyResultForModal={setSelectedKeyResultForModal}
-                setShowAddTaskModal={setShowAddTaskModal}
-                setShowAddEventModal={setShowAddEventModal}
-                updateKeyResult={updateKeyResult}
-              />
-            ))}
-        </AnimatePresence>
+      {/* Jamais atteint sur ordinateur, où `OKRBoard` porte les objectifs perso. */}
+      <div className="grid gap-3">
+        {filters.visibleObjectives.map((objective, index) => (
+          <MobileObjectiveCard
+            key={objective.id}
+            objective={objective}
+            category={getCategoryById(objective.category)}
+            resolveColor={resolveColor}
+            first={index === 0}
+            onEdit={handleEditObjective}
+            onDelete={setDeletingObjective}
+            onKrTask={addKrAs(setShowAddTaskModal)}
+            onKrEvent={addKrAs(setShowAddEventModal)}
+            onKrValue={updateKeyResult}
+          />
+        ))}
       </div>
       </>)}
 
@@ -379,12 +355,6 @@ const OKRPage: React.FC = () => {
         onCloseTask={() => setShowAddTaskModal(false)}
         showEvent={showAddEventModal}
         onCloseEvent={() => setShowAddEventModal(false)}
-      />
-
-      {/* FAB Nouvel objectif — mobile only */}
-      <ExtendedFab
-        onClick={() => setShowAddObjective(true)}
-        label="Nouvel objectif"
       />
 
       {/* Tutoriel page OKR — variante adaptée au viewport */}

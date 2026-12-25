@@ -30,7 +30,7 @@ const ProOKRBlock: React.FC<{ hasPersonal: boolean; query?: string; hidden?: boo
     <>
       <ProOKRSection okrs={proOkrs} orgNames={orgNames} userId={user.id} onSelectOrg={setActiveOrgId} />
       {proOkrs.length > 0 && hasPersonal && (
-        <h2 className="text-lg font-bold mb-4 text-[rgb(var(--color-text-primary))]">{t('pro.personalSectionTitle')}</h2>
+        <h2 className="text-title md:text-lg font-bold mb-4 text-[rgb(var(--color-text-primary))]">{t('pro.personalSectionTitle')}</h2>
       )}
     </>
   );

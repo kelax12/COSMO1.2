@@ -5,7 +5,7 @@ import { gsap, useGSAP } from '@/lib/gsap';
 import { useT } from '@/i18n/useT';
 import type { KeyOf } from '@/i18n/catalog';
 import { useIsMobile } from '@/lib/hooks/use-mobile';
-import { TAP_AREA_44_Y } from '@/components/mobile';
+import { TAP_AREA_44_Y } from '@/components/mobile/tap-area';
 import AppShot from './AppShot';
 import ScrollHighlight from './ScrollHighlight';
 import StepSection from './StepSection';

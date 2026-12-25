@@ -70,6 +70,17 @@ export const formatOverdueSince = (dateString: string | null | undefined): strin
   return tp('relativeDay.overdueBy', lateBy);
 };
 
+/**
+ * Le retard tel qu'une ligne mobile l'écrit : « 3 jours de retard », ou
+ * « 3 jours » sous un titre de section qui dit déjà « En retard ».
+ */
+export const formatLate = (dateString: string | null | undefined, short = false): string => {
+  if (!dateString) return '';
+  const lateBy = -daysUntilDeadline(dateString);
+  if (!Number.isFinite(lateBy) || lateBy <= 0) return formatDeadlineSmart(dateString);
+  return translator('common').tp(short ? 'relativeDay.days' : 'relativeDay.late', lateBy);
+};
+
 // Durée « 1 h 30 » / « 45 min » / « 2 h » (maquette 139, `@/lib/duration`).
 export const formatDuration = (minutes: number | undefined): string => {
   if (!minutes || minutes <= 0) return '—';
@@ -81,14 +92,3 @@ export const formatDuration = (minutes: number | undefined): string => {
 // aujourd'hui en rouge dès 00 h 01, puisque son minuit était déjà passé.
 export const isTaskOverdue = (deadline: string | undefined, completed: boolean): boolean =>
   isOverdue(deadline, completed);
-
-/**
- * Classes de la pilule `P{n}` sur MOBILE (maquette 145).
- * P1 et P2 gardent la teinte d'urgence (`task-priority-*`, partagée avec le
- * tableau desktop) ; P3 à P5 passent en gris. La pilule reste partout
- * (arbitrage 85) : seule sa couleur se réserve à ce qui presse.
- */
-export const priorityPillClass = (priority: number): string =>
-  priority > 0 && priority <= 2
-    ? `task-priority-${priority}`
-    : 'bg-[rgb(var(--color-chip-bg))] text-[rgb(var(--color-text-secondary))]';

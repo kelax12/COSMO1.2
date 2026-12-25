@@ -68,6 +68,9 @@ export async function gotoTolerant(page: Page, url: string): Promise<void> {
  */
 export const HORLOGE_FIGEE = '2026-10-19T10:00:00+02:00';
 
+/** Le `h1` de l'accueil sous 768 px : reste à faire, tout fait, rien de prévu. */
+export const TITRE_ACCUEIL_MOBILE = /à terminer|tout est terminé|aucune tâche/i;
+
 export const test = base.extend<{ demoPage: Page; horlogeFigee: string | null }>({
   /**
    * 🔴 L'HEURE DU NAVIGATEUR, figée au départ quand un spec le demande
@@ -191,27 +194,14 @@ export const test = base.extend<{ demoPage: Page; horlogeFigee: string | null }>
     //    45 s : au tout premier test d'un serveur froid, Vite compile encore
     //    le DashboardPage lazy (+ recharts) pendant que l'animation joue.
     //
-    // 🔴 LE TITRE N'EST PAS LE MÊME AUX DEUX TAILLES, et cette fixture a
-    //    longtemps supposé le contraire. Le « Bonjour, <prénom> » du dashboard
-    //    est écrit `hidden md:block` (DashboardPage.tsx) : sous 768 px le h1
-    //    est LA DATE, choix produit délibéré et commenté à sa source. Attendre
-    //    `/bonjour/i` était donc STRUCTURELLEMENT impossible à tenir sur un
-    //    viewport mobile, la fixture y échouait au bout de 45 s, avant le
-    //    moindre test, sur tous les specs à la fois.
-    //
-    //    Mesuré le 2026-09-06 : le h1 rendu en 390 px est « dimanche 6 sept. ».
-    //    C'est ce qui rendait le project `mobile-safari` intégralement rouge,
-    //    et ce qui empêchait `e2e/reduced-motion-sheets.spec.ts` de mesurer
-    //    `MobileMoreSheet`, la seule feuille dont on sache qu'elle a vraiment
-    //    été cassée.
-    //
-    // ❌ Ne pas « corriger » ça en acceptant n'importe quel h1 : un h1 vide ou
-    //    celui d'une autre page passerait, et la fixture cesserait de prouver
-    //    qu'on est bien arrivé sur le dashboard rendu. On attend le titre que
-    //    la taille courante rend RÉELLEMENT.
+    // 🔴 LE TITRE N'EST PAS LE MÊME AUX DEUX TAILLES : « Bonjour, <prénom> »
+    //    au bureau, « 5 tâches à terminer » (`HomeHero`) sous 768 px. On attend
+    //    le titre que la taille courante rend RÉELLEMENT.
+    // ❌ Ne pas accepter n'importe quel h1 : un h1 vide ou celui d'une autre
+    //    page passerait, et la fixture ne prouverait plus qu'on est arrivé.
     const isMobileViewport = (page.viewportSize()?.width ?? 1280) < 768;
     await expect(page.getByRole('heading', { level: 1 })).toContainText(
-      isMobileViewport ? /\d/ : /bonjour/i,
+      isMobileViewport ? TITRE_ACCUEIL_MOBILE : /bonjour/i,
       { timeout: 45_000 },
     );
 
@@ -408,7 +398,9 @@ export async function navTo(page: Page, name: RegExp, urlPattern: RegExp): Promi
     await page.keyboard.press('Escape').catch(() => {});
   }
 
-  // Mobile : la section est dans le sheet « Plus » de la MobileTabBar.
+  // Mobile : la section est dans le menu ouvert par l'avatar (« Plus d'options »).
+  // Objectifs, Statistiques et Paramètres ont un retour à la place de l'avatar :
+  // on repasse alors par l'accueil.
   // Les items du sheet sont des <button> (navigate()), pas des <a>, sauf
   // « Entreprise » multi-org, qui est elle aussi un déclencheur de menu.
   // 🔴 2026-09-23 · ce clic n'avait AUCUN délai propre : quand WebKit juge le
@@ -423,6 +415,9 @@ export async function navTo(page: Page, name: RegExp, urlPattern: RegExp): Promi
   // encore au second passage.
   const viaPlus = async (): Promise<void> => {
     const plus = page.getByRole('button', { name: /plus d'options/i }).filter({ visible: true }).first();
+    if (!(await plus.isVisible().catch(() => false))) {
+      await page.getByRole('link', { name: /accueil/i }).filter({ visible: true }).first().click({ timeout: 10_000 }).catch(() => {});
+    }
     try {
       await plus.click({ timeout: 15_000 });
     } catch {

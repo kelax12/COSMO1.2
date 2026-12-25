@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useActiveOrganization } from '@/modules/organizations/ActiveOrgContext';
 import { filterObjectivesByCategories, type Objective } from './okr-page-logic';
-import type { OKRScope } from './OKRFilterBar';
+import type { OKRScope } from './okr-scope';
 
 /**
  * Filtres de la page Objectifs : catégorie, nom, portée. Extrait de `OKRPage`

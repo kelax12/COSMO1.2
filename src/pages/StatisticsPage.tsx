@@ -2,9 +2,8 @@
 
 import React, { useState, useMemo, useCallback } from 'react';
 import { PageHeading } from '@/components/ui/typography';
-import { MobileHeader } from '@/components/mobile';
-import { BarChart3, CheckSquare, CalendarDays, ChevronRight } from 'lucide-react';
-import { HabitIcon, OkrIcon } from '@/components/icons/cosmo-icons';
+import { BackButton, MobileHeader } from '@/components/mobile';
+import { BarChart3, ChevronRight } from 'lucide-react';
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis, ReferenceLine } from 'recharts';
 import {
   ChartContainer,
@@ -25,11 +24,11 @@ import type { WorkTimeBucket, WorkTimeRange } from '@/modules/stats';
 import { useVisibilityInterval } from '@/lib/hooks/usePerformance';
 import { useIsMobile } from '@/lib/hooks/use-mobile';
 import { useBilling } from '@/modules/billing/billing.context';
-import { PremiumGateModal, HabitHeatmap } from './statistics/lazy-surfaces';
+import { PremiumGateModal } from './statistics/lazy-surfaces';
 import { formatTime, formatTimeShort } from './statistics/format';
 import PeriodSummaryCard from './statistics/PeriodSummaryCard';
-import StatSectionHeading from './statistics/StatSectionHeading';
-import MobilePeriodTotal from './statistics/MobilePeriodTotal';
+import StatisticsFamilies from './statistics/StatisticsFamilies';
+import { MobileOverview } from './statistics/MobileStatistics';
 import { rollingPair } from './statistics/period-delta';
 import { buildInsights } from '@/lib/stats-insights';
 import { useInsightText } from './statistics/insights';
@@ -38,13 +37,6 @@ import { useInsightText } from './statistics/insights';
 // Lazy : recharts ne charge que si l'utilisateur ouvre la vue détaillée (faille P-2).
 const DashboardChart = React.lazy(() => import('@/components/DashboardChart'));
 
-import {
-  OverviewStatistics,
-  TasksStatistics,
-  AgendaStatistics,
-  OKRStatistics,
-  HabitsStatistics,
-} from './statistics/sections';
 import type { TimePeriod, WorkTimePeriodData } from './statistics/types';
 import { formatDate } from '@/i18n/format';
 import { useT } from '@/i18n/useT';
@@ -236,15 +228,7 @@ export default function StatisticsPage() {
     year: t('periodDescription.year'),
   };
 
-  const sections = [
-    { id: 'all', label: t('sections.all'), icon: BarChart3, color: '#8B5CF6' },
-    { id: 'tasks', label: t('sections.tasks'), icon: CheckSquare, color: '#3B82F6' },
-    { id: 'agenda', label: t('sections.agenda'), icon: CalendarDays, color: '#ef4444' },
-    { id: 'okr', label: t('sections.okr'), icon: OkrIcon, color: '#22C55E' },
-    { id: 'habits', label: t('sections.habits'), icon: HabitIcon, color: '#EAB308' },
-  ];
-
-  const periods = [
+  const periods: { id: TimePeriod; label: string }[] = [
     { id: 'day', label: t('periods.day') },
     { id: 'week', label: t('periods.week') },
     { id: 'month', label: t('periods.month') },
@@ -263,15 +247,8 @@ export default function StatisticsPage() {
   }), [sectionColor, t]);
 
   return (
-    // Maquette 83 : les 88 px du fond réservaient la place du FAB « créer une
-    // tâche ». Il n'existe plus ici — c'est une page de LECTURE, elle ne crée
-    // rien, et il recouvrait une valeur du graphique. Reste la tab bar.
-    <div className="p-4 md:p-8 max-w-7xl mx-auto pb-[calc(64px+env(safe-area-inset-bottom))] md:pb-8" style={{ backgroundColor: 'rgb(var(--color-background))' }}>
-      {/* ── Mobile : en-tête canonique (cf. docs/MOBILE.md) ──
-          Titre grand au repos, compacté au scroll. Le bloc desktop ci-dessous
-          est l'ancien rendu, masqué sous `md`. */}
-      {/* Maquette 195 : sur mobile, plus de sous-titre générique. */}
-      <MobileHeader title={t('page.title')} />
+    <div className="m-page m-stats min-h-full p-gutter pb-6 pt-2 md:min-h-0 md:p-8 max-w-7xl mx-auto">
+      <MobileHeader leading={<BackButton />} title={t('page.title')} />
 
       <div className="mb-8 hidden md:block">
         <PageHeading variant="standard" className="mb-2">{t('page.title')}</PageHeading>
@@ -355,7 +332,7 @@ export default function StatisticsPage() {
           ❌ Ne pas réintroduire un sélecteur de section : ce qui rendait les
           cinq vues nécessaires, c'était l'idée qu'un écran ne montre qu'une
           famille à la fois. Elles tiennent à la suite. */}
-      <div className="mb-4 md:mb-6 flex items-center justify-between gap-3 md:gap-4">
+      <div className="hidden md:flex mb-6 items-center justify-between gap-4">
         {/* « Analyser : » présentait le sélecteur de SECTION, qui n'existe
             plus. Devant « Jour / Semaine / Mois / Année » il annonçait autre
             chose que ce qui suit. Un segmented de quatre durées n'a besoin
@@ -366,7 +343,7 @@ export default function StatisticsPage() {
           {periods.map(period => (
             <button
               key={period.id}
-              onClick={() => setSelectedPeriod(period.id as TimePeriod)}
+              onClick={() => setSelectedPeriod(period.id)}
               className={`flex-1 md:flex-none px-4 min-h-touch md:min-h-0 md:py-1.5 rounded-lg text-sm font-medium transition-all duration-200 outline-none whitespace-nowrap ${
                 selectedPeriod === period.id ? 'shadow-sm' : ''
               }`}
@@ -382,28 +359,16 @@ export default function StatisticsPage() {
         </div>
       </div>
 
-      {/* ── Maquette 91 : une seule rangée avant les données ─────────────
-          Il y avait ici DEUX blocs pour presque rien : une rangée de 44 px ne
-          portant qu'un lien, puis un titre « 7 DERNIERS JOURS » en capitales
-          noires centrées de 20 px, le texte le plus fort de la page pour son
-          étiquette la moins actionnable. Mesuré en 390 px :
-          73 px de hauteur et 44 px de gouttières, avant le premier graphique.
-
-          Sur mobile les deux fusionnaient : la période à gauche en `caption`
-          sourd, le lien à droite. La période a changé de porteur depuis :
-          l'en-tête « Vue globale · 7 derniers jours », qui vaut aux DEUX
-          largeurs. La garder ici l'écrivait deux fois à deux lignes d'écart,
-          sur mobile où le graphique ne s'intercale même pas. Il ne reste que
-          le lien, aligné à droite.
-
-          Le troisième sélecteur encadré, lui, était devenu ce lien le 20 :
-          il ne change que le graphique juste en dessous, pas la page. */}
-      <MobilePeriodTotal
-        current={pickBucketTime(pairBuckets?.[0])}
-        previous={pickBucketTime(pairBuckets?.[1])}
-        periodLabel={periodDescriptiveText[selectedPeriod]}
-      />
-      <div className="flex items-center justify-end gap-3 mb-3 md:mb-0">
+      {isMobile && (
+        <MobileOverview
+          period={selectedPeriod}
+          periods={periods}
+          onPeriod={setSelectedPeriod}
+          periodLabel={periodDescriptiveText[selectedPeriod]}
+          pair={pairBuckets}
+        />
+      )}
+      <div className="flex items-center justify-end gap-3 mb-1 md:mb-0">
         {(
           <button
             type="button"
@@ -538,33 +503,21 @@ export default function StatisticsPage() {
       ) : null}
 
 
-      {/* Les cinq familles, à la suite. Chaque en-tête porte l'icône et la
-          couleur que le sélecteur donnait à son onglet : ce qui distinguait
-          les vues devient ce qui sépare les sections.
-
-          ── La vue globale a désormais SON en-tête, comme les quatre autres ──
-          Elle ouvrait sur ses deux cartes sans être nommée, précédée d'une
-          étiquette centrée en capitales de 20 px portant la seule période. Ce
-          bloc était à la fois le texte le plus fort de la page et son moins
-          actionnable, et il n'appartenait à aucune section. La période le
-          suit, en qualificatif du titre. */}
-      <StatSectionHeading section={sections[0]} suffix={periodDescriptiveText[selectedPeriod]} />
-      <OverviewStatistics workTimeData={rollingWorkTimeData} />
-
-      <StatSectionHeading section={sections[1]} />
-      <TasksStatistics tasks={rollingTasks} colorSettings={colorSettings} categories={categories} />
-
-      <StatSectionHeading section={sections[2]} />
-      <AgendaStatistics events={rollingEvents} categories={categories} />
-
-      <StatSectionHeading section={sections[3]} />
-      <OKRStatistics objectives={okrs} krCompletions={krCompletions} rollingRange={rollingRange} />
-
-      <StatSectionHeading section={sections[4]} />
-      <HabitsStatistics habits={habits} rollingRange={rollingRange} selectedPeriod={selectedPeriod} now={now} />
-      <div className="mt-6">
-        <HabitHeatmap habits={habits} now={now} />
-      </div>
+      <StatisticsFamilies
+        isMobile={isMobile}
+        periodText={periodDescriptiveText[selectedPeriod]}
+        workTimeData={rollingWorkTimeData}
+        tasks={rollingTasks}
+        events={rollingEvents}
+        objectives={okrs}
+        krCompletions={krCompletions}
+        habits={habits}
+        rollingRange={rollingRange}
+        selectedPeriod={selectedPeriod}
+        now={now}
+        colorSettings={colorSettings}
+        categories={categories}
+      />
       </>
       )}
 

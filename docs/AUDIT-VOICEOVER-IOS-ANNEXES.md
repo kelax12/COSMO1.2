@@ -20,7 +20,7 @@ Référence des noms attendus, pour que « M1 » ait un contenu vérifiable (nom
 | `MobileTaskSearch` | `/tasks` sur téléphone, recherche | à relire dans le code | 4 |
 | `MoveCategoryDialog` | `ColorSettingsModal` › déplacer une catégorie | à relire dans le code | · |
 | `DeleteTeamCategoryConfirm` | onglet OKR d'équipe › supprimer une catégorie | à relire dans le code | · |
-| `MobileMoreSheet` | barre d'onglets, « Plus » | Plus d'options | 3.3 |
+| `MobileMoreSheet` | avatar en haut à gauche de l'Accueil | Plus d'options | 3.3 |
 | `FirstRunSetup` | premier lancement, compte vide | Bienvenue dans COSMO | 2.4 |
 | `TaskActionsSheet` | carte de tâche : appui long, glissement à gauche, ou `contextmenu` (aucun bouton « ⋯ » sur téléphone) | Actions pour \<nom\> | 4.5, 4.6 |
 | `MobileAddToList` | feuille d'actions › Ajouter à une liste | Listes 🇫🇷 | 4.7 |

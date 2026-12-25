@@ -115,5 +115,13 @@
     "month": "Mjesec",
     "all": "Sve",
     "weekOf": "Tjedan od {{date}}"
+  },
+  "board": {
+    "ofToday": "od {{total}} danas",
+    "allDone": "od {{total}}, sve je gotovo",
+    "today": "danas",
+    "streak_one": "{{count}} dan zaredom",
+    "streak_few": "{{count}} dana zaredom",
+    "streak_other": "{{count}} dana zaredom"
   }
 }

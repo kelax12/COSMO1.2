@@ -4,7 +4,7 @@
 // Résultat, deux surfaces qui s'ouvrent différemment dans la même app — ce que
 // l'œil lit immédiatement comme « pas fini ». Une app native n'a qu'une poignée
 // de courbes, réutilisées partout.
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useReducedMotion, type Transition, type Variants } from 'framer-motion';
 
 /**
@@ -98,32 +98,6 @@ export function useRecedeWhileOpen(open: boolean): void {
       if (openSheets === 0) document.documentElement.removeAttribute('data-sheet-open');
     };
   }, [open]);
-}
-
-/**
- * `true` tant qu'on défile vers le BAS au-delà de `threshold` px, `false` dès
- * qu'on remonte ou qu'on revient en haut. Écoute en capture sur le document :
- * l'événement `scroll` d'un conteneur ne remonte pas, mais il traverse la
- * phase de capture, ce qui couvre `<main>` comme le `.fc-scroller` de l'agenda.
- */
-export function useScrolledDown(threshold = 24): boolean {
-  const [down, setDown] = useState(false);
-  useEffect(() => {
-    const last = new WeakMap<EventTarget, number>();
-    const onScroll = (e: Event) => {
-      const el = e.target;
-      const top = el instanceof HTMLElement ? el.scrollTop
-        : typeof window !== 'undefined' ? window.scrollY : 0;
-      const prev = last.get(el ?? document) ?? top;
-      last.set(el ?? document, top);
-      if (top <= threshold) setDown(false);
-      else if (top - prev > 2) setDown(true);
-      else if (prev - top > 2) setDown(false);
-    };
-    document.addEventListener('scroll', onScroll, { capture: true, passive: true });
-    return () => document.removeEventListener('scroll', onScroll, { capture: true });
-  }, [threshold]);
-  return down;
 }
 
 /**

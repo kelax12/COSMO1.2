@@ -14,10 +14,8 @@ interface Props {
 /**
  * « Affichage » de la page Tâches, sur MOBILE (maquette 140).
  *
- * L'en-tête portait quatre icônes : boîte de réception, vue tableau, réglages
- * des couleurs, mini-calendrier. Trois d'entre elles règlent la MÊME chose,
- * la façon dont la liste se montre : elles se rangent ici, et l'en-tête n'en
- * garde que deux (la boîte, et ce bouton).
+ * Ce qui règle la façon dont la liste se montre : liste ou tableau, calendrier
+ * des échéances, couleurs.
  *
  * Un point d'accent sur le bouton dit qu'un réglage s'écarte du défaut (vue
  * tableau, ou calendrier ouvert) : sans lui, ces deux états deviendraient
@@ -37,9 +35,9 @@ const MobileDisplaySheet: React.FC<Props> = ({ showDeadlineCalendar, onToggleCal
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
         data-tutorial-id="tasks-display"
-        className="relative"
+        className="relative -mr-2.5 text-[rgb(var(--color-text-primary))]"
       >
-        <SlidersHorizontal size={20} aria-hidden="true" />
+        <SlidersHorizontal size={22} aria-hidden="true" />
         {changed && (
           <span
             aria-hidden="true"

@@ -23,7 +23,8 @@
     "day": "Jour",
     "week": "Semaine",
     "month": "Mois",
-    "year": "Année"
+    "year": "Année",
+    "aria": "Période"
   },
   "summary": {
     "today": "Aujourd'hui",
@@ -76,7 +77,8 @@
     "periodYear": "(365 j)",
     "taskCount_one": "{{count}} tâche",
     "taskCount_many": "{{count}} de tâches",
-    "taskCount_other": "{{count}} tâches"
+    "taskCount_other": "{{count}} tâches",
+    "agendaByCategory": "Agenda par catégorie"
   },
   "heatmap": {
     "less": "Moins",

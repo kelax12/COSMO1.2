@@ -31,7 +31,6 @@ import type { KeyOf } from '@/i18n/catalog';
 import { useActiveOrganization } from '@/modules/organizations';
 import { useOrgNotificationCount } from '@/lib/hooks/use-org-notifications';
 import MobileTabBar from './layout/MobileTabBar';
-import ExtendedFab from './mobile/ExtendedFab';
 import { useMobileMain } from './mobile/usePullToRefresh';
 import DemoConversionBanner from './DemoConversionBanner';
 import OfflineBanner from './OfflineBanner';
@@ -114,33 +113,6 @@ const ORG_SECTION_TITLE_KEYS: Record<string, KeyOf<'org'>> = {
   '/entreprise/settings': 'tabs.settings',
 };
 
-/**
- * ── Maquette 83 : le FAB ne recouvre plus le contenu ──────────────────────
- *
- * Le FAB global était rendu par une liste NOIRE (« partout sauf dashboard,
- * habitudes, OKR »). Une liste noire accueille par défaut toute route future,
- * et c'est ce qui l'avait posé sur des pages où « créer une tâche » n'a aucun
- * sens. Mesuré en 390 × 844, thème Gris :
- *
- * - `/settings` : le FAB recouvre le bouton **Sauvegarder** du formulaire de
- *   profil. L'action principale d'un écran était cachée sous une action qui
- *   n'appartient pas à cet écran.
- * - `/statistics` : il recouvre une valeur du graphique, sur une page de
- *   LECTURE, qui ne crée rien.
- * - `/premium`, `/admin`, `/entreprise` : même chose, sans le dommage visible.
- *
- * D'où une liste BLANCHE : le FAB n'existe que là où créer une tâche est
- * l'action attendue. `/habits` et `/okr` n'y sont pas parce qu'ils portent
- * DÉJÀ leur propre FAB dédié (z-30) ; ce FAB-ci (z-40) passait au-dessus et
- * interceptait leurs taps.
- *
- * ❌ Ne pas revenir à une liste noire : une route ajoutée demain hériterait
- * d'un bouton que personne n'a décidé d'y mettre.
- */
-// `/tasks` en est sorti (maquette 150) : son « + » vit dans la
-// barre de recherche du bas (`MobileTaskSearch`), une couche flottante de moins.
-const FAB_ROUTES = new Set(['/agenda']);
-
 const Layout: React.FC = () => {
   const { t, tp } = useT('common');
   const { t: tOrg } = useT('org');
@@ -218,8 +190,6 @@ const Layout: React.FC = () => {
   useEffect(() => {
     setLastVisitedPage(location.pathname);
   }, [location.pathname, setLastVisitedPage]);
-  // Maquette 83 — cf. FAB_ROUTES.
-  const showGlobalFab = FAB_ROUTES.has(location.pathname);
   const { mainRef, pullIndicator } = useMobileMain(isMobile);
 
   // Titre d'onglet par page (#15).
@@ -332,7 +302,7 @@ const NavItems = () =>
           création). Monté ici pour n'exister qu'une fois, mobile et desktop
           partageant ce fragment. */}
       <DemoBridgePrompt />
-      {/* Quick-add global (touche N / FAB éclair) — lazy */}
+      {/* Quick-add global (touche N, onglet « Créer ») — lazy */}
       <Suspense fallback={null}>
         <QuickAddBar />
       </Suspense>
@@ -394,12 +364,7 @@ const NavItems = () =>
           //
           // `pb-20` reste constant (dégage la tab bar `fixed`).
           //
-          // ⚠️ Maquette 83 : NE PAS y ajouter de padding pour le FAB. Chaque
-          // page qui en porte un réserve déjà `64px + safe-area + 88px` en bas
-          // (TasksPage, HabitsPage, OKRPage) : le faire une seconde fois ici
-          // empilerait 232 px de vide en fin de liste. Le seul endroit où le
-          // FAB recouvrait vraiment du contenu était `/settings`, qui ne
-          // réserve rien — et qui n'a plus de FAB du tout.
+          // Le reste du dégagement bas appartient à chaque page.
           className={`flex-1 overflow-x-hidden pb-20 focus:outline-none ${
             location.pathname === '/agenda' ? 'overflow-hidden' : 'overflow-y-auto'
           }`}
@@ -407,22 +372,7 @@ const NavItems = () =>
         >
           <KeepAliveOutlet />
         </main>
-        {/* FAB de capture rapide global (#43) — au-dessus de la tab bar.
-            Maquette 83 : LISTE BLANCHE, plus liste noire. */}
-        {showGlobalFab && (
-          <ExtendedFab
-            onClick={() => {
-              // Sur /agenda, la création d'évènement ; ailleurs, la capture
-              // rapide globale. (`/tasks` a son « + » dans sa barre du bas.)
-              const evt = location.pathname === '/agenda' ? 'open-agenda-create'
-                : 'open-quick-add';
-              window.dispatchEvent(new CustomEvent(evt));
-            }}
-            data-tutorial-id="global-quick-add-fab"
-            label={t('nav.createTask')}
-            className="z-40"
-          />
-        )}
+        {/* La création passe par l'onglet « Créer » : aucun bouton flottant. */}
         <MobileTabBar />
         {globalOverlays}
       </div>

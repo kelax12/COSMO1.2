@@ -70,7 +70,7 @@ Spotlight, flèche, démos d'actions automatiques. `tutorial/types.ts` (`Tutoria
 Sur `/entreprise`, un bouton flottant (boussole) ouvre un tiroir d'actions classées par catégorie, avec recherche ; chaque action joue une démo (curseur animé vers les vraies cibles, formulaire VIDE, bulle commentée). Desktop seulement.
 
 - 🔴 La démo n'écrit JAMAIS (rien n'est saisi ni validé). Pause, Passer, Échap dans la barre de contrôle. Une action hors des droits du lecteur s'affiche verrouillée avec sa raison.
-- ✅ Fichiers : `OrgGuideLauncher` (seul morceau chargé d'emblée, monté par `OrganizationPage`, ouvert par l'événement `open-org-guide` : menu du compte, feuille « Plus » mobile), `OrgGuideHost` (lazy), `OrgGuideDrawer`, `GuideCursor`, `GuideBubble`, `GuideControlBar`, `guide-runner.ts` (moteur), `guide-access.ts` (droits), `guide-search.ts`, `guide-click.ts`, `scenarios/` (une liste par catégorie). Textes : namespace `orgGuide`. Entrée aussi par « Découvrir le guide » → `/entreprise?guide=1` (la page ouvre le tiroir une fois et retire le paramètre). Sans lien visible (mobile), un `goto` ouvre l'écran directement. E2e `e2e/org-guide.spec.ts`.
+- ✅ Fichiers : `OrgGuideLauncher` (seul morceau chargé d'emblée, monté par `OrganizationPage`, ouvert par l'événement `open-org-guide` : menu du compte, menu mobile ouvert par l'avatar), `OrgGuideHost` (lazy), `OrgGuideDrawer`, `GuideCursor`, `GuideBubble`, `GuideControlBar`, `guide-runner.ts` (moteur), `guide-access.ts` (droits), `guide-search.ts`, `guide-click.ts`, `scenarios/` (une liste par catégorie). Textes : namespace `orgGuide`. Entrée aussi par « Découvrir le guide » → `/entreprise?guide=1` (la page ouvre le tiroir une fois et retire le paramètre). Sans lien visible (mobile), un `goto` ouvre l'écran directement. E2e `e2e/org-guide.spec.ts`.
 - ✅ Un scénario vise ses cibles par `data-guide-id`, jamais par un texte ou une classe. ❌ Renommer ou déplacer un `data-guide-id` sans relancer `guide-scenarios.guard.test.ts`.
 
 ## Thèmes
@@ -86,7 +86,7 @@ Choisir dans cette table, ne pas inventer de valeur.
 | Palier | Usage | Exemples |
 |---|---|---|
 | `z-10` – `z-30` | éléments locaux (sticky headers, badges, overlays de carte) | headers de modals, chips |
-| `z-40` | UI flottante de page : FAB quick-add, indicateur sync | `Layout.tsx` |
+| `z-40` | UI flottante de page : barre d'onglets mobile, indicateur sync | `Layout.tsx` |
 | `z-50` | modals et sheets standards + MobileTabBar | TaskModal, EventModal, HabitModal |
 | `z-[60]` `z-[70]` `z-[80]` `z-[90]` | couches SUCCESSIVES au-dessus d'un modal ouvert (quatre crans, pas un intervalle : `ColorSettingsModal` empile 80 puis 90) | QuickAddBar 70, ColorSettingsModal 80/90 |
 | `z-[100]` `z-[110]` | popovers Radix au-dessus d'un modal (110 = imbriqué dans 100) | `date-picker.tsx` |

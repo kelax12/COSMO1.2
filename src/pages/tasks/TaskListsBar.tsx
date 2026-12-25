@@ -13,6 +13,7 @@ import {
 import SmartListMenu from '@/components/SmartListMenu';
 import CreateListForm from './CreateListForm';
 import CreateListSheet from './CreateListSheet';
+import { enterDelay } from './enter-delay';
 import TodayListChip from './TodayListChip';
 import type { SmartRulePreset, TaskList } from '@/modules/lists';
 import { VIRTUAL_TODAY_ID } from './task-page-filter';
@@ -146,7 +147,7 @@ const ListActionsMenu: React.FC<ListActionsMenuProps> = ({
 };
 
 /** Sur la page, ou dans un panneau de filtres (`embedded`) : resserrée, sans animation. */
-const PAGE_LOOK = { initial: { opacity: 0, y: 10 }, root: 'mb-2 sm:mb-8', block: 'mb-1 sm:mb-2', row: 'gap-3 sm:pt-3 -mx-3 px-3 sm:mx-0 sm:px-0', animateAdd: true };
+const PAGE_LOOK = { initial: { opacity: 0, y: 10 }, root: 'mb-2 sm:mb-8', block: 'mb-1 sm:mb-2', row: 'gap-2 sm:gap-3 sm:pt-3 -mx-gutter px-gutter sm:mx-0 sm:px-0', animateAdd: true };
 const EMBEDDED_LOOK = { initial: false as const, root: undefined, block: undefined, row: 'gap-1.5 sm:pt-1.5', animateAdd: false };
 
 const TaskListsBar: React.FC<TaskListsBarProps> = ({
@@ -185,7 +186,7 @@ const TaskListsBar: React.FC<TaskListsBarProps> = ({
                 <motion.div
                   initial={look.initial}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.5 }}
+                  transition={enterDelay(isMobile, 0.5)}
                   className={look.root}
                   data-tutorial-id="tasks-lists"
                 >
@@ -233,10 +234,10 @@ const TaskListsBar: React.FC<TaskListsBarProps> = ({
                         // Spotify tourne autour de 36-40px.
                         // Desktop (sm+) : forme d'origine inchangée (rounded-lg,
                         // bordure, shadow-sm) — jamais migrée sur le pattern Spotify.
-                        className={`shrink-0 whitespace-nowrap inline-flex items-center justify-center px-3 sm:px-3.5 h-9 sm:h-auto sm:py-2 ${TAP_AREA_44_Y} rounded-full sm:rounded-lg text-label sm:text-sm font-medium transition-all sm:shadow-sm sm:border ${
+                        className={`shrink-0 whitespace-nowrap inline-flex items-center justify-center px-3.5 h-9 sm:h-auto sm:py-2 ${TAP_AREA_44_Y} rounded-full sm:rounded-lg text-label sm:text-sm font-medium transition-all sm:shadow-sm sm:border ${
                           !selectedListId
-                            ? 'bg-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-accent-solid-foreground))] sm:border-[rgb(var(--color-accent-solid))] sm:shadow-md'
-                            : 'bg-[rgb(var(--color-chip-bg))] sm:bg-[rgb(var(--color-surface))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))] sm:border-[rgb(var(--color-border))]'
+                            ? 'bg-[rgb(var(--color-text-primary))] text-[rgb(var(--color-background))] sm:bg-[rgb(var(--color-accent-solid))] sm:text-[rgb(var(--color-accent-solid-foreground))] sm:border-[rgb(var(--color-accent-solid))] sm:shadow-md'
+                            : 'bg-[rgb(var(--color-chip-bg))] sm:bg-[rgb(var(--color-surface))] text-[rgb(var(--color-text-primary))] sm:text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))] sm:border-[rgb(var(--color-border))]'
                         }`}
                       >
                         <span className="hidden sm:inline">{t('filters.allTasks')}</span>
@@ -377,10 +378,10 @@ const TaskListsBar: React.FC<TaskListsBarProps> = ({
                                 // remplacement, demandée explicitement.
                                 // Desktop (sm+) : forme d'origine inchangée
                                 // (rounded-lg, bordure, shadow-sm).
-                                className={`flex items-center gap-1.5 px-3 sm:px-3.5 h-9 sm:h-auto sm:py-2 ${TAP_AREA_44_Y} rounded-full sm:rounded-lg ${showActions ? 'sm:pr-8' : ''} text-label sm:text-sm font-medium transition-all sm:shadow-sm sm:border ${
+                                className={`flex items-center gap-1.5 px-3.5 h-9 sm:h-auto sm:py-2 ${TAP_AREA_44_Y} rounded-full sm:rounded-lg ${showActions ? 'sm:pr-8' : ''} text-label sm:text-sm font-medium transition-all sm:shadow-sm sm:border ${
                                   isSelected
-                                    ? 'bg-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-accent-solid-foreground))] sm:border-[rgb(var(--color-accent-solid))] sm:shadow-md'
-                                    : 'bg-[rgb(var(--color-chip-bg))] sm:bg-[rgb(var(--color-surface))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))] sm:border-[rgb(var(--color-border))]'
+                                    ? 'bg-[rgb(var(--color-text-primary))] text-[rgb(var(--color-background))] sm:bg-[rgb(var(--color-accent-solid))] sm:text-[rgb(var(--color-accent-solid-foreground))] sm:border-[rgb(var(--color-accent-solid))] sm:shadow-md'
+                                    : 'bg-[rgb(var(--color-chip-bg))] sm:bg-[rgb(var(--color-surface))] text-[rgb(var(--color-text-primary))] sm:text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))] sm:border-[rgb(var(--color-border))]'
                                 }`}
                               >
                                 {/* Indicateur visuel : pastille couleur, ou icône Sparkles si smart */}
@@ -409,7 +410,7 @@ const TaskListsBar: React.FC<TaskListsBarProps> = ({
                                   {tasksCountByListId.get(list.id) ?? 0}
                                 </span>
                                 {isSelected && (
-                                  <div className="text-white">
+                                  <div>
                                     <X size={14} className="ml-1 hover:text-red-200" />
                                   </div>
                                 )}
@@ -469,7 +470,7 @@ const TaskListsBar: React.FC<TaskListsBarProps> = ({
                           // Pas `TAP_AREA_44` : dernière pastille d'une
                           // rangée défilante, son débord horizontal chevaucherait la
                           // voisine et serait rogné par le conteneur (tap-area.ts).
-                          className={`sm:hidden shrink-0 inline-flex items-center justify-center h-9 w-11 ${TAP_AREA_44_Y} rounded-full bg-[rgb(var(--color-chip-bg))] text-[rgb(var(--color-text-secondary))] active:bg-[rgb(var(--color-hover))]`}
+                          className={`sm:hidden shrink-0 inline-flex items-center justify-center h-9 w-11 ${TAP_AREA_44_Y} rounded-full bg-[rgb(var(--color-chip-bg))] text-[rgb(var(--color-text-primary))] active:bg-[rgb(var(--color-hover))]`}
                         >
                           <Plus size={18} aria-hidden="true" />
                         </button>

@@ -10,13 +10,16 @@
     "nextPeriod": "Période suivante",
     "backToToday": "Revenir à aujourd'hui",
     "today": "Aujourd'hui",
-    "calendarScroller": "Grille du calendrier"
+    "calendarScroller": "Grille du calendrier",
+    "expandMonth": "Afficher le mois entier",
+    "collapseWeek": "Réduire à la semaine"
   },
   "view": {
     "day": "Jour",
     "week": "Semaine",
     "month": "Mois",
-    "twoDays": "2J"
+    "twoDays": "2J",
+    "aria": "Vue du calendrier"
   },
   "event": {
     "uncategorized": "Sans catégorie",
@@ -25,7 +28,8 @@
     "eventDeleted": "Événement supprimé",
     "copySuffix": "(copie)",
     "linkedToTask": "Lié à une tâche",
-    "taskDone": "Tâche réalisée"
+    "taskDone": "Tâche réalisée",
+    "timeRange": "{{start}} à {{end}}"
   },
   "quickCreate": {
     "aria": "Création rapide d'un événement",
@@ -50,7 +54,8 @@
   "sidebar": {
     "title": "Tâches disponibles",
     "scheduleTitle": "Planifier une tâche",
-    "scheduleHint": "Maintenez une tâche appuyée pour la placer dans l'agenda.", "dropHere": "Lâchez sur un créneau",
+    "scheduleHint": "Maintenez une tâche appuyée pour la placer dans l'agenda.",
+    "dropHere": "Lâchez sur un créneau",
     "addTask": "Ajouter une tâche",
     "close": "Fermer le panneau des tâches",
     "search": "Rechercher une tâche...",

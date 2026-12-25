@@ -4,16 +4,17 @@ import { motion, useMotionValue, useMotionValueEvent, useTransform, animate, typ
 import TaskContextMenu from "./TaskContextMenu";
 import { haptic } from "@/components/mobile/mobile-motion";
 import { openWithHero } from "@/lib/view-nav";
-import { Bookmark, MoreHorizontal, AlertTriangle, Hourglass, CheckCircle2 } from "lucide-react";
-import { OverdueQuickActions } from "./OverdueQuickActions";
+import { Bookmark, MoreHorizontal, ListChecks, Hourglass, CheckCircle2 } from "lucide-react";
+import { CheckDot, TouchTarget } from "@/components/mobile";
 import TaskActionsSheet from "./TaskActionsSheet";
 import CollaboratorAvatars from "@/components/CollaboratorAvatars";
 import { useCategoryLookup } from "@/modules/categories";
 import { Task } from "@/modules/tasks";
 import { Friend } from "@/modules/friends";
-import { formatDeadlineSmart, formatDuration, formatOverdueSince } from "./helpers";
+import { formatDeadlineSmart, formatDuration, formatLate } from "./helpers";
 import { useT } from '@/i18n/useT';
-import { isTaskOverdue, priorityPillClass } from './helpers';
+import { isTaskOverdue } from './helpers';
+import { sectionOf } from './mobile-sections';
 import TaskStateBadges from './TaskStateBadges';
 import { NO_CATEGORY_COLOR } from '@/lib/category-colors';
 
@@ -37,6 +38,15 @@ interface TaskCardProps {
   friends: Friend[];
   /** true pour la 1ʳᵉ carte de la liste — déclenche le hint de swipe animé (1× / device). */
   isFirst?: boolean;
+  /** La ligne vit sous le titre de son jour : la méta ne le répète pas. */
+  sectioned?: boolean;
+  /** Filet au-dessus de la ligne (toutes sauf la première d'une section). */
+  separated?: boolean;
+}
+
+/** Contenu de la ligne : le filet part du titre, pas de la case. */
+function contentClass(selecting: boolean, separated: boolean): string {
+  return `flex min-w-0 flex-1 items-center gap-2 ${selecting ? 'pr-gutter' : 'pr-1.5'} ${separated ? 'border-t border-[rgb(var(--color-border-muted))]' : ''}`;
 }
 
 const TaskCardInner = React.forwardRef<HTMLDivElement, TaskCardProps>(({
@@ -57,6 +67,8 @@ const TaskCardInner = React.forwardRef<HTMLDivElement, TaskCardProps>(({
   pendingCollaboratorTaskIds,
   friends,
   isFirst = false,
+  sectioned = false,
+  separated = false,
 }: TaskCardProps, ref) => {
   // Lookup catégorie via hook React Query — re-render automatique quand
   // les catégories Supabase finissent de charger (asynchrone en prod).
@@ -66,13 +78,11 @@ const TaskCardInner = React.forwardRef<HTMLDivElement, TaskCardProps>(({
   // signaler une catégorie manquante au lieu de la masquer.
   const categoryColor = category?.color || NO_CATEGORY_COLOR;
 
+  const { t } = useT('tasks');
   const [actionsVisible, setActionsVisible] = useState(false);
   // Point 13 : l'appui long ouvre le menu contextuel iOS, ancré sur la ligne.
   const [contextAnchor, setContextAnchor] = useState<DOMRect | null>(null);
   const rowRef = useRef<HTMLDivElement>(null);
-  // Maquette 16 — « Choisir » : le calendrier COSMO, jamais celui du
-  // navigateur (cf. CLAUDE.md, § Saisie de date).
-  const [rescheduleOpen, setRescheduleOpen] = useState(false);
   const [isValidating, setIsValidating] = useState(false);
   const [isExiting, setIsExiting] = useState(false);
 
@@ -103,14 +113,9 @@ const TaskCardInner = React.forwardRef<HTMLDivElement, TaskCardProps>(({
 
   const isOverdue = isTaskOverdue(task.deadline, task.completed);
   const surface = cardSurface(addToListMode, task.completed, selectedForListIds.includes(task.id));
-
-  // Maquette 16 — « Le retard porte sa solution ». `OverdueQuickActions` rend
-  // une clé de jour ; la conversion en instant reste ici, sur le chemin
-  // d'écriture, et passe par `@/lib/deadline` comme les trois autres (R-01).
-  const rescheduleTo = (dayKey: string) => {
-    setRescheduleOpen(false);
-    onSnooze(task.id, dayKey);
-  };
+  // Au repos la ligne laisse voir le fond de la page ; elle devient opaque dès
+  // qu'elle glisse, pour couvrir les calques du geste dessinés derrière elle.
+  const background = useTransform(x, (v) => (v === 0 ? surface.backgroundColor : 'rgb(var(--color-background))'));
 
   return (
     <motion.div
@@ -119,8 +124,9 @@ const TaskCardInner = React.forwardRef<HTMLDivElement, TaskCardProps>(({
       // la <table> desktop reste dans le DOM en `hidden md:block`, donc un
       // sélecteur `table tbody tr` résout une ligne INVISIBLE sur mobile.
       data-testid="task-card"
-      // Pas de carte autour de la tâche : un filet d'un pixel sépare aussi bien que des bords (arbitrage d'Axel).
-      className="relative border-b border-[rgb(var(--color-border))]"
+      // Pas de carte autour de la tâche (arbitrage d'Axel). La ligne va d'un bord
+      // à l'autre de l'écran : c'est la course du glissement.
+      className="relative -mx-gutter"
       layout
       animate={isExiting ? { x: '100%', opacity: 0 } : { x: 0, opacity: 1 }}
       transition={{ type: 'spring', damping: 22, stiffness: 260 }}
@@ -140,8 +146,6 @@ const TaskCardInner = React.forwardRef<HTMLDivElement, TaskCardProps>(({
       onDragEnd={(_, info) => gestures.onDragEnd(info.offset.x)}
       whileTap={addToListMode ? undefined : { scale: 0.985 }}
       transition={{ duration: 0.1 }}
-      // Ni bordure ni arrondi : la séparation est le filet du parent.
-      // ⚠️ Le fond reste OPAQUE : les calques vert et gris du swipe sont dessinés DERRIÈRE cette ligne.
       className={surface.className}
       onClick={gestures.onClick}
       onPointerDown={gestures.onPointerDown}
@@ -155,14 +159,15 @@ const TaskCardInner = React.forwardRef<HTMLDivElement, TaskCardProps>(({
       aria-keyshortcuts="Shift+F10"
       style={{
         x,
-        backgroundColor: surface.backgroundColor,
-        minHeight: '60px',
+        backgroundColor: background,
+        minHeight: '62px',
         touchAction: 'pan-y',
       }}
     >
       {/* Checkbox */}
       <TaskCardCheckbox
         task={task}
+        color={categoryColor}
         addToListMode={addToListMode}
         selectionKind={selectionKind}
         selected={selectedForListIds.includes(task.id)}
@@ -170,79 +175,38 @@ const TaskCardInner = React.forwardRef<HTMLDivElement, TaskCardProps>(({
         onToggleComplete={() => { cancelLongPress(); onToggleComplete(task.id); }}
       />
 
-      {/* Title + meta */}
-      <div className="flex-1 min-w-0 flex flex-col justify-center gap-0.5">
-        {/* Titre */}
-        {/* `line-clamp-2` et non `truncate` (audit UI, §2).
-            Mesuré sur /tasks en 375 px : 12 titres tronqués, le pire à 124 px
-            pour 220 nécessaires, soit 44 % coupés. La carte n'accordait que
-            ~40 % de la largeur d'écran au titre — sur l'écran principal du
-            produit, où l'on distingue deux tâches par leur libellé.
-            Deux lignes suffisent : la liste virtualisée MESURE chaque carte
-            (`virtualizer.measureElement` dans `list.tsx`), la hauteur variable
-            est donc supportée. Ne pas revenir à `truncate` « pour la densité ». */}
-        {/* Maquette 16 — « Le retard porte sa solution » : la tâche en retard
-            est la SEULE à s'agrandir. Un cran d'échelle suffit à la faire
-            sortir de la liste sans la déguiser en bloc à part. */}
-        {/* ── Maquette 85 (mix arbitré par Axel) ─────────────
-            Le titre reprend la LARGEUR ENTIÈRE de la ligne. Mesuré la veille
-            en 390 px : la pilule de catégorie prenait ~80 px, celle de
-            priorité ~48, le « ⋯ » ~56 — il restait 150 px sur 390 pour le
-            seul élément qui permet de reconnaître sa tâche, d'où « Préparer
-            la réunion de… » coupé.
-
-            La catégorie descend dans la ligne méta, en point + nom (elle ne
-            vole plus de largeur au titre) et l'avatar passe à droite de la
-            ligne, dans la colonne libérée par le « ⋯ » (maquette 86).
-
-            ❌ PAS de liseré de priorité à gauche : arbitrage explicite
-            d'Axel, « garder l'absence de barre colorée ». La priorité reste
-            dite par sa pilule `P{n}`, plus bas. */}
-        <p
-          // `task-title-boost` (index.css) : +1px sur le titre sous 768 px seulement, sans déplacer l'échelle du reste de l'app.
-          className={`task-title-boost min-w-0 font-medium leading-tight line-clamp-2 ${
-            isOverdue ? 'text-body' : 'text-label'
-          } ${task.completed ? 'line-through' : ''}`}
-          style={{ color: 'rgb(var(--color-text-primary))' }}
-        >
+      <div className={contentClass(addToListMode, separated)}>
+      {/* Titre et méta */}
+      <div className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 py-2">
+        {/* Deux lignes au plus, jamais `truncate` : la carte est mesurée par le
+            virtualiseur, et c'est au libellé qu'on distingue deux tâches. */}
+        <p className={`min-w-0 text-body font-medium leading-snug line-clamp-2 text-[rgb(var(--color-text-primary))] ${task.completed ? 'line-through' : ''}`}>
           {task.name}
         </p>
 
-        {/* Méta : catégorie · échéance · durée, sur une ligne propre à taille normale.
-            `flex-wrap` : à 200 % de police (WCAG 1.4.4), la rangée sortait de
-            l'écran de 218 px, durée comprise, sans défilement pour l'atteindre. */}
-        <TaskCardMeta task={task} category={addToListMode ? undefined : category} categoryColor={categoryColor} isOverdue={isOverdue} />
-
-        {isOverdue && !addToListMode && (
-          <OverdueQuickActions
-            deadline={task.deadline}
-            onReschedule={rescheduleTo}
-            open={rescheduleOpen}
-            onOpenChange={setRescheduleOpen}
-          />
-        )}
+        <TaskCardMeta task={task} category={addToListMode ? undefined : category} isOverdue={isOverdue} sectioned={sectioned} />
       </div>
 
-      {/* Priority badge — échelle d'URGENCE (task-priority-1..5 : rouge→orange→
-          jaune→bleu→gris), distincte de la couleur de catégorie (la barre gauche).
-          Réutilise les classes du tableau desktop pour une sémantique cohérente
-          mobile/desktop + dark mode. Masqué si priorité facultative (0). */}
-      {/* Maquette 145 : la pilule reste (arbitrage 85), mais
-          seules P1 et P2 gardent leur teinte. P3 à P5 passent en gris : quatre
-          couleurs pour quatre crans faisaient de chaque ligne un nuancier, et
-          la chaleur ne signalait plus rien. */}
       <TaskCardTrailing
         task={task}
         collaboratorIds={collaboratorsByTask.get(task.id)}
         pendingInvite={pendingCollaboratorTaskIds.has(task.id)}
         friends={friends}
       />
-      {/* ── Maquette 86 : plus de « ⋯ » au repos ──────────────────────────
-          Les trois chemins vers `TaskActionsSheet` subsistent : appui long,
-          glissement vers la gauche, et le menu de la ligne desktop
-          (`TaskTableDesktop`), où la souris n'a pas d'appui long.
-          ❌ Ne pas le réintroduire « pour la découvrabilité » sans retirer
-          d'abord quelque chose d'autre de cette colonne. */}
+      {/* Le bouton d'actions tient la place de la priorité (décision d'Axel) :
+          elle se lit et se règle dans la fiche. */}
+      {!addToListMode && (
+        <TouchTarget
+          aria-label={t('card.actionsFor', { name: task.name })}
+          aria-haspopup="dialog"
+          onClick={(e) => { e.stopPropagation(); cancelLongPress(); setActionsVisible(true); }}
+          onPointerDown={(e) => e.stopPropagation()}
+          className="shrink-0 text-[rgb(var(--color-text-muted))]"
+        >
+          <MoreHorizontal size={20} aria-hidden="true" />
+        </TouchTarget>
+      )}
+      </div>
     </motion.div>
     </div>
 
@@ -279,6 +243,7 @@ const TaskCardInner = React.forwardRef<HTMLDivElement, TaskCardProps>(({
       onScheduleTask={() => onScheduleTask(task)}
       onAddToList={onAddToList}
       onDeleteTask={onDeleteTask}
+      onSnooze={isOverdue ? onSnooze : undefined}
     />
   </motion.div>
   );
@@ -391,7 +356,6 @@ function useCardGestures({ addToListMode, onOpen, onOpenActions, onLongPress, on
   };
   // ═══ C-111 : LE SEUL CHEMIN CLAVIER VERS LES ACTIONS ═══
   // 🔴 Appui long, glissement et menu desktop (`hidden md:block`) sont des gestes de POINTEUR : sans ce chemin, les actions d'une tâche sont inatteignables au clavier sur mobile (WCAG 2.1.1, A). Il ouvre la feuille (clic droit ET clavier, la carte porte `tabIndex={0}`).
-  // ✅ Aucun pixel ajouté : l'arbitrage de la maquette 86 (« plus de ⋯ au repos ») tient.
   const onContextMenu = (e: React.MouseEvent) => {
     e.preventDefault();
     if (addToListMode) return;
@@ -413,15 +377,12 @@ function useCardGestures({ addToListMode, onOpen, onOpenActions, onLongPress, on
 }
 
 /**
- * Classe et fond de la ligne glissable. Le fond reste OPAQUE : les calques
- * vert et gris du swipe sont dessinés DERRIÈRE cette ligne.
+ * Classe et fond AU REPOS de la ligne glissable (en mouvement : `background`).
  */
 function cardSurface(addToListMode: boolean, completed: boolean, selectedForList: boolean) {
   return {
-    className: `relative flex items-stretch gap-3 px-3 py-2.5 transition-colors ${addToListMode ? 'cursor-default' : 'cursor-pointer'} ${completed && !addToListMode ? 'opacity-50' : ''}`,
-    // Palier « section » (fonds en trois paliers, index.css) : la liste se
-    // détache du fond de page, qui est plus sombre sur mobile.
-    backgroundColor: addToListMode && selectedForList ? 'rgba(59, 130, 246, 0.1)' : 'rgb(var(--color-surface))',
+    className: `relative flex items-stretch pl-gutter ${addToListMode ? 'cursor-default' : 'cursor-pointer'} ${completed && !addToListMode ? 'opacity-50' : ''}`,
+    backgroundColor: addToListMode && selectedForList ? 'rgb(var(--color-accent) / 0.12)' : 'rgb(var(--color-background) / 0)',
   };
 }
 
@@ -487,8 +448,10 @@ function SwipeRevealLayers({ x, isValidating, completed }: { x: MotionValue<numb
 }
 
 /** Case de gauche : cocher pour la liste (ou la sélection), sinon valider la tâche. */
-function TaskCardCheckbox({ task, addToListMode, selectionKind, selected, onToggleForList, onToggleComplete }: {
+function TaskCardCheckbox({ task, color, addToListMode, selectionKind, selected, onToggleForList, onToggleComplete }: {
   task: Task;
+  /** Couleur de la catégorie : c'est la coche qui la porte. */
+  color: string;
   addToListMode: boolean;
   selectionKind: 'list' | 'select';
   selected: boolean;
@@ -503,7 +466,7 @@ function TaskCardCheckbox({ task, addToListMode, selectionKind, selected, onTogg
     return (
       <button
         onClick={(e) => { e.stopPropagation(); onToggleForList(); }}
-        className="min-w-11 min-h-11 -my-1 -ml-1 p-2 flex items-center justify-center shrink-0"
+        className="-ml-2.5 mr-1 flex w-11 shrink-0 items-center justify-center"
         aria-label={label}
         aria-pressed={selected}
       >
@@ -526,19 +489,11 @@ function TaskCardCheckbox({ task, addToListMode, selectionKind, selected, onTogg
         onToggleComplete();
       }}
       onPointerDown={(e) => { e.stopPropagation(); }}
-      className="min-w-11 min-h-11 -my-1 -ml-1 p-2 flex items-center justify-center shrink-0"
+      className="-ml-2.5 mr-1 flex w-11 shrink-0 items-center justify-center"
       aria-label={task.completed ? t('card.markUndone') : t('card.markDone')}
       aria-pressed={task.completed}
     >
-      <span
-        className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${
-          task.completed
-            ? 'bg-[rgb(var(--color-accent-solid))] border-[rgb(var(--color-accent-solid))]'
-            : 'border-[rgb(var(--color-text-muted))]'
-        }`}
-      >
-        {task.completed && <CheckMark />}
-      </span>
+      <CheckDot checked={task.completed} color={color} />
     </button>
   );
 }
@@ -550,72 +505,59 @@ const CheckMark = () => (
 );
 
 /**
- * Méta : catégorie · échéance · durée, sur une ligne propre à taille normale.
+ * Méta : retard ou échéance · catégorie · durée.
  * `flex-wrap` : à 200 % de police (WCAG 1.4.4), la rangée sortait de l'écran
  * de 218 px, durée comprise, sans défilement pour l'atteindre. La catégorie
  * est absente en mode « ajout à une liste ».
  */
-function TaskCardMeta({ task, category, categoryColor, isOverdue }: {
+function TaskCardMeta({ task, category, isOverdue, sectioned }: {
   task: Task;
   category?: { name: string } | null;
-  categoryColor: string;
   isOverdue: boolean;
+  sectioned: boolean;
 }) {
   const { t } = useT('tasks');
   const subtasks = task.subtasks ?? [];
-  return (
-    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-caption" style={{ color: 'rgb(var(--color-text-muted))' }}>
-      {category && (
-        <>
-          <span className="inline-flex min-w-0 items-center gap-1">
-            <span
-              className="size-2 shrink-0 rounded-full"
-              style={{ backgroundColor: categoryColor }}
-              aria-hidden="true"
-            />
-            <span className="truncate">{category.name}</span>
-          </span>
-          <span aria-hidden="true">·</span>
-        </>
-      )}
-      {/* Maquette 87 — l'échéance en français, pas en chiffres.
-          `formatDate` rendait « 26/09/2026 » : dix caractères pour dire
-          « vendredi », dont quatre d'année que TOUTES les tâches
-          partagent. `formatDeadlineSmart` existait déjà et servait
-          partout ailleurs (ligne desktop, onglet équipe) — cette carte
-          était la seule à ne pas l'utiliser.
-          En retard, le calcul est fait pour le lecteur : « en retard de
-          2 j » au lieu d'une date rouge à soustraire soi-même. */}
-      {/* Maquette 146 : `--color-danger-text`, lisible en 11 px
-          (`text-red-500` mesurait 3,9:1 sur le fond Gris). */}
-      <span className={isOverdue ? 'text-[rgb(var(--color-danger-text))] font-semibold inline-flex items-center gap-0.5' : ''}>
-        {isOverdue && <AlertTriangle size={12} aria-hidden="true" />}
-        {task.deadline
-          ? (isOverdue ? formatOverdueSince(task.deadline) : formatDeadlineSmart(task.deadline))
-          : t('card.noDeadline')}
+  // Sous un titre de jour, seuls le retard et « Plus tard » ont une date à dire.
+  const section = sectioned ? sectionOf(task.deadline) : null;
+  const when = isOverdue ? formatLate(task.deadline, sectioned)
+    : section && section !== 'later' ? null
+      : task.deadline ? formatDeadlineSmart(task.deadline) : t('card.noDeadline');
+  const parts: React.ReactNode[] = [];
+  if (when) {
+    parts.push(
+      <span className={isOverdue ? 'text-[rgb(var(--color-danger-text))]' : undefined}>
+        {when}
         {isOverdue && <span className="sr-only"> {t('card.overdue')}</span>}
-      </span>
-      <span aria-hidden="true">·</span>
-      <span>{formatDuration(task.estimatedTime)}</span>
+      </span>,
+    );
+  }
+  if (category) parts.push(<span className="min-w-0 truncate">{category.name}</span>);
+  if (task.estimatedTime > 0) parts.push(<span>{formatDuration(task.estimatedTime)}</span>);
+  if (subtasks.length > 0) {
+    parts.push(
+      <span title={t('card.subtasksDone')} className="inline-flex items-center gap-1">
+        <ListChecks size={14} aria-hidden="true" />
+        {subtasks.filter(s => s.completed).length}/{subtasks.length}
+      </span>,
+    );
+  }
+  return (
+    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-label text-[rgb(var(--color-text-muted))]">
+      {parts.map((part, index) => (
+        <React.Fragment key={index}>
+          {index > 0 && <span aria-hidden="true">·</span>}
+          {part}
+        </React.Fragment>
+      ))}
       <TaskStateBadges task={task} />
-      {/* Compteur sous-tâches (#12) */}
-      {subtasks.length > 0 && (
-        <>
-          <span aria-hidden="true">·</span>
-          <span title={t('card.subtasksDone')}>
-            ☑ {subtasks.filter(s => s.completed).length}/{subtasks.length}
-          </span>
-        </>
-      )}
     </div>
-
   );
 }
 
 /**
- * Colonne de droite : priorité (P1 et P2 seules teintées, maquette 145),
- * favori, puis le partage dit par un seul signe (maquette 85) : l'avatar de
- * qui l'a envoyée, ou les collaborateurs et une invitation en attente.
+ * À droite du titre : favori, puis le partage dit par un seul signe, l'avatar
+ * de qui l'a envoyée, ou les collaborateurs et une invitation en attente.
  */
 function TaskCardTrailing({ task, collaboratorIds, pendingInvite, friends }: {
   task: Task;
@@ -631,13 +573,6 @@ function TaskCardTrailing({ task, collaboratorIds, pendingInvite, friends }: {
     : '';
   return (
     <>
-      {task.priority > 0 && (
-        <div
-          className={`self-center shrink-0 px-1.5 py-0.5 rounded-md font-bold text-caption ${priorityPillClass(task.priority)}`}
-        >
-          P{task.priority}
-        </div>
-      )}
 
       {task.bookmarked && (
         // Maquette 149 : contour gris, plus un marque-page ambre plein (une
@@ -645,15 +580,10 @@ function TaskCardTrailing({ task, collaboratorIds, pendingInvite, friends }: {
         <Bookmark size={16} className="self-center shrink-0 text-[rgb(var(--color-text-muted))]" aria-label={t('card.bookmarked')} />
       )}
 
-      {/* ── Maquette 85 : le partage se dit à DROITE, par un seul signe ────
-          L'avatar vivait sous le titre, dans la colonne du texte, où il
-          poussait la ligne méta vers le bas et rognait le titre. Il occupe
-          maintenant la colonne libérée par le « ⋯ » : même information,
-          zéro largeur prise au libellé. */}
       {task.sharedBy && (
         <span
           // Maquette 148 : avatar neutre, la couleur reste aux catégories.
-          className="self-center shrink-0 inline-flex size-7 items-center justify-center rounded-full bg-[rgb(var(--color-border))] text-xs font-bold leading-none text-[rgb(var(--color-text-secondary))]"
+          className="self-center shrink-0 inline-flex size-[26px] items-center justify-center rounded-full bg-[rgb(var(--color-border))] text-xs font-bold leading-none text-[rgb(var(--color-text-secondary))]"
           title={t('card.receivedFrom', { name: task.sharedBy })}
           aria-hidden="true"
         >
@@ -693,11 +623,12 @@ export const TaskCard = React.memo(TaskCardInner, (prevProps, nextProps) => {
     prevProps.task.name === nextProps.task.name &&
     prevProps.task.completed === nextProps.task.completed &&
     prevProps.task.bookmarked === nextProps.task.bookmarked &&
-    prevProps.task.priority === nextProps.task.priority &&
     prevProps.task.deadline === nextProps.task.deadline &&
     prevProps.task.estimatedTime === nextProps.task.estimatedTime &&
     prevProps.task.category === nextProps.task.category &&
     prevProps.addToListMode === nextProps.addToListMode &&
+    prevProps.separated === nextProps.separated &&
+    prevProps.sectioned === nextProps.sectioned &&
     prevProps.selectedForListIds === nextProps.selectedForListIds &&
     prevProps.pendingCollaboratorTaskIds.has(prevProps.task.id) === nextProps.pendingCollaboratorTaskIds.has(nextProps.task.id)
   );

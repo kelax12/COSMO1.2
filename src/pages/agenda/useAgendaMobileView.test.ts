@@ -12,7 +12,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import type { CalendarRef } from '@fullcalendar/react';
-import type { DateSelectInfo } from '@fullcalendar/react';
+import type { DateSelectInfo, DatesSetInfo } from '@fullcalendar/react';
 import type { DateClickInfo } from '@fullcalendar/react';
 import { useAgendaMobileView } from './useAgendaMobileView';
 
@@ -146,5 +146,38 @@ describe('useAgendaMobileView — bascule Mois → Jour', () => {
 
     act(() => { result.current.handleMobileDateSelect(select); });
     expect(onDateSelect).toHaveBeenCalledWith(select);
+  });
+});
+
+describe('useAgendaMobileView · flèches et sélecteur de vue', () => {
+  it('une flèche avance d\'une semaine en vue Jour, d\'un mois en vue Mois', () => {
+    const { result, api } = setup();
+    act(() => { result.current.handleMobileSelectDate(DAY); });
+    api.gotoDate.mockClear();
+    act(() => { result.current.handleMobileStep(1); });
+    expect(api.gotoDate).toHaveBeenCalledWith(new Date('2026-10-01T00:00:00'));
+    expect(api.next).not.toHaveBeenCalled();
+
+    act(() => { result.current.handleMobileSetView('dayGridMonth'); });
+    act(() => { result.current.handleMobileStep(-1); });
+    expect(api.prev).toHaveBeenCalledTimes(1);
+  });
+
+  it('quitter le mois en cours par le sélecteur mène à aujourd\'hui, un autre mois à son 1er', () => {
+    const { result, api } = setup();
+    const now = new Date();
+    act(() => { result.current.handleMobileSetView('dayGridMonth'); });
+    // FullCalendar annonce la période visible : le 1er du mois.
+    const range = (start: Date) => ({ start, end: start, view: { currentStart: start } }) as unknown as DatesSetInfo;
+    act(() => { result.current.handleMobileDatesSet(range(new Date(now.getFullYear(), now.getMonth(), 1))); });
+    act(() => { result.current.handleMobileSetView('timeGridDay'); });
+    expect((api.changeView.mock.lastCall?.[1] as Date).toDateString()).toBe(now.toDateString());
+    expect(result.current.mobileSelectedDate.toDateString()).toBe(now.toDateString());
+
+    act(() => { result.current.handleMobileSetView('dayGridMonth'); });
+    const other = new Date(now.getFullYear() + 1, now.getMonth(), 1);
+    act(() => { result.current.handleMobileDatesSet(range(other)); });
+    act(() => { result.current.handleMobileSetView('timeGridDay'); });
+    expect(api.changeView.mock.lastCall?.[1]).toEqual(other);
   });
 });

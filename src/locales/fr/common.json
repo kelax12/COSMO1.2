@@ -91,6 +91,15 @@
       "quitDemoTitle": "Quitter la démo ?",
       "quitDemoBody": "Vous reviendrez à l'accueil du site.",
       "confirm": "Confirmer"
+    },
+    "create": "Créer",
+    "back": "Retour",
+    "createSheet": {
+      "title": "Créer",
+      "task": "Tâche",
+      "event": "Événement",
+      "habit": "Habitude",
+      "objective": "Objectif"
     }
   },
   "actions": {
@@ -228,7 +237,8 @@
     "retry": "Réessayer",
     "title": "Impossible de charger {{subject}}",
     "subjectAgenda": "l'agenda",
-    "subjectOkr": "les OKR"
+    "subjectOkr": "les OKR",
+    "subjectTasks": "les tâches"
   },
   "demoBanner": {
     "aria": "Mode démo",
@@ -372,7 +382,13 @@
     "daysAgo": "il y a {{count}} j",
     "overdueBy_one": "en retard de {{count}} j",
     "overdueBy_many": "en retard de {{count}} j",
-    "overdueBy_other": "en retard de {{count}} j"
+    "overdueBy_other": "en retard de {{count}} j",
+    "late_one": "{{count}} jour de retard",
+    "late_many": "{{count}} de jours de retard",
+    "late_other": "{{count}} jours de retard",
+    "days_one": "{{count}} jour",
+    "days_many": "{{count}} de jours",
+    "days_other": "{{count}} jours"
   },
   "offline": {
     "label": "Hors ligne",

@@ -108,11 +108,7 @@ export default function ProfileTab({
           <LabeledInput label={t('profile.fullName')} icon={UserIcon} value={draft.name} onChange={(e) => onDraftChange(p => ({ ...p, name: e.target.value }))} placeholder={t('profile.yourNamePlaceholder')} />
           <LabeledInput label={t('profile.emailLabel')} type="email" icon={Mail} value={draft.email} onChange={(e) => onDraftChange(p => ({ ...p, email: e.target.value }))} placeholder={t('profile.emailPlaceholder')} disabled={isThirdParty} hint={isThirdParty ? t('profile.emailManaged') : undefined} />
         </div>
-        {/* Maquette 83 : pleine largeur sur mobile. C'est l'action
-            principale de l'écran, et c'est elle que le FAB recouvrait
-            avant d'être retiré de cette route — un bouton aligné à
-            droite sur 390 px est exactement ce qu'un bouton flottant
-            vient masquer. */}
+        {/* Pleine largeur sur mobile : c'est l'action principale de l'écran. */}
         {/* Maquette 208 : le bouton n'apparaît que si quelque chose a changé. */}
         {(draft.name !== user.name || draft.email !== user.email) && <div className="flex justify-stretch sm:justify-end mt-5 [&>button]:w-full [&>button]:sm:w-auto">
           <PrimaryButton onClick={onSave} loading={saving}>{saving ? t('profile.saving') : t('profile.save')}</PrimaryButton>

@@ -154,10 +154,16 @@ describe('OKRPage, liste et détail', () => {
   it('garde les cartes sur téléphone', async () => {
     setViewport('mobile');
     renderApp(<OKRPage />, { route: '/okr' });
-    await screen.findAllByText(KR_TITLE);
-
+    // Seule la première carte est ouverte à l'arrivée ; les autres se déplient au toucher.
+    const head = await screen.findByRole('button', { name: new RegExp(OBJECTIVE) });
     expect(screen.queryByRole('navigation', { name: okr.t('page.titleShort') })).toBeNull();
-    expect(screen.getAllByText('Compléter 90 tâches').length).toBeGreaterThan(0);
+    if (head.getAttribute('aria-expanded') !== 'true') fireEvent.click(head);
+    expect(screen.getAllByText(KR_TITLE).length).toBeGreaterThan(0);
+
+    const value = () => storedOkrs().flatMap((o) => o.keyResults).find((kr) => kr.title === KR_TITLE)?.currentValue ?? 0;
+    const avant = value();
+    fireEvent.click(screen.getByRole('button', { name: okr.t('card.increase', { title: KR_TITLE }) }));
+    await waitFor(() => expect(value()).toBe(avant + 1));
   });
 });
 

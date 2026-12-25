@@ -5,11 +5,13 @@
 // swipe, pas d'actions perso (favoris, dupliquer, partager…).
 // ═══════════════════════════════════════════════════════════════════
 import React from 'react';
-import { CalendarClock, UsersRound } from 'lucide-react';
+import { UsersRound } from 'lucide-react';
+import { CheckDot } from '@/components/mobile';
 import type { TeamProject, TeamTask } from '@/modules/team-projects';
-import { isTaskOverdue, projectColor, formatDuration, taskDisplayStatus } from '@/components/organization/team-projects.helpers';
+import { isTaskOverdue, projectColor, projectColorHex, formatDuration, taskDisplayStatus } from '@/components/organization/team-projects.helpers';
 import { priorityWordsOf } from '@/components/organization/priority-words';
-import { formatDeadlineSmart, formatOverdueSince, priorityPillClass } from './helpers';
+import { formatDeadlineSmart, formatLate } from './helpers';
+import { sectionOf } from './mobile-sections';
 import { useT } from '@/i18n/useT';
 
 interface TeamTaskCardLiteProps {
@@ -19,93 +21,73 @@ interface TeamTaskCardLiteProps {
   onEdit: (task: TeamTask) => void;
   /** « 1 · Critique » au lieu de « P1 » (onglet Tâches du mode entreprise). */
   priorityInWords?: boolean;
+  /** Cf. `TaskCard`. */
+  sectioned?: boolean;
+  separated?: boolean;
+}
+
+/** L'échéance telle que la ligne la dit : rien si le titre de sa section la porte déjà. */
+function deadlineLabel(deadline: string | undefined, overdue: boolean, sectioned: boolean): string | null {
+  if (!deadline) return null;
+  if (overdue) return formatLate(deadline, sectioned);
+  const section = sectioned ? sectionOf(deadline) : null;
+  return section && section !== 'later' ? null : formatDeadlineSmart(deadline);
 }
 
 const TeamTaskCardLiteInner = React.forwardRef<HTMLDivElement, TeamTaskCardLiteProps>(
-  ({ task, project, onToggleComplete, onEdit, priorityInWords = false }, ref) => {
+  ({ task, project, onToggleComplete, onEdit, priorityInWords = false, sectioned = false, separated = false }, ref) => {
     const { t } = useT('tasks');
     const { t: tOrg } = useT('org');
     const overdue = isTaskOverdue(task);
     const color = project ? projectColor(project.color) : projectColor('blue');
     const status = taskDisplayStatus(task);
+    const when = deadlineLabel(task.deadline, overdue, sectioned);
+    const minutes = task.estimatedTime ?? 0;
 
     return (
       <div
         ref={ref}
         data-testid="team-task-card"
-        // ── Maquette 88 : une tâche partagée reste une ligne comme les autres ──
-        //
-        // Cette ligne portait TROIS marques d'appartenance à la fois : un fond
-        // indigo, une barre de couleur de projet, et une pilule de projet. À
-        // quoi s'ajoutaient un titre d'un cran plus gros que celui des tâches
-        // personnelles et une pastille de statut. Résultat mesuré le
-        // en 390 px : dans une liste de onze lignes, la SEULE ligne
-        // d'équipe était la plus voyante de l'écran, avec sa durée cassée sur
-        // deux lignes — la variante rare criait plus fort que la règle.
-        //
-        // Il en reste UNE : le nom du projet, dit comme une catégorie l'est
-        // sur `TaskCard` (point + nom dans la ligne méta). Même gabarit, même
-        // hauteur, même grille.
-        //
-        // ❌ Ne pas réintroduire le fond teinté : il n'ajoutait rien que la
-        // pastille de projet ne dise, et il entrait en conflit avec le fond de
-        // sélection du mode « ajouter à une liste ».
-        className="relative flex items-stretch gap-3 px-3 py-2.5 cursor-pointer border-b border-[rgb(var(--color-border-muted))]"
-        // Même palier « section » que `TaskCard` (fonds en trois paliers, index.css).
-        style={{ minHeight: '60px', backgroundColor: 'rgb(var(--color-surface))' }}
+        // Une tâche d'équipe est une ligne comme les autres (maquette 88) : seul
+        // le nom de son projet la distingue. ❌ Ni fond teinté ni barre de couleur.
+        className="relative -mx-gutter flex min-h-[62px] cursor-pointer items-stretch pl-gutter"
         onClick={() => onEdit(task)}
       >
 
         <button
           onClick={(e) => { e.stopPropagation(); onToggleComplete(task); }}
-          className="min-w-11 min-h-11 -my-1 -ml-1 p-2 flex items-center justify-center shrink-0"
+          className="-ml-2.5 mr-1 flex w-11 shrink-0 items-center justify-center"
           aria-label={t('team.completeAria', { name: task.name })}
           aria-pressed={task.completed}
         >
-          <span
-            className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${
-              task.completed
-                ? 'bg-[rgb(var(--color-accent-solid))] border-[rgb(var(--color-accent-solid))]'
-                : 'border-[rgb(var(--color-text-muted))]'
-            }`}
-          >
-            {task.completed && (
-              <svg className="w-4 h-4 text-[rgb(var(--color-accent-solid-foreground))]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-              </svg>
-            )}
-          </span>
+          <CheckDot checked={task.completed} color={project && projectColorHex(project.color)} />
         </button>
 
-        <div className="flex-1 min-w-0 flex flex-col justify-center gap-0.5">
-          {/* Maquette 88 : `text-label`, comme une tâche personnelle. Le cran
-              au-dessus (`text-body`) est réservé au RETARD sur `TaskCard` —
-              l'accorder aussi à l'appartenance à une équipe rendait les deux
-              signaux indiscernables. */}
-          <p className={`task-title-boost font-medium text-label leading-tight line-clamp-2 ${task.completed ? 'line-through' : ''}`} style={{ color: 'rgb(var(--color-text-primary))' }}>
+        <div className={`flex min-w-0 flex-1 flex-col justify-center gap-0.5 py-2 pr-gutter ${separated ? 'border-t border-[rgb(var(--color-border-muted))]' : ''}`}>
+          <p className={`text-body font-medium leading-snug line-clamp-2 text-[rgb(var(--color-text-primary))] ${task.completed ? 'line-through' : ''}`}>
             {task.name}
           </p>
-          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-caption" style={{ color: 'rgb(var(--color-text-muted))' }}>
+          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-label text-[rgb(var(--color-text-muted))]">
+            {when && (
+              <>
+                <span className={overdue ? 'text-[rgb(var(--color-danger-text))]' : undefined}>{when}</span>
+                <span aria-hidden="true">·</span>
+              </>
+            )}
             {/* Le projet se dit comme une catégorie : point de la couleur du
                 projet + nom. L'icône « équipe » reste, en 10 px, parce que
                 c'est ELLE qui distingue un projet d'une catégorie perso. */}
             <span className="inline-flex min-w-0 items-center gap-1 shrink-0">
-              <UsersRound size={10} aria-hidden="true" />
+              <UsersRound size={14} aria-hidden="true" />
               <span className={`size-2 shrink-0 rounded-full ${color.dot}`} aria-hidden="true" />
               <span className="truncate">{project?.name ?? t('team.badge')}</span>
             </span>
-            <span aria-hidden="true">·</span>
-            {/* Maquette 87 : « 22/09/2026 » → « lundi » / « en retard de 2 j ». */}
-            {task.deadline && (
+            {minutes > 0 && (
               <>
-                <span className={overdue ? 'text-[rgb(var(--color-danger-text))] font-semibold inline-flex items-center gap-0.5' : 'inline-flex items-center gap-0.5'}>
-                  <CalendarClock size={11} aria-hidden="true" />
-                  {overdue ? formatOverdueSince(task.deadline) : formatDeadlineSmart(task.deadline)}
-                </span>
                 <span aria-hidden="true">·</span>
+                <span>{formatDuration(minutes)}</span>
               </>
             )}
-            <span>{formatDuration(task.estimatedTime ?? 0)}</span>
             {priorityInWords && task.priority > 0 && (
               <>
                 <span aria-hidden="true">·</span>
@@ -121,11 +103,6 @@ const TeamTaskCardLiteInner = React.forwardRef<HTMLDivElement, TeamTaskCardLiteP
           </div>
         </div>
 
-        {!priorityInWords && task.priority > 0 && (
-          <div className={`self-center shrink-0 px-1.5 py-0.5 rounded-md font-bold text-caption ${priorityPillClass(task.priority)}`}>
-            P{task.priority}
-          </div>
-        )}
       </div>
     );
   },

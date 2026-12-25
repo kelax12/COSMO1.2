@@ -21,9 +21,9 @@ const StatSectionHeading = ({ section, suffix }: {
 }) => {
   const Icon = section.icon;
   return (
-    <div className="flex items-baseline gap-2.5 mt-10 mb-4">
+    <div className="flex items-baseline gap-2.5 mt-7 md:mt-10 mb-3 md:mb-4">
       <Icon size={18} aria-hidden="true" style={{ color: section.color }} className="hidden md:block translate-y-0.5 shrink-0" />
-      <h2 className="text-headline md:text-lg font-bold" style={{ color: 'rgb(var(--color-text-primary))' }}>
+      <h2 className="text-title md:text-lg font-bold" style={{ color: 'rgb(var(--color-text-primary))' }}>
         {section.label}
         {/* L'espace explicite n'est pas décoratif : `ml-2` ne sépare que les
             pixels, le nom accessible du titre collait « Vue globale· 7 j ». */}

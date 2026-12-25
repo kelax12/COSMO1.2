@@ -25,10 +25,10 @@
     "step5Title": "Create an event",
     "step6Title": "Tap a free slot",
     "step1Desc": "A vertical day view, built for thumb scrolling. Tap the highlighted areas to discover the essentials.",
-    "step2Desc": "Swipe horizontally to browse your upcoming days. Tap a date to center it in the grid below.",
+    "step2Desc": "Swipe the week to move to the next one, tap a date to open it. The chevron shows the whole month.",
     "step3Desc": "Day for hour-by-hour detail, 2D to compare two days, Month for wider context. One tap to switch.",
     "step4Desc": "This button opens your unscheduled tasks. Tap one to pick a slot for it.",
-    "step5Desc": "The “+” button at the bottom of the screen opens the form in a bottom sheet, pre-filled with the current time on the selected day.",
+    "step5Desc": "Tap “Create” at the bottom right, then “Event”. It is pre-filled with the current time.",
     "step6Desc": "Press and hold an empty time range in the grid to create an event right at that hour."
   },
   "habitsDesktop": {
@@ -45,11 +45,11 @@
     "step1Title": "Building your habits",
     "step3Title": "Create a habit",
     "step4Title": "Tick it off with one tap",
-    "step5Title": "Mini heatmap",
+    "step5Title": "Your week at a glance",
     "step1Desc": "A habit is a behavior you repeat every day, or several times a week. One tap is enough to tick off the day.",
-    "step3Desc": "The floating button at the bottom right opens the form. Name, color, cadence: 30 seconds to set up.",
-    "step4Desc": "Tap the ✓ button on a habit to mark today as done. The card changes color. Tap again to undo a mistaken tap.",
-    "step5Desc": "Under each habit, a strip shows your last 30 days: the fuller it is, the more consistent you've been. A quick read on your regularity."
+    "step3Desc": "Tap “Create” at the bottom right, then “Habit”. Name, color, cadence: 30 seconds to set up.",
+    "step4Desc": "Tap today on a habit's row to tick it off. Tap again to undo a mistaken tap.",
+    "step5Desc": "Each habit shows its week and its current streak: the more circles are filled, the more consistent you are."
   },
   "okrDesktop": {
     "step1Title": "Set your direction.",
@@ -68,9 +68,9 @@
     "step4Title": "One card, one objective",
     "step5Title": "The strategic link: tasks → KRs",
     "step1Desc": "OKR = Objective (an ambitious direction) + Key Results (3-5 numeric indicators). The method startups use to move in the right direction.",
-    "step2Desc": "Swipe the chips sideways to filter your objectives (Work, Personal, Health…). Tap “All” to reset.",
-    "step3Desc": "The floating button at the bottom right opens the form. Set 3 to 5 measurable KRs, no more, or you spread yourself thin.",
-    "step4Desc": "Tap the card to open the details. The gauge on the right shows overall health. Each KR has its own progress bar, adjustable with a tap.",
+    "step2Desc": "“Categories” filters your objectives (Work, Personal, Health…). The magnifier at the top finds them by name.",
+    "step3Desc": "Tap “Create” at the bottom right, then “Objective”. Set 3 to 5 measurable KRs, no more, or you spread yourself thin.",
+    "step4Desc": "The large percentage shows where the objective stands. Tap it to unfold its key results, then − and + to move them forward.",
     "step5Desc": "Tip: create your OKRs first. Then create tasks that move a KR forward. Your dashboard will reflect real progress."
   },
   "tasksDesktop": {
@@ -94,11 +94,11 @@
     "step4Title": "Display",
     "step5Title": "Create a task",
     "step6Title": "Gesture: swipe right to complete",
-    "step1Desc": "This is where you run all your tasks. Swipe a row right to complete it, left for options.",
+    "step1Desc": "This is where you run all your tasks. The circle on the left completes one, the “⋯” button on the right opens every action.",
     "step2Desc": "Your lists (Work, Shopping, Travel…) live here. Tap a list to filter. Swipe the carousel to see them all.",
-    "step3Desc": "Search lives at the bottom of the screen, under your thumb. Leave it empty and it offers its filters: Bookmarked, Done, Overdue, Shared, Select.",
+    "step3Desc": "The magnifier searches your tasks. Leave it empty and it offers its filters: Bookmarked, Done, Overdue, Shared, Select.",
     "step4Desc": "This button sets how the list shows up: list or board view, a mini calendar of your due dates, category colors.",
-    "step5Desc": "The + at the bottom right creates a task. A name is enough, everything else is optional.",
+    "step5Desc": "The “Create” tab, at the bottom right, adds a task. A name is enough, everything else is optional.",
     "step6Desc": "On a task, swipe your finger to the right. A green “Complete” area appears. Let go: the task is ticked (with a light vibration)."
   }
 }

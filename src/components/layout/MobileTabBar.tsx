@@ -1,14 +1,5 @@
-import React, { Suspense, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { NavLink } from 'react-router';
-import {
-  LayoutDashboard,
-  CheckSquare,
-  Calendar,
-  Building2,
-  MoreHorizontal,
-  type LucideIcon,
-} from 'lucide-react';
-import { HabitIcon } from '@/components/icons/cosmo-icons';
 import { cn } from '@/lib/utils';
 import { prefetchRoute } from '@/lib/route-prefetch';
 import { usePendingRequestCount } from '@/modules/friends';
@@ -16,6 +7,9 @@ import { useTasks } from '@/modules/tasks';
 import { useActiveOrganization } from '@/modules/organizations';
 import { useOrgBadges } from '@/lib/hooks/use-org-notifications';
 import MobileMoreSheet from './MobileMoreSheet';
+import MobileCreateSheet from './MobileCreateSheet';
+import { TabIcon, type TabGlyph } from './tab-icons';
+import { OPEN_MOBILE_MENU } from '@/components/mobile/HeaderLeading';
 import RollingNumber from '@/components/mobile/RollingNumber';
 import { haptic } from '@/components/mobile/mobile-motion';
 import { markViewTransition } from '@/lib/view-nav';
@@ -32,15 +26,15 @@ interface TabConfig {
    * chargement du chunk.
    */
   labelKey: KeyOf<'common'>;
-  icon: LucideIcon;
+  icon: TabGlyph;
   end?: boolean;
 }
 
 const TABS: TabConfig[] = [
-  { to: '/dashboard', labelKey: 'nav.dashboard', icon: LayoutDashboard, end: true },
-  { to: '/tasks',     labelKey: 'nav.tasks',     icon: CheckSquare },
-  { to: '/agenda',    labelKey: 'nav.agenda',    icon: Calendar },
-  { to: '/habits',    labelKey: 'nav.habits',    icon: HabitIcon },
+  { to: '/dashboard', labelKey: 'nav.dashboard', icon: 'home', end: true },
+  { to: '/tasks',     labelKey: 'nav.tasks',     icon: 'tasks' },
+  { to: '/agenda',    labelKey: 'nav.agenda',    icon: 'agenda' },
+  { to: '/habits',    labelKey: 'nav.habits',    icon: 'habits' },
 ];
 
 /**
@@ -53,17 +47,10 @@ const TABS: TabConfig[] = [
  * Mesuré, pas supposé.
  *
  * Pourquoi « Habitudes » : l'espace entreprise est la seule zone
- * collaborative du produit, et il était jusqu'ici au 3e niveau de navigation
- * sur mobile (Plus → feuille → Entreprise).
- *
- * Ce paragraphe affirmait « Habitudes reste atteignable dans Plus, qui la
- * liste déjà » — FAUX, elle n'y a jamais été : un membre d'organisation
- * n'avait plus AUCUN chemin mobile vers /habits. Ajoutée dans
- * `MobileMoreSheet`, conditionnelle au même déclencheur
- * (`myOrg`) que ce remplacement, pour ne pas dupliquer l'onglet chez qui
- * l'a déjà en barre du bas.
+ * collaborative du produit. Habitudes reste atteignable par le menu de
+ * l'avatar (`MobileMoreSheet`), conditionnée au même déclencheur (`myOrg`).
  */
-const ENTERPRISE_TAB: TabConfig = { to: '/entreprise', labelKey: 'nav.enterprise', icon: Building2 };
+const ENTERPRISE_TAB: TabConfig = { to: '/entreprise', labelKey: 'nav.enterprise', icon: 'enterprise' };
 
 // `min-h-touch` sur toute la surface de l'onglet (et pas seulement sur le lien) :
 // la zone tactile d'un onglet doit couvrir la hauteur entière de la barre.
@@ -72,7 +59,7 @@ const ENTERPRISE_TAB: TabConfig = { to: '/entreprise', labelKey: 'nav.enterprise
 // `min-w-0` (sur le `li` aussi) et un libellé qui passe à la ligne : C-97.
 // À 200 % de police et 375 px, « Entreprise » mesurait 108 px dans une case de
 // 75 : la largeur minimale d'un enfant flex est celle de son contenu, la
-// barre sortait de 13 px à droite et « Plus » était coupé (racine en
+// barre sortait de 13 px à droite et le dernier onglet était coupé (racine en
 // `overflow-x: hidden`, donc rien ne le signalait). Le libellé passe à la
 // ligne plutôt que d'être tronqué (WCAG 1.4.4 interdit la perte de contenu) :
 // césure là où le navigateur a le dictionnaire français (Chrome Android,
@@ -127,7 +114,7 @@ const NewsDot: React.FC<{ label: string }> = ({ label }) => (
     // les deux se superposent ; sans lui il se lit comme une partie du dessin.
     className={cn(
       BADGE_POSITION,
-      'size-2.5 rounded-full bg-[rgb(var(--color-accent))] ring-2 ring-[rgb(var(--color-surface))]',
+      'size-2.5 rounded-full bg-[rgb(var(--color-accent))] ring-2 ring-[rgb(var(--color-background))]',
     )}
   />
 );
@@ -135,6 +122,13 @@ const NewsDot: React.FC<{ label: string }> = ({ label }) => (
 const MobileTabBar: React.FC = () => {
   const { t, tp } = useT('common');
   const [moreOpen, setMoreOpen] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
+  // Le menu s'ouvre depuis l'avatar des en-têtes, plusieurs niveaux ailleurs.
+  useEffect(() => {
+    const open = () => setMoreOpen(true);
+    window.addEventListener(OPEN_MOBILE_MENU, open);
+    return () => window.removeEventListener(OPEN_MOBILE_MENU, open);
+  }, []);
   const pendingRequestCount = usePendingRequestCount();
   // Badge neutre « tâches restantes aujourd'hui » sur l'onglet Tâches (#49).
   const { data: allTasks = [] } = useTasks();
@@ -163,7 +157,7 @@ const MobileTabBar: React.FC = () => {
         // d'iOS. Le contenu défile DESSOUS (`<main>` va jusqu'en bas de
         // l'écran) et se devine à travers ; une bordure d'un demi-pixel suffit
         // à la détacher, l'ombre portée disparaît.
-        className="fixed bottom-0 inset-x-0 z-40 bg-[rgb(var(--color-surface)/0.72)] backdrop-blur-xl backdrop-saturate-150 border-t-[0.5px] border-[rgb(var(--color-border))] pb-safe"
+        className="fixed bottom-0 inset-x-0 z-40 bg-[rgb(var(--color-background)/0.94)] backdrop-blur-xl border-t-[0.5px] border-[rgb(var(--color-border))] pb-safe"
         // `translateZ(0)` + `will-change` : force son propre calque de
         // composition. Aucun ancêtre à transform n'a été trouvé dans
         // Layout.tsx/index.css (la barre est déjà `position: fixed` correcte
@@ -176,7 +170,7 @@ const MobileTabBar: React.FC = () => {
         }}
       >
         <ul className="flex items-stretch h-16">
-          {tabs.map(({ to, labelKey, icon: Icon, end }) => (
+          {tabs.map(({ to, labelKey, icon, end }) => (
             <li key={to} className="flex-1 flex min-w-0">
               <NavLink
                 to={to!}
@@ -196,12 +190,10 @@ const MobileTabBar: React.FC = () => {
                 className={({ isActive }) =>
                   cn(
                     tabBaseClasses,
-                    // Un seul accent pour l'onglet actif. Les 4 couleurs
-                    // d'onglet précédentes (bleu/rouge/jaune/gris) faisaient
-                    // de la barre l'élément le plus bruyant de l'écran, alors
-                    // que c'est du mobilier : elle doit s'effacer.
+                    // L'onglet actif se dit par la FORME pleine et la couleur du
+                    // texte ; l'accent reste aux actions.
                     isActive
-                      ? 'text-[rgb(var(--color-accent))]'
+                      ? 'text-[rgb(var(--color-text-primary))]'
                       : 'text-[rgb(var(--color-text-muted))]'
                   )
                 }
@@ -209,19 +201,7 @@ const MobileTabBar: React.FC = () => {
                 {({ isActive }) => (
                   <>
                     <span className="relative">
-                      {/* Point 2 (lot A) : l'onglet actif change de FORME, pas
-                          seulement de couleur (Apple HIG, variante pleine des
-                          SF Symbols ; Spotify, Instagram). Remplissage teinté
-                          plutôt que plein : la coche et les traits intérieurs
-                          des icônes lucide restent lisibles. */}
-                      <Icon
-                        size={24}
-                        strokeWidth={isActive ? 2.25 : 1.75}
-                        fill={isActive ? 'currentColor' : 'none'}
-                        fillOpacity={isActive ? 0.22 : 0}
-                        className="transition-[stroke-width] duration-150"
-                        aria-hidden="true"
-                      />
+                      <TabIcon name={icon} active={isActive} />
                       {/* Accueil — une demande d'ami attend une réponse. */}
                       {end && pendingRequestCount > 0 && (
                         <BlockingBadge
@@ -252,7 +232,7 @@ const MobileTabBar: React.FC = () => {
                         </span>
                       )}
                     </span>
-                    <span className={cn(tabLabelClasses, isActive ? 'font-semibold' : 'font-medium')}>{t(labelKey)}</span>
+                    <span className={tabLabelClasses}>{t(labelKey)}</span>
                   </>
                 )}
               </NavLink>
@@ -262,22 +242,24 @@ const MobileTabBar: React.FC = () => {
           <li className="flex-1 flex min-w-0">
             <button
               type="button"
-              onClick={() => setMoreOpen(true)}
-              aria-label={t('nav.moreOptions')}
+              onClick={() => { haptic(8); setCreateOpen(true); }}
+              aria-haspopup="dialog"
+              data-tutorial-id="create-tab"
               className={cn(
                 tabBaseClasses,
-                moreOpen
-                  ? 'text-[rgb(var(--color-accent))]'
+                createOpen
+                  ? 'text-[rgb(var(--color-text-primary))]'
                   : 'text-[rgb(var(--color-text-muted))]'
               )}
             >
-              <MoreHorizontal size={24} strokeWidth={moreOpen ? 2.25 : 1.75} aria-hidden="true" />
-              <span className={tabLabelClasses}>{t('nav.more')}</span>
+              <TabIcon name="create" />
+              <span className={tabLabelClasses}>{t('nav.create')}</span>
             </button>
           </li>
         </ul>
       </nav>
 
+      <MobileCreateSheet open={createOpen} onClose={() => setCreateOpen(false)} />
       <MobileMoreSheet open={moreOpen} onOpenChange={setMoreOpen} />
     </>
   );

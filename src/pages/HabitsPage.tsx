@@ -3,7 +3,8 @@ import { useLocation } from 'react-router';
 import { Plus, Calendar, Grid3X3, List, TrendingUp, Share2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { PageHeading } from '@/components/ui/typography';
-import { MobileHeader, ExtendedFab } from '@/components/mobile';
+import { MobileHeader } from '@/components/mobile';
+import MobileHabitBoard from './habits/MobileHabitBoard';
 import { Button } from "@/components/ui/button";
 
 // Ordre : Tableau (défaut, plus dense) → Liste → Suivi global
@@ -65,6 +66,8 @@ const HabitsPage: React.FC = () => {
     }
   }, [location]);
 
+  const isEmpty = !isLoading && habits.length === 0;
+
   const getTodayCompletionRate = () => {
     if (habits.length === 0) return 0;
     const today = new Date().toLocaleDateString('en-CA');
@@ -93,27 +96,14 @@ const HabitsPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-[100dvh] p-4 md:p-8 pb-[calc(64px+env(safe-area-inset-bottom)+88px)] md:pb-8" style={{ backgroundColor: 'rgb(var(--color-background))' }}>
+    <div className="m-page min-h-full p-gutter pb-6 pt-2 md:min-h-[100dvh] md:p-8">
 
-      {/* ── Mobile : en-tête canonique, partagé par toutes les pages ──
-          Le titre se compacte au scroll dans une barre collante. Le bloc
-          desktop ci-dessous est l'ancien rendu, inchangé et simplement masqué
-          sous `md`. Les deux ne sont PAS un compromis responsive : les faire
-          diverger explicitement est ce qui retire au mobile son allure de
-          « desktop rétréci ». Cf. docs/MOBILE.md. */}
-      <MobileHeader
-        title="Habitudes"
-        subtitle={
-          habits.length > 0
-            ? `Progression : ${getTodayCompletionRate()}% (${habits.filter(h => h.completions[new Date().toLocaleDateString('en-CA')]).length}/${habits.length})`
-            : t('page.subtitle')
-        }
-      />
+      <MobileHeader title={tCommon('nav.habits')} />
 
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6 mb-8">
-        <div className="hidden md:block">
+      <div className="hidden md:flex flex-row justify-between items-center gap-6 mb-8">
+        <div>
           <PageHeading variant="standard" className="mb-2">
-            Habitudes
+            {tCommon('nav.habits')}
           </PageHeading>
           {habits.length > 0 && (
             <div className="mt-2 text-sm" style={{ color: 'rgb(var(--color-text-secondary))' }}>
@@ -189,12 +179,13 @@ const HabitsPage: React.FC = () => {
         <div className="space-y-4 md:space-y-6" data-tutorial-id="habits-list" data-guide-id="perso-habits-list">
           {isLoading && habits.length === 0 && <HabitListSkeleton count={4} />}
 
-          {habits.map(habit => (
+          {isMobile && habits.length > 0 && <MobileHabitBoard habits={habits} />}
+          {!isMobile && habits.map(habit => (
             <HabitCard key={habit.id} habit={habit} />
           ))}
 
-          {!isLoading && habits.length === 0 && (
-            <div className="card p-8 md:p-12 text-center">
+          {isEmpty && (
+            <div className="py-16 text-center md:rounded-2xl md:border md:border-[rgb(var(--color-border))] md:bg-[rgb(var(--color-surface))] md:p-12">
               <div
                 className="w-12 h-12 md:w-16 md:h-16 rounded-2xl flex items-center justify-center mx-auto mb-4"
                 style={{ backgroundColor: 'rgb(var(--color-hover))' }}
@@ -214,7 +205,7 @@ const HabitsPage: React.FC = () => {
                 variant="default"
                 size="lg"
                 onClick={() => setShowModal(true)}
-                className="mx-auto flex items-center justify-center gap-2 px-10 py-3 text-base bg-[rgb(var(--color-accent-solid))] hover:bg-[rgb(var(--color-accent-solid-hover))] "
+                className="mx-auto flex items-center justify-center gap-2 px-10 py-3 text-base text-[rgb(var(--color-accent-solid-foreground))] bg-[rgb(var(--color-accent-solid))] hover:bg-[rgb(var(--color-accent-solid-hover))] "
               >
                 {t('page.emptyCta')}
               </Button>
@@ -224,7 +215,7 @@ const HabitsPage: React.FC = () => {
       )}
 
       {effectiveViewMode === 'table' && (
-        habits.length === 0 && !isLoading ? (
+        isEmpty ? (
           <div className="card p-8 text-center">
             <div
               className="w-12 h-12 rounded-2xl flex items-center justify-center mx-auto mb-4"
@@ -245,7 +236,7 @@ const HabitsPage: React.FC = () => {
               variant="default"
               size="lg"
               onClick={() => setShowModal(true)}
-              className="mx-auto flex items-center justify-center gap-2 px-10 py-3 text-base bg-[rgb(var(--color-accent-solid))] hover:bg-[rgb(var(--color-accent-solid-hover))] "
+              className="mx-auto flex items-center justify-center gap-2 px-10 py-3 text-base text-[rgb(var(--color-accent-solid-foreground))] bg-[rgb(var(--color-accent-solid))] hover:bg-[rgb(var(--color-accent-solid-hover))] "
             >
               {t('page.emptyCta')}
             </Button>
@@ -253,7 +244,7 @@ const HabitsPage: React.FC = () => {
         ) : <div data-guide-id="perso-habits-list"><HabitTable /></div>
       )}
       {effectiveViewMode === 'global' && (
-        habits.length === 0 && !isLoading ? (
+        isEmpty ? (
           <div className="card p-8 text-center">
             <div
               className="w-12 h-12 rounded-2xl flex items-center justify-center mx-auto mb-4"
@@ -274,7 +265,7 @@ const HabitsPage: React.FC = () => {
               variant="default"
               size="lg"
               onClick={() => setShowModal(true)}
-              className="mx-auto flex items-center justify-center gap-2 px-10 py-3 text-base bg-[rgb(var(--color-accent-solid))] hover:bg-[rgb(var(--color-accent-solid-hover))] "
+              className="mx-auto flex items-center justify-center gap-2 px-10 py-3 text-base text-[rgb(var(--color-accent-solid-foreground))] bg-[rgb(var(--color-accent-solid))] hover:bg-[rgb(var(--color-accent-solid-hover))] "
             >
               {t('page.emptyCta')}
             </Button>
@@ -290,13 +281,6 @@ const HabitsPage: React.FC = () => {
           <WeeklyRecapSheet open={showRecap} onClose={() => setShowRecap(false)} />
         </React.Suspense>
       )}
-
-      {/* FAB Nouvelle habitude — mobile only */}
-      <ExtendedFab
-        onClick={() => setShowModal(true)}
-        data-tutorial-id="habits-fab"
-        label={t('page.newHabit')}
-      />
 
       {/* Tutoriel page Habitudes — variante adaptée au viewport */}
       <PageTutorial

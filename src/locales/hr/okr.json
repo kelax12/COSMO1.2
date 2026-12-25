@@ -7,7 +7,8 @@
     "scopeAria": "Prikaži osobne ciljeve, ciljeve tvrtke ili oboje",
     "scopeAll": "Sve",
     "scopePerso": "Osobno",
-    "scopeEntreprise": "Tvrtka"
+    "scopeEntreprise": "Tvrtka",
+    "categoryShort": "Kategorije"
   },
   "pro": {
     "sectionTitle": "Poslovni OKR-ovi",
@@ -65,7 +66,8 @@
     "decrease": "Smanji {{title}}",
     "increase": "Povećaj {{title}}",
     "progressOf": "Napredak {{title}} od {{target}}",
-    "objectiveActions": "Radnje cilja"
+    "objectiveActions": "Radnje cilja",
+    "valueOf": "{{value}} od {{target}}"
   },
   "board": {
     "addToAgenda": "Dodaj u kalendar",

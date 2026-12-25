@@ -128,8 +128,7 @@ const AgendaPage: React.FC = () => {
     handleMobileSelectDate,
     handleMobileDateClick,
     handleMobileDateSelect,
-    handleMobileMonthPrev,
-    handleMobileMonthNext,
+    handleMobileStep,
     handleMobileDatesSet,
   } = useAgendaMobileView({ onDateSelect: handleDateSelect, applyVisibleRange });
 
@@ -297,8 +296,7 @@ const AgendaPage: React.FC = () => {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="h-full flex overflow-hidden"
-      style={{ backgroundColor: 'rgb(var(--color-background))' }}
+      className="m-page h-full flex overflow-hidden bg-[rgb(var(--color-background))]"
     >
       {/* Second lien d'évitement (WCAG 2.4.1). Celui de `Layout` saute la barre
           latérale de l'APPLICATION ; celui-ci saute le panneau des tâches, ses
@@ -313,13 +311,6 @@ const AgendaPage: React.FC = () => {
           label={t('nav.skipToCalendar')}
           className="hidden md:block"
         />
-      )}
-
-      {/* Maquette 170 : sur mobile, les tâches à planifier
-          s'ouvrent dans une feuille du bas (`MobileScheduleSheet`), plus dans
-          le tiroir latéral, qui reste le panneau desktop. */}
-      {isMobile && (
-        <MobileScheduleSheet open={showTaskSidebar} onClose={() => setShowTaskSidebar(false)} />
       )}
 
       {/* Task Sidebar & Backdrop */}
@@ -351,17 +342,18 @@ const AgendaPage: React.FC = () => {
 
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
 
-        {/* ── MOBILE HEADER ── */}
+        {isMobile && (<>
+        {/* Sur mobile, les tâches à planifier s'ouvrent dans une feuille du bas, pas dans le tiroir latéral. */}
+        <MobileScheduleSheet open={showTaskSidebar} onClose={() => setShowTaskSidebar(false)} />
         <MobileAgendaHeader
           currentDate={mobileSelectedDate}
           viewMode={mobileViewMode}
           showTaskSidebar={showTaskSidebar}
           onToggleSidebar={() => setShowTaskSidebar(prev => !prev)}
           onSetView={handleMobileSetView}
-          onPrevMonth={handleMobileMonthPrev}
-          onNextMonth={handleMobileMonthNext}
+          onStep={handleMobileStep}
           onToday={() => handleMobileSelectDate(new Date())}
-        />
+        /></>)}
 
         {/* ── DESKTOP HEADER (hidden on mobile) ── */}
         <AgendaDesktopHeader

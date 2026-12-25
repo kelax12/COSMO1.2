@@ -115,5 +115,13 @@
     "month": "Mois",
     "all": "Tout",
     "weekOf": "Semaine du {{date}}"
+  },
+  "board": {
+    "ofToday": "sur {{total}} aujourd'hui",
+    "allDone": "sur {{total}}, tout est fait",
+    "today": "auj.",
+    "streak_one": "{{count}} jour de suite",
+    "streak_many": "{{count}} de jours de suite",
+    "streak_other": "{{count}} jours de suite"
   }
 }

@@ -10,8 +10,8 @@ import { useT } from '@/i18n/useT';
  * se vide sur `duration` ms (5 s par défaut). À l'expiration, le toast se ferme
  * tout seul. Le bouton « Annuler » exécute `onUndo` puis ferme le toast.
  *
- * Le Toaster global est positionné en haut à droite (cf. `src/App.tsx`), donc
- * ce toast apparaît bien en haut à droite comme attendu.
+ * Placement : celui du Toaster global (`src/App.tsx`), en haut à droite sur
+ * ordinateur, au-dessus de la barre d'onglets sur téléphone.
  */
 export function showUndoToast(
   message: string,
@@ -111,7 +111,7 @@ function UndoToastCard({ message, duration, onUndo }: UndoToastCardProps) {
   const { t } = useT('common');
   return (
     <div
-      className="flex flex-col gap-0 md:gap-2 w-[320px] max-w-[90vw] rounded-xl border shadow-lg overflow-hidden"
+      className="flex flex-col gap-0 md:gap-2 w-full rounded-[14px] md:w-[320px] md:max-w-[90vw] md:rounded-xl md:border shadow-lg overflow-hidden"
       style={{
         backgroundColor: 'rgb(var(--color-surface))',
         borderColor: 'rgb(var(--color-border))',

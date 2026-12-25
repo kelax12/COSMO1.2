@@ -29,9 +29,9 @@ const ProOKRSection: React.FC<ProOKRSectionProps> = ({ okrs, orgNames, userId, o
   if (okrs.length === 0) return null;
 
   return (
-    <section aria-labelledby="pro-okr-heading" className="mb-10">
+    <section aria-labelledby="pro-okr-heading" className="mb-8 md:mb-10">
       <div className="flex items-center gap-2 mb-4">
-        <h2 id="pro-okr-heading" className="text-lg font-bold text-[rgb(var(--color-text-primary))]">
+        <h2 id="pro-okr-heading" className="text-title md:text-lg font-bold text-[rgb(var(--color-text-primary))]">
           {t('pro.sectionTitle')}
         </h2>
         <span className="text-label text-[rgb(var(--color-text-muted))]">
@@ -39,7 +39,7 @@ const ProOKRSection: React.FC<ProOKRSectionProps> = ({ okrs, orgNames, userId, o
         </span>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 md:gap-4">
         {okrs.map((okr) => (
           <ProOKRCard key={okr.id} okr={okr} orgName={orgNames[okr.orgId]} userId={userId} onSelectOrg={onSelectOrg} />
         ))}
@@ -62,7 +62,7 @@ const ProOKRCard = ({ okr, orgName, userId, onSelectOrg }: {
             <button
               type="button"
               onClick={() => { onSelectOrg(okr.orgId); navigate(buildOrgLink('okr', { okr: okr.id })); }}
-              className="group text-left rounded-xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] p-4 hover:bg-[rgb(var(--color-hover))] transition-colors"
+              className="group text-left rounded-card md:rounded-xl md:border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] p-4 hover:bg-[rgb(var(--color-hover))] transition-colors"
             >
               <div className="flex items-start justify-between gap-2 mb-2">
                 <div className="min-w-0">
