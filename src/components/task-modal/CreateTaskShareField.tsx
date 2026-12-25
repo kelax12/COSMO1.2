@@ -13,6 +13,11 @@ const CreateTaskShareField = (p: DesktopCollaboratorsStepProps) => {
   const { t } = useT('tasks');
   const { t: tCommon } = useT('common');
   const [open, setOpen] = useState(false);
+  // Sur une tâche reçue, le propriétaire est nommé comme tel.
+  const nameOf = (id: string) => {
+    const { name } = p.displayInfo(id);
+    return !p.isTaskOwner && id === p.task?.userId ? `${name} (${t('modal.owner')})` : name;
+  };
 
   return (
     <section aria-label={t('collaborators.heading')}>
@@ -23,7 +28,7 @@ const CreateTaskShareField = (p: DesktopCollaboratorsStepProps) => {
         </button>}
       </div>
       {p.collaborators.length > 0 && (
-        <p className="text-sm text-[rgb(var(--color-text-primary))]">{p.collaborators.map((id) => p.displayInfo(id).name).join(', ')}</p>
+        <p className="text-sm text-[rgb(var(--color-text-primary))]">{p.collaborators.map(nameOf).join(', ')}</p>
       )}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent overlayClassName="backdrop-blur-none" className="flex max-h-[80dvh] flex-col gap-2 overflow-hidden sm:max-w-[34rem]">
