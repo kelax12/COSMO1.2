@@ -8,6 +8,7 @@ import {
   type Task,
 } from '@/modules/tasks';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
+import TaskDependencyLine from './TaskDependencyLine';
 import { useT } from '@/i18n/useT';
 
 // Le sélecteur (~20 ko de source) ne s'ouvre qu'au clic sur « Ajouter une
@@ -33,10 +34,9 @@ interface TaskDependenciesSectionProps {
    */
   readOnly?: boolean;
   /**
-   * Toujours déplié, « Ajouter » au bout de la ligne de titre. Utilisé par
-   * l'onglet Dépendances du modal desktop, où replier n'a plus de sens.
+   * Une ligne par sens, sans cadre ni titre : la fiche sur grand écran.
    */
-  alwaysOpen?: boolean;
+  lines?: boolean;
 }
 
 /**
@@ -52,10 +52,9 @@ interface TaskDependenciesSectionProps {
  * `useTaskDependencies`. La page Tâches, ouverte bien plus souvent que le
  * modal, ne paie donc jamais cette requête.
  */
-const TaskDependenciesSection = ({ taskId, readOnly = false, alwaysOpen = false }: TaskDependenciesSectionProps) => {
+const TaskDependenciesSection = ({ taskId, readOnly = false, lines = false }: TaskDependenciesSectionProps) => {
   const { t, tp } = useT('tasks');
-  const [openState, setOpen] = useState(false);
-  const open = alwaysOpen || openState;
+  const [open, setOpen] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pickerDirection, setPickerDirection] = useState<DependencyDirection>('blockedBy');
   const openPicker = (direction: DependencyDirection) => { setPickerDirection(direction); setPickerOpen(true); };
@@ -110,6 +109,13 @@ const TaskDependenciesSection = ({ taskId, readOnly = false, alwaysOpen = false 
 
   const unfinishedBlockers = blockedBy.filter((x) => !x.completed).length;
 
+  const remove = (item: Task, direction: DependencyDirection) =>
+    removeDependency.mutate(
+      direction === 'blockedBy'
+        ? { taskId, dependsOnId: item.id }
+        : { taskId: item.id, dependsOnId: taskId },
+    );
+
   const row = (item: Task, direction: DependencyDirection) => (
     <li
       key={`${direction}-${item.id}`}
@@ -129,13 +135,7 @@ const TaskDependenciesSection = ({ taskId, readOnly = false, alwaysOpen = false 
       {!locked && (
         <button
           type="button"
-          onClick={() =>
-            removeDependency.mutate(
-              direction === 'blockedBy'
-                ? { taskId, dependsOnId: item.id }
-                : { taskId: item.id, dependsOnId: taskId },
-            )
-          }
+          onClick={() => remove(item, direction)}
           aria-label={t('dependencies.remove')}
           className="shrink-0 w-9 h-9 rounded-md inline-flex items-center justify-center text-[rgb(var(--color-text-muted))] hover:text-red-500 hover:bg-[rgb(var(--color-hover))] transition-colors"
         >
@@ -175,14 +175,37 @@ const TaskDependenciesSection = ({ taskId, readOnly = false, alwaysOpen = false 
     );
   };
 
+  const picker = !locked && pickerOpen && task && (
+    <Suspense fallback={null}>
+      <TaskDependencyPicker
+        open={pickerOpen}
+        onClose={() => setPickerOpen(false)}
+        task={task}
+        tasks={sameAccountTasks}
+        dependencies={dependencies}
+        initialDirection={pickerDirection}
+      />
+    </Suspense>
+  );
+
+  if (lines) {
+    return (
+      <div>
+        <TaskDependencyLine label={t('dependencies.blockedBy')} addLabel={t('dependencies.addBlocker')} items={blockedBy} locked={locked} onAdd={() => openPicker('blockedBy')} onRemove={(x) => remove(x, 'blockedBy')} />
+        <TaskDependencyLine label={t('dependencies.blocks')} addLabel={t('dependencies.addBlocked')} items={blocks} locked={locked} onAdd={() => openPicker('blocks')} onRemove={(x) => remove(x, 'blocks')} />
+        {picker}
+      </div>
+    );
+  }
+
   return (
-    <div className={alwaysOpen ? '' : 'pt-3 border-t border-[rgb(var(--color-border))]'}>
+    <div className="pt-3 border-t border-[rgb(var(--color-border))]">
       <div className="flex items-center gap-2">
       <button
         type="button"
-        onClick={() => { if (!alwaysOpen) setOpen((v) => !v); }}
-        aria-expanded={alwaysOpen ? undefined : open}
-        className={`flex-1 min-w-0 flex items-center gap-2 text-left ${alwaysOpen ? 'cursor-default' : ''}`}
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="flex-1 min-w-0 flex items-center gap-2 text-left"
       >
         <Link2 size={13} className="text-[rgb(var(--color-text-muted))]" aria-hidden="true" />
         <span className="text-xs font-bold md:uppercase md:tracking-wide text-[rgb(var(--color-text-muted))]">
@@ -209,18 +232,7 @@ const TaskDependenciesSection = ({ taskId, readOnly = false, alwaysOpen = false 
         </div>
       )}
 
-      {!locked && pickerOpen && task && (
-        <Suspense fallback={null}>
-          <TaskDependencyPicker
-            open={pickerOpen}
-            onClose={() => setPickerOpen(false)}
-            task={task}
-            tasks={sameAccountTasks}
-            dependencies={dependencies}
-            initialDirection={pickerDirection}
-          />
-        </Suspense>
-      )}
+      {picker}
     </div>
   );
 };

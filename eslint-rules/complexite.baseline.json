@@ -255,10 +255,6 @@
     "src/components/task-modal/TaskDependencyPicker.tsx": {
       "max-lines-per-function": [413]
     },
-    "src/components/task-modal/TaskModalDesktopBody.tsx": {
-      "complexity": [30],
-      "max-lines-per-function": [278]
-    },
     "src/components/task-modal/TaskModalMobileBody.tsx": {
       "complexity": [35],
       "max-lines-per-function": [387]
@@ -271,8 +267,8 @@
       "max-lines-per-function": [234]
     },
     "src/components/task-table/list.tsx": {
-      "complexity": [50],
-      "max-lines-per-function": [306]
+      "complexity": [47],
+      "max-lines-per-function": [297]
     },
     "src/components/tutorial/PageTutorial.tsx": {
       "complexity": [28],

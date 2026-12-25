@@ -129,11 +129,16 @@ describe('TeamTasksTab, actions sur une tâche', () => {
     await waitFor(() => expect(storedTeamTasks().find((t) => t.name === 'Kit presse')?.completed).toBe(true));
   });
 
-  it('ouvre la fiche d’une tâche au clic sur son nom', async () => {
+  it('le nom se modifie sur place, sans ouvrir de fenêtre', async () => {
     renderTab();
-    await screen.findByText('Kit presse');
+    fireEvent.click(await screen.findByText('Kit presse'));
+    expect(screen.getByDisplayValue('Kit presse')).toBeTruthy();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
 
-    fireEvent.click(screen.getByText('Kit presse'));
+  it('ouvre la fiche d’une tâche au clic sur la ligne', async () => {
+    renderTab();
+    fireEvent.click((await screen.findByText('Kit presse')).closest('td')!);
 
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getAllByDisplayValue('Kit presse').length).toBeGreaterThan(0);

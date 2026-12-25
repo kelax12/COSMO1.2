@@ -17,7 +17,7 @@ import { collabIdOf } from './task-modal/collaborators';
 import { useTaskModal, type TaskModalProps } from './task-modal/useTaskModal';
 
 // Création sur grand écran : chargée à part (poids du chunk de la fiche).
-const CreateTaskSheet = lazyWithRetry(() => import('./task-modal/CreateTaskSheet'));
+const TaskSheet = lazyWithRetry(() => import('./task-modal/TaskSheet'));
 
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -27,7 +27,7 @@ const TaskModal: React.FC<TaskModalProps> = (props) => {
   const {
     task, isCreating, onGenerateShareLink,
     formData, setFormData, handleInputChange,
-    errors, setErrors, okrFields, hasChanges, setHasChanges, step, setStep,
+    errors, setErrors, okrFields, hasChanges, setHasChanges,
     categories, createCategoryMutation,
     lists, selectedListIds, setSelectedListIds, createListMutation, listColorOptions,
     collaborators, pendingInvitesLocal, emailInput, setEmailInput, inputError, setInputError,
@@ -35,8 +35,8 @@ const TaskModal: React.FC<TaskModalProps> = (props) => {
     handleAddEmail, handleRemoveCollaborator, toggleCollaborator,
     cancelFriendRequestMutation,
     isTaskOwner, pendingShareIds,
-    validateForm, isFormValid, isStep1Valid, missingStep1Fields,
-    dRegister, dTrigger, dClear, dInvalid, collaboratorRef,
+    validateForm, isFormValid, missingStep1Fields,
+    dRegister, dTrigger, dClear, collaboratorRef,
     handleSave, handleDelete, confirmDelete, handleClose,
     showDeleteConfirm, setShowDeleteConfirm,
     showDiscardConfirm, setShowDiscardConfirm, confirmDiscardClose,
@@ -45,7 +45,7 @@ const TaskModal: React.FC<TaskModalProps> = (props) => {
     isLoading, isMobile,
   } = useTaskModal(props);
   const [openRow, setOpenRow] = useState<string | null>(null);
-  const creationSheet = isCreating && !showCollaborators && !isMobile;
+  const taskSheet = !showCollaborators && !isMobile;
 
   const desktopProps = {
       formData,
@@ -56,34 +56,25 @@ const TaskModal: React.FC<TaskModalProps> = (props) => {
       okrFields,
       hasChanges,
       setHasChanges,
-      step,
-      setStep,
       dRegister,
       dTrigger,
       dClear,
-      dInvalid,
       collaboratorRef,
       validateForm,
-      isStep1Valid,
       isFormValid,
       missingStep1Fields,
       categories,
-      createCategoryMutation,
-      listColorOptions,
       lists,
       selectedListIds,
       setSelectedListIds,
       createListMutation,
       isLoading,
       isCreating,
-      collaboratorsOnly: showCollaborators,
       handleClose,
       handleSave,
       handleDelete,
       isTaskOwner,
       task,
-      showDescription,
-      setShowDescription,
       onGenerateShareLink,
       collaborators,
       displayInfo,
@@ -116,7 +107,7 @@ const TaskModal: React.FC<TaskModalProps> = (props) => {
         variant={isMobile ? 'bottom-sheet' : 'default'}
         // Point 17 : cible de la carte qui s'agrandit (cf. src/lib/view-nav.ts).
         data-task-hero={isMobile ? '' : undefined}
-        className={`p-0 border-0 bg-transparent shadow-none top-auto bottom-0 left-0 translate-x-0 translate-y-0 max-w-none w-full h-[94dvh] max-h-[94dvh] sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:bottom-auto ${creationSheet ? 'sm:max-w-[840px]' : 'sm:max-w-xl'} sm:h-auto sm:max-h-[calc(100vh-2rem)] lg:max-h-[85vh] overflow-visible sm:overflow-hidden flex flex-col`}
+        className={`p-0 border-0 bg-transparent shadow-none top-auto bottom-0 left-0 translate-x-0 translate-y-0 max-w-none w-full h-[94dvh] max-h-[94dvh] sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:bottom-auto ${taskSheet ? 'sm:max-w-[840px]' : 'sm:max-w-xl'} sm:h-auto sm:max-h-[calc(100vh-2rem)] lg:max-h-[85vh] overflow-visible sm:overflow-hidden flex flex-col`}
       >
         <DialogTitle className="sr-only">
           {isCreating ? t('modal.createTitle') : t('modal.editTitle')}
@@ -159,9 +150,9 @@ const TaskModal: React.FC<TaskModalProps> = (props) => {
             pendingShareIds={pendingShareIds}
             onGenerateShareLink={onGenerateShareLink}
           />
-        ) : creationSheet ? (
+        ) : taskSheet ? (
           <Suspense fallback={null}>
-            <CreateTaskSheet {...desktopProps} openRow={openRow} setOpenRow={setOpenRow} />
+            <TaskSheet {...desktopProps} openRow={openRow} setOpenRow={setOpenRow} />
           </Suspense>
         ) : (
           <TaskModalDesktopBody {...desktopProps} />

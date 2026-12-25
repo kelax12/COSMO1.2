@@ -1,28 +1,17 @@
-// ═══════════════════════════════════════════════════════════════════
-// TaskModalDesktopBody — corps desktop (wizard 2 étapes) de TaskModal
-// ═══════════════════════════════════════════════════════════════════
-//
-// Extrait de TaskModal.tsx (god component) — pendant desktop du
-// TaskModalMobileBody. Découplé du parent via l'interface explicite
-// `DesktopBodyProps` : tout l'état/handlers vient des props (déplacement
-// verbatim). Étape 1 (détails) extraite dans DesktopDetailsStep ; étape 2
-// (collaborateurs) dans DesktopCollaboratorsStep. Ce fichier = chrome
-// (header, footer wizard) + aiguillage des deux étapes.
-import React, { Suspense, useState } from 'react';
-import type { DetailsTab } from './DesktopDetailsStep';
-import { X, AlertCircle, Loader2, Trash2 } from 'lucide-react';
+// Fenêtre « Partager » d'une tâche sur grand écran (menu ⋯ → Collaborateur) :
+// la section collaboration seule. La fiche elle-même est `TaskSheet`, qui
+// partage ce contrat de props.
+import React, { Suspense } from 'react';
+import { X, AlertCircle, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
-// L'onglet « Partager » (~16 ko de source) ne s'affiche qu'à la demande :
-// chargé alors, il sort du chunk `TaskModal`, qui n'avait plus que 1,4 ko de
-// marge sous son plafond. Catalogue `tasks` déjà chargé.
-const DesktopCollaboratorsStep = lazyWithRetry(() => import('./DesktopCollaboratorsStep'));
-import DesktopDetailsStep from './DesktopDetailsStep';
-import { useCreateCategory, type Category } from '@/modules/categories';
-import { useCreateList } from '@/modules/lists';
-import { useCancelFriendRequest } from '@/modules/friends';
+import type { Category } from '@/modules/categories';
+import type { useCreateList } from '@/modules/lists';
+import type { useCancelFriendRequest } from '@/modules/friends';
 import type { Task } from '@/modules/tasks';
 import { useT } from '@/i18n/useT';
+
+const DesktopCollaboratorsStep = lazyWithRetry(() => import('./DesktopCollaboratorsStep'));
 
 type TaskFormState = {
   name: string;
@@ -51,37 +40,25 @@ export interface DesktopBodyProps {
   okrFields: Record<string, boolean>;
   hasChanges: boolean;
   setHasChanges: React.Dispatch<React.SetStateAction<boolean>>;
-  step: number;
-  setStep: React.Dispatch<React.SetStateAction<number>>;
   dRegister: (name: string) => (el: HTMLElement | null) => void;
   dTrigger: (missing: string[]) => void;
   dClear: (name: string) => void;
-  dInvalid: (name: string) => boolean;
   collaboratorRef: React.RefObject<HTMLDivElement | null>;
   validateForm: () => boolean;
-  isStep1Valid: () => boolean;
   isFormValid: () => boolean;
   missingStep1Fields: () => string[];
   categories: Category[];
-  createCategoryMutation: ReturnType<typeof useCreateCategory>;
-  listColorOptions: { value: string; color: string }[];
   lists: Array<{ id: string; name: string; color: string; taskIds: string[]; type?: string; smartRule?: string; isDefault?: boolean; position?: number }>;
   selectedListIds: string[];
   setSelectedListIds: React.Dispatch<React.SetStateAction<string[]>>;
   createListMutation: ReturnType<typeof useCreateList>;
   isLoading: boolean;
   isCreating: boolean;
-  /** Ouverture ciblée « Partager » (menu ⋯ → Collaborateur) : n'affiche QUE la
-   *  section collaboration, sans les champs de la tâche. */
-  collaboratorsOnly?: boolean;
   handleClose: () => void;
   handleSave: () => void;
   handleDelete: () => void;
   isTaskOwner: boolean;
   task?: Task;
-  /** Section Description masquée par défaut — même système que EventModal. */
-  showDescription: boolean;
-  setShowDescription: React.Dispatch<React.SetStateAction<boolean>>;
   /** Crée la tâche à la volée (création) pour générer le lien d'invitation. */
   onGenerateShareLink: () => Promise<string | null>;
   collaborators: string[];
@@ -102,302 +79,45 @@ export interface DesktopBodyProps {
   cancelFriendRequestMutation: ReturnType<typeof useCancelFriendRequest>;
 }
 
-const TaskModalDesktopBody: React.FC<DesktopBodyProps> = ({
-  formData, setFormData, handleInputChange,
-  errors, setErrors, okrFields,
-  hasChanges, setHasChanges,
-  dRegister, dTrigger, dClear, dInvalid,
-  collaboratorRef,
-  validateForm, isFormValid, missingStep1Fields,
-  categories, createCategoryMutation,
-  listColorOptions,
-  lists, selectedListIds, setSelectedListIds, createListMutation,
-  isLoading, isCreating, collaboratorsOnly = false,
-  handleClose, handleSave, handleDelete,
-  isTaskOwner, task, showDescription, setShowDescription, onGenerateShareLink,
-  collaborators, displayInfo, pendingShareIds, handleRemoveCollaborator,
-  emailInput, setEmailInput, inputError, setInputError, handleAddEmail,
-  filteredFriends, collabIdOf, toggleCollaborator,
-  sentRequests, pendingInvitesLocal, friends, cancelFriendRequestMutation,
-}) => {
+const SOLID = 'min-h-11 !border-0 bg-[rgb(var(--color-accent-solid))] !text-[rgb(var(--color-accent-solid-foreground))] hover:bg-[rgb(var(--color-accent-solid-hover))]';
+
+const TaskModalDesktopBody: React.FC<DesktopBodyProps> = (p) => {
   const { t } = useT('taskModal');
-  // Onglets Détails / Options avancées / Sous-tâches / Dépendances / Partager.
-  const [tab, setTab] = useState<DetailsTab>('details');
   const { t: tCommon } = useT('common');
-  // Enregistrement principal (bouton + touche Entrée dans un champ) : les
-  // boutons vivent hors du <form> (footer sticky), donc on partage cette
-  // logique entre onSubmit du form et onClick du bouton pour préserver la
-  // soumission au clavier. Champs manquants → shake + focus, sinon save.
-  const handlePrimarySubmit = () => {
-    const missing = missingStep1Fields();
-    if (missing.length > 0) {
-      // Les champs requis vivent dans « Détails » : y ramener pour montrer l'erreur.
-      setTab('details');
-      validateForm();
-      dTrigger(missing);
-      return;
-    }
-    handleSave();
-  };
+  const canSave = p.isTaskOwner && p.hasChanges && !p.isLoading;
   return (
-        <div
-          className="flex flex-col flex-1 min-h-0 w-full rounded-t-[28px] sm:rounded-2xl shadow-[0_-12px_40px_rgba(0,0,0,0.18)] sm:shadow-2xl overflow-hidden"
-          style={{ backgroundColor: 'rgb(var(--color-surface))' }}
-        >
-        <div
-          className="sm:hidden flex justify-center pt-4 pb-2 shrink-0"
-          style={{ backgroundColor: 'rgb(var(--color-surface))' }}
-        >
-          <div className="w-9 h-[5px] rounded-full bg-slate-300/70 dark:bg-slate-500/60" />
-        </div>
-        <div className="md:rounded-2xl md:shadow-2xl w-full transition-colors flex-1 min-h-0 flex flex-col" style={{ backgroundColor: 'rgb(var(--color-surface))' }}>
-          {/* Header — sticky */}
-          <div
-            className="sticky top-0 z-10 flex justify-between items-center px-4 sm:px-6 py-[0.420204rem] sm:py-[0.560272rem] border-b transition-colors gap-2"
-            style={{ borderColor: 'rgb(var(--color-border))', backgroundColor: 'rgb(var(--color-surface))' }}
-          >
-            <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
-              <h2 className="text-base sm:text-lg font-semibold truncate" style={{ color: 'rgb(var(--color-text-primary))' }}>
-                {collaboratorsOnly ? t('form.headingShare') : isCreating ? t('form.headingCreate') : t('form.headingEdit')}
-              </h2>
-              {hasChanges && !collaboratorsOnly &&
-                <div className="hidden xs:flex items-center gap-1 text-orange-500 text-xs font-medium bg-orange-500/10 px-2 py-1 rounded-md shrink-0">
-                  <AlertCircle size={12} aria-hidden="true" />
-                  <span className="hidden sm:inline">{t('desktop.unsaved')}</span>
-                </div>
-              }
-            </div>
-            <button
-              onClick={handleClose}
-              aria-label={t('desktop.closeForm')}
-              className="min-w-11 min-h-11 flex items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
-              style={{ color: 'rgb(var(--color-text-muted))' }}
-            >
-              <X size={22} aria-hidden="true" />
-            </button>
+    <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-2xl bg-[rgb(var(--color-surface))] shadow-2xl">
+      <div className="flex shrink-0 items-center gap-2 border-b border-[rgb(var(--color-border))] py-2 pl-6 pr-3">
+        <h2 className="min-w-0 flex-1 truncate text-lg font-semibold text-[rgb(var(--color-text-primary))]">{t('form.headingShare')}</h2>
+        <button type="button" onClick={p.handleClose} aria-label={t('desktop.closeForm')} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[rgb(var(--color-text-muted))] hover:bg-[rgb(var(--color-hover))]">
+          <X size={20} aria-hidden="true" />
+        </button>
+      </div>
+
+      <form className="min-h-0 flex-1 overflow-y-auto bg-[rgb(var(--color-background))] p-6" onSubmit={(e) => { e.preventDefault(); if (canSave) p.handleSave(); }}>
+        {p.errors.general && (
+          <div role="alert" className="mb-6 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-300">
+            <AlertCircle size={16} aria-hidden="true" /> {p.errors.general}
           </div>
+        )}
+        <Suspense fallback={null}><DesktopCollaboratorsStep {...p} /></Suspense>
+      </form>
 
-          {!collaboratorsOnly && (
-            <div role="tablist" aria-label={t('tabs.aria')} className="flex gap-1 px-3 overflow-x-auto overflow-y-hidden border-b shrink-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ borderColor: 'rgb(var(--color-border))', backgroundColor: 'rgb(var(--color-surface))' }}>
-              {(['details', 'advanced', 'subtasks', 'dependencies', 'share'] as const).map((id) => (
-                <button
-                  key={id}
-                  type="button"
-                  role="tab"
-                  id={`task-tab-${id}`}
-                  aria-selected={tab === id}
-                  aria-controls="task-tabpanel"
-                  onClick={() => setTab(id)}
-                  // 44 px (WCAG 2.5.5). La barre de défilement que 290e2599 a fait
-                  // disparaître venait du `-mb-px` dans un conteneur overflow-x-auto :
-                  // `overflow-y-hidden` la règle seul, la hauteur n'y était pour rien.
-                  className={`min-h-11 px-3 text-sm font-medium border-b-2 -mb-px whitespace-nowrap transition-colors ${
-                    tab === id
-                      ? 'border-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-text-primary))]'
-                      : 'border-transparent text-[rgb(var(--color-text-muted))] hover:text-[rgb(var(--color-text-secondary))]'
-                  }`}
-                >
-                  {id === 'subtasks' && isCreating && formData.subtasks.length > 0
-                    ? `${t('tabs.subtasks')} (${formData.subtasks.length})`
-                    : id === 'share' && collaborators.length > 0
-                      ? `${t('tabs.share')} (${collaborators.length})`
-                      : t(`tabs.${id}`)}
-                </button>
-              ))}
-            </div>
-          )}
-
-          <div
-            {...(!collaboratorsOnly ? { id: 'task-tabpanel', role: 'tabpanel', 'aria-labelledby': `task-tab-${tab}` } : {})}
-            className={`p-6 overflow-y-auto flex-1 ${collaboratorsOnly ? 'min-h-0' : 'min-h-[22rem]'}`} style={{ backgroundColor: 'rgb(var(--color-background))' }}>
-            {/* Error display */}
-            {errors.general &&
-              <div className="mb-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg" role="alert">
-                <div className="flex items-center gap-2 text-red-700 dark:text-red-300">
-                  <AlertCircle size={16} aria-hidden="true" />
-                  <span className="font-medium">{errors.general}</span>
-                </div>
-              </div>
-            }
-
-              <form onSubmit={(e) => { e.preventDefault(); if (collaboratorsOnly) { if (isTaskOwner && hasChanges) handleSave(); } else { handlePrimarySubmit(); } }}>
-
-                {collaboratorsOnly ? (
-                  /* Ouverture ciblée « Partager » (menu ⋯ → Collaborateur) :
-                     UNIQUEMENT la section collaboration, sans les champs tâche. */
-                  <Suspense fallback={null}>
-                    <DesktopCollaboratorsStep
-                      collaboratorRef={collaboratorRef}
-                      isTaskOwner={isTaskOwner}
-                      task={task}
-                      onGenerateShareLink={onGenerateShareLink}
-                      collaborators={collaborators}
-                      displayInfo={displayInfo}
-                      pendingShareIds={pendingShareIds}
-                      handleRemoveCollaborator={handleRemoveCollaborator}
-                      emailInput={emailInput}
-                      setEmailInput={setEmailInput}
-                      inputError={inputError}
-                      setInputError={setInputError}
-                      handleAddEmail={handleAddEmail}
-                      filteredFriends={filteredFriends}
-                      collabIdOf={collabIdOf}
-                      toggleCollaborator={toggleCollaborator}
-                      sentRequests={sentRequests}
-                      pendingInvitesLocal={pendingInvitesLocal}
-                      friends={friends}
-                      cancelFriendRequestMutation={cancelFriendRequestMutation}
-                    />
-                  </Suspense>
-                ) : (
-                  <>
-                {/* ── Vue unique (#29) : le wizard 2 étapes est remplacé par une
-                    seule vue — les collaborateurs (minorité des tâches) passent
-                    en progressive disclosure via la section « Partager ». ── */}
-                <DesktopDetailsStep
-                    formData={formData}
-                    setFormData={setFormData}
-                    handleInputChange={handleInputChange}
-                    errors={errors}
-                    setErrors={setErrors}
-                    okrFields={okrFields}
-                    setHasChanges={setHasChanges}
-                    dRegister={dRegister}
-                    dClear={dClear}
-                    dInvalid={dInvalid}
-                    categories={categories}
-                    createCategoryMutation={createCategoryMutation}
-                    listColorOptions={listColorOptions}
-                    lists={lists}
-                    selectedListIds={selectedListIds}
-                    setSelectedListIds={setSelectedListIds}
-                    createListMutation={createListMutation}
-                    isCreating={isCreating}
-                    task={task}
-                    showDescription={showDescription}
-                    setShowDescription={setShowDescription}
-                    tab={tab}
-                  />
-
-                {/* Partager : la section collaboration, dans son propre onglet. */}
-                {tab === 'share' && (
-                  <Suspense fallback={null}>
-                    <DesktopCollaboratorsStep
-                      collaboratorRef={collaboratorRef}
-                      isTaskOwner={isTaskOwner}
-                      task={task}
-                      onGenerateShareLink={onGenerateShareLink}
-                      collaborators={collaborators}
-                      displayInfo={displayInfo}
-                      pendingShareIds={pendingShareIds}
-                      handleRemoveCollaborator={handleRemoveCollaborator}
-                      emailInput={emailInput}
-                      setEmailInput={setEmailInput}
-                      inputError={inputError}
-                      setInputError={setInputError}
-                      handleAddEmail={handleAddEmail}
-                      filteredFriends={filteredFriends}
-                      collabIdOf={collabIdOf}
-                      toggleCollaborator={toggleCollaborator}
-                      sentRequests={sentRequests}
-                      pendingInvitesLocal={pendingInvitesLocal}
-                      friends={friends}
-                      cancelFriendRequestMutation={cancelFriendRequestMutation}
-                    />
-                  </Suspense>
-                )}
-                  </>
-                )}
-            </form>
-          </div>
-
-          {/* ── Action Buttons — sticky, hors zone de scroll ── */}
-          <div
-            className="px-4 sm:px-6 pt-[0.6555rem] pb-[0.6555rem] sm:pb-[0.874rem] border-t flex flex-col-reverse sm:flex-row sm:justify-between items-stretch sm:items-center gap-2 sm:gap-3 shrink-0"
-            style={{
-              borderColor: 'rgb(var(--color-border))',
-              backgroundColor: 'rgb(var(--color-surface))',
-              paddingBottom: 'max(env(safe-area-inset-bottom), 0.6555rem)',
-            }}
-          >
-            {!collaboratorsOnly && !isCreating && task ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="lg"
-                onClick={handleDelete}
-                disabled={isLoading}
-                className="min-h-11 w-full sm:w-auto text-red-500 hover:text-red-600 hover:bg-red-500/10"
-              >
-                <Trash2 size={16} data-icon="inline-start" /> {tCommon('actions.delete')}
-              </Button>
-            ) : <span className="hidden sm:block" />}
-            <div className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 w-full sm:w-auto">
-              {collaboratorsOnly ? (
-                /* Vue « Partager » : destinataire → simple « Fermer » ;
-                   propriétaire → « Enregistrer » les partages modifiés. */
-                !isTaskOwner ? (
-                  <Button type="button" size="lg" onClick={handleClose} className="min-h-11 w-full sm:w-auto bg-[rgb(var(--color-accent-solid))] hover:bg-[rgb(var(--color-accent-solid-hover))] !text-[rgb(var(--color-accent-solid-foreground))] !border-0">
-                    Fermer
-                  </Button>
-                ) : (
-                  <>
-                    <Button type="button" variant="outline" size="lg" onClick={handleClose} disabled={isLoading} className="min-h-11 w-full sm:w-auto">
-                      {tCommon('actions.cancel')}
-                    </Button>
-                    <Button
-                      type="button"
-                      size="lg"
-                      onClick={handleSave}
-                      disabled={isLoading || !hasChanges}
-                      className={`min-h-11 w-full sm:w-auto ${
-                        isLoading || !hasChanges
-                          ? '!bg-[rgb(var(--color-accent-solid))] !text-[rgb(var(--color-accent-solid-foreground))] !opacity-40 !border-0'
-                          : 'bg-[rgb(var(--color-accent-solid))] hover:bg-[rgb(var(--color-accent-solid-hover))] !text-[rgb(var(--color-accent-solid-foreground))] !border-0'
-                      }`}
-                    >
-                      {isLoading ? (
-                        <>
-                          <Loader2 size={16} className="animate-spin" data-icon="inline-start" />
-                          <span>{t('common.savingDots')}</span>
-                        </>
-                      ) : (
-                        'Enregistrer'
-                      )}
-                    </Button>
-                  </>
-                )
-              ) : (
-                <>
-              <Button type="button" variant="outline" size="lg" onClick={handleClose} disabled={isLoading} className="min-h-11 w-full sm:w-auto">
-                {tCommon('actions.cancel')}
-              </Button>
-              <Button
-                type="button"
-                size="lg"
-                onClick={handlePrimarySubmit}
-                disabled={isLoading || (!hasChanges && !isCreating)}
-                className={`min-h-11 w-full sm:w-auto ${
-                  isLoading || !isFormValid() || (!hasChanges && !isCreating)
-                    ? '!bg-[rgb(var(--color-accent-solid))] !text-[rgb(var(--color-accent-solid-foreground))] !opacity-40 !border-0'
-                    : 'bg-[rgb(var(--color-accent-solid))] hover:bg-[rgb(var(--color-accent-solid-hover))] !text-[rgb(var(--color-accent-solid-foreground))] !border-0'
-                }`}
-              >
-                {isLoading ? (
-                  <>
-                    <Loader2 size={16} className="animate-spin" data-icon="inline-start" />
-                    <span>{isCreating ? t('common.creating') : 'Sauvegarde...'}</span>
-                  </>
-                ) : (
-                  isCreating ? t('mobile.createTask') : 'Sauvegarder'
-                )}
-              </Button>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-        </div>
+      {/* Destinataire : « Fermer » ; propriétaire : « Enregistrer » les partages modifiés. */}
+      <div className="flex shrink-0 justify-end gap-2 border-t border-[rgb(var(--color-border))] px-6 py-3">
+        {p.isTaskOwner ? (
+          <>
+            <Button type="button" variant="ghost" size="lg" onClick={p.handleClose} disabled={p.isLoading} className="min-h-11">{tCommon('actions.cancel')}</Button>
+            <Button type="button" size="lg" onClick={p.handleSave} disabled={!canSave} className={`${SOLID} ${canSave ? '' : '!opacity-40'}`}>
+              {p.isLoading && <Loader2 size={16} className="animate-spin" data-icon="inline-start" />}
+              {p.isLoading ? t('common.savingDots') : tCommon('actions.save')}
+            </Button>
+          </>
+        ) : (
+          <Button type="button" size="lg" onClick={p.handleClose} className={SOLID}>{tCommon('actions.close')}</Button>
+        )}
+      </div>
+    </div>
   );
 };
 

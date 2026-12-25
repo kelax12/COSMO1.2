@@ -4,20 +4,14 @@
 
 import type { TeamTask } from '@/modules/team-projects';
 import { useT } from '@/i18n/useT';
-import { InlineShell, OptionList, TextEditor, DurationEditor } from '@/components/ui/inline-edit';
+import { InlineShell, OptionList, DurationEditor } from '@/components/ui/inline-edit';
+import { InlineName } from '@/components/ui/inline-name';
 import { formatDuration, projectColor } from './team-projects.helpers';
 
 export const NameCell = ({ task, disabledReason, onSave }: { task: TeamTask; disabledReason?: string; onSave: (name: string) => void }) => {
   const { t } = useT('portfolio');
   return (
-    <InlineShell
-      label={t('taskTable.editNameAria', { name: task.name })}
-      disabledReason={disabledReason}
-      triggerClassName="min-w-0"
-      trigger={<span className="truncate" title={task.name}>{task.name}</span>}
-    >
-      {(close) => <TextEditor value={task.name} label={t('taskTable.nameLabel')} saveLabel={t('taskTable.save')} onSave={onSave} close={close} />}
-    </InlineShell>
+    <InlineName value={task.name} triggerLabel={t('taskTable.editNameAria', { name: task.name })} inputLabel={t('taskTable.nameLabel')} disabledReason={disabledReason} onSave={onSave} />
   );
 };
 

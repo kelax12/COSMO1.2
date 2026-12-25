@@ -1,4 +1,4 @@
-// Collaborateurs d'une tâche en création : les noms sur la fiche, le choix dans
+// Collaborateurs d'une tâche : les noms sur la fiche, le choix dans
 // une pop-up posée par-dessus.
 import { Suspense, useState } from 'react';
 import { Plus } from 'lucide-react';
@@ -15,12 +15,12 @@ const CreateTaskShareField = (p: DesktopCollaboratorsStepProps) => {
   const [open, setOpen] = useState(false);
 
   return (
-    <section>
+    <section aria-label={t('collaborators.heading')}>
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-sm font-semibold text-[rgb(var(--color-text-primary))]">{t('collaborators.heading')}</h3>
-        <button type="button" onClick={() => setOpen(true)} className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2.5 text-label font-semibold text-[rgb(var(--color-accent))] hover:bg-[rgb(var(--color-hover))] md:min-h-9">
+        {p.isTaskOwner && <button type="button" onClick={() => setOpen(true)} className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2.5 text-label font-semibold text-[rgb(var(--color-accent))] hover:bg-[rgb(var(--color-hover))] md:min-h-9">
           <Plus size={14} aria-hidden="true" /> {tCommon('actions.add')}
-        </button>
+        </button>}
       </div>
       {p.collaborators.length > 0 && (
         <p className="text-sm text-[rgb(var(--color-text-primary))]">{p.collaborators.map((id) => p.displayInfo(id).name).join(', ')}</p>

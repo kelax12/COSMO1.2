@@ -19,6 +19,7 @@ import { NameCell, ProjectCell, CategoryCell, DurationCell } from './TeamTasksIn
 import HealthStateMenu from './HealthStateMenu';
 import type { ProjectStatus } from '@/modules/org-config';
 import { formatDeadlineSmart } from '@/components/task-table/helpers';
+import { useRowOpen } from '@/hooks/use-row-open';
 import { useT } from '@/i18n/useT';
 import {
   projectColor, STATUS_ORDER, STATUS_META, taskDisplayStatus,
@@ -185,7 +186,7 @@ const NameColumn = ({ cell, task, project, blocked, unreadComments, handlers }: 
       <td className={`${cell} w-full max-w-0 text-base font-medium ${task.completed ? 'line-through' : ''}`}
           style={{ color: task.completed ? 'rgb(var(--color-text-muted))' : 'rgb(var(--color-text-primary))' }}>
         <div className="flex items-center gap-2 min-w-0">
-          <span className="min-w-0 flex" onClick={(e) => e.stopPropagation()}><NameCell task={task} disabledReason={editReason} onSave={(name) => handlers.update(task, { name })} /></span>{blocked && <TeamBlockedLock task={task} />}
+          <span className="min-w-0 flex"><NameCell task={task} disabledReason={editReason} onSave={(name) => handlers.update(task, { name })} /></span>{blocked && <TeamBlockedLock task={task} />}
           {/* Commentaires non lus (mig. 109). */}
           {unreadComments > 0 && (
             <span
@@ -319,6 +320,7 @@ const TeamTasksTableRow = forwardRef<HTMLTableRowElement, TeamTasksTableRowProps
   const pf = useT('portfolio');
   const color = project ? projectColor(project.color) : projectColor('blue');
   const cell = cardCell(first, last, selected);
+  const rowOpen = useRowOpen(() => (selectMode ? handlers.toggleSelect(task) : handlers.open(task)));
   const editReason = handlers.editReason(task);
   const deleteReason = handlers.deleteReason(task);
   const show = (c: TaskColumnId) => columns.includes(c);
@@ -329,15 +331,15 @@ const TeamTasksTableRow = forwardRef<HTMLTableRowElement, TeamTasksTableRowProps
       data-index={index}
       data-guide-item
       className="group/row h-[60px] cursor-pointer"
-      onClick={() => (selectMode ? handlers.toggleSelect(task) : handlers.open(task))}
+      {...rowOpen}
     >
       {margin}
-      <td className={`${cell} pl-3`} data-edge="start" onClick={(e) => e.stopPropagation()}>
+      <td className={`${cell} pl-3`} data-edge="start">
         <div className={`flex justify-center ${selectMode || selected ? '' : QUIET}`}>
           <TaskSelectCheckbox square name={task.name} checked={selected} onToggle={() => handlers.toggleSelect(task)} />
         </div>
       </td>
-      <td className={cell} onClick={(e) => e.stopPropagation()}>
+      <td className={cell}>
         <div className="flex justify-center">
           <button
             type="button"
@@ -364,44 +366,44 @@ const TeamTasksTableRow = forwardRef<HTMLTableRowElement, TeamTasksTableRowProps
       </td>
       <NameColumn cell={cell} task={task} project={show('project') ? undefined : project} blocked={blocked} unreadComments={unreadComments} handlers={handlers} />
       {show('deadline') && (
-        <td onClick={(e) => e.stopPropagation()} className={cell}>
+        <td className={cell}>
           <DeadlineCell task={task} disabledReason={editReason} onChange={(d) => handlers.setDeadline(task, d)} />
         </td>
       )}
       {show('project') && (
-        <td onClick={(e) => e.stopPropagation()} className={cell}>
+        <td className={cell}>
           <span className={`inline-block w-2 h-2 mr-1 rounded-full ${color.dot}`} aria-hidden="true" />
           <ProjectCell task={task} projects={handlers.projectOptions} disabledReason={editReason} onPick={(projectId) => handlers.update(task, { projectId, customStatusId: null })} />
         </td>
       )}
       {show('status') && (
-        <td onClick={(e) => e.stopPropagation()} className={cell}>
+        <td className={cell}>
           <StatusCell task={task} blocked={blocked} projectStatuses={projectStatuses} handlers={handlers} />
         </td>
       )}
       {show('assignees') && (
-        <td onClick={(e) => e.stopPropagation()} className={cell}>
+        <td className={cell}>
           <button type="button" disabled={!canPickAssignees(handlers, editReason)} title={editReason} onClick={() => handlers.assign?.(task)} aria-label={pf.t('taskTable.editAssigneesAria', { name: task.name })} className={cellBtn}>
             <AssigneesCell task={task} memberById={memberById} currentUserId={currentUserId} />
           </button>
         </td>
       )}
       {show('priority') && (
-        <td onClick={(e) => e.stopPropagation()} className={cell}>
+        <td className={cell}>
           <PriorityCell task={task} disabledReason={editReason} onPick={(p) => handlers.setPriority(task, p)} />
         </td>
       )}
       {show('duration') && (
-        <td onClick={(e) => e.stopPropagation()} className={`${cell} text-center`}>
+        <td className={`${cell} text-center`}>
           <DurationCell task={task} disabledReason={editReason} onPick={(estimatedTime) => handlers.update(task, { estimatedTime })} />
         </td>
       )}
       {show('category') && (
-        <td onClick={(e) => e.stopPropagation()} className={`${cell} max-w-[160px]`}>
+        <td className={`${cell} max-w-[160px]`}>
           <CategoryCell task={task} categoryName={categoryName} categories={handlers.categoryOptions} disabledReason={editReason} onPick={(categoryId) => handlers.update(task, { categoryId })} />
         </td>
       )}
-      <td onClick={(e) => e.stopPropagation()} data-edge="end" className={`${cell} text-center`}>
+      <td data-edge="end" className={`${cell} text-center`}>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button

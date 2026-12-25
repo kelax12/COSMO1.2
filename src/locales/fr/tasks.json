@@ -228,7 +228,6 @@
     "noDeadline": "Pas d'échéance",
     "inlineRenameAria": "Renommer {{name}}",
     "inlineNameLabel": "Nom de la tâche",
-    "inlineSave": "Enregistrer",
     "inlineCategoryAria": "Changer la catégorie de {{name}}",
     "inlinePriorityAria": "Changer la priorité de {{name}}",
     "inlineDeadlineAria": "Changer l'échéance de {{name}}",

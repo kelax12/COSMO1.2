@@ -228,7 +228,6 @@
     "noDeadline": "Bez roka",
     "inlineRenameAria": "Preimenujte {{name}}",
     "inlineNameLabel": "Naziv zadatka",
-    "inlineSave": "Spremi",
     "inlineCategoryAria": "Promijenite kategoriju zadatka {{name}}",
     "inlinePriorityAria": "Promijenite prioritet zadatka {{name}}",
     "inlineDeadlineAria": "Promijenite rok zadatka {{name}}",

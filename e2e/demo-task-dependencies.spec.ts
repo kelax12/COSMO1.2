@@ -57,12 +57,10 @@ function escapeRe(s: string): string {
 }
 
 /**
- * Ouvre l'onglet « Dépendances » et la popup d'ajout. L'onglet a remplacé la
- * section repliable le 2026-10-09 (b2d79318).
+ * Ouvre la popup d'ajout depuis la ligne « Bloquée par » de la fiche.
  */
 async function openDependencyPicker(page: Page): Promise<void> {
   const taskDialog = page.getByRole('dialog', { name: /modifier la tâche/i });
-  await taskDialog.getByRole('tab', { name: /^dépendances/i }).click();
   await taskDialog.getByRole('button', { name: /ajouter une tâche bloquante/i }).click();
   await expect(page.getByRole('dialog', { name: /ajouter une dépendance/i })).toBeVisible({
     timeout: 10_000,
@@ -161,14 +159,11 @@ test.describe('C-27 — dépendances entre tâches personnelles (démo)', () => 
 
     // ── 6. Retirer l'arête la fait disparaître ────────────────────
     await openTaskModal(page, TASK_A);
-    await taskDialog(page).getByRole('tab', { name: /^dépendances/i }).click();
     await expect(taskDialog(page).getByText(TASK_B)).toBeVisible({ timeout: 10_000 });
     await taskDialog(page).getByRole('button', { name: /retirer cette dépendance/i }).first().click();
 
     await expect(taskDialog(page).getByText(TASK_B)).toHaveCount(0, { timeout: 10_000 });
-    await expect(
-      taskDialog(page).getByText(/aucune dépendance\. cette tâche peut démarrer/i),
-    ).toBeVisible();
+    await expect(taskDialog(page).getByRole('button', { name: /retirer cette dépendance/i })).toHaveCount(0);
   });
 
   test('« Créer et lier » crée la tâche manquante et pose l’arête en un geste', async ({

@@ -34,8 +34,10 @@ test('partager une tâche entre deux comptes', async ({ page, browser, baseURL, 
   await tasksList(page).getByRole('row', { name: taskName, exact: true }).first().press('Enter'); // un clic sur le nom le renomme en ligne
   const modal = page.getByRole('dialog', { name: /modifier la tâche/i });
   await expect(modal).toBeVisible({ timeout: 15_000 });
-  await modal.getByRole('tab', { name: /^partager/i }).click();
-  await modal.getByText(bob.name).filter({ visible: true }).first().click();
+  await modal.getByRole('region', { name: /^collaborateurs$/i }).getByRole('button', { name: /^ajouter$/i }).click();
+  const picker = page.getByRole('dialog', { name: /^collaborateurs$/i });
+  await picker.getByText(bob.name).filter({ visible: true }).first().click();
+  await picker.getByRole('button', { name: /^(confirmer|valider)$/i }).click();
   await modal.getByRole('button', { name: /^(sauvegarder|enregistrer)$/i }).click();
   await expect(modal).toBeHidden({ timeout: 15_000 });
 
@@ -49,7 +51,7 @@ test('partager une tâche entre deux comptes', async ({ page, browser, baseURL, 
   await reload(page);
   await tasksList(page).getByRole('row', { name: taskName, exact: true }).first().press('Enter');
   await expect(
-    page.getByRole('dialog', { name: /modifier la tâche/i }).getByRole('tab', { name: /^partager \(1\)/i }),
+    page.getByRole('dialog', { name: /modifier la tâche/i }).getByRole('region', { name: /^collaborateurs$/i }).getByText(bob.name),
   ).toBeVisible({ timeout: 15_000 });
   await expectNoErrorToast(page);
 

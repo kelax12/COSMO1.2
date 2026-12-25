@@ -13,14 +13,6 @@
     "optional": "(Neobavezno)",
     "savingDots": "Spremanje..."
   },
-  "tabs": {
-    "aria": "Odjeljci zadatka",
-    "details": "Detalji",
-    "advanced": "Napredne opcije",
-    "subtasks": "Podzadaci",
-    "dependencies": "Ovisnosti",
-    "share": "Podijeli"
-  },
   "fields": {
     "moreDetails": "Više pojedinosti",
     "choose": "Odaberi",

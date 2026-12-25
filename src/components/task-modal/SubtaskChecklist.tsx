@@ -7,11 +7,11 @@
 //   - Création (value/onChange) : contrôlé par le formulaire parent, les
 //     sous-tâches partent dans le payload createTask.
 // ═══════════════════════════════════════════════════════════════════
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { ArrowUpRight, Plus, X } from 'lucide-react';
-import { useTask, useUpdateTask, Subtask } from '@/modules/tasks';
+import type { Subtask } from '@/modules/tasks';
 import { useT } from '@/i18n/useT';
-import { usePromoteSubtask } from './use-promote-subtask';
+import { useTaskSubtasks } from './use-task-subtasks';
 
 /**
  * Plafond aligné sur la garde zod (`task.schema.ts`) : afficher un compteur
@@ -41,35 +41,10 @@ interface SubtaskChecklistProps {
 const SubtaskChecklist: React.FC<SubtaskChecklistProps> = ({ taskId, initialSubtasks, hideLabel = false, value, onChange, variant = 'default' }) => {
   const { t } = useT('tasks');
   const isControlled = value !== undefined && onChange !== undefined;
-  // Le détail (getById) porte toujours subtasks ; le cache liste peut être
-  // plus frais après une mutation — on privilégie le détail s'il existe.
-  const { data: detail } = useTask(isControlled ? '' : taskId ?? '');
-  const updateTaskMutation = useUpdateTask('subtasks');
-  // Point 10 de la liste : convertir une sous-tâche en tâche.
-  // Édition seulement : en création, la parente n'existe pas encore.
-  const promote = usePromoteSubtask(isControlled ? undefined : taskId);
-
-  const [localItems, setLocalItems] = useState<Subtask[]>(initialSubtasks ?? []);
+  const live = useTaskSubtasks(isControlled ? undefined : taskId, initialSubtasks);
   const [newName, setNewName] = useState('');
-  const items = isControlled ? value : localItems;
-
-  useEffect(() => {
-    if (isControlled) return;
-    const source = detail?.subtasks ?? initialSubtasks ?? [];
-    setLocalItems(source);
-    // Resynchronise uniquement quand on change de tâche ou que le détail
-    // arrive (pas à chaque frappe).
-    /* eslint-disable-next-line react-hooks/exhaustive-deps --
-    `detail?.subtasks` et `initialSubtasks` omis : la resynchronisation n a
-       lieu qu au changement de tache ou a l ARRIVEE du detail. Sur le CONTENU,
-       elle ecraserait la frappe en cours dans la checklist. */
-  }, [taskId, detail?.id]);
-
-  const commit = (next: Subtask[]) => {
-    if (isControlled) { onChange(next); return; }
-    setLocalItems(next);
-    if (taskId) updateTaskMutation.mutate({ id: taskId, updates: { subtasks: next } });
-  };
+  const items = isControlled ? value : live.items;
+  const commit = isControlled ? onChange : live.commit;
 
   const addItem = () => {
     const name = newName.trim();
@@ -137,7 +112,7 @@ const SubtaskChecklist: React.FC<SubtaskChecklistProps> = ({ taskId, initialSubt
               {!isControlled && taskId && !sub.completed && (
                 <button
                   type="button"
-                  onClick={() => promote(sub.id, items, setLocalItems)}
+                  onClick={() => live.promote(sub.id)}
                   aria-label={t('subtasks.promote', { name: sub.name })}
                   title={t('subtasks.promote', { name: sub.name })}
                   // Visible au doigt : sous 768 px il n'y a pas de survol.

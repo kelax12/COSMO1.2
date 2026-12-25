@@ -1,12 +1,13 @@
-// Édition EN LIGNE du tableau des tâches perso (desktop) : nom, catégorie,
-// priorité, échéance et durée s'éditent depuis leur cellule, dans un panneau
-// dédié, comme l'état. Même gabarit que le tableau entreprise.
+// Édition EN LIGNE du tableau des tâches perso (desktop) : le nom s'écrit sur
+// place ; catégorie, priorité, échéance et durée ouvrent un panneau dédié,
+// comme l'état. Même gabarit que le tableau entreprise.
 
 import { useState } from 'react';
 import { useCategories, type Category } from '@/modules/categories';
 import { useUpdateTask, type Task } from '@/modules/tasks';
 import { DatePopup } from '@/components/ui/date-picker';
-import { INLINE_CELL, InlineShell, OptionList, TextEditor, DurationEditor } from '@/components/ui/inline-edit';
+import { INLINE_CELL, InlineShell, OptionList, DurationEditor } from '@/components/ui/inline-edit';
+import { InlineName } from '@/components/ui/inline-name';
 import { NO_CATEGORY_COLOR } from '@/lib/category-colors';
 import { useT } from '@/i18n/useT';
 import { formatDeadlineSmart, formatDuration, isTaskOverdue } from './helpers';
@@ -22,10 +23,7 @@ export const PersoNameCell = ({ task }: { task: Task }) => {
   const { t } = useT('tasks');
   const save = useSave(task);
   return (
-    <InlineShell label={t('card.inlineRenameAria', { name: task.name })} triggerClassName="min-w-0"
-      trigger={<span className="truncate" title={task.name}>{task.name}</span>}>
-      {(close) => <TextEditor value={task.name} label={t('card.inlineNameLabel')} saveLabel={t('card.inlineSave')} onSave={(name) => save({ name })} close={close} />}
-    </InlineShell>
+    <InlineName value={task.name} triggerLabel={t('card.inlineRenameAria', { name: task.name })} inputLabel={t('card.inlineNameLabel')} onSave={(name) => save({ name })} />
   );
 };
 

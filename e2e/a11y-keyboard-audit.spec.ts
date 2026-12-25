@@ -624,6 +624,8 @@ test('MESURE · CompletedOKRsModal (« OKR terminés »)', async ({ demoPage: pa
 
 test('MESURE · DeleteObjectiveConfirm (suppression d\'un objectif)', async ({ demoPage: page }) => {
   await navTo(page, /okr/i, /\/okr/);
+  // Aucun objectif ouvert à l'arrivée : ses actions vivent dans son détail.
+  await page.getByRole('navigation', { name: /^objectifs$/i }).getByRole('button').first().press('Enter');
   await ouvrirAuClavier(page, page.getByRole('button', { name: /^actions de l'objectif$/i }).filter({ visible: true }).first());
   // `press`, pas `ouvrirAuClavier` : le focus revient au bouton du menu, l'entrée a disparu.
   await page.getByRole('menuitem', { name: /^supprimer l'objectif$/i }).press('Enter');
@@ -729,7 +731,8 @@ test('MESURE — DatePicker ancré à un champ (modale OKR)', async ({ demoPage:
   await trigger.click({ timeout: 20_000 });
   await page.waitForTimeout(800);
 
-  const dateBtn = page
+  // Dans la fenêtre : derrière elle, chaque ligne de la liste affiche aussi une date.
+  const dateBtn = page.getByRole('dialog').last()
     .locator('button')
     .filter({ hasText: /\d{1,2}\s+\p{L}+\s+\d{4}|jj\/mm\/aaaa|\d{2}\/\d{2}\/\d{4}|choisir une date/iu })
     .filter({ visible: true })

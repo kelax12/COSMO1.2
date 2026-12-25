@@ -28,6 +28,7 @@ import { Friend } from "@/modules/friends";
 import { TaskCard } from "./TaskCard";
 import { TeamTaskCardLite } from "./TeamTaskCardLite";
 import { isTaskOverdue, formatDeadlineSmart } from "./helpers";
+import { useRowOpen } from '@/hooks/use-row-open';
 import { useT } from '@/i18n/useT';
 import TaskStateBadges from './TaskStateBadges';
 import TaskHealthCell from './TaskHealthCell';
@@ -196,6 +197,22 @@ interface TaskRowProps {
   friends: Friend[];
 }
 
+/** Compteur sous-tâches (#12) : « 2/5 » quand la checklist existe. */
+const SubtaskCount = ({ subtasks = [] }: { subtasks?: Task['subtasks'] }) => {
+  const { t } = useT('tasks');
+  if (subtasks.length === 0) return null;
+  return (
+    <span
+      className="inline-flex items-center gap-1 text-xs px-1.5 py-0.5 rounded-md shrink-0"
+      style={{ backgroundColor: 'rgb(var(--color-hover))', color: 'rgb(var(--color-text-secondary))' }}
+      title={t('card.subtasksDone')}
+    >
+      <ListChecks size={12} aria-hidden="true" />
+      {subtasks.filter(s => s.completed).length}/{subtasks.length}
+    </span>
+  );
+};
+
 export const TaskRow = React.memo(({
   task,
   addToListMode,
@@ -217,6 +234,7 @@ export const TaskRow = React.memo(({
   friends,
 }: TaskRowProps) => {
   const { t } = useT('tasks');
+  const rowOpen = useRowOpen(() => { if (!addToListMode) onSelectTask(task.id); });
   const { mutate: updateTask } = useUpdateTask();
   // « Choisir » remplace le contenu du sous-menu par le calendrier (même
   // pattern qu'OverdueBanner : une seule couche, pas de course au focus).
@@ -264,7 +282,7 @@ export const TaskRow = React.memo(({
       onKeyDown={handleRowKeyDown}
       aria-label={task.name}
       className={`animate-fade-in transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 focus-visible:ring-inset ${addToListMode ? 'cursor-default' : 'cursor-pointer'} ${task.completed && !addToListMode ? 'opacity-75' : ''}`}
-      onClick={() => { if (!addToListMode) onSelectTask(task.id); }}
+      {...rowOpen}
       style={{
         backgroundColor: addToListMode
           ? (selectedForListIds.includes(task.id) ? 'rgba(59, 130, 246, 0.1)' : 'transparent')
@@ -280,7 +298,7 @@ export const TaskRow = React.memo(({
               : (task.bookmarked ? '4px solid #EAB308' : '3px solid transparent'))
       }}
     >
-      <td className="px-2 py-4 whitespace-nowrap" onClick={e => e.stopPropagation()}>
+      <td className="px-2 py-4 whitespace-nowrap">
         <div className="flex items-center gap-5">
           <AnimatePresence>
             {addToListMode && (
@@ -379,24 +397,14 @@ export const TaskRow = React.memo(({
           <TaskCategoryIndicator category={task.category} />
         </div>
       </td>
-      <td className={`font-medium ${addToListMode ? 'px-1' : 'px-2'} py-4 text-base transition-all duration-200 ${showChecked ? 'line-through' : ''}`}
+      <td className={`w-full max-w-0 font-medium ${addToListMode ? 'px-1' : 'px-2'} py-4 text-base transition-all duration-200 ${showChecked ? 'line-through' : ''}`}
           style={{ color: showChecked ? 'rgb(var(--color-text-muted))' : 'rgb(var(--color-text-primary))' }}>
         <div className="flex items-center gap-2">
           {addToListMode
             ? <span className="truncate" title={task.name}>{task.name}</span>
-            : <span className="min-w-0 flex" onClick={(e) => e.stopPropagation()}><PersoNameCell task={task} /></span>}
+            : <span className="min-w-0 flex"><PersoNameCell task={task} /></span>}
           <TaskStateBadges task={task} withHealth={false} />
-          {/* Compteur sous-tâches (#12) : « 2/5 » quand la checklist existe */}
-          {(task.subtasks?.length ?? 0) > 0 && (
-            <span
-              className="inline-flex items-center gap-1 text-xs px-1.5 py-0.5 rounded-md shrink-0"
-              style={{ backgroundColor: 'rgb(var(--color-hover))', color: 'rgb(var(--color-text-secondary))' }}
-              title={t('card.subtasksDone')}
-            >
-              <ListChecks size={12} aria-hidden="true" />
-              {task.subtasks!.filter(s => s.completed).length}/{task.subtasks!.length}
-            </span>
-          )}
+          <SubtaskCount subtasks={task.subtasks} />
           {task.sharedBy ? (
             <span className="text-xs bg-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-accent-solid-foreground))] px-2 py-0.5 rounded-full shrink-0">{task.sharedBy}</span>
           ) : task.isCollaborative && (collaboratorsByTask.get(task.id)?.length ?? 0) > 0 ? (
@@ -429,7 +437,7 @@ export const TaskRow = React.memo(({
           ) : null}
         </div>
       </td>
-      <td className="px-1 py-4 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+      <td className="px-1 py-4 whitespace-nowrap">
         <TaskHealthCell
           name={task.name}
           health={task.health}
@@ -439,21 +447,21 @@ export const TaskRow = React.memo(({
         />
       </td>
       {/* Édition en ligne (PersoInlineCells) : chaque cellule a son panneau. */}
-      <td className="px-2 py-4 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+      <td className="px-2 py-4 whitespace-nowrap">
         <PersoCategoryCell task={task} category={category} />
       </td>
-      <td className={`text-center ${addToListMode ? 'px-0' : 'px-1'} py-4 whitespace-nowrap`} onClick={(e) => e.stopPropagation()}>
+      <td className={`text-center ${addToListMode ? 'px-0' : 'px-1'} py-4 whitespace-nowrap`}>
         <PersoPriorityCell task={task} />
       </td>
-      <td className={`${addToListMode ? 'px-0' : 'px-2'} py-4 whitespace-nowrap text-base font-medium text-center`} onClick={(e) => e.stopPropagation()}>
+      <td className={`${addToListMode ? 'px-0' : 'px-2'} py-4 whitespace-nowrap text-base font-medium text-center`}>
         {activeQuickFilter === 'completed'
           // `<time>` : une date relative à aujourd'hui (« dimanche », « 8 octobre »),
           // que la garde visuelle masque (`MASQUES`, e2e/visual-regression.spec.ts).
           ? (task.completedAt ? <time dateTime={task.completedAt}>{formatDeadlineSmart(task.completedAt)}</time> : '—')
           : <PersoDeadlineCell task={task} />}
       </td>
-      <td className="text-center px-1 py-4 whitespace-nowrap" onClick={(e) => e.stopPropagation()}><PersoDurationCell task={task} /></td>
-      <td onClick={e => e.stopPropagation()} className="px-2 py-4 whitespace-nowrap text-center">
+      <td className="text-center px-1 py-4 whitespace-nowrap"><PersoDurationCell task={task} /></td>
+      <td className="px-2 py-4 whitespace-nowrap text-center">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button

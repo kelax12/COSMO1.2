@@ -13,14 +13,6 @@
     "optional": "(Facultatif)",
     "savingDots": "Enregistrement..."
   },
-  "tabs": {
-    "aria": "Sections de la tâche",
-    "details": "Détails",
-    "advanced": "Options avancées",
-    "subtasks": "Sous-tâches",
-    "dependencies": "Dépendances",
-    "share": "Partager"
-  },
   "fields": {
     "moreDetails": "Plus de détails",
     "choose": "Choisir",

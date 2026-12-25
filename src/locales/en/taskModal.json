@@ -13,14 +13,6 @@
     "optional": "(Optional)",
     "savingDots": "Saving..."
   },
-  "tabs": {
-    "aria": "Task sections",
-    "details": "Details",
-    "advanced": "Advanced options",
-    "subtasks": "Subtasks",
-    "dependencies": "Dependencies",
-    "share": "Share"
-  },
   "fields": {
     "moreDetails": "More details",
     "choose": "Choose",

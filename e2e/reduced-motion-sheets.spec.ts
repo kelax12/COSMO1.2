@@ -436,9 +436,11 @@ test.describe('mouvement réduit — les feuilles s’ouvrent réellement', () =
     await assertPageIsPainting(page);
     await page.goto('/okr');
 
-    const del = page.getByRole('button', { name: /^supprimer l'objectif$/i }).first();
-    await del.waitFor({ state: 'visible', timeout: 15_000 });
-    await del.click();
+    // Aucun objectif ouvert à l'arrivée ; « Supprimer » vit dans le menu « … » du détail.
+    const premier = page.getByRole('navigation', { name: /^objectifs$/i }).getByRole('button').first();
+    await premier.click({ timeout: 15_000 });
+    await page.getByRole('button', { name: /^actions de l'objectif$/i }).click();
+    await page.getByRole('menuitem', { name: /^supprimer l'objectif$/i }).click();
 
     await page.waitForTimeout(800);
 

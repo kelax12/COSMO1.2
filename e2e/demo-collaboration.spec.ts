@@ -65,9 +65,8 @@ test.describe('collaboration (demo)', () => {
     // de Playwright vise la position D'AVANT le réajustement et atterrit sous
     // la tab bar mobile fixe (« <nav aria-label="Navigation mobile"> subtree
     // intercepts pointer events »).
-    // Sur desktop, la fiche s'ouvre par Entrée sur la LIGNE : chaque cellule
-    // est désormais un éditeur en ligne (un clic sur le nom le RENOMME, ce qui
-    // ouvrait un popover `dialog` sans onglet « Partager »), même recette que
+    // Sur desktop, la fiche s'ouvre par Entrée sur la LIGNE : un clic au
+    // centre tombe sur une valeur, qui se modifie sur place ; même recette que
     // `e2e/real/tasks.spec.ts`. Mobile : la carte s'ouvre au clic.
     await firstTask.scrollIntoViewIfNeeded();
     const isRow = await firstTask.evaluate((el) => el.tagName === 'TR');
@@ -78,13 +77,13 @@ test.describe('collaboration (demo)', () => {
     await expect(modal).toBeVisible({ timeout: 10_000 });
 
     // Ouvrir la section collaborateurs :
-    //  - desktop : onglet « Partager » ;
+    //  - desktop : « Ajouter » de la section Collaborateurs, qui ouvre une pop-up ;
     //  - mobile  : Cell « Collaborateurs » (primitives.tsx rend un <button>)
     //              qui ouvre une action sheet.
     //  - mobile sans collaborateur : « Inviter quelqu'un » (maquette 160,
     //    4535e720 : « Collaborateurs 0 » se lisait comme un compte de rien).
     await modal
-      .getByRole('tab', { name: /^partager/i })
+      .getByRole('region', { name: /^collaborateurs$/i }).getByRole('button', { name: /^ajouter$/i })
       .or(modal.getByRole('button', { name: /collaborateurs/i }))
       .or(modal.getByRole('button', { name: /inviter quelqu/i }))
       .filter({ visible: true })
@@ -97,8 +96,12 @@ test.describe('collaboration (demo)', () => {
       modal.getByPlaceholder(/email.*nom/i).filter({ visible: true }).first()
     ).toBeVisible({ timeout: 10_000 });
 
-    // Fermer le modal.
+    // Fermer : sur desktop, Échap ferme d'abord la pop-up, puis la fiche.
     await demoPage.keyboard.press('Escape');
+    if (isRow) {
+      await expect(modal.getByRole('region', { name: /^collaborateurs$/i })).toBeVisible({ timeout: 10_000 });
+      await demoPage.keyboard.press('Escape');
+    }
     await expect(modal).toBeHidden({ timeout: 10_000 });
 
     await expect(demoPage.locator('[data-sonner-toast][data-type="error"]')).toHaveCount(0);

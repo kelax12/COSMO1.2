@@ -309,7 +309,7 @@ describe('TaskTable · actions de ligne', () => {
     const menu = await openMenu('Alpha');
     fireEvent.click(within(menu).getByRole('menuitem', { name: 'Modifier' }));
     expect(await findFiche('Modifier la tâche')).toBeTruthy();
-    expect((screen.getByLabelText(/Nom de la tâche/) as HTMLInputElement).value).toBe('Alpha');
+    expect((await screen.findByLabelText(/Nom de la tâche/) as HTMLInputElement).value).toBe('Alpha');
   });
 
   it('bascule le favori, et le menu propose ensuite de le retirer', async () => {

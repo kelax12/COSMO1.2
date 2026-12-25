@@ -61,7 +61,7 @@ const TaskTableDesktop = ({
             {/* A11y: empty <th> need a label for screen readers. */}
             <th className="px-2 py-3" style={{ width: '40px' }}><span className="sr-only">{t('table.colComplete')}</span></th>
             <th className="px-2 py-3" style={{ width: '48px' }}><span className="sr-only">{t('table.colCategoryColor')}</span></th>
-            <th className="cursor-pointer px-2 py-3" onClick={() => sortBy('name')}>
+            <th className="min-w-[260px] cursor-pointer px-2 py-3" onClick={() => sortBy('name')}>
               {t('table.colName')}
               {arrow('name')}
             </th>

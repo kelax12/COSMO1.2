@@ -17,7 +17,8 @@ import TaskModal from './TaskModal';
 import {
   renderApp, resetDemoWorld, setViewport, makeTask, storedTasks, fakeAuth, fakeBilling,
   dayKeyFromToday, TODAY_KEY, lazyT, findFiche, warmDemoCaches, itBug } from '@/test/tasks-ui-harness';
-import { deadlineDayKey, storedDeadlineInstant } from '@/lib/deadline';
+import { deadlineDayKey, deadlineLocalDate, storedDeadlineInstant } from '@/lib/deadline';
+import { formatDate } from '@/i18n/format';
 import { useTimezonePref, todayKeyInTz, DEFAULT_TIMEZONE_PREF } from '@/lib/timezone';
 import type { Task } from '@/modules/tasks';
 
@@ -66,7 +67,13 @@ afterEach(() => {
 });
 
 const nameField = () => screen.getByLabelText(/Nom de la tâche/);
-const tab = (name: RegExp) => screen.getByRole('tab', { name });
+const row = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name}`) });
+/** Déplie une ligne de la fiche et choisit une valeur. */
+const pick = (name: string, choice: string) => {
+  fireEvent.click(row(name));
+  fireEvent.click(within(screen.getByRole('group', { name })).getByRole('button', { name: choice }));
+};
+const shownDay = (key: string) => formatDate(deadlineLocalDate(key)!, { weekday: 'short', day: 'numeric', month: 'short' });
 const stored = (id: string) => storedTasks().find((t) => t.id === id);
 
 async function openCreation(onClose = vi.fn()) {
@@ -256,7 +263,6 @@ describe('TaskModal · sous-tâches', () => {
     });
     resetDemoWorld([withSubs]);
     await openEdition(withSubs);
-    fireEvent.click(tab(/^Sous-tâches/));
     fireEvent.click(await screen.findByRole('checkbox', { name: 'Cocher « Passeport »' }));
     await waitFor(() => expect(stored('t2')?.subtasks?.find((s) => s.id === 's1')?.completed).toBe(true));
     expect(stored('t2')?.subtasks?.find((s) => s.id === 's2')?.completed).toBe(true);
@@ -267,10 +273,22 @@ describe('TaskModal · modification', () => {
   it('préremplit nom, priorité, durée et propose la suppression', async () => {
     await openEdition();
     expect((nameField() as HTMLInputElement).value).toBe('Écrire le rapport');
-    expect((screen.getByLabelText('Sélectionner la priorité de la tâche') as HTMLSelectElement).value).toBe('2');
-    expect((screen.getByLabelText(/Durée \(min\)/) as HTMLInputElement).value).toBe('45');
+    expect(row('Priorité').textContent).toContain(modalT.t('fields.priority2'));
+    expect(row('Durée').textContent).toContain('45 min');
     expect(screen.getByRole('button', { name: 'Supprimer' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /Plus de détails/ })).toBeNull();
+  });
+
+  it('a la même fenêtre que la création : pas d\'onglets, « Plus de détails » déjà ouvert', async () => {
+    await openEdition();
+    expect(screen.queryByRole('tab')).toBeNull();
+    expect(screen.getByRole('button', { name: /Plus de détails/ }).getAttribute('aria-expanded')).toBe('true');
+    for (const name of ['Bloquée par', 'Bloque', 'Collaborateurs']) expect(screen.getByRole('region', { name })).toBeTruthy();
+  });
+
+  it('change le statut sur-le-champ, sans « Sauvegarder »', async () => {
+    await openEdition();
+    pick('Statut', 'En cours');
+    await waitFor(() => expect(stored('t1')?.status).toBe('in_progress'));
   });
 
   it('garde « Sauvegarder » inactif tant que rien n\'a changé, puis signale « Non sauvegardé »', async () => {
@@ -286,7 +304,7 @@ describe('TaskModal · modification', () => {
   it('enregistre la modification puis ferme, sans toucher à « terminée »', async () => {
     const { onClose } = await openEdition();
     fireEvent.change(nameField(), { target: { value: 'Écrire le rapport final' } });
-    fireEvent.change(screen.getByLabelText('Sélectionner la priorité de la tâche'), { target: { value: '4' } });
+    pick('Priorité', modalT.t('fields.priority4'));
     const save = screen.getByRole('button', { name: 'Sauvegarder' }) as HTMLButtonElement;
     await waitFor(() => expect(save.disabled).toBe(false));
     fireEvent.click(save);
@@ -345,28 +363,28 @@ describe('TaskModal · modification', () => {
 
 describe('TaskModal · listes', () => {
   // 🔴 BUG DÉCRIT : l'effet d'initialisation du formulaire dépend de
-  // `lists.length`. Créer une liste depuis « Options avancées » change cette
+  // `lists.length`. Créer une liste depuis la fiche change cette
   // longueur : le formulaire se réinitialise sur la tâche d'origine, et le nom
   // modifié (comme la liste qu'on vient de cocher) disparaît.
-  it('créer une liste dans « Options avancées » ne perd pas le nom modifié', async () => {
+  it('créer une liste depuis la fiche ne perd pas le nom modifié', async () => {
     await openEdition();
     fireEvent.change(nameField(), { target: { value: 'Rapport renommé' } });
-    fireEvent.click(tab(/Options avancées/));
-    fireEvent.click(screen.getByRole('button', { name: 'Créer une liste' }));
-    const input = screen.getByPlaceholderText('Nom de la liste...');
+    fireEvent.click(screen.getByRole('button', { name: tasksT.t('card.addToList') }));
+    fireEvent.click(await screen.findByRole('button', { name: tasksT.t('lists.newList') }));
+    const input = screen.getAllByRole('textbox').slice(-1)[0];
     fireEvent.change(input, { target: { value: 'Ma nouvelle liste' } });
     fireEvent.keyDown(input, { key: 'Enter' });
     await screen.findByRole('button', { name: /Ma nouvelle liste/ });
-    fireEvent.click(tab(/Détails/));
     expect((nameField() as HTMLInputElement).value).toBe('Rapport renommé');
   });
 
-  it("coche une liste existante dans « Options avancées » et l'enregistre avec la tâche", async () => {
+  it("coche une liste existante et l'enregistre avec la tâche", async () => {
     await openEdition();
-    fireEvent.click(tab(/Options avancées/));
-    const listButtons = screen.getAllByRole('button', { pressed: false });
+    fireEvent.click(screen.getByRole('button', { name: tasksT.t('card.addToList') }));
+    const listButtons = within(await screen.findByRole('group', { name: tasksT.t('lists.sectionTitleShort') })).getAllByRole('button', { pressed: false });
     expect(listButtons.length).toBeGreaterThan(0);
     fireEvent.click(listButtons[0]);
+    fireEvent.click(screen.getByRole('button', { name: 'Valider' }));
     fireEvent.click(screen.getByRole('button', { name: 'Sauvegarder' }));
     await waitFor(() => expect(JSON.parse(localStorage.getItem('cosmo_lists') ?? '[]').some((l: { taskIds: string[] }) => l.taskIds.includes('t1'))).toBe(true));
   });
@@ -396,9 +414,8 @@ describe('TaskModal · récurrence', () => {
     const weekly = makeTask({ id: 't4', name: 'Point hebdo', dueDay: dayKeyFromToday(1), recurrence: 'weekly' });
     resetDemoWorld([weekly]);
     await openEdition(weekly);
-    const select = screen.getByLabelText('Récurrence') as HTMLSelectElement;
-    expect(select.value).toBe('weekly');
-    fireEvent.change(select, { target: { value: 'daily' } });
+    expect(row('Récurrence').textContent).toContain(modalT.t('fields.recurrenceWeekly'));
+    pick('Récurrence', modalT.t('fields.recurrenceDaily'));
     fireEvent.click(screen.getByRole('button', { name: 'Sauvegarder' }));
     await waitFor(() => expect(stored('t4')?.recurrence).toBe('daily'));
   });
@@ -413,10 +430,9 @@ describe('TaskModal · ÉCHÉANCE (vague 13)', () => {
     act(() => result.current.setOffsetHours(0));
   });
 
-  it('ÉCHÉANCE · le champ affiche le jour stocké, jj/mm/aaaa', async () => {
+  it('ÉCHÉANCE · la ligne affiche le jour stocké', async () => {
     await openEdition();
-    const [y, m, d] = dayKeyFromToday(3).split('-');
-    expect(screen.getByRole('button', { name: `${d}/${m}/${y}` })).toBeTruthy();
+    expect(row('Échéance').textContent).toContain(shownDay(dayKeyFromToday(3)));
   });
 
   it('ÉCHÉANCE · choisir « Demain » stocke l\'instant de minuit de demain dans le fuseau de la personne', async () => {
@@ -441,9 +457,9 @@ describe('TaskModal · ÉCHÉANCE (vague 13)', () => {
 
   it('ÉCHÉANCE · « Pas de date » efface l\'échéance et masque la récurrence', async () => {
     await openEdition();
-    fireEvent.click(screen.getByRole('button', { name: /\d{2}\/\d{2}\/\d{4}/ }));
+    fireEvent.click(row('Échéance'));
     fireEvent.click(await screen.findByRole('button', { name: 'Pas de date' }));
-    await waitFor(() => expect(screen.queryByLabelText('Récurrence')).toBeNull());
+    await waitFor(() => expect(screen.queryByRole('button', { name: /^Récurrence/ })).toBeNull());
     fireEvent.click(screen.getByRole('button', { name: 'Sauvegarder' }));
     await waitFor(() => expect(stored('t1')?.deadline ?? '').toBe(''));
   });
@@ -458,7 +474,7 @@ describe('TaskModal · ÉCHÉANCE (vague 13)', () => {
     task.deadline = storedDeadlineInstant('2026-11-12', pref);
     resetDemoWorld([task]);
     await openEdition(task);
-    expect(screen.getByRole('button', { name: '12/11/2026' })).toBeTruthy();
+    expect(row('Échéance').textContent).toContain(shownDay('2026-11-12'));
   });
 
   it('ÉCHÉANCE · fuseau manuel : enregistrer sans toucher à l\'échéance ne la décale pas d\'un jour', async () => {

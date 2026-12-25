@@ -1,4 +1,4 @@
-// Statut et santé d'une tâche en création : deux lignes qui se déplient.
+// Statut et santé d'une tâche : deux lignes qui se déplient.
 import TaskProperty, { TaskChoices } from '@/components/organization/TaskProperty';
 import { HEALTH_DOT, HEALTHS } from '@/components/organization/health-state.helpers';
 import { BOARD_COLUMNS } from '@/components/task-board/board.helpers';

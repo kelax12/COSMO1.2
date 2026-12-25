@@ -282,6 +282,8 @@ test('MESURE · OKRDeadlineReviewModal (objectif échu, page OKR)', async ({ dem
 test('MESURE · CollaborativeTasks (retrait d\'une tâche partagée, tableau de bord)', async ({ demoPage: page }) => {
   // Le widget n'existe que si une tâche DU COMPTE est collaborative : la démo n'en sème
   // aucune, on en marque une dans le stockage local de la démo, puis on recharge.
+  // Attendre le semis : lu trop tôt, il est vide et rien n'est marqué.
+  await page.waitForFunction(() => (JSON.parse(localStorage.getItem('cosmo_demo_tasks') ?? '[]') as unknown[]).length > 0);
   await page.evaluate(() => {
     const brut = localStorage.getItem('cosmo_demo_tasks');
     const taches = brut ? JSON.parse(brut) : [];

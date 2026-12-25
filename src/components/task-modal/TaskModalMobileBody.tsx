@@ -46,7 +46,7 @@ export interface MobileBodyProps {
   };
   handleInputChange: (field: string, value: string | number | boolean) => void;
   /** Section Description masquée par défaut — même système que le corps
-   *  desktop et EventModal (cf. task-modal/DesktopDetailsStep.tsx). */
+   *  desktop (TaskSheet.tsx) et EventModal. */
   showDescription: boolean;
   setShowDescription: React.Dispatch<React.SetStateAction<boolean>>;
   /** Création : remonte les sous-tâches saisies vers le formData parent (#12). */

@@ -1,7 +1,7 @@
-// Sous-tâches et dépendances d'une tâche perso pas encore créée, au format de la
+// Sous-tâches, dépendances et listes d'une tâche perso, au format de la
 // fiche d'équipe : le titre de section et son action, puis les lignes.
 import { useState } from 'react';
-import { Check, Plus, Search, Trash2, X } from 'lucide-react';
+import { ArrowUpRight, Check, Plus, Search, Trash2, X } from 'lucide-react';
 import TaskDetailRow from '@/components/organization/TaskDetailRow';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { InlineForm } from '@/components/add-to-list/shared';
@@ -13,7 +13,16 @@ import { useT } from '@/i18n/useT';
 const MAX_SUBTASKS = 50;
 const ADD = 'inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2.5 text-label font-semibold text-[rgb(var(--color-accent))] hover:bg-[rgb(var(--color-hover))] md:min-h-9';
 
-export const DraftSubtasks = ({ value, onChange }: { value: Subtask[]; onChange: (next: Subtask[]) => void }) => {
+const SUB_ACTION = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[rgb(var(--color-text-muted))] focus-visible:opacity-100 md:h-9 md:w-9 md:opacity-0 md:group-hover:opacity-100';
+
+export const DraftSubtasks = ({ value, onChange, checkable = false, onPromote }: {
+  value: Subtask[];
+  onChange: (next: Subtask[]) => void;
+  /** Tâche existante : une étape se coche. */
+  checkable?: boolean;
+  /** Tâche existante : une étape devient une tâche. */
+  onPromote?: (id: string) => void;
+}) => {
   const { t } = useT('tasks');
   const [draft, setDraft] = useState('');
   const [adding, setAdding] = useState(false);
@@ -35,12 +44,31 @@ export const DraftSubtasks = ({ value, onChange }: { value: Subtask[]; onChange:
         <ul>
           {value.map((sub) => (
             <li key={sub.id} className="group flex items-center rounded-lg hover:bg-[rgb(var(--color-hover))]">
-              <span className="min-w-0 flex-1 break-words py-1.5 text-sm text-[rgb(var(--color-text-primary))]">{sub.name}</span>
+              {checkable && (
+                <button
+                  type="button"
+                  role="checkbox"
+                  aria-checked={sub.completed}
+                  aria-label={t(sub.completed ? 'subtasks.uncheck' : 'subtasks.check', { name: sub.name })}
+                  onClick={() => onChange(value.map((s) => (s.id === sub.id ? { ...s, completed: !s.completed } : s)))}
+                  className="flex h-11 w-9 shrink-0 items-center justify-start md:h-9 md:w-8"
+                >
+                  <span aria-hidden="true" className={`flex h-5 w-5 items-center justify-center rounded-md border-2 ${sub.completed ? 'border-[rgb(var(--color-accent-solid))] bg-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-accent-solid-foreground))]' : 'border-[rgb(var(--color-border-strong))]'}`}>
+                    {sub.completed && <Check size={12} strokeWidth={3} />}
+                  </span>
+                </button>
+              )}
+              <span className={`min-w-0 flex-1 break-words py-1.5 text-sm ${sub.completed ? 'text-[rgb(var(--color-text-muted))] line-through' : 'text-[rgb(var(--color-text-primary))]'}`}>{sub.name}</span>
+              {onPromote && !sub.completed && (
+                <button type="button" onClick={() => onPromote(sub.id)} aria-label={t('subtasks.promote', { name: sub.name })} title={t('subtasks.promote', { name: sub.name })} className={`${SUB_ACTION} hover:text-[rgb(var(--color-text-primary))]`}>
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => onChange(value.filter((s) => s.id !== sub.id))}
                 aria-label={t('subtasks.delete', { name: sub.name })}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[rgb(var(--color-text-muted))] hover:text-red-500 focus-visible:opacity-100 md:h-9 md:w-9 md:opacity-0 md:group-hover:opacity-100"
+                className={`${SUB_ACTION} hover:text-red-500`}
               >
                 <Trash2 size={14} aria-hidden="true" />
               </button>

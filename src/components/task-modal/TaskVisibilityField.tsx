@@ -12,6 +12,7 @@ import VisibilitySelect from '@/components/profile/VisibilitySelect';
 import { useAuth } from '@/modules/auth/AuthContext';
 import { useSetItemVisibility } from '@/modules/profile';
 import { useKnownTask } from '@/modules/tasks';
+import TaskDetailRow from '@/components/organization/TaskDetailRow';
 import { SectionCard } from './primitives';
 
 /**
@@ -29,11 +30,7 @@ const TaskVisibilityField = ({ taskId, card = false }: { taskId: string; card?: 
   const isOwner = isDemo ? !task.sharedBy : task.userId === user?.id;
   if (!isOwner) return null;
 
-  const field = (
-    <div className="flex items-center justify-between gap-3">
-      <span className="text-xs font-semibold uppercase tracking-wider text-[rgb(var(--color-text-secondary))]">
-        {t('fields.visibility')}
-      </span>
+  const select = (
       <VisibilitySelect
         value={task.visibility ?? null}
         onChange={(visibility) =>
@@ -45,9 +42,18 @@ const TaskVisibilityField = ({ taskId, card = false }: { taskId: string; card?: 
         inheritLabel={t('fields.visibilityInherit')}
         ariaLabel={t('fields.visibility')}
       />
-    </div>
   );
-  return card ? <SectionCard className="mt-4"><div className="px-4 py-3">{field}</div></SectionCard> : field;
+  if (!card) return <TaskDetailRow label={t('fields.visibility')}>{select}</TaskDetailRow>;
+  return (
+    <SectionCard className="mt-4">
+      <div className="flex items-center justify-between gap-3 px-4 py-3">
+        <span className="text-xs font-semibold uppercase tracking-wider text-[rgb(var(--color-text-secondary))]">
+          {t('fields.visibility')}
+        </span>
+        {select}
+      </div>
+    </SectionCard>
+  );
 };
 
 export default TaskVisibilityField;

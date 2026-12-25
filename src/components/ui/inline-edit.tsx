@@ -1,6 +1,7 @@
 // Édition EN LIGNE d'une cellule de tableau : un petit panneau dédié à UNE
-// donnée (nom, durée, liste de choix), partagé par les tableaux perso et
-// entreprise. La grande fiche reste au clic sur le reste de la ligne.
+// donnée (durée, liste de choix), partagé par les tableaux perso et
+// entreprise. Le nom s'écrit sur place (`inline-name`).
+// La grande fiche reste au clic sur le reste de la ligne (`useRowOpen`).
 
 import { useState, type ReactNode } from 'react';
 import { Check } from 'lucide-react';
@@ -54,24 +55,6 @@ export const OptionList = <T extends string | number | null>({ options, current,
     ))}
   </div>
 );
-
-/** Champ texte (renommer) : Entrée ou « Enregistrer » valide, vide ou inchangé n'écrit rien. */
-export const TextEditor = ({ value, label, saveLabel, onSave, close }: {
-  value: string; label: string; saveLabel: string; onSave: (v: string) => void; close: () => void;
-}) => {
-  const [draft, setDraft] = useState(value);
-  return (
-    <form className="flex flex-col gap-2" onSubmit={(e) => {
-      e.preventDefault();
-      const v = draft.trim();
-      if (v && v !== value) onSave(v);
-      close();
-    }}>
-      <input autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={200} className={inputCls} aria-label={label} />
-      <button type="submit" className={`self-end ${submitCls}`}>{saveLabel}</button>
-    </form>
-  );
-};
 
 const DURATION_PRESETS = [15, 30, 45, 60, 90, 120, 180, 240];
 

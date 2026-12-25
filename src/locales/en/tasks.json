@@ -206,7 +206,6 @@
     "noDeadline": "No due date",
     "inlineRenameAria": "Rename {{name}}",
     "inlineNameLabel": "Task name",
-    "inlineSave": "Save",
     "inlineCategoryAria": "Change the category of {{name}}",
     "inlinePriorityAria": "Change the priority of {{name}}",
     "inlineDeadlineAria": "Change the due date of {{name}}",

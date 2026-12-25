@@ -13,6 +13,7 @@ import type { TeamProject, TeamProjectHealth, TeamTask } from '@/modules/team-pr
 import { TeamBlockedLock } from './BlockedLock';
 import { isTaskOverdue, projectColor, taskDisplayStatus } from '@/components/organization/team-projects.helpers';
 import { formatDeadlineSmart, formatDuration } from './helpers';
+import { useRowOpen } from '@/hooks/use-row-open';
 import { useT } from '@/i18n/useT';
 import TaskHealthCell from './TaskHealthCell';
 
@@ -29,6 +30,7 @@ interface TeamTaskRowLiteProps {
 export const TeamTaskRowLite = React.memo(({ task, project, onToggleComplete, onEdit, onSetHealth, editReason }: TeamTaskRowLiteProps) => {
   const { t } = useT('tasks');
   const { t: tOrg } = useT('org');
+  const rowOpen = useRowOpen(() => onEdit(task));
   const overdue = isTaskOverdue(task);
   const color = project ? projectColor(project.color) : projectColor('blue');
   const status = taskDisplayStatus(task);
@@ -37,10 +39,10 @@ export const TeamTaskRowLite = React.memo(({ task, project, onToggleComplete, on
   return (
     <tr
       className="animate-fade-in transition-colors cursor-pointer bg-indigo-500/[0.09] hover:bg-indigo-500/[0.15] dark:bg-indigo-500/[0.16] dark:hover:bg-indigo-500/[0.22]"
-      onClick={() => onEdit(task)}
+      {...rowOpen}
       style={{ borderLeft: overdue ? '4px solid rgb(var(--color-error))' : '3px solid transparent' }}
     >
-      <td className="px-2 py-4 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+      <td className="px-2 py-4 whitespace-nowrap">
         <div className="flex items-center gap-5">
           <button
             type="button"
@@ -67,7 +69,7 @@ export const TeamTaskRowLite = React.memo(({ task, project, onToggleComplete, on
           <span className={`w-4 h-4 rounded-full shrink-0 ${color.dot}`} aria-hidden="true" />
         </div>
       </td>
-      <td className={`font-medium px-2 py-4 text-base ${task.completed ? 'line-through' : ''}`}
+      <td className={`w-full max-w-0 font-medium px-2 py-4 text-base ${task.completed ? 'line-through' : ''}`}
           style={{ color: task.completed ? 'rgb(var(--color-text-muted))' : 'rgb(var(--color-text-primary))' }}>
         <div className="flex items-center gap-2">
           <span className="truncate" title={task.name}>{task.name}</span>
@@ -84,7 +86,7 @@ export const TeamTaskRowLite = React.memo(({ task, project, onToggleComplete, on
           )}
         </div>
       </td>
-      <td className="px-1 py-4 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+      <td className="px-1 py-4 whitespace-nowrap">
         <TaskHealthCell
           name={task.name}
           health={task.health}
@@ -112,7 +114,7 @@ export const TeamTaskRowLite = React.memo(({ task, project, onToggleComplete, on
       <td className="text-center px-1 py-4 whitespace-nowrap text-base font-medium" style={{ color: 'rgb(var(--color-text-primary))' }}>
         {formatDuration(task.estimatedTime)}
       </td>
-      <td onClick={(e) => e.stopPropagation()} className="px-2 py-4 whitespace-nowrap">
+      <td className="px-2 py-4 whitespace-nowrap">
         <div className="flex items-center justify-center gap-1">
           <Link
             to="/entreprise"

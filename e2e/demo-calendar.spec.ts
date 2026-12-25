@@ -184,9 +184,6 @@ test.describe('C-27 — le calendrier COSMO, surface par surface (démo)', () =>
 
     const taskDialog = page.getByRole('dialog', { name: /modifier la tâche/i });
     await expect(taskDialog).toBeVisible({ timeout: 10_000 });
-    // ⚠️ « Dépendances » est un ONGLET de la modale depuis b2d79318 (avant :
-    // une section repliée). Sans ce clic, le bouton d'ajout n'est pas rendu.
-    await taskDialog.getByRole('tab', { name: /^dépendances/i }).click();
     await taskDialog.getByRole('button', { name: /ajouter une tâche bloquante/i }).click();
 
     const picker = page.getByRole('dialog', { name: /ajouter une dépendance/i });
@@ -277,7 +274,6 @@ test.describe('C-27 — le calendrier COSMO, surface par surface (démo)', () =>
     await page.getByRole('menuitem', { name: /^modifier$/i }).click();
     const taskDialog = page.getByRole('dialog', { name: /modifier la tâche/i });
     await expect(taskDialog).toBeVisible({ timeout: 10_000 });
-    await taskDialog.getByRole('tab', { name: /^dépendances/i }).click();
     await taskDialog.getByRole('button', { name: /ajouter une tâche bloquante/i }).click();
     const picker = page.getByRole('dialog', { name: /ajouter une dépendance/i });
     await expect(picker).toBeVisible({ timeout: 10_000 });

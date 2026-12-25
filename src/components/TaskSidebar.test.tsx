@@ -175,7 +175,7 @@ describe('TaskSidebar · menu d\'une carte', () => {
     openMenu('Alpha rapport');
     fireEvent.click(await screen.findByRole('button', { name: 'Modifier la tâche' }));
     expect(await findFiche('Modifier la tâche')).toBeTruthy();
-    expect((screen.getByLabelText(/Nom de la tâche/) as HTMLInputElement).value).toBe('Alpha rapport');
+    expect((await screen.findByLabelText(/Nom de la tâche/) as HTMLInputElement).value).toBe('Alpha rapport');
   });
 
   it('« Dupliquer la tâche » crée « … (copie) » non terminée', async () => {

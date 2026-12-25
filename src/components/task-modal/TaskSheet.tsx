@@ -1,8 +1,9 @@
-// Création d'une tâche perso sur grand écran, au style de la fiche d'équipe :
+// Une tâche perso sur grand écran, à créer ou à modifier, au style de la fiche d'équipe :
 // à gauche ce qu'on écrit, à droite ce qui règle, le rare dans « Plus de détails ».
-// La modification garde ses onglets (`TaskModalDesktopBody`).
+// Les champs sont un brouillon ; sur une tâche qui existe, étapes, statut, santé et
+// dépendances s'écrivent tout de suite.
 import { useState } from 'react';
-import { AlertCircle, Bookmark, ChevronRight, Loader2, X } from 'lucide-react';
+import { AlertCircle, Bookmark, ChevronRight, Loader2, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DateCalendarPanel } from '@/components/ui/date-picker';
 import TaskProperty, { TaskChoices } from '@/components/organization/TaskProperty';
@@ -16,6 +17,9 @@ import { DraftBlockedBy, DraftLists, DraftSubtasks } from './CreateTaskDraftFiel
 import CreateTaskShareField from './CreateTaskShareField';
 import CreateTaskStateRows from './CreateTaskStateRows';
 import { DurationField } from './DesktopDetailsFields';
+import TaskDependenciesSection from './TaskDependenciesSection';
+import { LiveStateRows, LiveSubtasks } from './TaskSheetLiveFields';
+import TaskVisibilityField from './TaskVisibilityField';
 import type { DesktopBodyProps } from './TaskModalDesktopBody';
 
 const PRIORITIES = [1, 2, 3, 4, 5] as const;
@@ -24,14 +28,14 @@ const RECURRENCE_KEYS = {
   none: 'fields.recurrenceNone', daily: 'fields.recurrenceDaily', weekly: 'fields.recurrenceWeekly', monthly: 'fields.recurrenceMonthly',
 } as const;
 
-type CreateTaskSheetProps = DesktopBodyProps & {
+type TaskSheetProps = DesktopBodyProps & {
   /** La ligne dépliée, tenue par la fenêtre : Échap la referme avant tout. */
   openRow: string | null;
   setOpenRow: (v: string | null) => void;
 };
 
 /** Échéance, priorité, catégorie, durée, répétition, favori. */
-function CreateTaskProperties(p: CreateTaskSheetProps) {
+function TaskSheetProperties(p: TaskSheetProps) {
   const { t } = useT('taskModal');
   const { formData, handleInputChange, openRow, setOpenRow } = p;
   const row = (id: string) => ({ open: openRow === id, onToggle: () => setOpenRow(openRow === id ? null : id) });
@@ -104,9 +108,11 @@ function CreateTaskProperties(p: CreateTaskSheetProps) {
 }
 
 /** Statut, listes, dépendances et partage : repliés tant qu'on n'en a pas besoin. */
-function CreateTaskMore(p: CreateTaskSheetProps) {
+function TaskSheetMore(p: TaskSheetProps) {
   const { t } = useT('taskModal');
-  const [open, setOpen] = useState(false);
+  // Ouvert sur une tâche qui existe : ce qu'elle contient se voit d'emblée.
+  const [open, setOpen] = useState(!p.isCreating);
+  const task = p.isCreating ? undefined : p.task;
   const lists = p.lists.filter((l) => l.type !== 'smart');
   return (
     <div>
@@ -122,22 +128,27 @@ function CreateTaskMore(p: CreateTaskSheetProps) {
       </button>
       {open && (
         <div className="space-y-5 pt-2">
-          <DraftSubtasks value={p.formData.subtasks ?? []} onChange={(subtasks) => { p.setFormData((prev) => ({ ...prev, subtasks })); p.setHasChanges(true); }} />
-          <CreateTaskStateRows
+          {task ? <LiveSubtasks task={task} /> : (
+            <DraftSubtasks value={p.formData.subtasks ?? []} onChange={(subtasks) => { p.setFormData((prev) => ({ ...prev, subtasks })); p.setHasChanges(true); }} />
+          )}
+          {task ? <LiveStateRows task={task} openRow={p.openRow} setOpenRow={p.setOpenRow} /> : <CreateTaskStateRows
             status={p.formData.status ?? 'todo'}
             health={p.formData.health ?? null}
             onStatus={(status) => { p.setFormData((prev) => ({ ...prev, status })); p.setHasChanges(true); }}
             onHealth={(health) => { p.setFormData((prev) => ({ ...prev, health })); p.setHasChanges(true); }}
             openRow={p.openRow}
             setOpenRow={p.setOpenRow}
-          />
+          />}
           <DraftLists
             lists={lists}
             value={p.selectedListIds}
             onChange={(ids) => { p.setSelectedListIds(ids); p.setHasChanges(true); }}
             createListMutation={p.createListMutation}
           />
-          <DraftBlockedBy value={p.formData.blockedByIds ?? []} onChange={(blockedByIds) => { p.setFormData((prev) => ({ ...prev, blockedByIds })); p.setHasChanges(true); }} />
+          {task ? <TaskDependenciesSection taskId={task.id} lines /> : (
+            <DraftBlockedBy value={p.formData.blockedByIds ?? []} onChange={(blockedByIds) => { p.setFormData((prev) => ({ ...prev, blockedByIds })); p.setHasChanges(true); }} />
+          )}
+          {task && <TaskVisibilityField taskId={task.id} />}
           <CreateTaskShareField {...p} />
         </div>
       )}
@@ -145,11 +156,13 @@ function CreateTaskMore(p: CreateTaskSheetProps) {
   );
 }
 
-const CreateTaskSheet = (p: CreateTaskSheetProps) => {
+const TaskSheet = (p: TaskSheetProps) => {
   const { t } = useT('taskModal');
   const { t: tCommon } = useT('common');
   const { formData, handleInputChange, errors } = p;
+  const unchanged = !p.isCreating && !p.hasChanges;
   const submit = () => {
+    if (unchanged) return;
     const missing = p.missingStep1Fields();
     if (missing.length > 0) {
       p.validateForm();
@@ -162,7 +175,7 @@ const CreateTaskSheet = (p: CreateTaskSheetProps) => {
   return (
     <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-2xl bg-[rgb(var(--color-surface))] shadow-2xl">
       <div className="flex shrink-0 items-center gap-2 pl-6 pr-3 pt-3">
-        <h2 className="min-w-0 flex-1 truncate text-label text-[rgb(var(--color-text-muted))]">{t('form.headingCreate')}</h2>
+        <h2 className="min-w-0 flex-1 truncate text-label text-[rgb(var(--color-text-muted))]">{t(p.isCreating ? 'form.headingCreate' : 'form.headingEdit')}</h2>
         <button type="button" onClick={p.handleClose} aria-label={t('desktop.closeForm')} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[rgb(var(--color-text-muted))] hover:bg-[rgb(var(--color-hover))]">
           <X size={20} aria-hidden="true" />
         </button>
@@ -182,7 +195,7 @@ const CreateTaskSheet = (p: CreateTaskSheetProps) => {
               value={formData.name}
               onChange={(v) => { handleInputChange('name', v); p.dClear('name'); }}
               placeholder={t('desktop.namePlaceholder')}
-              autoFocus
+              autoFocus={p.isCreating}
               onSubmit={submit}
               invalid={!!errors.name}
             />
@@ -195,15 +208,21 @@ const CreateTaskSheet = (p: CreateTaskSheetProps) => {
             onChange={(v) => handleInputChange('description', v)}
             placeholder={t('fields.descriptionPlaceholder')}
           />
-          <CreateTaskMore {...p} />
+          <TaskSheetMore {...p} />
         </div>
         <div className={SHEET_SIDE}>
-          <CreateTaskProperties {...p} />
+          <TaskSheetProperties {...p} />
         </div>
         <button type="submit" className="sr-only" tabIndex={-1} aria-hidden="true" />
       </form>
 
-      <div className="flex shrink-0 justify-end gap-2 border-t border-[rgb(var(--color-border))] px-6 py-3">
+      <div className="flex shrink-0 items-center gap-2 border-t border-[rgb(var(--color-border))] px-6 py-3">
+        {!p.isCreating && (
+          <Button type="button" variant="ghost" size="lg" onClick={p.handleDelete} disabled={p.isLoading} className="-ml-3 min-h-11 text-red-600 hover:bg-red-500/10 hover:text-red-600 dark:text-red-400">
+            <Trash2 size={16} data-icon="inline-start" aria-hidden="true" /> {tCommon('actions.delete')}
+          </Button>
+        )}
+        <span className="flex-1 text-right text-label text-[rgb(var(--color-text-muted))]">{!p.isCreating && p.hasChanges ? t('desktop.unsaved') : ''}</span>
         <Button type="button" variant="ghost" size="lg" onClick={p.handleClose} disabled={p.isLoading} className="min-h-11">
           {tCommon('actions.cancel')}
         </Button>
@@ -211,15 +230,17 @@ const CreateTaskSheet = (p: CreateTaskSheetProps) => {
           type="button"
           size="lg"
           onClick={submit}
-          disabled={p.isLoading}
-          className={`min-h-11 !border-0 bg-[rgb(var(--color-accent-solid))] !text-[rgb(var(--color-accent-solid-foreground))] hover:bg-[rgb(var(--color-accent-solid-hover))] ${p.isFormValid() ? '' : '!opacity-40'}`}
+          disabled={p.isLoading || unchanged}
+          className={`min-h-11 !border-0 bg-[rgb(var(--color-accent-solid))] !text-[rgb(var(--color-accent-solid-foreground))] hover:bg-[rgb(var(--color-accent-solid-hover))] ${p.isFormValid() && !unchanged ? '' : '!opacity-40'}`}
         >
           {p.isLoading && <Loader2 size={16} className="animate-spin" data-icon="inline-start" />}
-          {p.isLoading ? t('common.creating') : t('mobile.createTask')}
+          {p.isCreating
+            ? t(p.isLoading ? 'common.creating' : 'mobile.createTask')
+            : t(p.isLoading ? 'common.savingDots' : 'common.save')}
         </Button>
       </div>
     </div>
   );
 };
 
-export default CreateTaskSheet;
+export default TaskSheet;
