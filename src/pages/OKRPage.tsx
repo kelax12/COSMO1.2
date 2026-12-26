@@ -25,7 +25,6 @@ import { DeleteObjectiveConfirm, OKRModalSheet } from './okr/lazy-dialogs';
 import OKRFilterBar from './okr/OKRFilterBar';
 import { okrView, useOKRFilters } from './okr/useOKRFilters';
 import OKREmptyState from './okr/OKREmptyState';
-import { useArchiveOkr } from './okr/useArchiveOkr';
 import KeyResultModals from './okr/KeyResultModals';
 import { useT } from '@/i18n/useT';
 import { useDeadlineReview } from './okr/useDeadlineReview';
@@ -54,7 +53,6 @@ const OKRPage: React.FC = () => {
   const createOkrMutation = useCreateOkr();
   useImportOkrEnAttente();
   const updateOkrMutation = useUpdateOkr();
-  const archiveOkr = useArchiveOkr();
   const deleteOkrMutation = useDeleteOkr();
   // « Annuler » d'une suppression : rend l'objectif ET son journal (C-01).
   const restoreOkrMutation = useRestoreOkrWithJournal();
@@ -307,7 +305,6 @@ const OKRPage: React.FC = () => {
             completedRef={finishedButtonRef}
             onEdit={handleEditObjective}
             onDelete={setDeletingObjective}
-            onArchive={archiveOkr}
             onKrValue={updateKeyResult}
             onAddToAgenda={addKrAs(setShowAddEventModal)}
             onAddToTodo={addKrAs(setShowAddTaskModal)}
@@ -329,7 +326,6 @@ const OKRPage: React.FC = () => {
             first={index === 0}
             onEdit={handleEditObjective}
             onDelete={setDeletingObjective}
-            onArchive={archiveOkr}
             onKrTask={addKrAs(setShowAddTaskModal)}
             onKrEvent={addKrAs(setShowAddEventModal)}
             onKrValue={updateKeyResult}

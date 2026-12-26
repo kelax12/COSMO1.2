@@ -20,7 +20,6 @@ interface Props {
   first: boolean;
   onEdit: (id: string) => void;
   onDelete: (id: string) => void;
-  onArchive: (id: string, archived: boolean) => void;
   onKrTask: (kr: KeyResult, objective: Objective) => void;
   onKrEvent: (kr: KeyResult, objective: Objective) => void;
   onKrValue: UpdateKr;
@@ -70,7 +69,7 @@ const KeyResultRow: React.FC<{
 
 /** Un objectif sur téléphone : son avancement en grand, ses résultats clés au dépli. */
 const MobileObjectiveCard: React.FC<Props> = ({
-  objective, category, resolveColor, first, onEdit, onDelete, onArchive, onKrTask, onKrEvent, onKrValue,
+  objective, category, resolveColor, first, onEdit, onDelete, onKrTask, onKrEvent, onKrValue,
 }) => {
   const { t } = useT('okr');
   const [expanded, setExpanded] = useState(first);
@@ -144,7 +143,7 @@ const MobileObjectiveCard: React.FC<Props> = ({
             ))}
           </ul>
           <div className="flex justify-end pb-3 pt-1 empty:hidden">
-            <ArchiveButton objective={objective} onArchive={onArchive} className="min-h-touch" />
+            <ArchiveButton objective={objective} className="min-h-touch" />
           </div>
           <div className="flex min-h-touch items-center gap-2 border-t border-[rgb(var(--color-border-muted))] text-label text-[rgb(var(--color-text-muted))]">
             {totalMinutes > 0 && (

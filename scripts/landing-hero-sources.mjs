@@ -38,15 +38,12 @@ export const HERO_SOURCES = [
   'src/pages/landing/hero-tuiles.ts',
   'src/pages/landing/HeroTileRow.tsx',
   'src/pages/landing/entreprise/ent-tuiles.ts',
-  'src/locales/fr/landing.json',
-  'src/locales/en/landing.json',
   // Parcours entreprise (copie peinte par `/entreprise-presentation/`).
   'src/pages/landing/entreprise/EnterpriseTrack.tsx',
   'src/pages/landing/entreprise/EnterpriseHero.tsx',
   'src/pages/landing/entreprise/HeroStack.tsx',
   'src/pages/landing/entreprise/free-offer.ts',
-  'src/locales/fr/landingEnterprise.json',
-  'src/locales/en/landingEnterprise.json',
+  ...['landing', 'landingEnterprise'].flatMap((ns) => ['fr', 'en'].map((l) => `src/locales/${l}/${ns}.json`)),
 ];
 
 export const SOURCES_MANIFEST = 'prerender/landing-hero/sources.json';
