@@ -115,7 +115,7 @@ function TaskSheetMore(p: TaskSheetProps) {
   const task = p.isCreating ? undefined : p.task;
   const lists = p.lists.filter((l) => l.type !== 'smart');
   return (
-    <div>
+    <div className="border-t border-[rgb(var(--color-border))] pt-3">
       <button
         type="button"
         data-guide-id="perso-task-form-more"

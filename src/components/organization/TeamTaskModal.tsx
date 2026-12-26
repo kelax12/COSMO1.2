@@ -34,7 +34,7 @@ function MoreDetailsDisclosure({ summary, children }: { summary: string; childre
   // Monté au premier dépliage, puis gardé : un brouillon ne se perd pas en repliant.
   const [mounted, setMounted] = useState(false);
   return (
-    <div data-guide-id="task-detail-dependencies">
+    <div data-guide-id="task-detail-dependencies" className="border-t border-[rgb(var(--color-border))] pt-3">
       <button
         type="button"
         aria-expanded={open}
@@ -335,7 +335,7 @@ const TeamTaskModal = (props: TeamTaskModalProps) => {
               {!isWide && project}
             </div>
 
-            <div className="mt-3 px-4 md:col-start-2 md:row-span-2 md:row-start-1 md:mt-2 md:border-l md:border-t md:border-[rgb(var(--color-border))] md:bg-[rgb(var(--color-background))] md:px-5 md:rounded-tl-2xl">
+            <div className="mt-3 px-4 md:col-start-2 md:row-span-2 md:row-start-1 md:my-2 md:border-y md:border-l md:border-[rgb(var(--color-border))] md:bg-[rgb(var(--color-background))] md:px-5 md:rounded-l-2xl">
               <div className="md:sticky md:top-0 md:space-y-4 md:py-4">
                 <TeamTaskProperties
                   orgId={orgId}

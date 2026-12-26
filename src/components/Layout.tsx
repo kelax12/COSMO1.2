@@ -72,6 +72,7 @@ import NavItemLink from './layout/NavItemLink';
 import AccountMenu from './layout/AccountMenu';
 import { AccountOverlays } from './layout/AccountOverlays';
 import { useBracketShortcut } from './layout/use-bracket-shortcut';
+import { useIsDemo } from '@/lib/app-mode.store';
 import SidebarSlot from './layout/SidebarSlot';
 import { sidebarKind } from './layout/sidebar-kind';
 // Titres d'onglet par route (#15) — « Tâches – Cosmo » plutôt qu'un titre
@@ -146,8 +147,12 @@ const Layout: React.FC = () => {
   // est devenu un œil qui affiche ou masque les libellés sous les icônes.
   // Œil fermé = la barre réduite d'avant, au pixel près.
   const isCollapsed = true;
+  // En démo, les titres des pages s'affichent d'emblée. Clé à part : le choix
+  // fait en démo ne déborde pas sur le compte réel, ni l'inverse.
+  const isDemo = useIsDemo();
+  const labelsKey = isDemo ? 'cosmo_demo_sidebar_labels' : 'sidebar-labels';
   const [showLabels, setShowLabels] = useState(
-    () => readJson<boolean>('sidebar-labels') ?? false,
+    () => readJson<boolean>(labelsKey) ?? isDemo,
   );
   // « + » de la nav : inviter un ami / rejoindre une entreprise avec un code.
   // Monte dans `globalOverlays`, donc partage par les rendus mobile ET desktop.
@@ -176,8 +181,8 @@ const Layout: React.FC = () => {
   useEffect(() => {
     // Même raison qu'à la lecture : une exception dans un effet remonte elle
     // aussi à la frontière d'erreur, pas dans un `catch` d'appelant.
-    safeSetItem('sidebar-labels', JSON.stringify(showLabels));
-  }, [showLabels]);
+    safeSetItem(labelsKey, JSON.stringify(showLabels));
+  }, [labelsKey, showLabels]);
 
   // Mémorise la page courante : à la prochaine ouverture, l'app rouvre ici
   // (RootRoute lit cette valeur) au lieu de toujours retomber sur le dashboard.
