@@ -354,6 +354,7 @@
     "namePlaceholderShort": "List name…"
   },
   "colorModal": {
+    "rename": "Rename",
     "reorder": "Change order",
     "moveUp": "Move {{name}} up",
     "moveDown": "Move {{name}} down",
@@ -370,7 +371,7 @@
     "moveCategory": "Move {{name}}",
     "deleteCategory": "Delete {{name}}",
     "moreActions": "More actions for {{name}}",
-    "createSubcategory": "Create a subcategory",
+    "createSubcategory": "Add a subcategory",
     "maxDepthReached": "Maximum depth reached",
     "addRoot": "Add a category",
     "moveTitle": "Move category",

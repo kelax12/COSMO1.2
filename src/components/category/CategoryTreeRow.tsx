@@ -1,5 +1,5 @@
-import React from 'react';
-import { ChevronRight, ChevronDown, ChevronUp, Plus, FolderInput, Trash2, MoreHorizontal, ArrowUpDown } from 'lucide-react';
+import React, { useRef } from 'react';
+import { ChevronRight, ChevronDown, ChevronUp, Plus, FolderInput, Trash2, MoreHorizontal, ArrowUpDown, Pencil } from 'lucide-react';
 import { useT } from '@/i18n/useT';
 import {
   DropdownMenu,
@@ -36,20 +36,17 @@ interface CategoryTreeRowProps {
   onStartReorder?: () => void;
   /** Fourni = flèches monter/descendre à droite du menu (mode réordonnancement). */
   reorder?: { canUp: boolean; canDown: boolean; onUp: () => void; onDown: () => void };
-  /**
-   * Mode cascade (souris) : les enfants vivent dans un panneau à droite, pas
-   * sous la ligne. Pas de bouton replier/déplier, un chevron → indique
-   * seulement qu'un panneau existe.
-   */
-  cascade?: boolean;
 }
 
 const CategoryTreeRow: React.FC<CategoryTreeRowProps> = ({
   id, name, color, depth, hasChildren, isExpanded,
   onToggle, onNameChange, onColorChange, onAddChild, onMove, onDelete, atMaxDepth,
-  onStartReorder, reorder, cascade = false,
+  onStartReorder, reorder,
 }) => {
   const { t } = useT('tasks');
+  const nameRef = useRef<HTMLInputElement>(null);
+  // « Renommer » : le menu rend le focus à son bouton en se fermant, on le donne au nom.
+  const renaming = useRef(false);
 
   return (
     <div
@@ -59,62 +56,68 @@ const CategoryTreeRow: React.FC<CategoryTreeRowProps> = ({
       // Repris par les tests, et utile pour retrouver une ligne précise dans
       // l'arbre sans dépendre du texte affiché (qui change avec la locale).
       data-category-id={id}
-      className="flex items-center gap-2 min-h-11"
-      style={{ paddingInlineStart: cascade ? 0 : `${(depth - 1) * 16}px` }}
+      className="group flex min-h-11 items-center gap-1 rounded-lg px-2 transition-colors hover:bg-[rgb(var(--color-hover))] focus-within:bg-[rgb(var(--color-hover))]"
+      style={{ paddingInlineStart: `${8 + (depth - 1) * 24}px` }}
     >
-      {cascade ? (
-        <span className="w-6 shrink-0 flex justify-center text-[rgb(var(--color-text-muted))]" aria-hidden="true">
-          {hasChildren && <ChevronRight size={14} />}
-        </span>
-      ) : hasChildren ? (
-        <button
-          type="button"
-          onClick={onToggle}
-          aria-label={isExpanded ? t('colorModal.collapse') : t('colorModal.expand')}
-          className="p-1 shrink-0 text-blue-600 dark:text-blue-400"
-        >
-          {isExpanded ? <ChevronDown size={14} aria-hidden="true" /> : <ChevronRight size={14} aria-hidden="true" />}
-        </button>
-      ) : (
-        <span className="w-6 shrink-0" aria-hidden="true" />
-      )}
-
-      <div className="relative group bg-[rgb(var(--color-surface))] rounded-[10px] shrink-0">
-        <div
-          className="h-7 w-7 rounded-[10px] shrink-0 cursor-pointer shadow-sm hover:brightness-110 transition-all"
-          style={{ backgroundColor: color }}
-        />
+      {/* La pastille est le sélecteur de couleur. */}
+      <div className="relative flex h-11 w-7 shrink-0 items-center justify-center">
+        <span className="size-3 rounded-full transition-transform group-hover:scale-125" style={{ backgroundColor: color }} aria-hidden="true" />
         <input
           type="color"
           value={color}
           onChange={(e) => onColorChange(e.target.value)}
           aria-label={t('colorModal.colorFor', { name })}
-          className="absolute inset-0 opacity-0 cursor-pointer w-full h-full rounded-[10px] bg-transparent"
+          className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
         />
       </div>
 
       <input
+        ref={nameRef}
         type="text"
         value={name}
         onChange={(e) => onNameChange(e.target.value)}
         aria-label={t('colorModal.nameFor', { name })}
         placeholder={t('colorModal.namePlaceholder')}
-        className="flex-1 min-w-0 min-h-11 bg-[rgb(var(--color-background))] border border-[rgb(var(--color-border))] rounded-xl px-3 py-2 text-[rgb(var(--color-text-primary))] placeholder:text-[rgb(var(--color-text-muted))] focus:outline-none focus:border-[rgb(var(--color-accent-solid))] dark:focus:border-slate-500 transition-all"
+        className="no-input-chrome min-h-11 min-w-0 flex-1 bg-transparent px-1 text-sm text-[rgb(var(--color-text-primary))] placeholder:text-[rgb(var(--color-text-muted))] focus:outline-none"
       />
+
+      {hasChildren && (
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-label={isExpanded ? t('colorModal.collapse') : t('colorModal.expand')}
+          className="flex min-h-11 min-w-9 shrink-0 items-center justify-center text-[rgb(var(--color-text-muted))] transition-colors hover:text-[rgb(var(--color-text-primary))]"
+        >
+          {isExpanded ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
+        </button>
+      )}
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <button
             type="button"
             aria-label={t('colorModal.moreActions', { name })}
-            className="min-w-11 min-h-11 flex items-center justify-center shrink-0 text-[rgb(var(--color-text-muted))] hover:text-[rgb(var(--color-text-primary))] transition-colors"
+            className="min-w-11 min-h-11 flex items-center justify-center shrink-0 text-[rgb(var(--color-text-muted))] hover:text-[rgb(var(--color-text-primary))] transition [@media(hover:hover)]:opacity-0 group-hover:!opacity-100 group-focus-within:!opacity-100 data-[state=open]:!opacity-100"
           >
             <MoreHorizontal size={16} aria-hidden="true" />
           </button>
         </DropdownMenuTrigger>
         {/* z-[10000] : le menu doit passer AU-DESSUS de la modale (z-[80]),
             comme dans AssigneesPicker. */}
-        <DropdownMenuContent align="end" className="z-[10000]">
+        <DropdownMenuContent
+          align="end"
+          className="z-[10000]"
+          onCloseAutoFocus={(e) => {
+            if (!renaming.current) return;
+            renaming.current = false;
+            e.preventDefault();
+            nameRef.current?.focus();
+            nameRef.current?.select();
+          }}
+        >
+          <DropdownMenuItem onClick={() => { renaming.current = true; }}>
+            <Pencil size={14} aria-hidden="true" /> {t('colorModal.rename')}
+          </DropdownMenuItem>
           <DropdownMenuItem
             onClick={onAddChild}
             disabled={atMaxDepth}
