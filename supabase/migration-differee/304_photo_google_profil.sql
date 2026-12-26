@@ -15,7 +15,9 @@
 --     Retirer sa photo laisse `picture` dans la metadata : elle ne revient pas.
 --
 -- Le rattrapage ne touche que les comptes dont la photo Google est périmée, ou
--- absente alors que Google a été relié après l'inscription.
+-- absente alors que Google a été relié après l'inscription. Une photo retirée puis
+-- remise dans la metadata par une reconnexion Google ne s'en distingue pas : le
+-- compte reconnecté depuis la liaison est donc laissé tel quel.
 -- ORDRE : indépendante du front. Idempotente.
 
 BEGIN;
@@ -78,6 +80,7 @@ UPDATE public.profiles p
         OR (p.avatar_url IS NULL
             AND EXISTS (SELECT 1 FROM auth.identities i
                          WHERE i.user_id = u.id AND i.provider = 'google'
-                           AND i.created_at > u.created_at + interval '1 minute')));
+                           AND i.created_at > u.created_at + interval '1 minute'
+                           AND i.last_sign_in_at <= i.created_at + interval '1 minute')));
 
 COMMIT;

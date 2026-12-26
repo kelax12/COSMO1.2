@@ -4,7 +4,8 @@
 -- embarquée (sans son BEGIN/COMMIT), jamais jouée en production.
 --   → « PREUVE-ANNULEE 0 ECHEC | ok 01 … »
 -- Passe témoin : retirer l'`EXECUTE $mig$`, les cas 01, 02 et 06 échouent.
--- A relié à Google après coup · B photo importée · C photo retirée · D rattrapage.
+-- A relié à Google après coup · B photo importée · C photo retirée · D rattrapage ·
+-- E relié, photo retirée, reconnecté à Google avant la migration.
 
 DO $proof$
 DECLARE
@@ -14,15 +15,19 @@ DECLARE
   B   constant uuid := '00000000-0000-0000-0000-0000000b0304';
   C   constant uuid := '00000000-0000-0000-0000-0000000c0304';
   D   constant uuid := '00000000-0000-0000-0000-0000000d0304';
+  E   constant uuid := '00000000-0000-0000-0000-0000000e0304';
   v   text;
 BEGIN
   -- D : relié à Google AVANT la migration, profil resté vide
   INSERT INTO auth.users (id, email, created_at, raw_user_meta_data)
-  VALUES (D, 'd304@p304.invalid', now() - interval '2 days', '{}'::jsonb);
+  VALUES (D, 'd304@p304.invalid', now() - interval '2 days', '{}'::jsonb),
+         (E, 'e304@p304.invalid', now() - interval '2 days', '{}'::jsonb);
   UPDATE auth.users SET raw_user_meta_data = '{"avatar_url":"https://lh3.googleusercontent.com/a/d1","picture":"https://lh3.googleusercontent.com/a/d1"}'::jsonb WHERE id = D;
-  INSERT INTO auth.identities (user_id, provider, provider_id, identity_data, created_at)
-  VALUES (D, 'google', 'd304', '{"sub":"d304"}'::jsonb, now());
-  UPDATE public.profiles SET avatar_url = NULL WHERE id = D;
+  INSERT INTO auth.identities (user_id, provider, provider_id, identity_data, created_at, last_sign_in_at)
+  VALUES (D, 'google', 'd304', '{"sub":"d304"}'::jsonb, now(), now()),
+         (E, 'google', 'e304', '{"sub":"e304"}'::jsonb, now() - interval '1 day', now());
+  UPDATE auth.users SET raw_user_meta_data = '{"avatar_url":"https://lh3.googleusercontent.com/a/e1","picture":"https://lh3.googleusercontent.com/a/e1"}'::jsonb WHERE id = E;
+  UPDATE public.profiles SET avatar_url = NULL WHERE id IN (D, E);
 
   EXECUTE $mig$
 CREATE OR REPLACE FUNCTION public.sync_google_photo(p_id uuid, p_old jsonb, p_new jsonb)
@@ -79,7 +84,8 @@ UPDATE public.profiles p
         OR (p.avatar_url IS NULL
             AND EXISTS (SELECT 1 FROM auth.identities i
                          WHERE i.user_id = u.id AND i.provider = 'google'
-                           AND i.created_at > u.created_at + interval '1 minute')));
+                           AND i.created_at > u.created_at + interval '1 minute'
+                           AND i.last_sign_in_at <= i.created_at + interval '1 minute')));
 $mig$;
 
   INSERT INTO auth.users (id, email, raw_user_meta_data) VALUES
@@ -130,6 +136,11 @@ $mig$;
      AND NOT has_function_privilege('anon', 'public.sync_google_photo(uuid,jsonb,jsonb)', 'EXECUTE') THEN
     res := res || 'ok 07 droits'::text;
   ELSE ko := ko+1; res := res || 'ECHEC 07'::text; END IF;
+
+  -- 08 · photo retirée puis reconnexion Google, avant la migration : pas republiée
+  SELECT avatar_url INTO v FROM public.profiles WHERE id = E;
+  IF FOUND AND v IS NULL THEN res := res || 'ok 08 retrait respecte'::text;
+  ELSE ko := ko+1; res := res || format('ECHEC 08 %s', v); END IF;
 
   RAISE EXCEPTION 'PREUVE-ANNULEE % ECHEC | %', ko, array_to_string(res, ' | ');
 END;
