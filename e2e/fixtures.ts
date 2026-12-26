@@ -330,11 +330,18 @@ export async function navTo(page: Page, name: RegExp, urlPattern: RegExp): Promi
   // Premier lien de ce nom qui soit réellement ATTEIGNABLE, pas seulement le
   // premier du DOM : un lien injoignable peut précéder un lien valable (la
   // barre d'onglets du bas vient après le reste de la page).
+  // La barre d'onglets vient d'être montée après un changement de largeur : un lien
+  // présent mais pas encore touchable se RELIT (10 s), un lien absent n'attend que 1,5 s.
   const candidats = page.getByRole('link', { name }).filter({ visible: true });
   let visibleLink: Locator | null = null;
-  const nbCandidats = await candidats.count().catch(() => 0);
-  for (let i = 0; i < nbCandidats; i++) {
-    if (await isReachable(candidats.nth(i))) { visibleLink = candidats.nth(i); break; }
+  const debut = Date.now();
+  while (!visibleLink) {
+    const nbCandidats = await candidats.count().catch(() => 0);
+    for (let i = 0; i < nbCandidats; i++) {
+      if (await isReachable(candidats.nth(i))) { visibleLink = candidats.nth(i); break; }
+    }
+    if (visibleLink || Date.now() - debut > (nbCandidats > 0 ? 10_000 : 1_500)) break;
+    await page.waitForTimeout(200);
   }
   if (visibleLink) {
     try {

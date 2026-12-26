@@ -89,7 +89,7 @@ const HabitRow: React.FC<{ habit: Habit; days: Day[] }> = ({ habit, days }) => {
           <HabitActionsMenu habit={habit} withEditDelete onEdit={() => setEditOpen(true)} onDelete={handleDelete} />
         </span>
       </div>
-      <div className="grid grid-cols-7 gap-1.5">
+      <div className="grid grid-cols-7 gap-1">
         {days.map((day, index) => (
           <DayCell
             key={day.key}
@@ -123,7 +123,7 @@ const MobileHabitBoard: React.FC<{ habits: Habit[] }> = ({ habits }) => {
           {t(planned.length > 0 && done === planned.length ? 'board.allDone' : 'board.ofToday', { total: planned.length })}
         </span>
       </p>
-      <div aria-hidden="true" className="mb-2 grid grid-cols-7 gap-1.5 text-center text-label font-medium text-[rgb(var(--color-text-muted))]">
+      <div aria-hidden="true" className="mb-2 grid grid-cols-7 gap-1 text-center text-label font-medium text-[rgb(var(--color-text-muted))]">
         {days.map((day, index) => (index === days.length - 1
           ? <span key={day.key} className="font-bold text-[rgb(var(--color-text-primary))]">{t('board.today')}</span>
           : <span key={day.key}>{day.short}</span>))}

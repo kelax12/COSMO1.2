@@ -121,16 +121,18 @@ const MobileDayStripBase: React.FC<MobileDayStripProps> = ({ selectedDate, onSel
               key={format(day, 'yyyy-MM-dd')}
               ref={selected ? selectedRef : undefined}
               type="button"
-              aria-label={formatDate(day, { weekday: 'long', day: 'numeric', month: 'long' })}
               aria-pressed={selected}
               aria-current={isToday(day) ? 'date' : undefined}
               onClick={() => onSelectDate(day)}
-              className="flex min-w-12 shrink-0 flex-col items-center gap-1 pb-2 pt-1"
+              className="relative flex min-w-12 shrink-0 flex-col items-center gap-1 pb-2 pt-1"
             >
-              <span className={`text-caption font-medium ${selected ? 'text-[rgb(var(--color-accent))]' : 'text-[rgb(var(--color-text-muted))]'}`}>
+              {/* La date complète se lit, l'abrégé se voit (WCAG 2.5.3). */}
+              <span className="sr-only">{formatDate(day, { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+              <span aria-hidden="true" className={`text-caption font-medium ${selected ? 'text-[rgb(var(--color-accent))]' : 'text-[rgb(var(--color-text-muted))]'}`}>
                 {format(day, 'EEE', { locale: getDateLocale() })}
               </span>
               <span
+                aria-hidden="true"
                 className={`flex size-9 items-center justify-center rounded-full text-body font-semibold tabular-nums ${
                   selected
                     ? 'bg-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-accent-solid-foreground))]'

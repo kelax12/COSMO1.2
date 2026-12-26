@@ -67,7 +67,7 @@ function Segmented<T extends string>({
             className={cn(
               // 38 px dessinés, 44 px de cible : un segment reste une cible tactile.
               TAP_AREA_44_Y,
-              'relative h-[38px] flex-1 rounded-[9px] px-3 text-label font-medium',
+              'relative h-[38px] min-w-11 flex-1 rounded-[9px] px-3 text-label font-medium',
               'transition-colors focus-visible:outline-none focus-visible:ring-2',
               'focus-visible:ring-[rgb(var(--color-accent))]/50',
               active
