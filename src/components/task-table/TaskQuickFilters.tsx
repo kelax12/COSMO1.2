@@ -25,10 +25,8 @@ interface Props {
   trailing?: React.ReactNode;
 }
 
-/** Chip Spotify (docs/MOBILE.md § Chips de filtre) : pilule pleine,
- *  cernée de 2 px au repos (choix d'Axel). Remplace l'ancien style « pilule
- *  bordée » hérité du `Button variant="outline"`. */
-const CHIP = '!rounded-full !border-transparent !bg-[rgb(var(--color-chip-bg))] !text-[rgb(var(--color-text-secondary))] hover:!bg-[rgb(var(--color-hover))]';
+/** Pilule blanche au repos, même bordure que les boutons de liste (`TaskListsBar`). */
+const CHIP = '!rounded-full !border-[rgb(var(--color-border))] !bg-[rgb(var(--color-surface))] !text-[rgb(var(--color-text-secondary))] hover:!bg-[rgb(var(--color-hover))]';
 /** Classe des pastilles actives, identique pour les cinq boutons. */
 const ACTIF =
   '!rounded-full !bg-[rgb(var(--color-accent-solid))] hover:!bg-[rgb(var(--color-accent-solid-hover))] !text-[rgb(var(--color-accent-solid-foreground))] !border-transparent';
