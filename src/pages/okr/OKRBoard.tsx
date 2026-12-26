@@ -7,7 +7,7 @@ import { formatDate } from '@/i18n/format';
 import { useT } from '@/i18n/useT';
 import { canArchive, type Objective } from './okr-page-logic';
 import ArchiveButton from './ArchiveButton';
-import { objectivePace } from './okr-board-logic';
+import { krRatio, objectivePace } from './okr-board-logic';
 import OKRListRow, { OKRGroup, OKRList, OKR_GROUP_TITLE } from './OKRListRow';
 import OKRDetail, { type OKRDetailActions } from './OKRDetail';
 
@@ -58,6 +58,7 @@ const ObjectiveItem = ({ objective, selected, wide, onSelect, action }: {
     <OKRListRow
       title={objective.title}
       progress={progress}
+      krs={{ done: objective.keyResults.filter((kr) => krRatio(kr) >= 1).length, total: objective.keyResults.length }}
       action={action}
       category={categories.find((c) => c.id === objective.category)}
       endDate={objective.endDate}

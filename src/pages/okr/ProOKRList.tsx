@@ -5,7 +5,7 @@ import { useAuth } from '@/modules/auth/AuthContext';
 import { useActiveOrganization } from '@/modules/organizations/ActiveOrgContext';
 import { useTeamCategories } from '@/modules/team-categories';
 import { useTeamOKRsAcrossOrgs, type TeamOKR } from '@/modules/team-okrs';
-import { okrRatioPercent } from '@/components/organization/okr-execution.helpers';
+import { effectiveKrRatio, okrRatioPercent } from '@/components/organization/okr-execution.helpers';
 import { useOkrExecution } from '@/components/organization/use-okr-execution';
 import { buildOrgLink } from '@/components/organization/deep-link.helpers';
 import { formatNumber } from '@/i18n/format';
@@ -35,6 +35,7 @@ const OrgGroup = ({ name, okrs, userId, wide, reserveAction, onOpen }: {
             <OKRListRow
               title={okr.title}
               progress={okrRatioPercent(okr.keyResults, links, statsById)}
+              krs={{ done: okr.keyResults.filter((kr) => effectiveKrRatio(kr, links, statsById) >= 1).length, total: okr.keyResults.length }}
               category={categories.find((c) => c.id === okr.categoryId)}
               endDate={okr.endDate}
               wide={wide}
