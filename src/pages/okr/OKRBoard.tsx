@@ -1,5 +1,8 @@
 import React, { Suspense, useState } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { recalcProgress } from '@/modules/okrs';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import { useCategories } from '@/modules/categories';
@@ -42,12 +45,36 @@ const PACE_COLOR = {
   onTrack: 'text-[rgb(var(--color-text-secondary))]',
 };
 
-const ObjectiveItem = ({ objective, selected, wide, onSelect, action }: {
+/** Tout à droite d'une ligne : modifier ou supprimer l'objectif sans ouvrir son détail. */
+const ObjectiveMenu = ({ objective, onEdit, onDelete }: { objective: Objective } & Pick<OKRDetailActions, 'onEdit' | 'onDelete'>) => {
+  const { t } = useT('okr');
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        aria-label={t('card.krActions', { title: objective.title })}
+        className="flex size-9 shrink-0 items-center justify-center rounded-lg text-[rgb(var(--color-text-muted))] transition-colors hover:bg-[rgb(var(--color-hover))] hover:text-[rgb(var(--color-text-primary))]"
+      >
+        <MoreHorizontal size={18} aria-hidden="true" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem onSelect={() => onEdit(objective.id)}>
+          <Pencil size={16} aria-hidden="true" />{t('card.editObjective')}
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => onDelete(objective.id)} className="text-[rgb(var(--color-error))]">
+          <Trash2 size={16} aria-hidden="true" />{t('card.deleteObjective')}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+};
+
+const ObjectiveItem = ({ objective, selected, wide, onSelect, action, reserveArchive }: {
   objective: Objective;
   selected: boolean;
   wide: boolean;
   onSelect: (id: string | null) => void;
-  action?: React.ReactNode;
+  action: React.ReactNode;
+  reserveArchive: boolean;
 }) => {
   const { t, tp } = useT('okr');
   const { data: categories = [] } = useCategories();
@@ -60,6 +87,7 @@ const ObjectiveItem = ({ objective, selected, wide, onSelect, action }: {
       progress={progress}
       krs={{ done: objective.keyResults.filter((kr) => krRatio(kr) >= 1).length, total: objective.keyResults.length }}
       action={action}
+      reserveArchive={reserveArchive}
       category={categories.find((c) => c.id === objective.category)}
       endDate={objective.endDate}
       wide={wide}
@@ -86,14 +114,18 @@ const OKRBoard: React.FC<Props> = ({
   const selected = [...objectives, ...completedObjectives].find((o) => o.id === selectedId);
   // Sans objectif choisi, la liste occupe toute la largeur ; sans aucun objectif, le panneau dit pourquoi.
   const panel = Boolean(selected) || objectives.length === 0;
-  // Une seule ligne archivable réserve la colonne à tous les groupes : ils restent alignés.
-  const reserveAction = objectives.some((o) => canArchive(o));
+  // Une seule ligne archivable élargit la colonne d'actions de tous les groupes : ils restent alignés.
+  const reserveArchive = objectives.some((o) => canArchive(o));
   const rows = (list: Objective[]) => (
     <OKRList wide={!panel}>
       {list.map((o) => (
         <li key={o.id}>
           <ObjectiveItem objective={o} selected={o.id === selected?.id} wide={!panel} onSelect={onSelect}
-            action={reserveAction ? <ArchiveButton objective={o} className="min-h-9" /> : undefined} />
+            reserveArchive={reserveArchive}
+            action={<>
+              <ArchiveButton objective={o} className="min-h-9" />
+              <ObjectiveMenu objective={o} onEdit={actions.onEdit} onDelete={actions.onDelete} />
+            </>} />
         </li>
       ))}
     </OKRList>
@@ -112,7 +144,7 @@ const OKRBoard: React.FC<Props> = ({
             {rows(objectives)}
           </OKRGroup>
         )}
-        {showPro && <Suspense fallback={null}><ProOKRList query={query} wide={!panel} reserveAction={reserveAction} /></Suspense>}
+        {showPro && <Suspense fallback={null}><ProOKRList query={query} wide={!panel} reserveArchive={reserveArchive} /></Suspense>}
         <OKRGroup aria-label={t('page.completedOkrs')}>
           {/* Replié par défaut : seul le titre reste, il déplie la liste. */}
           <button
