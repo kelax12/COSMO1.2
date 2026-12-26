@@ -15,11 +15,12 @@ import { isMyTeamKR, myProOkrs } from './pro-okrs';
 
 const percent = (value: number) => formatNumber(value / 100, { style: 'percent', maximumFractionDigits: 0 });
 
-const OrgGroup = ({ name, okrs, userId, wide, onOpen }: {
+const OrgGroup = ({ name, okrs, userId, wide, reserveAction, onOpen }: {
   name: string;
   okrs: TeamOKR[];
   userId: string;
   wide: boolean;
+  reserveAction: boolean;
   onOpen: (okr: TeamOKR) => void;
 }) => {
   const { t } = useT('okr');
@@ -37,6 +38,7 @@ const OrgGroup = ({ name, okrs, userId, wide, onOpen }: {
               category={categories.find((c) => c.id === okr.categoryId)}
               endDate={okr.endDate}
               wide={wide}
+              action={reserveAction ? null : undefined}
               onClick={() => onOpen(okr)}
               status={(
                 <span className="flex items-center gap-1 text-[rgb(var(--color-text-muted))]">
@@ -54,7 +56,7 @@ const OrgGroup = ({ name, okrs, userId, wide, onOpen }: {
 };
 
 /** Les OKR d'entreprise dont je porte un résultat clé ; un clic ouvre l'espace entreprise, où ils se pilotent. */
-const ProOKRList: React.FC<{ query: string; wide: boolean }> = ({ query, wide }) => {
+const ProOKRList: React.FC<{ query: string; wide: boolean; reserveAction: boolean }> = ({ query, wide, reserveAction }) => {
   const { t } = useT('okr');
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -75,6 +77,7 @@ const ProOKRList: React.FC<{ query: string; wide: boolean }> = ({ query, wide })
             okrs={okrs}
             userId={user.id}
             wide={wide}
+            reserveAction={reserveAction}
             onOpen={(okr) => { setActiveOrgId(okr.orgId); navigate(buildOrgLink('okr', { okr: okr.id })); }}
           />
         );
