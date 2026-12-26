@@ -2,6 +2,8 @@ import React, { Suspense, lazy, useRef } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { gsap, SplitText, useGSAP } from '@/lib/gsap';
 import HeroStack from './HeroStack';
+import HeroTileRow from '../HeroTileRow';
+import { TUILES } from './ent-tuiles';
 import { HERO_SHOTS } from './data';
 import { ENTERPRISE_FREE_OFFER, ENTERPRISE_PRICES_SHOWN } from './free-offer';
 import { useT } from '@/i18n/useT';
@@ -145,6 +147,7 @@ const EnterpriseHero: React.FC<EnterpriseHeroProps> = ({ onDemo, onCtaRef }) => 
 
       {/* ── La promesse, centrée sous l'origine du faisceau ── */}
       <div className="mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
+        <HeroTileRow tuiles={TUILES} className="mb-9 sm:mb-11 lg:hidden" />
         {/* Piste B : le titre NOMME les modules que montrent les pastilles de la
             pile, en sans droit ; plus de sérif italique. */}
         <h1 className="font-sans text-[2.4rem] font-semibold leading-[1.06] tracking-[-0.03em] text-ent-lune sm:text-5xl lg:text-[3.6rem]">

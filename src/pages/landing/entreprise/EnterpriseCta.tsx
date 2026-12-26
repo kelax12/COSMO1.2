@@ -1,27 +1,14 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, FolderKanban, LayoutDashboard, ListTodo, UsersRound, type LucideIcon } from 'lucide-react';
-import { OkrIcon } from '@/components/icons/cosmo-icons';
+import { ArrowRight } from 'lucide-react';
 import { useT } from '@/i18n/useT';
+import { TUILES } from './ent-tuiles';
 import { ENTERPRISE_FREE_OFFER } from './free-offer';
 
 interface EnterpriseCtaProps {
   onDemo: () => void;
   onRegister: () => void;
 }
-
-/**
- * Les cinq tuiles : les icônes de la barre latérale entreprise (`org-sections.ts`),
- * dans l'ordre de l'app, toutes en bleu COSMO (seule couleur du mode
- * entreprise), le centre un ton plus clair.
- */
-const TUILES: { cle: string; Icone: LucideIcon; fond: string }[] = [
-  { cle: 'overview', Icone: LayoutDashboard, fond: 'bg-cosmo-500 ring-white/10' },
-  { cle: 'tasks', Icone: ListTodo, fond: 'bg-cosmo-500 ring-white/10' },
-  { cle: 'okr', Icone: OkrIcon, fond: 'bg-cosmo-400 ring-cosmo-300/40' },
-  { cle: 'projects', Icone: FolderKanban, fond: 'bg-cosmo-500 ring-white/10' },
-  { cle: 'teams', Icone: UsersRound, fond: 'bg-cosmo-500 ring-white/10' },
-];
 
 /**
  * CTA finale du parcours entreprise, sur le modèle de celle du parcours perso
