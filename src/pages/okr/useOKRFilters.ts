@@ -20,7 +20,13 @@ export function useOKRFilters(objectives: Objective[], categories: readonly { id
   const filteredObjectives = filterObjectivesByCategories(objectives, liveCategoryIds)
     .filter((o) => !needle || o.title.toLocaleLowerCase().includes(needle));
 
+  const completedObjectives = objectives.filter((o) => o.completed
+    && (liveCategoryIds.size === 0 || liveCategoryIds.has(o.category))
+    && (!needle || o.title.toLocaleLowerCase().includes(needle)));
+
   return {
+    /** Objectifs terminés, sous les mêmes filtres : leur propre groupe. */
+    completedObjectives,
     query, setQuery, needle,
     liveCategoryIds, setActiveCategoryIds,
     /** Objectifs perso à afficher : vides sous la portée « Entreprise ». */

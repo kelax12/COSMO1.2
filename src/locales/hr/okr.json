@@ -142,6 +142,7 @@
     "descriptionLabel": "Opis",
     "addDescription": "Dodaj opis",
     "keyResults": "Ključni rezultati",
+    "keyResultsInfo": "Definirajte mjerilo za svoj cilj",
     "keyResultName": "Ključni rezultat",
     "krCount_one": "Postavljeno: {{count}}",
     "krCount_few": "Postavljeno: {{count}}",

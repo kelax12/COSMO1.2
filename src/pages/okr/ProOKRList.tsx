@@ -10,7 +10,7 @@ import { useOkrExecution } from '@/components/organization/use-okr-execution';
 import { buildOrgLink } from '@/components/organization/deep-link.helpers';
 import { formatNumber } from '@/i18n/format';
 import { useT } from '@/i18n/useT';
-import OKRListRow, { OKRList } from './OKRListRow';
+import OKRListRow, { OKRGroup, OKRList, OKR_GROUP_TITLE } from './OKRListRow';
 import { isMyTeamKR, myProOkrs } from './pro-okrs';
 
 const percent = (value: number) => formatNumber(value / 100, { style: 'percent', maximumFractionDigits: 0 });
@@ -26,10 +26,8 @@ const OrgGroup = ({ name, okrs, userId, wide, onOpen }: {
   const { links, statsById } = useOkrExecution(okrs[0].orgId);
   const { data: categories = [] } = useTeamCategories(okrs[0].orgId);
   return (
-    <section className="pt-2 [section+&]:mt-3 [section+&]:border-t [section+&]:border-[rgb(var(--color-border))] [section+&]:pt-4">
-      {/* Bande pleine largeur entre les objectifs personnels et la première entreprise : plus forte que le filet entre deux lignes. */}
-      <div aria-hidden="true" className="-mx-3 mb-4 mt-1 hidden h-2.5 border-y border-[rgb(var(--color-border))] bg-[rgb(var(--color-background))] [ul+section>&]:block" />
-      <h2 className="px-3 pb-1 text-label text-[rgb(var(--color-text-muted))]">{t('board.withOrg', { org: name })}</h2>
+    <section className="[section+&]:mt-3 [section+&]:border-t [section+&]:border-[rgb(var(--color-border))] [section+&]:pt-4">
+      <h2 className={OKR_GROUP_TITLE}>{t('board.withOrg', { org: name })}</h2>
       <OKRList wide={wide}>
         {okrs.map((okr) => (
           <li key={okr.id}>
@@ -57,6 +55,7 @@ const OrgGroup = ({ name, okrs, userId, wide, onOpen }: {
 
 /** Les OKR d'entreprise dont je porte un résultat clé ; un clic ouvre l'espace entreprise, où ils se pilotent. */
 const ProOKRList: React.FC<{ query: string; wide: boolean }> = ({ query, wide }) => {
+  const { t } = useT('okr');
   const { user } = useAuth();
   const navigate = useNavigate();
   const { organizations, setActiveOrgId } = useActiveOrganization();
@@ -64,19 +63,24 @@ const ProOKRList: React.FC<{ query: string; wide: boolean }> = ({ query, wide })
   if (!user) return null;
   const mine = myProOkrs(teamOkrs, user.id).filter((o) => !query || o.title.toLocaleLowerCase().includes(query));
 
-  return organizations.map((org) => {
-    const okrs = mine.filter((o) => o.orgId === org.id);
-    return okrs.length > 0 && (
-      <OrgGroup
-        key={org.id}
-        name={org.name}
-        okrs={okrs}
-        userId={user.id}
-        wide={wide}
-        onOpen={(okr) => { setActiveOrgId(okr.orgId); navigate(buildOrgLink('okr', { okr: okr.id })); }}
-      />
-    );
-  });
+  if (mine.length === 0) return null;
+  return (
+    <OKRGroup aria-label={t('pro.sectionTitle')}>
+      {organizations.map((org) => {
+        const okrs = mine.filter((o) => o.orgId === org.id);
+        return okrs.length > 0 && (
+          <OrgGroup
+            key={org.id}
+            name={org.name}
+            okrs={okrs}
+            userId={user.id}
+            wide={wide}
+            onOpen={(okr) => { setActiveOrgId(okr.orgId); navigate(buildOrgLink('okr', { okr: okr.id })); }}
+          />
+        );
+      })}
+    </OKRGroup>
+  );
 };
 
 export default ProOKRList;

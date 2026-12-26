@@ -48,7 +48,7 @@ const OKRFilterBar: React.FC<OKRFilterBarProps> = ({
       </CategoryFilterMenu>
 
       {scope && onScope && (
-        <div role="group" aria-label={t('filters.scopeAria')} className="ml-auto inline-flex items-center rounded-lg border border-[rgb(var(--color-border))] p-0.5">
+        <div role="group" aria-label={t('filters.scopeAria')} className="ml-auto inline-flex items-center rounded-lg border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] p-0.5">
           {SCOPES.map((value) => (
             <button
               key={value}

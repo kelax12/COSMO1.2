@@ -300,7 +300,7 @@ const OKRPage: React.FC = () => {
             query={filters.needle}
             unfiltered={filters.unfiltered}
             showPro={filters.showPro}
-            completedCount={completedCount}
+            completedObjectives={filters.completedObjectives}
             onOpenCompleted={() => setShowCompletedModal(true)}
             onCreate={() => setShowAddObjective(true)}
             completedRef={finishedButtonRef}

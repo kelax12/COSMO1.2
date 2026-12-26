@@ -135,6 +135,7 @@
     "descriptionLabel": "Description",
     "addDescription": "Add a description",
     "keyResults": "Key results",
+    "keyResultsInfo": "Define a metric for your objective",
     "keyResultName": "Key result",
     "krCount_one": "{{count}} set",
     "krCount_other": "{{count}} set",

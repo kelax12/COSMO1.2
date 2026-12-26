@@ -142,6 +142,7 @@
     "descriptionLabel": "Description",
     "addDescription": "Ajouter une description",
     "keyResults": "Résultats clés",
+    "keyResultsInfo": "Définissez une métrique de votre objectif",
     "keyResultName": "Sous-objectif",
     "krCount_one": "{{count}} défini",
     "krCount_many": "{{count}} définis",

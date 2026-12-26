@@ -26,6 +26,16 @@ export const OKRList = ({ wide, children }: { wide: boolean; children: React.Rea
   </ul>
 );
 
+/** Un groupe de la page (perso, entreprise, terminés) : sa propre carte. */
+export const OKRGroup = ({ children, ...props }: React.ComponentProps<'section'>) => (
+  <section {...props} className="rounded-2xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] p-3">
+    {children}
+  </section>
+);
+
+/** Titre d'un groupe. */
+export const OKR_GROUP_TITLE = 'px-3 pb-2 pt-1 text-label text-[rgb(var(--color-text-muted))]';
+
 /** Une ligne de la liste des objectifs, personnels ou d'entreprise. */
 const OKRListRow: React.FC<Props> = ({ title, status, progress, category, endDate, wide, onClick, selected }) => (
   <button

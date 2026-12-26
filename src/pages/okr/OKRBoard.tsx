@@ -7,7 +7,7 @@ import { formatDate } from '@/i18n/format';
 import { useT } from '@/i18n/useT';
 import type { Objective } from './okr-page-logic';
 import { objectivePace } from './okr-board-logic';
-import OKRListRow, { OKRList } from './OKRListRow';
+import OKRListRow, { OKRGroup, OKRList, OKR_GROUP_TITLE } from './OKRListRow';
 import OKRDetail, { type OKRDetailActions } from './OKRDetail';
 
 const ProOKRList = lazyWithRetry(() => import('./ProOKRList'), ['okr', 'org']);
@@ -26,7 +26,8 @@ interface Props extends OKRDetailActions {
   /** Aucun filtre posé : l'absence d'objectif n'est pas une recherche sans résultat. */
   unfiltered: boolean;
   showPro: boolean;
-  completedCount: number;
+  /** Objectifs terminés, déjà filtrés : troisième groupe. */
+  completedObjectives: Objective[];
   onOpenCompleted: () => void;
   onCreate: () => void;
   /** Cible de l'animation du popup d'échéance. */
@@ -61,7 +62,7 @@ const ObjectiveItem = ({ objective, selected, wide, onSelect }: {
       selected={selected}
       onClick={() => onSelect(selected ? null : objective.id)}
       status={(
-        <span className={PACE_COLOR[pace.kind]}>
+        objective.completed ? <span className={PACE_COLOR.ahead}>{t('completed.done')}</span> : <span className={PACE_COLOR[pace.kind]}>
           {pace.kind === 'overdue' && t('board.overdue')}
           {pace.kind === 'late' && tp('board.late', pace.count)}
           {pace.kind === 'ahead' && (wide ? t('board.aheadShort') : t('board.ahead', { date }))}
@@ -74,40 +75,50 @@ const ObjectiveItem = ({ objective, selected, wide, onSelect }: {
 
 /** Page Objectifs sur ordinateur : la liste, et à droite l'objectif choisi s'il y en a un. */
 const OKRBoard: React.FC<Props> = ({
-  objectives, selectedId, onSelect, query, unfiltered, showPro, completedCount, onOpenCompleted, onCreate, completedRef, ...actions
+  objectives, selectedId, onSelect, query, unfiltered, showPro, completedObjectives, onOpenCompleted, onCreate, completedRef, ...actions
 }) => {
   const { t } = useT('okr');
-  const selected = objectives.find((o) => o.id === selectedId);
+  const selected = [...objectives, ...completedObjectives].find((o) => o.id === selectedId);
   // Sans objectif choisi, la liste occupe toute la largeur ; sans aucun objectif, le panneau dit pourquoi.
   const panel = Boolean(selected) || objectives.length === 0;
+  const rows = (list: Objective[]) => (
+    <OKRList wide={!panel}>
+      {list.map((o) => (
+        <li key={o.id}>
+          <ObjectiveItem objective={o} selected={o.id === selected?.id} wide={!panel} onSelect={onSelect} />
+        </li>
+      ))}
+    </OKRList>
+  );
 
   return (
     <div className={`grid gap-5 ${panel ? 'grid-cols-[230px_minmax(0,1fr)] xl:grid-cols-[290px_minmax(0,1fr)]' : 'grid-cols-1'}`}>
       <nav
         aria-label={t('page.titleShort')}
         {...(panel ? {} : FIRST_CARD)}
-        className={`${GROUP} flex flex-col p-3`}
+        className="flex flex-col gap-5"
       >
         {objectives.length > 0 && (
-          <OKRList wide={!panel}>
-            {objectives.map((o) => (
-              <li key={o.id}>
-                <ObjectiveItem objective={o} selected={o.id === selected?.id} wide={!panel} onSelect={onSelect} />
-              </li>
-            ))}
-          </OKRList>
+          <OKRGroup aria-label={t('pro.personalSectionTitle')}>
+            <h2 className={OKR_GROUP_TITLE}>{t('pro.personalSectionTitle')}</h2>
+            {rows(objectives)}
+          </OKRGroup>
         )}
         {showPro && <Suspense fallback={null}><ProOKRList query={query} wide={!panel} /></Suspense>}
-        <button
-          ref={completedRef}
-          type="button"
-          onClick={onOpenCompleted}
-          className="mt-auto flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-sm text-[rgb(var(--color-text-secondary))] transition-colors hover:bg-[rgb(var(--color-hover))]"
-        >
-          <span className="flex-1">{t('page.completedOkrs')}</span>
-          {completedCount > 0 && <span className="tabular-nums">{completedCount}</span>}
-          <ChevronRight size={16} aria-hidden="true" />
-        </button>
+        <OKRGroup aria-label={t('page.completedOkrs')}>
+          {/* Le titre ouvre la liste complète, avec les résultats clés de chacun. */}
+          <button
+            ref={completedRef}
+            type="button"
+            onClick={onOpenCompleted}
+            className="flex min-h-9 w-full items-center gap-2 rounded-lg px-3 text-left text-label text-[rgb(var(--color-text-muted))] transition-colors hover:bg-[rgb(var(--color-hover))]"
+          >
+            <span className="flex-1">{t('page.completedOkrs')}</span>
+            {completedObjectives.length > 0 && <span className="tabular-nums">{completedObjectives.length}</span>}
+            <ChevronRight size={16} aria-hidden="true" />
+          </button>
+          {completedObjectives.length > 0 && rows(completedObjectives)}
+        </OKRGroup>
       </nav>
 
       {panel && <section
