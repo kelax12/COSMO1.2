@@ -375,6 +375,7 @@
     "namePlaceholderShort": "Naziv popisa…"
   },
   "colorModal": {
+    "rename": "Preimenuj",
     "reorder": "Promijeni redoslijed",
     "moveUp": "Pomakni {{name}} gore",
     "moveDown": "Pomakni {{name}} dolje",
@@ -391,7 +392,7 @@
     "moveCategory": "Premjesti {{name}}",
     "deleteCategory": "Izbriši {{name}}",
     "moreActions": "Više radnji za {{name}}",
-    "createSubcategory": "Izradite potkategoriju",
+    "createSubcategory": "Dodaj potkategoriju",
     "maxDepthReached": "Dosegnuta je najveća dubina",
     "addRoot": "Dodaj kategoriju",
     "moveTitle": "Premjesti kategoriju",

@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import { X, Plus } from 'lucide-react';
 import {
   useCategories,
@@ -26,10 +26,7 @@ import DeleteCategoryDialog from '@/components/category/DeleteCategoryDialog';
 import CategoryTreeRow from '@/components/category/CategoryTreeRow';
 import { adoptCreatedId } from './category/merge-drafts';
 import { useCategoryDrafts } from './category/use-category-drafts';
-import CategoryManageCascade from '@/components/category/CategoryManageCascade';
-import { useCascadePath } from '@/components/category/use-cascade-path';
 import { draftSnapshot as snapshot, moveAmongSiblings, siblingsOf } from '@/components/category/reorder';
-import { useCanHover } from '@/hooks/use-can-hover';
 import ConfirmDiscardDialog from '@/components/ConfirmDiscardDialog';
 import MoveCategoryDialog from '@/components/category/MoveCategoryDialog';
 import { useSheetMotion } from '@/components/mobile/mobile-motion';
@@ -120,10 +117,6 @@ const ColorSettingsModalContent: React.FC<Omit<ColorSettingsModalProps, 'isOpen'
     label: t('colorModal.title'),
   });
   const scrollRef = useRef<HTMLDivElement>(null);
-  const canHover = useCanHover();
-  const cascade = useCascadePath();
-  const [overlayEl, setOverlayEl] = useState<HTMLDivElement | null>(null);
-  useEffect(() => setOverlayEl(overlayRef.current), [overlayRef]);
   const [reorderingId, setReorderingId] = useState<string | null>(null);
 
   // Une categorie encore en brouillon (`temp-`) n'existe pas cote serveur : la
@@ -136,7 +129,7 @@ const ColorSettingsModalContent: React.FC<Omit<ColorSettingsModalProps, 'isOpen'
     for (const node of nodes) {
       const hasChildren = node.children.length > 0;
       out.push({ category: node.category, depth, hasChildren });
-      if (hasChildren && !canHover && !isCollapsed(node.category.id)) {
+      if (hasChildren && !isCollapsed(node.category.id)) {
         flattenVisible(node.children, depth + 1, out);
       }
     }
@@ -156,7 +149,6 @@ const ColorSettingsModalContent: React.FC<Omit<ColorSettingsModalProps, 'isOpen'
         depth={depth}
         hasChildren={hasChildren}
         isExpanded={!isCollapsed(category.id)}
-        cascade={canHover}
         onToggle={() => setCollapsed(category.id, !isCollapsed(category.id))}
         onNameChange={(name) => handleUpdateLocal(category.id, { name })}
         onColorChange={(color) => handleUpdateLocal(category.id, { color })}
@@ -336,7 +328,7 @@ const ColorSettingsModalContent: React.FC<Omit<ColorSettingsModalProps, 'isOpen'
           {...sheetDragProps}
           {...sheetMotion}
             className={`relative w-full overflow-hidden rounded-t-[28px] sm:rounded-[20px] bg-[rgb(var(--color-surface))] text-[rgb(var(--color-text-primary))] shadow-[0_-12px_40px_rgba(0,0,0,0.18)] sm:shadow-2xl border-t sm:border border-[rgb(var(--color-border))] transition-all flex flex-col max-h-[88vh] sm:max-h-[85vh] ${
-              isNested ? 'sm:max-w-[510px]' : 'sm:max-w-[572px]'
+              isNested ? 'sm:max-w-[440px]' : 'sm:max-w-[480px]'
             }`}
             style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
         >
@@ -345,8 +337,8 @@ const ColorSettingsModalContent: React.FC<Omit<ColorSettingsModalProps, 'isOpen'
             <motion.div style={{ width: handleBarWidth }} className="h-[5px] rounded-full bg-slate-300/70 dark:bg-slate-500/60" />
           </div>
 
-          <div className="flex items-center justify-between px-4 sm:px-6 py-[0.420204rem] sm:py-[0.560272rem] border-b border-[rgb(var(--color-border))] shrink-0">
-            <h2 className="text-base sm:text-xl font-medium text-[rgb(var(--color-text-primary))]">{t('colorModal.title')}</h2>
+          <div className="flex items-center justify-between pl-5 pr-3 py-2 shrink-0">
+            <h2 className="text-base sm:text-lg font-medium text-[rgb(var(--color-text-primary))]">{t('colorModal.title')}</h2>
             {/* Mobile : le bouton « Enregistrer » du footer est retiré — cette
                 action prend sa place ET ferme, comme la croix le faisait sans
                 enregistrer avant. Desktop inchangé (croix + footer). */}
@@ -360,50 +352,26 @@ const ColorSettingsModalContent: React.FC<Omit<ColorSettingsModalProps, 'isOpen'
             <button
               onClick={guardedClose}
               aria-label={tCommon('actions.close')}
-              className="hidden sm:flex min-w-11 min-h-11 items-center justify-center rounded-lg text-[rgb(var(--color-text-muted))] hover:text-blue-600 hover:bg-[rgb(var(--color-hover))] transition-colors"
+              className="hidden sm:flex min-w-11 min-h-11 items-center justify-center rounded-lg text-[rgb(var(--color-text-muted))] hover:text-[rgb(var(--color-text-primary))] hover:bg-[rgb(var(--color-hover))] transition-colors"
             >
-              <X size={22} strokeWidth={2.5} />
+              <X size={20} aria-hidden="true" />
             </button>
           </div>
 
           <div
             ref={scrollRef}
             data-scroll-area
-            className="px-4 sm:px-6 py-4 sm:py-6 overflow-y-auto flex-1 custom-scrollbar scroll-smooth"
+            className="px-2 sm:px-3 py-2 overflow-y-auto flex-1 custom-scrollbar scroll-smooth"
             style={{ backgroundColor: 'rgb(var(--color-surface))' }}
           >
-            <div className="flex justify-end mb-4">
-              {/* Refonte mobile : le rond bleu plein (24px dans un
-                  cercle `p-2`) devient un bouton icône simple — même gabarit
-                  que le « + » de TaskListsBar (accès rapide aux listes) —
-                  plutôt qu'un simple rétrécissement du même style. Desktop
-                  inchangé (rond bleu plein). */}
-              <button
-                onClick={() => handleAddCategory()}
-                aria-label={t('colorModal.addRoot')}
-                className="sm:hidden flex items-center justify-center min-w-touch min-h-touch rounded-lg text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 active:bg-blue-100 dark:active:bg-blue-900/40 transition-colors"
-              >
-                <Plus size={20} />
-              </button>
-              <button
-                onClick={() => handleAddCategory()}
-                aria-label={t('colorModal.addRoot')}
-                className="hidden sm:flex text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 transition-colors p-2 bg-blue-50 dark:bg-blue-900/20 rounded-full shadow-sm"
-              >
-                <Plus size={24} strokeWidth={3} />
-              </button>
-            </div>
-
             {/* Arbre des catégories. Rôles ARIA portés par le conteneur et par
                 chaque `CategoryTreeRow` (treeitem/aria-level/aria-expanded) :
                 sans eux un lecteur d'écran lit une liste plate. */}
-            <div role="tree" aria-label={t('colorModal.title')} className="space-y-1">
+            <div role="tree" aria-label={t('colorModal.title')}>
               <AnimatePresence mode="popLayout">
                 {visibleRows.map(({ category, depth, hasChildren }) => (
                   <motion.div
                     key={category.id}
-                    onMouseEnter={canHover ? () => cascade.hover(1, hasChildren ? category.id : null) : undefined}
-                    onMouseLeave={canHover ? cascade.leave : undefined}
                     layout
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -414,21 +382,33 @@ const ColorSettingsModalContent: React.FC<Omit<ColorSettingsModalProps, 'isOpen'
                 ))}
               </AnimatePresence>
             </div>
+            <button
+              type="button"
+              onClick={() => handleAddCategory()}
+              className="flex min-h-11 w-full items-center gap-2 rounded-lg px-2 text-left text-sm font-medium text-[rgb(var(--color-accent))] transition-colors hover:bg-[rgb(var(--color-hover))]"
+            >
+              <span className="flex w-7 shrink-0 justify-center"><Plus size={16} aria-hidden="true" /></span>
+              {t('colorModal.addRoot')}
+            </button>
           </div>
 
             {/* Footer « Enregistrer » — desktop uniquement. Sur mobile, le
                 bouton « Valider » du header sauvegarde ET ferme. */}
-            <div className="hidden sm:flex px-4 sm:px-6 pt-[0.6555rem] pb-[0.6555rem] sm:pb-[1.311rem] border-t border-[rgb(var(--color-border))] shrink-0 justify-center">
+            <div className="hidden sm:flex items-center justify-end gap-2 border-t border-[rgb(var(--color-border))] px-5 py-3 shrink-0">
               <button
+                type="button"
+                onClick={guardedClose}
+                className="min-h-10 rounded-lg px-4 text-sm font-medium text-[rgb(var(--color-text-secondary))] transition-colors hover:bg-[rgb(var(--color-hover))]"
+              >
+                {tCommon('actions.cancel')}
+              </button>
+              <button
+                type="button"
                 onClick={handleSave}
                 disabled={isSaving}
-                className="w-full sm:w-48 min-h-11 py-3 bg-[rgb(var(--color-accent-solid))] hover:bg-[rgb(var(--color-accent-solid-hover))] disabled:bg-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-accent-solid-foreground))] font-bold rounded-xl transition-all active:scale-95 shadow-lg shadow-blue-500/20 flex items-center justify-center"
+                className="min-h-10 rounded-lg bg-[rgb(var(--color-accent-solid))] px-4 text-sm font-semibold text-[rgb(var(--color-accent-solid-foreground))] transition-colors hover:bg-[rgb(var(--color-accent-solid-hover))] disabled:opacity-50"
               >
-                {isSaving ? (
-                  <div className="w-6 h-6 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  tCommon('actions.save')
-                )}
+                {tCommon('actions.save')}
               </button>
             </div>
 
@@ -446,17 +426,8 @@ const ColorSettingsModalContent: React.FC<Omit<ColorSettingsModalProps, 'isOpen'
           onConfirm={confirmDeleteLocal}
         />
 
-        {/* Rendue en FRÈRE de l'overlay ci-dessus : `useModalA11y` empile les
+        {/* Rendues en FRÈRES de l'overlay ci-dessus : `useModalA11y` empile les
             surfaces (`openStack`), seule la dernière ouverte réagit à Échap. */}
-        {canHover && (
-          <CategoryManageCascade
-            container={overlayEl}
-            categories={localCategories}
-            cascade={cascade}
-            renderRow={(node, depth) => renderRow(node.category, depth, node.children.length > 0)}
-          />
-        )}
-
         <ConfirmDiscardDialog
           isOpen={confirmDiscard}
           onCancel={() => setConfirmDiscard(false)}
