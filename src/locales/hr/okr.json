@@ -163,6 +163,11 @@
     "save": "Spremi",
     "create": "Izradi"
   },
+  "archive": {
+    "action": "Arhiviraj",
+    "restore": "Vrati iz arhive",
+    "done": "OKR je arhiviran"
+  },
   "completed": {
     "title": "Dovršeni OKR-ovi",
     "count_one": "{{count}} zatvoren cilj",

@@ -172,18 +172,17 @@ describe('updateKeyResult — journal symétrique + guards', () => {
     expect(res.progress).toBe(0);
   });
 
-  it('auto-complète l’OKR quand tous les KR atteignent leur cible + pose completedAt', async () => {
+  it('n’archive pas l’OKR quand tous les KR atteignent leur cible + pose completedAt', async () => {
     seedOkrs([okr({ id: 'o1', keyResults: [kr({ id: 'k1', currentValue: 9, targetValue: 10, completed: false })] })]);
     const res = await repo.updateKeyResult('o1', 'k1', { currentValue: 10, completed: true });
-    expect(res.completed).toBe(true);
+    expect(res.completed).toBe(false);
     expect(res.keyResults[0].completedAt).toBeTruthy();
     expect(res.progress).toBe(100);
   });
 
   it('efface completedAt quand le KR repasse non complété', async () => {
     seedOkrs([okr({ id: 'o1', keyResults: [kr({ id: 'k1', currentValue: 10, targetValue: 10, completed: true, completedAt: '2026-01-01T00:00:00.000Z' })] })]);
-    // currentValue redescend sous la cible → completedAt effacé ET OKR non complété
-    // (okr.completed est recalculé depuis les valeurs, pas le flag KR).
+    // currentValue redescend sous la cible → completedAt effacé ; `completed` ne bouge pas.
     const res = await repo.updateKeyResult('o1', 'k1', { completed: false, currentValue: 5 });
     expect(res.keyResults[0].completedAt).toBeNull();
     expect(res.completed).toBe(false);

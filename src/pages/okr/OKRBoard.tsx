@@ -5,7 +5,8 @@ import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import { useCategories } from '@/modules/categories';
 import { formatDate } from '@/i18n/format';
 import { useT } from '@/i18n/useT';
-import type { Objective } from './okr-page-logic';
+import { canArchive, type Objective } from './okr-page-logic';
+import ArchiveButton from './ArchiveButton';
 import { objectivePace } from './okr-board-logic';
 import OKRListRow, { OKRGroup, OKRList, OKR_GROUP_TITLE } from './OKRListRow';
 import OKRDetail, { type OKRDetailActions } from './OKRDetail';
@@ -42,27 +43,30 @@ const PACE_COLOR = {
   onTrack: 'text-[rgb(var(--color-text-secondary))]',
 };
 
-const ObjectiveItem = ({ objective, selected, wide, onSelect }: {
+const ObjectiveItem = ({ objective, selected, wide, onSelect, action }: {
   objective: Objective;
   selected: boolean;
   wide: boolean;
   onSelect: (id: string | null) => void;
+  action?: React.ReactNode;
 }) => {
   const { t, tp } = useT('okr');
   const { data: categories = [] } = useCategories();
+  const { progress, completed: allReached } = recalcProgress(objective.keyResults);
   const pace = objectivePace(objective);
   const date = formatDate(new Date(objective.endDate), { day: 'numeric', month: 'long' });
   return (
     <OKRListRow
       title={objective.title}
-      progress={recalcProgress(objective.keyResults).progress}
+      progress={progress}
+      action={action}
       category={categories.find((c) => c.id === objective.category)}
       endDate={objective.endDate}
       wide={wide}
       selected={selected}
       onClick={() => onSelect(selected ? null : objective.id)}
       status={(
-        objective.completed ? <span className={PACE_COLOR.ahead}>{t('completed.done')}</span> : <span className={PACE_COLOR[pace.kind]}>
+        objective.completed || allReached ? <span className={PACE_COLOR.ahead}>{t('completed.done')}</span> : <span className={PACE_COLOR[pace.kind]}>
           {pace.kind === 'overdue' && t('board.overdue')}
           {pace.kind === 'late' && tp('board.late', pace.count)}
           {pace.kind === 'ahead' && (wide ? t('board.aheadShort') : t('board.ahead', { date }))}
@@ -81,15 +85,20 @@ const OKRBoard: React.FC<Props> = ({
   const selected = [...objectives, ...completedObjectives].find((o) => o.id === selectedId);
   // Sans objectif choisi, la liste occupe toute la largeur ; sans aucun objectif, le panneau dit pourquoi.
   const panel = Boolean(selected) || objectives.length === 0;
-  const rows = (list: Objective[]) => (
+  const rows = (list: Objective[]) => {
+    // Une seule ligne archivable réserve la colonne à toutes : les taux restent alignés.
+    const archivable = list.some((o) => canArchive(o));
+    return (
     <OKRList wide={!panel}>
       {list.map((o) => (
         <li key={o.id}>
-          <ObjectiveItem objective={o} selected={o.id === selected?.id} wide={!panel} onSelect={onSelect} />
+          <ObjectiveItem objective={o} selected={o.id === selected?.id} wide={!panel} onSelect={onSelect}
+            action={archivable ? <ArchiveButton objective={o} onArchive={actions.onArchive} className="min-h-9" /> : undefined} />
         </li>
       ))}
     </OKRList>
-  );
+    );
+  };
 
   return (
     <div className={`grid gap-5 ${panel ? 'grid-cols-[230px_minmax(0,1fr)] xl:grid-cols-[290px_minmax(0,1fr)]' : 'grid-cols-1'}`}>

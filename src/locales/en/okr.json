@@ -155,6 +155,11 @@
     "save": "Save",
     "create": "Create"
   },
+  "archive": {
+    "action": "Archive",
+    "restore": "Unarchive",
+    "done": "OKR archived"
+  },
   "completed": {
     "title": "Completed OKRs",
     "count_one": "{{count}} objective closed",

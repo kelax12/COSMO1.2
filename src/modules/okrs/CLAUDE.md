@@ -16,6 +16,11 @@ Règles transversales : [`../CLAUDE.md`](../CLAUDE.md).
 - ✅ `openedKrValues` à l'édition : une valeur non retouchée garde celle de la base ; un KR ajouté ailleurs n'est pas retiré.
 - ⚠️ Ces RPC viennent de la mig. `296`, en production : sur une base qui ne l'a pas (préprod, pile locale en retard), toute écriture d'OKR échoue en `PGRST202`, sans rien écrire.
 
+## Archiver : un geste, jamais un calcul (mig. `303`)
+
+- 🔴 `okrs.completed` = archivé. ❌ Le déduire des résultats clés, en base ou en démo : `updateKeyResult` ne l'écrit pas.
+- ✅ `canArchive` (`src/pages/okr/okr-page-logic.ts`) propose le bouton : tout est atteint, ou date de fin dépassée. Écriture : `update` avec `completed`.
+
 ## Progression écrite
 
 - 🔴 `okrs.progress` s'écrit par `recalcProgress` et son miroir SQL `okr_progress` seuls (entier, 0 à 100, la base refuse le reste). `getProgress` (brut, au-delà de 100) : affichage.

@@ -69,14 +69,17 @@ export function okrsContract(side: string, make: () => Promise<OkrsContractConte
       expect((await ctx.okrs.getById(created.id))!.progress).toBe(13);
     });
 
-    contractCase(opts, 'l’OKR est atteint quand TOUS ses KR ont atteint leur cible', async () => {
+    contractCase(opts, 'atteindre tous les KR n’archive pas l’OKR, seule la personne l’archive', async () => {
       const a = kr({ targetValue: 2 });
       const b = kr({ targetValue: 1 });
       const created = await ctx.okrs.create(okrInput([a, b]));
       const half = await ctx.okrs.updateKeyResult(created.id, a.id, { currentValue: 2 });
       expect(half.completed).toBe(false);
       const full = await ctx.okrs.updateKeyResult(created.id, b.id, { currentValue: 1 });
-      expect([full.progress, full.completed]).toEqual([100, true]);
+      expect([full.progress, full.completed]).toEqual([100, false]);
+      expect((await ctx.okrs.update(created.id, { completed: true })).completed).toBe(true);
+      const lowered = await ctx.okrs.updateKeyResult(created.id, b.id, { currentValue: 0 });
+      expect(lowered.completed, 'un OKR archivé le reste').toBe(true);
     });
 
     contractCase(opts, 'chaque rep gagnée entre au journal, chaque rep retirée en sort', async () => {
@@ -206,9 +209,9 @@ export function okrsContract(side: string, make: () => Promise<OkrsContractConte
       expect((await ctx.krCompletions.getFiltered({ krId: b.id })).length, 'le KR retiré emporte son journal').toBe(0);
     });
 
-    contractCase(opts, 'filtrer par état rend l’objectif atteint et pas l’autre', async () => {
+    contractCase(opts, 'filtrer par état rend l’objectif archivé et pas l’autre', async () => {
       const done = await ctx.okrs.create(okrInput([kr({ targetValue: 1 })]));
-      await ctx.okrs.updateKeyResult(done.id, done.keyResults[0].id, { currentValue: 1 });
+      await ctx.okrs.update(done.id, { completed: true });
       const open = await ctx.okrs.create(okrInput([kr()]));
       const completedIds = (await ctx.okrs.getFiltered({ completed: true })).map((o) => o.id);
       const openIds = (await ctx.okrs.getFiltered({ completed: false })).map((o) => o.id);

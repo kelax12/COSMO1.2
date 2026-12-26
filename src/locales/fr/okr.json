@@ -163,6 +163,11 @@
     "save": "Enregistrer",
     "create": "Créer"
   },
+  "archive": {
+    "action": "Archiver",
+    "restore": "Désarchiver",
+    "done": "OKR archivé"
+  },
   "completed": {
     "title": "OKR terminés",
     "count_one": "{{count}} objectif clôturé",

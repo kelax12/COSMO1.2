@@ -15,6 +15,8 @@ interface Props {
   onClick: () => void;
   /** `undefined` : le clic mène ailleurs, il n'ouvre pas de détail ici. */
   selected?: boolean;
+  /** À droite du taux, liste large. Fourni, même vide, il réserve sa colonne. */
+  action?: React.ReactNode;
 }
 
 const COLUMN = 'min-w-0 text-sm text-[rgb(var(--color-text-secondary))]';
@@ -37,7 +39,8 @@ export const OKRGroup = ({ children, ...props }: React.ComponentProps<'section'>
 export const OKR_GROUP_TITLE = 'px-3 pb-2 pt-1 text-label text-[rgb(var(--color-text-muted))]';
 
 /** Une ligne de la liste des objectifs, personnels ou d'entreprise. */
-const OKRListRow: React.FC<Props> = ({ title, status, progress, category, endDate, wide, onClick, selected }) => (
+const OKRListRow: React.FC<Props> = ({ title, status, progress, category, endDate, wide, onClick, selected, action }) => {
+  const row = (
   <button
     type="button"
     onClick={onClick}
@@ -72,6 +75,14 @@ const OKRListRow: React.FC<Props> = ({ title, status, progress, category, endDat
     </span>
     {!wide && <span className="col-span-2 mt-0.5 text-label">{status}</span>}
   </button>
-);
+  );
+  if (!wide || action === undefined) return row;
+  return (
+    <div className="flex items-center gap-2">
+      <div className="min-w-0 flex-1">{row}</div>
+      <div className="flex w-32 shrink-0 justify-end pr-2">{action}</div>
+    </div>
+  );
+};
 
 export default OKRListRow;
