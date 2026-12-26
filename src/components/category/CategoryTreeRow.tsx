@@ -56,12 +56,12 @@ const CategoryTreeRow: React.FC<CategoryTreeRowProps> = ({
       // Repris par les tests, et utile pour retrouver une ligne précise dans
       // l'arbre sans dépendre du texte affiché (qui change avec la locale).
       data-category-id={id}
-      className="group flex min-h-11 items-center gap-1 rounded-lg px-2 transition-colors hover:bg-[rgb(var(--color-hover))] focus-within:bg-[rgb(var(--color-hover))]"
-      style={{ paddingInlineStart: `${8 + (depth - 1) * 24}px` }}
+      className="group flex min-h-[48.4px] items-center gap-[4.4px] rounded-[9px] px-[9px] transition-colors hover:bg-[rgb(var(--color-hover))] focus-within:bg-[rgb(var(--color-hover))]"
+      style={{ paddingInlineStart: `${9 + (depth - 1) * 26}px` }}
     >
       {/* La pastille est le sélecteur de couleur. */}
-      <div className="relative flex h-11 w-7 shrink-0 items-center justify-center">
-        <span className="size-3 rounded-full transition-transform group-hover:scale-125" style={{ backgroundColor: color }} aria-hidden="true" />
+      <div className="relative flex h-[48.4px] w-[31px] shrink-0 items-center justify-center">
+        <span className="size-[13.2px] rounded-full transition-transform group-hover:scale-125" style={{ backgroundColor: color }} aria-hidden="true" />
         <input
           type="color"
           value={color}
@@ -78,7 +78,7 @@ const CategoryTreeRow: React.FC<CategoryTreeRowProps> = ({
         onChange={(e) => onNameChange(e.target.value)}
         aria-label={t('colorModal.nameFor', { name })}
         placeholder={t('colorModal.namePlaceholder')}
-        className="no-input-chrome min-h-11 min-w-0 flex-1 bg-transparent px-1 text-sm text-[rgb(var(--color-text-primary))] placeholder:text-[rgb(var(--color-text-muted))] focus:outline-none"
+        className="no-input-chrome min-h-[48.4px] min-w-0 flex-1 bg-transparent px-[4.4px] text-[15.4px] text-[rgb(var(--color-text-primary))] placeholder:text-[rgb(var(--color-text-muted))] focus:outline-none"
       />
 
       {hasChildren && (
@@ -86,9 +86,9 @@ const CategoryTreeRow: React.FC<CategoryTreeRowProps> = ({
           type="button"
           onClick={onToggle}
           aria-label={isExpanded ? t('colorModal.collapse') : t('colorModal.expand')}
-          className="flex min-h-11 min-w-9 shrink-0 items-center justify-center text-[rgb(var(--color-text-muted))] transition-colors hover:text-[rgb(var(--color-text-primary))]"
+          className="flex min-h-[48.4px] min-w-[40px] shrink-0 items-center justify-center text-[rgb(var(--color-text-muted))] transition-colors hover:text-[rgb(var(--color-text-primary))]"
         >
-          {isExpanded ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
+          {isExpanded ? <ChevronDown size={17.6} aria-hidden="true" /> : <ChevronRight size={17.6} aria-hidden="true" />}
         </button>
       )}
 
@@ -97,16 +97,16 @@ const CategoryTreeRow: React.FC<CategoryTreeRowProps> = ({
           <button
             type="button"
             aria-label={t('colorModal.moreActions', { name })}
-            className="min-w-11 min-h-11 flex items-center justify-center shrink-0 text-[rgb(var(--color-text-muted))] hover:text-[rgb(var(--color-text-primary))] transition [@media(hover:hover)]:opacity-0 group-hover:!opacity-100 group-focus-within:!opacity-100 data-[state=open]:!opacity-100"
+            className="min-w-[48.4px] min-h-[48.4px] flex items-center justify-center shrink-0 text-[rgb(var(--color-text-muted))] hover:text-[rgb(var(--color-text-primary))] transition [@media(hover:hover)]:opacity-0 group-hover:!opacity-100 group-focus-within:!opacity-100 data-[state=open]:!opacity-100"
           >
-            <MoreHorizontal size={16} aria-hidden="true" />
+            <MoreHorizontal size={17.6} aria-hidden="true" />
           </button>
         </DropdownMenuTrigger>
         {/* z-[10000] : le menu doit passer AU-DESSUS de la modale (z-[80]),
             comme dans AssigneesPicker. */}
         <DropdownMenuContent
           align="end"
-          className="z-[10000]"
+          className="z-[10000] [&_[role=menuitem]]:text-[15.4px]"
           onCloseAutoFocus={(e) => {
             if (!renaming.current) return;
             renaming.current = false;
@@ -116,21 +116,21 @@ const CategoryTreeRow: React.FC<CategoryTreeRowProps> = ({
           }}
         >
           <DropdownMenuItem onClick={() => { renaming.current = true; }}>
-            <Pencil size={14} aria-hidden="true" /> {t('colorModal.rename')}
+            <Pencil size={15.4} aria-hidden="true" /> {t('colorModal.rename')}
           </DropdownMenuItem>
           <DropdownMenuItem
             onClick={onAddChild}
             disabled={atMaxDepth}
             title={atMaxDepth ? t('colorModal.maxDepthReached') : undefined}
           >
-            <Plus size={14} aria-hidden="true" /> {t('colorModal.createSubcategory')}
+            <Plus size={15.4} aria-hidden="true" /> {t('colorModal.createSubcategory')}
           </DropdownMenuItem>
           <DropdownMenuItem onClick={onMove}>
-            <FolderInput size={14} aria-hidden="true" /> {t('colorModal.moveTitle')}
+            <FolderInput size={15.4} aria-hidden="true" /> {t('colorModal.moveTitle')}
           </DropdownMenuItem>
           {onStartReorder && (
             <DropdownMenuItem onClick={onStartReorder}>
-              <ArrowUpDown size={14} aria-hidden="true" /> {t('colorModal.reorder')}
+              <ArrowUpDown size={15.4} aria-hidden="true" /> {t('colorModal.reorder')}
             </DropdownMenuItem>
           )}
           {/* !text-red-500 (icône) : même correctif que list.tsx (rowMenu.delete) —
@@ -144,7 +144,7 @@ const CategoryTreeRow: React.FC<CategoryTreeRowProps> = ({
               (red-600, 4,83:1) est la bonne. Desktop laissé tel quel : demande
               mobile uniquement. */}
           <DropdownMenuItem onClick={onDelete} variant="destructive" className="max-sm:!text-[rgb(var(--color-error))]">
-            <Trash2 size={14} aria-hidden="true" className="!text-red-500" /> {t('colorModal.deleteTitle')}
+            <Trash2 size={15.4} aria-hidden="true" className="!text-red-500" /> {t('colorModal.deleteTitle')}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -156,18 +156,18 @@ const CategoryTreeRow: React.FC<CategoryTreeRowProps> = ({
             onClick={reorder.onUp}
             disabled={!reorder.canUp}
             aria-label={t('colorModal.moveUp', { name })}
-            className="min-w-9 min-h-11 flex items-center justify-center text-blue-600 dark:text-blue-400 disabled:opacity-30"
+            className="min-w-[40px] min-h-[48.4px] flex items-center justify-center text-blue-600 dark:text-blue-400 disabled:opacity-30"
           >
-            <ChevronUp size={18} aria-hidden="true" />
+            <ChevronUp size={19.8} aria-hidden="true" />
           </button>
           <button
             type="button"
             onClick={reorder.onDown}
             disabled={!reorder.canDown}
             aria-label={t('colorModal.moveDown', { name })}
-            className="min-w-9 min-h-11 flex items-center justify-center text-blue-600 dark:text-blue-400 disabled:opacity-30"
+            className="min-w-[40px] min-h-[48.4px] flex items-center justify-center text-blue-600 dark:text-blue-400 disabled:opacity-30"
           >
-            <ChevronDown size={18} aria-hidden="true" />
+            <ChevronDown size={19.8} aria-hidden="true" />
           </button>
         </div>
       )}

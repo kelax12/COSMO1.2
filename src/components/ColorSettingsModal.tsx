@@ -327,8 +327,8 @@ const ColorSettingsModalContent: React.FC<Omit<ColorSettingsModalProps, 'isOpen'
           ref={sheetRef}
           {...sheetDragProps}
           {...sheetMotion}
-            className={`relative w-full overflow-hidden rounded-t-[28px] sm:rounded-[20px] bg-[rgb(var(--color-surface))] text-[rgb(var(--color-text-primary))] shadow-[0_-12px_40px_rgba(0,0,0,0.18)] sm:shadow-2xl border-t sm:border border-[rgb(var(--color-border))] transition-all flex flex-col max-h-[88vh] sm:max-h-[85vh] ${
-              isNested ? 'sm:max-w-[440px]' : 'sm:max-w-[480px]'
+            className={`relative w-full overflow-hidden rounded-t-[28px] sm:rounded-[22px] bg-[rgb(var(--color-surface))] text-[rgb(var(--color-text-primary))] shadow-[0_-12px_40px_rgba(0,0,0,0.18)] sm:shadow-2xl border-t sm:border border-[rgb(var(--color-border))] transition-all flex flex-col max-h-[88vh] sm:max-h-[85vh] ${
+              isNested ? 'sm:max-w-[484px]' : 'sm:max-w-[528px]'
             }`}
             style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
         >
@@ -337,31 +337,31 @@ const ColorSettingsModalContent: React.FC<Omit<ColorSettingsModalProps, 'isOpen'
             <motion.div style={{ width: handleBarWidth }} className="h-[5px] rounded-full bg-slate-300/70 dark:bg-slate-500/60" />
           </div>
 
-          <div className="flex items-center justify-between pl-5 pr-3 py-2 shrink-0">
-            <h2 className="text-base sm:text-lg font-medium text-[rgb(var(--color-text-primary))]">{t('colorModal.title')}</h2>
+          <div className="flex items-center justify-between pl-[22px] pr-[13px] py-[9px] shrink-0">
+            <h2 className="text-[17.6px] sm:text-[19.8px] leading-snug font-medium text-[rgb(var(--color-text-primary))]">{t('colorModal.title')}</h2>
             {/* Mobile : le bouton « Enregistrer » du footer est retiré — cette
                 action prend sa place ET ferme, comme la croix le faisait sans
                 enregistrer avant. Desktop inchangé (croix + footer). */}
             <button
               onClick={handleSave}
               disabled={isSaving}
-              className="sm:hidden min-h-11 px-2 flex items-center justify-center text-blue-500 text-[15px] font-semibold disabled:opacity-50"
+              className="sm:hidden min-h-[48.4px] px-[9px] flex items-center justify-center text-blue-500 text-[16.5px] font-semibold disabled:opacity-50"
             >
               {isSaving ? '…' : tCommon('actions.confirm')}
             </button>
             <button
               onClick={guardedClose}
               aria-label={tCommon('actions.close')}
-              className="hidden sm:flex min-w-11 min-h-11 items-center justify-center rounded-lg text-[rgb(var(--color-text-muted))] hover:text-[rgb(var(--color-text-primary))] hover:bg-[rgb(var(--color-hover))] transition-colors"
+              className="hidden sm:flex min-w-[48.4px] min-h-[48.4px] items-center justify-center rounded-lg text-[rgb(var(--color-text-muted))] hover:text-[rgb(var(--color-text-primary))] hover:bg-[rgb(var(--color-hover))] transition-colors"
             >
-              <X size={20} aria-hidden="true" />
+              <X size={22} aria-hidden="true" />
             </button>
           </div>
 
           <div
             ref={scrollRef}
             data-scroll-area
-            className="px-2 sm:px-3 py-2 overflow-y-auto flex-1 custom-scrollbar scroll-smooth"
+            className="px-[9px] sm:px-[13px] py-[9px] overflow-y-auto flex-1 custom-scrollbar scroll-smooth"
             style={{ backgroundColor: 'rgb(var(--color-surface))' }}
           >
             {/* Arbre des catégories. Rôles ARIA portés par le conteneur et par
@@ -369,10 +369,12 @@ const ColorSettingsModalContent: React.FC<Omit<ColorSettingsModalProps, 'isOpen'
                 sans eux un lecteur d'écran lit une liste plate. */}
             <div role="tree" aria-label={t('colorModal.title')}>
               <AnimatePresence mode="popLayout">
-                {visibleRows.map(({ category, depth, hasChildren }) => (
+                {visibleRows.map(({ category, depth, hasChildren }, index) => (
                   <motion.div
                     key={category.id}
                     layout
+                    // Filet entre deux familles, jamais entre un parent et ses enfants.
+                    className={depth === 1 && index > 0 ? 'mt-1 border-t border-[rgb(var(--color-border-muted))] pt-1' : undefined}
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.95 }}
@@ -385,20 +387,20 @@ const ColorSettingsModalContent: React.FC<Omit<ColorSettingsModalProps, 'isOpen'
             <button
               type="button"
               onClick={() => handleAddCategory()}
-              className="flex min-h-11 w-full items-center gap-2 rounded-lg px-2 text-left text-sm font-medium text-[rgb(var(--color-accent))] transition-colors hover:bg-[rgb(var(--color-hover))]"
+              className="mt-1 flex min-h-[48.4px] w-full items-center gap-[9px] rounded-[9px] px-[9px] text-left text-[15.4px] font-medium text-[rgb(var(--color-accent))] transition-colors hover:bg-[rgb(var(--color-hover))]"
             >
-              <span className="flex w-7 shrink-0 justify-center"><Plus size={16} aria-hidden="true" /></span>
+              <span className="flex w-[31px] shrink-0 justify-center"><Plus size={17.6} aria-hidden="true" /></span>
               {t('colorModal.addRoot')}
             </button>
           </div>
 
             {/* Footer « Enregistrer » — desktop uniquement. Sur mobile, le
                 bouton « Valider » du header sauvegarde ET ferme. */}
-            <div className="hidden sm:flex items-center justify-end gap-2 border-t border-[rgb(var(--color-border))] px-5 py-3 shrink-0">
+            <div className="hidden sm:flex items-center justify-end gap-[9px] border-t border-[rgb(var(--color-border))] px-[22px] py-[13px] shrink-0">
               <button
                 type="button"
                 onClick={guardedClose}
-                className="min-h-10 rounded-lg px-4 text-sm font-medium text-[rgb(var(--color-text-secondary))] transition-colors hover:bg-[rgb(var(--color-hover))]"
+                className="min-h-11 rounded-[9px] px-[18px] text-[15.4px] font-medium text-[rgb(var(--color-text-secondary))] transition-colors hover:bg-[rgb(var(--color-hover))]"
               >
                 {tCommon('actions.cancel')}
               </button>
@@ -406,7 +408,7 @@ const ColorSettingsModalContent: React.FC<Omit<ColorSettingsModalProps, 'isOpen'
                 type="button"
                 onClick={handleSave}
                 disabled={isSaving}
-                className="min-h-10 rounded-lg bg-[rgb(var(--color-accent-solid))] px-4 text-sm font-semibold text-[rgb(var(--color-accent-solid-foreground))] transition-colors hover:bg-[rgb(var(--color-accent-solid-hover))] disabled:opacity-50"
+                className="min-h-11 rounded-[9px] bg-[rgb(var(--color-accent-solid))] px-[18px] text-[15.4px] font-semibold text-[rgb(var(--color-accent-solid-foreground))] transition-colors hover:bg-[rgb(var(--color-accent-solid-hover))] disabled:opacity-50"
               >
                 {tCommon('actions.save')}
               </button>
