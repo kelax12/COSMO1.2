@@ -2,7 +2,7 @@
 -- 303 · Avancer un résultat clé n'archive plus l'objectif
 -- ═══════════════════════════════════════════════════════════════════
 --
--- PAS ENCORE APPLIQUÉE. Preuve : `supabase/proofs/303.proof.sql`.
+-- Appliquée le 2026-12-26 (ledger 20261226190634), relue au catalogue. Preuve : `supabase/proofs/303.proof.sql`.
 --
 -- `advance_key_result` (mig. 296) recopiait « tous les résultats clés atteints »
 -- dans `okrs.completed`, que l'app lit comme « archivé » : l'objectif quittait la
