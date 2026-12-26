@@ -8,7 +8,7 @@ import React from 'react';
 import { UsersRound } from 'lucide-react';
 import { CheckDot } from '@/components/mobile';
 import type { TeamProject, TeamTask } from '@/modules/team-projects';
-import { isTaskOverdue, projectColor, projectColorHex, formatDuration, taskDisplayStatus } from '@/components/organization/team-projects.helpers';
+import { isTaskOverdue, formatDuration, taskDisplayStatus } from '@/components/organization/team-projects.helpers';
 import { priorityWordsOf } from '@/components/organization/priority-words';
 import { formatDeadlineSmart, formatLate } from './helpers';
 import { sectionOf } from './mobile-sections';
@@ -39,7 +39,6 @@ const TeamTaskCardLiteInner = React.forwardRef<HTMLDivElement, TeamTaskCardLiteP
     const { t } = useT('tasks');
     const { t: tOrg } = useT('org');
     const overdue = isTaskOverdue(task);
-    const color = project ? projectColor(project.color) : projectColor('blue');
     const status = taskDisplayStatus(task);
     const when = deadlineLabel(task.deadline, overdue, sectioned);
     const minutes = task.estimatedTime ?? 0;
@@ -60,7 +59,7 @@ const TeamTaskCardLiteInner = React.forwardRef<HTMLDivElement, TeamTaskCardLiteP
           aria-label={t('team.completeAria', { name: task.name })}
           aria-pressed={task.completed}
         >
-          <CheckDot checked={task.completed} color={project && projectColorHex(project.color)} />
+          <CheckDot checked={task.completed} />
         </button>
 
         <div className={`flex min-w-0 flex-1 flex-col justify-center gap-0.5 py-2 pr-gutter ${separated ? 'border-t border-[rgb(var(--color-border-muted))]' : ''}`}>
@@ -74,12 +73,10 @@ const TeamTaskCardLiteInner = React.forwardRef<HTMLDivElement, TeamTaskCardLiteP
                 <span aria-hidden="true">·</span>
               </>
             )}
-            {/* Le projet se dit comme une catégorie : point de la couleur du
-                projet + nom. L'icône « équipe » reste, en 10 px, parce que
-                c'est ELLE qui distingue un projet d'une catégorie perso. */}
+            {/* L'icône « équipe » distingue un projet d'une catégorie perso ;
+                dans l'onglet Tâches de l'entreprise, tout est d'équipe. */}
             <span className="inline-flex min-w-0 items-center gap-1 shrink-0">
-              <UsersRound size={14} aria-hidden="true" />
-              <span className={`size-2 shrink-0 rounded-full ${color.dot}`} aria-hidden="true" />
+              {!priorityInWords && <UsersRound size={14} aria-hidden="true" />}
               <span className="truncate">{project?.name ?? t('team.badge')}</span>
             </span>
             {minutes > 0 && (

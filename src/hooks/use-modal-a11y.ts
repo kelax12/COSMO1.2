@@ -281,7 +281,7 @@ export function useModalA11y<T extends HTMLElement = HTMLDivElement>({
   // `useLayoutEffect`, PAS `useEffect` : l'écouteur d'Échap doit être posé AVANT que la
   // surface ne soit peinte. Un effet passif tourne APRÈS la peinture, dans une tâche à part :
   // entre les deux, la feuille est à l'écran, cliquable, et Échap n'y fait RIEN (vu sous
-  // WebKit en CI avec `OrgSectionSheet`, chargée en lazy).
+  // WebKit en CI avec une feuille chargée en lazy).
   useLayoutEffect(() => {
     if (!open) return;
 
@@ -369,7 +369,7 @@ export function useModalA11y<T extends HTMLElement = HTMLDivElement>({
       // puis React le REPRENAIT. Apres un commit, `restoreSelection` refocalise l'element qui avait
       // le focus AVANT le commit, s'il est encore dans le document, et une feuille en sortie
       // (`AnimatePresence`) garde ses boutons montes pendant l'animation (cas de
-      // `MobileDisplaySheet`, largeur mobile, Echap). La microtache passe APRES ce commit
+      // feuille de réglages, largeur mobile, Echap). La microtache passe APRES ce commit
       // synchrone, et l'etat du focus y est lu a jour.
       queueMicrotask(() => {
         // Restitution : seulement si le focus est encore DANS la modale, ou nulle

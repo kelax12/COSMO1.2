@@ -478,76 +478,24 @@ export async function navTo(page: Page, name: RegExp, urlPattern: RegExp): Promi
 // Navigation de l'espace entreprise, sur les DEUX tailles d'écran
 // ═══════════════════════════════════════════════════════════════════
 //
-// 🔴 Depuis la navigation du 2026-09-23 (livrée sur main par b96aff02), une
-// section = une route, et on l'atteint
-// par DEUX composants distincts selon la largeur :
-//   - `md` et plus : `OrgSidebar`, un `<nav>` de LIENS dans la barre de gauche ;
-//   - en dessous : `OrgSectionSwitcher`, un bouton `[data-org-section-switcher]`
-//     qui ouvre une feuille `[data-org-section-sheet]` de BOUTONS.
-// Les specs entreprise ne connaissaient que les liens desktop : sous
-// `mobile-safari` (390 px), le `<nav>` n'est pas rendu du tout (`Layout`
-// ne monte aucune barre latérale sur mobile), et chaque cas expirait à
-// 2 min sur `getByRole('navigation').getByRole('link')` (run 36866415723 :
-// huit des neuf échecs entreprise propres à WebKit).
+// Une section = une route, atteinte par un `<nav>` de LIENS aux deux largeurs :
+// `OrgSidebar` (barre de gauche) à partir de `md`, `OrgSectionNav` (rangée
+// d'onglets) en dessous. Même nom accessible, mêmes liens.
 //
 // ⚠️ Ancrer le libellé au DÉBUT (`/^aperçu/i`) : le compteur de décisions entre
 // dans le nom accessible (« Aperçu 3 éléments attendent votre décision »).
 
 const ORG_NAV = /sections de l.entreprise/i;
 
-/** Attend que l'une des deux navigations soit peinte, et dit laquelle. */
-async function orgNavKind(page: Page): Promise<'desktop' | 'mobile'> {
-  const switcher = page.locator('[data-org-section-switcher]');
-  const nav = page.getByRole('navigation', { name: ORG_NAV });
-  // ⚠️ `filter({ visible: true })` est indispensable : sur desktop, le
-  // sélecteur mobile est DANS le DOM (`md:hidden`), avant le `<nav>`, et
-  // `.first()` le choisissait pour attendre qu'il devienne visible.
-  await expect(switcher.or(nav).filter({ visible: true }).first()).toBeVisible({ timeout: 20_000 });
-  return (await switcher.isVisible()) ? 'mobile' : 'desktop';
-}
+/** La navigation des sections peinte à cette largeur. */
+const orgNav = (page: Page): Locator =>
+  page.getByRole('navigation', { name: ORG_NAV }).filter({ visible: true }).first();
 
 /** Ouvre une section de l'espace entreprise, comme une personne le ferait. */
 export async function openOrgSection(page: Page, label: RegExp): Promise<void> {
-  if ((await orgNavKind(page)) === 'desktop') {
-    const nav = page.getByRole('navigation', { name: ORG_NAV });
-    await nav.getByRole('link', { name: label }).click();
-    return;
-  }
-  await page.locator('[data-org-section-switcher]').click();
-  const sheet = page.locator('[data-org-section-sheet]');
-  const item = sheet.getByRole('button', { name: label });
-  // Même repli que `navTo` : sous WebKit la feuille glisse encore, et le test
-  // « stable » de Playwright n'aboutissait jamais (181 essais, puis délai du
-  // TEST entier, 120 s : instable le 2026-10-09). Délai propre, puis clic forcé
-  // sur un élément résolu et visible.
-  // 🔴 Et un clic ne compte que si la feuille se REFERME : un clic forcé
-  // pendant qu'elle glisse encore pouvait tomber sans effet, la feuille
-  // restant ouverte (instable le 2026-10-10). Une seconde tentative, pas plus.
-  for (let essai = 0; essai < 2; essai += 1) {
-    // Le premier clic a pu agir et la feuille se refermer lentement : on ne
-    // reclique pas un élément qui n'est plus là.
-    if (essai > 0 && !(await item.isVisible().catch(() => false))) break;
-    if (essai === 0) {
-      try {
-        await item.click({ timeout: 15_000 });
-      } catch {
-        await item.click({ force: true, timeout: 10_000 });
-      }
-    } else {
-      // 🔴 Seconde tentative AU CLAVIER, pas un second clic : deux clics
-      // (dont un forcé) sont restés sans effet sous WebKit, feuille ouverte et
-      // bouton présent (2026-10-10). Un clic forcé vise le CENTRE calculé de
-      // l'élément, qui peut tomber à côté pendant l'animation ; focus + Entrée
-      // ne dépend d'aucune géométrie, et c'est un vrai chemin utilisateur.
-      await item.focus();
-      await page.keyboard.press('Enter');
-    }
-    const fermee = await expect(sheet)
-      .toHaveCount(0, { timeout: 5_000 })
-      .then(() => true, () => false);
-    if (fermee) return;
-  }
-  await expect(sheet).toHaveCount(0, { timeout: 10_000 });
+  const nav = orgNav(page);
+  await expect(nav).toBeVisible({ timeout: 20_000 });
+  await nav.getByRole('link', { name: label }).first().click({ timeout: 20_000 });
 }
 
 /** Ouvre l'annuaire : la vue « Personnes » de l'entrée « Équipes ». */
@@ -563,32 +511,12 @@ export async function openOrgPeople(page: Page): Promise<void> {
  * encore peinte donnerait une absence vraie pour une mauvaise raison.
  */
 export async function expectOrgSectionAbsent(page: Page, label: RegExp, witness: RegExp): Promise<void> {
-  if ((await orgNavKind(page)) === 'desktop') {
-    const nav = page.getByRole('navigation', { name: ORG_NAV });
-    await expect(nav.getByRole('link', { name: witness })).toBeVisible();
-    await expect(nav.getByRole('link', { name: label })).toHaveCount(0);
-    return;
-  }
-  await page.locator('[data-org-section-switcher]').click();
-  const sheet = page.locator('[data-org-section-sheet]');
-  await expect(sheet.getByRole('button', { name: witness })).toBeVisible();
-  await expect(sheet.getByRole('button', { name: label })).toHaveCount(0);
-  await page.keyboard.press('Escape');
-  await expect(sheet).toHaveCount(0, { timeout: 10_000 });
+  const nav = orgNav(page);
+  await expect(nav.getByRole('link', { name: witness }).first()).toBeVisible({ timeout: 20_000 });
+  await expect(nav.getByRole('link', { name: label })).toHaveCount(0);
 }
 
-/**
- * La section est-elle PROPOSÉE à ce compte ? Sur mobile, ouvre la feuille pour
- * le vérifier, puis la referme (Échap, `useModalA11y`).
- */
+/** La section est-elle PROPOSÉE à ce compte ? */
 export async function expectOrgSectionOffered(page: Page, label: RegExp): Promise<void> {
-  if ((await orgNavKind(page)) === 'desktop') {
-    await expect(page.getByRole('navigation', { name: ORG_NAV }).getByRole('link', { name: label })).toBeVisible();
-    return;
-  }
-  await page.locator('[data-org-section-switcher]').click();
-  const sheet = page.locator('[data-org-section-sheet]');
-  await expect(sheet.getByRole('button', { name: label })).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(sheet).toHaveCount(0, { timeout: 10_000 });
+  await expect(orgNav(page).getByRole('link', { name: label }).first()).toBeVisible({ timeout: 20_000 });
 }

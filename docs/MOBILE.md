@@ -123,7 +123,7 @@ Tous les modals tâche (`TaskModal`, `AddToListModal`, `EventModal`, `ColorSetti
 ## Liste de tâches mobile (`src/components/task-table/`)
 
 - ✅ `MobileTaskView` groupe par échéance (En retard, Aujourd'hui, jours de la semaine, Plus tard, Sans date : `mobile-sections.ts`), quel que soit le tri, qui reste vrai DANS chaque groupe ; les listes de tâches faites et l'archive restent plates. « Tout replanifier » vit dans le titre « En retard ».
-- ✅ `TaskCard` : ligne posée sur la page, sans carte ni barre de couleur. Coche à la couleur de la catégorie, titre sur deux lignes au plus, méta `retard ou date · catégorie · durée`, puis « ⋯ » qui ouvre `TaskActionsSheet`. ❌ La priorité sur la ligne (décision d'Axel) : elle se lit dans la fiche.
+- ✅ `TaskCard` : ligne posée sur la page, sans carte ni barre de couleur. Coche à anneau GRIS (`CheckDot` ; ❌ une couleur de catégorie ou de priorité sur la coche, décision d'Axel, tâches comme habitudes), titre sur deux lignes au plus, méta `retard ou date · catégorie · durée`, puis « ⋯ » qui ouvre `TaskActionsSheet`. ❌ La priorité sur la ligne (décision d'Axel) : elle se lit dans la fiche.
 - ✅ Raccourcis en plus du « ⋯ », jamais à sa place : appui long (500 ms) ou `contextmenu` / `Shift+F10`, glissé à gauche > 80 px (feuille d'actions), glissé à droite > 80 px (`completed`).
 - ❌ Une action (validation, suppression) accessible QUE par glissement : toujours un repli visible.
 - ✅ `<TaskCard>` est enveloppé dans `md:hidden`, la `<table>` desktop dans `hidden md:block`. ❌ Modifier l'un sans vérifier l'autre.
@@ -131,17 +131,12 @@ Tous les modals tâche (`TaskModal`, `AddToListModal`, `EventModal`, `ColorSetti
 
 ## `TaskFilter` mobile et recherche (`MobileTaskSearch`)
 
-- ✅ Sur téléphone, recherche, tri et affichage sont trois icônes de l'en-tête (`TasksHeader`) : `openTaskSearch`, `MobileSortButton` (feuille : cinq critères et le sens ; ni l'un ni l'autre ne referme, changer de critère remet le sens en croissant), `MobileDisplaySheet`. La rangée haute de `TaskFilter` est `hidden md:flex`.
-- ✅ `MobileTaskSearch` (`src/pages/tasks/MobileTaskSearch.tsx`, `md:hidden`) n'existe qu'ouvert : un écran plein et OPAQUE, champ en bas. Champ vide → « Filtres suggérés » (Favoris, Fait, Retard, Collaboration, Sélectionner) ET les LISTES. Une ligne applique ET referme ; un second appui sur la liste active la retire. Sortie : croix ronde, repli du clavier, Échap.
-- ✅ UI : titre HORS de la carte, casse normale, `text-title` gras ; séparateurs en retrait (à l'aplomb du libellé, arrêtés à 16 px du bord droit, aucun sous la dernière ligne) ; champ en pilule pleine ; carte en haut, champ en bas. La carte défile (`overflow-y-auto` + `min-h-0`).
+- ✅ Sur téléphone, recherche et tri sont deux icônes de l'en-tête (`TasksHeader`) : `openTaskSearch`, `MobileSortButton` (feuille : cinq critères et le sens ; ni l'un ni l'autre ne referme, changer de critère remet le sens en croissant). ❌ Tableau, calendrier des échéances et légende des couleurs sur téléphone (décision d'Axel) : `useTasksView` y rend toujours « liste ». La rangée haute de `TaskFilter` est `hidden md:flex`.
+- ✅ `MobileTaskSearch` (`md:hidden`, `role="search"`) n'est pas une modale : le champ colle en haut de la page, les résultats défilent dessous. Champ vide : filtres rapides et listes. Sortie : « Annuler » ou Échap ; Entrée replie le clavier et garde les résultats.
 - ❌ Compter sur `focus:ring-*` ou `border-0` pour désarmer l'anneau d'un champ : `index.css` impose à tout `input` bordure 1 px et, au focus, bordure + halo d'accent en `!important`. Échappatoire : `no-input-chrome`, qui force aussi `border-radius: 0` : un champ arrondi est TRANSPARENT dans un conteneur qui porte la forme et le fond.
-- ✅ La carte « Tâches en cours » (légende des catégories) est masquée sous 768 px et son engrenage est repris dans l'en-tête mobile, à côté de la boîte de réception (libellé `common → colorLegend.edit`, jamais recopié). 🔴 Déplacer une surface, c'est déplacer ses COMMANDES.
+- ✅ La carte « Tâches en cours » (légende des catégories) est masquée sous 768 px.
 - 🔴 Pendant la recherche, tout ce qui est AU-DESSUS de la première tâche s'efface (en-tête et compteurs, barre des listes, tri, pilules de filtre actif). État : `pages/tasks/search-open.store.ts`. ⚠️ La classe de retour rend à chaque bloc son affichage naturel (`md:flex` pour une rangée `flex`, `md:block` sinon) : l'état d'ouverture survit à un élargissement de fenêtre.
-- ⚠️ Dès la première frappe le fond s'efface (`pointer-events-none`, seule la rangée du champ reste cliquable).
-- ⚠️ `z-50`, le cran publié des modales : `DemoBridgePrompt` (`z-[190]`) flotte par-dessus TOUTES les modales, c'est sa propriété. ❌ `z-[195]` (refusé par `design-system.guard` : l'échelle est fermée).
-- 🔴 Taper la loupe doit LEVER le clavier : sur iOS `focus()` doit être appelé PENDANT la tâche du geste ; `useModalA11y` focalise dans un `useEffect` (après la peinture). Donc `flushSync(() => setOpen(true))` PUIS `inputRef.current.focus()` dans le gestionnaire de clic ; `useModalA11y` s'abstient quand le focus est déjà dans la surface.
-- 🔴 Replier le clavier referme la recherche : le signal est la PERTE de focus (`onBlur`). ❌ Un `blur` nu rend les suggestions intouchables (le champ se défocalise AVANT le `click`) : un garde posé au `pointerdown` du panneau neutralise le blur. ❌ Lever ce garde (`pointerInPanel`) sur le panneau lui-même (taper une suggestion le démonte, `onPointerUp` n'arrive jamais) : il se lève sur `window` et se remet à zéro à chaque ouverture.
-- 🔴 `visualViewport` ne sert QU'À PLACER le champ, jamais à juger « clavier ouvert » : `innerHeight - visualViewport.height` ne vaut pas 0 au repos (barre d'outils de Safari, ~60 à 100 px). Ligne de base RELATIVE mesurée à l'ouverture (`measureKeyboardInset()`, lecture synchrone), clavier ouvert au-delà de `ligne de base + 80 px`. Clavier ouvert, le champ se pose DESSUS sans gouttière.
+- 🔴 Taper la loupe doit LEVER le clavier : sur iOS `focus()` doit être appelé PENDANT la tâche du geste, donc `flushSync` puis `focus()` dans le gestionnaire (`openTaskSearch`).
 - ❌ Dupliquer l'état du filtre rapide : `quick-filter.store.ts` (`useSyncExternalStore`), lu ET écrit par les deux surfaces (un évènement `window` ne va que dans un sens).
 - 🔴 `ActiveQuickFilterChip`, au-dessus de la liste, est le SEUL moyen de retirer un filtre rapide sur mobile (la rangée de pastilles est `hidden md:flex`).
 - ⚠️ Une seule surface s'ancre au-dessus de la barre d'onglets : la barre d'actions groupées (`safe + 84px`).
@@ -215,7 +210,7 @@ Où : `https://thecosmo.app`, mode démo, iPhone (Safari) PUIS Android (Chrome) 
 - [ ] `/okr` : ouvrir un objectif, ajouter une progression ; la feuille ne dépasse pas l'écran.
 
 **Entreprise et transverse**
-- [ ] `/entreprise` : le sélecteur de section s'ouvre en feuille ; une tâche d'équipe s'ouvre et se ferme sans perdre le défilement.
+- [ ] `/entreprise` : les onglets de section défilent, l'onglet ouvert reste à l'écran ; une tâche d'équipe s'ouvre et se ferme sans perdre le défilement.
 - [ ] Thème noir, puis sombre : aucun texte illisible sur les écrans parcourus.
 - [ ] Texte système agrandi au maximum : aucun libellé de bouton tronqué.
 - [ ] Réseau coupé (mode avion) puis rétabli : l'écran ne reste pas bloqué, un message le dit.

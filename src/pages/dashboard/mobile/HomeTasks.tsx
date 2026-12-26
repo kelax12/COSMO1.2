@@ -6,10 +6,8 @@ import TaskModal from '@/components/TaskModal';
 import { formatLate } from '@/components/task-table/helpers';
 import { useTasks } from '@/modules/tasks';
 import { useTeamProjects, useTeamTasks, useUpdateTeamTask } from '@/modules/team-projects';
-import { projectColorHex } from '@/components/organization/team-projects.helpers';
 import { useActiveOrganization } from '@/modules/organizations';
 import { useCompleteTodayItem, type TodayItem } from '@/modules/today';
-import { NO_CATEGORY_COLOR } from '@/lib/category-colors';
 import { formatDurationMinutes } from '@/lib/duration';
 import { showUndoToast } from '@/lib/undo-toast';
 import { useT } from '@/i18n/useT';
@@ -48,15 +46,12 @@ const HomeTasks: React.FC<{ items: TodayItem[] }> = ({ items }) => {
     }, CHECK_MS);
   };
 
-  /** Durée, nom et couleur de la ligne : sa catégorie, ou le projet d'une tâche d'équipe qui n'en a pas. */
+  /** Contexte de la ligne : sa catégorie (ou le projet d'une tâche d'équipe qui n'en a pas) et sa durée. */
   const contextOf = (item: TodayItem) => {
     const teamTask = item.source === 'team' ? teamTasks.find((task) => task.id === item.id) : undefined;
     const minutes = (teamTask ?? tasks.find((task) => task.id === item.id))?.estimatedTime ?? 0;
     const project = projects.find((p) => p.id === teamTask?.projectId);
-    return {
-      text: [item.categoryName ?? project?.name, minutes > 0 ? formatDurationMinutes(minutes) : null].filter(Boolean).join(' · '),
-      color: item.categoryColor ?? (project ? projectColorHex(project.color) : NO_CATEGORY_COLOR),
-    };
+    return [item.categoryName ?? project?.name, minutes > 0 ? formatDurationMinutes(minutes) : null].filter(Boolean).join(' · ');
   };
 
   const shown = items.slice(0, VISIBLE);
@@ -66,7 +61,7 @@ const HomeTasks: React.FC<{ items: TodayItem[] }> = ({ items }) => {
     <HomeCard>
       <ul className="py-1">
         {shown.map((item, index) => {
-          const { text: context, color } = contextOf(item);
+          const context = contextOf(item);
           return (
             <li key={`${item.source}-${item.id}`} className="flex items-center">
               <button
@@ -75,7 +70,7 @@ const HomeTasks: React.FC<{ items: TodayItem[] }> = ({ items }) => {
                 aria-label={t('today.markDone', { name: item.name })}
                 className="-ml-2.5 mr-1 flex size-11 shrink-0 items-center justify-center"
               >
-                <CheckDot checked={checking === item.id} color={color} />
+                <CheckDot checked={checking === item.id} />
               </button>
               <button
                 type="button"

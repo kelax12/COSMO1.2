@@ -281,7 +281,7 @@ const ApercuWidgetGrid = <Id extends string>({ layout: saved, onChange: save, re
   );
 
   return (
-      <section aria-label={t('apercu.widgets.regionLabel')} className="space-y-4">
+      <section aria-label={t('apercu.widgets.regionLabel')} className="flex flex-col gap-4">
         {toolbarSlot ? createPortal(toolbar, toolbarSlot) : toolbar}
 
         <AnimatePresence initial={false}>

@@ -12,6 +12,7 @@ import { Plus, LayoutList, CalendarRange, Table2 } from 'lucide-react';
 import { type ProjectsUiPrefs } from './team-projects.helpers';
 import { useT } from '@/i18n/useT';
 import { useIsMobile } from '@/lib/hooks/use-mobile';
+import OrgHeaderAction from './OrgHeaderAction';
 import { PermissionGate } from './permission-hints';
 import FilterPresets from './FilterPresets';
 import { useOrgTaskFilters } from './task-filters';
@@ -47,7 +48,7 @@ const ViewTab = ({ active, onClick, label, Icon }: {
     aria-label={label}
     className={`inline-flex items-center gap-1.5 h-8 px-2.5 rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]/60 ${
       active
-        ? 'bg-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-accent-solid-foreground))] shadow-sm'
+        ? 'bg-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-accent-solid-foreground))] shadow-sm max-md:bg-[rgb(var(--color-text-primary))] max-md:text-[rgb(var(--color-background))] max-md:shadow-none'
         : 'text-[rgb(var(--color-text-muted))] hover:text-[rgb(var(--color-text-secondary))]'
     }`}
   >
@@ -74,7 +75,7 @@ const ProjectsToolbar = ({
     updatePrefs(isMobile ? { mobileView: next, mobileViewChosen: true } : { view: next, viewChosen: true });
 
   const segBase = 'h-8 px-2.5 rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]/60';
-  const segOn = 'bg-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-accent-solid-foreground))] shadow-sm';
+  const segOn = 'bg-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-accent-solid-foreground))] shadow-sm max-md:bg-[rgb(var(--color-text-primary))] max-md:text-[rgb(var(--color-background))] max-md:shadow-none';
   const segOff = 'text-[rgb(var(--color-text-muted))] hover:text-[rgb(var(--color-text-secondary))]';
 
   return (
@@ -148,13 +149,14 @@ export const NewProjectButton = ({ canCreateProject, createDeniedReason, onNewPr
 }) => {
   const { t } = useT('org');
   const text = label ?? t('projects.newProject');
+  if (useIsMobile()) return <OrgHeaderAction label={text} onClick={onNewProject} disabled={!canCreateProject} guideId={guideId} />;
   return (
     <PermissionGate reason={canCreateProject ? undefined : createDeniedReason}>
       <button
         type="button"
         onClick={onNewProject}
         data-guide-id={guideId}
-        className="inline-flex items-center gap-1.5 h-9 px-3 max-md:rounded-2xl rounded-lg bg-[rgb(var(--color-accent-solid))] hover:bg-[rgb(var(--color-accent-solid-hover))] text-[rgb(var(--color-accent-solid-foreground))] text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[rgb(var(--color-background))]"
+        className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-[rgb(var(--color-accent-solid))] hover:bg-[rgb(var(--color-accent-solid-hover))] text-[rgb(var(--color-accent-solid-foreground))] text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[rgb(var(--color-background))]"
         aria-label={text}
       >
         <Plus size={15} aria-hidden="true" />

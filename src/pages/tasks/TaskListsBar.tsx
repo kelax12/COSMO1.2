@@ -237,7 +237,7 @@ const TaskListsBar: React.FC<TaskListsBarProps> = ({
                         className={`shrink-0 whitespace-nowrap inline-flex items-center justify-center px-3.5 h-9 sm:h-auto sm:py-2 ${TAP_AREA_44_Y} rounded-full sm:rounded-lg text-label sm:text-sm font-medium transition-all sm:shadow-sm sm:border ${
                           !selectedListId
                             ? 'bg-[rgb(var(--color-text-primary))] text-[rgb(var(--color-background))] sm:bg-[rgb(var(--color-accent-solid))] sm:text-[rgb(var(--color-accent-solid-foreground))] sm:border-[rgb(var(--color-accent-solid))] sm:shadow-md'
-                            : 'bg-[rgb(var(--color-chip-bg))] sm:bg-[rgb(var(--color-surface))] text-[rgb(var(--color-text-primary))] sm:text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))] sm:border-[rgb(var(--color-border))]'
+                            : 'bg-[rgb(var(--color-chip-page))] sm:bg-[rgb(var(--color-surface))] text-[rgb(var(--color-text-primary))] sm:text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))] sm:border-[rgb(var(--color-border))]'
                         }`}
                       >
                         <span className="hidden sm:inline">{t('filters.allTasks')}</span>
@@ -381,7 +381,7 @@ const TaskListsBar: React.FC<TaskListsBarProps> = ({
                                 className={`flex items-center gap-1.5 px-3.5 h-9 sm:h-auto sm:py-2 ${TAP_AREA_44_Y} rounded-full sm:rounded-lg ${showActions ? 'sm:pr-8' : ''} text-label sm:text-sm font-medium transition-all sm:shadow-sm sm:border ${
                                   isSelected
                                     ? 'bg-[rgb(var(--color-text-primary))] text-[rgb(var(--color-background))] sm:bg-[rgb(var(--color-accent-solid))] sm:text-[rgb(var(--color-accent-solid-foreground))] sm:border-[rgb(var(--color-accent-solid))] sm:shadow-md'
-                                    : 'bg-[rgb(var(--color-chip-bg))] sm:bg-[rgb(var(--color-surface))] text-[rgb(var(--color-text-primary))] sm:text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))] sm:border-[rgb(var(--color-border))]'
+                                    : 'bg-[rgb(var(--color-chip-page))] sm:bg-[rgb(var(--color-surface))] text-[rgb(var(--color-text-primary))] sm:text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))] sm:border-[rgb(var(--color-border))]'
                                 }`}
                               >
                                 {/* Indicateur visuel : pastille couleur, ou icône Sparkles si smart */}
@@ -470,7 +470,7 @@ const TaskListsBar: React.FC<TaskListsBarProps> = ({
                           // Pas `TAP_AREA_44` : dernière pastille d'une
                           // rangée défilante, son débord horizontal chevaucherait la
                           // voisine et serait rogné par le conteneur (tap-area.ts).
-                          className={`sm:hidden shrink-0 inline-flex items-center justify-center h-9 w-11 ${TAP_AREA_44_Y} rounded-full bg-[rgb(var(--color-chip-bg))] text-[rgb(var(--color-text-primary))] active:bg-[rgb(var(--color-hover))]`}
+                          className={`sm:hidden shrink-0 inline-flex items-center justify-center h-9 w-11 ${TAP_AREA_44_Y} rounded-full bg-[rgb(var(--color-chip-page))] text-[rgb(var(--color-text-primary))] active:bg-[rgb(var(--color-hover))]`}
                         >
                           <Plus size={18} aria-hidden="true" />
                         </button>

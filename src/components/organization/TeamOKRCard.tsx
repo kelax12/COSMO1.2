@@ -69,7 +69,7 @@ const TeamKRRow = ({ kr, links, statsById, onCommit, onSetHealth, personOf, onOp
     <div className="flex items-center gap-3">
       <div className="flex-1 min-w-0" onClick={onOpen ? () => { if (window.matchMedia('(max-width: 767px)').matches) onOpen(); } : undefined}>
         <div className="flex items-center gap-2">
-          <p className={`text-sm md:truncate max-md:min-w-0 ${kr.completed ? 'line-through text-[rgb(var(--color-text-muted))]' : 'text-[rgb(var(--color-text-primary))]'}`}>
+          <p className={`text-sm md:truncate max-md:min-w-0 ${kr.completed ? 'md:line-through text-[rgb(var(--color-text-muted))]' : 'text-[rgb(var(--color-text-primary))]'}`}>
             {kr.title}
           </p>
           {krWeight(kr) !== 1 && (
@@ -102,7 +102,7 @@ const TeamKRRow = ({ kr, links, statsById, onCommit, onSetHealth, personOf, onOp
               : `${liveValue.toLocaleString(locale)}/${kr.targetValue.toLocaleString(locale)}${kr.unit ? ` ${kr.unit}` : ''}`}
           </span>
         </div>
-        <div className="mt-2 h-2 rounded-full bg-[rgb(var(--color-hover))] overflow-hidden">
+        <div className="mt-2 h-2 max-md:h-1.5 rounded-full bg-[rgb(var(--color-hover))] max-md:bg-[rgb(var(--color-chip-bg))] overflow-hidden">
           <div
             className={`h-full rounded-full transition-all ${done ? 'max-md:bg-[rgb(var(--color-accent-solid))] bg-green-500' : 'bg-[rgb(var(--color-accent-solid))]'}`}
             style={{ width: `${pct}%` }}
@@ -194,18 +194,18 @@ const TeamOKRCard = ({
   return (
     <section
       id={`okr-${okr.id}`}
-      className={`rounded-2xl border bg-[rgb(var(--color-surface))] p-5 sm:p-6 scroll-mt-24 transition-shadow ${
+      className={`rounded-2xl border bg-[rgb(var(--color-surface))] p-4 sm:p-6 scroll-mt-24 transition-shadow ${
         highlighted ? 'border-indigo-500 ring-2 ring-indigo-500/30' : 'border-[rgb(var(--color-border))]'
       }`}
     >
-      <div className="flex items-start gap-3 pb-4 mb-4 border-b border-[rgb(var(--color-border))]">
+      <div className="flex items-start gap-3 pb-4 mb-4 max-md:mb-1 border-b max-md:border-0 border-[rgb(var(--color-border))]">
         <div className="flex-1 min-w-0">
-          <h3 className="text-lg max-md:text-base font-bold text-[rgb(var(--color-text-primary))] md:truncate">
+          <h3 className="text-lg max-md:text-title max-md:tracking-[-0.025em] font-bold text-[rgb(var(--color-text-primary))] md:truncate">
             {/* Maquette 252 : sur mobile, pas de crayon au repos, le titre ouvre la fiche. */}
             <button type="button" onClick={editDeniedReason ? undefined : onEdit} className="text-left md:pointer-events-none">{okr.title}</button>
           </h3>
           {/* H6 : le titre domine ; catégorie, équipes et dates tiennent sur une ligne discrète. */}
-          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[rgb(var(--color-text-muted))]">
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs max-md:text-label text-[rgb(var(--color-text-muted))]">
             {category && (
               <span className="inline-flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: category.color }} aria-hidden="true" />
@@ -239,11 +239,11 @@ const TeamOKRCard = ({
           <OkrHealthControl okr={okr} canEdit={!editDeniedReason} />
         </div>
         <div className="text-right shrink-0">
-          <span className="text-lg max-md:text-base tabular-nums font-bold text-[rgb(var(--color-accent))]">{avg}%</span>
+          <span className="text-lg max-md:text-title tabular-nums font-bold text-[rgb(var(--color-accent))] max-md:text-[rgb(var(--color-text-primary))]">{avg}%</span>
         </div>
         {/* Toujours présents : grisés avec leur raison plutôt que masqués
             (cohérence globale, « droits »). */}
-        <div className="flex items-center gap-1 shrink-0">
+        <div className={`flex items-center gap-1 shrink-0 ${orgWide ? 'max-md:hidden' : 'max-md:-ml-3 max-md:-mr-3'}`}>
             {/* Qui voit cet objectif, et pourquoi (M12) : une icône, dite aux lecteurs d'écran. */}
             <VisibilityPill orgId={okr.orgId} teamIds={okr.teamIds} closed={(okr.audience ?? 'org') !== 'org'} namedIds={okr.memberIds} size="icon" />
             <PermissionGate reason={editDeniedReason}>

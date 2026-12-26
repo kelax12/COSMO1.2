@@ -18,7 +18,7 @@ const MobileOKRFilters: React.FC<OKRFilterBarProps & { searching: boolean; onClo
     <div className="mb-4 mt-2" data-tutorial-id="okr-category-filter">
       {(searching || !!query) && (
         // La forme est portée par le conteneur : `index.css` impose un cadre à tout `input`.
-        <div className="mb-3 flex h-11 items-center gap-2 rounded-full bg-[rgb(var(--color-chip-bg))] pl-4">
+        <div className="mb-3 flex h-11 items-center gap-2 rounded-full bg-[rgb(var(--color-chip-page))] pl-4">
           <Search size={18} aria-hidden="true" className="shrink-0 text-[rgb(var(--color-text-muted))]" />
           <input
             ref={inputRef}

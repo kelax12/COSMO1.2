@@ -296,7 +296,7 @@ const AgendaPage: React.FC = () => {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="m-page h-full flex overflow-hidden bg-[rgb(var(--color-background))]"
+      className="m-page agenda-page h-full flex overflow-hidden bg-[rgb(var(--color-background))]"
     >
       {/* Second lien d'évitement (WCAG 2.4.1). Celui de `Layout` saute la barre
           latérale de l'APPLICATION ; celui-ci saute le panneau des tâches, ses
@@ -352,7 +352,6 @@ const AgendaPage: React.FC = () => {
           onToggleSidebar={() => setShowTaskSidebar(prev => !prev)}
           onSetView={handleMobileSetView}
           onStep={handleMobileStep}
-          onToday={() => handleMobileSelectDate(new Date())}
         /></>)}
 
         {/* ── DESKTOP HEADER (hidden on mobile) ── */}

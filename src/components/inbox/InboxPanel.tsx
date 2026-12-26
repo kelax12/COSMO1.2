@@ -2,7 +2,8 @@
 // Pièces de la bulle de la boîte de réception : en-tête, onglets, liste des
 // amis, état vide. Sans état propre : `InboxMenu` les pilote.
 // ═══════════════════════════════════════════════════════════════════
-import { ArrowLeft, Check, Trash2, Users } from 'lucide-react';
+import { ArrowLeft, Check, Trash2, Users, X } from 'lucide-react';
+import TouchTarget from '@/components/mobile/TouchTarget';
 import { useT } from '@/i18n/useT';
 import type { Friend } from '@/modules/friends';
 import type { InboxFeedItem, InboxTab } from './feed';
@@ -17,10 +18,13 @@ interface InboxHeaderProps {
   onBack: () => void;
   onManage: () => void;
   onMarkAllRead: () => void;
+  /** Croix, mobile seulement : la bulle d'ordinateur se ferme au clic à côté. */
+  onClose: () => void;
 }
 
-export function InboxHeader({ managing, friendsCount, hasItems, onBack, onManage, onMarkAllRead }: InboxHeaderProps) {
+export function InboxHeader({ managing, friendsCount, hasItems, onBack, onManage, onMarkAllRead, onClose }: InboxHeaderProps) {
   const ov = useT('overlays');
+  const { t: tCommon } = useT('common');
   const { t: tTasks } = useT('tasks');
   const ruled = managing || !hasItems;
   return (
@@ -37,13 +41,13 @@ export function InboxHeader({ managing, friendsCount, hasItems, onBack, onManage
         </>
       ) : (
         <>
-          <span className="font-semibold text-label sm:text-sm max-md:text-title text-[rgb(var(--color-text-primary))]">{tTasks('inbox.label')}</span>
+          <span className="font-semibold text-label sm:text-sm max-md:text-title max-md:font-bold whitespace-nowrap text-[rgb(var(--color-text-primary))]">{tTasks('inbox.label')}</span>
           <div className="ml-auto flex items-center gap-1">
             {hasItems && (
               <button
                 type="button"
                 onClick={onMarkAllRead}
-                className="h-7 max-md:min-h-touch px-2 rounded-md inline-flex items-center gap-1 text-caption sm:text-xs text-[rgb(var(--color-text-secondary))] hover:text-[rgb(var(--color-text-primary))] hover:bg-[rgb(var(--color-hover))] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]"
+                className="h-7 max-md:min-h-touch px-2 whitespace-nowrap rounded-md inline-flex items-center gap-1 text-caption sm:text-xs text-[rgb(var(--color-text-secondary))] hover:text-[rgb(var(--color-text-primary))] hover:bg-[rgb(var(--color-hover))] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]"
               >
                 <Check size={13} aria-hidden="true" />{ov.t('inbox.markAllRead')}
               </button>
@@ -59,6 +63,9 @@ export function InboxHeader({ managing, friendsCount, hasItems, onBack, onManage
           </div>
         </>
       )}
+      <TouchTarget onClick={onClose} aria-label={tCommon('actions.close')} className="-mr-2.5 md:hidden">
+        <X size={22} aria-hidden="true" />
+      </TouchTarget>
     </div>
   );
 }
@@ -72,7 +79,7 @@ export function InboxTabs({ feed, tab, onChange }: { feed: InboxFeedItem[]; tab:
   const counts: Record<InboxTab, number> = { all: feed.length, friends: 0, shares: 0, org: 0 };
   for (const i of feed) counts[i.source] += 1;
   return (
-    <div role="tablist" aria-label={tTasks('inbox.label')} className="px-4 flex gap-4 border-b border-[rgb(var(--color-border))] overflow-x-auto">
+    <div role="tablist" aria-label={tTasks('inbox.label')} className="px-4 flex shrink-0 gap-4 border-b border-[rgb(var(--color-border))] overflow-x-auto">
       {TABS.filter((t) => t === 'all' || counts[t] > 0).map((t) => (
         <button
           key={t}

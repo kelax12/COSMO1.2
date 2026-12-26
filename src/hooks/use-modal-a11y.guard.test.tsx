@@ -227,7 +227,7 @@ describe('useModalA11y — restitution du focus au déclencheur', () => {
     expect(document.activeElement).toBe(trigger);
   });
 
-  // 🔴 Mesure du 2026-11-07 dans un navigateur (`MobileDisplaySheet`, largeur mobile, Echap) : le
+  // 🔴 Mesure du 2026-11-07 dans un navigateur (une feuille de réglages, largeur mobile, Echap) : le
   // focus etait rendu au declencheur, puis REPRIS par React. Apres un commit, `restoreSelection`
   // refocalise l'element qui avait le focus avant, s'il est encore dans le document ; une feuille
   // en sortie (`AnimatePresence`) garde ses boutons montes. Le focus retournait dans la feuille,
@@ -329,7 +329,7 @@ describe('useModalA11y — modales empilées', () => {
 
 // ═══ Échap entendu DÈS LE COMMIT, avant toute peinture (2026-10-22) ═══
 //
-// Mesuré sous WebKit en CI : `OrgSectionSheet` (lazy) restait ouverte 10 s
+// Mesuré sous WebKit en CI : une feuille lazy restait ouverte 10 s
 // après un Échap envoyé dès qu'elle était visible. L'écouteur était posé par
 // un effet PASSIF, qui tourne après la peinture : la feuille était à l'écran,
 // le focus bientôt dedans, et Échap perdu. Instable 2 fois sur 5 runs de main.

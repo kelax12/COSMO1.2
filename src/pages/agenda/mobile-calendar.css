@@ -39,3 +39,10 @@
   box-shadow: none !important;
 }
 .mobile-calendar .cosmo-fc-event.event-conflict { box-shadow: inset 0 0 0 1.5px rgb(var(--color-danger-text)) !important; }
+
+/* Seule la grille défile. Sans ces règles, Safari iOS prend le geste pour la page dès que le doigt
+   part de l'en-tête ou que la grille est en butée : toute la page rebondit. */
+@media (max-width: 767px) {
+  .agenda-page { touch-action: none; overscroll-behavior: none; }
+  .mobile-calendar [data-cosmo-scroller] { overscroll-behavior: contain; touch-action: pan-y; }
+}

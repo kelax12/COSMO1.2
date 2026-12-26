@@ -316,7 +316,8 @@ test.describe('Entreprise · pastille d\'Aperçu (démo)', () => {
     const avant = await pastille.innerText();
 
     const cloche = page.getByRole('button', { name: /notification/i }).filter({ visible: true }).first();
-    await cloche.click();
+    // Au clavier : le toast des retards couvre la cloche, et la souris posée dessus suspend sa fermeture.
+    await cloche.press('Enter');
     await page.keyboard.press('Escape');
     await page.reload();
     await expect(pastille).toHaveText(avant, { timeout: 15_000 });

@@ -19,13 +19,14 @@ export const AvatarMenuButton: React.FC = () => {
   return (
     <button
       type="button"
-      aria-label={t('nav.moreOptions')}
       aria-haspopup="dialog"
       data-mobile-menu-button
       onClick={() => window.dispatchEvent(new CustomEvent(OPEN_MOBILE_MENU))}
       className={`${HIT} -ml-[5px]`}
     >
+      {/* Nom par le contenu : un `aria-label` à côté d'initiales visibles casse WCAG 2.5.3. */}
       <UserAvatar size={34} />
+      <span className="sr-only">{t('nav.moreOptions')}</span>
     </button>
   );
 };

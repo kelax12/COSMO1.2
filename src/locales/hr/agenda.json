@@ -10,9 +10,7 @@
     "nextPeriod": "Sljedeće razdoblje",
     "backToToday": "Natrag na danas",
     "today": "Danas",
-    "calendarScroller": "Mreža kalendara",
-    "expandMonth": "Prikaži cijeli mjesec",
-    "collapseWeek": "Sažmi na tjedan"
+    "calendarScroller": "Mreža kalendara"
   },
   "view": {
     "day": "Dan",

@@ -13,7 +13,7 @@ Référence des noms attendus, pour que « M1 » ait un contenu vérifiable (nom
 | `InviteModeDialog` | Personnes › inviter | à relire dans le code | 9 |
 | `InviteByEmailDialog` | Personnes ou Paramètres › inviter par e-mail | à relire dans le code | 9 |
 | `MemberBulkPicker` | annuaire › sélection multiple | à relire dans le code | 9 |
-| `OrgSectionSwitcher` | `/entreprise`, changement de section sur téléphone | à relire dans le code | 9 |
+| `OrgSectionNav` | `/entreprise`, changement de section sur téléphone | à relire dans le code | 9 |
 | `ProjectEditDialog` | projets › nouveau projet, ou page projet › modifier | à relire dans le code | 9 |
 | `PyramidPlacementSheet` | pyramide › placer une personne (sans point d'entrée depuis la mig. 229) | à relire dans le code | 9 |
 | `OrgWelcomeVideo` | premier passage dans `/entreprise` : lecteur de la vidéo d'accueil | à relire dans le code | 9 |

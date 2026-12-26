@@ -42,10 +42,10 @@ const OrgCreateMenu = ({ can, compact = false, ...context }: OrgCreateMenuProps)
           aria-label={compact ? t('orgNav.create') : undefined}
           data-org-create=""
           className={compact
-            ? 'size-11 rounded-xl flex items-center justify-center bg-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-accent-solid-foreground))] active:opacity-90'
+            ? '-mr-2.5 flex size-11 items-center justify-center text-[rgb(var(--color-text-primary))]'
             : 'inline-flex items-center gap-1.5 h-9 px-3 rounded-lg text-sm font-semibold bg-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-accent-solid-foreground))] hover:opacity-90 transition-opacity'}
         >
-          <Plus size={compact ? 22 : 16} aria-hidden="true" />
+          <Plus size={compact ? 24 : 16} strokeWidth={compact ? 1.8 : 2} aria-hidden="true" />
           {!compact && t('orgNav.create')}
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-[180px]">

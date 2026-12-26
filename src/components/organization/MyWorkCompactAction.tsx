@@ -11,6 +11,8 @@ import { ItemAction, WidgetEmpty, WidgetShell } from './WidgetShell';
 import { TONE_BADGE, TONE_TEXT, usePager, lateDays, type WidgetTone } from './widget-shell.helpers';
 import { deadlineKind, type DeadlineKind } from './apercu-new-widgets.helpers';
 import { deadlineDayKey } from '@/lib/deadline';
+import CheckDot from '@/components/mobile/CheckDot';
+import { useIsMobile } from '@/lib/hooks/use-mobile';
 
 /**
  * Formats petit et moyen des widgets « d'action » de l'Aperçu : chiffres
@@ -123,6 +125,8 @@ export const TasksCompact = ({ size, open, projectById, onToggle, onOpenTask, on
     ? undefined
     : `${pager.page * per + 1}-${Math.min(open.length, pager.page * per + per)} / ${open.length}`;
 
+  const isMobile = useIsMobile();
+
   return (
     <WidgetShell
       icon={CircleCheckBig}
@@ -147,9 +151,11 @@ export const TasksCompact = ({ size, open, projectById, onToggle, onOpenTask, on
                   aria-checked={false}
                   aria-label={t('apercu.widgets.c.doneTask', { name: task.name })}
                   onClick={() => onToggle(task)}
-                  className="group shrink-0 w-6 h-6 rounded-md border-2 border-[rgb(var(--color-border-strong))] flex items-center justify-center hover:border-emerald-500 hover:bg-emerald-500/10 transition-colors"
+                  className="group shrink-0 w-6 h-6 max-md:-ml-2.5 max-md:-mr-1.5 rounded-md md:border-2 border-[rgb(var(--color-border-strong))] flex items-center justify-center hover:border-emerald-500 md:hover:bg-emerald-500/10 transition-colors"
                 >
+                  {isMobile ? <CheckDot checked={false} /> : (
                   <Check size={14} strokeWidth={3} className="text-emerald-600 opacity-0 group-hover:opacity-100 transition-opacity" aria-hidden="true" />
+                  )}
                 </button>
                 <button
                   type="button"
@@ -157,7 +163,7 @@ export const TasksCompact = ({ size, open, projectById, onToggle, onOpenTask, on
                   className="flex-1 min-w-0 flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2.5 text-left rounded-lg hover:bg-[rgb(var(--color-hover))] px-1.5 py-1.5"
                 >
                   <span className="w-full sm:w-auto sm:flex-1 min-w-0">
-                    <span className="line-clamp-2 sm:line-clamp-1 break-words text-sm font-semibold text-[rgb(var(--color-text-primary))]">{task.name}</span>
+                    <span className="line-clamp-2 sm:line-clamp-1 break-words text-sm max-md:text-body font-semibold max-md:font-medium text-[rgb(var(--color-text-primary))]">{task.name}</span>
                     {project && <span className="block truncate text-xs text-[rgb(var(--color-text-muted))]">{project.name}</span>}
                   </span>
                   <DeadlinePill deadline={task.deadline} />

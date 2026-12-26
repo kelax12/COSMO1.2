@@ -163,6 +163,7 @@ const RADIX_SURFACES = [
 
 /** Fichiers qui montent la primitive `BottomSheet` (hors `components/mobile/`). */
 const BOTTOMSHEET_CONSUMERS = [
+  'components/InboxMenu.tsx',
   'components/layout/MobileCreateSheet.tsx',
   'components/organization/MobileTeamTasks.tsx',
   'components/share/WeeklyRecapSheet.tsx',
@@ -171,7 +172,6 @@ const BOTTOMSHEET_CONSUMERS = [
   'pages/okr/MobileObjectiveCard.tsx',
   'pages/okr/OKRCard.tsx',
   'pages/settings/ImportTasksDialog.tsx',
-  'pages/tasks/MobileDisplaySheet.tsx',
   'pages/tasks/MobileSortButton.tsx',
 ];
 

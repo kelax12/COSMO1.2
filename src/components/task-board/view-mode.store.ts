@@ -8,6 +8,7 @@
 // survit au démontage et au rechargement (localStorage, via `safe-json`).
 // ═══════════════════════════════════════════════════════════════════
 import { useSyncExternalStore } from 'react';
+import { useIsMobile } from '@/lib/hooks/use-mobile';
 import { safeGetItem, safeSetItem } from '@/lib/safe-json';
 
 export type TasksView = 'list' | 'board';
@@ -32,8 +33,11 @@ const subscribe = (listener: () => void): (() => void) => {
   return () => listeners.delete(listener);
 };
 
+/** Le Tableau n'existe que sur grand écran : un téléphone lit toujours la Liste, sans toucher à la préférence. */
 export function useTasksView(): TasksView {
-  return useSyncExternalStore(subscribe, () => current, () => 'list');
+  const isMobile = useIsMobile();
+  const view = useSyncExternalStore<TasksView>(subscribe, () => current, () => 'list');
+  return isMobile ? 'list' : view;
 }
 
 // ─── Axe des colonnes du Tableau : Statut ou État ─────

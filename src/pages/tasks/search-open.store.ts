@@ -1,12 +1,9 @@
 // ═══════════════════════════════════════════════════════════════════
 // « La recherche mobile est ouverte » — lu par la PAGE, écrit par la barre
 //
-// Dès qu'un caractère est saisi, l'écran de recherche devient transparent pour
-// rendre la liste filtrée à la vue (cf. `MobileTaskSearch`). Or tout ce qui
-// vit AU-DESSUS de la première tâche — titre de page, compteurs, listes, tri,
-// pilules de filtre — repoussait cette liste sous le champ
-// : sur un iPhone, il restait une tâche et demie visible entre le dernier
-// bandeau et le clavier. Ces surfaces s'effacent donc pendant la recherche.
+// Le champ prend la place de l'en-tête (cf. `MobileTaskSearch`) : titre, listes
+// et pilules de filtre s'effacent pendant la recherche, et la liste de tâches
+// aussi tant que rien n'est saisi (les suggestions occupent sa place).
 //
 // 🔴 État d'ÉCRAN, pas préférence : le dernier abonné parti (page démontée),
 // il revient à `false`. Même forme que `quick-filter.store.ts`.
@@ -39,11 +36,17 @@ export const SEARCH_INPUT_ID = 'search-tasks-mobile';
 /**
  * Ouvre la recherche ET lève le clavier. 🔴 Sur iOS, `focus()` n'ouvre le
  * clavier que PENDANT la tâche du geste : `flushSync` monte le champ dans le
- * clic, `useModalA11y` (un effet, donc une autre tâche) arriverait trop tard.
+ * clic ; un effet (donc une autre tâche) arriverait trop tard.
  */
 export function openTaskSearch(): void {
   flushSync(() => setSearchOpen(true));
   document.getElementById(SEARCH_INPUT_ID)?.focus();
+}
+
+/** Referme la recherche et rend le focus à la loupe, son déclencheur. */
+export function closeTaskSearch(): void {
+  flushSync(() => setSearchOpen(false));
+  document.querySelector<HTMLElement>('[data-tutorial-id="tasks-search"]')?.focus({ preventScroll: true });
 }
 
 /** Vrai tant que l'écran de recherche mobile est ouvert. */
@@ -61,12 +64,13 @@ export function useSearchOpen(): boolean {
  *
  * Ici plutôt que dans `TasksPage`, qui frôle son plafond de 600 lignes.
  */
-export function useHiddenWhileSearching(): { block: string; flex: string; header: string } {
+export function useHiddenWhileSearching(searchTerm: string): { block: string; flex: string; header: string; list: string } {
   const open = useSearchOpen();
   return {
     block: open ? 'hidden md:block' : '',
     flex: open ? 'hidden md:flex' : '',
     // `contents` : l'en-tête mobile est collant, il lui faut la hauteur de la page et non celle de son bloc.
     header: open ? 'hidden md:block' : 'max-md:contents',
+    list: open && searchTerm.trim() === '' ? 'hidden md:block' : '',
   };
 }

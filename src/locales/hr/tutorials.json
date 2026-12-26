@@ -91,13 +91,11 @@
     "step1Title": "Vaši zadaci na jednom mjestu",
     "step2Title": "Osobni popisi",
     "step3Title": "Pretraga i filtri",
-    "step4Title": "Prikaz",
     "step5Title": "Izradite zadatak",
     "step6Title": "Pokret: povucite udesno za dovršetak",
     "step1Desc": "Ovdje upravljate svim svojim zadacima. Krug lijevo dovršava zadatak, gumb „⋯“ desno otvara sve radnje.",
     "step2Desc": "Ovdje su vaši popisi (Posao, Kupovina, Putovanja…). Dodirnite popis za filtriranje. Povucite vrtuljak da ih sve vidite.",
     "step3Desc": "Povećalo pretražuje vaše zadatke. Ostavite polje praznim i ponudit će filtre: Favoriti, Obavljeno, Zakašnjelo, Podijeljeno, Odaberi.",
-    "step4Desc": "Ovaj gumb određuje kako se popis prikazuje: prikaz popisa ili ploče, mini kalendar vaših rokova, boje kategorija.",
     "step5Desc": "Kartica „Izradi“, dolje desno, dodaje zadatak. Dovoljan je naziv, sve ostalo je neobavezno.",
     "step6Desc": "Na zadatku povucite prstom udesno. Pojavljuje se zeleno područje „Dovrši“. Pustite: zadatak je označen (uz lagano vibriranje)."
   }

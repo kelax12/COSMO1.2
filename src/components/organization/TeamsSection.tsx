@@ -20,6 +20,8 @@ import {
 } from '@/modules/org-teams';
 import type { OrgMember } from '@/modules/organizations';
 import { useTeamProjects, type TeamProject } from '@/modules/team-projects';
+import OrgHeaderAction from './OrgHeaderAction';
+import { useIsMobile } from '@/lib/hooks/use-mobile';
 import { OrgCreateBoundary, useOrgCreate } from './org-create.context';
 import { PermissionGate, usePermissionHints } from './permission-hints';
 import DeleteTeamDialog from './DeleteTeamDialog';
@@ -87,7 +89,7 @@ const TeamCardFigures = ({ team, visible, projectCount, overdue, okrs }: TeamCar
   const { t } = useT('org');
   if (!visible) return <p className="mt-3 text-xs text-[rgb(var(--color-text-muted))]">{t('lot6Teams.restricted')}</p>;
   return (
-    <dl className="mt-4 grid grid-cols-3 gap-2">
+    <dl className="mt-4 max-md:mt-3 grid grid-cols-3 gap-2">
       <Figure
         label={t('lot6Teams.projects')}
         value={projectCount === null ? '…' : String(projectCount)}
@@ -121,6 +123,24 @@ const TeamCardFigures = ({ team, visible, projectCount, overdue, okrs }: TeamCar
  */
 /** Nombre d'OKR d'une équipe et leur avancement moyen. */
 const okrFigures = (own: Parameters<typeof averageOkrProgress>[0], exec: Parameters<typeof averageOkrProgress>[1]) => ({ count: own.length, percent: averageOkrProgress(own, exec) });
+
+/** « Nouvelle équipe » : dans l'en-tête sur téléphone, dans la page sinon. */
+const NewTeamButton = ({ deniedReason, onClick }: { deniedReason: string | undefined; onClick: () => void }) => {
+  const { t } = useT('org');
+  if (useIsMobile()) return <OrgHeaderAction label={t('team.add')} onClick={onClick} disabled={!!deniedReason} guideId="teams-new" />;
+  return (
+    <PermissionGate reason={deniedReason}>
+      <button
+        type="button"
+        onClick={onClick}
+        data-guide-id="teams-new"
+        className="inline-flex items-center gap-1.5 min-h-9 px-4 rounded-lg bg-[rgb(var(--color-accent-solid))] hover:bg-[rgb(var(--color-accent-solid-hover))] text-[rgb(var(--color-accent-solid-foreground))] text-sm font-semibold"
+      >
+        <Plus size={14} aria-hidden="true" /> {t('team.add')}
+      </button>
+    </PermissionGate>
+  );
+};
 
 const TeamsSection = ({ orgId, members, currentUserId, isAdmin, canCreateTeam }: TeamsSectionProps) => {
   const { t, tp } = useT('org');
@@ -160,20 +180,11 @@ const TeamsSection = ({ orgId, members, currentUserId, isAdmin, canCreateTeam }:
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-3">
-        <h2 className="text-sm font-bold text-[rgb(var(--color-text-primary))]">
+      <div className="flex items-center justify-between mb-3 max-md:mb-0">
+        <h2 className="max-md:sr-only text-sm font-bold text-[rgb(var(--color-text-primary))]">
           {t('team.sectionTitle', { count: teams.length })}
         </h2>
-        <PermissionGate reason={hints.deniedReason('team.create')}>
-          <button
-            type="button"
-            onClick={() => create.openTeam()}
-            data-guide-id="teams-new"
-            className="inline-flex items-center gap-1.5 min-h-11 md:min-h-9 px-4 rounded-lg bg-[rgb(var(--color-accent-solid))] hover:bg-[rgb(var(--color-accent-solid-hover))] text-[rgb(var(--color-accent-solid-foreground))] text-sm font-semibold"
-          >
-            <Plus size={14} aria-hidden="true" className="max-md:w-5 max-md:h-5" /> <span className="max-md:sr-only">{t('team.add')}</span>
-          </button>
-        </PermissionGate>
+        <NewTeamButton deniedReason={hints.deniedReason('team.create')} onClick={() => create.openTeam()} />
       </div>
 
 
@@ -214,7 +225,7 @@ const TeamsSection = ({ orgId, members, currentUserId, isAdmin, canCreateTeam }:
           {matchingTeams.length === 0 && (
             <p className="text-xs text-[rgb(var(--color-text-muted))] py-3">{t('team.noTeamMatch')}</p>
           )}
-          <ul data-guide-id="teams-list" className="grid gap-3 max-md:gap-0 md:grid-cols-2 xl:grid-cols-3">
+          <ul data-guide-id="teams-list" className="grid gap-3 max-md:gap-3 md:grid-cols-2 xl:grid-cols-3">
             {shownTeams.map((team) => {
               const teamMemberships = memberships.filter((m) => m.teamId === team.id);
               const leads = teamMemberships
@@ -228,7 +239,7 @@ const TeamsSection = ({ orgId, members, currentUserId, isAdmin, canCreateTeam }:
               return (
                 <li
                   key={team.id}
-                  className="relative rounded-2xl max-md:rounded-none border max-md:border-0 max-md:border-b border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] max-md:bg-transparent p-5 max-md:px-1 [@media(hover:hover)]:hover:border-[rgb(var(--color-accent)/0.5)] transition-colors"
+                  className="relative rounded-2xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] p-5 max-md:p-4 [@media(hover:hover)]:hover:border-[rgb(var(--color-accent)/0.5)] transition-colors"
                 >
                   <div className="flex items-center gap-2">
                     {/* La couleur CHOISIE à la création : la pastille prenait

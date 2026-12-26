@@ -103,7 +103,6 @@ const MESUREES: Record<string, string> = {
   'components/organization/MemberPermissionsSheet.tsx': 'MESURE · MemberPermissionsSheet',
   'components/organization/MemberSheet.tsx': 'MESURE · MemberSheet',
   'components/organization/OffboardMemberDialog.tsx': 'MESURE · OffboardMemberDialog',
-  'components/organization/OrgSectionSheet.tsx': 'MESURE · OrgSectionSheet',
   'components/BugReportModal.tsx': 'MESURE · BugReportModal',
   'components/CollaborativeTasks.tsx': 'MESURE · CollaborativeTasks',
   'components/LoginModal.tsx': 'MESURE · LoginModal',
@@ -120,7 +119,6 @@ const MESUREES: Record<string, string> = {
   'components/task-modal/MobileActionSheet.tsx': 'MESURE · MobileActionSheet',
   'components/task-table/ConfirmDeleteSheet.tsx': 'MESURE · ConfirmDeleteSheet',
   'pages/settings/ImportTasksDialog.tsx': 'MESURE · ImportTasksDialog',
-  'pages/tasks/MobileTaskSearch.tsx': 'MESURE · MobileTaskSearch',
 };
 
 /**
@@ -247,7 +245,7 @@ describe('C-96 — couverture clavier des surfaces modales', () => {
     expect(muettes).toEqual([]);
   });
 
-  it('L ECART, CHIFFRE · 57 mesurees au 2026-12-22', () => {
+  it('L ECART, CHIFFRE · 55 mesurees au 2026-12-26', () => {
     // 🔴 Ce cas n'est pas décoratif : il est le seul endroit du dépôt où le
     // chiffre existe. Il change quand le produit change, et c'est voulu — on
     // le relit alors, au lieu de recopier « 10 sur 53 » d'un document plus
@@ -267,10 +265,12 @@ describe('C-96 — couverture clavier des surfaces modales', () => {
     // dans code-mort/ (demande d'Axel), sa surface mesurée avec lui.
     // 57 le 2026-12-22 : la revue de la semaine n'est plus une fenêtre mais une
     // page (`/entreprise/review`), sa surface mesurée avec elle.
+    // 55 le 2026-12-26 : sur téléphone, la feuille des sections d'entreprise est remplacée
+    // par des onglets (liens), et la recherche de tâches n'est plus une fenêtre.
     expect(
       mesurees,
       `Couverture clavier en BAISSE : ${mesurees} surfaces mesurées sur ${total}.`,
-    ).toBeGreaterThanOrEqual(57);
+    ).toBeGreaterThanOrEqual(55);
     // …et le chiffre est imprimé, pour qu'il soit lisible sans ouvrir ce fichier.
     console.log(
       `::notice title=c96::${mesurees} surface(s) modale(s) mesurée(s) au clavier sur `

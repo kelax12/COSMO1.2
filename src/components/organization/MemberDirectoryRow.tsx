@@ -20,6 +20,7 @@ import TeamColorDot from './TeamColorDot';
 import { getDateLocale } from '@/i18n/format';
 import { useT } from '@/i18n/useT';
 import RoleTerm from './RoleTerm';
+import { useIsMobile } from '@/lib/hooks/use-mobile';
 import MemberAvatar from './MemberAvatar';
 import MemberAccessBadge from './MemberAccessBadge';
 import type { MemberTab } from './member-sheet.helpers';
@@ -53,6 +54,11 @@ export interface MemberRowRights {
   /** « Gérer les rôles » (mig. 219), cible non admin. Ouvre le menu « … » même hors sous-arbre. */
   canAssignRole?: boolean;
 }
+
+/** Avatar de la ligne : 24 px dans le tableau, 38 px dans la liste du téléphone. */
+const RowAvatar = ({ member }: { member: OrgMember }) => (
+  <MemberAvatar avatar={member.avatar} name={member.displayName} size={useIsMobile() ? 38 : 24} />
+);
 
 /** Un rôle personnalisé actif du membre (mig. 219). */
 export interface MemberRoleBadge {
@@ -175,7 +181,7 @@ const MemberDirectoryRow = ({
       }}
       aria-label={selectMode ? tOrgAdmin('directory.select.rowAria', { name: m.displayName }) : t('common.seeProfileOf', { name: m.displayName })}
       aria-pressed={selectMode ? selected : undefined}
-      className={`flex items-center gap-3 min-h-11 py-1 px-3 max-md:px-1 md:h-10 md:py-0 max-md:border-b bg-[rgb(var(--color-surface))] max-md:bg-transparent cursor-pointer [@media(hover:hover)]:hover:border-indigo-400/60 [@media(hover:hover)]:hover:bg-[rgb(var(--color-hover))] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500 border-[rgb(var(--color-border))] ${
+      className={`flex items-center gap-3 min-h-11 max-md:min-h-[62px] py-1 px-3 max-md:px-0 md:h-10 md:py-0 max-md:border-b max-md:border-[rgb(var(--color-border-muted))] bg-[rgb(var(--color-surface))] max-md:bg-transparent cursor-pointer [@media(hover:hover)]:hover:border-indigo-400/60 [@media(hover:hover)]:hover:bg-[rgb(var(--color-hover))] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500 border-[rgb(var(--color-border))] ${
         selected ? 'max-md:border-indigo-500 md:bg-indigo-500/10' : ''
       }`}
     >
@@ -188,10 +194,10 @@ const MemberDirectoryRow = ({
           className="w-4 h-4 shrink-0 accent-indigo-600"
         />
       )}
-      <MemberAvatar avatar={m.avatar} name={m.displayName} size={24} />
+      <RowAvatar member={m} />
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
-          <p className="text-sm font-semibold text-[rgb(var(--color-text-primary))] truncate">{m.displayName}</p>
+          <p className="text-sm max-md:text-body font-semibold max-md:font-medium text-[rgb(var(--color-text-primary))] truncate">{m.displayName}</p>
           {rights.isSelf && m.displayName !== t('common.youBadge') && (
             <span className="text-[10px] font-semibold px-1.5 py-0.5 max-md:px-0 rounded bg-[rgb(var(--color-hover))] max-md:bg-transparent max-md:text-label max-md:font-normal text-[rgb(var(--color-text-muted))]">
               {t('common.youBadge')}
@@ -218,7 +224,7 @@ const MemberDirectoryRow = ({
           )}
         </div>
         {/* Sur mobile, les équipes (et le rôle quand il ne se change pas) sous le nom. */}
-        <p className="md:hidden text-caption text-[rgb(var(--color-text-muted))] truncate">
+        <p className="md:hidden text-label text-[rgb(var(--color-text-muted))] truncate">
           {!rights.canChangeRole && `${t(BADGE_META[role].labelKey)} · `}
           {teams.map((team) => team.name).join(', ') || t('lot6Teams.rowNoTeam')}
         </p>

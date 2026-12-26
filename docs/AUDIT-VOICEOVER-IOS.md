@@ -191,7 +191,7 @@ Les correctifs D4, D5, E2 ont été écrits sans qu'un lecteur d'écran les vér
 | 9.2 | en-tête « Mes tâches (3) · 1 h 45 » | le séparateur s'entend | D5 : un `ml-2` n'existe pas pour un lecteur d'écran |
 | 9.3 | pastille de priorité | elle est annoncée | E2 : portée par `title=` seul, muet au toucher |
 | 9.4 | pyramide managériale | la structure se parcourt, et un membre est annoncé AVEC son rôle | jamais entendue |
-| 9.5 | sélecteur de section de l'organisation | la section active dit « page active » | `OrgSectionSwitcher` sur téléphone ; `OrgSidebar` porte `aria-current="page"` sur bureau |
+| 9.5 | sélecteur de section de l'organisation | la section active dit « page active » | `OrgSectionNav` sur téléphone ; `OrgSidebar` porte `aria-current="page"` sur bureau |
 | 9.6 | annuaire › fiche d'un membre | `MemberSheet` : M1 « **Fiche de \<nom\>** » | |
 | 9.7 | annuaire › « … » › modifier les permissions | `MemberPermissionsSheet` : M1 « **Modifier les permissions de \<nom\>** », chaque droit « case à cocher » avec son état | formulaire le plus dense du produit |
 | 9.8 | annuaire › « … » › organiser le départ | le retrait passe par `OffboardMemberDialog` (assistant de départ) : mesurer son nom et son parcours | `ReassignManagerSheet` n'existe plus |

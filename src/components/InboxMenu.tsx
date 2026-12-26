@@ -15,6 +15,7 @@ import { useInboxFeed } from './inbox/useInboxFeed';
 import { readSeenAt, writeSeenAt, type InboxTab } from './inbox/feed';
 import { useT } from '@/i18n/useT';
 import TouchTarget from '@/components/mobile/TouchTarget';
+import BottomSheet from '@/components/mobile/BottomSheet';
 
 /**
  * Boîte de réception unifiée : une bulle (popover en portal, feuille du bas
@@ -90,9 +91,7 @@ const InboxMenu: React.FC<InboxMenuProps> = ({ anchorRef, open: openProp, onOpen
   useLayoutEffect(() => {
     if (!open) { setPopoverPos(null); return; }
     const measure = () => {
-      // Mobile : feuille du bas, aucune ancre à mesurer (la feuille « Plus »
-      // ouvre la boîte sans avatar à l'écran).
-      if (isMobile) { setPopoverPos({}); return; }
+      if (isMobile) return;
       const el = anchorRef?.current ?? triggerRef.current;
       if (!el) return;
       const r = el.getBoundingClientRect();
@@ -111,9 +110,9 @@ const InboxMenu: React.FC<InboxMenuProps> = ({ anchorRef, open: openProp, onOpen
     };
   }, [open, anchorRef, isMobile]);
 
-  // Ferme au clic en dehors + ESC.
+  // Ferme au clic en dehors + ESC. Mobile : la feuille (`BottomSheet`) s'en charge.
   useEffect(() => {
-    if (!open) return;
+    if (!open || isMobile) return;
     const onClickOutside = (e: MouseEvent) => {
       // Le dialog de confirmation (portal séparé) gère ses propres clics : ne pas
       // fermer la boîte de réception tant qu'il est ouvert.
@@ -136,7 +135,7 @@ const InboxMenu: React.FC<InboxMenuProps> = ({ anchorRef, open: openProp, onOpen
       document.removeEventListener('mousedown', onClickOutside);
       document.removeEventListener('keydown', onKey);
     };
-  }, [open, friendToRemove, anchorRef, setOpen]);
+  }, [open, isMobile, friendToRemove, anchorRef, setOpen]);
 
   // Réinitialise les sous-vues à la fermeture ; « Nouveau » se compte depuis
   // la dernière ouverture : lu à l'ouverture, réécrit à la fermeture.
@@ -181,10 +180,11 @@ const InboxMenu: React.FC<InboxMenuProps> = ({ anchorRef, open: openProp, onOpen
         onBack={() => setShowManageFriends(false)}
         onManage={() => setShowManageFriends(true)}
         onMarkAllRead={markAllRead}
+        onClose={() => setOpen(false)}
       />
       {!showManageFriends && feed.length > 0 && <InboxTabs feed={feed} tab={activeTab} onChange={setTab} />}
 
-      <div className="max-h-[60vh] max-md:max-h-[70vh] overflow-y-auto">
+      <div className="min-h-0 flex-1 md:max-h-[60vh] overflow-y-auto overscroll-contain" data-scroll-area>
         {showManageFriends ? (
           <>
             {/* Ajout compris tant que le Profil est masqué. */}
@@ -214,24 +214,22 @@ const InboxMenu: React.FC<InboxMenuProps> = ({ anchorRef, open: openProp, onOpen
     </>
   );
 
-  const popoverContent = (
+  // La hauteur s'arrête sous le haut de l'écran : la page reste visible derrière, on voit qu'on peut sortir.
+  const popoverContent = isMobile ? (
+    <BottomSheet open={open} onClose={() => setOpen(false)} ariaLabel={tTasks('inbox.label')} className="max-h-[82dvh]">
+      {popoverInner}
+    </BottomSheet>
+  ) : (
     <AnimatePresence>
       {open && popoverPos && (
         <motion.div
           ref={popoverRef}
-          initial={isMobile ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: -8 }}
-          animate={isMobile ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
-          exit={isMobile ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: -8 }}
+          initial={{ opacity: 0, scale: 0.95, y: -8 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.95, y: -8 }}
           transition={{ duration: 0.12 }}
-          // Maquette 345 : sur mobile, une feuille du bas, plus un panneau collé
-          // sous l'en-tête. La position vient du style, jamais d'une animation
-          // de transform (mouvement réduit : cf. components/CLAUDE.md).
-          style={isMobile
-            ? { position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 9999, paddingBottom: 'env(safe-area-inset-bottom)' }
-            : { position: 'fixed', ...popoverPos, zIndex: 9999 }}
-          className={isMobile
-            ? 'w-full bg-[rgb(var(--color-background))] rounded-t-3xl shadow-2xl border-t border-[rgb(var(--color-border))] overflow-hidden'
-            : 'w-[25rem] max-w-[calc(100vw-24px)] bg-[rgb(var(--color-background))] rounded-2xl shadow-md border border-[rgb(var(--color-border))] overflow-hidden'}
+          style={{ position: 'fixed', ...popoverPos, zIndex: 9999 }}
+          className="w-[25rem] max-w-[calc(100vw-24px)] bg-[rgb(var(--color-background))] rounded-2xl shadow-md border border-[rgb(var(--color-border))] overflow-hidden"
           role="dialog"
           aria-label={tTasks('inbox.label')}
         >

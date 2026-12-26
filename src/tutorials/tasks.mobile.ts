@@ -2,7 +2,7 @@ import { TutorialStep } from '@/components/tutorial/types';
 
 /**
  * Tutoriel Tâches — MOBILE (gestes tactiles).
- * 6 étapes : intro → listes → filtres → affichage → onglet Créer → glissers
+ * 5 étapes : intro → listes → recherche → onglet Créer → glissers
  */
 export const tasksTutorialStepsMobile: TutorialStep[] = [
   {
@@ -21,13 +21,6 @@ export const tasksTutorialStepsMobile: TutorialStep[] = [
     titleKey: 'tasksMobile.step3Title',
     descriptionKey: 'tasksMobile.step3Desc',
     target: '[data-tutorial-id="tasks-search"]',
-    cardPlacement: 'bottom',
-    action: 'pulse',
-  },
-  {
-    titleKey: 'tasksMobile.step4Title',
-    descriptionKey: 'tasksMobile.step4Desc',
-    target: '[data-tutorial-id="tasks-display"]',
     cardPlacement: 'bottom',
     action: 'pulse',
   },

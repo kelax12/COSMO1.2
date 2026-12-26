@@ -77,6 +77,8 @@ export default function BottomSheet({ open, onClose, children, ariaLabel, classN
             {...(concealed ? {} : sheetDrag)}
             onClick={(e) => e.stopPropagation()}
             className={cn(
+              // Une feuille est blanche en clair : ses pastilles reprennent l'aplat gris.
+              '[--color-chip-page:var(--color-chip-bg)]',
               // Point 5 : palier « feuille » (--color-elevated) sur mobile, sans
               // ombre ; le desktop garde sa surface et son ombre de dialogue.
               'w-full sm:max-w-md bg-[rgb(var(--color-elevated))] sm:bg-[rgb(var(--color-surface))] sm:rounded-2xl rounded-t-sheet sm:shadow-2xl flex flex-col max-h-[92vh]',

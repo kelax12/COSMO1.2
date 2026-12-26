@@ -170,23 +170,17 @@ test.describe('Espace entreprise · navigation', () => {
     await expect(page.locator('aside').getByRole('link', { name: /habitudes/i })).toBeVisible();
   });
 
-  test('mobile : le sélecteur ouvre une feuille, choisir navigue', async ({ demoPage: page }) => {
+  test('mobile : les sections sont des onglets, la section ouverte est la page active', async ({ demoPage: page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     // gotoTolerant : la navigation peut être annulée par un rechargement (re-empaquetage Vite
     // au premier passage d'une page lazy, « interrupted by another navigation to /dashboard »).
     await gotoTolerant(page, '/entreprise/members');
 
-    const switcher = page.locator('[data-org-section-switcher]');
-    await expect(switcher).toBeVisible({ timeout: 20_000 });
-    await expect(switcher).toContainText(/équipes/i);
+    const nav = page.getByRole('navigation', { name: /sections de l.entreprise/i }).filter({ visible: true });
+    await expect(nav.getByRole('link', { name: /^équipes/i })).toHaveAttribute('aria-current', 'page', { timeout: 20_000 });
 
-    await switcher.click();
-    const sheet = page.locator('[data-org-section-sheet]');
-    await expect(sheet).toBeVisible();
-    await sheet.getByRole('button', { name: /^okr/i }).click();
-
+    await nav.getByRole('link', { name: /^okr/i }).click();
     await page.waitForURL(/\/entreprise\/okr/);
-    await expect(sheet).toHaveCount(0);
-    await expect(switcher).toContainText(/okr/i);
+    await expect(nav.getByRole('link', { name: /^okr/i })).toHaveAttribute('aria-current', 'page');
   });
 });

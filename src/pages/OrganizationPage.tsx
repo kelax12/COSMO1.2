@@ -11,7 +11,8 @@ import { MobileHeader } from '@/components/mobile';
 import OrgNotificationsBell from '@/components/organization/OrgNotificationsBell';
 import { OrgGuideLauncher } from '@/components/org-guide/OrgGuideLauncher';
 import type { GuideViewer } from '@/components/org-guide/guide-types';
-import OrgSectionSwitcher from '@/components/organization/OrgSectionSwitcher';
+import OrgSectionNav from '@/components/organization/OrgSectionNav';
+import { ORG_HEADER_SLOT } from '@/components/organization/OrgHeaderAction';
 import OrgTeamsViews from '@/components/organization/OrgTeamsViews';
 import { ORG_SECTIONS, type OrgSection } from '@/components/organization/org-sections';
 import { isOrgSectionSegment, legacyOrgTabRedirect, orgSectionPath } from '@/components/organization/deep-link.helpers';
@@ -54,7 +55,7 @@ const OrgPageOverlays = lazyWithRetry(() => import('@/components/organization/Or
 type OrgTab = OrgSection;
 
 /**
- * Espace entreprise. Chaque section est une ROUTE (`/entreprise/projects`) ; barre de gauche (`OrgSidebar`, rendue par `Layout`) sur desktop, sélecteur (`OrgSectionSwitcher`) sur mobile. Réservé aux membres : un non-membre est redirigé vers le dashboard.
+ * Espace entreprise. Chaque section est une ROUTE (`/entreprise/projects`) ; barre de gauche (`OrgSidebar`, rendue par `Layout`) sur desktop, onglets (`OrgSectionNav`) sur mobile. Réservé aux membres : un non-membre est redirigé vers le dashboard.
  */
 /** Squelette d'un onglet dont le chunk est en vol : le même que celui du chargement de DONNÉES des trois onglets qui en ont un. */
 const tabFallback = (tab: OrgTab, tOrgAdmin: (key: KeyOf<'orgAdmin'>) => string) => {
@@ -84,14 +85,16 @@ function useGuideOpenSignal(searchParams: URLSearchParams, setSearchParams: Retu
   return openGuide;
 }
 
+/** Le nom de la section ouverte. Personnes et Équipes gardent chacune le leur. */
+const sectionTitle = (tab: OrgTab, t: (key: KeyOf<'org'>) => string) => (tab === 'billing'
+  ? t('settingsCard.billing')
+  : t(ORG_SECTIONS.find((s) => s.id === tab)?.labelKey ?? 'tabs.overview'));
+
 /** En-tête desktop : la section ouverte en titre, la cloche, « Créer » sur l'Aperçu. */
 function OrgDesktopHeader({ org, tab, actions }: { org: MyOrganization; tab: OrgTab; actions: ReactNode }) {
   const { t } = useT('org');
   if (tab === 'overview') return <ApercuPageHeader org={org} actions={actions} />;
-  const title = tab === 'billing'
-    ? t('settingsCard.billing')
-    : t(ORG_SECTIONS.find((s) => s.id === tab)?.labelKey ?? 'tabs.overview');
-  return <OrgPageHeader title={title} orgName={org.name} actions={actions} />;
+  return <OrgPageHeader title={sectionTitle(tab, t)} orgName={org.name} actions={actions} />;
 }
 
 /** Bannières d'abonnement, au-dessus du contenu. */
@@ -291,6 +294,7 @@ interface OrgWorkspaceProps {
 
 /** L'espace d'un membre : en-têtes, bannières, section servie, navigation, accueil, fiches. */
 function OrgWorkspace({ org: myOrg, user, urlTab, teamId, setTab, isDemo, arrivedBare, openGuide, hasEntityParam }: OrgWorkspaceProps) {
+  const { t } = useT('org');
   const { t: tOrgAdmin, tp: tpOrgAdmin } = useT('orgAdmin');
   const userId = user?.id;
   const access = useOrgAccess(myOrg, userId);
@@ -316,17 +320,12 @@ function OrgWorkspace({ org: myOrg, user, urlTab, teamId, setTab, isDemo, arrive
   );
 
   return (
-    <div className="max-w-[1600px] mx-auto px-4 sm:px-6 py-6 md:pt-0">
-      {/* ── Mobile : en-tête canonique (cf. docs/MOBILE.md) ──
-          L'avatar de l'organisation n'y est PAS repris : une vignette de 48 px
-          dans une barre qui se compacte à 17 px ne tient pas, et la réduire
-          la rendrait illisible. Elle reste dans le bloc desktop. La pastille
-          de forfait non plus : elle a déjà sa logique de passage à la ligne
-          sur mobile, juste en dessous. */}
+    <div className="m-page m-org max-w-[1600px] mx-auto max-md:min-h-full max-md:px-gutter max-md:pt-2 md:px-6 pb-6">
+      {/* Mobile : la section ouverte en titre ; l'organisation titre l'Aperçu. */}
       <MobileHeader
-        title={myOrg.name}
-        subtitle={`${tpOrgAdmin('page.memberCount', members.length)}${myOrg.industry ? ` · ${myOrg.industry}` : ''}`}
-        actions={headerActions(true)}
+        title={tab === 'overview' ? myOrg.name : <>{sectionTitle(tab, t)}<span className="sr-only">, {myOrg.name}</span></>}
+        subtitle={tab === 'overview' ? `${tpOrgAdmin('page.memberCount', members.length)}${myOrg.industry ? ` · ${myOrg.industry}` : ''}` : undefined}
+        actions={<>{headerActions(true)}<span id={ORG_HEADER_SLOT} className="contents" /></>}
       />
 
       <OrgDesktopHeader org={myOrg} tab={tab} actions={headerActions(false)} />
@@ -338,9 +337,8 @@ function OrgWorkspace({ org: myOrg, user, urlTab, teamId, setTab, isDemo, arrive
         showSeatsFull={seatsFull && !overQuota}
       />
 
-      {/* Mobile : la section courante devient un sélecteur (maquette M1).
-          Desktop : la navigation est la barre de gauche (`OrgSidebar`). */}
-      <OrgSectionSwitcher orgId={myOrg.id} userId={userId} access={access} activeId={tab} onSearch={openSearch} />
+      {/* Mobile : les sections en onglets. Desktop : la barre de gauche (`OrgSidebar`). */}
+      <OrgSectionNav orgId={myOrg.id} userId={userId} access={access} activeId={tab} onSearch={openSearch} />
 
       {!overQuota && !teamId && (tab === 'teams' || tab === 'members') && <OrgTeamsViews active={tab} />}
 

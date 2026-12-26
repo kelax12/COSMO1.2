@@ -58,7 +58,7 @@ interface OrgTaskFilterBarProps {
 }
 
 const segBase = 'h-8 px-2.5 rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]/60';
-const segOn = 'bg-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-accent-solid-foreground))] shadow-sm';
+const segOn = 'bg-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-accent-solid-foreground))] shadow-sm max-md:bg-[rgb(var(--color-text-primary))] max-md:text-[rgb(var(--color-background))] max-md:shadow-none';
 const segOff = 'text-[rgb(var(--color-text-muted))] hover:text-[rgb(var(--color-text-secondary))]';
 
 const OrgTaskFilterBar = ({
@@ -199,7 +199,7 @@ const OrgTaskFilterBar = ({
             rangée entière pour une ou deux étiquettes. Retour arrière dans un
             champ vide retire la dernière pastille, comme un champ d'étiquettes. */}
         <div
-          className="relative flex-1 min-w-[180px] max-w-md flex items-center flex-wrap gap-1 min-h-10 pl-9 pr-1 py-1 rounded-xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] focus-within:border-[rgb(var(--color-accent-solid))] cursor-text"
+          className="relative flex-1 min-w-[180px] max-w-md flex items-center flex-wrap gap-1 min-h-10 pl-9 pr-1 py-1 rounded-xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] max-md:min-h-11 max-md:border-transparent max-md:bg-[rgb(var(--color-chip-page))] focus-within:border-[rgb(var(--color-accent-solid))] cursor-text"
           onClick={(e) => e.currentTarget.querySelector('input')?.focus()}
         >
           <Search size={14} className="absolute left-3 top-5 -translate-y-1/2 text-[rgb(var(--color-text-muted))]" aria-hidden="true" />

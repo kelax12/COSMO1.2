@@ -1,12 +1,10 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { motion } from 'framer-motion';
 import { CalendarDays, Search } from 'lucide-react';
 import { PageHeading } from '@/components/ui/typography';
 import { MobileHeader, TouchTarget } from '@/components/mobile';
-import MobileDisplaySheet from './MobileDisplaySheet';
 import MobileSortButton from './MobileSortButton';
 import { openTaskSearch } from './search-open.store';
-import ColorSettingsModal from '@/components/ColorSettingsModal';
 import { useT } from '@/i18n/useT';
 import ViewModeToggle from '@/components/task-board/ViewModeToggle';
 
@@ -28,8 +26,7 @@ interface TasksHeaderProps {
  * ne satisfait ni l'un ni l'autre — c'est ce compromis qui donnait au mobile
  * son allure de « desktop rétréci ».
  *
- * `data-tutorial-id="tasks-calendar-toggle"` ne vit plus que sur desktop ;
- * le tutoriel mobile vise `tasks-display` (feuille « Affichage », maquette 140).
+ * Vue Tableau, calendrier des échéances et légende des couleurs : desktop seulement.
  */
 const TasksHeader: React.FC<TasksHeaderProps> = ({
   showDeadlineCalendar,
@@ -37,11 +34,6 @@ const TasksHeader: React.FC<TasksHeaderProps> = ({
   sort,
 }) => {
   const { t } = useT('tasks');
-  // Reglages de couleurs des categories. L'engrenage vivait dans le coin de la
-  // carte « Taches en cours », masquee sur mobile : sans
-  // ce report, la seule porte vers ces reglages disparaissait avec elle.
-  const [showColorSettings, setShowColorSettings] = useState(false);
-
 
   return (
     <>
@@ -60,18 +52,8 @@ const TasksHeader: React.FC<TasksHeaderProps> = ({
               <Search size={22} aria-hidden="true" />
             </TouchTarget>
             <MobileSortButton {...sort} />
-            <MobileDisplaySheet
-              showDeadlineCalendar={showDeadlineCalendar}
-              onToggleCalendar={onToggleCalendar}
-              onOpenColorSettings={() => setShowColorSettings(true)}
-            />
           </>
         }
-      />
-
-      <ColorSettingsModal
-        isOpen={showColorSettings}
-        onClose={() => setShowColorSettings(false)}
       />
 
       {/* ── Desktop (inchangé) ── */}

@@ -147,7 +147,7 @@ const TeamProjectCard = ({
           aria-expanded={!collapsed}
           className="flex-1 min-w-0 flex flex-wrap items-center gap-2 gap-y-1 px-2 py-[11px] rounded-xl hover:bg-[rgb(var(--color-hover))] transition-colors text-left"
         >
-          {collapsed ? <ChevronRight size={16} className="shrink-0" aria-hidden="true" /> : <ChevronDown size={16} className="shrink-0" aria-hidden="true" />}
+          {collapsed ? <ChevronRight size={16} className="shrink-0 max-md:order-last" aria-hidden="true" /> : <ChevronDown size={16} className="shrink-0 max-md:order-last" aria-hidden="true" />}
           {renaming && (
             <input
               type="text"
@@ -246,7 +246,7 @@ const TeamProjectCard = ({
               // Guide entreprise : en vue liste, ouvrir un projet passe par ce menu.
               data-guide-item
               aria-label={t('project.actionsAria', { name: project.name })}
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-[rgb(var(--color-text-muted))] hover:bg-[rgb(var(--color-hover))] shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              className="w-8 h-8 max-md:size-11 rounded-lg flex items-center justify-center text-[rgb(var(--color-text-muted))] hover:bg-[rgb(var(--color-hover))] shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
             >
               <MoreHorizontal size={16} aria-hidden="true" />
             </DropdownMenuTrigger>

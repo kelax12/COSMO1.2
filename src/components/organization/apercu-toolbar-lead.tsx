@@ -10,7 +10,8 @@ export const ApercuToolbarLead = createContext<ReactNode>(null);
 export function ToolbarRow({ editing, children }: { editing: boolean; children: ReactNode }) {
   const lead = useContext(ApercuToolbarLead);
   return (
-    <div className="flex flex-wrap items-center justify-end gap-2 min-h-touch">
+    // Téléphone : personnaliser ferme la page, les widgets passent devant.
+    <div className={`flex flex-wrap items-center justify-end gap-2 min-h-touch ${editing ? '' : 'max-md:order-last max-md:justify-center max-md:[&_button]:border-0'}`}>
       {!editing && lead}
       {children}
     </div>

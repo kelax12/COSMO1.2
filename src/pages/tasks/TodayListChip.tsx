@@ -71,7 +71,7 @@ const TodayListChip = ({ revealed, selected, count, onHoverChange, onToggle, onA
         className={`shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 h-9 sm:h-auto sm:py-2 ${TAP_AREA_44_Y} rounded-full sm:rounded-lg text-label sm:text-sm font-medium transition-all sm:shadow-sm sm:border ${
           selected
             ? 'bg-[rgb(var(--color-text-primary))] text-[rgb(var(--color-background))] sm:bg-emerald-600 sm:text-white sm:border-emerald-700 dark:sm:bg-emerald-500 sm:shadow-md'
-            : 'bg-[rgb(var(--color-chip-bg))] text-[rgb(var(--color-text-primary))] hover:bg-[rgb(var(--color-hover))] sm:bg-emerald-50 sm:text-emerald-700 sm:hover:bg-emerald-100 sm:border-emerald-200 dark:sm:bg-emerald-900/30 dark:sm:text-emerald-300 dark:sm:hover:bg-emerald-900/50 dark:sm:border-emerald-800'
+            : 'bg-[rgb(var(--color-chip-page))] text-[rgb(var(--color-text-primary))] hover:bg-[rgb(var(--color-hover))] sm:bg-emerald-50 sm:text-emerald-700 sm:hover:bg-emerald-100 sm:border-emerald-200 dark:sm:bg-emerald-900/30 dark:sm:text-emerald-300 dark:sm:hover:bg-emerald-900/50 dark:sm:border-emerald-800'
         }`}
         title={t('lists.todayChipTitle')}
       >

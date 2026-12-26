@@ -40,7 +40,7 @@ interface FilterPresetsProps {
  *  de filtre) : pilule pleine sans bordure, accent plein quand active. */
 const CHIP = '!rounded-full !border-transparent !bg-[rgb(var(--color-chip-bg))] !text-[rgb(var(--color-text-secondary))] hover:!bg-[rgb(var(--color-hover))] shrink-0';
 const ACTIF =
-  '!rounded-full !bg-[rgb(var(--color-accent-solid))] hover:!bg-[rgb(var(--color-accent-solid-hover))] !text-[rgb(var(--color-accent-solid-foreground))] !border-transparent';
+  '!rounded-full !bg-[rgb(var(--color-accent-solid))] hover:!bg-[rgb(var(--color-accent-solid-hover))] !text-[rgb(var(--color-accent-solid-foreground))] !border-transparent max-md:!bg-[rgb(var(--color-text-primary))] max-md:!text-[rgb(var(--color-background))]';
 
 /** État nu : ce que chaque preset patch au-dessus. Le regroupement (`group`) est un
  *  choix d'affichage, il survit au changement de preset. */

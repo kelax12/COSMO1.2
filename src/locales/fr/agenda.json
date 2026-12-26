@@ -10,9 +10,7 @@
     "nextPeriod": "Période suivante",
     "backToToday": "Revenir à aujourd'hui",
     "today": "Aujourd'hui",
-    "calendarScroller": "Grille du calendrier",
-    "expandMonth": "Afficher le mois entier",
-    "collapseWeek": "Réduire à la semaine"
+    "calendarScroller": "Grille du calendrier"
   },
   "view": {
     "day": "Jour",

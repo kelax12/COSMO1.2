@@ -25,9 +25,9 @@ interface OkrFilterBarProps {
   setCategory?: (id: string) => void;
 }
 
-const trigger = 'inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]/60';
-const on = 'border-[rgb(var(--color-accent-solid))] bg-[rgb(var(--color-accent)/0.1)] text-[rgb(var(--color-text-primary))]';
-const off = 'border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))]';
+const trigger = 'inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border text-xs font-semibold transition-colors max-md:h-9 max-md:shrink-0 max-md:whitespace-nowrap max-md:rounded-full max-md:border-transparent max-md:px-3.5 max-md:text-label max-md:font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]/60';
+const on = 'border-[rgb(var(--color-accent-solid))] bg-[rgb(var(--color-accent)/0.1)] text-[rgb(var(--color-text-primary))] max-md:bg-[rgb(var(--color-text-primary))] max-md:text-[rgb(var(--color-background))]';
+const off = 'border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))] max-md:bg-[rgb(var(--color-chip-page))] max-md:text-[rgb(var(--color-text-primary))]';
 
 const STATE_DOT: Record<OkrState, string> = {
   on_track: 'bg-emerald-500',
@@ -54,7 +54,7 @@ const OkrFilterBar = ({ filters, setFilters, teams, members, currentUserId, cate
   const active = [filters.team, filters.person, filters.state, category].some(Boolean);
 
   return (
-    <div className="flex items-center gap-1.5 flex-wrap" role="group" aria-label={t('okrFilters.barAria')}>
+    <div className="flex min-w-0 items-center gap-1.5 md:flex-wrap max-md:-mx-gutter max-md:gap-2 max-md:overflow-x-auto max-md:px-gutter max-md:py-1 hide-scrollbar" role="group" aria-label={t('okrFilters.barAria')}>
       {setCategory && categories.length > 0 && (
         <DropdownMenu>
           <DropdownMenuTrigger aria-label={t('okrFilters.categoryAria')} className={`${trigger} ${category ? on : off}`}>

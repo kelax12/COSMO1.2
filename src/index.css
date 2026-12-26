@@ -2084,6 +2084,10 @@ html:not(.dark) .tasks-table-clair .data-table tbody tr:hover {
 .gris { --color-elevated: 44 46 51; }   /* #2c2e33, un palier au-dessus de #222428 */
 .noir { --color-elevated: 30 30 30; }
 
+/* Pastilles, champs et contrôles segmentés posés DIRECTEMENT sur la page mobile :
+   blancs en clair, où --color-chip-bg se confondait avec le fond. */
+:root { --color-chip-page: var(--color-chip-bg); }
+
 /* ── Fonds en trois paliers, sections en cartes (choix d'Axel) ──
    Règle commune d'Apple (fonds groupés : page grise, groupes en cartes ; en
    sombre, base qui recule et surélevé qui avance), de Material 3 (surface puis
@@ -2099,6 +2103,7 @@ html:not(.dark) .tasks-table-clair .data-table tbody tr:hover {
     --color-background: 243 244 248;   /* #F3F4F8 */
     --background: 228 26% 96%;
     --color-chip-bg: 227 231 238;      /* #E3E7EE */
+    --color-chip-page: 255 255 255;
     --color-text-muted: 89 101 119;    /* #596577 : 5,4:1 sur la page */
     --color-border-muted: 224 228 235; /* les filets se posent AUSSI sur la page, pas seulement sur une carte */
     --wash-mix: 34%;
@@ -2139,6 +2144,14 @@ html:not(.dark) .tasks-table-clair .data-table tbody tr:hover {
     border-radius: var(--r-card);
     box-shadow: none;
     padding: 1rem;
+  }
+
+  /* Espace entreprise : les blocs communs aux deux largeurs prennent la forme
+     des cartes mobiles (surface nue, sans cadre ni ombre). */
+  .m-org :is(section, article, div, li, ul)[class~="rounded-2xl"][class~="border"] {
+    border-color: transparent;
+    border-radius: var(--r-card);
+    box-shadow: none;
   }
 
   /* L'accueil : halo plein, deux fois plus haut. */

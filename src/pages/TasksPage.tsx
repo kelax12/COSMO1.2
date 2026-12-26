@@ -114,17 +114,12 @@ const TasksPage: React.FC = () => {
 
   const { priorityRange } = usePriorityRange();
 
-  // Recherche mobile ouverte : tout ce qui vit AU-DESSUS de la première tâche
-  // s'efface (en-tête, listes, tri, pilules de filtre). Sans ça, la liste
-  // filtrée est repoussée sous le champ et il n'en reste qu'une ligne et demie
-  // entre le dernier bandeau et le clavier. `md:block` : le desktop n'ouvre
-  // jamais cet écran, mais une largeur qui change ne doit rien pouvoir cacher.
-  const { block: hiddenWhileSearching, flex: hiddenWhileSearchingFlex, header: headerClass } = useHiddenWhileSearching();
-
   // ═══════════════════════════════════════════════════════════════════
   // État de filtrage LOCAL (migrés depuis TaskContext)
   // ═══════════════════════════════════════════════════════════════════
   const [searchTerm, setSearchTerm] = useState('');
+  // Recherche mobile ouverte : elle prend la place de l'en-tête, des listes et des pilules de filtre.
+  const { block: hiddenWhileSearching, flex: hiddenWhileSearchingFlex, header: headerClass, list: listClass } = useHiddenWhileSearching(searchTerm);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
 
   // Touche « / » : focus la recherche de la page (#20 — convention GitHub/Gmail).
@@ -275,6 +270,9 @@ const TasksPage: React.FC = () => {
       // `sm:p-8` reprend la main dès 640px : le desktop est inchangé.
       className="m-page p-gutter pt-2 sm:p-8 h-fit min-h-full pb-6 md:min-h-0 md:pb-8"
     >
+      {/* Recherche (mobile), ouverte par la loupe de l'en-tête dont elle prend la place. */}
+      <MobileTaskSearch searchTerm={searchTerm} onSearchTermChange={setSearchTerm}
+        listPicker={{ lists: orderedLists, selectedListId, onSelect: handleListSelect, todayHidden }} />
       <div className="flex flex-col gap-row sm:gap-8">
         <div className={headerClass}>
         <TasksHeader
@@ -291,7 +289,7 @@ const TasksPage: React.FC = () => {
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.3 }}
-              className={hiddenWhileSearching}
+              className="max-md:hidden"
             >
               <DeadlineCalendar />
             </motion.div>
@@ -421,6 +419,7 @@ const TasksPage: React.FC = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={enterDelay(isMobile, 0.7)}
                 data-tutorial-id="tasks-list"
+                className={listClass}
               >
                 {isTasksLoading && tasks.length === 0 ? (
                   <TaskListSkeleton count={6} />
@@ -503,11 +502,6 @@ const TasksPage: React.FC = () => {
           )}
         </AnimatePresence>
       </div>
-
-      {/* Écran de recherche (mobile), ouvert par la loupe de l'en-tête. La
-          création passe par l'onglet « Créer ». */}
-      <MobileTaskSearch searchTerm={searchTerm} onSearchTermChange={setSearchTerm}
-        listPicker={{ lists: orderedLists, selectedListId, onSelect: handleListSelect, todayHidden }} />
 
       {/* Menu d'actions de liste (mobile) — appui long sur une chip */}
       <ListActionsSheet

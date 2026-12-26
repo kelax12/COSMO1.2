@@ -62,13 +62,6 @@ test('MESURE · InviteOrJoinModal (« Créer ou rejoindre une entreprise »)', a
 
 // ── Espace entreprise : coque et Aperçu ─────────────────────────────
 
-test('MESURE · OrgSectionSheet (sélecteur de section, mobile)', async ({ demoPage: page }) => {
-  await passerEnMobile(page);
-  await ouvrirEntreprise(page);
-  await ouvrirAuClavier(page, page.locator('[data-org-section-switcher]'));
-  await mesurerSurface(page, 'OrgSectionSheet', page.getByRole('dialog', { name: /^sections de l.entreprise$/i }));
-});
-
 async function ouvrirEditionApercu(page: Page): Promise<void> {
   await ouvrirEntreprise(page);
   await ouvrirAuClavier(page, visible(page.getByRole('button', { name: /^modifier les widgets$/i })));
@@ -322,13 +315,6 @@ test('MESURE · ImportTasksDialog (« Importer », paramètres)', async ({ demoP
   await visible(page.getByRole('button', { name: /^mes données/i })).press('Enter');
   await ouvrirAuClavier(page, visible(page.getByRole('button', { name: /^importer$/i })));
   await mesurerSurface(page, 'ImportTasksDialog', page.getByRole('dialog').last());
-});
-
-test('MESURE · MobileTaskSearch (loupe de l\'en-tête, mobile)', async ({ demoPage: page }) => {
-  await passerEnMobile(page);
-  await openTasksPage(page);
-  await ouvrirAuClavier(page, visible(page.getByRole('button', { name: /^ouvrir la recherche/i })));
-  await mesurerSurface(page, 'MobileTaskSearch', page.getByRole('dialog', { name: /^rechercher une tâche$/i }));
 });
 
 test('MESURE · ListActionsSheet (menu d\'une liste, mobile, touche Menu)', async ({ demoPage: page }) => {

@@ -135,14 +135,14 @@ const ApercuDecisions = ({ orgId, currentUserId, members, onOpenTask }: Props) =
   const shown = isMobile
     ? items.slice(current, current + 1)
     : expanded ? items : items.slice(0, DECISIONS_PREVIEW);
-  const step = 'w-11 h-11 rounded-lg flex items-center justify-center border border-[rgb(var(--color-border))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))] disabled:opacity-30';
+  const step = 'w-11 h-11 rounded-lg flex items-center justify-center md:border border-[rgb(var(--color-border))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))] disabled:opacity-30';
 
   // Sur grand écran, le titre de la page dit déjà le nombre.
   const heading = (
     <div className={reviewEntry ? 'flex flex-wrap items-center gap-2' : 'md:hidden'}>
-      <h2 id="apercu-decisions-title" className="md:sr-only text-xl font-bold text-[rgb(var(--color-text-primary))]">
+      <h2 id="apercu-decisions-title" className="md:sr-only text-display tracking-[-0.035em] font-bold text-[rgb(var(--color-text-primary))]">
         {headline}
-        <span className="block text-label font-normal text-[rgb(var(--color-text-muted))]">{today}</span>
+        <span className="block mt-1 text-label font-normal tracking-normal text-[rgb(var(--color-text-muted))]">{today}</span>
       </h2>
       {reviewEntry}
     </div>
@@ -154,7 +154,7 @@ const ApercuDecisions = ({ orgId, currentUserId, members, onOpenTask }: Props) =
       <LoadFailed when={decisions.isError} message={t('decisions.loadFailed')} onRetry={decisions.retry} className="py-2" />
       {!empty && (
         <>
-          <ul className="max-md:mt-3 divide-y divide-[rgb(var(--color-border-muted))]" {...(isMobile ? swipe : {})}>
+          <ul className="max-md:mt-3 max-md:rounded-[var(--r-card)] max-md:bg-[rgb(var(--color-surface))] max-md:p-4 divide-y divide-[rgb(var(--color-border-muted))]" {...(isMobile ? swipe : {})}>
             {shown.map((d) => (
               <ApercuDecisionRow
                 key={d.key}
@@ -166,7 +166,7 @@ const ApercuDecisions = ({ orgId, currentUserId, members, onOpenTask }: Props) =
             ))}
           </ul>
           {isMobile ? count > 1 && (
-            <div className="mt-3 flex items-center justify-between gap-2">
+            <div className="mt-1 flex items-center justify-center gap-3">
               <button type="button" className={step} disabled={current === 0} aria-label={t('decisions.previous')} onClick={() => go(-1)}>
                 <ChevronLeft size={18} aria-hidden="true" />
               </button>

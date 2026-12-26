@@ -214,8 +214,8 @@ export const TAB_GATE_HOSTS = [
   'components/Layout.tsx',
   'components/layout/SidebarSlot.tsx', // Barre de l'espace entreprise : ses catalogues voyagent avec elle.
   'components/onboarding/enterprise/OrgWelcomeGate.tsx', // Vidéo d'accueil entreprise : `onboarding` ne charge qu'avec elle.
-  // Guide perso (boussole du Layout desktop) : `persoGuide` voyage avec son tiroir (2026-10-19).
-  'components/perso-guide/PersoGuideFab.tsx',
+  'components/perso-guide/PersoGuideFab.tsx', // Guide perso : `persoGuide` voyage avec son tiroir.
+  'components/layout/MobileCreateSheet.tsx', // Onglet « Créer » du téléphone : la fiche de tâche porte ses catalogues.
 ];
 
 /** Chemins absolus des modules gatés : routes d'`App.tsx`, onglets déclarants. */

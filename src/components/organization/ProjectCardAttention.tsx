@@ -21,11 +21,11 @@ export const ProjectCardFacts = ({ project, facts, ownerName }: {
   const late = isProjectLate(project);
   const shortDate = (d: string) => format(parseISO(d), 'd MMM', { locale: getDateLocale() });
   return (
-    <span className="basis-full pl-6 max-md:basis-0 max-md:grow max-md:min-w-48 max-md:pl-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-[rgb(var(--color-text-secondary))]">
+    <span className="basis-full pl-6 max-md:basis-0 max-md:grow max-md:min-w-48 max-md:pl-0 max-md:text-label flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-[rgb(var(--color-text-secondary))]">
       {project.health
         ? <ProjectHealthBadge health={project.health} />
         : <span className="italic text-[rgb(var(--color-text-muted))]">{pf('attention.undeclared')}</span>}
-      <span className={facts.overdue > 0 ? 'font-bold text-red-600 dark:text-red-400' : undefined}>
+      <span className={facts.overdue > 0 ? 'font-semibold text-[rgb(var(--color-danger-text))]' : undefined}>
         {tpf('attention.overdue', facts.overdue)}
       </span>
       {/* Téléphone : santé et retards, puis prochaine échéance et fin. */}
@@ -63,7 +63,7 @@ export const ProjectCardActions = ({ project, members, canEdit, canChangeOwner }
     <div className="px-4 pb-3 space-y-2">
       <div className="flex flex-wrap gap-2">
         {setters.map((field) => (
-          <button key={field} type="button" aria-expanded={unfolded === field} onClick={() => toggle(field)} className="min-h-11 md:min-h-8 px-3 rounded-lg text-xs font-medium border border-dashed border-[rgb(var(--color-border))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))]">
+          <button key={field} type="button" aria-expanded={unfolded === field} onClick={() => toggle(field)} className="min-h-11 md:min-h-8 px-3 rounded-lg text-xs font-medium border border-dashed border-[rgb(var(--color-border))] max-md:border-0 max-md:rounded-full max-md:bg-[rgb(var(--color-chip-bg))] max-md:min-h-9 text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))]">
             {pf(`attention.setAction.${field}`)}
           </button>
         ))}

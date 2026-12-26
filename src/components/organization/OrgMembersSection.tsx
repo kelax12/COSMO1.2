@@ -1,5 +1,7 @@
 import { Suspense, useState } from 'react';
 import { UserPlus } from 'lucide-react';
+import OrgHeaderAction from './OrgHeaderAction';
+import { useIsMobile } from '@/lib/hooks/use-mobile';
 import type { Organization, OrgMember } from '@/modules/organizations';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import { useT } from '@/i18n/useT';
@@ -41,6 +43,7 @@ interface OrgMembersSectionProps {
 
 const OrgMembersSection = ({ org, members, currentUserId, isAdmin, canInvite, seatsFull, seatsQuota, onChangePlan }: OrgMembersSectionProps) => {
   const { t: tOrgAdmin, tp: tpOrgAdmin } = useT('orgAdmin');
+  const isMobile = useIsMobile();
   const [choosingMode, setChoosingMode] = useState(false);
   const [invitingByEmail, setInvitingByEmail] = useState(false);
   const [quickEmails, setQuickEmails] = useState('');
@@ -51,7 +54,7 @@ const OrgMembersSection = ({ org, members, currentUserId, isAdmin, canInvite, se
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="text-sm font-bold text-[rgb(var(--color-text-primary))]">
+          <h2 className="max-md:sr-only text-sm font-bold text-[rgb(var(--color-text-primary))]">
             {tOrgAdmin('page.directoryTitle', { count: members.length })}
           </h2>
           {seatsQuota !== undefined && (
@@ -77,6 +80,9 @@ const OrgMembersSection = ({ org, members, currentUserId, isAdmin, canInvite, se
         ) : undefined}
         inviteAction={
           // Un seul bouton : la modale montre les quatre canaux en onglets.
+          isMobile ? (
+            <OrgHeaderAction label={tOrgAdmin('settings.inviteTitle')} icon={UserPlus} onClick={() => setChoosingMode(true)} guideId="members-invite" />
+          ) : (
           <button
             type="button"
             onClick={() => setChoosingMode(true)}
@@ -85,6 +91,7 @@ const OrgMembersSection = ({ org, members, currentUserId, isAdmin, canInvite, se
           >
             <UserPlus size={14} aria-hidden="true" /> {tOrgAdmin('settings.inviteTitle')}
           </button>
+          )
         }
       />
 

@@ -10,9 +10,7 @@
     "nextPeriod": "Next period",
     "backToToday": "Back to today",
     "today": "Today",
-    "calendarScroller": "Calendar grid",
-    "expandMonth": "Show the whole month",
-    "collapseWeek": "Collapse to the week"
+    "calendarScroller": "Calendar grid"
   },
   "view": {
     "day": "Day",

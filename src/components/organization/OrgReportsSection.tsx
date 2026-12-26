@@ -119,7 +119,7 @@ const OrgReportsSection = ({ orgId, members, currentUserId, initialTeamId }: Org
   const nothing = report.tasks.length + report.projects.length + report.krs.length + report.events.length === 0;
   const segBtn = (active: boolean) =>
     `min-h-11 md:min-h-0 px-3 py-1.5 text-sm transition-colors ${active
-      ? 'bg-[rgb(var(--color-accent)/0.12)] text-[rgb(var(--color-accent))] font-semibold'
+      ? 'bg-[rgb(var(--color-accent)/0.12)] text-[rgb(var(--color-accent))] font-semibold max-md:bg-[rgb(var(--color-text-primary))] max-md:text-[rgb(var(--color-background))]'
       : `${primary} hover:bg-[rgb(var(--color-hover))]`}`;
   const input = 'px-2.5 py-1.5 text-sm rounded-lg border bg-[rgb(var(--color-surface))] border-[rgb(var(--color-border))] text-[rgb(var(--color-text-primary))] focus:outline-none focus:ring-2 focus:ring-[rgb(var(--color-accent))]';
 

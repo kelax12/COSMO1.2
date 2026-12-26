@@ -14,7 +14,7 @@ const FilterChip = React.forwardRef<HTMLButtonElement, Props>(({ active = false,
       'inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-label font-medium transition-colors',
       active
         ? 'bg-[rgb(var(--color-text-primary))] text-[rgb(var(--color-background))]'
-        : 'bg-[rgb(var(--color-chip-bg))] text-[rgb(var(--color-text-primary))]',
+        : 'bg-[rgb(var(--color-chip-page))] text-[rgb(var(--color-text-primary))]',
       className,
     )}
     {...props}

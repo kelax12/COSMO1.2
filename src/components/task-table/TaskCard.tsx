@@ -12,11 +12,11 @@ import { useCategoryLookup } from "@/modules/categories";
 import { Task } from "@/modules/tasks";
 import { Friend } from "@/modules/friends";
 import { formatDeadlineSmart, formatDuration, formatLate } from "./helpers";
+import { NO_CATEGORY_COLOR } from '@/lib/category-colors';
 import { useT } from '@/i18n/useT';
 import { isTaskOverdue } from './helpers';
 import { sectionOf } from './mobile-sections';
 import TaskStateBadges from './TaskStateBadges';
-import { NO_CATEGORY_COLOR } from '@/lib/category-colors';
 
 interface TaskCardProps {
   task: Task;
@@ -74,8 +74,7 @@ const TaskCardInner = React.forwardRef<HTMLDivElement, TaskCardProps>(({
   // les catégories Supabase finissent de charger (asynchrone en prod).
   const getCategoryById = useCategoryLookup();
   const category = getCategoryById(task.category);
-  // Fallback gris neutre (pas bleu = couleur Travail par défaut) pour
-  // signaler une catégorie manquante au lieu de la masquer.
+  // Gris neutre pour une catégorie manquante ou pas encore chargée.
   const categoryColor = category?.color || NO_CATEGORY_COLOR;
 
   const { t } = useT('tasks');
@@ -167,7 +166,6 @@ const TaskCardInner = React.forwardRef<HTMLDivElement, TaskCardProps>(({
       {/* Checkbox */}
       <TaskCardCheckbox
         task={task}
-        color={categoryColor}
         addToListMode={addToListMode}
         selectionKind={selectionKind}
         selected={selectedForListIds.includes(task.id)}
@@ -448,10 +446,8 @@ function SwipeRevealLayers({ x, isValidating, completed }: { x: MotionValue<numb
 }
 
 /** Case de gauche : cocher pour la liste (ou la sélection), sinon valider la tâche. */
-function TaskCardCheckbox({ task, color, addToListMode, selectionKind, selected, onToggleForList, onToggleComplete }: {
+function TaskCardCheckbox({ task, addToListMode, selectionKind, selected, onToggleForList, onToggleComplete }: {
   task: Task;
-  /** Couleur de la catégorie : c'est la coche qui la porte. */
-  color: string;
   addToListMode: boolean;
   selectionKind: 'list' | 'select';
   selected: boolean;
@@ -493,7 +489,7 @@ function TaskCardCheckbox({ task, color, addToListMode, selectionKind, selected,
       aria-label={task.completed ? t('card.markUndone') : t('card.markDone')}
       aria-pressed={task.completed}
     >
-      <CheckDot checked={task.completed} color={color} />
+      <CheckDot checked={task.completed} />
     </button>
   );
 }

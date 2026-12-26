@@ -50,7 +50,7 @@ export const WidgetShell = ({
       <header className="flex items-center gap-2 mb-3">
         {/* Pas d'icône devant le titre (retour d'Axel) : `icon` reste
             accepté pour ne pas toucher chaque appel, mais n'est plus peint. */}
-        <h3 className={`${titleControl ? 'shrink-0' : 'flex-1'} min-w-0 truncate text-sm font-bold text-[rgb(var(--color-text-primary))]`}>
+        <h3 className={`${titleControl ? 'shrink-0' : 'flex-1'} min-w-0 truncate text-sm max-md:text-title max-md:tracking-[-0.025em] font-bold text-[rgb(var(--color-text-primary))]`}>
           {title}
           {titleExtra && <span className="ml-1.5 font-normal text-xs text-[rgb(var(--color-text-secondary))]">{titleExtra}</span>}
         </h3>
@@ -63,7 +63,7 @@ export const WidgetShell = ({
       </header>
       <div className="flex-1 min-w-0">{children}</div>
       {hasBar && (
-        <div className="mt-3 pt-3 border-t border-[rgb(var(--color-border))] flex items-center gap-1.5 flex-wrap">
+        <div className="mt-3 pt-3 max-md:mt-1 max-md:pt-1 border-t border-[rgb(var(--color-border-muted))] flex items-center gap-1.5 flex-wrap">
           {actions}
           {pager && pager.pages > 1 && (
             <span className="inline-flex items-center gap-1">

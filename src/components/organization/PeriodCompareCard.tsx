@@ -27,7 +27,7 @@ const PeriodCompareCard = ({ periodLabel, current, previous }: PeriodCompareCard
       <h3 id="period-compare-title" className="text-sm font-bold text-[rgb(var(--color-text-primary))]">
         {t('ui.compare.title', { period: periodLabel })}
       </h3>
-      <dl className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <dl className="mt-3 grid grid-cols-2 gap-3">
         {rows.map(({ key, label, good }) => {
           const now = current[key];
           const before = previous[key];
@@ -37,7 +37,7 @@ const PeriodCompareCard = ({ periodLabel, current, previous }: PeriodCompareCard
             : (delta > 0) === good ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400';
           const Icon = delta === null || delta === 0 ? Minus : delta > 0 ? TrendingUp : TrendingDown;
           return (
-            <div key={key} className="rounded-xl bg-[rgb(var(--color-hover))] px-3 py-2.5">
+            <div key={key} className="md:rounded-xl md:bg-[rgb(var(--color-hover))] md:px-3 md:py-2.5">
               <dt className="text-xs text-[rgb(var(--color-text-muted))]">{label}</dt>
               <dd className="mt-0.5 flex items-baseline gap-2">
                 <span className="text-2xl font-bold tabular-nums text-[rgb(var(--color-text-primary))]">{now}</span>

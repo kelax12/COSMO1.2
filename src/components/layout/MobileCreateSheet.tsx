@@ -1,9 +1,14 @@
-import React from 'react';
+import React, { Suspense, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Calendar, CheckSquare, ChevronRight, Repeat, Target, type LucideIcon } from 'lucide-react';
 import BottomSheet from '@/components/mobile/BottomSheet';
+import { lazyWithRetry } from '@/lib/lazy-with-retry';
+import { useMountedAfterFirstOpen } from '@/lib/hooks/use-mounted-after-first-open';
 import { useT } from '@/i18n/useT';
 import type { KeyOf } from '@/i18n/catalog';
+
+// La fiche de tâche ne pèse que si l'on crée depuis cet onglet.
+const TaskModal = lazyWithRetry(() => import('@/components/TaskModal'), ['org', 'overlays', 'taskModal', 'tasks']);
 
 interface Props {
   open: boolean;
@@ -13,14 +18,14 @@ interface Props {
 interface CreateRow {
   labelKey: KeyOf<'common'>;
   icon: LucideIcon;
-  /** Page qui porte le formulaire. */
-  to: string;
+  /** Page qui porte le formulaire ; absente pour une tâche, dont la fiche s'ouvre sur place. */
+  to?: string;
   /** Évènement que cette page écoute quand on y est déjà. */
   event?: string;
 }
 
 const ROWS: CreateRow[] = [
-  { labelKey: 'nav.createSheet.task', icon: CheckSquare, to: '/tasks', event: 'open-task-create' },
+  { labelKey: 'nav.createSheet.task', icon: CheckSquare },
   { labelKey: 'nav.createSheet.event', icon: Calendar, to: '/agenda', event: 'open-agenda-create' },
   { labelKey: 'nav.createSheet.habit', icon: Repeat, to: '/habits' },
   { labelKey: 'nav.createSheet.objective', icon: Target, to: '/okr' },
@@ -28,24 +33,27 @@ const ROWS: CreateRow[] = [
 
 /**
  * Feuille de l'onglet « Créer » : l'unique entrée de création sur mobile, elle
- * remplace les boutons flottants de chaque page. Une tâche se saisit sur place
- * (capture rapide) ; les autres ouvrent le formulaire de leur page.
+ * remplace les boutons flottants de chaque page. La fiche « Nouvelle tâche » s'ouvre
+ * sur place, quelle que soit la page ; les autres ouvrent le formulaire de leur page.
  */
 const MobileCreateSheet: React.FC<Props> = ({ open, onClose }) => {
   const { t } = useT('common');
   const navigate = useNavigate();
+  const [taskOpen, setTaskOpen] = useState(false);
+  const taskMounted = useMountedAfterFirstOpen(taskOpen);
 
   const pick = (row: CreateRow) => {
     onClose();
+    if (!row.to) { setTaskOpen(true); return; }
     // L'URL, pas `useLocation` : pendant le chargement d'une page, React Router garde l'ancienne.
     const here = window.location.pathname === row.to;
     // La page répond par `preventDefault` ; encore en chargement, elle lira `openCreate` en arrivant.
     if (here && row.event && !window.dispatchEvent(new CustomEvent(row.event, { cancelable: true }))) return;
-    if (!here && row.to === '/tasks') window.dispatchEvent(new CustomEvent('open-quick-add'));
-    else navigate(row.to, { state: { openCreate: true }, replace: here });
+    navigate(row.to, { state: { openCreate: true }, replace: here });
   };
 
   return (
+    <>
     <BottomSheet open={open} onClose={onClose} ariaLabel={t('nav.createSheet.title')}>
       <ul className="px-5 pb-4 pt-1" data-mobile-create-sheet>
         {ROWS.map((row) => {
@@ -62,6 +70,12 @@ const MobileCreateSheet: React.FC<Props> = ({ open, onClose }) => {
         })}
       </ul>
     </BottomSheet>
+    {taskMounted && (
+      <Suspense fallback={null}>
+        <TaskModal isOpen={taskOpen} onClose={() => setTaskOpen(false)} isCreating />
+      </Suspense>
+    )}
+    </>
   );
 };
 

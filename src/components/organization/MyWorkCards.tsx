@@ -6,6 +6,7 @@ import { Check, ChevronRight, ListChecks, ListTodo, Pin, PinOff } from 'lucide-r
 import type { TeamProject, TeamTask } from '@/modules/team-projects';
 import type { OrgMember } from '@/modules/organizations';
 import { useT } from '@/i18n/useT';
+import CheckDot from '@/components/mobile/CheckDot';
 import TouchTarget from '@/components/mobile/TouchTarget';
 import { TAP_AREA_44_Y } from '@/components/mobile/tap-area';
 import { buildOrgLink } from './deep-link.helpers';
@@ -150,7 +151,8 @@ export const MyTasksCard = ({ groups, openCount, hasAny, estimated, projectById,
                         aria-label={tOrgAdmin('myWork.markDone', { name: task.name })}
                         className="-my-2.5 -ml-2.5"
                       >
-                        <span className="w-6 h-6 rounded-md border border-[rgb(var(--color-border))] hover:border-[rgb(var(--color-accent))] flex items-center justify-center transition-colors">
+                        <span className="md:hidden"><CheckDot checked={task.completed} /></span>
+                        <span className="max-md:hidden w-6 h-6 rounded-md border border-[rgb(var(--color-border))] hover:border-[rgb(var(--color-accent))] flex items-center justify-center transition-colors">
                           {task.completed && <Check size={13} aria-hidden="true" />}
                         </span>
                       </TouchTarget>

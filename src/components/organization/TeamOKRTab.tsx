@@ -30,6 +30,8 @@ import { useMyOrgPermissions, useOrgMembers } from '@/modules/organizations';
 import { useT } from '@/i18n/useT';
 import { todayKeyInTz } from '@/lib/timezone';
 import { PermissionGate, usePermissionHints } from './permission-hints';
+import OrgHeaderAction from './OrgHeaderAction';
+import { useIsMobile } from '@/lib/hooks/use-mobile';
 
 interface TeamOKRTabProps {
   orgId: string;
@@ -73,6 +75,7 @@ const TeamOKRTab = ({ orgId }: TeamOKRTabProps) => {
   const { can } = useMyOrgPermissions(orgId);
   const hints = usePermissionHints(orgId);
   const { t: tOrgAdmin } = useT('orgAdmin');
+  const isMobile = useIsMobile();
   const [showCreate, setShowCreate] = useState(false);
   const [editingOKR, setEditingOKR] = useState<TeamOKR | null>(null);
   const [deletingOKR, setDeletingOKR] = useState<TeamOKR | null>(null);
@@ -191,6 +194,9 @@ const TeamOKRTab = ({ orgId }: TeamOKRTabProps) => {
         />
         <div className="shrink-0 flex items-center gap-2">
           <TeamTrashDialog orgId={orgId} projects={allProjects} members={members} />
+          {isMobile ? (
+            <OrgHeaderAction label={tOrgAdmin('okrTab.newObjective')} onClick={() => setShowCreate(true)} disabled={!!hints.deniedReason('okr.create')} guideId="okr-new" />
+          ) : (
           <PermissionGate reason={hints.deniedReason('okr.create')}>
             <button
               type="button"
@@ -198,11 +204,12 @@ const TeamOKRTab = ({ orgId }: TeamOKRTabProps) => {
               data-guide-id="okr-new"
               // Maquette 259 : sur mobile, un « + » seul, nommé pour les lecteurs d'écran.
               aria-label={tOrgAdmin('okrTab.newObjective')}
-              className="shrink-0 inline-flex items-center justify-center gap-1.5 h-9 max-md:h-11 max-md:w-11 max-md:px-0 max-md:rounded-xl px-3 rounded-lg bg-[rgb(var(--color-accent-solid))] hover:bg-[rgb(var(--color-accent-solid-hover))] text-sm font-semibold text-[rgb(var(--color-accent-solid-foreground))] shadow-sm transition-colors"
+              className="shrink-0 inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg bg-[rgb(var(--color-accent-solid))] hover:bg-[rgb(var(--color-accent-solid-hover))] text-sm font-semibold text-[rgb(var(--color-accent-solid-foreground))] shadow-sm transition-colors"
             >
-              <Plus size={15} aria-hidden="true" /> <span className="max-md:hidden">{tOrgAdmin('okrTab.newObjective')}</span>
+              <Plus size={15} aria-hidden="true" /> {tOrgAdmin('okrTab.newObjective')}
             </button>
           </PermissionGate>
+          )}
         </div>
       </div>
 

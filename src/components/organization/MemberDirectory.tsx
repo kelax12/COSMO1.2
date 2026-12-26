@@ -288,7 +288,7 @@ const MemberDirectory = ({ orgId, ownerId, members, currentUserId, isAdmin, invi
             : tOrgAdmin('directory.filters.noMatch')}
         </p>
       ) : (
-        <ul data-guide-id="members-directory" className={`max-md:space-y-2 md:rounded-xl md:border md:border-[rgb(var(--color-border))] md:divide-y md:divide-[rgb(var(--color-border))] md:overflow-hidden ${bulk.selectMode ? 'pb-24' : ''}`}>
+        <ul data-guide-id="members-directory" className={`md:rounded-xl md:border md:border-[rgb(var(--color-border))] md:divide-y md:divide-[rgb(var(--color-border))] md:overflow-hidden ${bulk.selectMode ? 'pb-24' : ''}`}>
           {filteredMembers.map((m) => (
             <li key={m.userId}>
               <MemberDirectoryRow

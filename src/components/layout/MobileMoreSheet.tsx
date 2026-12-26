@@ -71,12 +71,12 @@ interface SheetLink {
 }
 
 const links: SheetLink[] = [
+  { to: '/settings',   labelKey: 'nav.settings' },
   // Maquette 224 : « Objectifs », le nom de la page (le nom accessible garde
   // « OKR », cf. `ariaLabelKey`).
   { to: '/okr',        labelKey: 'nav.objectives', ariaLabelKey: 'nav.objectivesAria' },
   { to: '/statistics', labelKey: 'nav.statistics' },
   { to: '/premium',    labelKey: 'nav.premium' },
-  { to: '/settings',   labelKey: 'nav.settings' },
 ];
 
 /** Libellé de groupe, une seule définition pour les deux sections. */

@@ -49,7 +49,7 @@ const StatsScopeSelect = ({ orgId, scope, onScope, teams, ctx }: StatsScopeSelec
           id="stats-scope"
           value={scopeKey(scope)}
           onChange={(e) => onScope(parseScopeKey(e.target.value))}
-          className="h-9 max-w-[16rem] rounded-lg border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] px-2 text-sm text-[rgb(var(--color-text-primary))]"
+          className="h-9 max-md:h-11 max-w-[16rem] rounded-lg border border-[rgb(var(--color-border))] max-md:border-transparent max-md:rounded-[12px] bg-[rgb(var(--color-surface))] px-2 text-sm text-[rgb(var(--color-text-primary))]"
         >
           {hierarchy && (
             <option value="hierarchy">{ctx.isAdmin ? tOrgAdmin('statsScope.wholeOrg') : tOrgAdmin('statsScope.mySubtree')}</option>

@@ -483,7 +483,6 @@
   "search": {
     "dialogAria": "Search for a task",
     "open": "Open search",
-    "suggestions": "Suggested filters",
     "clearQuickFilter": "Remove the {{name}} filter",
     "close": "Close search",
     "placeholder": "Search"

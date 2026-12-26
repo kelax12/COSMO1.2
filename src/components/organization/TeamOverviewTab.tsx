@@ -26,7 +26,7 @@ import { TeamOverviewSkeleton } from './OrgLoadingSkeletons';
 import StatsScopeSelect from './StatsScopeSelect';
 import { defaultScope, scopeMembers, scopeTasks, type StatsScope } from './stats-scope.helpers';
 import { useT } from '@/i18n/useT';
-import { SectionDivider } from '@/components/mobile';
+import { TAP_AREA_44_Y } from '@/components/mobile/tap-area';
 
 interface TeamOverviewTabProps {
   orgId: string;
@@ -49,7 +49,7 @@ const SectionCard = ({ title, children, aside }: {
 }) => (
   <div className="rounded-2xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] p-4 sm:p-5">
     <div className="flex items-center justify-between gap-2 mb-4">
-      <h3 className="text-sm font-bold text-[rgb(var(--color-text-primary))]">{title}</h3>
+      <h3 className="text-sm max-md:text-title max-md:tracking-[-0.025em] font-bold text-[rgb(var(--color-text-primary))]">{title}</h3>
       {aside}
     </div>
     {children}
@@ -235,7 +235,7 @@ const TeamOverviewTab = ({ orgId, members, isAdmin, currentUserId }: TeamOvervie
           ctx={scopeCtx}
         />
         <div className="flex items-center gap-2 flex-wrap max-md:w-full">
-          <div className="inline-flex items-center rounded-xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] p-0.5" role="tablist" aria-label={ta('overview.period')}>
+          <div className="inline-flex items-center rounded-xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] p-0.5 max-md:flex-1 max-md:rounded-[12px] max-md:border-0 max-md:bg-[rgb(var(--color-chip-page))] max-md:p-[3px]" role="tablist" aria-label={ta('overview.period')}>
             {STATS_PERIODS.map((p) => (
               <button
                 key={p.id}
@@ -243,9 +243,9 @@ const TeamOverviewTab = ({ orgId, members, isAdmin, currentUserId }: TeamOvervie
                 role="tab"
                 aria-selected={period === p.id}
                 onClick={() => setPeriod(p.id)}
-                className={`px-3 max-md:px-2.5 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap transition-colors ${
+                className={`${TAP_AREA_44_Y} px-3 max-md:px-2.5 py-1.5 text-xs font-semibold rounded-lg max-md:h-[38px] max-md:flex-1 max-md:rounded-[9px] max-md:text-label max-md:font-medium whitespace-nowrap transition-colors ${
                   period === p.id
-                    ? 'bg-[rgb(var(--color-accent))] text-[rgb(var(--color-background))]'
+                    ? 'bg-[rgb(var(--color-accent))] text-[rgb(var(--color-background))] max-md:bg-[rgb(var(--color-text-primary))]'
                     : 'text-[rgb(var(--color-text-muted))] hover:text-[rgb(var(--color-text-secondary))]'
                 }`}
               >
@@ -311,12 +311,10 @@ const TeamOverviewTab = ({ orgId, members, isAdmin, currentUserId }: TeamOvervie
         />
       )}
 
-      <SectionDivider />
       {/* Charge de l'équipe — placée juste sous la synthèse : c'est la question
           la plus opérationnelle de l'onglet, elle ne doit pas se mériter. */}
       <TeamWorkloadCard rows={workload} members={scopedMembers} />
 
-      <SectionDivider />
       {/* Par membre + Par projet */}
       <div className="grid lg:grid-cols-2 gap-5 items-start">
         <SectionCard title={ta('overview.byMember')}>
@@ -368,7 +366,6 @@ const TeamOverviewTab = ({ orgId, members, isAdmin, currentUserId }: TeamOvervie
         </SectionCard>
       </div>
 
-      <SectionDivider />
       {/* Vélocité + Tendance */}
       <div className="grid lg:grid-cols-2 gap-5 items-start">
         <SectionCard title={ta('overview.velocity')}>
@@ -404,7 +401,6 @@ const TeamOverviewTab = ({ orgId, members, isAdmin, currentUserId }: TeamOvervie
         </SectionCard>
       </div>
 
-      <SectionDivider />
       {/* Avancement OKR détaillé */}
       <SectionCard title={ta('overview.okrProgressTitle')}>
         {okrStats.length === 0 ? (
@@ -432,7 +428,6 @@ const TeamOverviewTab = ({ orgId, members, isAdmin, currentUserId }: TeamOvervie
       </SectionCard>
 
       {/* Retards par membre + liste des tâches en retard */}
-      {summary.overdueCount > 0 && <SectionDivider />}
       {summary.overdueCount > 0 && (
         <div className="grid lg:grid-cols-2 gap-5 items-start">
           <SectionCard title={ta('overview.overdueByMember')}>

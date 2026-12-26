@@ -38,7 +38,8 @@ import { useAuth } from '@/modules/auth/AuthContext';
 import { useT } from '@/i18n/useT';
 import { OrgCreateBoundary } from './org-create.context';
 import { useIsMobile } from '@/lib/hooks/use-mobile';
-import { MobileTeamTaskList, MobileCreateButton } from './MobileTeamTasks';
+import { MobileTeamTaskList } from './MobileTeamTasks';
+import OrgHeaderAction from './OrgHeaderAction';
 
 interface TeamTasksTabProps {
   orgId: string;
@@ -464,7 +465,7 @@ const TeamTasksTab = ({ orgId, members, currentUserId, canEditDependencies, isAd
       )}
 
       {isMobile && projects.length > 0 && can['task.create'] && !bulk.selectMode && bulk.selectedTasks.length === 0 && (
-        <MobileCreateButton label={t('projects.tasksTabNewTask')} onClick={() => setTaskModal({ mode: 'create' })} />
+        <OrgHeaderAction label={t('projects.tasksTabNewTask')} onClick={() => setTaskModal({ mode: 'create' })} />
       )}
 
       {taskModal && (

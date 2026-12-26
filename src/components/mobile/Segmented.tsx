@@ -46,7 +46,7 @@ function Segmented<T extends string>({
       role="radiogroup"
       aria-label={ariaLabel}
       className={cn(
-        'inline-flex items-center rounded-[12px] bg-[rgb(var(--color-chip-bg))] p-[3px]',
+        'inline-flex items-center rounded-[12px] bg-[rgb(var(--color-chip-page))] p-[3px]',
         className,
       )}
     >

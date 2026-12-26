@@ -42,6 +42,7 @@ vi.mock('@/modules/auth/AuthContext', () => ({ useAuth: () => ({ user: { id: 'me
 vi.mock('@/modules/friends', () => ({ usePendingRequestCount: () => 0 }));
 vi.mock('@/modules/tasks', () => ({ useTasks: () => ({ data: [] }) }));
 // Le menu de l'avatar monte des providers dont ce test n'a pas besoin.
+vi.mock('@/components/TaskModal', () => ({ default: ({ isOpen }: { isOpen: boolean }) => (isOpen ? <div data-testid="fiche-tache" /> : null) }));
 vi.mock('./MobileMoreSheet', () => ({ default: ({ open }: { open: boolean }) => (open ? <div data-testid="menu" /> : null) }));
 
 const { default: MobileTabBar } = await import('./MobileTabBar');
@@ -93,11 +94,8 @@ describe('MobileTabBar — place de l’espace entreprise', () => {
     const names = within(sheet).getAllByRole('button').map((b) => b.textContent).filter(Boolean);
     expect(names).toEqual(['Tâche', 'Événement', 'Habitude', 'Objectif']);
 
-    const quickAdd = vi.fn();
-    window.addEventListener('open-quick-add', quickAdd);
     fireEvent.click(within(sheet).getByRole('button', { name: 'Tâche' }));
-    window.removeEventListener('open-quick-add', quickAdd);
-    expect(quickAdd).toHaveBeenCalledTimes(1);
+    expect(await screen.findByTestId('fiche-tache')).toBeTruthy();
   });
 
   it('🔴 l’évènement de l’avatar ouvre le menu : seul accès mobile à Objectifs, Statistiques et Paramètres', () => {

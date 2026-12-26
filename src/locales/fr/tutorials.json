@@ -91,13 +91,11 @@
     "step1Title": "Vos tâches en un endroit",
     "step2Title": "Listes personnelles",
     "step3Title": "Recherche & filtres",
-    "step4Title": "Affichage",
     "step5Title": "Créer une tâche",
     "step6Title": "Geste : glisser à droite pour valider",
     "step1Desc": "Ici vous gérez toutes vos tâches. Le rond à gauche valide, le bouton « ⋯ » à droite ouvre toutes les actions.",
     "step2Desc": "Vos listes (Travail, Courses, Voyage…) se trouvent ici. Touchez une liste pour filtrer. Faites glisser le carrousel pour voir toutes vos listes.",
     "step3Desc": "La loupe cherche dans vos tâches. Champ vide, elle propose ses filtres : Favoris, Fait, Retard, Collaboration, Sélectionner.",
-    "step4Desc": "Ce bouton règle la façon dont la liste se montre : vue liste ou tableau, mini-calendrier de vos échéances, couleurs des catégories.",
     "step5Desc": "L'onglet « Créer », en bas à droite, ajoute une tâche. Un nom suffit, tout le reste est facultatif.",
     "step6Desc": "Sur une tâche, glissez votre doigt vers la droite. Une zone verte « Valider » apparaît. Lâchez : la tâche est cochée (avec une légère vibration)."
   }

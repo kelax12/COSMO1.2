@@ -201,7 +201,7 @@ const Sidebar: React.FC<{ org: MyOrganization }> = ({ org }) => {
 /**
  * La seule barre latérale de l'espace entreprise, sur ordinateur. Rendue par
  * `Layout` À LA PLACE de la barre perso sur `/entreprise/*` ; sur mobile, la
- * barre du bas et `OrgSectionSwitcher` tiennent ce rôle.
+ * barre du bas et `OrgSectionNav` tiennent ce rôle.
  */
 const OrgSidebar: React.FC = () => {
   const { activeOrg } = useActiveOrganization();

@@ -508,7 +508,6 @@
   "search": {
     "dialogAria": "Potražite zadatak",
     "open": "Otvori pretragu",
-    "suggestions": "Predloženi filtri",
     "clearQuickFilter": "Ukloni filtar {{name}}",
     "close": "Zatvori pretragu",
     "placeholder": "Pretraži"

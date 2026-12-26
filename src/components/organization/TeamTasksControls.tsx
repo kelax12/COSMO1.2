@@ -12,6 +12,7 @@ import type { OrgMember } from '@/modules/organizations';
 import type { OrgTeam } from '@/modules/org-teams';
 import type { TeamProject } from '@/modules/team-projects';
 import { useT } from '@/i18n/useT';
+import FilterChip from '@/components/mobile/FilterChip';
 import { MobileFiltersButton, MobileFiltersSheet } from './MobileTeamTasks';
 import type { OrgTaskFilters } from './task-filters';
 import { activeFilterChips, quickViewOf, NEUTRAL_FILTERS, type QuickView } from './team-tasks-chips.helpers';
@@ -87,8 +88,12 @@ const TeamTasksControls = ({
   return (
     <div className="space-y-2">
       <div className="flex items-center gap-1.5 md:gap-2 md:flex-wrap">
-        <div role="group" aria-label={t('lot7Tasks.viewsAria')} className="flex items-center gap-1 min-w-0 overflow-x-auto hide-scrollbar p-0.5">
-          {views.map((v) => (
+        <div role="group" aria-label={t('lot7Tasks.viewsAria')} className="flex items-center gap-1 max-md:gap-2 min-w-0 overflow-x-auto hide-scrollbar p-0.5 max-md:px-0">
+          {views.map((v) => (isMobile ? (
+            <FilterChip key={v} active={view === v} aria-pressed={view === v} onClick={() => { setFilters(viewPatch[v]); onClearList(); }}>
+              {viewLabel[v]} <span className="tabular-nums opacity-70">{counts[v]}</span>
+            </FilterChip>
+          ) : (
             <button
               key={v}
               type="button"
@@ -100,7 +105,7 @@ const TeamTasksControls = ({
             >
               {viewLabel[v]} <span className="tabular-nums text-xs opacity-80">{counts[v]}</span>
             </button>
-          ))}
+          )))}
         </div>
         {isMobile ? (
           <div className="ml-auto shrink-0">

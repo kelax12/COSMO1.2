@@ -7,6 +7,8 @@ import { PRIORITY_META, isTaskOverdue, taskDisplayStatus, priorityLabelOf } from
 import AssigneesPicker from './AssigneesPicker';
 import { useT } from '@/i18n/useT';
 import { usePermissionHints } from './permission-hints';
+import CheckDot from '@/components/mobile/CheckDot';
+import { useIsMobile } from '@/lib/hooks/use-mobile';
 
 interface TeamTaskRowProps {
   task: TeamTask;
@@ -34,6 +36,7 @@ const TeamTaskRow = ({
   const editReason = taskEditReason(task);
   const deleteReason = taskDeleteReason(task);
   const { t } = useT('org');
+  const isMobile = useIsMobile();
   const deadlineDate = task.deadline ? parseISO(task.deadline) : null;
   const overdue = isTaskOverdue(task);
   const priority = PRIORITY_META[task.priority] ?? PRIORITY_META[3];
@@ -42,7 +45,7 @@ const TeamTaskRow = ({
 
   return (
     <div
-      className={`flex items-center ${rowPad} rounded-xl transition-colors group ${
+      className={`flex items-center ${rowPad} max-md:min-h-[56px] max-md:px-0 rounded-xl transition-colors group ${
         selected ? 'bg-[rgb(var(--color-accent)/0.1)]' : 'hover:bg-[rgb(var(--color-hover))]'
       }`}
     >
@@ -65,18 +68,18 @@ const TeamTaskRow = ({
         title={editReason}
         aria-label={task.completed ? t('projects.markIncomplete') : t('projects.markComplete')}
         aria-pressed={task.completed}
-        className={`disabled:opacity-50 disabled:cursor-not-allowed w-6 h-6 max-md:rounded-full rounded-md border flex items-center justify-center shrink-0 transition-colors ${
+        className={`disabled:opacity-50 disabled:cursor-not-allowed w-6 h-6 max-md:-mx-2 max-md:size-11 max-md:!border-0 max-md:!bg-transparent rounded-md border flex items-center justify-center shrink-0 transition-colors ${
           task.completed
             ? 'bg-indigo-600 border-indigo-600 text-white'
             : 'border-[rgb(var(--color-border))] hover:border-indigo-500'
         }`}
       >
-        {task.completed && <Check size={13} aria-hidden="true" />}
+        {isMobile ? <CheckDot checked={task.completed} /> : task.completed && <Check size={13} aria-hidden="true" />}
       </button>
 
       {/* Priorité */}
       <span
-        className={`w-1.5 h-1.5 rounded-full shrink-0 ${priority.dot}`}
+        className={`max-md:hidden w-1.5 h-1.5 rounded-full shrink-0 ${priority.dot}`}
         aria-label={priorityLabelOf(task.priority)}
         title={priorityLabelOf(task.priority)}
       />
@@ -88,7 +91,7 @@ const TeamTaskRow = ({
         className="flex-1 min-w-0 min-h-8 flex flex-col justify-center text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60 rounded-md"
         aria-label={t('projects.editTaskAria', { name: task.name })}
       >
-        <span className={`block text-sm truncate ${task.completed ? 'line-through text-[rgb(var(--color-text-muted))]' : 'text-[rgb(var(--color-text-primary))]'}`}>
+        <span className={`block text-sm max-md:text-body max-md:font-medium max-md:whitespace-normal max-md:line-clamp-2 truncate ${task.completed ? 'line-through text-[rgb(var(--color-text-muted))]' : 'text-[rgb(var(--color-text-primary))]'}`}>
           {task.name}
           {task.description?.trim() && (
             <AlignLeft
@@ -137,7 +140,7 @@ const TeamTaskRow = ({
         disabled={!!deleteReason}
         title={deleteReason}
         aria-label={t('projects.deleteTaskAria', { name: task.name })}
-        className="disabled:cursor-not-allowed disabled:hover:text-[rgb(var(--color-text-muted))] disabled:hover:bg-transparent w-8 h-8 rounded-lg flex items-center justify-center text-[rgb(var(--color-text-muted))] hover:text-red-500 hover:bg-red-500/10 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-all"
+        className="disabled:cursor-not-allowed disabled:hover:text-[rgb(var(--color-text-muted))] disabled:hover:bg-transparent w-8 h-8 rounded-lg flex items-center justify-center text-[rgb(var(--color-text-muted))] max-md:hidden hover:text-red-500 hover:bg-red-500/10 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-all"
       >
         <Trash2 size={15} aria-hidden="true" />
       </button>
