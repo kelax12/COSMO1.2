@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { recalcProgress } from '@/modules/okrs';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
@@ -29,7 +29,6 @@ interface Props extends OKRDetailActions {
   showPro: boolean;
   /** Objectifs terminés, déjà filtrés : troisième groupe. */
   completedObjectives: Objective[];
-  onOpenCompleted: () => void;
   onCreate: () => void;
   /** Cible de l'animation du popup d'échéance. */
   completedRef?: React.Ref<HTMLButtonElement>;
@@ -79,9 +78,10 @@ const ObjectiveItem = ({ objective, selected, wide, onSelect, action }: {
 
 /** Page Objectifs sur ordinateur : la liste, et à droite l'objectif choisi s'il y en a un. */
 const OKRBoard: React.FC<Props> = ({
-  objectives, selectedId, onSelect, query, unfiltered, showPro, completedObjectives, onOpenCompleted, onCreate, completedRef, ...actions
+  objectives, selectedId, onSelect, query, unfiltered, showPro, completedObjectives, onCreate, completedRef, ...actions
 }) => {
   const { t } = useT('okr');
+  const [showCompleted, setShowCompleted] = useState(false);
   const selected = [...objectives, ...completedObjectives].find((o) => o.id === selectedId);
   // Sans objectif choisi, la liste occupe toute la largeur ; sans aucun objectif, le panneau dit pourquoi.
   const panel = Boolean(selected) || objectives.length === 0;
@@ -113,18 +113,21 @@ const OKRBoard: React.FC<Props> = ({
         )}
         {showPro && <Suspense fallback={null}><ProOKRList query={query} wide={!panel} reserveAction={reserveAction} /></Suspense>}
         <OKRGroup aria-label={t('page.completedOkrs')}>
-          {/* Le titre ouvre la liste complète, avec les résultats clés de chacun. */}
+          {/* Replié par défaut : seul le titre reste, il déplie la liste. */}
           <button
             ref={completedRef}
             type="button"
-            onClick={onOpenCompleted}
+            onClick={() => setShowCompleted((open) => !open)}
+            aria-expanded={showCompleted}
             className="flex min-h-9 w-full items-center gap-2 rounded-lg px-3 text-left text-label text-[rgb(var(--color-text-muted))] transition-colors hover:bg-[rgb(var(--color-hover))]"
           >
             <span className="flex-1">{t('page.completedOkrs')}</span>
             {completedObjectives.length > 0 && <span className="tabular-nums">{completedObjectives.length}</span>}
-            <ChevronRight size={16} aria-hidden="true" />
+            <ChevronRight size={16} aria-hidden="true" className={`transition-transform motion-reduce:transition-none ${showCompleted ? 'rotate-90' : ''}`} />
           </button>
-          {completedObjectives.length > 0 && rows(completedObjectives)}
+          {showCompleted && (completedObjectives.length > 0
+            ? <div className="mt-1">{rows(completedObjectives)}</div>
+            : <p className="px-3 pb-2 pt-1 text-sm text-[rgb(var(--color-text-secondary))]">{t('completed.empty')}</p>)}
         </OKRGroup>
       </nav>
 
