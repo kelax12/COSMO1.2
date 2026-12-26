@@ -261,7 +261,6 @@
     "habitsDone_other": "{{count}} navika obavljeno",
     "open": "Otvori",
     "seeAll": "Prikaži sve",
-    "noEvent": "Danas nema događaja",
-    "progressAria": "{{title}}: {{pct}} %"
+    "noEvent": "Danas nema događaja"
   }
 }

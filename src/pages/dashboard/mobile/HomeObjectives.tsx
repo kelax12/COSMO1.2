@@ -43,7 +43,6 @@ const HomeObjectives: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigate('/okr')}
-                  aria-label={t('home.progressAria', { title: okr.title, pct: progress })}
                   className="flex min-h-[70px] w-full flex-col justify-center gap-2.5 pr-4 text-left"
                 >
                   <span className="flex items-center gap-3 text-body text-[rgb(var(--color-text-primary))]">

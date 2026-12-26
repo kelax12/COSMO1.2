@@ -238,7 +238,6 @@
     "habitsDone_other": "{{count}} habits done",
     "open": "Open",
     "seeAll": "See all",
-    "noEvent": "No events today",
-    "progressAria": "{{title}}: {{pct}}%"
+    "noEvent": "No events today"
   }
 }

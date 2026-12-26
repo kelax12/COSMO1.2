@@ -261,7 +261,6 @@
     "habitsDone_other": "{{count}} habitudes faites",
     "open": "Ouvrir",
     "seeAll": "Voir tout",
-    "noEvent": "Aucun rendez-vous aujourd'hui",
-    "progressAria": "{{title}} : {{pct}} %"
+    "noEvent": "Aucun rendez-vous aujourd'hui"
   }
 }
