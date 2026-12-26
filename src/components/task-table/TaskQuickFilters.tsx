@@ -25,8 +25,8 @@ interface Props {
   trailing?: React.ReactNode;
 }
 
-/** Pilule blanche au repos, même bordure que les boutons de liste (`TaskListsBar`). */
-const CHIP = '!rounded-full !border-[rgb(var(--color-border))] !bg-[rgb(var(--color-surface))] !text-[rgb(var(--color-text-secondary))] hover:!bg-[rgb(var(--color-hover))]';
+/** Pilule blanche au repos, même bordure que les boutons de liste (`TaskListsBar`). Thème clair seulement : en sombre, l'aplat gris d'avant. */
+const CHIP = '!rounded-full !border-[rgb(var(--color-border))] !bg-[rgb(var(--color-surface))] !text-[rgb(var(--color-text-secondary))] hover:!bg-[rgb(var(--color-hover))] dark:!border-transparent dark:!bg-[rgb(var(--color-chip-bg))] dark:hover:!bg-[rgb(var(--color-hover))]';
 /** Classe des pastilles actives, identique pour les cinq boutons. */
 const ACTIF =
   '!rounded-full !bg-[rgb(var(--color-accent-solid))] hover:!bg-[rgb(var(--color-accent-solid-hover))] !text-[rgb(var(--color-accent-solid-foreground))] !border-transparent';
@@ -82,7 +82,7 @@ const TaskQuickFilters: React.FC<Props> = ({
         <Button
           variant="outline"
           onClick={() => onToggle('bookmarked')}
-          className={`flex items-center gap-2 ${CHIP} ${active === 'bookmarked' ? ACTIF : ''}`}
+          className={`flex items-center gap-2 ${active === 'bookmarked' ? ACTIF : CHIP}`}
         >
           {active === 'bookmarked' ? <BookmarkCheck size={20} data-icon="inline-start" /> : <Bookmark size={20} data-icon="inline-start" />}
           <span className="hidden sm:inline">{active === 'bookmarked' ? tCommon('actions.all') : t('table.quickFilter.bookmarked')}</span>
@@ -92,7 +92,7 @@ const TaskQuickFilters: React.FC<Props> = ({
         <Button
           variant="outline"
           onClick={() => onToggle('completed')}
-          className={`flex items-center gap-2 ${CHIP} ${active === 'completed' ? ACTIF : ''}`}
+          className={`flex items-center gap-2 ${active === 'completed' ? ACTIF : CHIP}`}
         >
           <CheckCircle2 size={20} data-icon="inline-start" />
           <span className="hidden sm:inline">{t('table.quickFilter.completed')}</span>
@@ -102,7 +102,7 @@ const TaskQuickFilters: React.FC<Props> = ({
         <Button
           variant="outline"
           onClick={() => onToggle('overdue')}
-          className={`flex items-center gap-2 ${CHIP} ${active === 'overdue' ? ACTIF : ''}`}
+          className={`flex items-center gap-2 ${active === 'overdue' ? ACTIF : CHIP}`}
         >
           <AlertTriangle size={20} data-icon="inline-start" />
           <span className="hidden sm:inline">{t('table.quickFilter.overdue')}</span>
@@ -112,7 +112,7 @@ const TaskQuickFilters: React.FC<Props> = ({
         <Button
           variant="outline"
           onClick={() => onToggle('collaboration')}
-          className={`flex items-center gap-2 ${CHIP} ${active === 'collaboration' ? ACTIF : ''}`}
+          className={`flex items-center gap-2 ${active === 'collaboration' ? ACTIF : CHIP}`}
         >
           <Users size={20} data-icon="inline-start" />
           <span className="hidden sm:inline">{t('table.quickFilter.collaboration')}</span>
@@ -123,7 +123,7 @@ const TaskQuickFilters: React.FC<Props> = ({
           <Button
             variant="outline"
             onClick={onToggleSelectMode}
-            className={`flex items-center gap-2 ${CHIP} ${selectMode ? ACTIF : ''}`}
+            className={`flex items-center gap-2 ${selectMode ? ACTIF : CHIP}`}
           >
             <CheckSquare size={20} data-icon="inline-start" />
             <span>{selectMode ? t('table.cancelSelect') : t('table.select')}</span>
