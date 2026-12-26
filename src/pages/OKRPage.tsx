@@ -303,7 +303,6 @@ const OKRPage: React.FC = () => {
             unfiltered={filters.unfiltered}
             showPro={filters.showPro}
             completedObjectives={filters.completedObjectives}
-            onOpenCompleted={() => setShowCompletedModal(true)}
             onCreate={() => setShowAddObjective(true)}
             completedRef={finishedButtonRef}
             onEdit={handleEditObjective}
