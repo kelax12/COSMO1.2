@@ -85,20 +85,18 @@ const OKRBoard: React.FC<Props> = ({
   const selected = [...objectives, ...completedObjectives].find((o) => o.id === selectedId);
   // Sans objectif choisi, la liste occupe toute la largeur ; sans aucun objectif, le panneau dit pourquoi.
   const panel = Boolean(selected) || objectives.length === 0;
-  const rows = (list: Objective[]) => {
-    // Une seule ligne archivable réserve la colonne à toutes : les taux restent alignés.
-    const archivable = list.some((o) => canArchive(o));
-    return (
+  // Une seule ligne archivable réserve la colonne à tous les groupes : ils restent alignés.
+  const reserveAction = objectives.some((o) => canArchive(o));
+  const rows = (list: Objective[]) => (
     <OKRList wide={!panel}>
       {list.map((o) => (
         <li key={o.id}>
           <ObjectiveItem objective={o} selected={o.id === selected?.id} wide={!panel} onSelect={onSelect}
-            action={archivable ? <ArchiveButton objective={o} onArchive={actions.onArchive} className="min-h-9" /> : undefined} />
+            action={reserveAction ? <ArchiveButton objective={o} onArchive={actions.onArchive} className="min-h-9" /> : undefined} />
         </li>
       ))}
     </OKRList>
-    );
-  };
+  );
 
   return (
     <div className={`grid gap-5 ${panel ? 'grid-cols-[230px_minmax(0,1fr)] xl:grid-cols-[290px_minmax(0,1fr)]' : 'grid-cols-1'}`}>
@@ -113,7 +111,7 @@ const OKRBoard: React.FC<Props> = ({
             {rows(objectives)}
           </OKRGroup>
         )}
-        {showPro && <Suspense fallback={null}><ProOKRList query={query} wide={!panel} /></Suspense>}
+        {showPro && <Suspense fallback={null}><ProOKRList query={query} wide={!panel} reserveAction={reserveAction} /></Suspense>}
         <OKRGroup aria-label={t('page.completedOkrs')}>
           {/* Le titre ouvre la liste complète, avec les résultats clés de chacun. */}
           <button
