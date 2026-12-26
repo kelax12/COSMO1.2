@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Plus, Trash2, ArrowUpDown } from 'lucide-react';
 import ColorSettingsModal from './ColorSettingsModal';
+import KeyResultsInfo from './KeyResultsInfo';
 import OKRSheetMobileBar, { KrAdvancedMobile } from './OKRSheetMobileBar';
 import KrDetails from './OKRKrDesktopFields';
 import {
@@ -88,14 +89,14 @@ const toKeyResults = (drafts: KRDraft[]): KeyResult[] =>
       weight: Math.min(10, Math.max(1, Math.round(Number(k.weight) || 1))),
     }));
 
-/** En édition sur ordinateur : titre seul, à la taille de « Modifier la tâche » ; la description reste pour les lecteurs d'écran. */
+/** Titre seul, à la taille de « Modifier la tâche » ; la description reste pour les lecteurs d'écran. */
 const OKRSheetHeader = ({ isEdit }: { isEdit: boolean }) => {
   const { t } = useT('okr');
   return (
-    <SheetHeader className={`max-sm:pt-0 max-sm:-mt-12 max-sm:pointer-events-none max-sm:items-center sm:border-b sm:border-[rgb(var(--color-border-muted))] ${isEdit ? 'sm:py-2.5' : ''}`}>
+    <SheetHeader className="max-sm:pt-0 max-sm:-mt-12 max-sm:pointer-events-none max-sm:items-center sm:border-b sm:border-[rgb(var(--color-border-muted))] sm:py-2.5">
       {/* Titre agrandi sur mobile (redesign), desktop inchangé. */}
-      <SheetTitle className={`${isEdit ? 'sm:text-lg' : 'sm:text-xl'} max-sm:text-body max-sm:font-semibold`}>{isEdit ? t('card.editObjective') : t('page.newObjective')}</SheetTitle>
-      <SheetDescription className={isEdit ? 'sr-only' : 'max-sm:sr-only'}>{t('modal.description')}</SheetDescription>
+      <SheetTitle className="sm:text-lg max-sm:text-body max-sm:font-semibold">{isEdit ? t('card.editObjective') : t('page.newObjective')}</SheetTitle>
+      <SheetDescription className="sr-only">{t('modal.description')}</SheetDescription>
     </SheetHeader>
   );
 };
@@ -357,6 +358,7 @@ export default function OKRModalSheet({ isOpen, onClose, categories, editingObje
             <div className="flex items-center justify-between" data-guide-id="perso-okr-form-krs">
               <div className="flex items-center gap-2">
                 <Label className="max-sm:text-label max-sm:text-[rgb(var(--color-text-muted))]">{t('modal.keyResults')}</Label>
+                <KeyResultsInfo />
                 {/* Repère mobile (redesign) : combien de KR sont
                     déjà nommés, utile dès qu'on en empile plusieurs — remplace
                     en partie le message d'erreur qui n'apparaît qu'au pied du
@@ -386,7 +388,7 @@ export default function OKRModalSheet({ isOpen, onClose, categories, editingObje
                 <div key={kr.id} className="group border-border grid gap-3 rounded-lg border p-3 sm:rounded-xl sm:border-[rgb(var(--color-border))] sm:bg-[rgb(var(--color-surface))] sm:transition-shadow sm:hover:border-[rgb(var(--color-accent)/0.35)] sm:hover:shadow-md">
                   {/* Desktop (sm+, inchangé) : nom seul sur sa ligne. */}
                   <div className="hidden sm:flex items-end gap-2">
-                    <Input value={kr.title} aria-label={t('modal.keyResultPlaceholder')} placeholder={t('modal.keyResultPlaceholder')} className="h-9 min-w-0 border-transparent px-1 text-sm font-medium shadow-none hover:border-[rgb(var(--color-border))] focus-visible:border-[rgb(var(--color-border))]" onChange={(e) => setKR(kr.id, { title: e.target.value })} />
+                    <Input data-slot="input-bare" value={kr.title} aria-label={t('modal.keyResultPlaceholder')} placeholder={t('modal.keyResultPlaceholder')} className="no-input-chrome h-9 min-w-0 px-1 text-sm font-medium" onChange={(e) => setKR(kr.id, { title: e.target.value })} />
                     <span className="shrink-0 self-center text-sm font-semibold text-[rgb(var(--color-accent))] tabular-nums">
                       {kr.currentValue}
                       <span className="text-xs text-[rgb(var(--color-text-muted))]"> / {kr.targetValue}{kr.unit ? ` ${kr.unit}` : ''}</span>
@@ -416,7 +418,7 @@ export default function OKRModalSheet({ isOpen, onClose, categories, editingObje
                   <div className="flex sm:hidden items-end gap-2">
                     <div className="flex-[7] min-w-0 grid gap-1">
                       <Label className="text-muted-foreground text-xs">{t('modal.keyResultName')}</Label>
-                      <Input value={kr.title} aria-label={t('modal.keyResultName')} placeholder={t('modal.keyResultPlaceholder')} className="h-8 min-w-0 !bg-[rgb(var(--color-surface))]" onChange={(e) => setKR(kr.id, { title: e.target.value })} />
+                      <Input data-slot="input-bare" value={kr.title} aria-label={t('modal.keyResultName')} placeholder={t('modal.keyResultPlaceholder')} className="no-input-chrome h-8 min-w-0 px-1 !bg-transparent" onChange={(e) => setKR(kr.id, { title: e.target.value })} />
                     </div>
                     {/* Plus de bordure commune : Cible et Unité reprennent
                         chacun leur propre `Input` bordé au lieu d'un seul
