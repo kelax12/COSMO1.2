@@ -374,7 +374,7 @@ const ColorSettingsModalContent: React.FC<Omit<ColorSettingsModalProps, 'isOpen'
                     key={category.id}
                     layout
                     // Filet léger avant un enfant, trait marqué entre deux catégories parentes.
-                    className={index === 0 ? undefined : depth === 1 ? 'mt-2 border-t-[1.5px] border-[rgb(var(--color-border-strong))] pt-2' : 'mt-1 border-t border-[rgb(var(--color-border))] pt-1'}
+                    className={index === 0 ? undefined : depth === 1 ? 'mt-2 border-t-[1.5px] border-[rgb(var(--color-border-strong))] pt-2' : 'mt-1 border-t border-[color:color-mix(in_srgb,rgb(var(--color-border-muted)),rgb(var(--color-border)))] pt-1'}
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.95 }}
