@@ -12,12 +12,12 @@
   "src/pages/landing/hero-tuiles.ts": "5baff3eaeb9524fe",
   "src/pages/landing/HeroTileRow.tsx": "7570cd62f083b755",
   "src/pages/landing/entreprise/ent-tuiles.ts": "7f9caf1d8d18f9e5",
-  "src/locales/fr/landing.json": "a62ad43e19d14231",
-  "src/locales/en/landing.json": "37e41a6bec238ac7",
   "src/pages/landing/entreprise/EnterpriseTrack.tsx": "e1eb383bf28329b1",
   "src/pages/landing/entreprise/EnterpriseHero.tsx": "2b8d8ff69fb1a72f",
   "src/pages/landing/entreprise/HeroStack.tsx": "a43fed39f94f639c",
   "src/pages/landing/entreprise/free-offer.ts": "a2c663f26b9b51df",
+  "src/locales/fr/landing.json": "a62ad43e19d14231",
+  "src/locales/en/landing.json": "37e41a6bec238ac7",
   "src/locales/fr/landingEnterprise.json": "ebefa054de2d8015",
   "src/locales/en/landingEnterprise.json": "7c53767bb701f650"
 }

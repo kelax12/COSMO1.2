@@ -741,7 +741,6 @@ DECLARE
   v_prev  public.key_results;
   v_after public.key_results;
   v_order uuid[];
-  v_sum   record;
 BEGIN
   v_row := public.okr_lock(p_okr);
   v_order := ARRAY(SELECT r.id FROM public.okr_kr_rows(p_okr, v_row.key_results) r ORDER BY r.ord);
@@ -773,10 +772,9 @@ BEGIN
    WHERE id = v_prev.id;
   PERFORM public.okr_journal(p_okr, v_prev.id, v_prev.current_value, v_after.current_value);
 
-  SELECT * INTO v_sum FROM public.okr_progress(p_okr);
   UPDATE public.okrs
      SET key_results = public.okr_kr_snapshot(p_okr, v_order),
-         progress = v_sum.progress, completed = v_sum.completed
+         progress = (public.okr_progress(p_okr)).progress
    WHERE id = p_okr
   RETURNING * INTO v_row;
   RETURN v_row;
