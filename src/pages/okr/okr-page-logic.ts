@@ -1,8 +1,8 @@
 // Logique pure de OKRPage — extraite pour être testable.
 // Comportement déplacé verbatim depuis OKRPage.tsx.
 import type { OKR, KeyResult, OpenedKrValues } from '@/modules/okrs';
-import { krWeight } from '@/modules/okrs';
-import { deadlineDayKey } from '@/lib/deadline';
+import { krWeight, recalcProgress } from '@/modules/okrs';
+import { daysUntilDeadline, deadlineDayKey } from '@/lib/deadline';
 
 // Objectif enrichi (champ optionnel local). Partagé OKRPage ↔ OKRCard.
 export type Objective = OKR & { estimatedTime?: number };
@@ -48,6 +48,13 @@ export function shouldReopenOnDeadlineExtension(
   const willBeFuture = new Date(nextEndDate).getTime() > now.getTime();
   return wasOverdue && willBeFuture;
 }
+
+/**
+ * L'archivage se propose, il ne se fait jamais seul : tous les résultats clés
+ * atteints, ou date de fin dépassée. `completed` = archivé.
+ */
+export const canArchive = (o: Pick<OKR, 'completed' | 'keyResults' | 'endDate'>, now: Date = new Date()): boolean =>
+  !o.completed && (recalcProgress(o.keyResults).completed || daysUntilDeadline(o.endDate, undefined, now) < 0);
 
 const krFields = (keyResults: KeyResult[]): string =>
   JSON.stringify(keyResults.map((k) => [

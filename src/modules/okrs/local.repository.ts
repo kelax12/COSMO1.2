@@ -301,9 +301,8 @@ export class LocalStorageOKRsRepository implements IOKRsRepository {
 
     // Recalcule la progression via la source unique pondérée (recalcProgress) :
     // moyenne pondérée par le coefficient des KR + garde divide-by-zero (B17).
-    const { progress, completed } = recalcProgress(okr.keyResults);
-    okr.progress = progress;
-    okr.completed = completed;
+    // `okr.completed` (archivé) ne bouge pas : seule la personne archive (mig. 303).
+    okr.progress = recalcProgress(okr.keyResults).progress;
 
     okrs[okrIndex] = okr;
     this.save(okrs, journalDelta(readJournal(), okr, merged, stored.currentValue));

@@ -11,12 +11,14 @@ import { formatNumber } from '@/i18n/format';
 import { useT } from '@/i18n/useT';
 import type { Objective } from './okr-page-logic';
 import { elapsedRatio, progressCurve } from './okr-board-logic';
+import ArchiveButton from './ArchiveButton';
 import OKRKeyResultRow from './OKRKeyResultRow';
 import OKRProgressCurve from './OKRProgressCurve';
 
 export interface OKRDetailActions {
   onEdit: (objectiveId: string) => void;
   onDelete: (objectiveId: string) => void;
+  onArchive: (objectiveId: string, archived: boolean) => void;
   onKrValue: (objectiveId: string, krId: string, value: number) => void;
   onAddToAgenda: (kr: KeyResult, objective: Objective) => void;
   onAddToTodo: (kr: KeyResult, objective: Objective) => void;
@@ -26,7 +28,7 @@ const ICON_BUTTON = 'flex size-9 items-center justify-center rounded-lg text-[rg
 
 /** Le détail de l'objectif choisi : où j'en suis, face au temps, et ses résultats clés. */
 const OKRDetail: React.FC<{ objective: Objective } & OKRDetailActions> = ({
-  objective, onEdit, onDelete, onKrValue, onAddToAgenda, onAddToTodo,
+  objective, onEdit, onDelete, onArchive, onKrValue, onAddToAgenda, onAddToTodo,
 }) => {
   const { t, tp } = useT('okr');
   const isDemo = useIsDemo();
@@ -94,6 +96,9 @@ const OKRDetail: React.FC<{ objective: Objective } & OKRDetailActions> = ({
           />
         ))}
       </ul>
+      <div className="mt-4 flex justify-end empty:hidden">
+        <ArchiveButton objective={objective} onArchive={onArchive} restorable className="min-h-9" />
+      </div>
     </>
   );
 };
