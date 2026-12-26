@@ -69,7 +69,8 @@ const CollaboratorAvatars: React.FC<CollaboratorAvatarsProps> = ({
     <AvatarGroup className={className}>
       {visible.map((name, index) => {
         const friend = friends.find(f => f.userId === name || f.id === name || f.name === name);
-        const initials = name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+        // `name` est un identifiant : les initiales viennent du nom de l'ami.
+        const initials = (friend?.name ?? name).split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
 
         const avatar = (
           <Avatar
@@ -78,7 +79,7 @@ const CollaboratorAvatars: React.FC<CollaboratorAvatarsProps> = ({
             title={friend?.name ?? name}
           >
             {isImageAvatar(friend?.avatar) ? (
-              <AvatarImage src={friend?.avatar} alt={name} />
+              <AvatarImage src={friend?.avatar} alt={friend?.name ?? name} />
             ) : null}
             <AvatarFallback className="bg-muted text-muted-foreground font-bold">
               {isEmojiAvatar(friend?.avatar) ? (

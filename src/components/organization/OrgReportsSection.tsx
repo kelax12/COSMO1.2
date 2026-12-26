@@ -19,6 +19,7 @@ import { useReportDays } from './use-live-report-day';
 import { useReportInsights } from './use-report-insights';
 import { useReportPeriod } from './use-report-period';
 import ReportStuckBlock from './ReportStuckBlock';
+import MemberAvatar from './MemberAvatar';
 import ReportKpis from './ReportKpis';
 import { buildKpis, formatPeriod, stuckRows } from './report-insights.text';
 import { toast } from '@/lib/toast';
@@ -35,18 +36,6 @@ const card = 'rounded-2xl border border-[rgb(var(--color-border))] bg-[rgb(var(-
 const title = 'text-base font-semibold mb-2 text-[rgb(var(--color-text-primary))]';
 const muted = 'text-[rgb(var(--color-text-muted))]';
 const primary = 'text-[rgb(var(--color-text-primary))]';
-
-const initials = (name: string | null) =>
-  (name ?? '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('') || '?';
-
-const Avatar = ({ name }: { name: string | null }) => (
-  <span
-    aria-hidden="true"
-    className="w-8 h-8 shrink-0 rounded-full bg-[rgb(var(--color-accent)/0.12)] text-[rgb(var(--color-accent))] text-caption font-semibold flex items-center justify-center"
-  >
-    {initials(name)}
-  </span>
-);
 
 /** Avant la période en clair, le gain de la période à sa suite. */
 const ProgressBar = ({ before, after }: { before: number; after: number }) => {
@@ -312,7 +301,7 @@ const OrgReportsSection = ({ orgId, members, currentUserId, initialTeamId }: Org
                 return (
                   <article key={person.userId ?? ''} className={card} aria-label={who}>
                     <header className="flex items-center gap-3 pb-3 mb-3 border-b border-[rgb(var(--color-border))]">
-                      <Avatar name={who} />
+                      <MemberAvatar avatar={members.find((m) => m.userId === person.userId)?.avatar} name={who} size={32} />
                       <div className="min-w-0">
                         <div className={`text-sm font-semibold truncate ${primary}`}>{who}</div>
                         <div className={`text-xs ${muted}`}>

@@ -559,7 +559,8 @@ export class SupabaseFriendsRepository implements IFriendsRepository {
       id: row.id,
       name: row.name,
       email: row.email,
-      avatar: row.avatar ?? undefined,
+      // « 👤 » est la valeur par défaut de la colonne, pas un choix : sans photo, on montre les initiales.
+      avatar: row.avatar && row.avatar !== '👤' ? row.avatar : undefined,
       // `friend_user_id` = auth.uid de l'ami (canonique). Sert à matcher les
       // collaborateurs et résoudre les avatars sans dépendre uniquement de
       // l'enrichissement `profiles` (qui peut être bloqué par la RLS).
