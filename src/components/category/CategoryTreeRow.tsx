@@ -61,7 +61,7 @@ const CategoryTreeRow: React.FC<CategoryTreeRowProps> = ({
     >
       {/* La pastille est le sélecteur de couleur. */}
       <div className="relative flex h-[48.4px] w-[31px] shrink-0 items-center justify-center">
-        <span className="size-[13.2px] rounded-full transition-transform group-hover:scale-125" style={{ backgroundColor: color }} aria-hidden="true" />
+        <span className="size-[15.2px] rounded-full transition-transform group-hover:scale-125" style={{ backgroundColor: color }} aria-hidden="true" />
         <input
           type="color"
           value={color}
