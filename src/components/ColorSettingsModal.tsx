@@ -373,8 +373,8 @@ const ColorSettingsModalContent: React.FC<Omit<ColorSettingsModalProps, 'isOpen'
                   <motion.div
                     key={category.id}
                     layout
-                    // Filet entre deux familles, jamais entre un parent et ses enfants.
-                    className={depth === 1 && index > 0 ? 'mt-1 border-t border-[rgb(var(--color-border-muted))] pt-1' : undefined}
+                    // Filet léger avant un enfant, trait marqué entre deux catégories parentes.
+                    className={index === 0 ? undefined : depth === 1 ? 'mt-2 border-t-2 border-[rgb(var(--color-border-strong))] pt-2' : 'mt-1 border-t border-[rgb(var(--color-border-muted))] pt-1'}
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.95 }}
