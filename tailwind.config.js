@@ -8,6 +8,8 @@ export default {
 		"./src/**/*.{ts,tsx}",
 		"./index.html",
 	],
+	// Écrites `task-priority-${n}` dans le code : sans cette liste, le build retire leurs règles claires.
+	safelist: [1, 2, 3, 4, 5].map((n) => `task-priority-${n}`),
 	prefix: "",
 	theme: {
 		container: {
