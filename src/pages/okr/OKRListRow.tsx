@@ -1,6 +1,7 @@
 import React from 'react';
 import { NO_CATEGORY_COLOR } from '@/lib/category-colors';
 import { formatDate, formatNumber } from '@/i18n/format';
+import { useT } from '@/i18n/useT';
 
 interface Props {
   title: string;
@@ -8,6 +9,8 @@ interface Props {
   status: React.ReactNode;
   /** Progression, 0 à 100. */
   progress: number;
+  /** Résultats clés finis et total, montrés dans la liste large. */
+  krs: { done: number; total: number };
   category?: { name: string; color?: string | null };
   endDate?: string;
   /** Liste pleine largeur : ligne plus haute, catégorie et échéance en colonnes. */
@@ -38,8 +41,26 @@ export const OKRGroup = ({ children, ...props }: React.ComponentProps<'section'>
 /** Titre d'un groupe. */
 export const OKR_GROUP_TITLE = 'px-3 pb-2 pt-1 text-label text-[rgb(var(--color-text-muted))]';
 
+/** Un trait par résultat clé, les finis d'abord, sous le compte « 2 sur 3 ». */
+const KrMarks = ({ done, total }: Props['krs']) => {
+  const { t } = useT('okr');
+  return (
+    <span className="min-w-0">
+      <span className="block text-label tabular-nums text-[rgb(var(--color-text-secondary))]">
+        <span className="sr-only">{t('card.keyResults')} : </span>
+        {t('card.valueOf', { value: done, target: total })}
+      </span>
+      <span className="mt-1.5 flex flex-wrap gap-1" aria-hidden="true">
+        {Array.from({ length: total }, (_, i) => (
+          <span key={i} className={`h-[5px] w-[13px] rounded-full ${i < done ? 'bg-[rgb(var(--color-accent-solid))]' : 'bg-[rgb(var(--color-border-strong))]'}`} />
+        ))}
+      </span>
+    </span>
+  );
+};
+
 /** Une ligne de la liste des objectifs, personnels ou d'entreprise. */
-const OKRListRow: React.FC<Props> = ({ title, status, progress, category, endDate, wide, onClick, selected, action }) => {
+const OKRListRow: React.FC<Props> = ({ title, status, progress, krs, category, endDate, wide, onClick, selected, action }) => {
   const row = (
   <button
     type="button"
@@ -47,7 +68,7 @@ const OKRListRow: React.FC<Props> = ({ title, status, progress, category, endDat
     aria-expanded={selected}
     className={`grid w-full gap-x-4 rounded-lg px-3 text-left transition-colors ${
       wide
-        ? 'grid-cols-[minmax(0,1fr)_120px_130px_56px] items-center py-4 xl:grid-cols-[minmax(0,1fr)_200px_170px_64px]'
+        ? 'grid-cols-[minmax(0,1fr)_100px_120px_130px_56px] items-center py-4 xl:grid-cols-[minmax(0,1fr)_150px_200px_170px_64px]'
         : 'grid-cols-[minmax(0,1fr)_auto] py-2.5'
     } ${selected ? 'bg-[rgb(var(--color-accent)/0.1)]' : 'hover:bg-[rgb(var(--color-hover))]'}`}
   >
@@ -57,6 +78,7 @@ const OKRListRow: React.FC<Props> = ({ title, status, progress, category, endDat
     </span>
     {wide && (
       <>
+        <KrMarks {...krs} />
         <span className={`${COLUMN} flex items-center gap-2`}>
           {category && (
             <>
