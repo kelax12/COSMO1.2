@@ -100,11 +100,11 @@ const OKRListRow: React.FC<Props> = ({ title, status, progress, krs, category, e
     {!wide && <span className="col-span-2 mt-0.5 text-label">{status}</span>}
   </button>
   );
-  if (!wide) return row;
+  // Même enveloppe dans les deux largeurs : sinon ouvrir le détail recrée le bouton et perd le focus.
   return (
     <div className="flex items-center gap-2">
       <div className="min-w-0 flex-1">{row}</div>
-      <div className={`flex shrink-0 items-center justify-end gap-1 pr-2 ${reserveArchive ? 'w-[10.5rem]' : 'w-11'}`}>{action}</div>
+      {wide && <div className={`flex shrink-0 items-center justify-end gap-1 pr-2 ${reserveArchive ? 'w-[10.5rem]' : 'w-11'}`}>{action}</div>}
     </div>
   );
 };

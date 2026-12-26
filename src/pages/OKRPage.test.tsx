@@ -151,6 +151,18 @@ describe('OKRPage, liste et détail', () => {
     expect(screen.queryByRole('spinbutton')).toBeNull();
   });
 
+  it('modifie ou supprime depuis le menu de la ligne, sans ouvrir le détail', async () => {
+    renderApp(<OKRPage />, { route: '/okr' });
+    const menu = await screen.findByRole('button', { name: okr.t('card.krActions', { title: OBJECTIVE }) });
+
+    fireEvent.keyDown(menu, { key: 'Enter' });
+    expect(await screen.findByRole('menuitem', { name: okr.t('card.editObjective') })).toBeTruthy();
+    fireEvent.click(screen.getByRole('menuitem', { name: okr.t('card.deleteObjective') }));
+
+    expect(await screen.findByRole('alertdialog')).toBeTruthy();
+    expect(screen.queryByRole('heading', { level: 2, name: OBJECTIVE })).toBeNull();
+  });
+
   it('garde les cartes sur téléphone', async () => {
     setViewport('mobile');
     renderApp(<OKRPage />, { route: '/okr' });
