@@ -35,7 +35,9 @@
     "categoryPlaceholder": "Kategorija",
     "addCategory": "Dodaj kategoriju",
     "cancel": "Odustani",
-    "create": "Izradi"
+    "create": "Izradi",
+    "more": "Više detalja",
+    "slot": "Novi događaj"
   },
   "slotReview": {
     "question": "Jeste li obavili ovaj zadatak?",

@@ -37,7 +37,7 @@ const MobileEventBlock: React.FC<{ info: EventDisplayInfo; badge?: React.ReactNo
     >
       <span aria-hidden="true" className={`absolute inset-y-0 left-0 ${month ? 'w-[3px]' : 'w-1'} ${isPast ? 'opacity-50' : ''}`} style={{ backgroundColor: color }} />
       <span className={`block min-w-0 truncate font-semibold ${titleClass(month, roomy)} ${taskId && !month ? 'pr-4' : ''}`}>
-        {event.title}
+        {event.title || t('quickCreate.slot')}
       </span>
       {roomy && event.start && event.end && (
         <span className="block truncate text-label leading-snug opacity-85">

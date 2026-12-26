@@ -22,6 +22,7 @@ function fakeCalendar() {
     changeView: vi.fn(),
     gotoDate: vi.fn(),
     unselect: vi.fn(),
+    select: vi.fn(),
     prev: vi.fn(),
     next: vi.fn(),
   };
@@ -136,7 +137,7 @@ describe('useAgendaMobileView — bascule Mois → Jour', () => {
 
   it('hors vue Mois, un tap ne touche à rien et un select ouvre la création rapide', () => {
     const { result, api, onDateSelect } = setup();
-    const select = { start: DAY, jsEvent: null } as unknown as DateSelectInfo;
+    const select = { start: DAY, end: new Date('2026-09-24T01:00:00'), jsEvent: null } as unknown as DateSelectInfo;
 
     act(() => {
       result.current.handleMobileDateClick({ date: DAY, jsEvent: null } as unknown as DateClickInfo);
@@ -146,6 +147,23 @@ describe('useAgendaMobileView — bascule Mois → Jour', () => {
 
     act(() => { result.current.handleMobileDateSelect(select); });
     expect(onDateSelect).toHaveBeenCalledWith(select);
+  });
+
+  it('un appui maintenu sans glisser vaut une heure, bornée à minuit', () => {
+    const { result, api, onDateSelect } = setup();
+    const press = (from: string, to: string) => act(() => {
+      result.current.handleMobileDateSelect({ start: new Date(from), end: new Date(to), jsEvent: null } as unknown as DateSelectInfo);
+    });
+
+    press('2026-09-24T14:00:00', '2026-09-24T14:15:00');
+    expect(api.select).toHaveBeenLastCalledWith(new Date('2026-09-24T14:00:00'), new Date('2026-09-24T15:00:00'));
+    press('2026-09-24T23:30:00', '2026-09-24T23:45:00');
+    expect(api.select).toHaveBeenLastCalledWith(new Date('2026-09-24T23:30:00'), new Date('2026-09-25T00:00:00'));
+    expect(onDateSelect).not.toHaveBeenCalled();
+
+    // Dernier quart d'heure : rien à étendre, la carte s'ouvre telle quelle.
+    press('2026-09-24T23:45:00', '2026-09-25T00:00:00');
+    expect(onDateSelect).toHaveBeenCalledTimes(1);
   });
 });
 

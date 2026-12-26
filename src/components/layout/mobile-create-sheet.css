@@ -1,0 +1,2 @@
+/* Une notification ne couvre pas les cases du bouton Créer. Hors d'index.css, qui part dans les pages publiques. */
+body:has([data-mobile-create-sheet]) [data-sonner-toaster] { display: none; }

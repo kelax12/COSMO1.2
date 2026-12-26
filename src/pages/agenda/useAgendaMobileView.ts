@@ -128,6 +128,8 @@ export function useAgendaMobileView({ onDateSelect, applyVisibleRange }: Params)
       enterDayView(selectInfo.start, selectInfo.jsEvent);
       return;
     }
+    const hour = hourFrom(selectInfo);
+    if (hour) { mobileCalendarRef.current?.getApi().select(selectInfo.start, hour); return; }
     onDateSelect(selectInfo);
   };
 
@@ -160,6 +162,19 @@ export function useAgendaMobileView({ onDateSelect, applyVisibleRange }: Params)
     handleMobileStep,
     handleMobileDatesSet,
   };
+}
+
+const MINUTE = 60_000;
+
+/**
+ * Un appui maintenu sans glisser ne couvre qu'un pas de grille (15 min) : il vaut
+ * une heure, bornée à minuit. Rend `null` quand la plage est déjà la bonne.
+ */
+function hourFrom({ start, end }: { start: Date; end: Date }): Date | null {
+  if (end.getTime() - start.getTime() > 15 * MINUTE) return null;
+  const midnight = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 1).getTime();
+  const hour = Math.min(start.getTime() + 60 * MINUTE, midnight);
+  return hour > end.getTime() ? new Date(hour) : null;
 }
 
 /**

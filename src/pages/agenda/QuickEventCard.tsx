@@ -8,6 +8,8 @@ import { formatTimeInTz, toDisplayISO, getTimezonePref, type TimezonePref } from
 import { formatDate } from '@/i18n/format';
 import { useT } from '@/i18n/useT';
 import { useModalA11y } from '@/hooks/use-modal-a11y';
+import { useIsMobile } from '@/lib/hooks/use-mobile';
+import QuickEventSheet from './QuickEventSheet';
 
 // ── Petite popup de création rapide depuis une plage horaire ────────────────
 interface QuickEventCardProps {
@@ -17,11 +19,14 @@ interface QuickEventCardProps {
   tzPref?: TimezonePref;
   onCreate: (title: string, color?: string) => void;
   onClose: () => void;
+  /** Passe au formulaire complet (feuille mobile). */
+  onMore: (title: string, categoryId: string) => void;
   /** Ouvre le gestionnaire de catégories (bouton « + Ajouter »). */
   onAddCategory?: () => void;
 }
 
-const QuickEventCard: React.FC<QuickEventCardProps> = ({ slot, categories, tzPref, onCreate, onClose, onAddCategory }) => {
+const QuickEventCard: React.FC<QuickEventCardProps> = ({ slot, categories, tzPref, onCreate, onClose, onMore, onAddCategory }) => {
+  const isMobile = useIsMobile();
   const { t } = useT('agenda');
   const [title, setTitle] = useState('');
   const [cat, setCat] = useState(categories[0]?.id ?? '');
@@ -56,6 +61,25 @@ const QuickEventCard: React.FC<QuickEventCardProps> = ({ slot, categories, tzPre
     onClose: onClose,
     label: t('quickCreate.aria'),
   });
+  if (isMobile) {
+    return (
+      <div ref={modalA11yRef} {...modalA11yProps} className="fixed inset-0 z-[60]">
+        <QuickEventSheet
+          day={formatDate(start, { weekday: 'long', day: 'numeric', month: 'long' })}
+          time={t('event.timeRange', { start: fmt(slot.start), end: fmt(slot.end) })}
+          title={title}
+          onTitle={setTitle}
+          category={cat}
+          onCategory={setCat}
+          categories={categories}
+          onAddCategory={onAddCategory}
+          onSubmit={submit}
+          onMore={() => onMore(title.trim(), cat)}
+          onClose={onClose}
+        />
+      </div>
+    );
+  }
   return (
     <div ref={modalA11yRef} {...modalA11yProps} className="fixed inset-0 z-[60]" onClick={onClose}>
       <div

@@ -301,7 +301,7 @@
     },
     "src/pages/AgendaPage.tsx": {
       "complexity": [21],
-      "max-lines-per-function": [378]
+      "max-lines-per-function": [370]
     },
     "src/pages/DashboardPage.tsx": {
       "max-lines-per-function": [261]

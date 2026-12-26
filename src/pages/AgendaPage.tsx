@@ -12,6 +12,7 @@ import EventModal from '@/components/EventModal';
 import ColorSettingsModal from '@/components/ColorSettingsModal';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useT } from '@/i18n/useT';
+import { eventDraft, useQuickSlot, type PrefilledSlot } from './agenda/quick-slot';
 import { useIsMobile } from '@/lib/hooks/use-mobile';
 import { useTutorial } from '@/components/tutorial/useTutorial';
 import { buildCalendarEvents, defaultEventsWindow, bufferedWindow } from './agenda/calendar-events';
@@ -79,10 +80,16 @@ const AgendaPage: React.FC = () => {
       window.history.replaceState({}, document.title);
     }
   }, [location]);
-  const [selectedTimeSlot, setSelectedTimeSlot] = useState<{ start: string; end: string } | null>(null);
-  // Création rapide depuis une plage : petite popup ancrée au clic (remplace
-  // l'ouverture d'EventModal, jugé trop lourd visuellement).
-  const [quickSlot, setQuickSlot] = useState<{ start: string; end: string; x: number; y: number } | null>(null);
+  const [selectedTimeSlot, setSelectedTimeSlot] = useState<PrefilledSlot | null>(null);
+  // Création rapide depuis une plage : carte ancrée au clic, feuille basse sur téléphone.
+  const { quickSlot, setQuickSlot, handleQuickClose, handleQuickCreate, handleQuickMore } = useQuickSlot({
+    create: (event) => createEventMutation.mutate(event),
+    unselect: () => {
+      calendarRef.current?.getApi().unselect();
+      mobileCalendarRef.current?.getApi().unselect();
+    },
+    openForm: (slot) => { setSelectedTimeSlot(slot); setShowAddEventModal(true); },
+  });
   const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
   // ⚠️ `eventPendingDecision` / `AgendaEventToTaskConfirm` ont disparu le
   // déposer un événement SANS tâche sur la sidebar ouvrait une
@@ -149,24 +156,6 @@ const AgendaPage: React.FC = () => {
     setCurrentView(newView);
     setCalendarKey(prev => prev + 1);
     setTimeout(() => { calendarRef.current?.getApi().changeView(newView); }, 100);
-  };
-
-  const handleQuickCreate = (title: string, color?: string) => {
-    if (!quickSlot) return;
-    createEventMutation.mutate({ title, start: quickSlot.start, end: quickSlot.end, color });
-    setQuickSlot(null);
-    setTimeout(() => {
-      calendarRef.current?.getApi().unselect();
-      mobileCalendarRef.current?.getApi().unselect();
-    }, 50);
-  };
-
-  const handleQuickClose = () => {
-    setQuickSlot(null);
-    setTimeout(() => {
-      calendarRef.current?.getApi().unselect();
-      mobileCalendarRef.current?.getApi().unselect();
-    }, 50);
   };
 
   const handleEventClick = (clickInfo: EventClickInfo) => {
@@ -412,6 +401,7 @@ const AgendaPage: React.FC = () => {
           tzPref={tzPref}
           onCreate={handleQuickCreate}
           onClose={handleQuickClose}
+          onMore={handleQuickMore}
           onAddCategory={() => setShowQuickCategoryModal(true)}
         />
       )}
@@ -426,7 +416,7 @@ const AgendaPage: React.FC = () => {
           mode="add"
           isOpen={showAddEventModal}
           onClose={handleCloseAddModal}
-          task={{ id: '', name: '', priority: 3, category: 'blue', deadline: '', estimatedTime: 60, createdAt: '', bookmarked: false, completed: false }}
+          task={eventDraft(selectedTimeSlot)}
           onAddEvent={handleAddEvent}
           prefilledTimeSlot={selectedTimeSlot || undefined}
         />

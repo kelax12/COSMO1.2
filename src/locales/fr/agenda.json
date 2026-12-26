@@ -35,7 +35,9 @@
     "categoryPlaceholder": "Catégorie",
     "addCategory": "Ajouter une catégorie",
     "cancel": "Annuler",
-    "create": "Créer"
+    "create": "Créer",
+    "more": "Plus de détails",
+    "slot": "Nouvel événement"
   },
   "slotReview": {
     "question": "Cette tâche a-t-elle été réalisée ?",
