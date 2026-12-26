@@ -190,13 +190,13 @@ const HabitGlobalTracking: React.FC = () => {
     <div className="card overflow-hidden">
       <div
         className="flex flex-col md:flex-row md:justify-between md:items-center gap-4 p-4 md:p-6 border-b transition-colors"
-        style={{ backgroundColor: 'rgb(var(--color-hover))', borderColor: 'rgb(var(--color-border))' }}
+        style={{ backgroundColor: 'rgb(var(--color-surface))', borderColor: 'rgb(var(--color-border))' }}
       >
-        <div>
+        <div className="flex flex-wrap items-baseline gap-x-2">
           <h3 className="text-base md:text-lg font-bold" style={{ color: 'rgb(var(--color-text-primary))' }}>
             {t('tracking.globalTracking')}
           </h3>
-          <p className="text-caption md:text-sm mt-0.5" style={{ color: 'rgb(var(--color-text-secondary))' }}>
+          <p className="text-caption md:text-sm" style={{ color: 'rgb(var(--color-text-secondary))' }}>
             {selectedHabitId === 'all'
               ? t('tracking.averageCompletion')
               : t('tracking.trackingFor', { name: habits.find((h) => h.id === selectedHabitId)?.name ?? '' })}
@@ -263,7 +263,7 @@ const HabitGlobalTracking: React.FC = () => {
           </div>
 
           <Select value={selectedHabitId} onValueChange={setSelectedHabitId}>
-            <SelectTrigger className="min-h-touch md:!h-9 min-w-[160px] rounded-lg text-xs md:text-sm">
+            <SelectTrigger className="min-h-touch md:!h-9 min-w-[160px] rounded-lg bg-[rgb(var(--color-surface))] text-xs md:text-sm">
               <SelectValue placeholder={t('tracking.allHabits')} />
             </SelectTrigger>
             <SelectContent className="z-[70]">

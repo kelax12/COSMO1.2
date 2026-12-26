@@ -5,7 +5,7 @@ import DescriptionField from '@/components/DescriptionField';
 
 /** Colonne de lecture à gauche, réglages à droite ; une colonne sur téléphone. */
 export const SHEET_GRID = 'min-h-0 flex-1 overflow-y-auto overscroll-contain md:grid md:grid-cols-[minmax(0,1fr)_272px]';
-export const SHEET_SIDE = 'px-4 md:border-l md:border-t md:border-[rgb(var(--color-border))] md:bg-[rgb(var(--color-background))] md:px-5 md:py-4 md:space-y-4 md:rounded-tl-2xl';
+export const SHEET_SIDE = 'px-4 md:mb-2 md:border-y md:border-l md:border-[rgb(var(--color-border))] md:bg-[rgb(var(--color-background))] md:px-5 md:py-4 md:space-y-4 md:rounded-l-2xl';
 
 export const SheetTitleField = ({ id, label, value, onChange, placeholder, autoFocus, onSubmit, maxLength, invalid, readOnly }: {
   id: string;
