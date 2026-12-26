@@ -487,6 +487,10 @@
     "selectedCount": "Sélectionnés ({{count}})"
   },
   "shareList": {
+    "title": "Partager « {{name}} »",
+    "subtitle_one": "{{count}} tâche · choisis un ami",
+    "subtitle_many": "{{count}} de tâches · choisis un ami",
+    "subtitle_other": "{{count}} tâches · choisis un ami",
     "searchFriend": "Rechercher un ami…",
     "noFriendYet": "Ajoute d’abord un ami pour partager une liste.",
     "noMatch": "Aucun ami ne correspond à ta recherche.",

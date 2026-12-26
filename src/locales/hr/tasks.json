@@ -487,6 +487,10 @@
     "selectedCount": "Odabrano ({{count}})"
   },
   "shareList": {
+    "title": "Podijeli „{{name}}”",
+    "subtitle_one": "{{count}} zadatak · odaberi prijatelja",
+    "subtitle_few": "{{count}} zadatka · odaberi prijatelja",
+    "subtitle_other": "{{count}} zadataka · odaberi prijatelja",
     "searchFriend": "Potražite prijatelja…",
     "noFriendYet": "Najprije dodajte prijatelja kako biste podijelili popis.",
     "noMatch": "Nijedan prijatelj ne odgovara pretrazi.",

@@ -17,6 +17,8 @@
 // privée, en webview et quand les cookies tiers sont bloqués. Un cache
 // d'agrément ne doit pas empêcher l'application de démarrer.
 
+import { DRAFT_PREFIX } from '@/lib/hooks/use-form-draft';
+
 const PREFIX = 'cosmo:qcache:';
 /** Brouillons de la revue de la semaine : ils portent des noms de tâches et de personnes. */
 export const REVIEW_DRAFT_PREFIX = 'cosmo_weekly_review_draft_v1';
@@ -47,6 +49,18 @@ export function clearLocalCache(userId: string): void {
     localStorage.removeItem(`${PREFIX}${userId}:tasks`);
     localStorage.removeItem(`${PREFIX}${userId}:habits`);
   } catch { /* ignore */ }
+  removeByPrefix([DRAFT_PREFIX]);
+}
+
+function removeByPrefix(prefixes: string[]): void {
+  try {
+    const toRemove: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && prefixes.some((p) => key.startsWith(p))) toRemove.push(key);
+    }
+    toRemove.forEach((k) => localStorage.removeItem(k));
+  } catch { /* ignore */ }
 }
 
 /**
@@ -56,12 +70,5 @@ export function clearLocalCache(userId: string): void {
  * `userId` courant.
  */
 export function purgeAllLocalCache(): void {
-  try {
-    const toRemove: string[] = [];
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (key && (key.startsWith(PREFIX) || key.startsWith(REVIEW_DRAFT_PREFIX))) toRemove.push(key);
-    }
-    toRemove.forEach((k) => localStorage.removeItem(k));
-  } catch { /* ignore */ }
+  removeByPrefix([PREFIX, REVIEW_DRAFT_PREFIX, DRAFT_PREFIX]);
 }

@@ -88,6 +88,22 @@ describe('createOfflineCache', () => {
   });
 });
 
+describe('brouillons de formulaires', () => {
+  const draft = () => localStorage.setItem('cosmo_draft_task-create', '{"name":"Notaire"}');
+
+  it('la déconnexion et le changement de compte effacent les brouillons, pas le reste', () => {
+    const cache = createOfflineCache(qc);
+    localStorage.setItem('cosmo_theme', 'gris');
+    draft();
+    cache.purgeAll();
+    expect(localStorage.getItem('cosmo_draft_task-create')).toBeNull();
+    draft();
+    cache.forget('u1');
+    expect(localStorage.getItem('cosmo_draft_task-create')).toBeNull();
+    expect(localStorage.getItem('cosmo_theme')).toBe('gris');
+  });
+});
+
 describe('useOfflineCache', () => {
   it('branche dataScopeOpened, userLeaving, signedOut ; libère tout au démontage', async () => {
     const events = createAuthEvents();

@@ -151,13 +151,20 @@ export class SupabaseTeamOKRsRepository implements ITeamOKRsRepository {
 
     // Rattachements d'équipes (cloisonnement) — RLS ne renvoie que les OKR
     // accessibles, donc les liens lus sont cohérents avec `okrs`.
-    const { data: linkRows, error: linkErr } = await supabase
-      .from('team_okr_teams')
-      .select('okr_id, team_id')
-      .eq('org_id', orgId);
-    if (linkErr) throw normalizeApiError(linkErr);
+    const linkRows = await fetchAllPages<{ okr_id: string; team_id: string }>(async (from, to) => {
+      const { data, error } = await db
+        .from('team_okr_teams')
+        .select('okr_id, team_id')
+        .eq('org_id', orgId)
+        .order('okr_id', { ascending: true })
+        .order('team_id', { ascending: true })
+        .range(from, to);
+      if (error) throw normalizeApiError(error);
+      return data ?? [];
+    }, 1000, 50000);
+    warnIfTruncated(linkRows, 50000, 'team_okr_teams');
     const teamsByOkr = new Map<string, string[]>();
-    for (const l of (linkRows ?? []) as { okr_id: string; team_id: string }[]) {
+    for (const l of linkRows) {
       const arr = teamsByOkr.get(l.okr_id) ?? [];
       arr.push(l.team_id);
       teamsByOkr.set(l.okr_id, arr);
@@ -165,13 +172,20 @@ export class SupabaseTeamOKRsRepository implements ITeamOKRsRepository {
 
     // Personnes nommées (mig. 205). La policy ne rend que les liens des OKR
     // que l'appelant voit : la liste d'un OKR confidentiel ne fuit pas.
-    const { data: memberRows, error: memberErr } = await supabase
-      .from('team_okr_members')
-      .select('okr_id, user_id')
-      .eq('org_id', orgId);
-    if (memberErr) throw normalizeApiError(memberErr);
+    const memberRows = await fetchAllPages<{ okr_id: string; user_id: string }>(async (from, to) => {
+      const { data, error } = await db
+        .from('team_okr_members')
+        .select('okr_id, user_id')
+        .eq('org_id', orgId)
+        .order('okr_id', { ascending: true })
+        .order('user_id', { ascending: true })
+        .range(from, to);
+      if (error) throw normalizeApiError(error);
+      return data ?? [];
+    }, 1000, 50000);
+    warnIfTruncated(memberRows, 50000, 'team_okr_members');
     const membersByOkr = new Map<string, string[]>();
-    for (const m of (memberRows ?? []) as { okr_id: string; user_id: string }[]) {
+    for (const m of memberRows) {
       const arr = membersByOkr.get(m.okr_id) ?? [];
       arr.push(m.user_id);
       membersByOkr.set(m.okr_id, arr);

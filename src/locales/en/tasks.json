@@ -463,6 +463,9 @@
     "selectedCount": "Selected ({{count}})"
   },
   "shareList": {
+    "title": "Share “{{name}}”",
+    "subtitle_one": "{{count}} task · choose a friend",
+    "subtitle_other": "{{count}} tasks · choose a friend",
     "searchFriend": "Search for a friend…",
     "noFriendYet": "Add a friend first to share a list.",
     "noMatch": "No friend matches your search.",

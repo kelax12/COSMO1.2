@@ -26,7 +26,7 @@ interface ShareListSheetProps {
 }
 
 const ShareListSheet: React.FC<ShareListSheetProps> = ({ list, tasks, onClose }) => {
-  const { t } = useT('tasks');
+  const { t, tp } = useT('tasks');
   const sheetMotion = useSheetMotion();
   // La poignee de glissement ci-dessous promettait un geste inexistant
   // (audit mobile). `useBottomSheet` plutot que `useSheetDrag` :
@@ -123,10 +123,10 @@ const ShareListSheet: React.FC<ShareListSheetProps> = ({ list, tasks, onClose })
             <div className="flex items-center gap-3 px-5 py-4 shrink-0">
               <div className="min-w-0">
                 <h2 className="text-base font-bold truncate" style={{ color: 'rgb(var(--color-text-primary))' }}>
-                  Partager « {list.name} »
+                  {t('shareList.title', { name: list.name })}
                 </h2>
                 <p className="text-xs" style={{ color: 'rgb(var(--color-text-muted))' }}>
-                  {snapshot.length} tâche{snapshot.length > 1 ? 's' : ''} · choisis un ami
+                  {tp('shareList.subtitle', snapshot.length)}
                 </p>
               </div>
             </div>

@@ -83,6 +83,20 @@ describe('SupabaseTeamOKRsRepository — getAll', () => {
     expect(okr.teamIds).toEqual([]); // aucun rattachement = objectif d'entreprise
   });
 
+  it('getAll: les liens équipes et personnes au-delà de 1 000 lignes sont lus', async () => {
+    const page = <T,>(row: T) => Array.from({ length: 1000 }, () => row);
+    supabaseMock.queueTable('team_okrs', { data: [okrRow] });
+    supabaseMock.queueTable('team_key_results', { data: [] });
+    supabaseMock.queueTable('team_okr_teams', { data: page({ okr_id: 'autre', team_id: 't0' }) });
+    supabaseMock.queueTable('team_okr_teams', { data: [{ okr_id: 'o1', team_id: 't1' }] });
+    supabaseMock.queueTable('team_okr_members', { data: page({ okr_id: 'autre', user_id: 'u0' }) });
+    supabaseMock.queueTable('team_okr_members', { data: [{ okr_id: 'o1', user_id: 'u7' }] });
+
+    const [okr] = await repo.getAll('org1');
+    expect(okr.teamIds).toEqual(['t1']);
+    expect(okr.memberIds).toEqual(['u7']);
+  });
+
   it('getAll: [] sans requêtes KR/équipes quand aucun OKR', async () => {
     supabaseMock.queueTable('team_okrs', { data: [] });
     expect(await repo.getAll('org1')).toEqual([]);

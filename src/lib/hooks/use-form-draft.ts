@@ -6,7 +6,8 @@
 
 import { useCallback } from 'react';
 
-const DRAFT_PREFIX = 'cosmo_draft_';
+/** Purgé à la déconnexion (`modules/auth/session-cache.ts`) : la saisie porte des données personnelles. */
+export const DRAFT_PREFIX = 'cosmo_draft_';
 
 function safeParse<T>(raw: string | null): T | null {
   if (!raw) return null;

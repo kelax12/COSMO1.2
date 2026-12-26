@@ -71,3 +71,4 @@ export {
 
 // Restauration d'un « Annuler » — fichier separe, cf. son en-tete.
 export { useRestoreTask } from './restore.hooks';
+export { useCreateTaskOnce } from './auto-create.hooks';

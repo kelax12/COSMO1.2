@@ -178,4 +178,17 @@ test.describe('fumée production', () => {
     // n'a pas été reconnu : dans ce cas le test échoue ET la ligne a pu partir.
     expect(bot.status(), 'POST robot même origine').toBe(204);
   });
+
+  test('api/profile-og : la carte d\'aperçu d\'un profil se charge et lit la base', async ({ request }) => {
+    // ROB-07 : la fonction répondait 500 à chaque appel, module non chargeable.
+    // 405 ne vient que de la fonction elle-même ; un 404 seul pourrait dire « non déployée ».
+    const post = await request.post('/api/profile-og');
+    expect(post.status(), 'POST /api/profile-og').toBe(405);
+
+    // Pseudo valide que personne ne porte : la fonction interroge `get_profile`
+    // puis rend 404. Un 502 ou un 503 dirait la base ou la configuration en panne.
+    // Le dessin de l'image, lui, est couvert par `api/__tests__/profile-og.test.ts`.
+    const unknown = await request.get('/api/profile-og?u=smoke_inexistant_zz');
+    expect(unknown.status(), 'GET d\'un pseudo inconnu').toBe(404);
+  });
 });

@@ -2,11 +2,11 @@
 // parallèle : les chiffres viennent des helpers de l'Aperçu et des Projets.
 import { useMemo, useState } from 'react';
 import {
-  useOrgActivity, useTeamProjects, useTeamProjectTeams, useTeamTaskWorkingSet, TEAM_TASKS_READ_LIMIT,
+  useOrgActivity, useTeamProjects, useTeamProjectTaskStats, useTeamProjectTeams, useTeamTaskWorkingSet, TEAM_TASKS_READ_LIMIT,
   type TeamProject, type TeamTask,
 } from '@/modules/team-projects';
 import { useOrgTeams, useOrgTeamMembers } from '@/modules/org-teams';
-import { useTeamOKRs } from '@/modules/team-okrs';
+import { useKRProjects, useTeamOKRs } from '@/modules/team-okrs';
 import type { OrgMember } from '@/modules/organizations';
 import { overlaps, useOrgAbsences, type OrgAbsence, type Period } from '@/modules/org-absences';
 import { periodBounds, toDayKey } from '@/modules/org-reports';
@@ -33,12 +33,19 @@ const absentWithWork = (
     return weekLoad(tasks.filter((t) => !t.completed && t.assigneeIds.includes(m.userId)), now).tasks > 0;
   });
 
+/** Lecture sans valeur : jamais affichée comme une liste vide. */
+interface Read { isLoadingError: boolean; refetch: () => unknown }
+
 function useScopedWork(orgId: string, allMembers: OrgMember[], scope: ReviewScope, since: string) {
   const tasksQuery = useTeamTaskWorkingSet(orgId, since);
-  const { data: projects = [], isLoading: loadingProjects } = useTeamProjects(orgId);
-  const { data: teams = [] } = useOrgTeams(orgId);
-  const { data: memberships = [] } = useOrgTeamMembers(orgId);
-  const { data: projectTeams = [] } = useTeamProjectTeams(orgId);
+  const projectsQuery = useTeamProjects(orgId);
+  const teamsQuery = useOrgTeams(orgId);
+  const membershipsQuery = useOrgTeamMembers(orgId);
+  const projectTeamsQuery = useTeamProjectTeams(orgId);
+  const { data: projects = [], isLoading: loadingProjects } = projectsQuery;
+  const { data: teams = [] } = teamsQuery;
+  const { data: memberships = [] } = membershipsQuery;
+  const { data: projectTeams = [] } = projectTeamsQuery;
   const allTasks = tasksQuery.data;
 
   const liveProjects = useMemo(() => projects.filter((p) => !p.archivedAt && !p.isTemplate), [projects]);
@@ -65,8 +72,9 @@ function useScopedWork(orgId: string, allMembers: OrgMember[], scope: ReviewScop
     tasks, members, projects, liveProjects, scopedProjects, teams,
     truncated: (allTasks?.length ?? 0) >= TEAM_TASKS_READ_LIMIT,
     isLoading: tasksQuery.isLoading || loadingProjects,
-    isError: tasksQuery.isError,
-    refetch: tasksQuery.refetch,
+    tasksFailed: tasksQuery.isError,
+    refetchTasks: tasksQuery.refetch,
+    reads: [projectsQuery, teamsQuery, membershipsQuery, projectTeamsQuery] as Read[],
   };
 }
 
@@ -78,11 +86,17 @@ export function useReviewData(orgId: string, allMembers: OrgMember[], scopeValue
   const today = toDayKey(now);
   const week = periodBounds('week', today);
 
-  const work = useScopedWork(orgId, allMembers, scope, since);
-  const { data: activity = [], isLoading: loadingActivity } = useOrgActivity(orgId, since);
-  const { data: okrs = [] } = useTeamOKRs(orgId);
+  const { reads: workReads, tasksFailed, refetchTasks, ...work } = useScopedWork(orgId, allMembers, scope, since);
+  const activityQuery = useOrgActivity(orgId, since);
+  const okrsQuery = useTeamOKRs(orgId);
   const okrExec = useOkrExecution(orgId);
-  const { data: absences = [] } = useOrgAbsences(orgId);
+  const absencesQuery = useOrgAbsences(orgId);
+  const { data: activity = [], isLoading: loadingActivity } = activityQuery;
+  const { data: okrs = [] } = okrsQuery;
+  const { data: absences = [] } = absencesQuery;
+  // Mêmes caches que `useOkrExecution`, lus ici pour leur état d'erreur.
+  const failed = [...workReads, activityQuery, okrsQuery, absencesQuery, useKRProjects(orgId), useTeamProjectTaskStats(orgId)]
+    .filter((read) => read.isLoadingError);
 
   const { tasks, members, scopedProjects } = work;
   const review = useMemo(() => buildWeeklyReview(tasks, members, activity, now), [tasks, members, activity, now]);
@@ -92,6 +106,11 @@ export function useReviewData(orgId: string, allMembers: OrgMember[], scopeValue
   return {
     ...work,
     isLoading: work.isLoading || loadingActivity,
+    isError: tasksFailed || failed.length > 0,
+    refetch: () => {
+      if (tasksFailed) void refetchTasks();
+      failed.forEach((read) => void read.refetch());
+    },
     now, week, scope, review, risks,
     okrPercent: scope.kind === 'base' && okrs.length > 0 ? averageOkrPercent(okrs, okrExec) : null,
     absent: absentWithWork(members, absences, tasks, { startDay: today, endDay: week.to }, listed, now),
