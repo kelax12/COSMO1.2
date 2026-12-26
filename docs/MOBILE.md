@@ -6,7 +6,7 @@ Notes /100 cessées (ADR 0012). Journal et audit DA : [`archive/MOBILE-journal-d
 ## Breakpoint et layout
 
 - ✅ Mobile = `< md` (768 px) ; `sm` (640 px) sépare petit mobile et phablette. `useIsMobile()` (`@/lib/hooks/use-mobile`, `window.innerWidth < 768`) seulement quand la LOGIQUE JS diverge ; sinon `md:hidden` / `md:flex`. ❌ Lire `window.innerWidth` en boucle dans le render.
-- ✅ `MobileTabBar` (~64 px, mobile seulement) : Accueil, Tâches, Agenda, Habitudes (Entreprise à sa place pour un membre d'organisation), Créer. L'actif se dit par l'icône PLEINE (`layout/tab-icons.tsx`) et la couleur du texte, jamais par l'accent.
+- ✅ `MobileTabBar` (~64 px, mobile seulement) : Accueil, Tâches, Agenda, Habitudes (Entreprise à sa place pour un membre d'organisation), Créer. Mêmes icônes que la barre latérale du bureau ; l'actif se dit par un trait plus épais et la couleur du texte, jamais par l'accent.
 - 🔴 Réserve de la barre d'onglets : portée par `<main>` (`src/components/Layout.tsx`). Une page n'ajoute que `pb-6` et `min-h-full`. ❌ Recompter `64px + safe-area` dans une page : le vide double. ❌ Recréer `MobileScreen` ou `ListRow` d'après une note (supprimés).
 - ✅ `min-h-[100dvh]` sur les wrappers de page et `h-[100dvh]` pour un plein écran ; ❌ `min-h-screen` / `100vh` (Safari iOS rogne).
 - ✅ Toast : au-dessus de la barre d'onglets (`ThemedToaster`, `App.tsx`). ❌ En haut : il couvre la loupe, le tri et l'avatar.
@@ -127,6 +127,7 @@ Tous les modals tâche (`TaskModal`, `AddToListModal`, `EventModal`, `ColorSetti
 - ✅ Raccourcis en plus du « ⋯ », jamais à sa place : appui long (500 ms) ou `contextmenu` / `Shift+F10`, glissé à gauche > 80 px (feuille d'actions), glissé à droite > 80 px (`completed`).
 - ❌ Une action (validation, suppression) accessible QUE par glissement : toujours un repli visible.
 - ✅ `<TaskCard>` est enveloppé dans `md:hidden`, la `<table>` desktop dans `hidden md:block`. ❌ Modifier l'un sans vérifier l'autre.
+- ✅ Une rangée de pastilles défilante fait 64 px de haut au doigt (`SCROLL_ROW`, `mobile/tap-area.ts`), sans déplacer ses voisines ; `usePullToRefresh` lui laisse tout geste de côté.
 - ❌ Un `Reorder.Group` / `drag` Framer Motion sur une barre `overflow-x-auto` mobile sans `drag={isEditing || isMobile ? false : 'x'}` (le drag horizontal capture le swipe de scroll ; vaut pour la barre de chips des listes).
 
 ## `TaskFilter` mobile et recherche (`MobileTaskSearch`)

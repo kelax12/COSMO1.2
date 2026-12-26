@@ -47,6 +47,9 @@ export function usePullToRefresh(
   const [pull, setPull] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
   const startY = useRef<number | null>(null);
+  const startX = useRef(0);
+  /** Le geste est reconnu vertical : il ne change plus de main jusqu'au relâcher. */
+  const vertical = useRef(false);
   const pullRef = useRef(0);
   const armedRef = useRef(false);
 
@@ -66,11 +69,24 @@ export function usePullToRefresh(
         return;
       }
       startY.current = e.touches[0].clientY;
+      startX.current = e.touches[0].clientX;
+      vertical.current = false;
       el.style.transition = '';
     };
     const onMove = (e: TouchEvent) => {
       if (startY.current === null) return;
       const dy = e.touches[0].clientY - startY.current;
+      // 🔴 Un glissé de côté (rangée de pastilles) appartient à la rangée : le
+      // `preventDefault` ci-dessous la figerait dès que le doigt descend d'un pixel.
+      if (!vertical.current) {
+        const dx = Math.abs(e.touches[0].clientX - startX.current);
+        if (dx === 0 && dy === 0) return;
+        if (dx * 2 > Math.abs(dy)) {
+          startY.current = null;
+          return;
+        }
+        vertical.current = true;
+      }
       if (dy <= 0 || el.scrollTop > 0) {
         if (pullRef.current) setDistance(0);
         return;

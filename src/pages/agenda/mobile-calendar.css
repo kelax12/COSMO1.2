@@ -12,6 +12,8 @@
   /* L'heure se lit SUR son trait, pas dans la case qui suit. */
   transform: translateY(-50%);
 }
+/* La place du demi-libellé de minuit, que le bord de la grille couperait. */
+.mobile-calendar [class*="cosmo-fc-view-timeGrid"] [data-cosmo-scroller] > :first-child { margin-top: 12px; }
 .mobile-calendar .cosmo-fc-slot-header { border-top-color: transparent !important; }
 .mobile-calendar * { -ms-overflow-style: none; scrollbar-width: none; }
 .mobile-calendar *::-webkit-scrollbar { display: none; }

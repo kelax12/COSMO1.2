@@ -96,7 +96,7 @@ export function SettingsSidebar({ user, initials, fileInputRef, onAvatarUpload, 
 export function SettingsTabPills({ activeTab, onSelect }: { activeTab: SettingsTab; onSelect: (tab: SettingsTab) => void }) {
   const { t } = useT('settings');
   return (
-    <div className="lg:hidden flex gap-2 mb-6 overflow-x-auto hide-scrollbar -mx-gutter px-gutter">
+    <div className="lg:hidden flex gap-2 -mt-3.5 mb-2.5 py-3.5 overflow-x-auto overflow-y-hidden overscroll-x-contain hide-scrollbar -mx-gutter px-gutter">
       {NAV_GROUPS.flatMap(g => g.items).map((item) => {
         const Icon = item.icon;
         const active = activeTab === item.id;

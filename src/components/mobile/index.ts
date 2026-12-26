@@ -24,7 +24,7 @@ export { default as FilterChip } from './FilterChip';
 export { default as ProgressTrack } from './ProgressTrack';
 export { default as RollingNumber } from './RollingNumber';
 export type { SegmentedOption } from './Segmented';
-export { TAP_AREA_44_Y, TAP_AREA_44 } from './tap-area';
+export { TAP_AREA_44_Y, TAP_AREA_44, SCROLL_ROW } from './tap-area';
 export {
   SHEET_SPRING,
   ITEM_TRANSITION,

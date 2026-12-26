@@ -54,7 +54,7 @@ const OkrFilterBar = ({ filters, setFilters, teams, members, currentUserId, cate
   const active = [filters.team, filters.person, filters.state, category].some(Boolean);
 
   return (
-    <div className="flex min-w-0 items-center gap-1.5 md:flex-wrap max-md:-mx-gutter max-md:gap-2 max-md:overflow-x-auto max-md:px-gutter max-md:py-1 hide-scrollbar" role="group" aria-label={t('okrFilters.barAria')}>
+    <div className="flex min-w-0 items-center gap-1.5 md:flex-wrap max-md:-mx-gutter max-md:-my-2.5 max-md:gap-2 max-md:overflow-x-auto max-md:overflow-y-hidden max-md:overscroll-x-contain max-md:px-gutter max-md:py-3.5 hide-scrollbar" role="group" aria-label={t('okrFilters.barAria')}>
       {setCategory && categories.length > 0 && (
         <DropdownMenu>
           <DropdownMenuTrigger aria-label={t('okrFilters.categoryAria')} className={`${trigger} ${category ? on : off}`}>

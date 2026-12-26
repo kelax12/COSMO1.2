@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { ChevronDown, Search, X } from 'lucide-react';
-import { FilterChip, TouchTarget } from '@/components/mobile';
+import { FilterChip, SCROLL_ROW, TouchTarget } from '@/components/mobile';
 import { useT } from '@/i18n/useT';
 import CategoryFilterMenu, { selectedCategory } from './CategoryFilterMenu';
 import { SCOPES, SCOPE_LABEL_KEY, type OKRFilterBarProps } from './okr-scope';
@@ -36,7 +36,7 @@ const MobileOKRFilters: React.FC<OKRFilterBarProps & { searching: boolean; onClo
           </TouchTarget>
         </div>
       )}
-      <div className="-mx-gutter flex gap-2 overflow-x-auto px-gutter py-1 hide-scrollbar">
+      <div className={`-mx-gutter flex gap-2 px-gutter ${SCROLL_ROW}`}>
         {scope && onScope && SCOPES.map((value) => (
           <FilterChip key={value} active={scope === value} aria-pressed={scope === value} onClick={() => onScope(value)}>
             {t(SCOPE_LABEL_KEY[value])}

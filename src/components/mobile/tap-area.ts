@@ -85,3 +85,11 @@ export const TAP_AREA_44 =
 export const TAP_AREA_44_ANCRE =
   "before:absolute before:left-1/2 before:top-1/2 before:h-11 before:w-11 "
   + "before:-translate-x-1/2 before:-translate-y-1/2 before:content-[''] sm:before:hidden";
+
+/**
+ * Rangée de pastilles qui défile de côté : 64 px de haut au doigt sous 768 px,
+ * sans déplacer ses voisines (marge négative égale au débord). `relative` reste
+ * interdit : la rangée passerait devant la commande du dessus.
+ */
+export const SCROLL_ROW =
+  'overflow-x-auto overflow-y-hidden overscroll-x-contain hide-scrollbar max-md:-my-2.5 max-md:py-3.5';

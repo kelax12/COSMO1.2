@@ -220,7 +220,7 @@ const TaskListsBar: React.FC<TaskListsBarProps> = ({
                         (gap « Liste » → chips jugé trop grand). */}
                     {/* 🔴 `overflow-y-hidden` + `pb-1` : la zone tactile de 44 px
                         débordait de 4 px, la rangée défilait en Y et volait le geste à la page. */}
-                    <div className={`flex sm:flex-wrap pt-2 pb-1 sm:pb-0 overflow-x-auto overflow-y-hidden sm:overflow-visible ${look.row} [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_right,black_calc(100%-16px),transparent)] sm:[mask-image:none]`}>
+                    <div className={`flex sm:flex-wrap -mt-1.5 -mb-2.5 pt-3.5 pb-3.5 sm:my-0 sm:pb-0 overscroll-x-contain overflow-x-auto overflow-y-hidden sm:overflow-visible ${look.row} [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_right,black_calc(100%-16px),transparent)] sm:[mask-image:none]`}>
                       <motion.button
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}

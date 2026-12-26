@@ -1,5 +1,7 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import { NavLink } from 'react-router';
+import { Building2, Calendar, CheckSquare, LayoutDashboard, Plus, type LucideIcon } from 'lucide-react';
+import { HabitIcon } from '@/components/icons/cosmo-icons';
 import { cn } from '@/lib/utils';
 import { prefetchRoute } from '@/lib/route-prefetch';
 import { usePendingRequestCount } from '@/modules/friends';
@@ -8,7 +10,6 @@ import { useActiveOrganization } from '@/modules/organizations';
 import { useOrgBadges } from '@/lib/hooks/use-org-notifications';
 import MobileMoreSheet from './MobileMoreSheet';
 import MobileCreateSheet from './MobileCreateSheet';
-import { TabIcon, type TabGlyph } from './tab-icons';
 import { OPEN_MOBILE_MENU } from '@/components/mobile/HeaderLeading';
 import RollingNumber from '@/components/mobile/RollingNumber';
 import { haptic } from '@/components/mobile/mobile-motion';
@@ -26,15 +27,16 @@ interface TabConfig {
    * chargement du chunk.
    */
   labelKey: KeyOf<'common'>;
-  icon: TabGlyph;
+  /** Même icône que la barre latérale du bureau (`Layout.tsx`). */
+  icon: LucideIcon;
   end?: boolean;
 }
 
 const TABS: TabConfig[] = [
-  { to: '/dashboard', labelKey: 'nav.dashboard', icon: 'home', end: true },
-  { to: '/tasks',     labelKey: 'nav.tasks',     icon: 'tasks' },
-  { to: '/agenda',    labelKey: 'nav.agenda',    icon: 'agenda' },
-  { to: '/habits',    labelKey: 'nav.habits',    icon: 'habits' },
+  { to: '/dashboard', labelKey: 'nav.dashboard', icon: LayoutDashboard, end: true },
+  { to: '/tasks',     labelKey: 'nav.tasks',     icon: CheckSquare },
+  { to: '/agenda',    labelKey: 'nav.agenda',    icon: Calendar },
+  { to: '/habits',    labelKey: 'nav.habits',    icon: HabitIcon },
 ];
 
 /**
@@ -50,7 +52,7 @@ const TABS: TabConfig[] = [
  * collaborative du produit. Habitudes reste atteignable par le menu de
  * l'avatar (`MobileMoreSheet`), conditionnée au même déclencheur (`myOrg`).
  */
-const ENTERPRISE_TAB: TabConfig = { to: '/entreprise', labelKey: 'nav.enterprise', icon: 'enterprise' };
+const ENTERPRISE_TAB: TabConfig = { to: '/entreprise', labelKey: 'nav.enterprise', icon: Building2 };
 
 // `min-h-touch` sur toute la surface de l'onglet (et pas seulement sur le lien) :
 // la zone tactile d'un onglet doit couvrir la hauteur entière de la barre.
@@ -170,7 +172,7 @@ const MobileTabBar: React.FC = () => {
         }}
       >
         <ul className="flex items-stretch h-16">
-          {tabs.map(({ to, labelKey, icon, end }) => (
+          {tabs.map(({ to, labelKey, icon: Icon, end }) => (
             <li key={to} className="flex-1 flex min-w-0">
               <NavLink
                 to={to!}
@@ -201,7 +203,7 @@ const MobileTabBar: React.FC = () => {
                 {({ isActive }) => (
                   <>
                     <span className="relative">
-                      <TabIcon name={icon} active={isActive} />
+                      <Icon size={24} strokeWidth={isActive ? 2.4 : 1.8} aria-hidden="true" />
                       {/* Accueil — une demande d'ami attend une réponse. */}
                       {end && pendingRequestCount > 0 && (
                         <BlockingBadge
@@ -252,7 +254,7 @@ const MobileTabBar: React.FC = () => {
                   : 'text-[rgb(var(--color-text-muted))]'
               )}
             >
-              <TabIcon name="create" />
+              <Plus size={24} strokeWidth={1.8} aria-hidden="true" />
               <span className={tabLabelClasses}>{t('nav.create')}</span>
             </button>
           </li>

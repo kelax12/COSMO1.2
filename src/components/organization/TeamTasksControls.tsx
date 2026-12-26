@@ -88,7 +88,7 @@ const TeamTasksControls = ({
   return (
     <div className="space-y-2">
       <div className="flex items-center gap-1.5 md:gap-2 md:flex-wrap">
-        <div role="group" aria-label={t('lot7Tasks.viewsAria')} className="flex items-center gap-1 max-md:gap-2 min-w-0 overflow-x-auto hide-scrollbar p-0.5 max-md:px-0">
+        <div role="group" aria-label={t('lot7Tasks.viewsAria')} className="flex items-center gap-1 max-md:gap-2 min-w-0 overflow-x-auto overscroll-x-contain hide-scrollbar p-0.5 max-md:-my-2.5 max-md:overflow-y-hidden max-md:px-0 max-md:py-3.5">
           {views.map((v) => (isMobile ? (
             <FilterChip key={v} active={view === v} aria-pressed={view === v} onClick={() => { setFilters(viewPatch[v]); onClearList(); }}>
               {viewLabel[v]} <span className="tabular-nums opacity-70">{counts[v]}</span>
