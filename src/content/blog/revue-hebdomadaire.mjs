@@ -5,7 +5,7 @@ export const article = {
   kind: "modele",
   categorie: "methode",
   datePublished: "2026-11-26",
-  dateModified: "2026-12-01",
+  dateModified: "2026-11-26",
   related: ["planning-semaine-time-blocking","tableau-de-bord-productivite","template-okr-gratuit"],
   locales: {
     fr: {

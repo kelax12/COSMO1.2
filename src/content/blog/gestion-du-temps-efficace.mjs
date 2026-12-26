@@ -13,7 +13,7 @@
 export const article = {
   slug: "gestion-du-temps-efficace",
   datePublished: "2026-08-12",
-  dateModified: "2026-12-01",
+  dateModified: "2026-08-12",
   // Suite de lecture : choisie par proximité de sujet, pas par date. Le tri
   // par récence envoyait les mêmes 3 liens depuis les 11 articles, ce qui
   // laissait 4 d'entre eux sans aucun lien entrant interne.

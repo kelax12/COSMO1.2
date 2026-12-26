@@ -13,7 +13,7 @@ export const article = {
       description: "Any.do réunit tâches, rappels et calendrier dans une application soignée. Cosmo y ajoute habitudes et OKR reliés à l'agenda. Comparatif honnête, profil par profil.",
       readingMinutes: 5,
       html: `
-<p class="lead">Any.do est une application de tâches soignée qui a très tôt mis le calendrier au centre : vos tâches et vos événements côte à côte, avec un rituel quotidien pour planifier sa journée. Si vous cherchez une alternative à Any.do, c'est sans doute que vous voulez aller au-delà des tâches : suivre des habitudes, ou relier vos journées à des objectifs. Comparatif vérifié en novembre 2026.</p>
+<p class="lead">Any.do est une application de tâches soignée qui a très tôt mis le calendrier au centre : vos tâches et vos événements côte à côte, avec un rituel quotidien pour planifier sa journée. Si vous cherchez une alternative à Any.do, c'est sans doute que vous voulez aller au-delà des tâches : suivre des habitudes, ou relier vos journées à des objectifs. Comparatif rédigé en novembre 2026 : les applications évoluent, vérifiez leurs fonctions actuelles sur leur site avant de choisir.</p>
 
 <h2 id="resume">Le verdict en 30 secondes</h2>
 <ul>

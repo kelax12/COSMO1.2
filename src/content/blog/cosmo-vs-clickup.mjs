@@ -13,7 +13,7 @@ export const article = {
       description: "ClickUp sait presque tout faire, au prix d'une configuration lourde. Cosmo réunit tâches, habitudes, agenda et OKR prêts à l'emploi. Comparatif honnête.",
       readingMinutes: 5,
       html: `
-<p class="lead">ClickUp veut remplacer tous vos outils : tâches, documents, tableaux, objectifs, tableaux de bord, automatisations. Pour une équipe qui a le temps de le configurer, c'est puissant. Pour une personne ou une petite équipe, c'est souvent trop : des dizaines de réglages avant d'écrire sa première tâche. Si vous cherchez une alternative à ClickUp plus simple, voici ce qui change. Comparatif vérifié en novembre 2026.</p>
+<p class="lead">ClickUp veut remplacer tous vos outils : tâches, documents, tableaux, objectifs, tableaux de bord, automatisations. Pour une équipe qui a le temps de le configurer, c'est puissant. Pour une personne ou une petite équipe, c'est souvent trop : des dizaines de réglages avant d'écrire sa première tâche. Si vous cherchez une alternative à ClickUp plus simple, voici ce qui change. Comparatif rédigé en novembre 2026 : les applications évoluent, vérifiez leurs fonctions actuelles sur leur site avant de choisir.</p>
 
 <h2 id="resume">Le verdict en 30 secondes</h2>
 <ul>

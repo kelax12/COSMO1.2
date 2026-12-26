@@ -14,7 +14,7 @@ export const article = {
       description: "Google Tasks est simple, gratuit et intégré à Gmail et Agenda. Cosmo ajoute priorités, habitudes, time-blocking et OKR. Comparatif honnête, et quand changer.",
       readingMinutes: 5,
       html: `
-<p class="lead">Google Tasks fait une chose et la fait bien : une liste de tâches simple, gratuite, accessible depuis Gmail et Google Agenda. Pour beaucoup de gens, c'est suffisant. Cette page est pour ceux qui sentent la limite : trop de tâches au même niveau, des objectifs qui n'apparaissent nulle part, des journées qui débordent. Comparatif vérifié en novembre 2026.</p>
+<p class="lead">Google Tasks fait une chose et la fait bien : une liste de tâches simple, gratuite, accessible depuis Gmail et Google Agenda. Pour beaucoup de gens, c'est suffisant. Cette page est pour ceux qui sentent la limite : trop de tâches au même niveau, des objectifs qui n'apparaissent nulle part, des journées qui débordent. Comparatif rédigé en novembre 2026 : les applications évoluent, vérifiez leurs fonctions actuelles sur leur site avant de choisir.</p>
 
 <h2 id="resume">Le verdict en 30 secondes</h2>
 <ul>

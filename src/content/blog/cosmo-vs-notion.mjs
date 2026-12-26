@@ -14,7 +14,7 @@ export const article = {
       description: "Notion peut tout faire, à condition de tout construire. Cosmo livre tâches, habitudes, agenda et OKR prêts à l'emploi. Comparatif honnête, et pour qui chacun est meilleur.",
       readingMinutes: 6,
       html: `
-<p class="lead">Notion est un espace de travail presque infini : documents, bases de données, wikis, modèles par milliers. Beaucoup de gens s'en servent pour leurs tâches, leurs habitudes et leurs objectifs, avec un modèle téléchargé ou construit à la main. Si vous cherchez une alternative à Notion pour vous organiser, la question est simple : préférez-vous <strong>construire votre système</strong> ou <strong>utiliser un système déjà relié</strong> ? Comparatif vérifié en novembre 2026.</p>
+<p class="lead">Notion est un espace de travail presque infini : documents, bases de données, wikis, modèles par milliers. Beaucoup de gens s'en servent pour leurs tâches, leurs habitudes et leurs objectifs, avec un modèle téléchargé ou construit à la main. Si vous cherchez une alternative à Notion pour vous organiser, la question est simple : préférez-vous <strong>construire votre système</strong> ou <strong>utiliser un système déjà relié</strong> ? Comparatif rédigé en novembre 2026 : les applications évoluent, vérifiez leurs fonctions actuelles sur leur site avant de choisir.</p>
 
 <h2 id="resume">Le verdict en 30 secondes</h2>
 <ul>

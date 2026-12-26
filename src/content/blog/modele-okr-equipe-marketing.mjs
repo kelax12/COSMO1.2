@@ -5,7 +5,7 @@ export const article = {
   kind: "modele",
   categorie: "okr",
   datePublished: "2026-11-26",
-  dateModified: "2026-12-01",
+  dateModified: "2026-11-26",
   related: ["methode-okr-exemples","okr-vs-smart-vs-kpi","modele-okr-startup"],
   locales: {
     fr: {

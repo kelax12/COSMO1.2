@@ -14,7 +14,7 @@ export const article = {
       description: "Trello excelle pour suivre un flux en colonnes. Cosmo organise vos journées autour de priorités, d'habitudes et d'objectifs. Comparatif honnête, et pour qui chacun est meilleur.",
       readingMinutes: 5,
       html: `
-<p class="lead">Trello a popularisé le tableau kanban : des cartes qui passent de « À faire » à « En cours » puis « Terminé ». C'est une excellente façon de suivre un flux de travail. Mais un tableau dit <em>où en est</em> chaque carte, pas <em>quand</em> vous allez la faire ni <em>pourquoi</em> elle compte. Si vous cherchez une alternative à Trello pour votre organisation personnelle, voici ce qui change vraiment. Comparatif vérifié en novembre 2026.</p>
+<p class="lead">Trello a popularisé le tableau kanban : des cartes qui passent de « À faire » à « En cours » puis « Terminé ». C'est une excellente façon de suivre un flux de travail. Mais un tableau dit <em>où en est</em> chaque carte, pas <em>quand</em> vous allez la faire ni <em>pourquoi</em> elle compte. Si vous cherchez une alternative à Trello pour votre organisation personnelle, voici ce qui change vraiment. Comparatif rédigé en novembre 2026 : les applications évoluent, vérifiez leurs fonctions actuelles sur leur site avant de choisir.</p>
 
 <h2 id="resume">Le verdict en 30 secondes</h2>
 <ul>

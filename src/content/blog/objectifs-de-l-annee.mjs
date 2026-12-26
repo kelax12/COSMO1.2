@@ -5,7 +5,7 @@
 export const article = {
   slug: "objectifs-de-l-annee",
   datePublished: "2026-11-25",
-  dateModified: "2026-11-29",
+  dateModified: "2026-11-25",
   related: ["template-okr-gratuit","tenir-ses-resolutions","bilan-de-l-annee"],
   locales: {
     fr: {

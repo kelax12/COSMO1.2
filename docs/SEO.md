@@ -68,6 +68,8 @@ Le HTML servi aux moteurs sort de `prerender/` (TypeScript), lancé par `npm run
 
 - ❌ Ne jamais réintroduire `TODAY` dans le sitemap ni dans un `dateModified` : « tout a changé aujourd'hui » à chaque déploiement apprend à Google à ignorer le champ. `TODAY` ne sert qu'au `lastBuildDate` du RSS.
 - ✅ Source de la date : articles = `dateModified` du registre `ARTICLES` ; cas d'usage = `dateModified` du registre `USE_CASES` ; index du blog = la plus récente des dates d'articles ; `/`, `/guide`, `/a-propos`, `/entreprise-presentation` = `CONTENT_LASTMOD` de `prerender/config.ts`.
+- ❌ Bouger le `dateModified` d'un article pour un lien ajouté ou un titre réorienté : seul un changement réel du corps compte.
+- ✅ Une étude citée porte un lien vers sa source ; ❌ jamais « vérifié en <mois> » sur un comparatif sans relecture faite.
 - ✅ Retoucher la copie d'une page sans registre = bouger sa ligne dans `CONTENT_LASTMOD`.
 
 ## Maillage interne du blog

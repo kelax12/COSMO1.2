@@ -53,7 +53,7 @@ export const article = {
 <h3>Deep work (travail profond)</h3>
 <p>Terme de Cal Newport : travail en concentration totale sur une tâche cognitivement exigeante, sans interruption. La ressource la plus rare, et la plus productive, d'une journée de travail.</p>
 <h3>Changement de contexte (context switching)</h3>
-<p>Le coût cognitif de passer d'une tâche à une autre : après une interruption, il faut en moyenne 23 minutes pour retrouver sa pleine concentration (Gloria Mark, UC Irvine).</p>
+<p>Le coût cognitif de passer d'une tâche à une autre : une tâche interrompue puis reprise le même jour l'est en moyenne après 23 minutes (<a href="https://news.gallup.com/businessjournal/23146/too-many-interruptions-work.aspx">Gloria Mark, UC Irvine</a>).</p>
 <h3>Méthode Pomodoro</h3>
 <p>Travailler par intervalles de 25 minutes séparés de courtes pauses. Efficace pour démarrer quand la motivation manque ; moins adapté aux vraies sessions de deep work qu'il fragmente.</p>
 <h3>Loi de Parkinson</h3>
@@ -77,7 +77,7 @@ export const article = {
 <h3>Règle des deux jours</h3>
 <p>Ne jamais rater une habitude deux jours de suite. Fondée sur la recherche : l'accroc isolé n'a pas d'effet mesurable, c'est la répétition de l'accroc qui tue l'habitude.</p>
 <h3>Loi des 21 jours (mythe)</h3>
-<p>L'idée qu'une habitude se forme en 21 jours : un contresens sur une observation de Maxwell Maltz. La science (Lally, 2009) : 66 jours en médiane, de 18 à 254 selon les cas.</p>
+<p>L'idée qu'une habitude se forme en 21 jours : un contresens sur une observation de Maxwell Maltz. La science (<a href="https://doi.org/10.1002/ejsp.674">Lally, 2009</a>) : 66 jours en médiane, de 18 à 254 selon les cas.</p>
 
 <h2 id="pratique">Passer du glossaire à la pratique</h2>
 <p>Tous ces concepts vivent au même endroit dans <a href="/">Cosmo</a> : les OKR avec progression automatique, le time-blocking par glisser-déposer, les priorités pour appliquer Eisenhower, et les habitudes avec heatmap et streaks. <a href="/signup">Gratuit</a>, démo instantanée sans inscription.</p>

@@ -13,7 +13,7 @@ export const article = {
       description: "Microsoft To Do est simple, gratuit et relié à Outlook. Cosmo ajoute habitudes, time-blocking et OKR. Comparatif honnête, et quand passer de l'un à l'autre.",
       readingMinutes: 5,
       html: `
-<p class="lead">Microsoft To Do est une liste de tâches claire et gratuite, avec une bonne idée : « Ma journée », une liste qu'on remplit chaque matin avec ce qu'on compte faire aujourd'hui. Reliée à Outlook, elle convient très bien à un usage simple. Cette page est pour ceux qui veulent aller plus loin : prioriser, planifier en créneaux, suivre des habitudes et des objectifs. Comparatif vérifié en novembre 2026.</p>
+<p class="lead">Microsoft To Do est une liste de tâches claire et gratuite, avec une bonne idée : « Ma journée », une liste qu'on remplit chaque matin avec ce qu'on compte faire aujourd'hui. Reliée à Outlook, elle convient très bien à un usage simple. Cette page est pour ceux qui veulent aller plus loin : prioriser, planifier en créneaux, suivre des habitudes et des objectifs. Comparatif rédigé en novembre 2026 : les applications évoluent, vérifiez leurs fonctions actuelles sur leur site avant de choisir.</p>
 
 <h2 id="resume">Le verdict en 30 secondes</h2>
 <ul>

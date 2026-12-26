@@ -5,7 +5,7 @@
 export const article = {
   slug: "cosmo-vs-ticktick",
   datePublished: "2026-11-25",
-  dateModified: "2026-12-01",
+  dateModified: "2026-11-25",
   related: ["cosmo-vs-todoist","suivi-des-habitudes","methode-okr-exemples"],
   locales: {
     fr: {
@@ -14,7 +14,7 @@ export const article = {
       description: "TickTick réunit tâches, habitudes et Pomodoro. Cosmo y ajoute les OKR et un agenda de time-blocking relié aux objectifs. Comparatif honnête, et pour qui chacun est meilleur.",
       readingMinutes: 6,
       html: `
-<p class="lead">TickTick est l'un des gestionnaires de tâches les plus complets : listes, rappels, suivi d'habitudes, minuteur Pomodoro, vue calendrier, matrice d'Eisenhower. Si vous cherchez une alternative à TickTick, la vraie question n'est pas « lequel a le plus de fonctions », mais « que voulez-vous piloter ». TickTick organise vos journées ; Cosmo relie vos journées à vos objectifs. Comparatif vérifié en novembre 2026.</p>
+<p class="lead">TickTick est l'un des gestionnaires de tâches les plus complets : listes, rappels, suivi d'habitudes, minuteur Pomodoro, vue calendrier, matrice d'Eisenhower. Si vous cherchez une alternative à TickTick, la vraie question n'est pas « lequel a le plus de fonctions », mais « que voulez-vous piloter ». TickTick organise vos journées ; Cosmo relie vos journées à vos objectifs. Comparatif rédigé en novembre 2026 : les applications évoluent, vérifiez leurs fonctions actuelles sur leur site avant de choisir.</p>
 
 <h2 id="resume">Le verdict en 30 secondes</h2>
 <ul>

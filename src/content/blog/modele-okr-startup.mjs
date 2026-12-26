@@ -5,7 +5,7 @@ export const article = {
   kind: "modele",
   categorie: "okr",
   datePublished: "2026-11-26",
-  dateModified: "2026-12-01",
+  dateModified: "2026-11-26",
   related: ["modele-okr-equipe-marketing","template-okr-gratuit","tableau-de-bord-productivite"],
   locales: {
     fr: {

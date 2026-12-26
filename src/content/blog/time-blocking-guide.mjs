@@ -13,7 +13,7 @@
 export const article = {
   slug: "time-blocking-guide",
   datePublished: "2026-07-18",
-  dateModified: "2026-12-01",
+  dateModified: "2026-07-18",
   // Suite de lecture : choisie par proximité de sujet, pas par date. Le tri
   // par récence envoyait les mêmes 3 liens depuis les 11 articles, ce qui
   // laissait 4 d'entre eux sans aucun lien entrant interne.
@@ -43,7 +43,7 @@ export const article = {
 <h2 id="pourquoi">Pourquoi ça marche : 4 mécanismes</h2>
 <ul>
 <li><strong>La loi de Parkinson jugulée.</strong> Le travail s'étale pour remplir le temps disponible. Un bloc de 90 minutes impose une contrainte qui concentre l'effort.</li>
-<li><strong>Fini le coût du changement de contexte.</strong> Chaque interruption coûte en moyenne 23 minutes de re-concentration (étude Gloria Mark, UC Irvine). Les blocs protègent des plages de travail profond.</li>
+<li><strong>Fini le coût du changement de contexte.</strong> Une tâche interrompue puis reprise le même jour l'est en moyenne après 23 minutes (<a href="https://news.gallup.com/businessjournal/23146/too-many-interruptions-work.aspx">Gloria Mark, UC Irvine</a>). Les blocs protègent des plages de travail profond.</li>
 <li><strong>Le réalisme forcé.</strong> Poser ses tâches dans un calendrier révèle immédiatement qu'une journée ne contient que 6 à 7 heures utiles. Vous arrêtez de planifier 14 heures de travail dans 8.</li>
 <li><strong>La décision est déjà prise.</strong> À 9 h, la question n'est plus « par quoi je commence ? » : le calendrier a déjà répondu. La procrastination perd son terrain de jeu favori : le choix.</li>
 </ul>

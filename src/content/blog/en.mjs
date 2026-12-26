@@ -94,7 +94,7 @@ export const EN = {
 <p>From a misreading. In the 1960s, the cosmetic surgeon Maxwell Maltz observed that his patients took <em>"a minimum of about 21 days"</em> to get used to their new face. His book <em>Psycho-Cybernetics</em> sold millions of copies, the qualifier fell away along the road, and "a minimum of about 21 days" became "it takes 21 days". No study has ever validated that figure for habit formation.</p>
 
 <h2 id="etude">What the real study says: 18 to 254 days</h2>
-<p>The scientific reference is the study by <strong>Phillippa Lally</strong> (University College London, 2009), published in the <em>European Journal of Social Psychology</em>. 96 participants each chose a new daily habit (drinking a glass of water at lunch, running for 15 minutes, eating a piece of fruit) and reported every day how automatic the behaviour felt.</p>
+<p>The scientific reference is <a href="https://doi.org/10.1002/ejsp.674">the study by <strong>Phillippa Lally</strong></a> (University College London, 2009), published in the <em>European Journal of Social Psychology</em>. 96 participants each chose a new daily habit (drinking a glass of water at lunch, running for 15 minutes, eating a piece of fruit) and reported every day how automatic the behaviour felt.</p>
 <p>The results:</p>
 <ul>
 <li><strong>a median of 66 days</strong> to reach the plateau of automaticity;</li>
@@ -144,7 +144,7 @@ export const EN = {
       description: "Google Tasks is simple, free and built into Gmail and Calendar. Cosmo adds priorities, habits, time blocking and OKRs. An honest comparison, and when to switch.",
       readingMinutes: 5,
       html: `
-<p class="lead">Google Tasks does one thing and does it well: a simple, free task list, available from Gmail and Google Calendar. For many people that is enough. This page is for those who feel its limits: too many tasks at the same level, goals that appear nowhere, days that overflow. Comparison checked in November 2026.</p>
+<p class="lead">Google Tasks does one thing and does it well: a simple, free task list, available from Gmail and Google Calendar. For many people that is enough. This page is for those who feel its limits: too many tasks at the same level, goals that appear nowhere, days that overflow. Comparison written in November 2026: apps change, so check their current features on their own site before choosing.</p>
 
 <h2 id="resume">The verdict in 30 seconds</h2>
 <ul>
@@ -189,7 +189,7 @@ export const EN = {
       description: "Notion can do everything, provided you build everything. Cosmo ships tasks, habits, calendar and OKRs ready to use. An honest comparison, and who each one suits best.",
       readingMinutes: 6,
       html: `
-<p class="lead">Notion is an almost endless workspace: documents, databases, wikis, thousands of templates. Many people use it for their tasks, habits and goals, with a downloaded template or one built by hand. If you are looking for a Notion alternative for getting organised, the question is simple: do you prefer to <strong>build your system</strong> or to <strong>use a system that is already wired together</strong>? Comparison checked in November 2026.</p>
+<p class="lead">Notion is an almost endless workspace: documents, databases, wikis, thousands of templates. Many people use it for their tasks, habits and goals, with a downloaded template or one built by hand. If you are looking for a Notion alternative for getting organised, the question is simple: do you prefer to <strong>build your system</strong> or to <strong>use a system that is already wired together</strong>? Comparison written in November 2026: apps change, so check their current features on their own site before choosing.</p>
 
 <h2 id="resume">The verdict in 30 seconds</h2>
 <ul>
@@ -237,7 +237,7 @@ export const EN = {
       description: "TickTick combines tasks, habits and Pomodoro. Cosmo adds OKRs and a time-blocking calendar tied to your goals. An honest comparison, and who each one suits best.",
       readingMinutes: 6,
       html: `
-<p class="lead">TickTick is one of the most complete task managers around: lists, reminders, habit tracking, a Pomodoro timer, a calendar view and an Eisenhower matrix. If you are looking for a TickTick alternative, the real question is not "which has more features" but "what do you want to steer". TickTick organises your days; Cosmo ties your days to your goals. Comparison checked in November 2026.</p>
+<p class="lead">TickTick is one of the most complete task managers around: lists, reminders, habit tracking, a Pomodoro timer, a calendar view and an Eisenhower matrix. If you are looking for a TickTick alternative, the real question is not "which has more features" but "what do you want to steer". TickTick organises your days; Cosmo ties your days to your goals. Comparison written in November 2026: apps change, so check their current features on their own site before choosing.</p>
 
 <h2 id="resume">The verdict in 30 seconds</h2>
 <ul>
@@ -365,7 +365,7 @@ export const EN = {
       description: "Trello excels at tracking a flow in columns. Cosmo organises your days around priorities, habits and goals. An honest comparison, and who each one suits best.",
       readingMinutes: 5,
       html: `
-<p class="lead">Trello popularised the kanban board: cards moving from "To do" to "Doing" to "Done". It is an excellent way to follow a workflow. But a board tells you <em>where</em> each card stands, not <em>when</em> you will do it or <em>why</em> it matters. If you are looking for a Trello alternative for personal organisation, here is what really changes. Comparison checked in November 2026.</p>
+<p class="lead">Trello popularised the kanban board: cards moving from "To do" to "Doing" to "Done". It is an excellent way to follow a workflow. But a board tells you <em>where</em> each card stands, not <em>when</em> you will do it or <em>why</em> it matters. If you are looking for a Trello alternative for personal organisation, here is what really changes. Comparison written in November 2026: apps change, so check their current features on their own site before choosing.</p>
 
 <h2 id="resume">The verdict in 30 seconds</h2>
 <ul>
@@ -508,7 +508,7 @@ export const EN = {
 <h3>Deep work</h3>
 <p>Cal Newport's term: fully concentrated work on a cognitively demanding task, without interruption. The scarcest and most productive resource in a working day.</p>
 <h3>Context switching</h3>
-<p>The cognitive cost of moving from one task to another. After an interruption it takes on average 23 minutes to get back to full concentration (Gloria Mark, UC Irvine).</p>
+<p>The cognitive cost of moving from one task to another. An interrupted task that is resumed the same day is picked up again after 23 minutes on average (<a href="https://news.gallup.com/businessjournal/23146/too-many-interruptions-work.aspx">Gloria Mark, UC Irvine</a>).</p>
 <h3>The Pomodoro technique</h3>
 <p>Working in 25-minute intervals separated by short breaks. Effective for getting started when motivation is missing, less suited to real deep-work sessions, which it fragments.</p>
 <h3>Parkinson's law</h3>
@@ -532,7 +532,7 @@ export const EN = {
 <h3>The two-day rule</h3>
 <p>Never miss a habit two days in a row. It rests on the research: an isolated miss has no measurable effect, it is the repeated miss that kills the habit.</p>
 <h3>The 21-day rule (a myth)</h3>
-<p>The idea that a habit forms in 21 days is a misreading of an observation by Maxwell Maltz. The science (Lally, 2009): a median of 66 days, ranging from 18 to 254.</p>
+<p>The idea that a habit forms in 21 days is a misreading of an observation by Maxwell Maltz. The science (<a href="https://doi.org/10.1002/ejsp.674">Lally, 2009</a>): a median of 66 days, ranging from 18 to 254.</p>
 
 <h2 id="pratique">From glossary to practice</h2>
 <p>All of these concepts live in one place in <a href="/en/">Cosmo</a>: OKRs with progress computed for you, time-blocking by drag and drop, priorities to apply Eisenhower, and habits with heatmaps and streaks. <a href="/en/signup">Free</a>, with an instant demo and no sign-up.</p>
@@ -1250,7 +1250,7 @@ export const EN = {
         ["What if I have already slipped in January?", "Start again the next day, without waiting for Monday or next month. A single slip does not undo a habit; quitting does."],
       ],
       html: `
-<p class="lead">You read everywhere that "92% of resolutions fail". The figure cannot be verified, and the reality is more encouraging: in a follow-up study led by psychologist John Norcross (2002), <strong>about 46% of people who made a resolution were still keeping it six months later</strong>, compared with 4% of those who wanted to change the same thing without making a resolution. So making a resolution helps. What makes the difference is how you go about it.</p>
+<p class="lead">You read everywhere that "92% of resolutions fail". The figure cannot be verified, and the reality is more encouraging: in a follow-up study led by psychologist <a href="https://pubmed.ncbi.nlm.nih.gov/11920693/">John Norcross (2002)</a>, <strong>about 46% of people who made a resolution were still keeping it six months later</strong>, compared with 4% of those who wanted to change the same thing without making a resolution. So making a resolution helps. What makes the difference is how you go about it.</p>
 
 <h2 id="en-bref">How do you keep your New Year's resolutions?</h2>
 <p class="answer">Make one to three resolutions at most, phrased as a positive goal rather than a ban, with a number and a deadline. Write an "if... then..." plan for each foreseeable obstacle, start with a minimal version, track them daily and review them weekly. After a slip, restart the next day without waiting for Monday.</p>
@@ -1258,7 +1258,7 @@ export const EN = {
 
 <h2 id="raisons">The 6 reasons resolutions fail</h2>
 <h3>1. They are phrased as bans</h3>
-<p>"Quit sugar", "stop procrastinating". A Swedish study of more than 1,000 people (Oscarsson et al., 2020) compared resolutions phrased as something to achieve with those phrased as something to avoid: after one year, <strong>59% of the former were kept versus 47% of the latter</strong>. "Eat a piece of fruit in the afternoon" lasts better than "stop eating biscuits".</p>
+<p>"Quit sugar", "stop procrastinating". A Swedish study of more than 1,000 people (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7725288/">Oscarsson et al., 2020</a>) compared resolutions phrased as something to achieve with those phrased as something to avoid: after one year, <strong>59% of the former were kept versus 47% of the latter</strong>. "Eat a piece of fruit in the afternoon" lasts better than "stop eating biscuits".</p>
 <h3>2. They are vague</h3>
 <p>"Exercise more" says neither when, nor how much, nor how you will know it worked. A resolution without a measure never produces a win, and motivation runs dry for lack of proof of progress.</p>
 <h3>3. There are too many</h3>
@@ -1278,7 +1278,7 @@ export const EN = {
 <h3>3. Limit yourself to three</h3>
 <p>One to three resolutions, no more. The rest can wait for next quarter: a postponed resolution is not an abandoned one.</p>
 <h3>4. Write "if... then..." plans</h3>
-<p>It is one of the best-studied techniques in the psychology of change: psychologist Peter Gollwitzer's "implementation intentions". You decide in advance how to respond to a specific situation: "If I get home after 8 pm, then I do 10 minutes of stretching instead of the full workout." A meta-analysis of 94 studies (Gollwitzer and Sheeran, 2006) found a clear effect on goal attainment. Write one for each foreseeable obstacle.</p>
+<p>It is one of the best-studied techniques in the psychology of change: psychologist Peter Gollwitzer's "implementation intentions". You decide in advance how to respond to a specific situation: "If I get home after 8 pm, then I do 10 minutes of stretching instead of the full workout." A meta-analysis of 94 studies (<a href="https://doi.org/10.1016/S0065-2601(06)38002-1">Gollwitzer and Sheeran, 2006</a>) found a clear effect on goal attainment. Write one for each foreseeable obstacle.</p>
 <h3>5. Start small, then build up</h3>
 <p>Two minutes of meditation kept every day beat twenty minutes abandoned on January 10th. Install the trigger first, raise the dose once it is automatic.</p>
 <h3>6. Track it, and review every week</h3>
@@ -1338,7 +1338,7 @@ export const EN = {
 <h2 id="pourquoi">Why it works: 4 mechanisms</h2>
 <ul>
 <li><strong>Parkinson's law kept in check.</strong> Work expands to fill the time available. A 90-minute block imposes a constraint that concentrates the effort.</li>
-<li><strong>The cost of context switching disappears.</strong> Each interruption costs an average of 23 minutes to refocus (Gloria Mark, UC Irvine). Blocks protect stretches of deep work.</li>
+<li><strong>The cost of context switching disappears.</strong> An interrupted task that is resumed the same day is picked up again after 23 minutes on average (<a href="https://news.gallup.com/businessjournal/23146/too-many-interruptions-work.aspx">Gloria Mark, UC Irvine</a>). Blocks protect stretches of deep work.</li>
 <li><strong>Forced realism.</strong> Placing your tasks in a calendar immediately reveals that a day contains only 6 to 7 useful hours. You stop planning 14 hours of work into 8.</li>
 <li><strong>The decision is already made.</strong> At 9:00 the question is no longer "what do I start with?", the calendar has answered. Procrastination loses its favourite playground, which is choice.</li>
 </ul>
@@ -1408,7 +1408,7 @@ export const EN = {
       description: "ClickUp can do almost anything, at the cost of heavy setup. Cosmo brings tasks, habits, calendar and OKRs together, ready to use. An honest comparison.",
       readingMinutes: 5,
       html: `
-<p class="lead">ClickUp wants to replace all your tools: tasks, docs, boards, goals, dashboards, automations. For a team with time to configure it, that is powerful. For one person or a small team it is often too much: dozens of settings before you write your first task. If you are looking for a simpler ClickUp alternative, here is what changes. Comparison checked in November 2026.</p>
+<p class="lead">ClickUp wants to replace all your tools: tasks, docs, boards, goals, dashboards, automations. For a team with time to configure it, that is powerful. For one person or a small team it is often too much: dozens of settings before you write your first task. If you are looking for a simpler ClickUp alternative, here is what changes. Comparison written in November 2026: apps change, so check their current features on their own site before choosing.</p>
 
 <h2 id="resume">The verdict in 30 seconds</h2>
 <ul>
@@ -1446,7 +1446,7 @@ export const EN = {
       description: "Habitica turns your habits into a role-playing game. Cosmo links them to your goals, tasks and calendar. An honest comparison, and who each one suits best.",
       readingMinutes: 5,
       html: `
-<p class="lead">Habitica has a brilliant idea: turn your habits into a role-playing game. Every habit kept earns your character experience and gold, every miss costs health, and you can team up with other players. For many people it works. Others tire of the game, or want to link their habits to concrete goals. Here is what changes with Cosmo. Comparison checked in November 2026.</p>
+<p class="lead">Habitica has a brilliant idea: turn your habits into a role-playing game. Every habit kept earns your character experience and gold, every miss costs health, and you can team up with other players. For many people it works. Others tire of the game, or want to link their habits to concrete goals. Here is what changes with Cosmo. Comparison written in November 2026: apps change, so check their current features on their own site before choosing.</p>
 
 <h2 id="resume">The verdict in 30 seconds</h2>
 <ul>
@@ -1483,7 +1483,7 @@ export const EN = {
       description: "Microsoft To Do is simple, free and linked to Outlook. Cosmo adds habits, time blocking and OKRs. An honest comparison, and when to move from one to the other.",
       readingMinutes: 5,
       html: `
-<p class="lead">Microsoft To Do is a clear, free task list with one good idea: "My Day", a list you fill each morning with what you intend to do today. Linked to Outlook, it suits simple use very well. This page is for those who want to go further: prioritise, plan in time slots, track habits and goals. Comparison checked in November 2026.</p>
+<p class="lead">Microsoft To Do is a clear, free task list with one good idea: "My Day", a list you fill each morning with what you intend to do today. Linked to Outlook, it suits simple use very well. This page is for those who want to go further: prioritise, plan in time slots, track habits and goals. Comparison written in November 2026: apps change, so check their current features on their own site before choosing.</p>
 
 <h2 id="resume">The verdict in 30 seconds</h2>
 <ul>
@@ -1520,7 +1520,7 @@ export const EN = {
       description: "Any.do brings tasks, reminders and calendar together in a polished app. Cosmo adds habits and OKRs tied to the calendar. An honest comparison, profile by profile.",
       readingMinutes: 5,
       html: `
-<p class="lead">Any.do is a polished task app that put the calendar at the centre early on: your tasks and events side by side, with a daily ritual to plan your day. If you are looking for an Any.do alternative, it is probably because you want to go beyond tasks: track habits, or link your days to goals. Comparison checked in November 2026.</p>
+<p class="lead">Any.do is a polished task app that put the calendar at the centre early on: your tasks and events side by side, with a daily ritual to plan your day. If you are looking for an Any.do alternative, it is probably because you want to go beyond tasks: track habits, or link your days to goals. Comparison written in November 2026: apps change, so check their current features on their own site before choosing.</p>
 
 <h2 id="resume">The verdict in 30 seconds</h2>
 <ul>

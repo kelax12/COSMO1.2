@@ -13,7 +13,7 @@
 export const article = {
   slug: "matrice-eisenhower",
   datePublished: "2026-07-18",
-  dateModified: "2026-12-01",
+  dateModified: "2026-07-18",
   // Suite de lecture : choisie par proximité de sujet, pas par date. Le tri
   // par récence envoyait les mêmes 3 liens depuis les 11 articles, ce qui
   // laissait 4 d'entre eux sans aucun lien entrant interne.

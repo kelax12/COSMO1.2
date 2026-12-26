@@ -13,7 +13,7 @@ export const article = {
       description: "Habitica transforme vos habitudes en jeu de rôle. Cosmo les relie à vos objectifs, vos tâches et votre agenda. Comparatif honnête, et pour qui chacun est meilleur.",
       readingMinutes: 5,
       html: `
-<p class="lead">Habitica a une idée brillante : faire de vos habitudes un jeu de rôle. Chaque habitude tenue fait gagner de l'expérience et de l'or à votre personnage, chaque oubli lui fait perdre des points de vie, et l'on peut s'allier à d'autres joueurs. Pour beaucoup de gens, ça marche. D'autres finissent par se lasser du jeu, ou cherchent à relier leurs habitudes à des objectifs concrets. Voici ce qui change avec Cosmo. Comparatif vérifié en novembre 2026.</p>
+<p class="lead">Habitica a une idée brillante : faire de vos habitudes un jeu de rôle. Chaque habitude tenue fait gagner de l'expérience et de l'or à votre personnage, chaque oubli lui fait perdre des points de vie, et l'on peut s'allier à d'autres joueurs. Pour beaucoup de gens, ça marche. D'autres finissent par se lasser du jeu, ou cherchent à relier leurs habitudes à des objectifs concrets. Voici ce qui change avec Cosmo. Comparatif rédigé en novembre 2026 : les applications évoluent, vérifiez leurs fonctions actuelles sur leur site avant de choisir.</p>
 
 <h2 id="resume">Le verdict en 30 secondes</h2>
 <ul>

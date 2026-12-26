@@ -18,7 +18,7 @@ export const article = {
         ["Que faire si j'ai déjà craqué en janvier ?", "Reprendre le lendemain, sans attendre lundi ni le mois suivant. Un écart isolé ne défait pas une habitude ; c'est l'abandon qui la défait."],
       ],
       html: `
-<p class="lead">On lit partout que « 92 % des résolutions échouent ». Le chiffre est invérifiable, et la réalité est plus encourageante : dans une étude de suivi menée par le psychologue John Norcross (2002), <strong>environ 46 % des personnes qui avaient pris une résolution la tenaient encore six mois plus tard</strong>, contre 4 % de celles qui voulaient changer la même chose sans s'être fixé de résolution. Prendre une résolution aide donc. Ce qui fait la différence, c'est la façon de s'y prendre.</p>
+<p class="lead">On lit partout que « 92 % des résolutions échouent ». Le chiffre est invérifiable, et la réalité est plus encourageante : dans une étude de suivi menée par le psychologue <a href="https://pubmed.ncbi.nlm.nih.gov/11920693/">John Norcross (2002)</a>, <strong>environ 46 % des personnes qui avaient pris une résolution la tenaient encore six mois plus tard</strong>, contre 4 % de celles qui voulaient changer la même chose sans s'être fixé de résolution. Prendre une résolution aide donc. Ce qui fait la différence, c'est la façon de s'y prendre.</p>
 
 <h2 id="en-bref">Comment tenir ses bonnes résolutions ?</h2>
 <p class="answer">Formulez une ou trois résolutions au plus, comme un but positif plutôt qu'un interdit, avec un chiffre et une échéance. Écrivez un plan « si… alors… » pour chaque obstacle prévisible, commencez par une version minimale, suivez-les chaque jour et relisez-les chaque semaine. Après un écart, reprenez le lendemain sans attendre lundi.</p>
@@ -26,7 +26,7 @@ export const article = {
 
 <h2 id="raisons">Les 6 raisons pour lesquelles les résolutions échouent</h2>
 <h3>1. Elles sont formulées comme des interdits</h3>
-<p>« Arrêter le sucre », « ne plus procrastiner ». Une étude suédoise menée sur plus de 1 000 personnes (Oscarsson et al., 2020) a comparé les résolutions formulées comme un but à atteindre et celles formulées comme quelque chose à éviter : à un an, <strong>59 % des premières étaient tenues contre 47 % des secondes</strong>. « Manger un fruit au goûter » tient mieux que « arrêter les biscuits ».</p>
+<p>« Arrêter le sucre », « ne plus procrastiner ». Une étude suédoise menée sur plus de 1 000 personnes (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7725288/">Oscarsson et al., 2020</a>) a comparé les résolutions formulées comme un but à atteindre et celles formulées comme quelque chose à éviter : à un an, <strong>59 % des premières étaient tenues contre 47 % des secondes</strong>. « Manger un fruit au goûter » tient mieux que « arrêter les biscuits ».</p>
 <h3>2. Elles sont vagues</h3>
 <p>« Faire plus de sport » n'indique ni quand, ni combien, ni comment savoir que c'est réussi. Une résolution sans mesure ne produit jamais de victoire, et la motivation s'épuise faute de preuve de progrès.</p>
 <h3>3. Elles sont trop nombreuses</h3>
@@ -46,7 +46,7 @@ export const article = {
 <h3>3. Limitez-vous à trois</h3>
 <p>Une à trois résolutions, pas plus. Les autres attendront le trimestre suivant : une résolution reportée n'est pas abandonnée.</p>
 <h3>4. Écrivez des plans « si… alors… »</h3>
-<p>C'est l'une des techniques les mieux étudiées en psychologie du changement : les « intentions de mise en œuvre » du chercheur Peter Gollwitzer. On décide à l'avance d'une réponse à une situation précise : « Si je rentre après 20 h, alors je fais 10 minutes d'étirements au lieu de la séance complète. » Une méta-analyse de 94 études (Gollwitzer et Sheeran, 2006) a montré un effet net sur l'atteinte des objectifs. Écrivez-en un pour chaque obstacle prévisible.</p>
+<p>C'est l'une des techniques les mieux étudiées en psychologie du changement : les « intentions de mise en œuvre » du chercheur Peter Gollwitzer. On décide à l'avance d'une réponse à une situation précise : « Si je rentre après 20 h, alors je fais 10 minutes d'étirements au lieu de la séance complète. » Une méta-analyse de 94 études (<a href="https://doi.org/10.1016/S0065-2601(06)38002-1">Gollwitzer et Sheeran, 2006</a>) a montré un effet net sur l'atteinte des objectifs. Écrivez-en un pour chaque obstacle prévisible.</p>
 <h3>5. Commencez petit, augmentez ensuite</h3>
 <p>Deux minutes de méditation tenues tous les jours valent mieux que vingt minutes abandonnées le 10 janvier. On installe d'abord le déclencheur, on augmente la dose quand il est automatique.</p>
 <h3>6. Suivez, et relisez chaque semaine</h3>
