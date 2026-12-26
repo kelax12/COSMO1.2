@@ -43,3 +43,10 @@ export async function mirrorAvatarToProfile(
   if (!supabase) return;
   await supabase.from('profiles').update({ avatar_url: avatarUrl }).eq('id', userId);
 }
+
+/** Photo du profil, celle que voient les autres. Illisible : `null`, la session garde la sienne. */
+export async function readProfileAvatar(userId: string): Promise<string | null> {
+  if (!supabase) return null;
+  const { data } = await supabase.from('profiles').select('avatar_url').eq('id', userId).maybeSingle();
+  return (data?.avatar_url as string | null | undefined) ?? null;
+}

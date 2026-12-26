@@ -34,6 +34,7 @@ import { consumeOAuthErrorFromUrl, checkOAuthLanding } from './oauth-url-probes'
 import { dlog } from './auth-debug';
 import { createAuthEvents } from './auth-events';
 import { useLastSeen } from './use-last-seen';
+import { useOwnPhoto } from './use-own-photo';
 import { useAttribution, signupAttributionMetadata } from './use-attribution';
 import { useOfflineCache } from './use-offline-cache';
 import { useSessionPreload } from './use-session-preload';
@@ -95,7 +96,8 @@ const mapSupabaseUserToAppUser = (supabaseUser: SupabaseUser): User => ({
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const queryClient = useQueryClient();
-  const [user, setUser] = useState<User | null>(null);
+  const [account, setUser] = useState<User | null>(null);
+  const user = useOwnPhoto(account);
   const [isLoading, setIsLoading] = useState(true);
   // Miroir de `isLoading` lisible depuis un timer : le watchdog doit savoir si
   // la session était ENCORE non résolue au moment où il tire, sans faire de ce
