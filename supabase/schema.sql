@@ -7779,11 +7779,15 @@ BEGIN
     RAISE EXCEPTION 'member_not_found' USING ERRCODE = 'P0002';
   END IF;
 
-  -- Toute cible doit être un membre de l'organisation, et pas la personne qui part.
+  -- Toute cible doit être un membre ACTIF de l'organisation, et pas la personne qui part.
   FOREACH v_target IN ARRAY ARRAY[p_tasks_to, p_reports_to, p_leads_to, p_projects_to, p_krs_to] LOOP
     IF v_target IS NOT NULL AND (
       v_target = p_user
-      OR NOT EXISTS (SELECT 1 FROM public.organization_members WHERE org_id = p_org AND user_id = v_target)
+      OR NOT EXISTS (
+        SELECT 1 FROM public.organization_members
+         WHERE org_id = p_org AND user_id = v_target
+           AND suspended_at IS NULL
+           AND (access_expires_at IS NULL OR access_expires_at > now()))
     ) THEN
       RAISE EXCEPTION 'invalid_target' USING ERRCODE = 'P0001';
     END IF;

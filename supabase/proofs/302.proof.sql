@@ -25,6 +25,7 @@ BEGIN
 -- ═══════════════════════════════════════════════════════════════════
 -- 302 · Départ d'un membre : on ne transmet qu'à un membre actif
 -- ═══════════════════════════════════════════════════════════════════
+-- Appliquée le 2026-12-26 (ledger 20261226162241), relue au catalogue.
 --
 -- `offboard_org_member` acceptait comme repreneur un membre suspendu ou dont
 -- l'accès a expiré : tâches, projets et équipes passaient à quelqu'un qui ne
@@ -34,9 +35,6 @@ BEGIN
 -- inchangés (`CREATE OR REPLACE` les conserve). Idempotente.
 --
 -- Preuve : `supabase/proofs/302.proof.sql`.
---
--- ⚠️ Non appliquée. Le jour de l'application : la déplacer dans
---    `supabase/migration/`, régénérer le contrat, inscrire la ligne au ledger.
 -- ═══════════════════════════════════════════════════════════════════
 
 CREATE OR REPLACE FUNCTION public.offboard_org_member(p_org uuid, p_user uuid, p_tasks_to uuid DEFAULT NULL, p_reports_to uuid DEFAULT NULL, p_leads_to uuid DEFAULT NULL, p_projects_to uuid DEFAULT NULL, p_krs_to uuid DEFAULT NULL, p_mode text DEFAULT 'remove'::text) RETURNS jsonb
