@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Plus, Trash2, ArrowUpDown } from 'lucide-react';
 import ColorSettingsModal from './ColorSettingsModal';
-import KeyResultsInfo from './KeyResultsInfo';
+import KeyResultsLabel from './KeyResultsLabel';
 import OKRSheetMobileBar, { KrAdvancedMobile } from './OKRSheetMobileBar';
 import KrDetails from './OKRKrDesktopFields';
 import {
@@ -357,8 +357,7 @@ export default function OKRModalSheet({ isOpen, onClose, categories, editingObje
 
             <div className="flex items-center justify-between" data-guide-id="perso-okr-form-krs">
               <div className="flex items-center gap-2">
-                <Label className="max-sm:text-label max-sm:text-[rgb(var(--color-text-muted))]">{t('modal.keyResults')}</Label>
-                <KeyResultsInfo />
+                <KeyResultsLabel />
                 {/* Repère mobile (redesign) : combien de KR sont
                     déjà nommés, utile dès qu'on en empile plusieurs — remplace
                     en partie le message d'erreur qui n'apparaît qu'au pied du

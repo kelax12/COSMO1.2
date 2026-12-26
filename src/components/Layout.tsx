@@ -42,7 +42,6 @@ import SyncStatusIndicator from './SyncStatusIndicator';
 import SkipLink, { MAIN_CONTENT_ID } from './SkipLink';
 import PersoGuideFab from './perso-guide/PersoGuideFab';
 import { isDueToday } from '@/lib/deadline';
-import { readJson, safeSetItem } from '@/lib/safe-json';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import { readFirstRunDone } from './onboarding/first-run';
 
@@ -72,7 +71,7 @@ import NavItemLink from './layout/NavItemLink';
 import AccountMenu from './layout/AccountMenu';
 import { AccountOverlays } from './layout/AccountOverlays';
 import { useBracketShortcut } from './layout/use-bracket-shortcut';
-import { useIsDemo } from '@/lib/app-mode.store';
+import { useSidebarLabels } from './layout/use-sidebar-labels';
 import SidebarSlot from './layout/SidebarSlot';
 import { sidebarKind } from './layout/sidebar-kind';
 // Titres d'onglet par route (#15) — « Tâches – Cosmo » plutôt qu'un titre
@@ -135,25 +134,11 @@ const Layout: React.FC = () => {
   const tasksDueTodayCount = allTasks.filter(
     (t) => !t.completed && isDueToday(t.deadline)
   ).length;
-  // Cet initialiseur s'exécute EN PHASE DE RENDU, et `Layout` est le parent de
-  // toutes les pages protégées : ce qui lève ici ne remonte dans aucun
-  // `onError`, ça remonte à l'`AppErrorBoundary`. Mesuré (audit
-  // A-7) : une valeur non-JSON, OU un navigateur qui refuse le stockage
-  // (navigation privée stricte), rendaient « Une erreur inattendue s'est
-  // produite » sur toute l'app authentifiée — et « Rafraîchir la page », seule
-  // sortie proposée, relisait la même clé et rendait le même écran.
-  // Un repli d'agrément ne doit jamais pouvoir fermer le produit (règle B14).
   // la barre reste ÉTROITE : le bouton d'agrandissement
   // est devenu un œil qui affiche ou masque les libellés sous les icônes.
   // Œil fermé = la barre réduite d'avant, au pixel près.
   const isCollapsed = true;
-  // En démo, les titres des pages s'affichent d'emblée. Clé à part : le choix
-  // fait en démo ne déborde pas sur le compte réel, ni l'inverse.
-  const isDemo = useIsDemo();
-  const labelsKey = isDemo ? 'cosmo_demo_sidebar_labels' : 'sidebar-labels';
-  const [showLabels, setShowLabels] = useState(
-    () => readJson<boolean>(labelsKey) ?? isDemo,
-  );
+  const [showLabels, setShowLabels] = useSidebarLabels();
   // « + » de la nav : inviter un ami / rejoindre une entreprise avec un code.
   // Monte dans `globalOverlays`, donc partage par les rendus mobile ET desktop.
   const [inviteOpen, setInviteOpen] = useState(false);
@@ -178,12 +163,6 @@ const Layout: React.FC = () => {
     window.addEventListener('open-bug-report', open);
     return () => window.removeEventListener('open-bug-report', open);
   }, []);
-  useEffect(() => {
-    // Même raison qu'à la lecture : une exception dans un effet remonte elle
-    // aussi à la frontière d'erreur, pas dans un `catch` d'appelant.
-    safeSetItem(labelsKey, JSON.stringify(showLabels));
-  }, [labelsKey, showLabels]);
-
   // Mémorise la page courante : à la prochaine ouverture, l'app rouvre ici
   // (RootRoute lit cette valeur) au lieu de toujours retomber sur le dashboard.
   const location = useLocation();

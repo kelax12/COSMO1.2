@@ -614,6 +614,8 @@ test('MESURE · TaskPopup (échéance de la fiche de tâche)', async ({ demoPage
 });
 
 test('MESURE · CompletedOKRsModal (« OKR terminés »)', async ({ demoPage: page }) => {
+  // La fenêtre n'existe que sous 768 px : sur ordinateur, le titre du groupe déplie la liste.
+  await page.setViewportSize({ width: 390, height: 844 });
   await navTo(page, /okr/i, /\/okr/);
   await ouvrirAuClavier(
     page,

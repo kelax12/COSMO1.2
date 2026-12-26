@@ -93,7 +93,7 @@ const OKRBoard: React.FC<Props> = ({
       {list.map((o) => (
         <li key={o.id}>
           <ObjectiveItem objective={o} selected={o.id === selected?.id} wide={!panel} onSelect={onSelect}
-            action={reserveAction ? <ArchiveButton objective={o} onArchive={actions.onArchive} className="min-h-9" /> : undefined} />
+            action={reserveAction ? <ArchiveButton objective={o} className="min-h-9" /> : undefined} />
         </li>
       ))}
     </OKRList>
