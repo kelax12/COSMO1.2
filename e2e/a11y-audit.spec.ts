@@ -256,6 +256,10 @@ test.describe('a11y audit', () => {
     // Membre de « Nova Studio » en démo — lien visible (sidebar ou sheet Plus).
     await navTo(demoPage, /entreprise/i, /\/entreprise/);
     await demoPage.waitForLoadState('networkidle');
+    // Mesurée avant l'arrivée de sa barre, la page passait au hasard (2026-12-26).
+    if ((demoPage.viewportSize()?.width ?? 1280) >= 768) {
+      await demoPage.getByRole('button', { name: /changer d'entreprise/i }).waitFor({ timeout: 30_000 });
+    }
     const violations = await scan(demoPage, 'entreprise');
     console.log(`[a11y] Entreprise: ${violations.length} violation(s)`);
     assertNoCritical(violations, 'Entreprise');
