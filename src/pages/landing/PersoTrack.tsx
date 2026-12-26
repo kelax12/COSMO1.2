@@ -4,6 +4,8 @@ import { ArrowRight } from 'lucide-react';
 import { useIsMobile } from '@/lib/hooks/use-mobile';
 import { useT } from '@/i18n/useT';
 import HeroIconScatter from './HeroIconScatter';
+import HeroTileRow from './HeroTileRow';
+import { TUILES } from './hero-tuiles';
 import BelowFold from './BelowFold';
 import { usePrerenderHeroTakeover } from './use-prerender-hero-takeover';
 import HeroBackdrop from './HeroBackdrop';
@@ -13,6 +15,8 @@ import { lazyWithRetry } from '@/lib/lazy-with-retry';
 // évalué au chargement pour un rendu qui n'arrive qu'au premier geste. Pourquoi
 // et mesure : en-tête de `PersoBelowFold.tsx`.
 const PersoBelowFold = lazyWithRetry(() => import('./PersoBelowFold'));
+
+const TUILES_RANGEE = TUILES.map(({ cle, Icone, degrade }) => ({ cle, Icone, fond: `${degrade} ring-slate-900/10` }));
 
 interface PersoTrackProps {
   onDemo: () => void;
@@ -143,7 +147,8 @@ const PersoTrack: React.FC<PersoTrackProps> = ({ onDemo, onRegister, onFeatureCl
                   masque est une simple div en `overflow: hidden`. */}
               {/* Place reservee a la tuile centrale de `HeroIconScatter` (OKR),
                   qui vit dans la couche de fond : le titre ne remonte pas. */}
-              <div className="h-24 mb-8 sm:mb-10" aria-hidden="true" />
+              <div className="hidden xl:block h-24 mb-10" aria-hidden="true" />
+              <HeroTileRow tuiles={TUILES_RANGEE} className="mb-9 sm:mb-11 xl:hidden" />
 
               {/* ── Typographie de la refonte centree ──
                   Le titre est la seule chose que le premier ecran doit reussir,
