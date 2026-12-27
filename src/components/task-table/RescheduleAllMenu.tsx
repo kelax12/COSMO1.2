@@ -7,7 +7,6 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { DatePopup } from '@/components/ui/date-picker';
 import { useT } from '@/i18n/useT';
-import { getTimezonePref, todayKeyInTz } from '@/lib/timezone';
 import { getSnoozeOptions } from '@/modules/tasks/snooze';
 
 /**
@@ -41,9 +40,6 @@ export default function RescheduleAllMenu({ onSnoozeAll, className }: {
       {showCalendar && (
         <DatePopup
           title={t('table.rescheduleAll')}
-          // 🔴 `todayKeyInTz` et jamais la date MACHINE : la borne écrit une
-          // échéance, et une échéance suit le fuseau CHOISI.
-          minDate={todayKeyInTz(getTimezonePref())}
           allowClear={false}
           onClose={() => setShowCalendar(false)}
           onSelect={(date) => { if (date) onSnoozeAll(date); }}
