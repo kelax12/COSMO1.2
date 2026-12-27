@@ -14,7 +14,7 @@ export default function OrgGuideHost({ open, onClose, viewer }: Props) {
   const { t } = useT('orgGuide');
   const tx: GuideT = useCallback((key, vars) => t(key as Parameters<typeof t>[0], vars), [t]);
   const navigate = useNavigate();
-  const goSection = useCallback((section: string) => navigate(orgSectionPath(section)), [navigate]);
+  const goSection = useCallback((section: string) => navigate(orgSectionPath(section), { state: { sectionHome: true } }), [navigate]);
   const { start, layer } = useGuideDemo({ t: tx, navigate: goSection, onStart: onClose });
 
   const seeAdmins = () => {

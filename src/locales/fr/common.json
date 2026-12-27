@@ -279,7 +279,8 @@
   "discard": {
     "body": "Les modifications non enregistrées seront perdues.",
     "title": "Abandonner les modifications ?",
-    "keepEditing": "Continuer la saisie"
+    "keepEditing": "Continuer la saisie",
+    "confirm": "Abandonner"
   },
   "loading": "Chargement...",
   "tasksSummary": {

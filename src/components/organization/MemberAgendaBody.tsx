@@ -39,7 +39,8 @@ import TeamTaskModal from './TeamTaskModal';
 import AbsenceButton from './absences/AbsenceButton';
 import { MEMBER_CALENDAR, useMemberBackground } from './member-busy';
 import { useT } from '@/i18n/useT';
-import { getIntlTag } from '@/i18n/format';
+import { formatDate, getIntlTag } from '@/i18n/format';
+import { deadlineLocalDate } from '@/lib/deadline';
 import type { KeyOf } from '@/i18n/catalog';
 
 interface MemberAgendaBodyProps {
@@ -395,7 +396,7 @@ export const MemberAgendaBody = ({ member, onlyTaskId }: MemberAgendaBodyProps) 
                         </span>
                         {task.deadline && (
                           <span className={`inline-flex items-center gap-1 ${overdue ? 'text-[rgb(var(--color-danger-text))] font-semibold' : ''}`}>
-                            <CalendarClock size={11} aria-hidden="true" /> {task.deadline}
+                            <CalendarClock size={11} aria-hidden="true" /> {formatDate(deadlineLocalDate(task.deadline) ?? new Date(task.deadline), { day: 'numeric', month: 'short' })}
                           </span>
                         )}
                       </div>

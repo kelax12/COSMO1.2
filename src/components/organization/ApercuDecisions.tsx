@@ -154,7 +154,7 @@ const ApercuDecisions = ({ orgId, currentUserId, members, onOpenTask }: Props) =
       <LoadFailed when={decisions.isError} message={t('decisions.loadFailed')} onRetry={decisions.retry} className="py-2" />
       {!empty && (
         <>
-          <ul className="max-md:mt-3 max-md:rounded-[var(--r-card)] max-md:bg-[rgb(var(--color-surface))] max-md:p-4 divide-y divide-[rgb(var(--color-border-muted))]" {...(isMobile ? swipe : {})}>
+          <ul data-guide-id="apercu-decisions-list" className="max-md:mt-3 max-md:rounded-[var(--r-card)] max-md:bg-[rgb(var(--color-surface))] max-md:p-4 divide-y divide-[rgb(var(--color-border-muted))]" {...(isMobile ? swipe : {})}>
             {shown.map((d) => (
               <ApercuDecisionRow
                 key={d.key}

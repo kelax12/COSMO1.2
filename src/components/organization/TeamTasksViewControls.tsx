@@ -45,7 +45,7 @@ const TeamTasksViewControls = ({
   return (
     <div className="inline-flex items-center gap-1.5 flex-wrap">
       {part !== 'columns' && (
-      <div className={segGroup} role="group" aria-label={t('toolbar.viewLabel')}>
+      <div data-guide-id="tasks-view" className={segGroup} role="group" aria-label={t('toolbar.viewLabel')}>
         <button type="button" onClick={() => onViewChange('table')} aria-pressed={view === 'table'} className={`${segBase} ${view === 'table' ? segOn : segOff}`}>
           <LayoutList size={15} aria-hidden="true" />
           {t('toolbar.viewList')}

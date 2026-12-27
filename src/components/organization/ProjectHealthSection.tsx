@@ -46,7 +46,7 @@ const ProjectHealthSection = ({ project, editing, onEdit, onClose }: ProjectHeal
   const tone = project.health ? HEALTH_TEXT[project.health] : 'text-[rgb(var(--color-text-muted))]';
 
   return (
-    <section aria-labelledby={`health-${project.id}`} className="rounded-2xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] p-5">
+    <section data-guide-id="project-health" aria-labelledby={`health-${project.id}`} className="rounded-2xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] p-5">
       <h3 id={`health-${project.id}`} className={editing ? 'mb-2 text-base font-semibold text-[rgb(var(--color-text-primary))]' : 'sr-only'}>
         {pf('health.title')}
       </h3>

@@ -5,14 +5,15 @@
     "searchPlaceholder": "Invite, role, project…",
     "noResult": "No action matches. Try another word.",
     "badgeAdmin": "Admin",
-    "badgeManager": "Management",
+    "badgeManager": "Right needed",
     "badgeOwner": "Owner"
   },
   "categories": {
     "work": "Projects and tasks",
     "people": "Teams and members",
     "roles": "Roles and permissions",
-    "steer": "OKRs and tracking"
+    "steer": "OKRs and tracking",
+    "company": "Company"
   },
   "denied": {
     "title": "Permission required",
@@ -20,7 +21,6 @@
     "seeAdmins": "See the admins",
     "rights": {
       "admin": "Administrator",
-      "manager": "Team management",
       "owner": "Owner",
       "task_create": "Create tasks",
       "task_editAny": "Edit all tasks",
@@ -62,7 +62,9 @@
     "noOneToAdd": "Every member is already in this team: nobody left to add.",
     "noProjectTeam": "This project belongs to no team: the whole company already sees it.",
     "noTeamProject": "This team has no project yet: no workload to spread for now.",
-    "startPrereq": "Show me how"
+    "startPrereq": "Show me how",
+    "noDecision": "Nothing awaits your decision right now.",
+    "noOkrHealth": "You need an OKR first."
   },
   "actions": {
     "project": {
@@ -70,8 +72,7 @@
         "label": "Create a project",
         "synonyms": "new project, workstream, folder, initiative",
         "b1": "The project name, visible to the whole audience you choose.",
-        "b2": "The owner team decides who leads and manages the project.",
-        "b3": "The due date feeds the timeline and triggers late alerts."
+        "b3": "The due date places the project on the timeline and triggers late alerts."
       },
       "fromTemplate": {
         "label": "Create a project from a template",
@@ -84,6 +85,23 @@
         "synonyms": "visibility, audience, confidential, access, private",
         "b1": "People added to the project can see it, with their role: lead, member or viewer.",
         "b2": "Add a person or a team; opening the project to a team asks for confirmation."
+      },
+      "views": {
+        "label": "Switch project views",
+        "synonyms": "portfolio, list, timeline, calendar, gantt, view",
+        "b1": "The portfolio compares projects, the list shows their tasks, the timeline places them in time."
+      },
+      "checkin": {
+        "label": "Give a project update",
+        "synonyms": "health, status update, at risk, off track, links, documents",
+        "b1": "Health says where the project stands; its owner updates it, with a note.",
+        "b2": "Links keep the project's documents at hand."
+      },
+      "discuss": {
+        "label": "Discuss a project and follow it",
+        "synonyms": "conversation, message, chat, follow, notifications",
+        "b1": "The conversation tab gathers the project's messages; the number shows unread ones.",
+        "b2": "Following notifies you of the project's important changes."
       }
     },
     "task": {
@@ -105,6 +123,27 @@
         "synonyms": "subtask, dependency, blocker, step, break down",
         "b1": "Add a subtask to split the work into short steps.",
         "b2": "A blocking task must be finished before this one can move forward."
+      },
+      "comment": {
+        "label": "Comment and mention someone",
+        "synonyms": "comment, mention, at sign, reply, discuss",
+        "b1": "Write your comment; “@” suggests members, and the person you mention is notified."
+      },
+      "decide": {
+        "label": "Approve or decline work",
+        "synonyms": "approve, decline, validate, decide, review",
+        "b1": "Whatever awaits your decision is here: approving completes the task, declining sends it back to in progress."
+      },
+      "filter": {
+        "label": "Filter tasks and switch views",
+        "synonyms": "filter, sort, board, kanban, list, person, columns",
+        "b1": "Pick one or more people; team and shortcuts combine below.",
+        "b2": "List or Board: the Board sorts tasks into columns, by status or by person."
+      },
+      "bulk": {
+        "label": "Edit several tasks at once",
+        "synonyms": "selection, bulk actions, batch, postpone, several tasks",
+        "b1": "Hover and tick tasks (on a phone: Filters, then “Select”): a bar lets you postpone, assign, complete or delete them."
       }
     },
     "list": {
@@ -172,6 +211,16 @@
         "synonyms": "permissions, override, individual rights, exception, member",
         "b1": "An override replaces the default right for this one member only.",
         "b2": "\"Reset everything to default\" gives this member the rights of their role back."
+      },
+      "agenda": {
+        "label": "See a member's calendar",
+        "synonyms": "calendar, schedule, planning, availability, member",
+        "b1": "The calendar shows the person's team events; drag a task onto it to schedule it."
+      },
+      "access": {
+        "label": "Suspend or limit access",
+        "synonyms": "suspend, block, access, end date, contractor, intern",
+        "b1": "Suspending cuts access without removing the person; an end date does it automatically."
       }
     },
     "role": {
@@ -186,19 +235,24 @@
         "label": "Edit a role",
         "synonyms": "edit a role, change rights, adjust, update, permissions",
         "b1": "Ticked rights apply to every member who holds this role.",
-        "b2": "An active role overrides individual settings, and several roles add up."
+        "b2": "Anything the role does not allow is denied, even a right the member had by default."
       },
       "assign": {
         "label": "Assign a role",
         "synonyms": "assign, give a role, grant, rights, allocate",
         "b1": "Pick the role you want to give this member.",
-        "b2": "Roles already active stay: several roles add up."
+        "b2": "Each person has a single role: this one replaces the previous one."
       },
       "assignTimed": {
         "label": "Give a role for a limited time",
         "synonyms": "limited time, temporary, expiry, deadline, interim",
         "b1": "The end date says until when the role stays active.",
         "b2": "The summary says until when the role applies; on that date, it is removed automatically."
+      },
+      "default": {
+        "label": "Choose the role of new members",
+        "synonyms": "default role, new members, onboarding, default rights",
+        "b1": "Everyone who joins the company gets this role; current members do not change."
       }
     },
     "me": {
@@ -207,6 +261,16 @@
         "synonyms": "my rights, my permissions, what I can do, access, role",
         "b1": "Active rights list what you can do inside the company.",
         "b2": "Each right shows where it comes from: admin status, your role's default, or a setting made for you."
+      },
+      "absence": {
+        "label": "Declare an absence",
+        "synonyms": "absence, leave, holiday, vacation, unavailable, cover",
+        "b1": "Enter the dates only: a reason is never requested. Colleagues will see you are away when assigning."
+      },
+      "notifications": {
+        "label": "Choose my notifications",
+        "synonyms": "notifications, alerts, email, bell, daily digest",
+        "b1": "Open these preferences to choose, type by type, what you get in the app or by email."
       }
     },
     "org": {
@@ -218,10 +282,36 @@
       },
       "profile": {
         "label": "Edit the company profile",
-        "synonyms": "profile, company, name, logo, timezone",
+        "synonyms": "profile, company, name, logo, image, description, industry",
         "b1": "The company name is shown to every member.",
         "b2": "The logo shows next to the company name.",
         "b3": "The description sums up what the company does, shown on its profile."
+      },
+      "settings": {
+        "label": "Set up the company",
+        "synonyms": "settings, language, time zone, working days, week, defaults",
+        "b1": "Email language and time zone, working week and default values."
+      },
+      "security": {
+        "label": "Secure invitations",
+        "synonyms": "security, domain, invitations, verified, email",
+        "b1": "Declare your domains, then restrict invitations to their addresses."
+      },
+      "audit": {
+        "label": "Read the audit log",
+        "synonyms": "log, audit, history, traceability, who did what",
+        "b1": "Governance actions, kept for one year; filter by action or person, then export."
+      },
+      "billing": {
+        "label": "See the plan and invoices",
+        "synonyms": "plan, invoice, subscription, payment, seats, price",
+        "b1": "Your plan opens from here: seats in use, tiers and invoices."
+      },
+      "switch": {
+        "label": "Switch organization or join one",
+        "synonyms": "switch, organization, join, create a company, several",
+        "b1": "Your organizations are here; one click switches between them.",
+        "b2": "This link creates or joins another one."
       }
     },
     "okr": {
@@ -231,13 +321,18 @@
         "b1": "The objective says where the company wants to go, in one sentence.",
         "b2": "Key results measure concretely whether the objective is reached.",
         "b3": "The audience decides who sees this objective and can contribute."
+      },
+      "health": {
+        "label": "Declare an OKR's health",
+        "synonyms": "health, at risk, off track, on track, check-in",
+        "b1": "Say whether the objective is on track, at risk or off track: the overview shows the same status."
       }
     },
     "kr": {
       "update": {
         "label": "Update a key result",
         "synonyms": "update, progress, check-in, KR, enter a value",
-        "b1": "The new value replaces the old one and moves the progress.",
+        "b1": "Change its value at the end of the row; on a phone, tap the row to open the objective. Progress follows.",
         "b2": "The counter and the bar show where the key result stands against its target."
       }
     },
@@ -254,6 +349,28 @@
         "label": "Export tasks",
         "synonyms": "export, CSV, download, extract, spreadsheet",
         "b1": "The export gathers every company task into a CSV file you can open in a spreadsheet."
+      }
+    },
+    "event": {
+      "create": {
+        "label": "Create a team event",
+        "synonyms": "event, meeting, appointment, calendar, slot, invite",
+        "b1": "Tick the people to invite.",
+        "b2": "Next, pick a time that is free for everyone, then add the title in the details."
+      }
+    },
+    "overview": {
+      "widgets": {
+        "label": "Customize the overview",
+        "synonyms": "widgets, customize, dashboard, home, move, size",
+        "b1": "Add a block here; each block can be moved, resized or removed, then “Done” closes editing."
+      }
+    },
+    "category": {
+      "manage": {
+        "label": "Manage categories",
+        "synonyms": "category, color, sort, tag, tree",
+        "b1": "Categories sort projects, tasks and objectives; they can be nested."
       }
     }
   }

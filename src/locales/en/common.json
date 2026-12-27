@@ -274,7 +274,8 @@
   "discard": {
     "body": "Unsaved changes will be lost.",
     "title": "Discard your changes?",
-    "keepEditing": "Keep editing"
+    "keepEditing": "Keep editing",
+    "confirm": "Discard"
   },
   "loading": "Loading...",
   "tasksSummary": {

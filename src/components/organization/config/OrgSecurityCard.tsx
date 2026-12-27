@@ -41,7 +41,7 @@ const OrgSecurityCard = ({ orgId }: Props) => {
   };
 
   return (
-    <section className={CARD} aria-labelledby="org-security-title">
+    <section className={CARD} aria-labelledby="org-security-title" data-guide-id="settings-security">
       <h2 id="org-security-title" className={`${TITLE} inline-flex items-center gap-1.5`}>
         <ShieldCheck size={15} aria-hidden="true" /> {t('security.title')}
       </h2>

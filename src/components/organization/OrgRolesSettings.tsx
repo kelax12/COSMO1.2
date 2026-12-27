@@ -93,7 +93,7 @@ const OrgRolesSettings = ({ orgId, members, isAdmin }: OrgRolesSettingsProps) =>
 
   return (
     <div className="space-y-3">
-      <div className="rounded-xl border border-[rgb(var(--color-border))] p-3">
+      <div data-guide-id="settings-default-role" className="rounded-xl border border-[rgb(var(--color-border))] p-3">
         <label htmlFor="org-default-role" className="block text-sm font-semibold text-[rgb(var(--color-text-primary))]">
           {ta('customRoles.defaultTitle')}
         </label>

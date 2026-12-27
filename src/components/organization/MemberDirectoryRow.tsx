@@ -142,6 +142,9 @@ const MemberRowFacts = ({ member: m, teams, overdue }: { member: OrgMember; team
   );
 };
 
+/** Ancre du guide sur SA ligne : c'est là qu'on ouvre sa propre fiche. */
+const onlyIf = (isSelf: boolean, anchor: string) => (isSelf ? anchor : undefined);
+
 /**
  * Une ligne de l'annuaire. Clic → fiche profil ; en mode sélection, clic →
  * coche. Le menu « … » reste réservé aux supérieurs hiérarchiques (#4).
@@ -168,7 +171,7 @@ const MemberDirectoryRow = ({
   return (
     <div
       role="button"
-      tabIndex={0}
+      tabIndex={0} data-guide-id={onlyIf(rights.isSelf, 'members-me')}
       onClick={(e) => {
         if ((e.target as HTMLElement).closest('a,button,[role="menu"],input')) return;
         primary();
@@ -337,7 +340,7 @@ const MemberDirectoryRow = ({
                   <ListTodo size={14} aria-hidden="true" />
                   {tOrgAdmin('directory.seeTasks')}
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={opensSurface(() => onOpen('agenda'))}>
+                <DropdownMenuItem onClick={opensSurface(() => onOpen('agenda'))} data-guide-id="member-open-agenda">
                   <CalendarDays size={14} aria-hidden="true" />
                   {tOrgAdmin('directory.seeAgenda')}
                 </DropdownMenuItem>

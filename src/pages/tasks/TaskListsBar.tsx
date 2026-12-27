@@ -465,7 +465,7 @@ const TaskListsBar: React.FC<TaskListsBarProps> = ({
                         <button
                           type="button"
                           onClick={() => setShowCreateList(true)}
-                          aria-label={t('lists.newList')}
+                          data-guide-id="task-lists-new" aria-label={t('lists.newList')}
                           // `w-11` : 44 px de LARGE réels (36 × 44 mesurés en CI le
                           // Pas `TAP_AREA_44` : dernière pastille d'une
                           // rangée défilante, son débord horizontal chevaucherait la

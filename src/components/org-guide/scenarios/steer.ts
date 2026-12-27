@@ -16,7 +16,7 @@ export const STEER_ACTIONS: GuideAction[] = [
   // La valeur d'un KR se saisit en ligne sur la carte (desktop), sans dialogue.
   { id: 'kr.update', category: 'steer', steps: [
     { kind: 'goto', section: 'okr', via: 'nav-okr' },
-    { kind: 'field', target: 'okr-kr-value', emptyKey: 'empty.noOkr', bubbleKey: k('kr.update', 'b1') },
+    { kind: 'field', target: 'okr-kr-name', emptyKey: 'empty.noOkr', bubbleKey: k('kr.update', 'b1') },
     { kind: 'field', target: 'okr-kr-progress', bubbleKey: k('kr.update', 'b2') },
   ] },
   // Les rapports sont lus par période (pas de liste à choisir).
@@ -31,19 +31,13 @@ export const STEER_ACTIONS: GuideAction[] = [
     { kind: 'field', target: 'team-workload-members', emptyKey: 'empty.noTeamProject', bubbleKey: k('team.workload', 'b1') },
     { kind: 'field', target: 'team-workload-legend', bubbleKey: k('team.workload', 'b2') },
   ] },
-  // L'export est un CSV de toutes les tâches, sans format ni filtre à régler.
-  { id: 'tasks.export', category: 'steer', requires: 'admin', steps: [
-    { kind: 'goto', section: 'settings', via: 'nav-settings' },
-    { kind: 'click', target: 'settings-panel-export' },
-    { kind: 'field', target: 'export-hint', bubbleKey: k('tasks.export', 'b1') },
+  { id: 'okr.health', category: 'steer', steps: [
+    { kind: 'goto', section: 'okr', via: 'nav-okr' },
+    { kind: 'field', target: 'okr-health', emptyKey: 'empty.noOkrHealth', bubbleKey: k('okr.health', 'b1') },
   ] },
-  // Le profil n'a pas de fuseau horaire : la bulle 3 vise la description.
-  // Paramètres garde sa rubrique tant qu'on y reste : cliquer Profil, ne pas le supposer.
-  { id: 'org.profile', category: 'steer', requires: 'admin', steps: [
-    { kind: 'goto', section: 'settings', via: 'nav-settings' },
-    { kind: 'click', target: 'settings-panel-profile' },
-    { kind: 'field', target: 'org-profile-name', bubbleKey: k('org.profile', 'b1') },
-    { kind: 'field', target: 'org-profile-logo', bubbleKey: k('org.profile', 'b2') },
-    { kind: 'field', target: 'org-profile-description', bubbleKey: k('org.profile', 'b3') },
+  { id: 'overview.widgets', category: 'steer', steps: [
+    { kind: 'goto', section: 'overview', via: 'nav-overview' },
+    { kind: 'click', target: 'overview-customize', unless: 'overview-widget-add' },
+    { kind: 'field', target: 'overview-widget-add', bubbleKey: k('overview.widgets', 'b1') },
   ] },
 ];

@@ -12,7 +12,7 @@ Règles transversales : [`../CLAUDE.md`](../CLAUDE.md).
 - ✅ Revue de la semaine : page `/entreprise/review` (`components/organization/WeeklyReviewPage`), administrateur seul, ouverte depuis « À décider » (et Statistiques). ❌ Une entrée de navigation. Brouillon en `localStorage`, compte rendu dans `org_weekly_reviews.note` (2 000 caractères) sans nommer les personnes en tension, envoyé à personne.
 - ✅ « Créer » de l'en-tête (`OrgCreateMenu`) rouvre les fenêtres des écrans selon `creatableKinds`. ❌ Un formulaire propre à l'en-tête. Sur l'Aperçu seulement : ailleurs, chaque page a son bouton de création (téléphone : `OrgHeaderAction`, ❌ flottant). ❌ Une barre de recherche dans l'en-tête : `Ctrl K`, ou la loupe au téléphone.
 - ✅ Mobile : la pastille de l'onglet « Entreprise » lit ce même `count` (`OrgTabBadge`, chargé à la demande). ❌ Le nombre de la boîte sur l'avatar de la barre entreprise. ❌ Une santé écrite sans qu'elle soit déclarée (revue : `riskLine`). ❌ Une définition qui s'ouvre toute seule (`RoleTerm`).
-- ✅ Guide : événement `open-org-guide` (menu du compte, feuille « Plus »), écouté par `OrgGuideLauncher`.
+- ✅ Guide : boussole en bas à droite (ordinateur) et feuille « Plus » (téléphone, événement `open-org-guide`), portées par `OrgGuideLauncher`.
 - 🔴 Ne JAMAIS retirer la redirection `?tab=` (`legacyOrgTabRedirect`) : Stripe (`stripe-org-checkout`, `stripe-org-portal`) et les e-mails de `renewal-notice` pointent sur `/entreprise?tab=billing`, URLs hors dépôt.
 - ❌ Un lien entreprise écrit à la main : `buildOrgLink`.
 - ❌ Renommer le segment `members` (liens `?member=` et e-mails). Une seule route `entreprise/:section?/:entityId?` pour ne pas remonter la page.

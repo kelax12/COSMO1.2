@@ -56,6 +56,7 @@ const ProjectHeaderActions = ({
       <button
         type="button"
         aria-pressed={followed}
+        data-guide-id="project-follow"
         onClick={() => toggleFollow.mutate({ target: 'project', id: project.id, follow: !followed })}
         className={actionBtn}
       >

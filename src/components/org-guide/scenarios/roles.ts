@@ -52,11 +52,9 @@ export const ROLES_ACTIONS: GuideAction[] = [
     { kind: 'field', target: 'my-permissions-card', bubbleKey: k('me.permissions', 'b1') },
     { kind: 'field', target: 'my-permissions-source', bubbleKey: k('me.permissions', 'b2') },
   ] },
-  { id: 'org.transferOwnership', category: 'roles', requires: 'owner', steps: [
+  { id: 'role.default', category: 'roles', requires: 'admin', needsCustomRoles: true, steps: [
     { kind: 'goto', section: 'settings', via: 'nav-settings' },
-    { kind: 'click', target: 'settings-panel-danger' },
-    { kind: 'click', target: 'settings-transfer-ownership' },
-    { kind: 'field', target: 'transfer-new-owner', bubbleKey: k('org.transferOwnership', 'b1') },
-    { kind: 'field', target: 'transfer-warning', bubbleKey: k('org.transferOwnership', 'b2') },
+    { kind: 'click', target: 'settings-panel-permissions' },
+    { kind: 'field', target: 'settings-default-role', bubbleKey: k('role.default', 'b1') },
   ] },
 ];

@@ -39,7 +39,7 @@ describe('ConfirmDiscardDialog', () => {
     expect(onCancel).toHaveBeenCalledTimes(1);
     expect(onConfirm).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Abandonner' }));
+    fireEvent.click(screen.getByRole('button', { name: 'discard.confirm' }));
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 

@@ -59,7 +59,7 @@ const MemberAccessDialog = ({ orgId, member, onClose }: MemberAccessDialogProps)
           </AlertDialogDescription>
         </AlertDialogHeader>
 
-        <fieldset className="space-y-2">
+        <fieldset data-guide-id="member-access-state" className="space-y-2">
           <legend className="text-xs font-semibold text-[rgb(var(--color-text-secondary))] mb-1">
             {ta('lifecycle.accessState')}
           </legend>

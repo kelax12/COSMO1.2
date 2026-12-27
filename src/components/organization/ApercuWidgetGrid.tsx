@@ -232,7 +232,7 @@ const ApercuWidgetGrid = <Id extends string>({ layout: saved, onChange: save, re
                   exit={{ opacity: 0, y: -10, scale: 0.85 }}
                   whileHover={{ y: -2 }}
                   whileTap={{ scale: 0.94 }}
-                  onClick={() => setPicking(true)}
+                  onClick={() => setPicking(true)} data-guide-id="overview-widget-add"
                   className={`${toolbarButton} border border-[rgb(var(--color-border))] text-[rgb(var(--color-text-primary))] hover:bg-[rgb(var(--color-hover))]`}
                 >
                   <motion.span animate={{ rotate: [0, 90, 0] }} transition={{ duration: 0.6, delay: 0.3 }} className="inline-flex">
@@ -266,7 +266,7 @@ const ApercuWidgetGrid = <Id extends string>({ layout: saved, onChange: save, re
                 whileHover={{ y: -2 }}
                 whileTap={{ scale: 0.94 }}
                 onClick={startEditing}
-                data-testid="apercu-edit"
+                data-testid="apercu-edit" data-guide-id="overview-customize"
                 // Bouton discret, dashboard perso ET Aperçu entreprise (maquette 3,
                 // ; même fonctionnalité, même bouton).
                 className={`${toolbarButton} px-3 font-medium border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] text-[rgb(var(--color-text-secondary))] hover:text-[rgb(var(--color-text-primary))] hover:bg-[rgb(var(--color-hover))]`}

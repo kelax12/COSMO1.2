@@ -220,6 +220,7 @@ const MemberSheet = ({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setTab(id)}
+                  data-guide-id={id === 'agenda' ? 'member-tab-agenda' : undefined}
                   className={`inline-flex items-center gap-1.5 px-3 max-md:px-2.5 py-2 text-sm font-medium border-b-2 -mb-px whitespace-nowrap transition-colors ${
                     active
                       ? 'border-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-text-primary))]'

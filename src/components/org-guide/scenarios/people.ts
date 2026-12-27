@@ -53,4 +53,34 @@ export const PEOPLE_ACTIONS: GuideAction[] = [
     { kind: 'field', target: 'offboard-reassign', bubbleKey: k('member.offboard', 'b1') },
     { kind: 'field', target: 'offboard-mode', bubbleKey: k('member.offboard', 'b2') },
   ] },
+  { id: 'event.create', category: 'people', steps: [
+    { kind: 'goto', section: 'overview', via: 'nav-overview' },
+    { kind: 'click', target: 'overview-create' },
+    { kind: 'click', target: 'overview-create-event' },
+    { kind: 'field', target: 'event-people', bubbleKey: k('event.create', 'b1') },
+    { kind: 'field', target: 'event-steps', bubbleKey: k('event.create', 'b2') },
+  ] },
+  // Sa propre fiche, onglet Agenda : ouvert à tous, sans droit particulier.
+  { id: 'me.absence', category: 'people', steps: [
+    { kind: 'goto', section: 'teams', via: 'nav-teams' },
+    { kind: 'goto', section: 'members', via: 'teams-view-people' },
+    { kind: 'click', target: 'members-me' },
+    { kind: 'click', target: 'member-tab-agenda' },
+    { kind: 'click', target: 'absence-open' },
+    { kind: 'field', target: 'absence-dates', bubbleKey: k('me.absence', 'b1') },
+  ] },
+  { id: 'member.agenda', category: 'people', requires: 'admin', steps: [
+    { kind: 'goto', section: 'teams', via: 'nav-teams' },
+    { kind: 'goto', section: 'members', via: 'teams-view-people' },
+    { kind: 'pick-first', target: 'members-directory', emptyKey: 'empty.noMember' },
+    { kind: 'click', target: 'member-open-agenda' },
+    { kind: 'field', target: 'member-tab-agenda', bubbleKey: k('member.agenda', 'b1') },
+  ] },
+  { id: 'member.access', category: 'people', requires: 'admin', steps: [
+    { kind: 'goto', section: 'teams', via: 'nav-teams' },
+    { kind: 'goto', section: 'members', via: 'teams-view-people' },
+    { kind: 'pick-first', target: 'members-directory', emptyKey: 'empty.noMember' },
+    { kind: 'click', target: 'member-lifecycle-access' },
+    { kind: 'field', target: 'member-access-state', bubbleKey: k('member.access', 'b1') },
+  ] },
 ];

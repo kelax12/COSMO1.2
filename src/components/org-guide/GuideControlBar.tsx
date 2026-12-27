@@ -31,9 +31,9 @@ export function GuideControlBar({ t, actionLabel, current, total, paused, onPaus
       aria-label={actionLabel}
       onPointerDown={stop}
       onMouseDown={stop}
-      className="pointer-events-auto fixed bottom-6 left-1/2 z-[10030] flex -translate-x-1/2 items-center gap-2 rounded-full border border-border bg-popover px-3 py-1.5 text-popover-foreground shadow-lg"
+      className="pointer-events-auto fixed bottom-6 left-1/2 z-[10030] flex w-max max-w-[calc(100vw-1.5rem)] -translate-x-1/2 items-center gap-2 rounded-full border border-border bg-popover px-3 py-1.5 text-popover-foreground shadow-lg"
     >
-      <span className="px-2 text-xs text-muted-foreground">
+      <span className="min-w-0 truncate px-2 text-xs text-muted-foreground">
         {t('control.progress', { action: actionLabel, current, total })}
       </span>
       <Button type="button" size="icon" variant="ghost" aria-label={t(paused ? 'control.resume' : 'control.pause')} onClick={paused ? onResume : onPause}>

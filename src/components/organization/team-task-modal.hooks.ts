@@ -1,4 +1,5 @@
 /** État, droits et enregistrement de la fiche de tâche d'équipe (`TeamTaskModal`). */
+import { isGuideDemoActive } from '@/lib/guide-demo-active';
 import { useEffect, useState } from 'react';
 import { useMarkTaskNotificationsRead, type OrgMember } from '@/modules/organizations';
 import { useAuth } from '@/modules/auth/AuthContext';
@@ -218,7 +219,8 @@ function useTeamTaskSubmit(o: {
 function useMarkTaskReadOnOpen(orgId: string, task: TeamTask | undefined) {
   const markTaskNotificationsRead = useMarkTaskNotificationsRead(orgId);
   useEffect(() => {
-    if (task) markTaskNotificationsRead.mutate(task.id);
+    // Le guide ouvre une vraie fiche pour la montrer : personne ne l'a lue.
+    if (task && !isGuideDemoActive()) markTaskNotificationsRead.mutate(task.id);
     /* eslint-disable-next-line react-hooks/exhaustive-deps --
     `markTaskNotificationsRead` est une mutation React Query recreee a
        chaque rendu : la mettre en dependance relancerait l ecriture en boucle.
@@ -229,6 +231,12 @@ function useMarkTaskReadOnOpen(orgId: string, task: TeamTask | undefined) {
 /** Enregistrer : un nom, un changement (ou une création), le droit, et rien en vol. */
 function canSaveTeamTask(o: { pending: boolean; name: string; hasChanges: boolean; creating: boolean; editReason?: string }) {
   return !(o.pending || !o.name.trim() || (!o.hasChanges && !o.creating) || !!o.editReason);
+}
+
+/** Fermer perdrait-il une saisie ? Un formulaire de création encore vide se ferme sans question. */
+function losesInput(creating: boolean, hasChanges: boolean, texts: (string | undefined)[], draft: TeamTaskDraft) {
+  if (!creating) return hasChanges;
+  return [...texts, draft.comment].some((v) => !!v?.trim()) || draft.subtasks.length > 0;
 }
 
 const EMPTY_DRAFT: TeamTaskDraft = { subtasks: [], blockedBy: [], blocks: [], comment: '' };
@@ -305,6 +313,7 @@ export function useTeamTaskEditor({
     form, set, me, orgId, liveTask, creating, existingTask, editReason, deleteReason, readOnly,
     canCreateProject: can['project.create'], assignableMembers,
     hasChanges, canSave, pending, error, disclosure, setOpen, completion,
+    unsavedInput: !readOnly && losesInput(creating, hasChanges, [name, form.description], draft),
     listIds, setListIds, draft, patchDraft: (patch: Partial<TeamTaskDraft>) => setDraft((d) => ({ ...d, ...patch })),
     handleSave, rename, pickProject, submit,
   };

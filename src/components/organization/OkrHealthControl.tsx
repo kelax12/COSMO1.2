@@ -31,7 +31,7 @@ const OkrHealthControl = ({ okr, canEdit }: { okr: TeamOKR; canEdit: boolean }) 
   }
 
   return (
-    <div className="mt-2 text-xs">
+    <div data-guide-id="okr-health" className="mt-2 text-xs">
       <button
         type="button"
         aria-expanded={open}

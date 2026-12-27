@@ -10,7 +10,9 @@ import {
 } from '@/modules/team-projects';
 import type { OrgMember } from '@/modules/organizations';
 import MemberAvatar from './MemberAvatar';
+import MentionList from './MentionList';
 import { mentionedUserIds } from './mention-ids';
+import { useMention } from './use-mention';
 import { showUndoToast } from '@/lib/undo-toast';
 import { useT } from '@/i18n/useT';
 
@@ -33,7 +35,7 @@ const TaskCommentsSection = ({ taskId, members, currentUserId, toComments = fals
   const addMutation = useAddTeamTaskComment(taskId);
   const deleteMutation = useDeleteTeamTaskComment(taskId);
   const [body, setBody] = useState('');
-  const [mentionQuery, setMentionQuery] = useState<string | null>(null);
+  const mention = useMention({ value: body, onChange: setBody, members, currentUserId });
   // C-42 — la suppression partait sur un seul clic, sans confirmation ni
   // annulation, et le commentaire disparaissait pour toute l'equipe. C'etait la
   // seule suppression du mode entreprise sans aucun filet.
@@ -43,7 +45,6 @@ const TaskCommentsSection = ({ taskId, members, currentUserId, toComments = fals
   // rend le commentaire sous SON identifiant ET a SA place dans le fil : sans
   // l'horodatage, il reviendrait apres des reponses qu'il precedait.
   const restoreMutation = useRestoreComment(taskId);
-  const inputRef = useRef<HTMLTextAreaElement>(null);
 
   const memberById = useMemo(() => new Map(members.map((m) => [m.userId, m])), [members]);
   const me = currentUserId ? memberById.get(currentUserId) : undefined;
@@ -59,34 +60,12 @@ const TaskCommentsSection = ({ taskId, members, currentUserId, toComments = fals
     arrivalRef.current?.scrollIntoView({ block: 'center' });
   }, [arrivalId]);
 
-  // Détection de la mention en cours : « @ » suivi de texte sans espace,
-  // en fin de saisie uniquement (UX simple, pas de curseur milieu de texte).
-  const onBodyChange = (value: string) => {
-    setBody(value);
-    const match = /(?:^|\s)@([^\s@]*)$/.exec(value);
-    setMentionQuery(match ? match[1].toLowerCase() : null);
-  };
-
-  const mentionCandidates = useMemo(() => {
-    if (mentionQuery === null) return [];
-    return members
-      .filter((m) => m.userId !== currentUserId)
-      .filter((m) => m.displayName.toLowerCase().includes(mentionQuery))
-      .slice(0, 5);
-  }, [members, mentionQuery, currentUserId]);
-
-  const pickMention = (m: OrgMember) => {
-    setBody((prev) => prev.replace(/@[^\s@]*$/, `@${m.displayName} `));
-    setMentionQuery(null);
-    inputRef.current?.focus();
-  };
-
   const submit = () => {
     const text = body.trim();
     if (!text || addMutation.isPending) return;
     // Mentions recalculées du texte final : robuste aux éditions manuelles.
     const mentions = mentionedUserIds(text, members);
-    addMutation.mutate({ body: text, mentions }, { onSuccess: () => { setBody(''); setMentionQuery(null); } });
+    addMutation.mutate({ body: text, mentions }, { onSuccess: () => { setBody(''); mention.reset(); } });
   };
 
   return (
@@ -167,38 +146,16 @@ const TaskCommentsSection = ({ taskId, members, currentUserId, toComments = fals
       )}
 
       <div className="relative shrink-0">
-        {mentionCandidates.length > 0 && (
-          <ul
-            className="absolute bottom-full mb-1 left-0 right-0 rounded-xl border shadow-lg overflow-hidden z-10"
-            style={{ borderColor: 'rgb(var(--color-border))', backgroundColor: 'rgb(var(--color-surface))' }}
-            role="listbox"
-            aria-label={t('comments.mentionAria')}
-          >
-            {mentionCandidates.map((m) => (
-              <li key={m.userId}>
-                <button
-                  type="button"
-                  role="option"
-                  aria-selected="false"
-                  onClick={() => pickMention(m)}
-                  className="w-full flex items-center gap-2 px-3 py-2 text-left hover:bg-[rgb(var(--color-hover))] transition-colors"
-                >
-                  <MemberAvatar avatar={m.avatar} name={m.displayName} size={20} />
-                  <span className="text-sm" style={{ color: 'rgb(var(--color-text-primary))' }}>{m.displayName}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
+        <MentionList candidates={mention.candidates} onPick={mention.pick} />
         <div className="flex items-start gap-2.5">
           {me && <span className="mt-1.5 shrink-0"><MemberAvatar avatar={me.avatar} name={me.displayName} size={28} /></span>}
           <div className="flex min-w-0 flex-1 flex-col items-end gap-2">
           <textarea
-            ref={inputRef}
+            ref={mention.inputRef}
             value={body}
-            onChange={(e) => onBodyChange(e.target.value)}
+            onChange={(e) => mention.change(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey && mentionCandidates.length === 0) {
+              if (e.key === 'Enter' && !e.shiftKey && mention.candidates.length === 0) {
                 e.preventDefault();
                 submit();
               }

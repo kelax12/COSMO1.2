@@ -24,6 +24,15 @@ export interface GuideDemoAction {
   steps: GuideStep<string>[];
 }
 
+/**
+ * Première cible VISIBLE portant l'ancre. Téléphone et ordinateur rendent parfois
+ * deux versions du même menu, l'une cachée en CSS : viser celle-là cliquait dans
+ * le vide et posait la bulle dans un coin de l'écran.
+ */
+const findGuideTarget = (id: string): HTMLElement | null =>
+  [...document.querySelectorAll<HTMLElement>(`[data-guide-id="${CSS.escape(id)}"]`)]
+    .find((el) => el.getClientRects().length > 0) ?? null;
+
 const center = (el: HTMLElement): CursorPoint => {
   const r = el.getBoundingClientRect();
   return { x: r.left + Math.min(r.width / 2, 40), y: r.top + Math.min(r.height / 2, 18) };
@@ -83,7 +92,7 @@ export function useGuideDemo({ t, navigate, onStart }: Options): { start: (actio
     setGuideDemoActive(true);
     const run = createGuideRun(action.steps, {
       reducedMotion: reduce,
-      find: (id) => document.querySelector<HTMLElement>(`[data-guide-id="${CSS.escape(id)}"]`),
+      find: findGuideTarget,
       navigate,
       moveCursor: async (el) => {
         // On ne défile QUE si la cible sort de l'écran, et au plus court

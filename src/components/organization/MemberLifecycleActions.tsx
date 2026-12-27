@@ -50,7 +50,7 @@ export const useMemberLifecycle = ({
     if (!isAdmin || member.userId === currentUserId || member.userId === ownerId) return null;
     return (
       <>
-        <DropdownMenuItem onClick={() => setAccessFor(member)}>
+        <DropdownMenuItem onClick={() => setAccessFor(member)} data-guide-id="member-lifecycle-access">
           <ShieldOff size={14} aria-hidden="true" />
           {member.suspendedAt ? ta('lifecycle.menuReactivate') : ta('lifecycle.menuAccess')}
         </DropdownMenuItem>

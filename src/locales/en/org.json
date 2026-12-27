@@ -254,7 +254,7 @@
     "timelineMarker": "{{name}}, due {{date}}",
     "timelineUnscheduled_one": "{{count}} unscheduled",
     "timelineUnscheduled_other": "{{count}} unscheduled",
-    "timelineUnscheduledAria": "{{count}} task(s) without a deadline, click to set a date",
+    "timelineUnscheduledAria": "Tasks without a deadline: {{count}}, click to set a date",
     "timelineUnscheduledTitle": "Unscheduled",
     "timelineDeadlineLabel": "Due {{date}}",
     "timelineUnassignedTask": "Unassigned",
