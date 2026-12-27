@@ -8,7 +8,6 @@ import { DatePopup } from '@/components/ui/date-picker';
 import { useT } from '@/i18n/useT';
 import MemberAvatar from './MemberAvatar';
 import { MEMBER_SEARCH_THRESHOLD, filterMembersByQuery } from './member-search.helpers';
-import { localDay } from './my-work.helpers';
 
 const FIELD = 'w-full min-h-11 rounded-lg border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] text-sm text-[rgb(var(--color-text-primary))] focus:outline-none focus:ring-2 focus:ring-[rgb(var(--color-accent))]';
 
@@ -50,12 +49,10 @@ export const PersonChoices = ({ people, label, onPick }: {
   );
 };
 
-/** Reporter : à partir de demain, jamais vers hier. */
-export const DateChoices = ({ value, onPick, onClose }: { value?: string; onPick: (day: string) => void; onClose: () => void }) => {
-  const tomorrow = new Date();
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  return <DatePopup value={value} onClose={onClose} onSelect={(day) => { if (day) onPick(day); }} allowClear={false} minDate={localDay(tomorrow)} />;
-};
+/** Reporter : toute date est permise, passée comprise. */
+export const DateChoices = ({ value, onPick, onClose }: { value?: string; onPick: (day: string) => void; onClose: () => void }) => (
+  <DatePopup value={value} onClose={onClose} onSelect={(day) => { if (day) onPick(day); }} allowClear={false} />
+);
 
 export const ReplyBox = ({ taskId, authorId, name, onSent }: {
   taskId: string; authorId: string | null; name: string; onSent: () => void;
