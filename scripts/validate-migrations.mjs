@@ -16,8 +16,7 @@
 //      de la mig. 227 : idempotence (6), search_path des DEFINER (7), WITH
 //      CHECK en ERREUR (8), RLS activee DANS LE FICHIER qui cree la table (9), trigger jamais DEFINER (10),
 //      journal fiscal et preuves inalterables (11), pas d'admin_allowlisted()
-//      en policy (12), auto-reference ON DELETE NO ACTION (13),
-//      sanitize_display_name() (14), prevent_user_id_change (15), REVOKE
+//      en policy (12), auto-reference ON DELETE NO ACTION (13), sanitize_display_name() (14), prevent_user_id_change (15), REVOKE
 //      nomme a PUBLIC et anon (16), aucun privilege par defaut rendu a anon
 //      (17, mig. 242). Detail en bas de fichier.
 //
@@ -43,16 +42,12 @@ const TRIGGER_RULE_FLOOR = 109;
 // relever pour faire passer une migration : la corriger.
 const CHECKLIST_FLOOR = 227;
 
-// Regle 14 (M-2) : une valeur LIBRE de `raw_user_meta_data` ecrite sans nettoyage.
-// Deux lectures ne sont pas un texte libre : `TG_OP = 'UPDATE'` n'ecrit rien, et
-// `avatar_url` JUGE sur l'hote des photos Google (mig. 304) est une adresse bornee.
-function recopieMetadata(texte) {
-  let t = texte.replace(/\bTG_OP\s*=\s*'\w+'/gi, '');
-  if (/raw_user_meta_data\s*->>\s*'avatar_url'\s*~\s*'\^https:\/\/lh3\\\.googleusercontent\\\.com\/'/i.test(t)) {
-    t = t.replace(/raw_user_meta_data\s*->>\s*'avatar_url'/gi, '');
-  }
+// Regle 14 (M-2) : texte libre de `raw_user_meta_data` ecrit sans nettoyage. N'en est pas : `TG_OP = 'UPDATE'`, ni `avatar_url` filtre sur l'hote Google (mig. 304).
+const PHOTO_GOOGLE = /raw_user_meta_data\s*->>\s*'avatar_url'\s*~\s*'\^https:\/\/lh3\\\.googleusercontent\\\.com\/'/i;
+const recopieMetadata = (texte) => {
+  const t = texte.replace(/\bTG_OP\s*=\s*'\w+'/gi, '').replace(PHOTO_GOOGLE.test(texte) ? /raw_user_meta_data\s*->>\s*'avatar_url'/gi : '', '');
   return /raw_user_meta_data/i.test(t) && /\b(INSERT|UPDATE)\b/i.test(t) && !/sanitize_display_name\s*\(/i.test(t);
-}
+};
 
 let errors = 0;
 let warnings = 0;

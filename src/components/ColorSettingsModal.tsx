@@ -158,7 +158,7 @@ const ColorSettingsModalContent: React.FC<Omit<ColorSettingsModalProps, 'isOpen'
         onColorChange={(color) => handleUpdateLocal(category.id, { color })}
         onAddChild={() => handleAddCategory(category.id)}
         onMove={() => setCategoryToMove(category.id)}
-        onDelete={() => handleDeleteLocal(category.id)}
+        onDelete={() => setCategoryToDelete(category.id)}
         onStartReorder={() => setReorderingId(category.id)}
         reorder={reorderingId === category.id
           ? { canUp: index > 0, canDown: index < siblings.length - 1, onUp: () => move(-1), onDown: () => move(1) }
@@ -193,10 +193,6 @@ const ColorSettingsModalContent: React.FC<Omit<ColorSettingsModalProps, 'isOpen'
 
   const handleUpdateLocal = (id: string, updates: Partial<{ name: string; color: string }>) => {
     setLocalCategories(prev => prev.map(cat => cat.id === id ? { ...cat, ...updates } : cat));
-  };
-
-  const handleDeleteLocal = (id: string) => {
-    setCategoryToDelete(id);
   };
 
   const confirmDeleteLocal = (reassignTo: string, childrenMode: 'promote' | 'deleteBranch') => {

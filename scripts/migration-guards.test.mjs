@@ -415,45 +415,25 @@ CREATE POLICY "pr_delete" ON public.payment_records FOR DELETE USING (user_id = 
     );
   });
 
-  it('TÉMOIN : ÉCHOUE sur raw_user_meta_data recopié sans sanitize_display_name()', () => {
-    rougit(
-      `${CONFORME}
-CREATE OR REPLACE FUNCTION public.copy_name()
-RETURNS void LANGUAGE plpgsql SECURITY INVOKER SET search_path = ''
-AS $$ BEGIN
-  INSERT INTO public.notes (user_id, titre)
-  SELECT u.id, u.raw_user_meta_data->>'name' FROM auth.users u;
-END; $$;`,
-      /copy_name\(\) recopie raw_user_meta_data sans sanitize_display_name\(\)/,
-    );
-  });
-
-  it('accepte raw_user_meta_data passé par sanitize_display_name()', () => {
-    write(
-      '227_notes.sql',
-      `${CONFORME}
-CREATE OR REPLACE FUNCTION public.copy_name()
-RETURNS void LANGUAGE plpgsql SECURITY INVOKER SET search_path = ''
-AS $$ BEGIN
-  INSERT INTO public.notes (user_id, titre)
-  SELECT u.id, public.sanitize_display_name(u.raw_user_meta_data->>'name') FROM auth.users u;
-END; $$;`,
-    );
-    expect(run(VALIDATE).code).toBe(0);
-  });
-
-  const RATTRAPAGE = (colonne, filtre) => `${CONFORME}
-UPDATE public.profiles p SET avatar_url = u.raw_user_meta_data ->> '${colonne}'
-  FROM auth.users u WHERE u.id = p.id${filtre};`;
+  // M-2 : une valeur libre de la metadata passe par sanitize_display_name() ; la photo Google, par son hôte (mig. 304).
+  const COPIE = (valeur) => `${CONFORME}
+CREATE OR REPLACE FUNCTION public.copy_name() RETURNS void LANGUAGE plpgsql SECURITY INVOKER SET search_path = ''
+AS $$ BEGIN INSERT INTO public.notes (user_id, titre) SELECT u.id, ${valeur} FROM auth.users u; END; $$;`;
+  const PHOTO = (cle, filtre) => `${CONFORME}
+UPDATE public.profiles p SET avatar_url = u.raw_user_meta_data ->> '${cle}' FROM auth.users u WHERE u.id = p.id${filtre};`;
   const GOOGLE = String.raw` AND u.raw_user_meta_data ->> 'avatar_url' ~ '^https://lh3\.googleusercontent\.com/'`;
 
-  it('accepte la photo Google filtrée par son hôte (mig. 304)', () => {
-    write('227_notes.sql', RATTRAPAGE('avatar_url', GOOGLE));
-    expect(run(VALIDATE).code).toBe(0);
+  it('TÉMOIN : ÉCHOUE sur raw_user_meta_data recopié sans sanitize_display_name()', () => {
+    rougit(COPIE("u.raw_user_meta_data->>'name'"), /copy_name\(\) recopie raw_user_meta_data sans sanitize_display_name\(\)/);
   });
 
-  it.each([['avatar_url', ''], ['name', GOOGLE]])('TÉMOIN : ÉCHOUE sur %s recopié hors de ce filtre', (colonne, filtre) => {
-    rougit(RATTRAPAGE(colonne, filtre), /raw_user_meta_data recopie hors fonction sans sanitize_display_name\(\)/);
+  it.each([['avatar_url', ''], ['name', GOOGLE]])('TÉMOIN : ÉCHOUE sur %s recopié hors du filtre Google', (cle, filtre) => {
+    rougit(PHOTO(cle, filtre), /raw_user_meta_data recopie hors fonction sans sanitize_display_name\(\)/);
+  });
+
+  it.each([COPIE("public.sanitize_display_name(u.raw_user_meta_data->>'name')"), PHOTO('avatar_url', GOOGLE)])('accepte la valeur nettoyée ou filtrée', (sql) => {
+    write('227_notes.sql', sql);
+    expect(run(VALIDATE).code).toBe(0);
   });
 
   it("ne juge PAS les migrations antérieures au cliquet (226)", () => {

@@ -17,7 +17,7 @@
       "complexity": [45]
     },
     "src/components/ColorSettingsModal.tsx": {
-      "max-lines-per-function": [302]
+      "max-lines-per-function": [300]
     },
     "src/components/CommandPalette.tsx": {
       "max-lines-per-function": [218]
