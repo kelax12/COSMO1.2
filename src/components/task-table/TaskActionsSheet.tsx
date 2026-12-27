@@ -248,7 +248,6 @@ const TaskActionsSheet: React.FC<TaskActionsSheetProps> = ({
         <DatePopup
           title={t('table.pickADate')}
           value={task.deadline}
-          minDate={todayKey}
           allowClear={false}
           onClose={() => setPickingDate(false)}
           onSelect={(day) => { if (day) onSnooze(task.id, day); }}

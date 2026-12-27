@@ -67,12 +67,12 @@ async function browserDayKey(page: Page, offsetDays = 0): Promise<string> {
 }
 
 /**
- * La borne du report en masse : hier refusé, aujourd'hui ouvert.
+ * Le report en masse accepte hier comme aujourd'hui (décision d'Axel).
  *
  * Extraite pour être rejouée sous des fuseaux navigateur volontairement
  * éloignés — cf. le témoin en bas de fichier.
  */
-async function assertBulkSnoozeFloor(page: Page): Promise<void> {
+async function assertBulkSnoozeOpen(page: Page): Promise<void> {
   await navTo(page, /to ?do|tâches|tasks/i, /\/tasks/);
   // L'URL change avant que la page Tâches (lazy) soit peinte : le tableau de
   // bord, encore à l'écran, porte lui aussi un « Tout replanifier », et le clic
@@ -92,24 +92,22 @@ async function assertBulkSnoozeFloor(page: Page): Promise<void> {
   const menu = page.getByRole('menu').filter({ visible: true }).first();
   await expectCosmoCalendar(page, menu);
 
-  // 🔴 `minDate` : sans elle, on reporte une tâche EN RETARD vers hier. Le
-  // jour d'hier doit donc être présent dans la grille et refusé.
+  // Une échéance passée est permise : hier doit rester choisissable.
   // On vise la case par sa DATE (`data-day`), jamais par son numéro : « 4 »
   // matche aussi le 14 et le 24. Et l'état désactivé de react-day-picker est
   // porté par `data-disabled`, pas par `aria-disabled`.
   const yesterdayCell = page.locator(`td[data-day="${await browserDayKey(page, -1)}"]`);
   if (await yesterdayCell.first().isVisible().catch(() => false)) {
-    await expect(yesterdayCell.first()).toHaveAttribute('data-disabled', 'true');
+    await expect(yesterdayCell.first()).not.toHaveAttribute('data-disabled', 'true');
   }
   // ⚠️ Le `if` ci-dessus n'est pas une échappatoire : le 1er du mois, hier
   // n'est pas dans la grille affichée. Le TÉMOIN est ici — aujourd'hui y est
-  // toujours, et doit rester ACTIVÉ, sinon la borne aurait tout emporté et
-  // l'assertion précédente serait vraie pour la mauvaise raison.
+  // toujours, et doit rester activé.
   const todayCell = page.locator(`td[data-day="${await browserDayKey(page)}"]`);
   await expect(todayCell.first()).toBeVisible();
   await expect(todayCell.first()).not.toHaveAttribute('data-disabled', 'true');
-  // Et le raccourci « Aujourd'hui » reste proposé : la borne ne doit pas
-  // vider la rangée de raccourcis.
+  // Et le raccourci « Aujourd'hui » reste proposé : la rangée
+  // de raccourcis n'est pas vidée.
   await expect(page.getByRole('button', { name: /^aujourd'hui$/i }).first()).toBeVisible();
 }
 
@@ -197,7 +195,7 @@ test.describe('C-27 — le calendrier COSMO, surface par surface (démo)', () =>
   test('surface 3 — le report en masse des tâches en retard borne à aujourd’hui', async ({
     demoPage: page,
   }) => {
-    await assertBulkSnoozeFloor(page);
+    await assertBulkSnoozeOpen(page);
   });
 
   test('surface 4 — la deadline de la barre de sélection', async ({ demoPage: page }) => {
@@ -318,12 +316,12 @@ test.describe('C-27 — le calendrier COSMO, surface par surface (démo)', () =>
  * verts après.
  */
 for (const timezoneId of ['Pacific/Kiritimati', 'Etc/GMT+12']) {
-  test.describe(`C-72 — la borne du report en masse, navigateur en ${timezoneId}`, () => {
+  test.describe(`C-72 — le report en masse sans borne, navigateur en ${timezoneId}`, () => {
     test.describe.configure({ timeout: 120_000 });
     test.use({ timezoneId });
 
-    test('hier reste refusé, aujourd’hui reste ouvert', async ({ demoPage: page }) => {
-      await assertBulkSnoozeFloor(page);
+    test('hier et aujourd’hui restent ouverts', async ({ demoPage: page }) => {
+      await assertBulkSnoozeOpen(page);
     });
   });
 }

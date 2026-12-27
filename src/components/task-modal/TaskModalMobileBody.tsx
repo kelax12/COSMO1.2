@@ -280,13 +280,13 @@ const TaskModalMobileBody: React.FC<MobileBodyProps> = ({
                       <Calendar
                         mode="single"
                         selected={formData.deadline ? new Date(formData.deadline + 'T12:00:00') : undefined}
+                        defaultMonth={formData.deadline ? new Date(formData.deadline + 'T12:00:00') : undefined}
                         onSelect={(date) => {
                           if (!date) return;
                           handleInputChange('deadline', format(date, 'yyyy-MM-dd'));
                           setShowDeadlinePicker(false);
                         }}
                         locale={getDateLocale()}
-                        disabled={{ before: new Date() }}
                         className="w-full [--cell-size:2.25rem]"
                       />
                     </div>
