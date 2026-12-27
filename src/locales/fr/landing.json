@@ -12,13 +12,9 @@
     "openMenu": "Ouvrir le menu",
     "closeMenu": "Fermer le menu",
     "modules": {
-      "tasks": "Tâches",
       "tasksDetail": "Priorités, listes et échéances",
-      "habits": "Habitudes",
       "habitsDetail": "Suivi quotidien et séries",
-      "agenda": "Agenda",
       "agendaDetail": "Vos tâches dans la semaine",
-      "okr": "OKR",
       "okrDetail": "Objectifs et résultats clés",
       "stats": "Statistiques",
       "statsDetail": "Où passe votre temps"

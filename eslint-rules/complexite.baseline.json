@@ -315,7 +315,7 @@
     },
     "src/pages/LandingPage.tsx": {
       "complexity": [29],
-      "max-lines-per-function": [392]
+      "max-lines-per-function": [380]
     },
     "src/pages/OKRPage.tsx": {
       "complexity": [22],

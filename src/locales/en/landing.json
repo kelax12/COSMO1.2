@@ -12,13 +12,9 @@
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "modules": {
-      "tasks": "Tasks",
       "tasksDetail": "Priorities, lists and due dates",
-      "habits": "Habits",
       "habitsDetail": "Daily tracking and streaks",
-      "agenda": "Calendar",
       "agendaDetail": "Your tasks in your week",
-      "okr": "OKRs",
       "okrDetail": "Objectives and key results",
       "stats": "Statistics",
       "statsDetail": "Where your time goes"

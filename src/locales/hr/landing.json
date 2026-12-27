@@ -12,13 +12,9 @@
     "openMenu": "Otvori izbornik",
     "closeMenu": "Zatvori izbornik",
     "modules": {
-      "tasks": "Zadaci",
       "tasksDetail": "Prioriteti, popisi i rokovi",
-      "habits": "Navike",
       "habitsDetail": "Dnevno praćenje i nizovi",
-      "agenda": "Kalendar",
       "agendaDetail": "Vaši zadaci u tjednu",
-      "okr": "OKR",
       "okrDetail": "Ciljevi i ključni rezultati",
       "stats": "Statistika",
       "statsDetail": "Kamo odlazi vaše vrijeme"

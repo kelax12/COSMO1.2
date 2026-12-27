@@ -13,10 +13,10 @@ import { TUILES } from './hero-tuiles';
 import { moduleHref, type ModuleId } from './module-anchor';
 
 const TEXTES: Record<ModuleId, { nom: KeyOf<'landing'>; detail: KeyOf<'landing'> }> = {
-  tasks: { nom: 'nav.modules.tasks', detail: 'nav.modules.tasksDetail' },
-  habits: { nom: 'nav.modules.habits', detail: 'nav.modules.habitsDetail' },
-  agenda: { nom: 'nav.modules.agenda', detail: 'nav.modules.agendaDetail' },
-  okr: { nom: 'nav.modules.okr', detail: 'nav.modules.okrDetail' },
+  tasks: { nom: 'hero.modules.tasks', detail: 'nav.modules.tasksDetail' },
+  habits: { nom: 'hero.modules.habits', detail: 'nav.modules.habitsDetail' },
+  agenda: { nom: 'hero.modules.agenda', detail: 'nav.modules.agendaDetail' },
+  okr: { nom: 'hero.modules.okr', detail: 'nav.modules.okrDetail' },
   stats: { nom: 'nav.modules.stats', detail: 'nav.modules.statsDetail' },
 };
 
