@@ -47,7 +47,8 @@ const ProjectHeaderActions = ({
   const hasMenu = canArchive || editable || (creatable && HAS_CREATE_ACTIONS);
 
   return (
-    <div className="flex items-center gap-2 flex-wrap">
+    // Téléphone : rangée à part, sinon les boutons recouvrent le nom du projet.
+    <div className="flex items-center gap-2 flex-wrap max-md:basis-full">
       {onCheckin && (
         <button type="button" onClick={onCheckin} className="inline-flex items-center gap-1.5 h-11 md:h-9 px-3 rounded-lg text-sm font-semibold bg-[rgb(var(--color-accent-solid))] hover:bg-[rgb(var(--color-accent-solid-hover))] text-[rgb(var(--color-accent-solid-foreground))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))] focus-visible:ring-offset-2">
           <ClipboardCheck size={14} aria-hidden="true" /> {pf('attention.checkinAction')}

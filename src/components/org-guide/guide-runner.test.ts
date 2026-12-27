@@ -53,6 +53,19 @@ describe('createGuideRun', () => {
     expect(await done).toEqual({ status: 'missing', target: 'nope' });
   });
 
+  it('écran lent à charger après un goto : attend au-delà de 3 s', async () => {
+    const found: Record<string, HTMLElement | null> = { 'nav-teams': tag('nav') };
+    const deps = makeDeps(found);
+    const done = createGuideRun([
+      { kind: 'goto', section: 'teams', via: 'nav-teams' },
+      { kind: 'click', target: 'teams-new' },
+    ], deps).start();
+    await vi.advanceTimersByTimeAsync(6000);
+    found['teams-new'] = tag('new');
+    await vi.runAllTimersAsync();
+    expect(await done).toEqual({ status: 'completed' });
+  });
+
   it('goto sans lien à montrer (mobile) : ouvre l\'écran et continue', async () => {
     const deps = makeDeps({ 'teams-new': tag('new') });
     const run = createGuideRun([

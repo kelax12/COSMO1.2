@@ -23,8 +23,16 @@ const POLL_MS = 100;
 const TARGET_TIMEOUT_MS = 3000;
 /** Une étape `optional` ou `goto` attend moins : son absence est un cas prévu. */
 const OPTIONAL_TIMEOUT_MS = 1000;
+/** L'écran qu'on vient d'ouvrir charge son code : sur un appareil lent, 3 s ne suffisent pas. */
+const AFTER_GOTO_TIMEOUT_MS = 8000;
 const FIELD_DWELL_MS = 4200;
 const STEP_GAP_MS = 1100;
+
+/** Attente de la cible d'une étape, selon ce qui la précède. */
+const timeoutFor = (step: GuideStep<string>, previous?: GuideStep<string>): number => {
+  if (step.kind === 'goto' || (step.kind === 'click' && step.optional === true)) return OPTIONAL_TIMEOUT_MS;
+  return previous?.kind === 'goto' ? AFTER_GOTO_TIMEOUT_MS : TARGET_TIMEOUT_MS;
+};
 
 class Quit extends Error {}
 
@@ -95,8 +103,7 @@ export const createGuideRun = (steps: GuideStep<string>[], deps: GuideRunDeps) =
         if (step.kind === 'handoff') { deps.showBubble(step.bubbleKey, null); continue; }
         if (step.kind === 'click' && step.unless && deps.find(step.unless)) continue;
         const id = step.kind === 'goto' ? step.via : step.target;
-        const brief = step.kind === 'goto' || (step.kind === 'click' && step.optional === true);
-        const target = await waitFor(id, brief ? OPTIONAL_TIMEOUT_MS : TARGET_TIMEOUT_MS);
+        const target = await waitFor(id, timeoutFor(step, steps[i - 1]));
         if (!target) {
           const end = onMissing(step, id);
           if (end) return end;
