@@ -119,8 +119,9 @@ $mig$;
   IF v IS NULL THEN res := res || 'ok 04 photo retiree'::text;
   ELSE ko := ko+1; res := res || format('ECHEC 04 %s', v); END IF;
 
-  -- 05 · une adresse hors Google n'entre pas
-  UPDATE auth.users SET raw_user_meta_data = '{"avatar_url":"https://evil.invalid/x.png"}'::jsonb WHERE id = A;
+  -- 05 · une adresse hors Google n'entre pas. Appel direct : par `auth.users`,
+  -- la contrainte `profiles_avatar_url_valid` refuse avant d'arriver ici.
+  PERFORM public.sync_google_photo(A, '{}'::jsonb, '{"avatar_url":"https://evil.invalid/x.png"}'::jsonb);
   SELECT avatar_url INTO v FROM public.profiles WHERE id = A;
   IF v = 'https://lh3.googleusercontent.com/a/a2' THEN res := res || 'ok 05 autre hote refuse'::text;
   ELSE ko := ko+1; res := res || format('ECHEC 05 %s', v); END IF;
@@ -130,9 +131,10 @@ $mig$;
   IF v = 'https://lh3.googleusercontent.com/a/d1' THEN res := res || 'ok 06 rattrapage'::text;
   ELSE ko := ko+1; res := res || format('ECHEC 06 %s', v); END IF;
 
-  -- 07 · fonction fermée aux comptes de l'app
+  -- 07 · fonction fermée aux comptes de l'app, ouverte au service de connexion
   IF to_regprocedure('public.sync_google_photo(uuid,jsonb,jsonb)') IS NOT NULL
      AND NOT has_function_privilege('authenticated', 'public.sync_google_photo(uuid,jsonb,jsonb)', 'EXECUTE')
+     AND has_function_privilege('supabase_auth_admin', 'public.sync_google_photo(uuid,jsonb,jsonb)', 'EXECUTE')
      AND NOT has_function_privilege('anon', 'public.sync_google_photo(uuid,jsonb,jsonb)', 'EXECUTE') THEN
     res := res || 'ok 07 droits'::text;
   ELSE ko := ko+1; res := res || 'ECHEC 07'::text; END IF;
