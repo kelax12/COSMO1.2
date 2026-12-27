@@ -70,7 +70,8 @@
       "li10": "**Profile reports**: kept until they are handled, then for **1 year**, and deleted with the account of their author or of the profile reported",
       "li11": "**Workspace absences**: erased 30 days after their end date, or as soon as you leave the organisation",
       "li12": "**Team content** (comments, messages, check-ins, links, activity reports): it stays with the organisation after you leave, until it is deleted or the organisation is. If you delete your account, your name is removed from it",
-      "li13": "**Organisation admin log**: 1 year"
+      "li13": "**Organisation admin log**: 1 year",
+      "li14": "**Friend request sent to an address with no account**: 90 days"
     },
     "s7": {
       "title": "7. Data sharing",

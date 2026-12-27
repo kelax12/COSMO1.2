@@ -2,7 +2,7 @@
 -- 308 · Photo d'une demande d'ami ou d'un lien de partage : mêmes adresses que le profil
 -- ═══════════════════════════════════════════════════════════════════
 --
--- Écrite, pas encore en production (`supabase/migration-differee/`).
+-- Appliquée en production le 2026-12-27, relue au catalogue.
 -- Preuve : `supabase/proofs/308.proof.sql`.
 --
 -- Les deux fonctions rendent la photo du profil, sinon celle du compte. La seconde

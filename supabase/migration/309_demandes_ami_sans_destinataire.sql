@@ -2,7 +2,7 @@
 -- 309 · Demandes d'ami sans destinataire : effacées après 90 jours
 -- ═══════════════════════════════════════════════════════════════════
 --
--- Écrite, pas encore en production (`supabase/migration-differee/`).
+-- Appliquée en production le 2026-12-27, relue au catalogue.
 -- Preuve : `supabase/proofs/309.proof.sql`. Décision d'Axel du 2026-12-27.
 --
 -- Une demande envoyée à une adresse sans compte garde cette adresse sans

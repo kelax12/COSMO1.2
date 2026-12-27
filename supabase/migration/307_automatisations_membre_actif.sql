@@ -2,7 +2,7 @@
 -- 307 · Automatisations et alertes de projet : même règle d'accès qu'ailleurs
 -- ═══════════════════════════════════════════════════════════════════
 --
--- Écrite, pas encore en production (`supabase/migration-differee/`).
+-- Appliquée en production le 2026-12-27, relue au catalogue.
 -- Preuve : `supabase/proofs/307.proof.sql`.
 --
 -- Les trois fonctions lisent l'appartenance avec la règle commune de l'application :

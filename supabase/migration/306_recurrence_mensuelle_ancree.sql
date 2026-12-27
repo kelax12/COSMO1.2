@@ -2,7 +2,7 @@
 -- 306 · Tâche mensuelle : le jour d'origine survit aux mois courts
 -- ═══════════════════════════════════════════════════════════════════
 --
--- Écrite, pas encore en production (`supabase/migration-differee/`).
+-- Appliquée en production le 2026-12-27, relue au catalogue.
 -- Preuve : `supabase/proofs/306.proof.sql`.
 --
 -- Le 31 janvier donnait le 28 février, puis le 28 mars, le 28 avril… La tâche garde

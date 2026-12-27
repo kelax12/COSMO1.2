@@ -74,7 +74,7 @@ const SECTIONS: LegalSection<KeyOf<'legalPrivacy'>>[] = [
         items: [
           'privacy.s6.li1', 'privacy.s6.li2', 'privacy.s6.li3',
           'privacy.s6.li4', 'privacy.s6.li5', 'privacy.s6.li6',
-          'privacy.s6.li7', 'privacy.s6.li8', 'privacy.s6.li9', 'privacy.s6.li10', 'privacy.s6.li11', 'privacy.s6.li12', 'privacy.s6.li13',
+          'privacy.s6.li7', 'privacy.s6.li8', 'privacy.s6.li9', 'privacy.s6.li10', 'privacy.s6.li11', 'privacy.s6.li12', 'privacy.s6.li13', 'privacy.s6.li14',
         ],
       },
       { kind: 'note', key: 'privacy.s6.note' },

@@ -70,7 +70,7 @@ T1 à T10 et T12 vivent sur les tables applicatives de COSMO (nombre : [`FAITS.m
 - **Données** : relations entre comptes, invitations, éléments partagés, jetons de lien.
 - **Tables** : `friends`, `friend_requests`, `shared_tasks`, `shared_lists`, `share_links`.
 - **Point d'attention** : partager expose le contenu partagé au destinataire ; c'est l'objet de la fonctionnalité et la personne l'initie.
-- **Conservation** : jusqu'à retrait du partage ou suppression du compte. Demande d'ami sans destinataire (adresse sans compte) : 90 jours, effective à l'application de la mig. `309` (`purge_unclaimed_friend_requests`, pg_cron).
+- **Conservation** : jusqu'à retrait du partage ou suppression du compte. Demande d'ami sans destinataire (adresse sans compte) : 90 jours (`purge_unclaimed_friend_requests`, pg_cron, mig. `309`).
 
 ## T4 · Mode entreprise
 

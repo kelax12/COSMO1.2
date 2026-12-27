@@ -2,7 +2,7 @@
 -- 305 · Exceptions d'un événement récurrent : par jour ou par occurrence
 -- ═══════════════════════════════════════════════════════════════════
 --
--- Écrite, pas encore en production (`supabase/migration-differee/`).
+-- Appliquée en production le 2026-12-27, relue au catalogue.
 -- Preuve : `supabase/proofs/305.proof.sql`.
 --
 -- La nuit du changement d'heure, deux occurrences voisines d'un événement nocturne

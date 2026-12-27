@@ -233,3 +233,12 @@ Mig. `285`, `fr`, `en` et `hr`, `legalPrivacy.json` seul : § 2 (`li6`, « liens
 | `src/locales/en/{legal,legalTerms,legalPrivacy}.json` | `e1e8cf6e3147baea` |
 
 `fr`, `en` et `hr`, `legalPrivacy.json` seul, pour décrire des traitements déjà en place : § 2 (`li6`, messages de projet, points d'étape et rapports d'activité ; `li8`, adresse d'une invitation acceptée ; `li11`, partage de la semaine), § 6 (`li12`, contenus d'équipe et rapports d'activité après un départ ; `li13`, journal d'administration, 1 an) et § 8 (contenu de l'export). Aucun traitement ni durée nouveaux. CGU et mentions légales inchangées : le préavis de l'article 11 des CGU ne s'applique pas. Texte et qualification confirmés par Axel le 2026-12-27.
+
+### 2026-12-27 · politique de confidentialité : durée d'une demande d'ami sans compte · FOND (durée ajoutée) · aucun préavis CGU
+
+| Document | Empreinte |
+|---|---|
+| `src/locales/fr/{legal,legalTerms,legalPrivacy}.json` | `a39bd449008458bc` |
+| `src/locales/en/{legal,legalTerms,legalPrivacy}.json` | `06a54917043e4d0a` |
+
+`fr`, `en` et `hr`, `legalPrivacy.json` seul, § 6 (`li14`) : une demande d'ami envoyée à une adresse sans compte est effacée après 90 jours (mig. `309`, en production avant cette publication). La durée réduit la conservation, elle n'ajoute aucun traitement. CGU et mentions légales inchangées : le préavis de l'article 11 des CGU ne s'applique pas. Durée et ajout au texte décidés par Axel le 2026-12-27.
