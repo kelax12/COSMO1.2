@@ -256,7 +256,7 @@ CREATE FUNCTION public._weekly_stats(p_user uuid, p_now timestamp with time zone
        AND e.recurrence IN ('daily', 'weekly', 'custom')
        AND NOT (e.recurrence = 'custom' AND cardinality(e.recurrence_days) = 0)
        AND (e.recurrence <> 'custom' OR extract(dow FROM o.s)::int = ANY (e.recurrence_days))
-       AND NOT (to_char(o.s AT TIME ZONE 'UTC', 'YYYY-MM-DD') = ANY (e.exceptions))
+       AND NOT (e.exceptions && ARRAY[to_char(o.s AT TIME ZONE 'UTC', 'YYYY-MM-DD'), to_char(o.s AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')])
   )
   SELECT jsonb_build_object(
     'tasks_done', (SELECT COUNT(*) FROM public.tasks t, w
@@ -342,7 +342,7 @@ CREATE FUNCTION public._work_time_days(p_user uuid, p_today date) RETURNS jsonb
        AND e.recurrence IN ('daily', 'weekly', 'custom')
        AND NOT (e.recurrence = 'custom' AND cardinality(e.recurrence_days) = 0)
        AND (e.recurrence <> 'custom' OR extract(dow FROM o.s)::int = ANY (e.recurrence_days))
-       AND NOT (to_char(o.s AT TIME ZONE 'UTC', 'YYYY-MM-DD') = ANY (e.exceptions))
+       AND NOT (e.exceptions && ARRAY[to_char(o.s AT TIME ZONE 'UTC', 'YYYY-MM-DD'), to_char(o.s AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')])
   ),
   per_day AS (
     SELECT d, round(sum(m))::int AS m FROM parts GROUP BY d HAVING round(sum(m)) > 0
@@ -1497,7 +1497,7 @@ BEGIN
          OR (e.recurrence = 'weekly' AND extract(dow FROM (e.start_time AT TIME ZONE p_tz)) = extract(dow FROM p_day))
          OR (e.recurrence = 'custom' AND extract(dow FROM p_day)::int = ANY (COALESCE(e.recurrence_days, ARRAY[]::int[])))
        )
-       AND NOT (to_char(occ.s AT TIME ZONE 'UTC', 'YYYY-MM-DD') = ANY (COALESCE(e.exceptions, ARRAY[]::text[])))
+       AND NOT (COALESCE(e.exceptions, ARRAY[]::text[]) && ARRAY[to_char(occ.s AT TIME ZONE 'UTC', 'YYYY-MM-DD'), to_char(occ.s AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')])
   )
   SELECT jsonb_build_object(
     'version', 1,
@@ -2150,7 +2150,8 @@ BEGIN
 
   -- Avatar du propriétaire (source publique = profiles ; fallback metadata).
   SELECT avatar_url INTO v_owner_avatar FROM public.profiles WHERE id = v_link.owner_id;
-  IF v_owner_avatar IS NULL THEN
+  IF v_owner_avatar IS NULL
+     AND public.is_allowed_avatar_url(v_owner_user.raw_user_meta_data->>'avatar_url') THEN
     v_owner_avatar := v_owner_user.raw_user_meta_data->>'avatar_url';
   END IF;
 
@@ -3987,7 +3988,7 @@ CREATE FUNCTION public.event_occurrences(p_start timestamp with time zone, p_end
           OR (p_recurrence = 'weekly' AND extract(dow FROM d.jour) = extract(dow FROM p_start AT TIME ZONE p_tz))
           OR (p_recurrence = 'custom' AND extract(dow FROM d.jour)::int = ANY (COALESCE(p_days, '{}'))))
      AND occ.s + l.duree > p_from AND occ.s < p_to
-     AND (to_char(occ.s AT TIME ZONE 'UTC', 'YYYY-MM-DD') = ANY (COALESCE(p_exceptions, '{}'))) IS NOT TRUE;
+     AND (COALESCE(p_exceptions, '{}'::text[]) && ARRAY[to_char(occ.s AT TIME ZONE 'UTC', 'YYYY-MM-DD'), to_char(occ.s AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')]) IS NOT TRUE;
 $$;
 
 
@@ -5046,7 +5047,9 @@ BEGIN
   SELECT
     fr.id,
     u.id,
-    COALESCE(p.avatar_url, u.raw_user_meta_data->>'avatar_url', u.raw_user_meta_data->>'picture'),
+    COALESCE(p.avatar_url,
+      CASE WHEN public.is_allowed_avatar_url(u.raw_user_meta_data->>'avatar_url') THEN u.raw_user_meta_data->>'avatar_url' END,
+      CASE WHEN public.is_allowed_avatar_url(u.raw_user_meta_data->>'picture') THEN u.raw_user_meta_data->>'picture' END),
     COALESCE(p.display_name, u.raw_user_meta_data->>'name', u.raw_user_meta_data->>'full_name', split_part(u.email, '@', 1))
   FROM public.friend_requests fr
   JOIN auth.users u ON u.id = fr.sender_id
@@ -5435,9 +5438,11 @@ CREATE TABLE public.tasks (
     health text,
     due_date date,
     visibility text,
+    recurrence_day smallint,
     CONSTRAINT tasks_health_check CHECK (((health IS NULL) OR (health = ANY (ARRAY['on_track'::text, 'at_risk'::text, 'off_track'::text])))),
     CONSTRAINT tasks_priority_check CHECK (((priority >= 0) AND (priority <= 5))),
     CONSTRAINT tasks_recurrence_check CHECK ((recurrence = ANY (ARRAY['none'::text, 'daily'::text, 'weekly'::text, 'monthly'::text]))),
+    CONSTRAINT tasks_recurrence_day_check CHECK (((recurrence_day IS NULL) OR ((recurrence_day >= 1) AND (recurrence_day <= 31)))),
     CONSTRAINT tasks_status_check CHECK ((status = ANY (ARRAY['todo'::text, 'in_progress'::text, 'blocked'::text, 'done'::text]))),
     CONSTRAINT tasks_visibility_check CHECK (((visibility IS NULL) OR (visibility = ANY (ARRAY['private'::text, 'friends'::text, 'public'::text]))))
 );
@@ -5511,6 +5516,13 @@ COMMENT ON COLUMN public.tasks.health IS 'État déclaré (mig. 214) : on_track,
 --
 
 COMMENT ON COLUMN public.tasks.due_date IS 'Échéance FACULTATIVE, un jour (mig. 251). NULL = aucune échéance. Seule colonne d''échéance depuis la mig. 253.';
+
+
+--
+-- Name: COLUMN tasks.recurrence_day; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.tasks.recurrence_day IS 'Jour du mois visé par une tâche mensuelle (31, même quand l''occurrence tombe le 28 février). NULL : le jour de due_date.';
 
 
 --
@@ -7505,7 +7517,8 @@ BEGIN
    WHERE r.uid IS NOT NULL
      AND r.uid IS DISTINCT FROM v_actor
      AND EXISTS (SELECT 1 FROM public.organization_members m
-                  WHERE m.org_id = NEW.org_id AND m.user_id = r.uid AND m.suspended_at IS NULL);
+                  WHERE m.org_id = NEW.org_id AND m.user_id = r.uid AND m.suspended_at IS NULL
+            AND (m.access_expires_at IS NULL OR m.access_expires_at > now()));
   RETURN NEW;
 END;
 $$;
@@ -7665,6 +7678,7 @@ BEGIN
          SELECT 1 FROM public.organization_members m
           WHERE m.org_id = a.org_id AND m.user_id = a.created_by
             AND m.suspended_at IS NULL
+            AND (m.access_expires_at IS NULL OR m.access_expires_at > now())
             AND (m.role = 'admin' OR a.project_id IS NOT NULL)
        )
      ORDER BY a.position, a.created_at
@@ -7677,6 +7691,7 @@ BEGIN
       CONTINUE WHEN NOT EXISTS (
         SELECT 1 FROM public.organization_members m
          WHERE m.org_id = NEW.org_id AND m.user_id = v_to AND m.suspended_at IS NULL
+            AND (m.access_expires_at IS NULL OR m.access_expires_at > now())
       );
       INSERT INTO public.org_notifications (org_id, user_id, actor_id, kind, task_id, meta)
       VALUES (NEW.org_id, v_to, auth.uid(), 'automation', NEW.id, jsonb_build_object('rule', r.name));
@@ -8981,6 +8996,26 @@ $$;
 
 
 --
+-- Name: purge_unclaimed_friend_requests(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.purge_unclaimed_friend_requests() RETURNS integer
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+DECLARE
+  v_count integer;
+BEGIN
+  DELETE FROM public.friend_requests
+   WHERE receiver_id IS NULL
+     AND COALESCE(sent_at, created_at) < now() - interval '90 days';
+  GET DIAGNOSTICS v_count = ROW_COUNT;
+  RETURN v_count;
+END;
+$$;
+
+
+--
 -- Name: purge_user_from_team_assignments(uuid); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -9520,6 +9555,23 @@ COMMENT ON FUNCTION public.reset_stripe_identifiers(p_apply boolean) IS 'Bascule
 
 
 --
+-- Name: reset_task_recurrence_day(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.reset_task_recurrence_day() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO ''
+    AS $$
+BEGIN
+  IF NEW.due_date IS DISTINCT FROM OLD.due_date OR NEW.recurrence IS DISTINCT FROM OLD.recurrence THEN
+    NEW.recurrence_day := NULL;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+
+--
 -- Name: resolve_profile_by_email(text); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -9858,6 +9910,7 @@ BEGIN
          SELECT 1 FROM public.organization_members m
           WHERE m.org_id = a.org_id AND m.user_id = a.created_by
             AND m.suspended_at IS NULL
+            AND (m.access_expires_at IS NULL OR m.access_expires_at > now())
             AND (m.role = 'admin' OR a.project_id IS NOT NULL)
        )
      ORDER BY a.position, a.created_at
@@ -11540,6 +11593,10 @@ CREATE FUNCTION public.toggle_task_complete_v2(p_task_id uuid, p_next_deadline t
 DECLARE
   v_row   public.tasks;
   v_child public.tasks;
+  v_next   date;
+  v_last   int;   -- dernier jour du mois de la prochaine occurrence
+  v_from   int;
+  v_wanted int;   -- jour du mois visé, gardé quand le mois est trop court
 BEGIN
   IF auth.uid() IS NULL THEN
     RAISE EXCEPTION 'Not authenticated';
@@ -11566,10 +11623,21 @@ BEGIN
      AND p_next_deadline IS NOT NULL
      AND v_row.user_id = auth.uid()  -- 215 : l'occurrence suivante reste au propriétaire
   THEN
+    v_next := public.echeance_jour(p_next_deadline);  -- 251 : le jour, plus l'instant
+    -- 306 : miroir de `anchorMonthly` (src/modules/tasks/recurrence.ts).
+    IF v_row.recurrence = 'monthly' AND v_row.due_date IS NOT NULL THEN
+      v_from := extract(day FROM v_row.due_date);
+      v_last := extract(day FROM date_trunc('month', v_next::timestamp) + interval '1 month - 1 day');
+      IF extract(day FROM v_next) = LEAST(v_from, v_last) THEN
+        v_wanted := GREATEST(COALESCE(v_row.recurrence_day, v_from), v_from);
+        v_next := date_trunc('month', v_next::timestamp)::date + LEAST(v_wanted, v_last) - 1;
+      END IF;
+    END IF;
+
     INSERT INTO public.tasks (
       user_id, name, description, priority, category, due_date,
       estimated_time, bookmarked, completed, subtasks, kr_id, recurrence,
-      recurrence_parent_id
+      recurrence_parent_id, recurrence_day
     )
     VALUES (
       v_row.user_id,
@@ -11577,7 +11645,7 @@ BEGIN
       v_row.description,
       v_row.priority,
       v_row.category,
-      public.echeance_jour(p_next_deadline),  -- 251 : le jour, plus l'instant
+      v_next,
       v_row.estimated_time,
       v_row.bookmarked,
       false,
@@ -11587,7 +11655,8 @@ BEGIN
       ), '[]'::jsonb),
       v_row.kr_id,
       v_row.recurrence,
-      v_row.id
+      v_row.id,
+      v_wanted
     )
     ON CONFLICT (recurrence_parent_id) WHERE recurrence_parent_id IS NOT NULL
     DO NOTHING
@@ -17618,6 +17687,13 @@ CREATE TRIGGER trg_shared_task_client_columns BEFORE INSERT OR UPDATE ON public.
 --
 
 CREATE TRIGGER trg_sync_team_task_status BEFORE UPDATE ON public.team_tasks FOR EACH ROW EXECUTE FUNCTION public.sync_team_task_status();
+
+
+--
+-- Name: tasks trg_tasks_recurrence_day; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_tasks_recurrence_day BEFORE UPDATE OF due_date, recurrence ON public.tasks FOR EACH ROW EXECUTE FUNCTION public.reset_task_recurrence_day();
 
 
 --
@@ -23912,6 +23988,14 @@ GRANT ALL ON FUNCTION public.purge_traffic() TO service_role;
 
 
 --
+-- Name: FUNCTION purge_unclaimed_friend_requests(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.purge_unclaimed_friend_requests() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.purge_unclaimed_friend_requests() TO service_role;
+
+
+--
 -- Name: FUNCTION purge_user_from_team_assignments(p_user uuid); Type: ACL; Schema: public; Owner: -
 --
 
@@ -24014,6 +24098,15 @@ GRANT ALL ON FUNCTION public.request_join_organization(p_code text) TO service_r
 
 REVOKE ALL ON FUNCTION public.reset_stripe_identifiers(p_apply boolean) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.reset_stripe_identifiers(p_apply boolean) TO service_role;
+
+
+--
+-- Name: FUNCTION reset_task_recurrence_day(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.reset_task_recurrence_day() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.reset_task_recurrence_day() TO authenticated;
+GRANT ALL ON FUNCTION public.reset_task_recurrence_day() TO service_role;
 
 
 --
@@ -25790,6 +25883,7 @@ SELECT cron.schedule('cosmo-overdue-reminders', '0 7 * * *', 'SELECT public.run_
 SELECT cron.schedule('cosmo-prune-declined-invitations', '30 3 * * *', 'SELECT public.prune_declined_org_invitations();');
 SELECT cron.schedule('cosmo-prune-profile-reports', '52 3 * * *', 'SELECT public.prune_handled_profile_reports();');
 SELECT cron.schedule('cosmo-purge-email-invitations', '50 3 * * *', 'SELECT public.purge_expired_email_invitations();');
+SELECT cron.schedule('cosmo-purge-friend-requests', '45 3 * * *', 'SELECT public.purge_unclaimed_friend_requests();');
 SELECT cron.schedule('cosmo-purge-org-absences', '50 3 * * *', 'SELECT public.purge_org_absences();');
 SELECT cron.schedule('cosmo-purge-org-audit-log', '55 3 * * *', 'SELECT public.purge_org_audit_log();');
 SELECT cron.schedule('cosmo-purge-team-okr-trash', '47 3 * * *', 'SELECT public.purge_team_okr_trash();');

@@ -74,6 +74,7 @@ const EXPORTS = {
       pending_invites: 'Adresses e-mail de TIERS invités. Les exporter livrerait les coordonnées de tiers.',
       collaborator_validations: 'Décisions de TIERS sur une tâche partagée.',
       recurrence_parent_id: "Identifiant technique de la série de récurrence. La règle elle-même, elle, est exportée (`recurrence`).",
+      recurrence_day: "Dérivée par le serveur (mig. 306) de l'échéance choisie. Cette échéance, celle de la première occurrence, est exportée (`due_date`).",
     },
   },
   // Mig. 132. Déclarée « dette reconnue » dans TABLES_NON_EXPORTEES du

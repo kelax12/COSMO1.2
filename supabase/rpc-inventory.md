@@ -16,12 +16,12 @@ Regenerer : npm run contrat:generer (Docker, supabase start, node scripts/apply-
 
 | Mesure | Nombre |
 |---|---|
-| Fonctions | 315 |
+| Fonctions | 317 |
 | Executables par `anon` | 8 |
-| Executables par `authenticated` | 152 |
-| Executables par `service_role` | 308 |
+| Executables par `authenticated` | 153 |
+| Executables par `service_role` | 310 |
 | Droit accorde a `PUBLIC` | 3 |
-| SECURITY DEFINER | 189 |
+| SECURITY DEFINER | 190 |
 | SECURITY DEFINER sans `search_path` fige | 0 |
 | SECURITY DEFINER executables par `anon` | 4 |
 
@@ -274,6 +274,7 @@ Aucune.
 | `purge_team_task(p_task uuid)` | DEFINER | `""` | - | oui | oui | `src/modules/team-projects/supabase.repository.ts`<br>~`src/components/organization/TeamTrashDialog.tsx` |
 | `purge_team_task_trash()` | DEFINER | `""` | - | - | oui | ~`src/modules/team-projects/constants.ts` |
 | `purge_traffic()` | INVOKER | `""` | - | - | oui | - |
+| `purge_unclaimed_friend_requests()` | DEFINER | `""` | - | - | oui | - |
 | `purge_user_from_team_assignments(p_user uuid)` | DEFINER | `""` | - | - | oui | `supabase/functions/delete-account/index.ts` |
 | `record_demo_conversion(p_device_id uuid)` | DEFINER | `""` | - | oui | oui | `src/lib/demo-metrics.ts` |
 | `record_demo_visit(p_device_id uuid)` | DEFINER | `""` | oui | oui | oui | `src/lib/demo-metrics.ts` |
@@ -286,6 +287,7 @@ Aucune.
 | `report_profile(p_username text, p_reason text)` | DEFINER | `""` | - | oui | oui | `src/modules/profile/supabase.repository.ts` |
 | `request_join_organization(p_code text)` | DEFINER | `""` | - | oui | oui | `src/modules/organizations/supabase.repository.ts` |
 | `reset_stripe_identifiers(p_apply boolean)` | INVOKER | `""` | - | - | oui | ~`supabase/functions/_shared/stripe-errors.ts` |
+| `reset_task_recurrence_day()` (trigger) | INVOKER | `""` | - | oui | oui | - |
 | `resolve_profile_by_email(p_email text)` | DEFINER | `""` | - | oui | oui | `src/modules/friends/supabase.repository.ts` |
 | `resolve_profiles_by_emails(p_emails text[])` | DEFINER | `""` | - | oui | oui | `src/modules/friends/supabase.repository.ts` |
 | `respond_join_request(p_request_id uuid, p_accept boolean)` | DEFINER | `""` | - | oui | oui | `src/modules/organizations/supabase.repository.ts` |
