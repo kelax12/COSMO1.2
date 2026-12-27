@@ -32,6 +32,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2'
 import { opsAlert } from '../_shared/alert.ts'
 import { addressesArePublic, createDispatchGate, slackText, webhookHostOf } from '../_shared/org-integrations.ts'
 import { withCronLease } from '../_shared/cron-lease.ts'
+import { sameSecret } from '../_shared/same-secret.ts'
 
 const CRON_SECRET = Deno.env.get('CRON_SECRET')
 const APP_URL = Deno.env.get('APP_URL') ?? 'https://thecosmo.app'
@@ -84,7 +85,7 @@ Deno.serve(async (req) => {
     await opsAlert('org-webhook-dispatch', 'CRON_SECRET absent, la fonction refuse tout appel : aucun webhook ne part')
     return json({ error: 'cron_secret_not_configured' }, 503)
   }
-  if (req.headers.get('x-cron-secret') !== CRON_SECRET) return json({ error: 'unauthorized' }, 401)
+  if (!sameSecret(req.headers.get('x-cron-secret'), CRON_SECRET)) return json({ error: 'unauthorized' }, 401)
 
   const admin = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '')
   // Bail du job (mig. 245, `_shared/cron-lease.ts`) : deux passages simultanés

@@ -35,6 +35,7 @@ import { buildItems, loadDigestContext, type DigestSourceRow } from '../_shared/
 import { chunks, loadOrgPrefs } from '../_shared/org-mail-data.ts'
 import { digestMailKey, sendDigest } from '../_shared/org-mail-send.ts'
 import { withCronLease } from '../_shared/cron-lease.ts'
+import { sameSecret } from '../_shared/same-secret.ts'
 
 const APP_URL = Deno.env.get('APP_URL') ?? 'https://thecosmo.app'
 const MAIL_FROM = Deno.env.get('BUG_REPORT_FROM')
@@ -56,7 +57,7 @@ Deno.serve(async (req) => {
     await opsAlert('org-digest', 'CRON_SECRET absent, la fonction refuse tout appel : aucun e-mail de notification ne part')
     return json({ error: 'cron_secret_not_configured' }, 503)
   }
-  if (req.headers.get('x-cron-secret') !== CRON_SECRET) return json({ error: 'unauthorized' }, 401)
+  if (!sameSecret(req.headers.get('x-cron-secret'), CRON_SECRET)) return json({ error: 'unauthorized' }, 401)
   if (!MAIL_FROM) {
     await opsAlert('org-digest', 'BUG_REPORT_FROM absent : aucun e-mail de notification ne peut partir')
     return json({ error: 'sender_not_configured' }, 503)

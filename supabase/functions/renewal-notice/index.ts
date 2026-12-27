@@ -39,6 +39,7 @@ import { withTrace } from '../_shared/trace.ts'
 import { opsAlert } from '../_shared/alert.ts'
 import { renewalNoticeMail } from '../_shared/renewal-notice-text.ts'
 import { withCronLease } from '../_shared/cron-lease.ts'
+import { sameSecret } from '../_shared/same-secret.ts'
 
 const APP_URL = Deno.env.get('APP_URL') ?? 'https://thecosmo.app'
 /**
@@ -96,7 +97,7 @@ Deno.serve(withTrace('renewal-notice', async (req) => {
       headers: { 'Content-Type': 'application/json' },
     })
   }
-  if (req.headers.get('x-cron-secret') !== CRON_SECRET) {
+  if (!sameSecret(req.headers.get('x-cron-secret'), CRON_SECRET)) {
     return new Response(JSON.stringify({ error: 'unauthorized' }), {
       status: 401,
       headers: { 'Content-Type': 'application/json' },
@@ -181,7 +182,9 @@ Deno.serve(withTrace('renewal-notice', async (req) => {
             provider_message_id: sentBody.id ?? null,
           })
           if (traceError && (traceError as { code?: string }).code !== '23505') {
-            await opsAlert('renewal-notice', `avis envoye a une organisation mais preuve NON enregistree (${org.org_id})`)
+            // L'identifiant reste au journal de la fonction : le salon d'alerte est un tiers.
+            console.error('renewal notice sent, proof not stored, org:', org.org_id)
+            await opsAlert('renewal-notice', 'avis envoye a une organisation mais preuve NON enregistree (organisation au journal de la fonction)')
           }
           sent++
         } catch (err) {

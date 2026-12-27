@@ -166,10 +166,13 @@ async function loadDataset(db: SupabaseClient, affiliateIds: string[]): Promise<
 
 // ── Routes ───────────────────────────────────────────────────────────
 
+/** Connexion : un compteur illisible REFUSE l'essai, comme `analytics-admin-login`. */
+const STRICT = { failClosed: true }
+
 async function handleSession(req: Request, db: SupabaseClient): Promise<Response> {
   // Un jeton par tentative, AVANT la vérification : un IP bloquée ne peut plus
   // apprendre qu'un code est bon. Le compteur RPC ne rend pas son reste.
-  const perIp = await consumeRateLimits(FN, [{ domain: 'affiliation-session', value: callerIp(req), limit: 5, window: '15 minutes' }])
+  const perIp = await consumeRateLimits(FN, [{ domain: 'affiliation-session', value: callerIp(req), limit: 5, window: '15 minutes' }], STRICT)
   if (!perIp.allowed) {
     if (perIp.misconfigured) return unavailable(req)
     return json({ error: 'rate_limited', retry_after_s: 900 }, 429, req)
@@ -177,7 +180,7 @@ async function handleSession(req: Request, db: SupabaseClient): Promise<Response
   // Le seau global borne celui qui change d'adresse à chaque essai. Large exprès :
   // n'importe qui peut le remplir, et il ferme alors le code commun pour tous
   // (l'admin entre toujours par son mot de passe, spec § Accès). Atteint, on alerte.
-  const global = await consumeRateLimits(FN, [{ domain: 'affiliation-session-global', value: 'all', limit: 200, window: '1 hour' }])
+  const global = await consumeRateLimits(FN, [{ domain: 'affiliation-session-global', value: 'all', limit: 200, window: '1 hour' }], STRICT)
   if (!global.allowed) {
     if (global.misconfigured) return unavailable(req)
     // Une alerte par heure au plus : sinon chaque refus inonderait le canal.

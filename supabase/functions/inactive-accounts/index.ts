@@ -32,6 +32,7 @@ import {
   inactivityMail,
 } from '../_shared/inactivity-notice.ts'
 import { withCronLease } from '../_shared/cron-lease.ts'
+import { sameSecret } from '../_shared/same-secret.ts'
 
 const APP_URL = Deno.env.get('APP_URL') ?? 'https://thecosmo.app'
 /** Même expéditeur signé que `renewal-notice` : AUCUNE valeur par défaut. */
@@ -61,7 +62,7 @@ Deno.serve(async (req) => {
     await opsAlert('inactive-accounts', 'CRON_SECRET absent — la fonction refuse tout appel, C-121 non tenu')
     return json({ error: 'cron_secret_not_configured' }, 503)
   }
-  if (req.headers.get('x-cron-secret') !== CRON_SECRET) {
+  if (!sameSecret(req.headers.get('x-cron-secret'), CRON_SECRET)) {
     return json({ error: 'unauthorized' }, 401)
   }
   if (!MAIL_FROM) {

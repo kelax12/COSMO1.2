@@ -23,6 +23,7 @@ import { opsAlert } from '../_shared/alert.ts'
 import { sendBillingMail } from '../_shared/billing-mail.ts'
 import { seatAlertMail, shouldAlert } from '../_shared/seat-alert-text.ts'
 import { withCronLease } from '../_shared/cron-lease.ts'
+import { sameSecret } from '../_shared/same-secret.ts'
 
 const APP_URL = Deno.env.get('APP_URL') ?? 'https://thecosmo.app'
 const CRON_SECRET = Deno.env.get('CRON_SECRET')
@@ -53,7 +54,7 @@ Deno.serve(withTrace('seat-alert', async (req) => {
     await opsAlert('seat-alert', 'CRON_SECRET absent : la fonction refuse tout appel, aucune alerte de sieges ne part')
     return json({ error: 'cron_secret_not_configured' }, 503)
   }
-  if (req.headers.get('x-cron-secret') !== CRON_SECRET) {
+  if (!sameSecret(req.headers.get('x-cron-secret'), CRON_SECRET)) {
     return json({ error: 'unauthorized' }, 401)
   }
 

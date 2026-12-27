@@ -63,9 +63,9 @@ describe('avertissement (module pur)', () => {
 });
 
 describe('inactive-accounts', () => {
-  it('échoue FERMÉ sans son secret, et compare par égalité', () => {
+  it('échoue FERMÉ sans son secret, et compare en temps constant', () => {
     expect(inactive).toMatch(/if\s*[(]!CRON_SECRET[)]/);
-    expect(inactive).toMatch(/x-cron-secret'[)]\s*!==\s*CRON_SECRET/);
+    expect(inactive).toMatch(/!sameSecret[(]req[.]headers[.]get[(]'x-cron-secret'[)],\s*CRON_SECRET[)]/);
     expect(inactive).not.toMatch(/if\s*[(]\s*[A-Z_]*SECRET\s*&&/);
   });
 
@@ -116,7 +116,7 @@ describe('inactive-accounts', () => {
 describe('delete-account · mode cron (C-121)', () => {
   it('exige le secret, échoue fermé sans lui', () => {
     expect(deleteAccount).toMatch(/if\s*[(]!CRON_SECRET[)]/);
-    expect(deleteAccount).toMatch(/cronHeader\s*!==\s*CRON_SECRET/);
+    expect(deleteAccount).toMatch(/!sameSecret[(]cronHeader,\s*CRON_SECRET[)]/);
   });
 
   it('revérifie en base que le compte est dû AVANT tout effacement', () => {

@@ -22,6 +22,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { opsAlert } from '../_shared/alert.ts'
 import { withCronLease } from '../_shared/cron-lease.ts'
+import { sameSecret } from '../_shared/same-secret.ts'
 import { loadOrgPrefs, readAll, selectIn } from '../_shared/org-mail-data.ts'
 import { activeMember } from '../_shared/org-mail-access.ts'
 import { addDays, localNow, zonedDayStart, type MailKind, type Period } from '../_shared/org-schedule.ts'
@@ -170,7 +171,7 @@ Deno.serve(async (req) => {
     await opsAlert('org-scheduled-mail', 'CRON_SECRET absent, la fonction refuse tout appel')
     return json({ error: 'cron_secret_not_configured' }, 503)
   }
-  if (req.headers.get('x-cron-secret') !== CRON_SECRET) return json({ error: 'unauthorized' }, 401)
+  if (!sameSecret(req.headers.get('x-cron-secret'), CRON_SECRET)) return json({ error: 'unauthorized' }, 401)
   if (!MAIL_FROM) return json({ error: 'sender_not_configured' }, 503)
   const apiKey = Deno.env.get('RESEND_API_KEY')
   if (!apiKey) return json({ error: 'mail_not_configured' }, 503)

@@ -31,6 +31,7 @@ import { pickOrgSuccessor, type SuccessorCandidate } from '../_shared/org-member
 import { stopSubscription } from '../_shared/stop-subscription.ts'
 import { removeFolder } from '../_shared/storage-folder.ts'
 import { corsHeadersFor, requireEnv } from '../_shared/env.ts'
+import { sameSecret } from '../_shared/same-secret.ts'
 
 // Origine CORS : `APP_URL`, obligatoire. Absente, la fonction refuse de démarrer
 // (échec fermé, `_shared/env.ts`) au lieu de répondre sans CORS.
@@ -114,7 +115,7 @@ Deno.serve(withTrace('delete-account', async (req) => {
           headers: { ...cors, 'Content-Type': 'application/json' },
         })
       }
-      if (cronHeader !== CRON_SECRET) {
+      if (!sameSecret(cronHeader, CRON_SECRET)) {
         return new Response(JSON.stringify({ error: 'Unauthorized' }), {
           status: 401,
           headers: { ...cors, 'Content-Type': 'application/json' },
