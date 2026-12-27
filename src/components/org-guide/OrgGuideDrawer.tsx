@@ -116,7 +116,9 @@ export function OrgGuideDrawer({ open, viewer, onClose, onStart, onSeeAdmins }: 
               {t('denied.title')} · {tx(`actions.${denied.id}.label`)}
             </p>
             <p id="org-guide-denied-body" className="mb-3 text-sm text-muted-foreground">
-              {t('denied.body', { right: tx(deniedRightKey(denied)) })}
+              {denied.requires === 'owner' ? t('denied.ownerBody')
+                : denied.requires === 'admin' ? t('denied.adminBody')
+                  : t('denied.body', { right: tx(deniedRightKey(denied)) })}
             </p>
             <div className="flex gap-2">
               <Button type="button" size="sm" variant="outline" onClick={() => { setDenied(null); onSeeAdmins(); }}>

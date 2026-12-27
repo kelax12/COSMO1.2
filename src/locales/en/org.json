@@ -876,7 +876,7 @@
       "coordinates": "Contact",
       "attachment": "Reporting line",
       "heatmap": "Tasks completed, last {{days}} days",
-      "heatmapDay": "{{date}}: {{count}} completed",
+      "heatmapDay": "{{date}}, tasks completed: {{count}}",
       "orgAverage": "Company average: {{value}}",
       "doneRecent": "Completed in {{days}} days",
       "contributor": "Contributor",

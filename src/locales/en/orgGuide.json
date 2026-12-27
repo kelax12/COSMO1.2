@@ -18,6 +18,8 @@
   "denied": {
     "title": "Permission required",
     "body": "You need the \"{{right}}\" permission. A company admin can grant it to you.",
+    "adminBody": "For company admins only. An admin can give you that status.",
+    "ownerBody": "For the company owner only. Only the owner can hand over that status.",
     "seeAdmins": "See the admins",
     "rights": {
       "admin": "Administrator",

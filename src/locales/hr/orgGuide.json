@@ -18,6 +18,8 @@
   "denied": {
     "title": "Potrebno dopuštenje",
     "body": "Potrebno vam je dopuštenje „{{right}}“. Administrator tvrtke može vam ga dodijeliti.",
+    "adminBody": "Samo za administratore tvrtke. Administrator vam može dodijeliti taj status.",
+    "ownerBody": "Samo za vlasnika tvrtke. Samo vlasnik može prenijeti taj status.",
     "seeAdmins": "Pogledajte administratore",
     "rights": {
       "admin": "Administrator",

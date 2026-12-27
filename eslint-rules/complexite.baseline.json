@@ -141,9 +141,6 @@
     "src/components/organization/MyWorkTab.tsx": {
       "complexity": [25]
     },
-    "src/components/organization/MyWorkTeamWidgets.tsx": {
-      "complexity": [21]
-    },
     "src/components/organization/OffboardMemberDialog.tsx": {
       "complexity": [26]
     },
