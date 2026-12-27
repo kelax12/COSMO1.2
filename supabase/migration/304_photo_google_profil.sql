@@ -2,7 +2,7 @@
 -- 304 · La photo Google suit dans le profil
 -- ═══════════════════════════════════════════════════════════════════
 --
--- NON APPLIQUÉE. Preuve : `supabase/proofs/304.proof.sql`.
+-- Appliquée le 2026-12-27 (ledger 20261227014158), relue au catalogue. Preuve : `supabase/proofs/304.proof.sql`.
 --
 -- `create_profile_for_new_user` ne fait rien quand le profil existe : une photo
 -- Google arrivée après l'inscription (compte créé par e-mail puis relié), ou
