@@ -62,7 +62,9 @@ const TeamKRRow = ({ kr, links, statsById, onCommit, onSetHealth, personOf, onOp
 
   const commit = () => {
     const v = Number(value);
-    if (!Number.isNaN(v) && v !== kr.currentValue) onCommit(v);
+    // Champ vidé (`Number('')` vaut 0) ou valeur négative : on rend la valeur enregistrée.
+    if (value.trim() === '' || Number.isNaN(v) || v < 0) { setValue(String(kr.currentValue)); return; }
+    if (v !== kr.currentValue) onCommit(v);
   };
 
   return (

@@ -20,7 +20,7 @@ interface HabitCardProps {
 }
 
 const HabitCard: React.FC<HabitCardProps> = React.memo(({ habit }) => {
-  const { t } = useT('habits');
+  const { t, tp } = useT('habits');
   const { t: tCommon } = useT('common');
   const isMobile = useIsMobile();
   const deleteHabitMutation = useDeleteHabit();
@@ -171,7 +171,7 @@ const HabitCard: React.FC<HabitCardProps> = React.memo(({ habit }) => {
                 </div>
                 <div className="flex items-center gap-1">
                   <Flame size={12} className="md:w-3.5 md:h-3.5 text-orange-500" />
-                  <span><RollingNumber value={streak} /> jours</span>
+                  <span><RollingNumber value={streak} /> {tp('card.days', streak)}</span>
                 </div>
                 {paused && pausedUntil && (
                   <div
@@ -231,7 +231,7 @@ const HabitCard: React.FC<HabitCardProps> = React.memo(({ habit }) => {
         <div className="mb-4 pb-2 -mx-1 px-1 hide-scrollbar md:overflow-x-auto">
           <div className="flex items-center gap-2 mb-3">
             <span className="text-xs md:text-sm font-medium text-slate-700 dark:text-slate-300">
-              7 derniers jours
+              {t('card.lastSevenDays')}
             </span>
           </div>
           <div className="grid grid-cols-7 gap-1.5 md:flex md:gap-2 md:min-w-max">

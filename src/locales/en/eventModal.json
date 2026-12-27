@@ -31,6 +31,10 @@
   },
   "form": {
     "timeRange": "Time",
+    "schedule": "Schedule",
+    "options": "More options",
+    "color": "Colour",
+    "comment": "Comment",
     "recurrenceNever": "Never",
     "recurrenceCustom": "Custom",
     "addComment": "+ Add a note",

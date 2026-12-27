@@ -36,6 +36,7 @@ export { assigneeChange } from './assignees';
 
 export {
   teamProjectKeys,
+  PROJECT_MESSAGES_LIMIT,
   TEAM_TASKS_READ_LIMIT,
   TEAM_TASK_TRASH_DAYS,
   TEAM_TASK_TRASH_STORAGE_KEY,

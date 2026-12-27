@@ -20,7 +20,7 @@ import { useModalA11y } from '@/hooks/use-modal-a11y';
 // ════════════════════════════════════════════════════════════════════════
 
 const DesktopAddToList: React.FC<AddToListModalProps> = ({ isOpen, onClose, taskId }) => {
-  const { t } = useT('tasks');
+  const { t, tp } = useT('tasks');
   const { t: tCommon } = useT('common');
   // C-40 — sans `isLoading`, l'ecran AFFIRME une absence qu'il ne connait pas
   // encore : le premier rendu arrive avant la reponse, et la valeur par defaut
@@ -149,7 +149,7 @@ const DesktopAddToList: React.FC<AddToListModalProps> = ({ isOpen, onClose, task
                 <button
                   type="button"
                   onClick={onClose}
-                  aria-label="Fermer"
+                  aria-label={tCommon('actions.close')}
                   className="min-w-9 min-h-9 flex items-center justify-center rounded-lg text-[rgb(var(--color-text-muted))] hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                 >
                   <X size={18} />
@@ -242,11 +242,11 @@ const DesktopAddToList: React.FC<AddToListModalProps> = ({ isOpen, onClose, task
                               style={{ backgroundColor: `${color}20`, color }}
                             >
                               <Sparkles size={8} aria-hidden="true" />
-                              Auto
+                              {t('addToList.auto')}
                             </span>
                           )}
                           <span className="text-xs text-[rgb(var(--color-text-muted))] shrink-0">
-                            {activeTaskCount(list)} tâche{activeTaskCount(list) !== 1 ? 's' : ''}
+                            {tp('team.count', activeTaskCount(list))}
                           </span>
                         </div>
 
@@ -259,7 +259,7 @@ const DesktopAddToList: React.FC<AddToListModalProps> = ({ isOpen, onClose, task
                                 onClick={(e) => { e.stopPropagation(); setConfirmDeleteId(null); }}
                                 className="h-7 px-2.5 rounded-md text-xs font-medium border border-[rgb(var(--color-border))] text-[rgb(var(--color-text-primary))] hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                               >
-                                Non
+                                {t('addToList.no')}
                               </button>
                               <button
                                 type="button"
@@ -289,7 +289,7 @@ const DesktopAddToList: React.FC<AddToListModalProps> = ({ isOpen, onClose, task
                                 <button
                                   type="button"
                                   onClick={(e) => { e.stopPropagation(); setEditingId(list.id); setConfirmDeleteId(null); setCreating(false); }}
-                                  aria-label={`Modifier ${list.name}`}
+                                  aria-label={t('addToList.editNamed', { name: list.name })}
                                   className="w-8 h-8 flex items-center justify-center rounded-lg text-[rgb(var(--color-text-muted))] hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors opacity-0 group-hover:opacity-100"
                                 >
                                   <Pencil size={13} />
@@ -321,7 +321,7 @@ const DesktopAddToList: React.FC<AddToListModalProps> = ({ isOpen, onClose, task
                 onClick={onClose}
                 className="w-full min-h-10 rounded-lg bg-[rgb(var(--color-accent-solid))] hover:bg-[rgb(var(--color-accent-solid-hover))] text-sm font-semibold text-[rgb(var(--color-accent-solid-foreground))] transition-colors"
               >
-                Terminer
+                {t('addToList.done')}
               </button>
             </div>
           </motion.div>

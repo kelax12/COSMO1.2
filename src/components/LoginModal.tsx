@@ -77,7 +77,7 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, mode, onSwitch
               variant="ghost"
               size="icon"
               onClick={onClose}
-              aria-label="Fermer"
+              aria-label={t('actions.close')}
               className="absolute top-4 right-4 z-10 text-[rgb(var(--color-text-muted))] hover:text-[rgb(var(--color-text-primary))] transition-colors"
             >
               <X size={24} aria-hidden="true" />

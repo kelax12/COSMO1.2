@@ -52,7 +52,8 @@ type EventModalProps = {
   task?: (Pick<Task, 'id' | 'name'> & Partial<Task>) | null;
   prefilledTimeSlot?: { start: string; end: string };
   event?: CalendarEvent | null;
-  onAddEvent?: (event: EventData) => void;
+  /** Une promesse tient la fiche ouverte jusqu'à l'enregistrement : un échec garde la saisie. */
+  onAddEvent?: (event: EventData) => void | Promise<unknown>;
   onUpdateEvent?: (eventId: string, eventData: Omit<EventData, 'taskId'>) => void;
   onDeleteEvent?: (eventId: string) => void;
   onDuplicateEvent?: (eventId: string) => void;
@@ -95,6 +96,34 @@ type EventModalProps = {
    * ne doivent donc jamais leur être substituées.
    */
   categoriesOverride?: { id: string; name: string; color: string; parentId: string | null }[];
+};
+
+/** Les champs après `notes` manquent aux brouillons plus anciens. */
+interface EventDraft { title: string; notes: string; color?: string; recurrence?: EventRecurrence; recurrenceDays?: number[] }
+
+const applyDraft = (draft: EventDraft | null | undefined, set: {
+  setTitle: (v: string) => void; setNotes: (v: string) => void; setColor: (v: string) => void;
+  setRecurrence: (v: EventRecurrence) => void; setRecurrenceDays: (v: number[]) => void;
+}) => {
+  if (draft?.notes) set.setNotes(draft.notes);
+  if (!draft?.title) return;
+  set.setTitle(draft.title);
+  if (draft.color) set.setColor(draft.color);
+  if (draft.recurrence) set.setRecurrence(draft.recurrence);
+  if (draft.recurrenceDays) set.setRecurrenceDays(draft.recurrenceDays);
+};
+
+/** Un seul enregistrement à la fois : un double clic créerait deux événements. */
+const useSaveOnce = () => {
+  const savingRef = React.useRef(false);
+  return (save: () => void | Promise<unknown>, done: () => void) => {
+    if (savingRef.current) return;
+    const saving = save();
+    if (!(saving instanceof Promise)) { done(); return; }
+    savingRef.current = true;
+    // Échec : la mutation l'a dit, la saisie reste à l'écran.
+    saving.then(done, () => {}).finally(() => { savingRef.current = false; });
+  };
 };
 
 const EventModal: React.FC<EventModalProps> = ({
@@ -175,10 +204,12 @@ const EventModal: React.FC<EventModalProps> = ({
   };
 
   // Brouillon de création libre (#47) — titre/notes survivent à une fermeture.
-  const { readDraft, saveDraft } = useFormDraft<{ title: string; notes: string }>('event-create');
+  // Pas la date : rouvrir sur un autre créneau est un choix plus récent.
+  const { readDraft, saveDraft } = useFormDraft<EventDraft>('event-create');
+  const saveOnce = useSaveOnce();
   useEffect(() => {
-    if (isOpen && mode === 'add' && !task?.name && title.trim()) saveDraft({ title, notes });
-  }, [isOpen, mode, task?.name, title, notes, saveDraft]);
+    if (isOpen && mode === 'add' && !task?.name && title.trim()) saveDraft({ title, notes, color, recurrence, recurrenceDays });
+  }, [isOpen, mode, task?.name, title, notes, color, recurrence, recurrenceDays, saveDraft]);
 
   // Par ref : un refetch des catégories ne doit pas réinitialiser la saisie.
   const categoriesRef = React.useRef(categories); useEffect(() => { categoriesRef.current = categories; });
@@ -276,9 +307,7 @@ const EventModal: React.FC<EventModalProps> = ({
       // Brouillon (#47) : restaure titre/notes d'une saisie interrompue
       // (uniquement en création libre — pas quand le titre est pré-rempli).
       if (!task.name) {
-        const draft = readDraft();
-        if (draft?.title) setTitle(draft.title);
-        if (draft?.notes) setNotes(draft.notes);
+        applyDraft(readDraft(), { setTitle, setNotes, setColor, setRecurrence, setRecurrenceDays });
       }
     } else if (mode === 'convert' && task) {
       setTitle(task.name || "");
@@ -352,7 +381,7 @@ const EventModal: React.FC<EventModalProps> = ({
 
     if (mode === 'add' && onAddEvent && task) {
       // Brouillon (#47) : `useCreateEvent` l'efface une fois l'événement en base.
-      onAddEvent({
+      saveOnce(() => onAddEvent({
         title: title.trim(),
         start,
         end,
@@ -362,9 +391,7 @@ const EventModal: React.FC<EventModalProps> = ({
         recurrence,
         recurrenceDays: recurrence === 'custom' ? recurrenceDays : [],
         isPrivate,
-      });
-      onClose();
-      resetForm();
+      }), () => { onClose(); resetForm(); });
     } else if (mode === 'edit' && onUpdateEvent && event) {
       onUpdateEvent(event.id, {
         title: title.trim(),

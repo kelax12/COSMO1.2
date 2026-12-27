@@ -7,6 +7,8 @@
 // ⚠️ Un événement PRIVÉ d'un subordonné n'est pas lisible (RLS mig. 081) : il
 // n'apparaît pas ici. L'écran le dit plutôt que de promettre un créneau sûr.
 
+import { isOccurrenceRemoved } from '@/lib/timezone';
+
 export interface Busy { start: Date; end: Date }
 
 export interface SlotOptions {
@@ -106,9 +108,8 @@ export function busyFromEvents(events: BusySource[], from: Date, to: Date): Busy
     for (let guard = 0; cursor < to && guard < 400; guard++) {
       const s = new Date(cursor);
       const e = new Date(s.getTime() + duration);
-      const key = s.toISOString().split('T')[0];
       const dayOk = kind !== 'custom' || ev.recurrenceDays!.includes(s.getDay());
-      if (dayOk && e > from && !ev.exceptions?.includes(key)) out.push({ start: s, end: e });
+      if (dayOk && e > from && !isOccurrenceRemoved(ev.exceptions, s, step)) out.push({ start: s, end: e });
       cursor.setDate(cursor.getDate() + step);
     }
   }

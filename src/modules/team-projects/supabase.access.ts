@@ -14,6 +14,7 @@ import type {
   TeamProjectRole,
   TeamProjectTaskStats,
 } from './types';
+import { warnIfTruncated } from '@/lib/pagination.warning';
 import type { DbInsert } from '@/lib/db-contract';
 
 const client = () => {
@@ -53,7 +54,7 @@ export async function getProjectMembers(orgId: string): Promise<TeamProjectMembe
     .select('*')
     .limit(5000);
   if (error) throw normalizeApiError(error);
-  return ((data ?? []) as ProjectMemberRow[]).map(mapProjectMember);
+  return warnIfTruncated((data ?? []) as ProjectMemberRow[], 5000, 'team_project_members').map(mapProjectMember);
 }
 
 /**

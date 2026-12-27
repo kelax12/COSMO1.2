@@ -190,10 +190,12 @@ describe('createRole / updateRole / deleteRole', () => {
   });
 
   it('deleteRole : delete filtré sur id', async () => {
+    supabaseMock.queueTable('org_roles', { data: [{ id: 'r1' }] });
     await repo.deleteRole('r1');
     expect(supabaseMock.callsFor('org_roles')).toEqual([
       { method: 'delete', args: [] },
       { method: 'eq', args: ['id', 'r1'] },
+      { method: 'select', args: ['id'] },
     ]);
   });
 
@@ -252,11 +254,23 @@ describe('assignRole / revokeAssignment', () => {
   });
 
   it('revokeAssignment : delete filtré sur id', async () => {
+    supabaseMock.queueTable('org_member_roles', { data: [{ id: 'a1' }] });
     await repo.revokeAssignment('a1');
     expect(supabaseMock.callsFor('org_member_roles')).toEqual([
       { method: 'delete', args: [] },
       { method: 'eq', args: ['id', 'a1'] },
+      { method: 'select', args: ['id'] },
     ]);
+  });
+
+  it('zéro ligne supprimée mais encore lisible : refus, jamais un succès muet', async () => {
+    supabaseMock.queueTable('org_member_roles', { data: [] });
+    supabaseMock.queueTable('org_member_roles', { data: [{ id: 'a1' }] });
+    await expect(repo.revokeAssignment('a1')).rejects.toMatchObject({ code: 'not_allowed' });
+    // Déjà retirée par un autre administrateur : le but est atteint.
+    supabaseMock.queueTable('org_member_roles', { data: [] });
+    supabaseMock.queueTable('org_member_roles', { data: [] });
+    await expect(repo.revokeAssignment('a1')).resolves.toBeUndefined();
   });
 
   it('erreurs normalisées', async () => {

@@ -120,7 +120,7 @@ const ResetPasswordPage = () => {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label htmlFor="reset-password" className="block text-xs font-medium text-[rgb(var(--color-text-secondary))] mb-1.5">
-              Nouveau mot de passe
+              {t('auth.newPassword')}
             </label>
             <div className="relative">
               <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[rgb(var(--color-text-muted))] pointer-events-none" aria-hidden="true" />

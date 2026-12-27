@@ -8,6 +8,7 @@ import { useCreateTask } from '@/modules/tasks';
 import { useCategories } from '@/modules/categories';
 import { useIsMobile } from '@/lib/hooks/use-mobile';
 import { formatDate } from '@/i18n/format';
+import { formatDurationMinutes } from '@/lib/duration';
 import { useT } from '@/i18n/useT';
 import { useModalA11y } from '@/hooks/use-modal-a11y';
 
@@ -216,7 +217,7 @@ const QuickAddBar = () => {
                   )}
                   {parsed.estimatedTime !== undefined && (
                     <span className="inline-flex items-center gap-1.5 pl-2 pr-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-500/20">
-                      <Clock size={13} aria-hidden="true" /> {parsed.estimatedTime} min
+                      <Clock size={13} aria-hidden="true" /> {formatDurationMinutes(parsed.estimatedTime)}
                     </span>
                   )}
                   {parsed.recurrence && (

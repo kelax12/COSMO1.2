@@ -46,14 +46,14 @@ export function usePromoteSubtask(taskId: string | undefined) {
     }
 
     apply(promotion.remaining);
-    updateTask({ id: taskId, updates: { subtasks: promotion.remaining } });
+    updateTask({ id: taskId, updates: { subtasks: promotion.remaining }, baseSubtasks: items });
 
     showUndoToast(t('subtasks.promoted'), () => {
       deleteTask(created.id);
       const latest = queryClient.getQueryData<Task[]>(taskKeys.lists())
         ?.find((x) => x.id === taskId)?.subtasks ?? promotion.remaining;
       const restored = restoreSubtask(latest, promotion.subtask, promotion.index);
-      updateTask({ id: taskId, updates: { subtasks: restored } });
+      updateTask({ id: taskId, updates: { subtasks: restored }, baseSubtasks: latest });
       apply(restored);
     });
   }, [parent, taskId, createTask, updateTask, deleteTask, queryClient, t]);

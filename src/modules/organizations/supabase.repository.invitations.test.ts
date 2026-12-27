@@ -100,7 +100,7 @@ describe('SupabaseOrganizationsRepository, invitations nominatives (mig. 105)', 
     expect(supabaseMock.rpcCalls[0].fn).toBe('get_my_org_invitations');
     expect(invitations[0]).toMatchObject({ id: 'i1', orgName: 'Acme', inviterName: 'Alice' });
     // Repli explicite : afficher « invité par null » serait pire que rien.
-    expect(invitations[1].inviterName).toBe('Un collaborateur');
+    expect(invitations[1].inviterName).toBe('');
   });
 
   it('getMyOrgInvitations: data null donne [] et non une exception', async () => {

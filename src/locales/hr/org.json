@@ -36,6 +36,7 @@
     "join": "Pridruži se tvrtki",
     "joined": "Pridružili ste se organizaciji {{name}}!",
     "signIn": "Prijava",
+    "retry": "Pokušaj ponovno",
     "heading": "Pozivnica tvrtke"
   },
   "createJoin": {
@@ -322,6 +323,7 @@
     "create": "Izradi zadatak",
     "save": "Spremi",
     "subtasksTitle": "Podzadaci",
+    "subtasksFailed": "Korake nije moguće učitati.",
     "subtasksAdd": "Dodajte podzadatak",
     "subtasksPlaceholder": "Što treba napraviti?",
     "subtasksDelete": "Izbriši „{{title}}“",
@@ -392,6 +394,7 @@
       "noProjectToAssign": "Nema drugih projekata",
       "noTaskToAssign": "Nema drugih otvorenih zadataka",
       "needProject": "Ovaj tim još nema projekt",
+      "more": "Prikazano {{shown}} od {{total}}: ostalo pronađite pretraživanjem.",
       "projectAssigned": "Projekt je dodijeljen timu {{team}}",
       "taskAssigned": "Zadatak je premješten u {{project}}",
       "delete": "Izbriši tim"
@@ -483,6 +486,9 @@
     "overdueTitle_few": "{{count}} zakašnjela zadatka",
     "overdueTitle_other": "{{count}} zakašnjelih zadataka",
     "memberOpen_one": "{{name}}: {{count}} otvoren zadatak",
+    "contributorsAria_one": "{{count}} suradnik",
+    "contributorsAria_few": "{{count}} suradnika",
+    "contributorsAria_other": "{{count}} suradnika",
     "memberOpen_few": "{{name}}: {{count}} otvorena zadatka",
     "memberOpen_other": "{{name}}: {{count}} otvorenih zadataka",
     "memberOpenOverdue_one": "{{name}}: {{count}} otvoren zadatak, kasni {{overdue}}",
@@ -1008,7 +1014,8 @@
     "restoreAria": "Vrati „{{name}}“",
     "objective": "Cilj tvrtke",
     "purgeAria": "Trajno izbriši „{{name}}“",
-    "confirmPurge": "Izbriši trajno"
+    "confirmPurge": "Izbriši trajno",
+    "limited": "Prikazano je samo {{limit}} posljednjih izbrisanih stavki svake vrste."
   },
   "teamLists": {
     "fieldTitle": "Popisi",

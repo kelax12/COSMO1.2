@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { afterAll, beforeAll, describe, it, expect } from 'vitest';
 import { expandRecurringEvents, getMasterId, isInstanceId } from './recurrence';
 import type { CalendarEvent } from './types';
 
@@ -143,5 +143,33 @@ describe('expandRecurringEvents — custom weekdays', () => {
       localDate(2026, 5, 21, 23), // exactly one week → one matching weekday
     );
     expect(out).toHaveLength(1);
+  });
+});
+
+describe('occurrences au changement d heure', () => {
+  const tz = process.env.TZ;
+  beforeAll(() => { process.env.TZ = 'Europe/Paris'; });
+  afterAll(() => { if (tz === undefined) delete process.env.TZ; else process.env.TZ = tz; });
+
+  // 01:30 à Paris : le 28 (UTC+1) et le 29 mars 2027 (UTC+2) sont le même jour UTC.
+  const night = (exceptions?: string[]) => expandRecurringEvents(
+    [ev({ start: '2027-03-20T00:30:00.000Z', end: '2027-03-20T01:00:00.000Z', recurrence: 'daily', exceptions })],
+    localDate(2027, 2, 27), localDate(2027, 2, 30, 23),
+  );
+
+  it('chaque occurrence a son propre identifiant', () => {
+    const ids = night().map((e) => e.id);
+    expect(ids).toHaveLength(4);
+    expect(new Set(ids).size).toBe(4);
+  });
+
+  it('retirer une occurrence laisse sa voisine', () => {
+    const [, sunday] = night();
+    const left = night([sunday.id.split('::')[1]]);
+    expect(left.map((e) => e.start)).toEqual(['2027-03-27T00:30:00.000Z', '2027-03-28T23:30:00.000Z', '2027-03-29T23:30:00.000Z']);
+  });
+
+  it('une exception enregistrée en jour garde son effet', () => {
+    expect(night(['2027-03-27'])).toHaveLength(3);
   });
 });

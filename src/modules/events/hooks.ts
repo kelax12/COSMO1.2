@@ -1,8 +1,10 @@
 import { useCallback, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import { toast } from '@/lib/toast';
+import { rollbackQueries } from '@/lib/rollback';
 import { getEventsRepository } from '@/lib/repository.factory';
 import type { BusySlot, CalendarEvent, CreateEventInput, UpdateEventInput } from './types';
+import { withOccurrence } from '@/lib/timezone';
 import { eventsKeys } from './constants';
 import { translator } from '@/i18n/useT';
 import { clearSavedDraft } from '@/lib/hooks/use-form-draft';
@@ -149,7 +151,7 @@ export const useUpdateEvent = () => {
 
     // Rollback on error (useUpdateEvent) — restaure chaque cache snapshoté.
     onError: (error: Error, _variables, context) => {
-      context?.previous?.forEach(([key, data]) => queryClient.setQueryData(key, data));
+      rollbackQueries(queryClient, context?.previous);
       toast.error(translator('errors').t('mutation.updateEvent', { message: error.message }));
     },
 
@@ -162,6 +164,32 @@ export const useUpdateEvent = () => {
       }
       invalidateAllEventQueries(queryClient);
     },
+  });
+};
+
+/**
+ * Retire (ou remet) UNE occurrence d'un événement récurrent. Le dépôt relit les
+ * exceptions avant d'écrire : partir du cache effacerait celle qu'un autre
+ * appareil vient de poser.
+ */
+export const useSetOccurrenceRemoved = () => {
+  const queryClient = useQueryClient();
+  const repository = useEventsRepository();
+  return useMutation({
+    mutationFn: ({ id, key, removed }: { id: string; key: string; removed: boolean }) =>
+      repository.setOccurrenceRemoved(id, key, removed),
+    onMutate: async ({ id, key, removed }) => {
+      await queryClient.cancelQueries({ queryKey: eventsKeys.all });
+      const previous = queryClient.getQueriesData<CalendarEvent[]>({ queryKey: eventsKeys.lists() });
+      queryClient.setQueriesData<CalendarEvent[]>({ queryKey: eventsKeys.lists() }, (old) =>
+        old?.map((e) => (e.id === id ? { ...e, exceptions: withOccurrence(e.exceptions, key, removed) } : e)));
+      return { previous };
+    },
+    onError: (error: Error, _variables, context) => {
+      rollbackQueries(queryClient, context?.previous);
+      toast.error(translator('errors').t('mutation.updateEvent', { message: error.message }));
+    },
+    onSettled: () => invalidateAllEventQueries(queryClient),
   });
 };
 
@@ -190,7 +218,7 @@ export const useDeleteEvent = () => {
 
     // Rollback on error (useDeleteEvent) — restaure chaque cache snapshoté.
     onError: (error: Error, _id, context) => {
-      context?.previous?.forEach(([key, data]) => queryClient.setQueryData(key, data));
+      rollbackQueries(queryClient, context?.previous);
       toast.error(translator('errors').t('mutation.deleteEvent', { message: error.message }));
     },
 
@@ -276,7 +304,7 @@ export const useUpdateMemberEvent = (userId: string) => {
       return { previous };
     },
     onError: (error: Error, _v, context) => {
-      context?.previous?.forEach(([key, data]) => queryClient.setQueryData(key, data));
+      rollbackQueries(queryClient, context?.previous);
       toast.error(translator('errors').t('mutation.updateEvent', { message: error.message }));
     },
     onSettled: () => {
@@ -297,7 +325,7 @@ export const useDeleteMemberEvent = (userId: string) => {
       return { previous };
     },
     onError: (error: Error, _id, context) => {
-      context?.previous?.forEach(([key, data]) => queryClient.setQueryData(key, data));
+      rollbackQueries(queryClient, context?.previous);
       toast.error(translator('errors').t('mutation.deleteEvent', { message: error.message }));
     },
     onSettled: () => {

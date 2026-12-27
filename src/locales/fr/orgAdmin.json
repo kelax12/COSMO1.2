@@ -360,7 +360,8 @@
     "ownTasks_one": "{{count}} tâche ouverte qui lui est assignée",
     "ownTasks_many": "{{count}} de tâches ouvertes qui lui sont assignées",
     "ownTasks_other": "{{count}} tâches ouvertes qui lui sont assignées",
-    "confirm": "Retirer de l'équipe"
+    "confirm": "Retirer de l'équipe",
+    "unknown": "Les projets n'ont pas pu être chargés. {{member}} ne verra plus ceux qui ne sont ouverts qu'à cette équipe."
   },
   "teamUndo": {
     "added": "Ajouté à {{team}}",
@@ -1982,6 +1983,9 @@
     "trash": "La corbeille n'a pas pu être chargée.",
     "automations": "Les règles n'ont pas pu être chargées.",
     "statuses": "Les statuts n'ont pas pu être chargés.",
-    "permissions": "Les droits n'ont pas pu être chargés."
+    "permissions": "Les droits n'ont pas pu être chargés.",
+    "roles": "Les rôles n'ont pas pu être chargés.",
+    "stats": "Les statistiques n'ont pas pu être chargées.",
+    "notifSettings": "Vos réglages de notification n'ont pas pu être chargés."
   }
 }

@@ -9,6 +9,7 @@ import { useModalA11y } from '@/hooks/use-modal-a11y';
 
 const ShortcutsHelp = () => {
   const ov = useT('overlays');
+  const { t: tCommon } = useT('common');
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
@@ -38,7 +39,7 @@ const ShortcutsHelp = () => {
   const { ref: modalA11yRef, dialogProps: modalA11yProps } = useModalA11y<HTMLDivElement>({
     open: isOpen,
     onClose: () => setIsOpen(false),
-    label: "Raccourcis clavier",
+    label: ov.t('shortcuts.heading'),
   });
 
   return (
@@ -66,12 +67,12 @@ const ShortcutsHelp = () => {
             <div className="flex items-center justify-between px-5 py-4 border-b" style={{ borderColor: 'rgb(var(--color-border))' }}>
               <h2 className="flex items-center gap-2 text-base font-bold" style={{ color: 'rgb(var(--color-text-primary))' }}>
                 <Keyboard size={18} className="text-blue-500" aria-hidden="true" />
-                Raccourcis clavier
+                {ov.t('shortcuts.heading')}
               </h2>
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                aria-label="Fermer"
+                aria-label={tCommon('actions.close')}
                 className="p-1.5 rounded-lg hover:bg-[rgb(var(--color-hover))] transition-colors"
                 style={{ color: 'rgb(var(--color-text-muted))' }}
               >

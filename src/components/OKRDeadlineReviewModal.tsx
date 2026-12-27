@@ -248,7 +248,7 @@ const OKRDeadlineReviewModal: React.FC<Props> = ({ okr, categories, flyTargetRef
                       {keyResult.estimatedTime > 0 && (
                         <span className="shrink-0 text-xs flex items-center gap-1" style={{ color: 'rgb(var(--color-text-muted))' }}>
                           <Clock size={12} aria-hidden="true" />
-                          {keyResult.estimatedTime}min
+                          {formatDurationMinutes(keyResult.estimatedTime)}
                         </span>
                       )}
                     </div>
@@ -257,7 +257,7 @@ const OKRDeadlineReviewModal: React.FC<Props> = ({ okr, categories, flyTargetRef
                       <div className="flex items-center gap-2 w-full sm:w-auto">
                         <input
                           type="number"
-                          aria-label={`Avancement de ${keyResult.title} sur ${keyResult.targetValue}`}
+                          aria-label={t('deadlineReview.valueAria', { title: keyResult.title, target: keyResult.targetValue })}
                           value={keyResult.currentValue}
                           onChange={(e) => {
                             const v = Number(e.target.value);

@@ -16,6 +16,7 @@ interface RemoveFriendConfirmProps {
 const MAX_PREVIEW = 5;
 
 const TaskPreviewList: React.FC<{ title: string; tasks: string[] }> = ({ title, tasks }) => {
+  const ov = useT('overlays');
   if (tasks.length === 0) return null;
   const shown = tasks.slice(0, MAX_PREVIEW);
   const overflow = tasks.length - shown.length;
@@ -37,7 +38,7 @@ const TaskPreviewList: React.FC<{ title: string; tasks: string[] }> = ({ title, 
         ))}
         {overflow > 0 && (
           <li className="text-xs px-2.5 py-1" style={{ color: 'rgb(var(--color-text-muted))' }}>
-            +{overflow} autre{overflow > 1 ? 's' : ''}…
+            {ov.tp('removeFriend.more', overflow)}
           </li>
         )}
       </ul>
@@ -111,7 +112,7 @@ const RemoveFriendConfirm: React.FC<RemoveFriendConfirmProps> = ({
             <strong style={{ color: 'rgb(var(--color-text-primary))' }}>
               {friendName}
             </strong>
-            {' de vos amis ?'}
+            {ov.t('removeFriend.confirmEnd')}
           </p>
           <p className="text-sm leading-relaxed mb-4" style={{ color: 'rgb(var(--color-text-secondary))' }}>
             {ov.t('removeFriend.bodyBefore')}<strong style={{ color: 'rgb(var(--color-text-primary))' }}>{ov.t('removeFriend.bodyAllYours')}</strong>{ov.t('removeFriend.bodyMiddle')}<strong style={{ color: 'rgb(var(--color-text-primary))' }}>{ov.t('removeFriend.bodyAllTheirs')}</strong>{ov.t('removeFriend.bodyAfter')}

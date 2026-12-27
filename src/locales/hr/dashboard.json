@@ -38,6 +38,7 @@
       "month": "Zadnjih 6 mjeseci"
     },
     "today": "Danas",
+    "workTime": "Radno vrijeme",
     "yesterday": "Jučer",
     "weekAbbr": "T{{number}}",
     "timeBreakdown": "Raspodjela vremena"

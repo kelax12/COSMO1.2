@@ -192,7 +192,7 @@ const DesktopCollaboratorsStep: React.FC<DesktopCollaboratorsStepProps> = ({
                                 <div className="mt-3">
                                   <p className="text-xs font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-1.5 mb-2">
                                     <Clock size={12} />
-                                    Demandes d'amis en attente
+                                    {t('modal.pendingFriendRequests')}
                                   </p>
                                   <div className="grid grid-cols-2 gap-2">
                                     {pendingContacts.map(req => {
@@ -227,7 +227,7 @@ const DesktopCollaboratorsStep: React.FC<DesktopCollaboratorsStepProps> = ({
                                         <button
                                           type="button"
                                           onClick={() => cancelFriendRequestMutation.mutate(req.id, {
-                                            onSuccess: () => toast.success(`Demande d'ami à ${req.email} annulée`),
+                                            onSuccess: () => toast.success(t('modal.requestCancelled', { email: req.email })),
                                           })}
                                           className="p-1 rounded-md text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors shrink-0"
                                           aria-label={t('modal.cancelRequest')}

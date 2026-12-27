@@ -1,6 +1,7 @@
 {
   "shortcuts": {
     "inactiveWhileTyping": "Prečaci su isključeni dok tipkate u polje.",
+    "heading": "Tipkovnički prečaci",
     "groups": {
       "general": "Općenito",
       "navigation": "Brza navigacija (g pa…)",
@@ -112,6 +113,10 @@
   },
   "removeFriend": {
     "confirm": "Jeste li sigurni da želite ukloniti",
+    "more_one": "+{{count}} još…",
+    "more_few": "+{{count}} još…",
+    "more_other": "+{{count}} još…",
+    "confirmEnd": " iz svojih prijatelja?",
     "bodyBefore": "Ova osoba bit će uklonjena iz ",
     "bodyAllYours": "svih vaših zadataka",
     "bodyMiddle": ", a vi ćete biti uklonjeni iz ",
@@ -133,7 +138,9 @@
     "aria": "Poveznica pozivnice za kopiranje",
     "copiedShort": "Kopirano!",
     "copy": "Kopiraj",
-    "saveFirst": "Spremite zadatak kako biste generirali poveznicu pozivnice za dijeljenje."
+    "saveFirst": "Spremite zadatak kako biste generirali poveznicu pozivnice za dijeljenje.",
+    "loadFailed": "Poveznica se nije mogla stvoriti.",
+    "retry": "Pokušaj ponovno"
   },
   "datePicker": {
     "placeholder": "Odaberite datum",
@@ -171,7 +178,8 @@
       "team_task_activity": "unosa aktivnosti",
       "team_task_dependencies": "ovisnosti zadataka",
       "org_invite_links": "poveznica pozivnica",
-      "organizations": "organizacija"
+      "organizations": "organizacija",
+      "team_project_members": "pristupi projektima"
     }
   },
   "inbox": {

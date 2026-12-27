@@ -22,6 +22,7 @@ import TeamTaskModal from './TeamTaskModal';
 import { LocalStorageTeamProjectsRepository } from '@/modules/team-projects/local.repository';
 
 const org = lazyT('org');
+const common = lazyT('common');
 const ORG = 'org-demo-1';
 
 let members: OrgMember[] = [];
@@ -97,6 +98,15 @@ describe('TeamTaskModal, une tâche existante', () => {
     expect(save(dialog)).toBeTruthy();
     fireEvent.click(within(dialog).getByRole('button', { name: org.t('projects.markIncomplete') }));
     expect(save(dialog)).toBeNull();
+  });
+
+  it('un titre modifié ne se perd pas d’un Échap : la fiche demande d’abord', async () => {
+    const { dialog, onClose } = openTask(taskOf('ttask-2'));
+    fireEvent.change(within(dialog).getByLabelText(org.t('taskModal.name')), { target: { value: 'Header, version 2' } });
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(await screen.findByRole('button', { name: common.t('discard.confirm') }));
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it('Échap replie d’abord le choix ouvert, puis ferme', () => {

@@ -15,6 +15,7 @@ import { fetchAllByCursor, fetchAllPages, PAGE_SIZE } from '@/lib/fetch-all-page
 const UNCAPPED = Number.POSITIVE_INFINITY;
 import { buildWindowOrFilter } from './window';
 import type { CreateOptions } from '@/lib/restore-id';
+import { withOccurrence } from '@/lib/timezone';
 import { asInsert } from '@/lib/db-contract';
 
 export class SupabaseEventsRepository implements IEventsRepository {
@@ -283,6 +284,13 @@ export class SupabaseEventsRepository implements IEventsRepository {
 
     if (error) throw normalizeApiError(error);
     return mapEventFromDb(data);
+  }
+
+  async setOccurrenceRemoved(id: string, key: string, removed: boolean): Promise<CalendarEvent> {
+    if (!supabase) throw new Error('Supabase not configured');
+    const { data, error } = await supabase.from('events').select('exceptions').eq('id', id).single();
+    if (error) throw normalizeApiError(error);
+    return this.update(id, { exceptions: withOccurrence(data.exceptions, key, removed) });
   }
 
   async delete(id: string): Promise<void> {

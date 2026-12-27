@@ -36,6 +36,7 @@
       "month": "Last 6 months"
     },
     "today": "Today",
+    "workTime": "Work time",
     "yesterday": "Yesterday",
     "weekAbbr": "W{{number}}",
     "timeBreakdown": "Time breakdown"

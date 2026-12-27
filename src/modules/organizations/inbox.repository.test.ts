@@ -11,7 +11,7 @@ describe('mapOrgInbox', () => {
     expect(mapOrgInbox({})).toEqual(EMPTY);
   });
 
-  it('invitations : snake → camel, nom d invitant manquant → libellé générique', () => {
+  it('invitations : snake → camel, nom d invitant manquant → vide, l écran pose son mot', () => {
     const out = mapOrgInbox({
       invitations: [
         { id: 'i1', org_id: 'o1', org_name: 'Alpha', inviter_id: 'u9', inviter_name: 'Zoé', created_at: 'c1' },
@@ -20,7 +20,7 @@ describe('mapOrgInbox', () => {
     });
     expect(out.invitations).toEqual([
       { id: 'i1', orgId: 'o1', orgName: 'Alpha', inviterId: 'u9', inviterName: 'Zoé', createdAt: 'c1' },
-      { id: 'i2', orgId: 'o2', orgName: 'Beta', inviterId: 'u8', inviterName: 'Un collaborateur', createdAt: 'c2' },
+      { id: 'i2', orgId: 'o2', orgName: 'Beta', inviterId: 'u8', inviterName: '', createdAt: 'c2' },
     ]);
   });
 
@@ -37,7 +37,7 @@ describe('mapOrgInbox', () => {
     expect(mapOrgInbox({ my_join_request: null }).myJoinRequest).toBeNull();
   });
 
-  it('demandes reçues : nom, sinon partie locale de l email, sinon « Utilisateur », jamais l UUID', () => {
+  it('demandes reçues : nom, sinon partie locale de l email, sinon rien, jamais l UUID', () => {
     const base = { org_id: 'o', requested_at: 't' };
     const out = mapOrgInbox({
       join_requests: [
@@ -49,7 +49,7 @@ describe('mapOrgInbox', () => {
     expect(out.joinRequests).toEqual([
       { id: 'r1', orgId: 'o', userId: 'u1', requestedAt: 't', status: 'pending', requesterName: 'Alice', requesterEmail: 'alice@x.y' },
       { id: 'r2', orgId: 'o', userId: 'u2', requestedAt: 't', status: 'pending', requesterName: 'bob.martin', requesterEmail: 'bob.martin@x.y' },
-      { id: 'r3', orgId: 'o', userId: 'uuid-3', requestedAt: 't', status: 'pending', requesterName: 'Utilisateur', requesterEmail: undefined },
+      { id: 'r3', orgId: 'o', userId: 'uuid-3', requestedAt: 't', status: 'pending', requesterName: undefined, requesterEmail: undefined },
     ]);
   });
 

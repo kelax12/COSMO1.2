@@ -17,6 +17,7 @@ import { useOrgMemberDefaults } from './use-member-defaults';
 import type { OrgCustomRole } from './roles.types';
 import {
   DEFAULT_ASSIGN_TARGETS,
+  MEMBER_DEFAULT_KEYS,
   ORG_PERMISSION_KEYS,
   canAssignTo,
   canDeleteTeamTask,
@@ -59,12 +60,13 @@ export interface MyOrgPermissions {
  * PENDANT LE CHARGEMENT, tout est autorisé (`isLoading: true`) : afficher une
  * interface amputée puis la voir se remplir est pire qu'un bouton qui échoue —
  * et le serveur reste la seule vraie barrière de toute façon. Les surfaces qui
- * veulent éviter le clignotement lisent `isLoading`.
+ * veulent éviter le clignotement lisent `isLoading`. Annuaire en ÉCHEC : les
+ * droits d'un membre par défaut, pas ceux d'un administrateur.
  */
 export const useMyOrgPermissions = (orgId: string | undefined): MyOrgPermissions => {
   const { user } = useAuth();
   const currentUserId = user?.id;
-  const { data: members = [], isLoading: membersLoading } = useOrgMembers(orgId);
+  const { data: members = [], isLoading: membersLoading, isLoadingError: membersFailed } = useOrgMembers(orgId);
   const { data: overrides = [], isLoading: permsLoading } = useOrgMemberPermissions(orgId);
   // Mig. 219. Une lecture en ÉCHEC (migration pas encore appliquée) rend une
   // liste vide : les droits retombent sur la fiche et le défaut, comme avant.
@@ -81,7 +83,7 @@ export const useMyOrgPermissions = (orgId: string | undefined): MyOrgPermissions
 
     if (!me || isLoading) {
       const all = {} as EffectiveOrgPermissions;
-      for (const key of ORG_PERMISSION_KEYS) all[key] = true;
+      for (const key of ORG_PERMISSION_KEYS) all[key] = !membersFailed || MEMBER_DEFAULT_KEYS.has(key);
       return {
         can: all,
         assignTargets: [...DEFAULT_ASSIGN_TARGETS],
@@ -119,5 +121,5 @@ export const useMyOrgPermissions = (orgId: string | undefined): MyOrgPermissions
       activeRoles,
       isLoading,
     };
-  }, [members, overrides, roles, roleAssignments, memberDefaults, currentUserId, isLoading]);
+  }, [members, overrides, roles, roleAssignments, memberDefaults, currentUserId, isLoading, membersFailed]);
 };

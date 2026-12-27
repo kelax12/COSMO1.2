@@ -36,6 +36,7 @@
     "join": "Rejoindre l'entreprise",
     "joined": "Vous avez rejoint {{name}} !",
     "signIn": "Se connecter",
+    "retry": "Réessayer",
     "heading": "Invitation d'entreprise"
   },
   "createJoin": {
@@ -322,6 +323,7 @@
     "create": "Créer la tâche",
     "save": "Sauvegarder",
     "subtasksTitle": "Sous-tâches",
+    "subtasksFailed": "Les étapes n'ont pas pu être chargées.",
     "subtasksAdd": "Ajouter une sous-tâche",
     "subtasksPlaceholder": "Que faut-il faire ?",
     "subtasksDelete": "Supprimer « {{title}} »",
@@ -392,6 +394,7 @@
       "noProjectToAssign": "Aucun autre projet",
       "noTaskToAssign": "Aucune autre tâche ouverte",
       "needProject": "L'équipe n'a pas encore de projet",
+      "more": "{{shown}} affichés sur {{total}} : la recherche trouve le reste.",
       "projectAssigned": "Projet assigné à {{team}}",
       "taskAssigned": "Tâche déplacée dans {{project}}",
       "delete": "Supprimer l'équipe"
@@ -481,6 +484,9 @@
     "overdueTitle_one": "{{count}} tâche en retard",
     "overdueTitle_other": "{{count}} tâches en retard",
     "memberOpen_one": "{{name}} : {{count}} tâche ouverte",
+    "contributorsAria_one": "{{count}} contributeur",
+    "contributorsAria_many": "{{count}} de contributeurs",
+    "contributorsAria_other": "{{count}} contributeurs",
     "memberOpen_other": "{{name}} : {{count}} tâches ouvertes",
     "memberOpenOverdue_one": "{{name}} : {{count}} tâche ouverte, {{overdue}} en retard",
     "memberOpenOverdue_other": "{{name}} : {{count}} tâches ouvertes, {{overdue}} en retard",
@@ -1008,7 +1014,8 @@
     "restoreAria": "Restaurer « {{name}} »",
     "objective": "Objectif d'entreprise",
     "purgeAria": "Supprimer définitivement « {{name}} »",
-    "confirmPurge": "Supprimer définitivement"
+    "confirmPurge": "Supprimer définitivement",
+    "limited": "Seuls les {{limit}} éléments supprimés le plus récemment de chaque sorte sont affichés."
   },
   "teamLists": {
     "fieldTitle": "Listes",

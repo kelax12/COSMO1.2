@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from '@/lib/toast';
+import { rollbackQueries } from '@/lib/rollback';
 import { getHabitsRepository } from '@/lib/repository.factory';
 import { withTimeout } from '@/lib/withTimeout';
 import { IHabitsRepository } from './repository';
@@ -92,9 +93,7 @@ export const useUpdateHabit = () => {
 
     // Rollback on error
     onError: (error: Error, _vars, context) => {
-      if (context?.previousHabits) {
-        queryClient.setQueryData(habitKeys.lists(), context.previousHabits);
-      }
+      rollbackQueries(queryClient, [[habitKeys.lists(), context?.previousHabits]]);
       toast.error(translator('errors').t('mutation.updateHabit2', { message: error.message }));
     },
   });
@@ -133,9 +132,7 @@ export const useDeleteHabit = () => {
 
     // Rollback on error
     onError: (error: Error, _id, context) => {
-      if (context?.previousHabits) {
-        queryClient.setQueryData(habitKeys.lists(), context.previousHabits);
-      }
+      rollbackQueries(queryClient, [[habitKeys.lists(), context?.previousHabits]]);
       toast.error(translator('errors').t('mutation.deleteHabit', { message: error.message }));
     },
   });
@@ -215,9 +212,7 @@ export const useToggleHabitCompletion = () => {
 
     // Rollback on error
     onError: (error: Error, _vars, context) => {
-      if (context?.previousHabits) {
-        queryClient.setQueryData(habitKeys.lists(), context.previousHabits);
-      }
+      rollbackQueries(queryClient, [[habitKeys.lists(), context?.previousHabits]]);
       toast.error(translator('errors').t('mutation.updateHabit', { message: error.message }));
     },
   });

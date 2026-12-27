@@ -115,6 +115,8 @@ const TeamAssignMenus = ({ orgId, team, projects, onAssignProject, onNewProject,
         updateTask.mutate({ taskId, input: { projectId: fromProjectId } })),
     });
 
+  /** La liste est coupée : le dire, la recherche trouve le reste. */
+  const more = (total: number) => total > LIST_LIMIT && empty(t('team.menu.more', { shown: LIST_LIMIT, total }));
   const empty = (label: string) => (
     <p className="px-2 py-3 text-xs text-center text-[rgb(var(--color-text-muted))]">{label}</p>
   );
@@ -142,6 +144,7 @@ const TeamAssignMenus = ({ orgId, team, projects, onAssignProject, onNewProject,
                   <span className={itemClass}>{p.name}</span>
                 </DropdownMenuItem>
               ))}
+              {more(otherProjects.length)}
             </DropdownMenuSubContent>
           </DropdownMenuSub>
         </DropdownMenuSubContent>
@@ -173,6 +176,7 @@ const TeamAssignMenus = ({ orgId, team, projects, onAssignProject, onNewProject,
                       <span className={itemClass}>{task.name}</span>
                     </DropdownMenuItem>
                   ))}
+                  {more(otherTasks.length)}
                 </>
               )}
             </DropdownMenuSubContent>

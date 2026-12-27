@@ -83,6 +83,19 @@ describe('TeamOKRModal, modification', () => {
 });
 
 describe('TeamOKRTab', () => {
+  it('une valeur vidée ou négative rend l’ancienne, jamais 0', async () => {
+    const write = vi.spyOn(LocalStorageTeamOKRsRepository.prototype, 'updateKeyResult');
+    renderApp(<TeamOKRTab orgId={ORG_ID} />, { route: '/entreprise/okr' });
+    const kr = okr.keyResults.find((k) => k.progressMode !== 'tasks')!;
+    const field = await screen.findByLabelText<HTMLInputElement>(t.t('okrTab.currentValueAria', { title: kr.title }), {}, { timeout: 5000 });
+    for (const value of ['', '-3']) {
+      fireEvent.change(field, { target: { value } });
+      fireEvent.blur(field);
+      expect(field.value).toBe(String(kr.currentValue));
+    }
+    expect(write).not.toHaveBeenCalled();
+  });
+
   it('une lecture en échec ne dit pas « Aucun objectif », et se réessaie', async () => {
     const read = vi.spyOn(LocalStorageTeamOKRsRepository.prototype, 'getAll').mockRejectedValue(new Error('réseau'));
     renderApp(<TeamOKRTab orgId={ORG_ID} />, { route: '/entreprise/okr' });

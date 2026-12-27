@@ -116,11 +116,13 @@
     "newList": "Nouvelle liste",
     "createCategory": "Créer une catégorie",
     "undo": "Annuler",
+    "refreshing": "Actualisation",
     "save": "Enregistrer",
     "refuse": "Refuser"
   },
   "auth": {
     "legalConsentTermsShort": "CGU",
+    "newPassword": "Nouveau mot de passe",
     "legalConsentShort": "En créant un compte, vous acceptez les {{terms}} et avez lu la {{privacy}}.",
     "legalConsentLogin": "Continuer avec Google crée votre compte et vaut acceptation des {{terms}} et de la {{privacy}}.",
     "createAccountTitle": "Créer un compte",
@@ -278,6 +280,7 @@
   },
   "discard": {
     "body": "Les modifications non enregistrées seront perdues.",
+    "confirm": "Abandonner",
     "title": "Abandonner les modifications ?",
     "keepEditing": "Continuer la saisie"
   },

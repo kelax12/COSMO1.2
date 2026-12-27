@@ -7,6 +7,7 @@ import {
   DEFAULT_ASSIGN_TARGETS,
   canAssignTo,
   canGrant,
+  changedPermissions,
   effectivePermissions,
   type EffectiveOrgPermissions,
   type OrgAssignTarget,
@@ -106,12 +107,12 @@ const MemberPermissionsSheet = ({
   );
   const { t: ta } = useT('orgAdmin');
 
+  // Figée à l'ouverture : une relecture pendant la saisie changerait ce qui compte comme modifié.
+  const [opened] = useState(current);
   const [overrides, setOverrides] = useState<Partial<Record<OrgPermissionKey, boolean | null>>>(
     () => ({ ...(current?.overrides ?? {}) }),
   );
-  const [targets, setTargets] = useState<OrgAssignTarget[] | null>(
-    () => current?.assignTargets ?? null,
-  );
+  const [targets, setTargets] = useState<OrgAssignTarget[] | null>(() => current?.assignTargets ?? null);
 
   // Echap appartient a useModalA11y (appele plus bas), qui ecoute en CAPTURE
   // et survit donc a un champ qui arrete la propagation de ses touches.
@@ -181,7 +182,7 @@ const MemberPermissionsSheet = ({
 
   const save = () => {
     if (pending) return;
-    onSave({ overrides, assignTargets: targets });
+    onSave(changedPermissions(opened, { overrides, assignTargets: targets }));
   };
 
   const renderRow = (key: OrgPermissionKey) => {

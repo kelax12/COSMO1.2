@@ -55,6 +55,7 @@ export {
 export {
   useCreateEvent,
   useUpdateEvent,
+  useSetOccurrenceRemoved,
   useDeleteEvent,
   useRestoreEvent,
   useCreateMemberEvent,

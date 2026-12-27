@@ -53,5 +53,7 @@ export interface IEventsRepository {
   /** Crée un événement DANS l'agenda d'un subordonné. Lève `member_busy` sur une plage prise (mig. 298). */
   createForUser(userId: string, input: CreateEventInput): Promise<CalendarEvent>;
   update(id: string, updates: UpdateEventInput): Promise<CalendarEvent>;
+  /** Retire (ou remet) une occurrence, à partir des exceptions ENREGISTRÉES. */
+  setOccurrenceRemoved(id: string, key: string, removed: boolean): Promise<CalendarEvent>;
   delete(id: string): Promise<void>;
 }

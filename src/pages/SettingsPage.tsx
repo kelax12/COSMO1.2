@@ -266,7 +266,7 @@ function SettingsConfirmDialog({ config: confirmConfig, onClose: closeConfirm, i
         {confirmConfig.showInput && (
           <div className="py-2">
             <input type="text" value={confirmInput} onChange={(e) => setConfirmInput(e.target.value)}
-              placeholder={`Tapez "${confirmConfig.confirmationText}"`}
+              placeholder={t('security.typeToConfirm', { text: confirmConfig.confirmationText ?? '' })}
               style={{ minHeight: '48px' }}
               className="w-full px-4 py-3 bg-[rgb(var(--color-background))] border border-[rgb(var(--color-border))] rounded-xl font-semibold text-[rgb(var(--color-text-primary))] text-sm focus:outline-none focus:ring-2 focus:ring-red-500/30 outline-none" />
           </div>

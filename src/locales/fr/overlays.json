@@ -1,6 +1,7 @@
 {
   "shortcuts": {
     "inactiveWhileTyping": "Les raccourcis sont inactifs pendant la saisie dans un champ.",
+    "heading": "Raccourcis clavier",
     "groups": {
       "general": "Général",
       "navigation": "Navigation rapide (g puis…)",
@@ -112,6 +113,10 @@
   },
   "removeFriend": {
     "confirm": "Êtes-vous sûr de vouloir retirer",
+    "more_one": "+{{count}} autre…",
+    "more_many": "+{{count}} d'autres…",
+    "more_other": "+{{count}} autres…",
+    "confirmEnd": " de vos amis ?",
     "bodyBefore": "Cette personne sera retirée de ",
     "bodyAllYours": "toutes vos tâches",
     "bodyMiddle": ", et vous serez retiré de ",
@@ -133,7 +138,9 @@
     "aria": "Lien d'invitation à copier",
     "copiedShort": "Copié !",
     "copy": "Copier",
-    "saveFirst": "Enregistre la tâche pour générer un lien d'invitation partageable."
+    "saveFirst": "Enregistre la tâche pour générer un lien d'invitation partageable.",
+    "loadFailed": "Le lien n'a pas pu être généré.",
+    "retry": "Réessayer"
   },
   "datePicker": {
     "placeholder": "Sélectionner une date",
@@ -171,7 +178,8 @@
       "team_task_activity": "événements de journal",
       "team_task_dependencies": "dépendances de tâches",
       "org_invite_links": "liens d'invitation",
-      "organizations": "entreprises"
+      "organizations": "entreprises",
+      "team_project_members": "accès aux projets"
     }
   },
   "inbox": {

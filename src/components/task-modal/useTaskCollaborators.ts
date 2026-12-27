@@ -64,7 +64,7 @@ export function useTaskCollaborators({
   showCollaborators,
   updateTask,
 }: Params) {
-  const { t } = useT('taskModal');
+  const { t, tp } = useT('taskModal');
   const { user } = useAuth();
   const { data: friends = [] } = useFriends();
   const { data: sentRequests = [] } = useSentFriendRequests();
@@ -157,7 +157,7 @@ export function useTaskCollaborators({
 
     const newPendingEmails = new Set(toPromote.map((e) => e.toLowerCase()));
     updateTask(task.id, { pendingInvites: pending.filter((e) => !newPendingEmails.has(e.toLowerCase())) });
-    toast.success(`🎉 ${promotedNames.join(', ')} ${promotedNames.length > 1 ? 'ont rejoint' : 'a rejoint'} la tâche !`);
+    toast.success(tp('collab.joined', promotedNames.length, { names: promotedNames.join(', ') }));
     /* eslint-disable-next-line react-hooks/exhaustive-deps --
     `friends` entier omis : sa reference churne a chaque refetch et
        rejouerait des partages deja faits. La longueur suffit a detecter

@@ -1,6 +1,7 @@
 {
   "page": {
     "new": "Novo",
+    "todayProgress": "Napredak: {{percent}} % ({{done}}/{{total}})",
     "newHabit": "Nova navika",
     "errorTitle": "Nije moguće učitati vaše navike",
     "errorHint": "Provjerite internetsku vezu, a zatim pokušajte ponovno.",
@@ -14,6 +15,10 @@
   },
   "card": {
     "paused": "Pauzirano",
+    "days_one": "dan",
+    "days_few": "dana",
+    "days_other": "dana",
+    "lastSevenDays": "Zadnjih 7 dana",
     "pausedUntil": "Pauzirano do {{date}}",
     "history": "Povijest",
     "deleted": "Navika je izbrisana",
@@ -21,6 +26,7 @@
   },
   "table": {
     "title": "Ploča praćenja",
+    "habit": "Navika",
     "subtitle": "Pregled svih vaših navika",
     "streak": "Niz",
     "prevPeriod": "Prethodno razdoblje",
@@ -102,6 +108,7 @@
   "recapImageCta": "Isprobajte, bez registracije",
   "actionsMenu": {
     "createTask": "Izradi zadatak",
+    "heading": "Radnje",
     "scheduleInAgenda": "Zakaži u kalendaru",
     "scheduleHint": "Događaj s prilagodljivim vremenom",
     "createTaskHint": "Danas · {{minutes}} min",

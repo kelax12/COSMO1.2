@@ -331,7 +331,8 @@
     "moreProjects_other": "and {{count}} other projects",
     "ownTasks_one": "{{count}} open task assigned to them",
     "ownTasks_other": "{{count}} open tasks assigned to them",
-    "confirm": "Remove from team"
+    "confirm": "Remove from team",
+    "unknown": "Projects could not be loaded. {{member}} will lose access to the ones open only to this team."
   },
   "teamUndo": {
     "added": "Added to {{team}}",
@@ -1881,6 +1882,9 @@
     "trash": "The trash could not be loaded.",
     "automations": "Rules could not be loaded.",
     "statuses": "Statuses could not be loaded.",
-    "permissions": "Permissions could not be loaded."
+    "permissions": "Permissions could not be loaded.",
+    "roles": "Roles could not be loaded.",
+    "stats": "Statistics could not be loaded.",
+    "notifSettings": "Your notification settings could not be loaded."
   }
 }

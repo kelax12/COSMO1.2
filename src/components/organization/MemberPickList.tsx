@@ -24,7 +24,7 @@ interface MemberPickListProps {
    * Création d'équipe : une couronne par ligne désigne le responsable, dans la
    * liste même (maquette 1) au lieu d'un menu séparé.
    */
-  lead?: { id: string; onChange: (userId: string) => void };
+  lead?: { id: string; onChange: (userId: string) => void; /** Autres responsables déjà nommés, montrés seulement. */ others?: readonly string[] };
   /** Recherche affichée quel que soit l'effectif (sinon au-delà du seuil). */
   alwaysSearchable?: boolean;
   /** Recherche tenue par l'appelant, dans son propre champ : la liste n'affiche pas le sien. */
@@ -97,7 +97,7 @@ const MemberPickList = ({ members, value, onChange, teamGroupsOrgId, currentUser
             <MemberAvatar avatar={m.avatar} name={m.displayName} size={28} />
             <span className="text-sm truncate flex-1 text-[rgb(var(--color-text-primary))]">
               {name}
-              {isLead && (
+              {(isLead || lead?.others?.includes(m.userId)) && (
                 <span className="ml-2 text-caption font-semibold px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">
                   {t('teams.leadBadge')}
                 </span>

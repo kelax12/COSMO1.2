@@ -24,6 +24,7 @@ import { useT } from '@/i18n/useT';
 import { toast } from '@/lib/toast';
 import MenuSelect from '@/components/organization/MenuSelect';
 import OrgConfirmDialog from './OrgConfirmDialog';
+import { LoadFailed } from './OrgPagePrimitives';
 import RoleEditorSheet from './RoleEditorSheet';
 import BaseRoleRows from './BaseRoleRows';
 
@@ -53,7 +54,7 @@ const toInput = (role: OrgCustomRole): SaveCustomRoleInput => ({
  */
 const OrgRolesSettings = ({ orgId, members, isAdmin }: OrgRolesSettingsProps) => {
   const { t: ta, tp } = useT('orgAdmin');
-  const { data: roles = [] } = useOrgRoles(orgId);
+  const { data: roles = [], isLoadingError: rolesFailed, refetch: retryRoles } = useOrgRoles(orgId);
   const { data: settings } = useOrgSettings(orgId);
   const saveSettings = useSaveOrgSettings(orgId);
   // Un réglage qui pointe un rôle supprimé se lit « aucun » (ON DELETE SET NULL).
@@ -127,6 +128,7 @@ const OrgRolesSettings = ({ orgId, members, isAdmin }: OrgRolesSettingsProps) =>
         </button>
       </div>
 
+      <LoadFailed when={rolesFailed} message={ta('loadErrors.roles')} onRetry={() => void retryRoles()} />
       <ul data-guide-id="settings-roles-list" className="divide-y divide-[rgb(var(--color-border))] rounded-xl border border-[rgb(var(--color-border))]">
           <BaseRoleRows orgId={orgId} members={members} assignments={assignments} isAdmin={isAdmin} />
           {roles.map((role) => {

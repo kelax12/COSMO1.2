@@ -16,6 +16,7 @@ import {
   DEFAULT_NOTIFICATION_SETTINGS,
   type NotificationSettings,
 } from '@/modules/organizations/governance.types';
+import { LoadFailed } from './OrgPagePrimitives';
 import { useT } from '@/i18n/useT';
 import type { KeyOf } from '@/i18n/catalog';
 
@@ -57,7 +58,7 @@ const toggle = (list: OrgNotificationKind[], kind: OrgNotificationKind, on: bool
 const OrgNotificationSettingsDialog = ({ orgId, open, onOpenChange }: OrgNotificationSettingsDialogProps) => {
   const { t } = useT('org');
   const { t: tOrgAdmin } = useT('orgAdmin');
-  const { data } = useNotificationSettings(open ? orgId : undefined);
+  const { data, isLoadingError, refetch } = useNotificationSettings(open ? orgId : undefined);
   const save = useSaveNotificationSettings(orgId);
   const [draft, setDraft] = useState<NotificationSettings>(DEFAULT_NOTIFICATION_SETTINGS);
 
@@ -73,6 +74,8 @@ const OrgNotificationSettingsDialog = ({ orgId, open, onOpenChange }: OrgNotific
           <DialogTitle>{tOrgAdmin('notifSettings.title')}</DialogTitle>
           <DialogDescription>{tOrgAdmin('notifSettings.description')}</DialogDescription>
         </DialogHeader>
+
+        <LoadFailed when={isLoadingError} message={tOrgAdmin('loadErrors.notifSettings')} onRetry={() => void refetch()} />
 
         <table className="w-full text-sm">
           <thead>
@@ -143,7 +146,8 @@ const OrgNotificationSettingsDialog = ({ orgId, open, onOpenChange }: OrgNotific
           </button>
           <button
             type="button"
-            disabled={save.isPending}
+            // Sans la valeur enregistrée, enregistrer remplacerait mes réglages par les défauts.
+            disabled={save.isPending || !data}
             onClick={() => save.mutate(draft, { onSuccess: () => onOpenChange(false) })}
             className="px-4 min-h-11 rounded-xl text-sm font-semibold bg-[rgb(var(--color-accent))] text-[rgb(var(--color-background))] hover:opacity-90 disabled:opacity-50 transition-opacity"
           >

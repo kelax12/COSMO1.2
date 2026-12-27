@@ -417,11 +417,11 @@ export const TaskRow = React.memo(({
                   </span>
                 ))}
               {pendingCollaboratorTaskIds.has(task.id) && (
-                <span title="En attente d'acceptation" className="inline-flex shrink-0">
+                <span title={t('card.pendingInvite')} className="inline-flex shrink-0">
                   <Hourglass
                     size={14}
                     className="text-amber-500"
-                    aria-label="Invitation en attente d'acceptation"
+                    aria-label={t('card.pendingInvite')}
                   />
                 </span>
               )}
@@ -457,7 +457,7 @@ export const TaskRow = React.memo(({
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
-              aria-label={`Actions pour ${task.name}`}
+              aria-label={t('rowMenu.aria', { name: task.name })}
               className="inline-flex items-center justify-center w-8 h-8 rounded-md transition-colors hover:bg-[rgb(var(--color-hover))]"
               style={{ color: 'rgb(var(--color-text-muted))' }}
             >
@@ -476,7 +476,7 @@ export const TaskRow = React.memo(({
             </DropdownMenuItem>
             {!task.completed && (
               <DropdownMenuItem onClick={() => onScheduleTask(task)}>
-                <Calendar aria-hidden="true" /> Planifier
+                <Calendar aria-hidden="true" /> {t('rowMenu.schedule')}
               </DropdownMenuItem>
             )}
             {/* Snooze (#8) : report rapide de la deadline d'une tâche en retard */}

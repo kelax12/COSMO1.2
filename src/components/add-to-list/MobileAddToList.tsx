@@ -22,7 +22,7 @@ import { useSheetMotion } from '@/components/mobile/mobile-motion';
 // ════════════════════════════════════════════════════════════════════════
 
 const MobileAddToList: React.FC<AddToListModalProps> = ({ isOpen, onClose, taskId }) => {
-  const { t } = useT('tasks');
+  const { t, tp } = useT('tasks');
   const { t: tCommon } = useT('common');
   // C-40 — sans `isLoading`, l'ecran AFFIRME une absence qu'il ne connait pas
   // encore : le premier rendu arrive avant la reponse, et la valeur par defaut
@@ -158,7 +158,7 @@ const MobileAddToList: React.FC<AddToListModalProps> = ({ isOpen, onClose, taskI
 
             <div className="flex items-center justify-between px-4 pb-2 shrink-0">
               <p id="add-to-list-title-mobile" className="text-[13px] font-semibold uppercase tracking-wider text-gray-500">
-                Listes
+                {t('lists.sectionTitleShort')}
               </p>
               <div className="flex items-center gap-0.5">
                 <button
@@ -234,7 +234,7 @@ const MobileAddToList: React.FC<AddToListModalProps> = ({ isOpen, onClose, taskI
                               onClick={() => setConfirmDeleteId(null)}
                               className="h-7 px-2.5 rounded-md text-xs font-medium border border-[rgb(var(--color-border))] text-[rgb(var(--color-text-primary))] hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                             >
-                              Non
+                              {t('addToList.no')}
                             </button>
                             <button
                               type="button"
@@ -294,7 +294,7 @@ const MobileAddToList: React.FC<AddToListModalProps> = ({ isOpen, onClose, taskI
                         {list.name}
                       </span>
                       <span className="text-xs text-[rgb(var(--color-text-muted))] shrink-0">
-                        {activeTaskCount(list)} tâche{activeTaskCount(list) !== 1 ? 's' : ''}
+                        {tp('team.count', activeTaskCount(list))}
                       </span>
                     </div>
                   );
@@ -342,7 +342,7 @@ const MobileAddToList: React.FC<AddToListModalProps> = ({ isOpen, onClose, taskI
                 onClick={onClose}
                 className="w-full min-h-10 rounded-lg bg-[rgb(var(--color-accent-solid))] hover:bg-[rgb(var(--color-accent-solid-hover))] text-sm font-semibold text-[rgb(var(--color-accent-solid-foreground))] transition-colors"
               >
-                Terminer
+                {t('addToList.done')}
               </button>
             </div>
           </motion.div>

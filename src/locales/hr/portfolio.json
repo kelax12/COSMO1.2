@@ -219,7 +219,9 @@
     "loadFailed": "Poruke nije moguće učitati.",
     "placeholder": "Napišite poruku…",
     "send": "Pošalji",
-    "delete": "Izbrišite ovu poruku"
+    "delete": "Izbrišite ovu poruku",
+    "confirmDelete": "Izbriši trajno",
+    "limited": "Prikazano je posljednjih {{limit}} poruka."
   },
   "members": {
     "title": "Dodaj u projekt",

@@ -157,7 +157,7 @@ const CookieBanner: React.FC = () => {
                   'bg-slate-100 text-slate-500 hover:text-slate-700',
                   'bg-[rgb(var(--color-hover))] text-[rgb(var(--color-text-muted))] hover:text-[rgb(var(--color-text-secondary))]',
                 )}`}
-                aria-label="Fermer"
+                aria-label={t('actions.close')}
               >
                 <X size={14} />
               </button>

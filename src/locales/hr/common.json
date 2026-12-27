@@ -116,11 +116,13 @@
     "newList": "Novi popis",
     "createCategory": "Izradite kategoriju",
     "undo": "Poništi",
+    "refreshing": "Osvježavanje",
     "save": "Spremi",
     "refuse": "Odbij"
   },
   "auth": {
     "legalConsentTermsShort": "uvjete",
+    "newPassword": "Nova lozinka",
     "legalConsentShort": "Izradom računa prihvaćate {{terms}} i potvrđujete da ste pročitali {{privacy}}.",
     "legalConsentLogin": "Nastavak putem Googlea izrađuje vaš račun i znači prihvaćanje {{terms}} i {{privacy}}.",
     "createAccountTitle": "Izradite račun",
@@ -278,6 +280,7 @@
   },
   "discard": {
     "body": "Nespremljene promjene bit će izgubljene.",
+    "confirm": "Odbaci",
     "title": "Odbaciti promjene?",
     "keepEditing": "Nastavi uređivati"
   },

@@ -41,7 +41,7 @@ const ShareLinkField: React.FC<ShareLinkFieldProps> = ({ taskId, ownerCanShare, 
   const showSection = ownerCanShare && !isDemo;
   const isCreating = !taskId;
   const enabled = showSection && !isCreating;
-  const { data: inviteToken, isLoading } = useShareLink(taskId ?? '', enabled);
+  const { data: inviteToken, isLoading, isLoadingError, refetch } = useShareLink(taskId ?? '', enabled);
   const [linkCopied, setLinkCopied] = useState(false);
   const [generating, setGenerating] = useState(false);
 
@@ -129,6 +129,12 @@ const ShareLinkField: React.FC<ShareLinkFieldProps> = ({ taskId, ownerCanShare, 
               {linkCopied ? ov.t('shareLink.copiedShort') : ov.t('shareLink.copy')}
             </Button>
           </div>
+          {isLoadingError && (
+            <p role="alert" className="text-xs text-[rgb(var(--color-danger-text))]">
+              {ov.t('shareLink.loadFailed')}{' '}
+              <button type="button" onClick={() => void refetch()} className="min-h-11 font-semibold underline">{ov.t('shareLink.retry')}</button>
+            </p>
+          )}
           <p className="text-xs" style={{ color: 'rgb(var(--color-text-muted))' }}>
             {ov.t('shareLink.hint')}
           </p>

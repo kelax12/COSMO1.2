@@ -1,4 +1,9 @@
 {
+  "collab": {
+    "joined_one": "🎉 {{names}} pridružio se zadatku!",
+    "joined_few": "🎉 {{names}} pridružili su se zadatku!",
+    "joined_other": "🎉 {{names}} pridružili su se zadatku!"
+  },
   "common": {
     "create": "Izradi",
     "ok": "OK",

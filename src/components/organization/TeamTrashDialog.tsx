@@ -23,6 +23,9 @@ import { useLocale } from '@/i18n/store';
 import { formatRelativeTime } from '@/i18n/format';
 import { LoadFailed } from './OrgPagePrimitives';
 
+/** Lignes rendues au plus par `get_team_trash` et par `get_team_okr_trash`. */
+const TRASH_READ_LIMIT = 200;
+
 interface TeamTrashDialogProps {
   orgId: string;
   projects: TeamProject[];
@@ -127,6 +130,9 @@ const TeamTrashDialog = ({ orgId, projects, members }: TeamTrashDialogProps) => 
             <DialogTitle>{t('trash.title')}</DialogTitle>
             <DialogDescription data-guide-id="trash-retention">{t('trash.description', { days: TEAM_TASK_TRASH_DAYS })}</DialogDescription>
           </DialogHeader>
+          {Math.max(taskTrash.length, okrTrash.length) >= TRASH_READ_LIMIT && (
+            <p role="status" className="text-xs text-[rgb(var(--color-text-muted))]">{t('trash.limited', { limit: TRASH_READ_LIMIT })}</p>
+          )}
           <ul data-guide-id="trash-list" className="max-h-80 overflow-y-auto divide-y divide-[rgb(var(--color-border))] rounded-xl border border-[rgb(var(--color-border))]">
             {rows.map((row) => {
               const Icon = row.kind === 'task' ? CheckSquare : OkrIcon;

@@ -45,6 +45,7 @@
   },
   "card": {
     "reached": "Atteint",
+    "daysLeft": "{{count}} j restants",
     "tasksCount_other": "{{count}} tâches",
     "tasksCount_many": "{{count}} de tâches",
     "tasksCount_one": "{{count}} tâche",
@@ -157,6 +158,7 @@
     "advancedFeature": "Plus d'options",
     "advancedFeatureHide": "Masquer",
     "weight": "Coef. (1–10)",
+    "optional": "Facultatif…",
     "weightHint": "Importance du KR dans la progression globale",
     "needOneKr": "Ajoutez au moins un résultat clé pour créer l'objectif.",
     "cancel": "Annuler",
@@ -182,6 +184,7 @@
   },
   "deadlineReview": {
     "dueToday": "Échéance aujourd'hui",
+    "valueAria": "Avancement de {{title}} sur {{target}}",
     "overdue": "Échéance dépassée",
     "close": "Fermer",
     "validate": "Valider"

@@ -80,7 +80,7 @@ const RecurringEventsManager: React.FC<RecurringEventsManagerProps> = ({
                             <div className="flex-1 min-w-0">
                               <p className="text-sm font-semibold truncate" style={{ color: 'rgb(var(--color-text-primary))' }}>{ev.title}</p>
                               <p className="text-xs" style={{ color: 'rgb(var(--color-text-muted))' }}>
-                                {label} · démarre le {formatDate(startDate)} à {formatTime(startDate, { hour: '2-digit', minute: '2-digit' })}
+                                {label} · {t('recurrence.startsOn', { date: formatDate(startDate), time: formatTime(startDate, { hour: '2-digit', minute: '2-digit' }) })}
                               </p>
                             </div>
                             <div className="flex items-center gap-2 shrink-0">

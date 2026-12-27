@@ -6,6 +6,8 @@ import { STATUS_META } from './team-projects.helpers';
 import { useT } from '@/i18n/useT';
 import { useModalA11y } from '@/hooks/use-modal-a11y';
 
+const PICKER_LIMIT = 60;
+
 interface ProjectAddTaskPickerProps {
   project: TeamProject;
   /** Tâches de l'organisation : on propose celles d'AUTRES projets, non terminées. */
@@ -29,11 +31,12 @@ const ProjectAddTaskPicker = ({ project, tasks, projects, onPick, onCreate, onCl
   const { ref, dialogProps } = useModalA11y<HTMLDivElement>({ open: true, onClose, labelledBy: 'project-add-task-title' });
 
   const projectName = useMemo(() => new Map(projects.map((p) => [p.id, p])), [projects]);
-  const shown = useMemo(() => {
+  const found = useMemo(() => {
     const q = query.trim().toLowerCase();
     const candidates = tasks.filter((x) => x.projectId !== project.id && !x.completed);
-    return (q ? candidates.filter((x) => x.name.toLowerCase().includes(q)) : candidates).slice(0, 60);
+    return (q ? candidates.filter((x) => x.name.toLowerCase().includes(q)) : candidates);
   }, [tasks, project.id, query]);
+  const shown = found.slice(0, PICKER_LIMIT);
 
   return createPortal(
     <div
@@ -105,6 +108,9 @@ const ProjectAddTaskPicker = ({ project, tasks, projects, onPick, onCreate, onCl
                 );
               })}
             </ul>
+          )}
+          {found.length > shown.length && (
+            <p className="px-2 py-3 text-xs text-[rgb(var(--color-text-muted))]">{t('team.menu.more', { shown: shown.length, total: found.length })}</p>
           )}
         </div>
       </div>

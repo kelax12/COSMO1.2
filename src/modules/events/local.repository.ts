@@ -8,6 +8,7 @@ import { PaginationParams, PaginatedResult, DEFAULT_PAGE_SIZE } from '@/lib/pagi
 import { busySlots, selectEventsInWindow } from './window';
 import type { CreateOptions } from '@/lib/restore-id';
 import { safeGetItem, safeParseArray, safeSetItem, writeJsonOrThrow } from '@/lib/safe-json';
+import { withOccurrence } from '@/lib/timezone';
 import { makeApiError } from '@/lib/normalizeApiError';
 import type { IEventsRepository } from './repository';
 import { DEMO_EVENTS, seedMemberEvents, KNOWN_DEMO_MEMBER_IDS } from './local.seed';
@@ -255,6 +256,11 @@ export class LocalStorageEventsRepository implements IEventsRepository {
       }
     }
     throw makeApiError('not_found');
+  }
+
+  async setOccurrenceRemoved(id: string, key: string, removed: boolean): Promise<CalendarEvent> {
+    const stored = [...this.getEvents(), ...Object.values(this.getMemberStore()).flat()].find((e) => e.id === id);
+    return this.update(id, { exceptions: withOccurrence(stored?.exceptions, key, removed) });
   }
 
   async delete(id: string): Promise<void> {

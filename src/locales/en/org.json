@@ -33,6 +33,7 @@
     "join": "Join the company",
     "joined": "You have joined {{name}}!",
     "signIn": "Sign in",
+    "retry": "Try again",
     "heading": "Company invitation"
   },
   "createJoin": {
@@ -305,6 +306,7 @@
     "create": "Create task",
     "save": "Save",
     "subtasksTitle": "Subtasks",
+    "subtasksFailed": "Steps could not be loaded.",
     "subtasksAdd": "Add a subtask",
     "subtasksPlaceholder": "What needs doing?",
     "subtasksDelete": "Delete \"{{title}}\"",
@@ -375,6 +377,7 @@
       "noProjectToAssign": "No other project",
       "noTaskToAssign": "No other open task",
       "needProject": "This team has no project yet",
+      "more": "Showing {{shown}} of {{total}}: search to find the rest.",
       "projectAssigned": "Project assigned to {{team}}",
       "taskAssigned": "Task moved to {{project}}",
       "delete": "Delete team"
@@ -458,6 +461,8 @@
     "overdueTitle_one": "{{count}} overdue task",
     "overdueTitle_other": "{{count}} overdue tasks",
     "memberOpen_one": "{{name}}: {{count}} open task",
+    "contributorsAria_one": "{{count}} contributor",
+    "contributorsAria_other": "{{count}} contributors",
     "memberOpen_other": "{{name}}: {{count}} open tasks",
     "memberOpenOverdue_one": "{{name}}: {{count}} open task, {{overdue}} overdue",
     "memberOpenOverdue_other": "{{name}}: {{count}} open tasks, {{overdue}} overdue",
@@ -962,7 +967,8 @@
     "restoreAria": "Restore “{{name}}”",
     "objective": "Company objective",
     "purgeAria": "Permanently delete “{{name}}”",
-    "confirmPurge": "Delete permanently"
+    "confirmPurge": "Delete permanently",
+    "limited": "Only the {{limit}} most recently deleted items of each kind are shown."
   },
   "teamLists": {
     "fieldTitle": "Lists",

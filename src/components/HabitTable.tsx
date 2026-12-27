@@ -1,6 +1,7 @@
 import React, { useState, useRef, useLayoutEffect } from 'react';
 import { Flame, CheckCircle, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useHabits, useToggleHabitCompletion, type Habit } from '@/modules/habits';
+import { formatDurationMinutes } from '@/lib/duration';
 import { useT } from '@/i18n/useT';
 import { habitStreak } from '@/modules/habits/streak';
 import { isHabitScheduledOn } from '@/modules/habits/schedule';
@@ -435,7 +436,7 @@ const HabitTable: React.FC = () => {
                     backgroundColor: 'rgb(var(--table-header-bg))',
                     borderColor: 'rgb(var(--table-border))'
                   }}>
-                  Habitude
+                  {t('table.habit')}
                 </th>
                   {/* Largeur ELASTIQUE (`w-auto` + `min-w`) et non fixe.
                       L'ancienne largeur de 40 px ne divisait pas la place
@@ -483,7 +484,7 @@ const HabitTable: React.FC = () => {
                       <div className="min-w-0">
                         <HabitNameButton habit={habit} />
                         <div className="hidden md:flex text-xs items-center gap-2 mt-0.5" style={{ color: 'rgb(var(--color-text-secondary))' }}>
-                          <span>{habit.estimatedTime} min</span>
+                          <span>{formatDurationMinutes(habit.estimatedTime)}</span>
                         </div>
                       </div>
                     </div>

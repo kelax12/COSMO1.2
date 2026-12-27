@@ -21,6 +21,7 @@ interface PremiumGateModalProps {
 
 export function PremiumGateModal({ isOpen, onClose, featureName }: PremiumGateModalProps) {
   const { t } = useT('premium');
+  const { t: tCommon } = useT('common');
   // Valeur par défaut résolue ICI et non dans la signature : un défaut de
   // paramètre est évalué à l'appel, mais `t` n'existe pas au niveau du module.
   const feature = featureName ?? t('gate.defaultFeature');
@@ -113,7 +114,7 @@ export function PremiumGateModal({ isOpen, onClose, featureName }: PremiumGateMo
                 <button
                   onClick={onClose}
                   className="min-w-11 min-h-11 flex items-center justify-center hover:bg-amber-100 dark:hover:bg-amber-900/30 rounded-lg transition-colors text-amber-900 dark:text-amber-100"
-                  aria-label="Fermer"
+                  aria-label={tCommon('actions.close')}
                 >
                   <X size={18} />
                 </button>

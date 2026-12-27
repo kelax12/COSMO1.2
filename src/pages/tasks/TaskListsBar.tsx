@@ -18,10 +18,11 @@ import TodayListChip from './TodayListChip';
 import type { SmartRulePreset, TaskList } from '@/modules/lists';
 import { VIRTUAL_TODAY_ID } from './task-page-filter';
 import { useT } from '@/i18n/useT';
+import type { KeyOf } from '@/i18n/catalog';
 import { TAP_AREA_44_Y } from '@/components/mobile/tap-area';
 import { chipMenuKeyProps } from './useChipLongPress';
 
-interface ColorOption { value: string; color: string; name: string }
+interface ColorOption { value: string; color: string; nameKey: KeyOf<'tasks'> }
 
 interface TaskListsBarProps {
   lists: TaskList[];

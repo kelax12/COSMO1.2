@@ -1,6 +1,7 @@
 {
   "shortcuts": {
     "inactiveWhileTyping": "Shortcuts are off while you type in a field.",
+    "heading": "Keyboard shortcuts",
     "groups": {
       "general": "General",
       "navigation": "Quick navigation (g then…)",
@@ -108,6 +109,9 @@
   },
   "removeFriend": {
     "confirm": "Are you sure you want to remove",
+    "more_one": "+{{count}} more…",
+    "more_other": "+{{count}} more…",
+    "confirmEnd": " from your friends?",
     "bodyBefore": "This person will be removed from ",
     "bodyAllYours": "all your tasks",
     "bodyMiddle": ", and you will be removed from ",
@@ -129,7 +133,9 @@
     "aria": "Invitation link to copy",
     "copiedShort": "Copied!",
     "copy": "Copy",
-    "saveFirst": "Save the task to generate a shareable invitation link."
+    "saveFirst": "Save the task to generate a shareable invitation link.",
+    "loadFailed": "The link could not be generated.",
+    "retry": "Try again"
   },
   "datePicker": {
     "placeholder": "Pick a date",
@@ -167,7 +173,8 @@
       "team_task_activity": "activity entries",
       "team_task_dependencies": "task dependencies",
       "org_invite_links": "invite links",
-      "organizations": "organizations"
+      "organizations": "organizations",
+      "team_project_members": "project access entries"
     }
   },
   "inbox": {

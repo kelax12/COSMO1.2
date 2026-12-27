@@ -77,6 +77,19 @@ const toRoleWrite = (input: SaveCustomRoleInput) => ({
   assign_targets: [...input.assignTargets],
 });
 
+/**
+ * Un DELETE refusé par la RLS touche zéro ligne sans lever d'erreur, comme une
+ * ligne déjà partie. Encore lisible après coup : c'était un refus.
+ */
+async function deleteOrRefuse(table: 'org_roles' | 'org_member_roles', id: string): Promise<void> {
+  const { data, error } = await db().from(table).delete().eq('id', id).select('id');
+  if (error) throw normalizeApiError(error);
+  if (data?.length) return;
+  const { data: left, error: readError } = await db().from(table).select('id').eq('id', id);
+  if (readError) throw normalizeApiError(readError);
+  if (left?.length) throw makeApiError('not_allowed');
+}
+
 export class SupabaseOrgRolesRepository implements IOrgRolesRepository {
   async getRoles(orgId: string): Promise<OrgCustomRole[]> {
     const { data, error } = await db().from('org_roles').select(ROLE_COLUMNS).eq('org_id', orgId).order('name');
@@ -135,8 +148,7 @@ export class SupabaseOrgRolesRepository implements IOrgRolesRepository {
   }
 
   async deleteRole(roleId: string): Promise<void> {
-    const { error } = await db().from('org_roles').delete().eq('id', roleId);
-    if (error) throw normalizeApiError(error);
+    await deleteOrRefuse('org_roles', roleId);
   }
 
   async assignRole(input: AssignRoleInput): Promise<void> {
@@ -179,7 +191,6 @@ export class SupabaseOrgRolesRepository implements IOrgRolesRepository {
   }
 
   async revokeAssignment(assignmentId: string): Promise<void> {
-    const { error } = await db().from('org_member_roles').delete().eq('id', assignmentId);
-    if (error) throw normalizeApiError(error);
+    await deleteOrRefuse('org_member_roles', assignmentId);
   }
 }

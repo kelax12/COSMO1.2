@@ -99,6 +99,7 @@
   },
   "recurrence": {
     "title": "Événements récurrents",
+    "startsOn": "démarre le {{date}} à {{time}}",
     "empty": "Aucun événement récurrent pour le moment.",
     "daily": "Quotidien",
     "weekly": "Hebdomadaire",

@@ -4,6 +4,7 @@ import { getListsRepository } from '@/lib/repository.factory';
 import type { TaskList, CreateListInput, UpdateListInput } from './types';
 import { listKeys } from './constants';
 import { translator } from '@/i18n/useT';
+import { rollbackQueries } from '@/lib/rollback';
 import { deleteKey, updateKey } from '@/lib/idempotent-writes';
 import { reportRestoreFailure, splitRestore } from '@/lib/restore-id';
 
@@ -71,9 +72,7 @@ export const useUpdateList = () => {
     },
 
     onError: (error: Error, _variables, context) => {
-      if (context?.previousLists) {
-        queryClient.setQueryData(listKeys.lists(), context.previousLists);
-      }
+      rollbackQueries(queryClient, [[listKeys.lists(), context?.previousLists]]);
       toast.error(translator('errors').t('mutation.updateList', { message: error.message }));
     },
 
@@ -106,9 +105,7 @@ export const useDeleteList = () => {
     },
 
     onError: (error: Error, _id, context) => {
-      if (context?.previousLists) {
-        queryClient.setQueryData(listKeys.lists(), context.previousLists);
-      }
+      rollbackQueries(queryClient, [[listKeys.lists(), context?.previousLists]]);
       toast.error(translator('errors').t('mutation.deleteList', { message: error.message }));
     },
 
@@ -143,9 +140,7 @@ export const useAddTaskToList = () => {
     },
 
     onError: (error: Error, _variables, context) => {
-      if (context?.previousLists) {
-        queryClient.setQueryData(listKeys.lists(), context.previousLists);
-      }
+      rollbackQueries(queryClient, [[listKeys.lists(), context?.previousLists]]);
       toast.error(translator('errors').t('mutation.addTaskToList', { message: error.message }));
     },
 
@@ -179,9 +174,7 @@ export const useRemoveTaskFromList = () => {
     },
 
     onError: (error: Error, _variables, context) => {
-      if (context?.previousLists) {
-        queryClient.setQueryData(listKeys.lists(), context.previousLists);
-      }
+      rollbackQueries(queryClient, [[listKeys.lists(), context?.previousLists]]);
       toast.error(translator('errors').t('mutation.removeTaskFromList', { message: error.message }));
     },
 

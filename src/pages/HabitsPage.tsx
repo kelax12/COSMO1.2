@@ -107,9 +107,7 @@ const HabitsPage: React.FC = () => {
           </PageHeading>
           {habits.length > 0 && (
             <div className="mt-2 text-sm" style={{ color: 'rgb(var(--color-text-secondary))' }}>
-              Progression : {getTodayCompletionRate()}% (
-              {habits.filter(h => h.completions[new Date().toLocaleDateString('en-CA')]).length}/
-              {habits.length})
+              {t('page.todayProgress', { percent: getTodayCompletionRate(), done: habits.filter(h => h.completions[new Date().toLocaleDateString('en-CA')]).length, total: habits.length })}
             </div>
           )}
         </div>

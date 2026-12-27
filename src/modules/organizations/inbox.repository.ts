@@ -43,8 +43,8 @@ export function mapOrgInbox(raw: OrgInboxRow): OrgInbox {
       orgId: r.org_id,
       orgName: r.org_name,
       inviterId: r.inviter_id,
-      // Meme repli qu'avant l'agregation : jamais un identifiant nu.
-      inviterName: r.inviter_name ?? 'Un collaborateur',
+      // Vide : l'ecran pose son mot generique, traduit.
+      inviterName: r.inviter_name ?? '',
       createdAt: r.created_at,
     })),
     removalNotices: (raw.removal_notices ?? []).map((r) => ({
@@ -63,9 +63,9 @@ export function mapOrgInbox(raw: OrgInboxRow): OrgInbox {
       userId: r.user_id,
       requestedAt: r.requested_at,
       status: 'pending' as const,
-      // Le nom affiche, sinon la partie locale de l'email, sinon un mot
-      // generique. Jamais un UUID, qui ne dit rien a personne.
-      requesterName: r.requester_name ?? r.requester_email?.split('@')[0] ?? 'Utilisateur',
+      // Le nom affiche, sinon la partie locale de l'email. Absent : l'ecran
+      // pose son mot generique. Jamais un UUID, qui ne dit rien a personne.
+      requesterName: r.requester_name ?? r.requester_email?.split('@')[0],
       requesterEmail: r.requester_email ?? undefined,
     })),
     notifications: (raw.notifications ?? []).map((r) => ({

@@ -11,12 +11,13 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useBottomSheet } from '@/hooks/use-bottom-sheet';
 import { useSheetMotion } from '@/components/mobile/mobile-motion';
 import { useT } from '@/i18n/useT';
+import type { KeyOf } from '@/i18n/catalog';
 import { useModalA11y } from '@/hooks/use-modal-a11y';
 
 interface ColorOption {
   value: string;
   color: string;
-  name?: string;
+  nameKey: KeyOf<'tasks'>;
 }
 
 interface CreateListSheetProps {
@@ -118,7 +119,7 @@ const CreateListSheet = ({
                     key={opt.value}
                     type="button"
                     onClick={() => onColorChange(opt.value)}
-                    aria-label={opt.name ?? opt.value}
+                    aria-label={t(opt.nameKey)}
                     aria-pressed={color === opt.value}
                     className={`w-9 h-9 rounded-full shrink-0 transition-transform hover:scale-110 ${
                       color === opt.value ? 'ring-2 ring-offset-2 ring-offset-[rgb(var(--color-surface))] ring-[rgb(var(--color-accent-solid))]' : ''

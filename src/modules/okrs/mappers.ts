@@ -53,7 +53,8 @@ export const mapKRFromDb = (row: KRRow): KeyResult => ({
   id: row.id,
   title: row.title,
   unit: row.unit,
-  currentValue: Number(row.current_value),
+  // Une valeur négative enregistrée avant la borne bloquerait la fiche (zod).
+  currentValue: Math.max(0, Number(row.current_value)),
   targetValue: Number(row.target_value),
   estimatedTime: row.estimated_time,
   completed: row.completed,

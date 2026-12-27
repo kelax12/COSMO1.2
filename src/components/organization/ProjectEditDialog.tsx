@@ -22,7 +22,7 @@ import { Button } from '@/components/ui/button';
 import type { OrgMember } from '@/modules/organizations';
 import {
   useRemoveProjectMember, useSetProjectMember, useTeamProjectMembers,
-  type CreateTeamProjectInput, type TeamProject, type TeamProjectStatus, type UpdateTeamProjectInput,
+  type CreateTeamProjectInput, type TeamProject, type TeamProjectMember, type TeamProjectStatus, type UpdateTeamProjectInput,
 } from '@/modules/team-projects';
 import { useOrgTeamMembers, type OrgTeam } from '@/modules/org-teams';
 import { useOrgSettings } from '@/modules/org-config';
@@ -32,6 +32,7 @@ import { projectColorFromCategory } from './team-projects.helpers';
 import { SHEET_GRID, SHEET_SIDE, SheetDescriptionField, SheetTitleField } from '@/components/sheet-fields';
 import ProjectEditProperties from './ProjectEditProperties';
 import { useT } from '@/i18n/useT';
+import { useDiscardGuard } from './use-discard-guard';
 import { useModalA11y } from '@/hooks/use-modal-a11y';
 
 interface ProjectEditDialogProps {
@@ -55,6 +56,30 @@ interface ProjectEditDialogProps {
   onCreate?: (input: CreateTeamProjectInput, coLeadIds: string[], memberIds: string[]) => Promise<unknown>;
   onClose: () => void;
 }
+
+const NO_IDS: string[] = [];
+
+const membersAs = (project: TeamProject, members: TeamProjectMember[] | undefined, role: TeamProjectMember['role']) =>
+  (members ?? []).filter((pm) => pm.projectId === project.id && pm.role === role).map((pm) => pm.userId);
+
+const contributorsOf = (project: TeamProject | undefined, members: TeamProjectMember[] | undefined) =>
+  (project ? membersAs(project, members, 'contributor') : NO_IDS);
+
+const ownersOf = (project: TeamProject | undefined, members: TeamProjectMember[] | undefined, currentUserId?: string) => {
+  if (!project) return currentUserId ? [currentUserId] : NO_IDS;
+  const leads = membersAs(project, members, 'lead').filter((id) => id !== project.ownerId);
+  return project.ownerId ? [project.ownerId, ...leads] : leads;
+};
+
+interface ProjectDraft { name: string; description: string; categoryId: string | null; teamId: string; status: TeamProjectStatus; dueDate: string }
+
+/** En création, seul le texte compte : l'équipe et la catégorie peuvent être proposées d'office. */
+const isEdited = (project: TeamProject | undefined, draft: ProjectDraft) => {
+  if (!project) return draft.name !== '' || draft.description !== '';
+  return draft.name !== project.name || draft.description !== (project.description ?? '')
+    || draft.categoryId !== (project.categoryId ?? null) || (draft.teamId || null) !== (project.teamId ?? null)
+    || draft.status !== (project.status ?? 'active') || draft.dueDate !== (project.dueDate ?? '');
+};
 
 const ProjectEditDialog = ({
   project, orgId: orgIdProp, members, teams = [], canChangeOwner, currentUserId, defaultTeamId = '',
@@ -87,20 +112,11 @@ const ProjectEditDialog = ({
   const setProjectMember = useSetProjectMember(orgId);
   const removeProjectMember = useRemoveProjectMember(orgId);
   // Membres ajoutés individuellement (rôle `contributor`), hors responsables.
-  const initialMembers = useMemo(
-    () => (project ? (projectMembers ?? []).filter((pm) => pm.projectId === project.id && pm.role === 'contributor').map((pm) => pm.userId) : []),
-    [projectMembers, project],
-  );
+  const initialMembers = useMemo(() => contributorsOf(project, projectMembers), [projectMembers, project]);
   const [memberIds, setMemberIds] = useState<string[]>(initialMembers);
   const [membersTouched, setMembersTouched] = useState(false);
   useEffect(() => { if (!membersTouched) setMemberIds(initialMembers); }, [initialMembers, membersTouched]);
-  const initialOwners = useMemo(() => {
-    if (!project) return currentUserId ? [currentUserId] : [];
-    const leads = (projectMembers ?? [])
-      .filter((pm) => pm.projectId === project.id && pm.role === 'lead' && pm.userId !== project.ownerId)
-      .map((pm) => pm.userId);
-    return project.ownerId ? [project.ownerId, ...leads] : leads;
-  }, [projectMembers, project, currentUserId]);
+  const initialOwners = useMemo(() => ownersOf(project, projectMembers, currentUserId), [projectMembers, project, currentUserId]);
   const [ownerIds, setOwnerIds] = useState<string[]>(initialOwners);
   const [ownersTouched, setOwnersTouched] = useState(false);
   // Les membres arrivent après l'ouverture : on suit tant que rien n'est coché à la main.
@@ -112,10 +128,13 @@ const ProjectEditDialog = ({
   const [pending, setPending] = useState(false);
   const [openRow, setOpenRow] = useState<string | null>(null);
 
+  const dirty = membersTouched || ownersTouched || isEdited(project, { name, description, categoryId, teamId, status, dueDate });
+  const { requestClose, discardDialog } = useDiscardGuard(dirty, onClose);
+
   // Échap ou un clic dehors replie d'abord la ligne dépliée.
   const dismiss = () => {
     if (openRow) setOpenRow(null);
-    else if (!pending) onClose();
+    else if (!pending) requestClose();
   };
   const { ref, dialogProps } = useModalA11y<HTMLDivElement>({
     open: true, onClose: dismiss,
@@ -209,6 +228,7 @@ const ProjectEditDialog = ({
   };
 
   return createPortal(
+    <>
     <div
       className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 backdrop-blur-sm sm:p-4"
       onClick={dismiss}
@@ -225,7 +245,7 @@ const ProjectEditDialog = ({
           </h2>
           <button
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
             disabled={pending}
             aria-label={pf('edit.close')}
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[rgb(var(--color-text-muted))] hover:bg-[rgb(var(--color-hover))] disabled:opacity-50"
@@ -316,7 +336,9 @@ const ProjectEditDialog = ({
           onCancel={() => setConfirmAudience(false)}
         />
       )}
-    </div>,
+    </div>
+    {discardDialog}
+    </>,
     document.body,
   );
 };

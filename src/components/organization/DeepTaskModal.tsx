@@ -29,13 +29,14 @@ interface DeepTaskModalProps {
 const DeepTaskModal = ({ orgId, taskId, members, canEditDependencies, onClose }: DeepTaskModalProps) => {
   const { t } = useT('org');
   const toComments = !!(useLocation().state as Partial<CommentArrival> | null)?.comments;
-  const { data: tasks, isFetched } = useTeamTasks(orgId, undefined, { background: true });
+  const { data: tasks, isSuccess } = useTeamTasks(orgId, undefined, { background: true });
   const { data: projects = [] } = useTeamProjects(orgId);
   const updateTask = useUpdateTeamTask(orgId);
   const deleteTask = useDeleteTeamTask(orgId);
   const restoreTask = useRestoreTeamTask(orgId);
   const task = tasks?.find((x) => x.id === taskId);
-  const missing = isFetched && !task;
+  // Une lecture en échec n'est pas une tâche introuvable : le lien reste, la relecture l'ouvrira.
+  const missing = isSuccess && !task;
   useEffect(() => {
     if (missing) onClose();
   }, [missing, onClose]);

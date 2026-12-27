@@ -106,7 +106,7 @@ export function useOrgBadges(): OrgBadges {
       // `requesterName` n'est enrichi que pour la vue admin ; l'aperçu tombe
       // sur l'email, puis se tait — jamais sur un UUID, qui ne dit rien.
       pendingRequestNames: pending
-        .map((r) => r.requesterName ?? r.requesterEmail ?? '')
+        .map((r) => r.requesterName || r.requesterEmail || '')
         .filter(Boolean),
       tasks,
       unreadNotifications: unreadCount(notifications),

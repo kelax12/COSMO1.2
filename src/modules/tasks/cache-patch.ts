@@ -17,6 +17,7 @@
 import type { InfiniteData, QueryClient, QueryKey } from '@tanstack/react-query';
 import type { PaginatedResult } from '@/lib/pagination.types';
 import type { Task } from './types';
+import { rollbackQueries } from '@/lib/rollback';
 import { taskKeys } from './constants';
 import { matchesTaskQuery, type TaskQuery } from './task-query';
 
@@ -42,7 +43,7 @@ export function snapshotTaskCaches(qc: QueryClient): TaskCacheSnapshot {
 }
 
 export function restoreTaskCaches(qc: QueryClient, snapshot: TaskCacheSnapshot): void {
-  for (const [key, data] of snapshot) qc.setQueryData(key, data);
+  rollbackQueries(qc, snapshot);
 }
 
 /** Applique `fn` à chaque liste de tâches en cache (tableaux et pages). */

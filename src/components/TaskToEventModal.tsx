@@ -40,7 +40,7 @@ const TaskToEventModal: React.FC<TaskToEventModalProps> = ({ task, onClose, link
       categoriesOverride={teamCategory
         ? [{ id: task.category, name: teamCategory.name, color: teamCategory.color, parentId: null }]
         : undefined}
-      onAddEvent={(data) => createEvent.mutate({ ...data, taskId: linkTask ? task.id : undefined, isPrivate: true })}
+      onAddEvent={(data) => createEvent.mutateAsync({ ...data, taskId: linkTask ? task.id : undefined, isPrivate: true })}
     />
   );
 };

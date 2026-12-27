@@ -1,6 +1,7 @@
 {
   "page": {
     "new": "New",
+    "todayProgress": "Progress: {{percent}}% ({{done}}/{{total}})",
     "newHabit": "New habit",
     "errorTitle": "Couldn't load your habits",
     "errorHint": "Check your internet connection, then try again.",
@@ -14,6 +15,9 @@
   },
   "card": {
     "paused": "Paused",
+    "days_one": "day",
+    "days_other": "days",
+    "lastSevenDays": "Last 7 days",
     "pausedUntil": "Paused until {{date}}",
     "history": "History",
     "deleted": "Habit deleted",
@@ -21,6 +25,7 @@
   },
   "table": {
     "title": "Tracking board",
+    "habit": "Habit",
     "subtitle": "An overview of all your habits",
     "streak": "Streak",
     "prevPeriod": "Previous period",
@@ -102,6 +107,7 @@
   "recapImageCta": "Try it, no sign-up",
   "actionsMenu": {
     "createTask": "Create a task",
+    "heading": "Quick actions",
     "scheduleInAgenda": "Schedule in the calendar",
     "scheduleHint": "Event with an adjustable time",
     "createTaskHint": "Today · {{minutes}} min",

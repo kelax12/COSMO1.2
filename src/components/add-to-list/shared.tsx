@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useT } from '@/i18n/useT';
+import type { KeyOf } from '@/i18n/catalog';
 import CustomColorSwatch from '@/components/CustomColorSwatch';
 
 export type AddToListModalProps = {
@@ -9,15 +10,15 @@ export type AddToListModalProps = {
   taskId: string;
 };
 
-export const COLOR_PALETTE: { key: string; hex: string; label: string }[] = [
-  { key: 'blue',   hex: '#3B82F6', label: 'Bleu' },
-  { key: 'red',    hex: '#EF4444', label: 'Rouge' },
-  { key: 'green',  hex: '#10B981', label: 'Vert' },
-  { key: 'purple', hex: '#8B5CF6', label: 'Violet' },
-  { key: 'orange', hex: '#F97316', label: 'Orange' },
-  { key: 'yellow', hex: '#F59E0B', label: 'Jaune' },
-  { key: 'pink',   hex: '#EC4899', label: 'Rose' },
-  { key: 'indigo', hex: '#6366F1', label: 'Indigo' },
+export const COLOR_PALETTE: { key: string; hex: string; nameKey: KeyOf<'tasks'> }[] = [
+  { key: 'blue',   hex: '#3B82F6', nameKey: 'addToList.color_blue' },
+  { key: 'red',    hex: '#EF4444', nameKey: 'addToList.color_red' },
+  { key: 'green',  hex: '#10B981', nameKey: 'addToList.color_green' },
+  { key: 'purple', hex: '#8B5CF6', nameKey: 'addToList.color_purple' },
+  { key: 'orange', hex: '#F97316', nameKey: 'addToList.color_orange' },
+  { key: 'yellow', hex: '#F59E0B', nameKey: 'addToList.color_yellow' },
+  { key: 'pink',   hex: '#EC4899', nameKey: 'addToList.color_pink' },
+  { key: 'indigo', hex: '#6366F1', nameKey: 'addToList.color_indigo' },
 ];
 
 const colorMap: Record<string, string> = Object.fromEntries(
@@ -29,27 +30,30 @@ export const resolveColor = (color: string) => colorMap[color] || color;
 export const ColorRow: React.FC<{
   selected: string;
   onChange: (key: string) => void;
-}> = ({ selected, onChange }) => (
-  <div className="flex items-center gap-2 flex-wrap">
-    {COLOR_PALETTE.map((c) => (
-      <button
-        key={c.key}
-        type="button"
-        onClick={() => onChange(c.key)}
-        aria-label={`Couleur ${c.label}`}
-        aria-pressed={selected === c.key}
-        className="w-6 h-6 rounded-full transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1"
-        style={{
-          backgroundColor: c.hex,
-          transform: selected === c.key ? 'scale(1.25)' : 'scale(1)',
-          outline: selected === c.key ? `2px solid ${c.hex}` : 'none',
-          outlineOffset: 2,
-        }}
-      />
-    ))}
-    <CustomColorSwatch value={selected} palette={COLOR_PALETTE.map((c) => c.key)} onChange={onChange} />
-  </div>
-);
+}> = ({ selected, onChange }) => {
+  const { t } = useT('tasks');
+  return (
+    <div className="flex items-center gap-2 flex-wrap">
+      {COLOR_PALETTE.map((c) => (
+        <button
+          key={c.key}
+          type="button"
+          onClick={() => onChange(c.key)}
+          aria-label={t('addToList.colorNamed', { name: t(c.nameKey) })}
+          aria-pressed={selected === c.key}
+          className="w-6 h-6 rounded-full transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1"
+          style={{
+            backgroundColor: c.hex,
+            transform: selected === c.key ? 'scale(1.25)' : 'scale(1)',
+            outline: selected === c.key ? `2px solid ${c.hex}` : 'none',
+            outlineOffset: 2,
+          }}
+        />
+      ))}
+      <CustomColorSwatch value={selected} palette={COLOR_PALETTE.map((c) => c.key)} onChange={onChange} />
+    </div>
+  );
+};
 
 /* ─── Inline form (create / edit) ────────────────────────────────────────── */
 export const InlineForm: React.FC<{

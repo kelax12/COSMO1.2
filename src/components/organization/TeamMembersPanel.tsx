@@ -125,10 +125,11 @@ const TeamMembersPanel = ({ titleId, titleClass, orgId, team, members, membershi
   const [expanded, setExpanded] = useState(false);
   const { t: ta } = useT('orgAdmin');
   const { data: allMemberships = [] } = useOrgTeamMembers(orgId);
-  const { data: projects = [] } = useTeamProjects(orgId);
-  const { data: projectTeams = [] } = useTeamProjectTeams(orgId);
+  const { data: projects = [], isSuccess: projectsRead } = useTeamProjects(orgId);
+  const { data: projectTeams = [], isSuccess: projectTeamsRead } = useTeamProjectTeams(orgId);
   // Retrait qui coupe la vue sur des projets : confirmé, avec la liste.
-  const [leaving, setLeaving] = useState<{ member: OrgMember; wasLead: boolean; lost: TeamProject[] } | null>(null);
+  // `lost: null` : les projets n'ont pas pu être lus, la perte se dit sans se chiffrer.
+  const [leaving, setLeaving] = useState<{ member: OrgMember; wasLead: boolean; lost: TeamProject[] | null } | null>(null);
 
   // Chaque geste réversible a son « Annuler » (audit, cohérence
   // des popups). Les tâches l'avaient, les équipes rien.
@@ -152,6 +153,7 @@ const TeamMembersPanel = ({ titleId, titleClass, orgId, team, members, membershi
   // Changement d'équipe (audit, étape 4) : les projets qu'on ne verra plus
   // sont nommés AVANT, au lieu d'une perte de visibilité silencieuse.
   const requestRemove = (member: OrgMember, wasLead: boolean) => {
+    if (!projectsRead || !projectTeamsRead) return setLeaving({ member, wasLead, lost: null });
     const lost = projectsLostOnTeamLeave({
       userId: member.userId, teamId: team.id, members, memberships: allMemberships, projects, projectTeams,
     });

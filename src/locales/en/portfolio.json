@@ -212,7 +212,9 @@
     "loadFailed": "Messages could not be loaded.",
     "placeholder": "Write a message…",
     "send": "Send",
-    "delete": "Delete this message"
+    "delete": "Delete this message",
+    "confirmDelete": "Delete permanently",
+    "limited": "Showing the last {{limit}} messages."
   },
   "members": {
     "title": "Add to project",

@@ -1,13 +1,13 @@
 // ═══════════════════════════════════════════════════════════════════
-// C-96 · 61 surfaces modales MESURÉES au clavier sur 63 (10 sur 51 au 2026-09-20)
+// C-96 · chaque surface modale est MESURÉE au clavier, ou dit pourquoi elle ne l'est pas
 // ═══════════════════════════════════════════════════════════════════
 //
 // 🔴 LA DISTINCTION QUI FAIT TOUT L'ITEM. `modal-a11y.guard.test.ts` garantit
 // que chaque surface modale IMPORTE `useModalA11y` : c'est un CÂBLAGE, vérifié
 // statiquement, et c'est déjà beaucoup. Mais câblé n'est pas mesuré.
-// `e2e/a11y-keyboard-audit*.spec.ts` ouvrent 61 surfaces et vérifient au clavier
-// ce qui s'y passe réellement. Les 2 autres sont câblées, et personne ne les
-// a jamais parcourues à la touche Tab.
+// `e2e/a11y-keyboard-audit*.spec.ts` ouvrent les surfaces de la liste `MESUREES` et
+// vérifient au clavier ce qui s'y passe réellement. Les autres sont câblées, et
+// personne ne les a jamais parcourues à la touche Tab.
 //
 // L'écart était INVISIBLE : deux chiffres dans deux fichiers différents, que
 // rien ne rapprochait. C'est exactement la forme du défaut de C-80, où un

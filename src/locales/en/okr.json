@@ -44,6 +44,7 @@
   },
   "card": {
     "reached": "Reached",
+    "daysLeft": "{{count}} d left",
     "tasksCount_other": "{{count}} tasks",
     "tasksCount_one": "{{count}} task",
     "endsOn": "ends {{date}}",
@@ -149,6 +150,7 @@
     "advancedFeature": "More options",
     "advancedFeatureHide": "Hide",
     "weight": "Weight (1–10)",
+    "optional": "Optional…",
     "weightHint": "How much this KR counts towards overall progress",
     "needOneKr": "Add at least one key result to create the objective.",
     "cancel": "Cancel",
@@ -173,6 +175,7 @@
   },
   "deadlineReview": {
     "dueToday": "Due today",
+    "valueAria": "Progress of {{title}} out of {{target}}",
     "overdue": "Deadline passed",
     "close": "Close",
     "validate": "Complete"

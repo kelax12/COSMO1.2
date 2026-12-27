@@ -191,7 +191,7 @@ export function useInboxFeed() {
       respond: (ok) => (ok ? handleAcceptList(grant) : handleRejectList(grant)),
     })),
     ...orgInvitations.map((inv): InboxFeedItem => ({
-      key: `invite:${inv.id}`, source: 'org', at: inv.createdAt, actor: inv.inviterName,
+      key: `invite:${inv.id}`, source: 'org', at: inv.createdAt, actor: inv.inviterName || ov.t('inbox.someone'),
       verb: ov.t('inbox.verbOrgInvite', { org: inv.orgName }),
       primary: { label: ov.t('inbox.join'), aria: ovOrg.t('inviteJoin.inboxAccept', { org: inv.orgName }) },
       secondary: { label: refuse, aria: ovOrg.t('inviteJoin.inboxRefuse', { org: inv.orgName }) },

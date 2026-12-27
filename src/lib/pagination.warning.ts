@@ -26,7 +26,7 @@ const TABLE_LABEL_KEYS: readonly string[] = [
   'team_projects', 'org_members', 'org_teams', 'team_members',
   'team_task_comments', 'org_join_requests', 'team_okrs',
   'team_task_activity', 'team_task_dependencies', 'org_invite_links',
-  'organizations',
+  'organizations', 'team_project_members',
 ];
 
 /**

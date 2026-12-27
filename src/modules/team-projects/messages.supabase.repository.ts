@@ -7,12 +7,9 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 import { getCurrentUserId } from '@/lib/auth-user';
 import { makeApiError, normalizeApiError } from '@/lib/normalizeApiError';
-import { PROJECT_MESSAGE_MAX } from './constants';
+import { PROJECT_MESSAGE_MAX, PROJECT_MESSAGES_LIMIT } from './constants';
 import { isMissingFromSchema } from './schema-missing';
 import type { IProjectMessagesRepository, TeamProjectMessage } from './messages.repository';
-
-/** Les derniers messages seulement : un fil de projet ne se relit pas en entier. */
-const MESSAGES_LIMIT = 200;
 
 // Client sans schéma, pour les fonctions de la mig. 274.
 const untyped = (): SupabaseClient => {
@@ -40,7 +37,7 @@ export class SupabaseProjectMessagesRepository implements IProjectMessagesReposi
       .select('id, project_id, author_id, body, created_at')
       .eq('project_id', projectId)
       .order('created_at', { ascending: false })
-      .limit(MESSAGES_LIMIT);
+      .limit(PROJECT_MESSAGES_LIMIT);
     if (error) throw normalizeApiError(error);
     return ((data ?? []) as MessageRow[]).map(fromRow).reverse();
   }

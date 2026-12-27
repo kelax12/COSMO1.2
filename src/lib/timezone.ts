@@ -278,3 +278,36 @@ if (typeof window !== 'undefined') {
     }
   });
 }
+
+// ─── Occurrences d'un événement récurrent ───────────────────────────────
+// Ici et non dans `modules/events/recurrence` : l'écran entreprise les lit, et
+// importer ce fichier-là en ferait un lot de plus à précharger.
+
+const utcDay = (at: Date): string => at.toISOString().split('T')[0];
+
+/**
+ * Clé d'une occurrence : son jour UTC. La nuit du changement d'heure, deux
+ * occurrences voisines d'un événement nocturne tombent le même jour UTC : elles
+ * prennent alors leur instant, sinon retirer l'une cacherait l'autre.
+ */
+export function occurrenceKey(at: Date, stepDays: number): string {
+  const day = utcDay(at);
+  const shared = [-stepDays, stepDays].some((shift) => {
+    const neighbour = new Date(at);
+    neighbour.setDate(neighbour.getDate() + shift);
+    return neighbour.getTimezoneOffset() !== at.getTimezoneOffset() && utcDay(neighbour) === day;
+  });
+  return shared ? at.toISOString() : day;
+}
+
+/** Les exceptions enregistrées en jour gardent leur sens. Miroir SQL : `event_occurrences`. */
+export function isOccurrenceRemoved(exceptions: string[] | undefined, at: Date, stepDays: number): boolean {
+  if (!exceptions?.length) return false;
+  return exceptions.includes(utcDay(at)) || exceptions.includes(occurrenceKey(at, stepDays));
+}
+
+/** La liste des exceptions avec ou sans `key`, les autres gardées. */
+export function withOccurrence(exceptions: string[] | undefined, key: string, removed: boolean): string[] {
+  const others = (exceptions ?? []).filter((k) => k !== key);
+  return removed ? [...others, key] : others;
+}

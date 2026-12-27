@@ -13,9 +13,11 @@ interface ConfirmDiscardDialogProps {
   isOpen: boolean;
   onCancel: () => void;
   onConfirm: () => void;
+  /** Au-dessus d'une fiche d'entreprise (`z-[9999]`). */
+  aboveSheet?: boolean;
 }
 
-const ConfirmDiscardDialog: React.FC<ConfirmDiscardDialogProps> = ({ isOpen, onCancel, onConfirm }) => {
+const ConfirmDiscardDialog: React.FC<ConfirmDiscardDialogProps> = ({ isOpen, onCancel, onConfirm, aboveSheet = false }) => {
   const { t } = useT('common');
   const { sheetRef, handleBarWidth, sheetDragProps } = useBottomSheet(onCancel);
   const sheetMotion = useSheetMotion();
@@ -37,7 +39,7 @@ const ConfirmDiscardDialog: React.FC<ConfirmDiscardDialogProps> = ({ isOpen, onC
           exit={{ opacity: 0 }}
           ref={overlayRef}
           {...dialogProps}
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center z-[70] sm:p-4"
+          className={`fixed inset-0 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4 ${aboveSheet ? 'z-[10000]' : 'z-[70]'}`}
           onClick={onCancel}
         >
           <motion.div
@@ -71,7 +73,7 @@ const ConfirmDiscardDialog: React.FC<ConfirmDiscardDialogProps> = ({ isOpen, onC
                   onClick={onConfirm}
                   className="flex-1 min-h-11 px-4 py-2.5 rounded-lg text-sm font-semibold text-white bg-red-600 hover:bg-red-700 transition-all shadow-md shadow-red-500/20"
                 >
-                  Abandonner
+                  {t('discard.confirm')}
                 </button>
               </div>
             </div>

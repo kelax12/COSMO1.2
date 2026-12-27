@@ -10,6 +10,7 @@ import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-q
 import { toast } from '@/lib/toast';
 import { showUndoToast } from '@/lib/undo-toast';
 import { getTeamListsRepository } from '@/lib/repository.factory';
+import { rollbackQueries } from '@/lib/rollback';
 import { translator } from '@/i18n/useT';
 import { teamListKeys } from './constants';
 import type { TeamList, CreateTeamListInput, UpdateTeamListInput } from './types';
@@ -51,7 +52,7 @@ export const useUpdateTeamList = (orgId: string) => {
     onMutate: ({ id, updates }) =>
       patchLists(queryClient, orgId, (old) => old.map((l) => (l.id === id ? { ...l, ...updates } : l))),
     onError: (error: Error, _v, previous) => {
-      if (previous) queryClient.setQueryData(teamListKeys.list(orgId), previous);
+      rollbackQueries(queryClient, [[teamListKeys.list(orgId), previous]]);
       toast.error(translator('errors').t('mutation.updateList', { message: error.message }));
     },
   });
@@ -66,7 +67,7 @@ export const useAddTaskToTeamList = (orgId: string) => {
       patchLists(queryClient, orgId, (old) =>
         old.map((l) => (l.id === listId && !l.taskIds.includes(taskId) ? { ...l, taskIds: [...l.taskIds, taskId] } : l))),
     onError: (error: Error, _v, previous) => {
-      if (previous) queryClient.setQueryData(teamListKeys.list(orgId), previous);
+      rollbackQueries(queryClient, [[teamListKeys.list(orgId), previous]]);
       toast.error(translator('errors').t('mutation.addTaskToList', { message: error.message }));
     },
   });
@@ -81,7 +82,7 @@ export const useRemoveTaskFromTeamList = (orgId: string) => {
       patchLists(queryClient, orgId, (old) =>
         old.map((l) => (l.id === listId ? { ...l, taskIds: l.taskIds.filter((id) => id !== taskId) } : l))),
     onError: (error: Error, _v, previous) => {
-      if (previous) queryClient.setQueryData(teamListKeys.list(orgId), previous);
+      rollbackQueries(queryClient, [[teamListKeys.list(orgId), previous]]);
       toast.error(translator('errors').t('mutation.removeTaskFromList', { message: error.message }));
     },
   });
@@ -99,7 +100,7 @@ export const useDeleteTeamListWithUndo = (orgId: string, onDeleted?: (listId: st
     mutationFn: (listId: string) => repository.deleteList(listId),
     onMutate: (listId) => patchLists(queryClient, orgId, (old) => old.filter((l) => l.id !== listId)),
     onError: (error: Error, _v, previous) => {
-      if (previous) queryClient.setQueryData(teamListKeys.list(orgId), previous);
+      rollbackQueries(queryClient, [[teamListKeys.list(orgId), previous]]);
       toast.error(translator('errors').t('mutation.deleteList', { message: error.message }));
     },
   });
@@ -116,10 +117,14 @@ export const useDeleteTeamListWithUndo = (orgId: string, onDeleted?: (listId: st
               type: snapshot.type,
               smartRule: snapshot.smartRule,
             });
-            await Promise.allSettled(snapshot.taskIds.map((taskId) => repository.addTask(restored.id, taskId)));
+            const added = await Promise.allSettled(snapshot.taskIds.map((taskId) => repository.addTask(restored.id, taskId)));
+            const missing = added.find((r) => r.status === 'rejected');
             if (snapshot.position !== undefined) await repository.updateList(restored.id, { position: snapshot.position });
-            await queryClient.invalidateQueries({ queryKey: teamListKeys.list(orgId) });
-          })();
+            if (missing) throw missing.reason;
+          })()
+            // Une liste revenue sans toutes ses tâches se dit : l'annulation n'a pas tout rendu.
+            .catch((error: Error) => toast.error(translator('errors').t('mutation.createList', { message: error.message })))
+            .finally(() => queryClient.invalidateQueries({ queryKey: teamListKeys.list(orgId) }));
         });
       },
     });

@@ -29,7 +29,7 @@ describe('org-webhook-dispatch', () => {
 
   it('échec FERMÉ sans CRON_SECRET, et jamais une garde conditionnée à son secret', () => {
     expect(dispatch).toMatch(/if \(!CRON_SECRET\)[\s\S]{0,300}503/);
-    expect(dispatch).toContain("req.headers.get('x-cron-secret') !== CRON_SECRET");
+    expect(dispatch).toContain("!sameSecret(req.headers.get('x-cron-secret'), CRON_SECRET)");
     // TÉMOIN du motif interdit : une garde qui laisse tout passer sans secret.
     expect(dispatch).not.toMatch(/CRON_SECRET\s*&&\s*req\.headers/);
   });
@@ -115,7 +115,7 @@ describe('e-mails programmés (écrits, non activés)', () => {
   it('l envoi échoue fermé, réserve la période AVANT d envoyer, avec une clé stable', () => {
     const src = read('supabase/functions-differees/org-scheduled-mail/index.ts');
     expect(src).toMatch(/if \(!CRON_SECRET\)[\s\S]{0,200}503/);
-    expect(src).toContain("req.headers.get('x-cron-secret') !== CRON_SECRET");
+    expect(src).toContain("!sameSecret(req.headers.get('x-cron-secret'), CRON_SECRET)");
     expect(src).toContain("from('org_mail_sends').insert");
     expect(src.indexOf("from('org_mail_sends').insert")).toBeLessThan(src.indexOf("fetch('https://api.resend.com"));
     expect(src).toContain("'Idempotency-Key': scheduledMailKey(sub.id, period.key)");

@@ -141,9 +141,12 @@ const PLANIFIEES: Record<string, string> = {
   'org-webhook-dispatch': "rpc('org_webhook_deliveries_due'",
 };
 
+/** La comparaison du secret, en temps constant (SV-10). */
+const PORTE = /!sameSecret\(req\.headers\.get\('x-cron-secret'\), CRON_SECRET\)/;
+
 /** Rend la liste des défauts d'une source : vide si le bail est bien placé. */
 function defautsDuBail(code: string, selection: string): string[] {
-  const porte = code.search(/x-cron-secret'[)]\s*!==\s*CRON_SECRET/);
+  const porte = code.search(PORTE);
   const bail = code.indexOf('withCronLease(');
   const lecture = code.indexOf(selection);
   const defauts: string[] = [];
@@ -159,10 +162,10 @@ function defautsDuBail(code: string, selection: string): string[] {
 describe('fonctions planifiées · le bail est pris, au bon endroit', () => {
   it('TÉMOIN : le détecteur voit une sélection lue hors bail', () => {
     const sansBail =
-      "if (req.headers.get('x-cron-secret') !== CRON_SECRET) deny()\nconst { data } = await admin.rpc('orgs_for_seat_alert')";
+      "if (!sameSecret(req.headers.get('x-cron-secret'), CRON_SECRET)) deny()\nconst { data } = await admin.rpc('orgs_for_seat_alert')";
     expect(defautsDuBail(sansBail, "rpc('orgs_for_seat_alert')")).toEqual(['import absent', 'withCronLease jamais appelé']);
     const horsBail =
-      "import { withCronLease } from '../_shared/cron-lease.ts'\nif (req.headers.get('x-cron-secret') !== CRON_SECRET) deny()\n" +
+      "import { withCronLease } from '../_shared/cron-lease.ts'\nif (!sameSecret(req.headers.get('x-cron-secret'), CRON_SECRET)) deny()\n" +
       "const { data } = await admin.rpc('orgs_for_seat_alert')\nreturn withCronLease(rpc, 'seat-alert', h)";
     expect(defautsDuBail(horsBail, "rpc('orgs_for_seat_alert')")).toEqual(['sélection lue HORS bail']);
   });

@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { useLocation } from 'react-router';
 import type { CalendarRef } from '@fullcalendar/react';
 import type { DateSelectInfo, EventClickInfo, DatesSetInfo } from '@fullcalendar/react';
-import { useEventsWindow, useCreateEvent, useUpdateEvent, useDeleteEvent, useRestoreEvent, CalendarEvent } from '@/modules/events';
+import { useEventsWindow, useCreateEvent, useUpdateEvent, useSetOccurrenceRemoved, useDeleteEvent, useRestoreEvent, CalendarEvent } from '@/modules/events';
 import { useCategories } from '@/modules/categories';
 import { categoryColorSet } from '@/lib/category-colors';
 import TaskSidebar from '@/components/TaskSidebar';
@@ -45,12 +45,11 @@ const AgendaPage: React.FC = () => {
   const { data: events = [], isError: isEventsError, error: eventsError, refetch: refetchEvents } = useEventsWindow(eventsWindow.start, eventsWindow.end);
   const applyVisibleRange = useCallback((rangeStart: Date, rangeEnd: Date) => {
     const next = bufferedWindow(rangeStart, rangeEnd);
-    setEventsWindow((prev) =>
-      prev.start === next.start && prev.end === next.end ? prev : next,
-    );
+    setEventsWindow((prev) => (prev.start === next.start && prev.end === next.end ? prev : next));
   }, []);
   const createEventMutation = useCreateEvent();
   const updateEventMutation = useUpdateEvent();
+  const occurrenceMutation = useSetOccurrenceRemoved();
   const deleteEventMutation = useDeleteEvent();
   const restoreEventMutation = useRestoreEvent();
   // Revue de créneau. V14.1 : tâches liées hors jeu de travail relues par id (coche verte).
@@ -246,7 +245,8 @@ const AgendaPage: React.FC = () => {
     events,
     calendarEvents,
     selectedInstanceDate,
-    createEvent: (input) => createEventMutation.mutate(input),
+    createEvent: (input) => createEventMutation.mutateAsync(input),
+    setOccurrenceRemoved: (id, key, removed) => occurrenceMutation.mutate({ id, key, removed }),
     updateEvent: (id, updates, onSuccess) => updateEventMutation.mutate({ id, updates }, { onSuccess }),
     deleteEvent: (id) => deleteEventMutation.mutate(id),
     restoreEvent: (event) => restoreEventMutation.mutate(event),

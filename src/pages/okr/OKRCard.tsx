@@ -6,6 +6,7 @@ import type { KeyResult } from '@/modules/okrs';
 import { useTasks } from '@/modules/tasks';
 import { getProgress, type Objective } from './okr-page-logic';
 import { formatDate } from '@/i18n/format';
+import { formatDurationMinutes } from '@/lib/duration';
 import { useT } from '@/i18n/useT';
 import BottomSheet from '@/components/mobile/BottomSheet';
 import { NO_CATEGORY_COLOR } from '@/lib/category-colors';
@@ -180,7 +181,7 @@ const OKRCardBase: React.FC<OKRCardProps> = ({
                             color: 'rgb(var(--color-accent-text))'
                           }}
                         >
-                          <span className="whitespace-nowrap">{remainingDays}j restants</span>
+                          <span className="whitespace-nowrap">{t('card.daysLeft', { count: remainingDays })}</span>
                         </div>
                       )}
                     </div>
@@ -272,7 +273,7 @@ const OKRCardBase: React.FC<OKRCardProps> = ({
                             {keyResult.estimatedTime > 0 && (
                               <span className="shrink-0 text-xs flex items-center gap-1" style={{ color: 'rgb(var(--color-text-muted))' }}>
                                 <Clock size={12} aria-hidden="true" />
-                                {keyResult.estimatedTime}min
+                                {formatDurationMinutes(keyResult.estimatedTime)}
                               </span>
                             )}
                           </span>
@@ -282,7 +283,7 @@ const OKRCardBase: React.FC<OKRCardProps> = ({
                                 className="text-caption sm:text-xs px-1.5 py-0.5 rounded-full bg-[rgb(var(--color-accent-solid))]/10 text-blue-600 dark:text-blue-300 whitespace-nowrap"
                                 title={t('card.linkedTasks')}
                               >
-                                {tasksByKr.get(keyResult.id)} tâche{(tasksByKr.get(keyResult.id) ?? 0) > 1 ? 's' : ''}
+                                {tp('card.tasksCount', tasksByKr.get(keyResult.id) ?? 0)}
                               </span>
                             )}
                           </div>

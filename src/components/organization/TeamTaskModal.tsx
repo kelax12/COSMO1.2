@@ -16,6 +16,7 @@ import { useIsWide, useTeamTaskEditor, type TeamTaskModalProps } from './team-ta
 import { useAuth } from '@/modules/auth/AuthContext';
 import { useT } from '@/i18n/useT';
 import { useModalA11y } from '@/hooks/use-modal-a11y';
+import { useDiscardGuard } from './use-discard-guard';
 import type { Translator } from '@/i18n/useT';
 
 // Tout ce qui n'est pas au premier regard est chargé à part (cliquet de poids
@@ -257,8 +258,9 @@ const TeamTaskModal = (props: TeamTaskModalProps) => {
   const editor = useTeamTaskEditor(props);
   const {
     form, set, me, orgId, liveTask, creating, existingTask, editReason, deleteReason, readOnly,
-    hasChanges, canSave, pending, error, disclosure, setOpen, handleSave,
+    hasChanges, dirty, canSave, pending, error, disclosure, setOpen, handleSave,
   } = editor;
+  const { requestClose, discardDialog } = useDiscardGuard(dirty, onClose);
 
   // C-53 : piège de focus, Échap, restitution au déclencheur. Échap replie
   // d'abord ce qui est déplié, puis suit la même règle que le voile : pas de
@@ -267,7 +269,7 @@ const TeamTaskModal = (props: TeamTaskModalProps) => {
     open: true,
     onClose: () => {
       if (disclosure.open) setOpen(null);
-      else if (!pending) onClose();
+      else if (!pending) requestClose();
     },
     label: teamTaskModalLabel(t, isCreating, task),
   });
@@ -292,7 +294,7 @@ const TeamTaskModal = (props: TeamTaskModalProps) => {
       <div
         className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 backdrop-blur-sm md:p-4"
         // Un choix déplié se referme d'abord, en gardant ce qui est coché.
-        onClick={pending ? undefined : () => (disclosure.open ? setOpen(null) : onClose())}
+        onClick={pending ? undefined : () => (disclosure.open ? setOpen(null) : requestClose())}
       >
         <div
           className="flex h-[100dvh] w-full flex-col overflow-hidden bg-[rgb(var(--color-surface))] pt-[env(safe-area-inset-top)] md:h-[min(720px,88vh)] md:max-w-[840px] md:rounded-2xl md:pt-0 md:shadow-2xl"
@@ -316,7 +318,7 @@ const TeamTaskModal = (props: TeamTaskModalProps) => {
               </Suspense>
             )}
             pending={pending}
-            onClose={onClose}
+            onClose={requestClose}
           />
 
           {/* Ordre du DOM = ordre de lecture sur téléphone : titre, propriétés, reste. */}
@@ -367,6 +369,7 @@ const TeamTaskModal = (props: TeamTaskModalProps) => {
           )}
         </div>
       </div>
+      {discardDialog}
       {/* Frère du voile, pas son enfant : un clic dedans remonterait jusqu'à lui et fermerait tout. */}
       {awaited && (
         <TeamTaskModal

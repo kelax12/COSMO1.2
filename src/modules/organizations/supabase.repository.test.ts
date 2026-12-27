@@ -437,7 +437,7 @@ describe('SupabaseOrganizationsRepository — permissions par membre (mig. 115)'
     expect(result[0].assignTargets).toBeNull();
   });
 
-  it('setMemberPermissions: whitelist stricte — les quatorze colonnes (mig. 153, 202, 219), rien d’autre', async () => {
+  it('setMemberPermissions: seules les colonnes reçues partent, une clé inconnue jamais', async () => {
     supabaseMock.queueTable('org_member_permissions', { data: null });
     await repo.setMemberPermissions('org1', 'u2', {
       // Une clé inconnue soumise par un appelant négligent ne doit pas
@@ -451,19 +451,7 @@ describe('SupabaseOrganizationsRepository — permissions par membre (mig. 115)'
       org_id: 'org1',
       user_id: 'u2',
       can_create_task: false,
-      can_edit_any_task: null,
-      can_delete_task: null,
       can_create_project: true,
-      can_edit_project: null,
-      can_delete_project: null,
-      can_create_okr: null,
-      can_delete_okr: null,
-      can_manage_category: null,
-      can_create_team: null,
-      can_invite_member: null,
-      can_view_org_report: null,
-      can_view_all_team_reports: null,
-      can_manage_roles: null,
       assign_targets: ['self', 'everyone'],
     });
     expect(supabaseMock.argsOf('org_member_permissions', 'upsert')?.[1]).toEqual({
@@ -539,7 +527,7 @@ describe('SupabaseOrganizationsRepository — getMyOrgInbox (mig. 129 + 142)', (
     const inbox = await repo.getMyOrgInbox();
 
     // Repli de nom : jamais l'identifiant de l'inviteur.
-    expect(inbox.invitations[0].inviterName).toBe('Un collaborateur');
+    expect(inbox.invitations[0].inviterName).toBe('');
     expect(inbox.invitations[0].orgId).toBe('org1');
     expect(inbox.removalNotices[0].actorName).toBe('Alice');
     expect(inbox.myJoinRequest).toMatchObject({ id: 'j0', orgId: 'org2', status: 'pending' });

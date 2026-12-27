@@ -248,13 +248,11 @@ export const MemberAgendaBody = ({ member, onlyTaskId }: MemberAgendaBodyProps) 
   };
 
   const handleAddEvent = (data: { title: string; start: string; end: string; color: string; notes?: string; recurrence?: CalendarEvent['recurrence']; recurrenceDays?: number[] }) => {
-    createEvent.mutate({
+    // La fiche se ferme au succès, par son `onClose`.
+    return createEvent.mutateAsync({
       title: data.title, start: data.start, end: data.end, color: data.color,
       notes: data.notes, recurrence: data.recurrence, recurrenceDays: data.recurrenceDays,
-    });
-    setAddOpen(false);
-    setSelectedSlot(null);
-    setTimeout(() => calendarRef.current?.getApi().unselect(), 50);
+    }).then(() => { setTimeout(() => calendarRef.current?.getApi().unselect(), 50); });
   };
 
   const handleUpdateEvent = (eventId: string, data: { title: string; start: string; end: string; color: string; notes?: string; recurrence?: CalendarEvent['recurrence']; recurrenceDays?: number[] }) => {

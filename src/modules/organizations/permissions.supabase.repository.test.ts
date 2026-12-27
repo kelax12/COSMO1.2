@@ -17,7 +17,7 @@ vi.mock('@/lib/supabase', async () => {
 });
 
 import { getMemberPermissions, setMemberPermissions } from './permissions.supabase.repository';
-import { ORG_PERMISSION_KEYS, type OrgPermissionKey, type SetOrgPermissionsInput } from './permissions';
+import { ORG_PERMISSION_KEYS, type OrgPermissionKey, type SetOrgPermissionsInput, changedPermissions } from './permissions';
 
 const COLUMNS: Record<OrgPermissionKey, string> = {
   'task.create': 'can_create_task',
@@ -110,16 +110,13 @@ describe('getMemberPermissions', () => {
 });
 
 describe('setMemberPermissions', () => {
-  it('upsert de la ligne COMPLÈTE sur (org_id, user_id) : clés absentes → null', async () => {
+  it('n écrit que les clés reçues : le réglage d un autre administrateur reste', async () => {
     await setMemberPermissions('org1', 'u1', {
       overrides: { 'task.create': false, 'role.manage': true },
       assignTargets: ['everyone'],
     });
     const upsert = supabaseMock.argsOf('org_member_permissions', 'upsert');
-    const expected: Record<string, unknown> = { org_id: 'org1', user_id: 'u1', assign_targets: ['everyone'] };
-    for (const key of ORG_PERMISSION_KEYS) expected[COLUMNS[key]] = null;
-    expected.can_create_task = false;
-    expected.can_manage_roles = true;
+    const expected = { org_id: 'org1', user_id: 'u1', assign_targets: ['everyone'], can_create_task: false, can_manage_roles: true };
     expect(upsert).toEqual([expected, { onConflict: 'org_id,user_id' }]);
   });
 
@@ -132,7 +129,7 @@ describe('setMemberPermissions', () => {
     await setMemberPermissions('org1', 'u1', input);
     const [row] = supabaseMock.argsOf('org_member_permissions', 'upsert') as [Record<string, unknown>];
     expect(Object.keys(row).sort()).toEqual(
-      ['org_id', 'user_id', 'assign_targets', ...Object.values(COLUMNS)].sort(),
+      ['assign_targets', 'can_create_task', 'org_id', 'user_id'],
     );
     expect(row.org_id).toBe('org1');
     expect(row.user_id).toBe('u1');
@@ -151,5 +148,14 @@ describe('setMemberPermissions', () => {
 
     state.configured = false;
     await expect(setMemberPermissions('o', 'u', { overrides: {}, assignTargets: null })).rejects.toThrow('Supabase not configured');
+  });
+});
+
+describe('changedPermissions', () => {
+  it('rend les seules lignes changées depuis l ouverture, retour au défaut compris', () => {
+    const opened = { overrides: { 'task.create': false, 'okr.create': true }, assignTargets: null };
+    expect(changedPermissions(opened, { overrides: { 'task.create': null, 'okr.create': true, 'team.create': true }, assignTargets: null }))
+      .toEqual({ overrides: { 'task.create': null, 'team.create': true } });
+    expect(changedPermissions(null, { overrides: {}, assignTargets: [] })).toEqual({ overrides: {}, assignTargets: [] });
   });
 });

@@ -1,8 +1,8 @@
 // ═══════════════════════════════════════════════════════════════════
 // Fiche de permissions ouverte depuis l'annuaire
 //
-// L'enregistrement réécrit TOUTE la ligne du membre : tant que les réglages
-// n'ont pas été lus, la fiche ne s'ouvre pas, sinon elle les effacerait.
+// Tant que les réglages n'ont pas été lus, la fiche ne s'ouvre pas : elle
+// montrerait des défauts comme s'ils étaient décidés.
 // ═══════════════════════════════════════════════════════════════════
 
 import { useState } from 'react';

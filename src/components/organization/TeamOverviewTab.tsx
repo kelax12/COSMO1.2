@@ -5,8 +5,8 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } f
 import WorkSummaryCard, { ProgressRing } from './WorkSummaryCard';
 import { startOfWeek } from 'date-fns';
 import { useOkrFigures } from './use-okr-figures';
-import { useTeamTaskWorkingSet, useTeamProjects, TEAM_TASKS_READ_LIMIT } from '@/modules/team-projects';
-import { useTeamOKRs } from '@/modules/team-okrs';
+import { useTeamTaskWorkingSet, useTeamProjects, TEAM_TASKS_READ_LIMIT, type TeamProject, type TeamTask } from '@/modules/team-projects';
+import { useTeamOKRs, type TeamOKR } from '@/modules/team-okrs';
 import type { OrgMember } from '@/modules/organizations';
 import { useOrgTeams, useOrgTeamMembers } from '@/modules/org-teams';
 import { projectColor } from './team-projects.helpers';
@@ -22,6 +22,7 @@ import PeriodCompareCard from './PeriodCompareCard';
 import TruncatedDataNotice from './TruncatedDataNotice';
 import { offersWeeklyReview, reviewPath } from './weekly-review.links';
 import { buildOrgLink } from './deep-link.helpers';
+import { LoadFailed } from './OrgPagePrimitives';
 import { TeamOverviewSkeleton } from './OrgLoadingSkeletons';
 import StatsScopeSelect from './StatsScopeSelect';
 import { defaultScope, scopeMembers, scopeTasks, type StatsScope } from './stats-scope.helpers';
@@ -67,6 +68,26 @@ const MiniBar = ({ ratio, colorClass }: { ratio: number; colorClass: string }) =
   </span>
 );
 
+const NO_TASKS: TeamTask[] = [];
+const NO_PROJECTS: TeamProject[] = [];
+const NO_OKRS: TeamOKR[] = [];
+
+const useOverviewData = (orgId: string, since: string | null) => {
+  const tasks = useTeamTaskWorkingSet(orgId, since);
+  const projects = useTeamProjects(orgId);
+  const okrs = useTeamOKRs(orgId);
+  const reads = [tasks, projects, okrs];
+  return {
+    allTasks: tasks.data ?? NO_TASKS,
+    projects: projects.data ?? NO_PROJECTS,
+    allOkrs: okrs.data ?? NO_OKRS,
+    isLoading: reads.some((r) => r.isLoading),
+    // Une lecture en échec ne se chiffre pas : des zéros passeraient pour un état réel.
+    failed: reads.some((r) => r.isLoadingError),
+    retry: () => reads.forEach((r) => void r.refetch()),
+  };
+};
+
 /**
  * Onglet Statistiques (#13, point 5) — dérivé côté client des tâches et OKR :
  * sélecteur de période, cartes de synthèse, charge & complétion par membre,
@@ -103,10 +124,7 @@ const TeamOverviewTab = ({ orgId, members, isAdmin, currentUserId }: TeamOvervie
     () => (windows ? startOfWeek(windows.previous[0], { weekStartsOn: 1 }).toISOString() : null),
     [windows],
   );
-  const { data: allTasks = [], isLoading: loadingTasks } = useTeamTaskWorkingSet(orgId, since);
-  const { data: projects = [], isLoading: loadingProjects } = useTeamProjects(orgId);
-  const { data: allOkrs = [], isLoading: loadingOkrs } = useTeamOKRs(orgId);
-  const isLoading = loadingTasks || loadingProjects || loadingOkrs;
+  const { allTasks, projects, allOkrs, isLoading, failed, retry } = useOverviewData(orgId, since);
   const truncated = allTasks.length >= TEAM_TASKS_READ_LIMIT;
   const navigate = useNavigate();
   const { data: teams = [] } = useOrgTeams(orgId);
@@ -268,7 +286,7 @@ const TeamOverviewTab = ({ orgId, members, isAdmin, currentUserId }: TeamOvervie
           <button
             type="button"
             onClick={handleExport}
-            disabled={isLoading}
+            disabled={isLoading || failed}
             // Maquette 278 : sur mobile, l'icône seule.
             aria-label={ta('ui.report.export')}
             className="max-md:border-0 max-md:px-2 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))] transition-colors disabled:opacity-50"
@@ -284,6 +302,8 @@ const TeamOverviewTab = ({ orgId, members, isAdmin, currentUserId }: TeamOvervie
           la voir à ses vrais chiffres. */}
       {isLoading ? (
         <TeamOverviewSkeleton label={ta('overview.loading')} />
+      ) : failed ? (
+        <LoadFailed when message={ta('loadErrors.stats')} onRetry={retry} className="py-10 text-center" />
       ) : (
       <>
       {truncated && <TruncatedDataNotice limit={TEAM_TASKS_READ_LIMIT} />}
@@ -355,7 +375,7 @@ const TeamOverviewTab = ({ orgId, members, isAdmin, currentUserId }: TeamOvervie
                   <MiniBar ratio={p.open / maxProjectOpen} colorClass={projectColor(p.color).dot} />
                   <span className="w-8 shrink-0 text-right text-xs tabular-nums text-[rgb(var(--color-text-muted))]" title={ta('overview.openShort')}>{p.open}</span>
                   {p.overdue > 0 ? (
-                    <span className="w-14 shrink-0 text-right text-[10px] font-semibold text-red-500" title={ta('overview.overdueShort')}>{p.overdue} retard</span>
+                    <span className="w-14 shrink-0 text-right text-[10px] font-semibold text-red-500" title={ta('overview.overdueShort')}>{ta('overview.workloadOverdue', { count: p.overdue })}</span>
                   ) : (
                     <span className="w-14 shrink-0" />
                   )}

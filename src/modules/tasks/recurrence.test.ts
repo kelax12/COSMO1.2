@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { nextOccurrenceDeadline, buildNextOccurrence } from './recurrence';
+import { anchorMonthly, nextOccurrenceDeadline, buildNextOccurrence } from './recurrence';
 import type { Task } from './types';
 import { deadlineDayKey, storedDeadlineInstant } from '@/lib/deadline';
 import type { TimezonePref } from '@/lib/timezone';
@@ -141,5 +141,25 @@ describe('récurrence mensuelle en fin de mois', () => {
   it('le 31 mars passe au 30 avril ; le 31 décembre au 31 janvier', () => {
     expect(day('2027-03-31', '2027-03-31')).toBe('2027-04-30');
     expect(day('2026-12-31', '2026-12-31')).toBe('2027-01-31');
+  });
+});
+
+describe('anchorMonthly : le jour visé ne s use pas', () => {
+  it('31 janvier, 28 février, 31 mars, 30 avril, 31 mai', () => {
+    let deadline = '2027-01-31';
+    let anchor: number | undefined;
+    const seen: string[] = [];
+    for (let i = 0; i < 4; i++) {
+      const next = nextOccurrenceDeadline(deadline, 'monthly', new Date(`${deadline}T12:00:00Z`), manual(1))!;
+      const child = anchorMonthly(deadline, next, anchor);
+      deadline = child.deadline;
+      anchor = child.recurrenceDay;
+      seen.push(deadline);
+    }
+    expect(seen).toEqual(['2027-02-28', '2027-03-31', '2027-04-30', '2027-05-31']);
+  });
+
+  it('une tâche en retard, recalée sur aujourd hui, perd son ancien jour', () => {
+    expect(anchorMonthly('2027-02-28', '2027-04-02', 31)).toEqual({ deadline: '2027-04-02' });
   });
 });

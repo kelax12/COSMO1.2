@@ -524,14 +524,14 @@ export class LocalStorageOrganizationsRepository implements IOrganizationsReposi
     if (target.role === 'admin') {
       throw makeApiError('forbidden');
     }
-    const rows = this.getPermissionsArray().filter(
-      (p) => !(p.orgId === orgId && p.userId === userId),
-    );
+    const all = this.getPermissionsArray();
+    const stored = all.find((p) => p.orgId === orgId && p.userId === userId);
+    const rows = all.filter((p) => p !== stored);
     rows.push({
       orgId,
       userId,
-      overrides: { ...input.overrides },
-      assignTargets: input.assignTargets,
+      overrides: { ...stored?.overrides, ...input.overrides },
+      assignTargets: input.assignTargets === undefined ? stored?.assignTargets ?? null : input.assignTargets,
     });
     writeJsonOrThrow(ORG_MEMBER_PERMISSIONS_STORAGE_KEY, rows);
     appendDemoAudit({ orgId, action: 'member.permissions_changed', targetType: 'member', targetUserId: userId });

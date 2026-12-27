@@ -1,6 +1,6 @@
 // Sous-tâches d'une tâche qui existe : l'affichage change tout de suite,
 // l'écriture part à chaque geste, hors du brouillon de la fiche.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTask, useUpdateTask, type Subtask } from '@/modules/tasks';
 import { usePromoteSubtask } from './use-promote-subtask';
 
@@ -11,11 +11,14 @@ export function useTaskSubtasks(taskId: string | undefined, initialSubtasks?: Su
   const { data: detail } = useTask(taskId ?? '');
   const { mutate } = useUpdateTask('subtasks');
   const promoteSubtask = usePromoteSubtask(taskId);
+  /** Dernière checklist connue de la base : le point de départ de la fusion. */
+  const stored = useRef<Subtask[]>(initialSubtasks ?? []);
   const [items, setItems] = useState<Subtask[]>(initialSubtasks ?? []);
 
   useEffect(() => {
     if (!taskId) return;
-    setItems(detail?.subtasks ?? initialSubtasks ?? []);
+    stored.current = detail?.subtasks ?? initialSubtasks ?? [];
+    setItems(stored.current);
     /* eslint-disable-next-line react-hooks/exhaustive-deps --
     `detail?.subtasks` et `initialSubtasks` omis : la resynchronisation n a
        lieu qu au changement de tache ou a l ARRIVEE du detail. Sur le CONTENU,
@@ -24,10 +27,17 @@ export function useTaskSubtasks(taskId: string | undefined, initialSubtasks?: Su
 
   const commit = (next: Subtask[]) => {
     setItems(next);
-    if (taskId) mutate({ id: taskId, updates: { subtasks: next } });
+    if (!taskId) return;
+    mutate({ id: taskId, updates: { subtasks: next }, baseSubtasks: stored.current }, {
+      onSuccess: (task) => {
+        stored.current = task.subtasks ?? [];
+        // Ajouts d'un autre appareil : montrés, sauf si un geste a suivi.
+        setItems((shown) => (shown === next ? stored.current : shown));
+      },
+    });
   };
   /** Convertir une sous-tâche en tâche. */
-  const promote = (id: string) => promoteSubtask(id, items, setItems);
+  const promote = (id: string) => promoteSubtask(id, items, (next) => { stored.current = next; setItems(next); });
 
   return { items, commit, promote };
 }

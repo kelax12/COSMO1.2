@@ -5,6 +5,7 @@ import Logo from '@/components/Logo';
 import OrgConsentNotice from '@/components/organization/OrgConsentNotice';
 import { useAuth } from '@/modules/auth/AuthContext';
 import { useClaimOrgInvite } from '@/modules/organizations';
+import { ApiError } from '@/lib/normalizeApiError';
 import { useT } from '@/i18n/useT';
 import { NAME_SLOT, splitAroundName } from '@/i18n/name-slot';
 
@@ -27,6 +28,10 @@ const ClaimOrgInvitePage = () => {
   const [joinedBefore, joinedAfter] = splitAroundName(t('claim.joined', { name: NAME_SLOT }));
 
   const validToken = !!token && UUID_RE.test(token);
+
+  // Une panne ou un quota atteint ne dit rien du lien : seul un refus nommé le condamne.
+  const refusal = claimMutation.error instanceof ApiError ? claimMutation.error.code : '';
+  const linkRefused = !validToken || refusal === 'invalid_link' || refusal === 'open_link_not_allowed';
 
   const handleJoin = () => {
     if (!token) return;
@@ -72,8 +77,17 @@ const ClaimOrgInvitePage = () => {
           <div className="space-y-4 text-center">
             <div className="flex items-start gap-2 px-3 py-2.5 rounded-xl bg-red-500/10 border border-red-500/30 text-sm text-red-400 text-left" role="alert">
               <AlertCircle size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
-              <span>{t('claim.invalid')}</span>
+              <span>{linkRefused ? t('claim.invalid') : claimMutation.error?.message}</span>
             </div>
+            {!linkRefused && (
+              <button
+                type="button"
+                onClick={() => claimMutation.reset()}
+                className="w-full h-11 rounded-xl text-sm font-semibold bg-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-accent-solid-foreground))]"
+              >
+                {t('claim.retry')}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => navigate('/dashboard')}

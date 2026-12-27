@@ -99,6 +99,7 @@
   },
   "recurrence": {
     "title": "Ponavljajući događaji",
+    "startsOn": "počinje {{date}} u {{time}}",
     "empty": "Još nema ponavljajućih događaja.",
     "daily": "Dnevno",
     "weekly": "Tjedno",

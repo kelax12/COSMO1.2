@@ -101,6 +101,7 @@ export function useGuideSchemas() {
   // Le schema JSON-LD porte du texte INDEXE : il doit suivre la langue servie,
   // comme les balises meta. Il etait ecrit en dur en francais.
   const { t: guideT } = useT('seo');
+  const { t } = useT('guide');
   useEffect(() => {
     // Pages pré-rendues (prerender/) : les schémas sont déjà en statique
     // dans le <head>. Ne pas dupliquer côté client.
@@ -109,8 +110,8 @@ export function useGuideSchemas() {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Accueil', item: 'https://thecosmo.app/' },
-        { '@type': 'ListItem', position: 2, name: "Guide d'utilisation", item: 'https://thecosmo.app/guide' },
+        { '@type': 'ListItem', position: 1, name: 'Cosmo', item: 'https://thecosmo.app/' },
+        { '@type': 'ListItem', position: 2, name: t('chrome.heading'), item: 'https://thecosmo.app/guide' },
       ],
     };
     const article = {
@@ -125,7 +126,7 @@ export function useGuideSchemas() {
       author: { '@type': 'Organization', name: 'Cosmo', url: 'https://thecosmo.app' },
       publisher: { '@type': 'Organization', name: 'Cosmo', url: 'https://thecosmo.app' },
       mainEntityOfPage: 'https://thecosmo.app/guide',
-      articleSection: ['Prise en main', 'Tâches', 'Listes', 'Agenda', 'Habitudes', 'OKR', 'Statistiques', 'Entreprise'],
+      articleSection: [t('nav.demarrage'), t('nav.taches'), t('nav.listes'), t('nav.agenda'), t('nav.habitudes'), t('nav.okr'), t('nav.statistiques'), t('nav.entreprise')],
     };
 
     const bc = document.createElement('script');
@@ -144,5 +145,5 @@ export function useGuideSchemas() {
       document.getElementById('guide-breadcrumb')?.remove();
       document.getElementById('guide-article')?.remove();
     };
-  }, [guideT]);
+  }, [guideT, t]);
 }

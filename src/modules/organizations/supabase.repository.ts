@@ -206,7 +206,7 @@ export class SupabaseOrganizationsRepository implements IOrganizationsRepository
         userId: r.user_id,
         requestedAt: r.requested_at,
         status: 'pending' as const,
-        requesterName: p?.display_name ?? p?.email?.split('@')[0] ?? 'Utilisateur',
+        requesterName: p?.display_name ?? p?.email?.split('@')[0],
         requesterEmail: p?.email ?? undefined,
         requesterAvatar: p?.avatar_url ?? undefined,
       };
@@ -324,7 +324,7 @@ export class SupabaseOrganizationsRepository implements IOrganizationsRepository
       orgId: r.org_id,
       orgName: r.org_name,
       inviterId: r.inviter_id,
-      inviterName: r.inviter_name ?? "Un collaborateur",
+      inviterName: r.inviter_name ?? '',
       createdAt: r.created_at,
     }));
   }

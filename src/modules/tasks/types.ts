@@ -39,6 +39,12 @@ export interface Task {
    * Lecture seule côté client — `mapTaskToDb` ne l'émet jamais.
    */
   recurrenceParentId?: string;
+  /**
+   * Jour du mois visé par une tâche mensuelle (31, même quand l'occurrence
+   * tombe le 28 février). Écrit par le dépôt à la génération, jamais par le
+   * client. Absent : le jour de l'échéance.
+   */
+  recurrenceDay?: number;
   isCollaborative?: boolean;
   pendingInvites?: string[];
   collaboratorValidations?: Record<string, boolean>;

@@ -140,12 +140,19 @@ export class SupabaseOrgTeamsRepository implements IOrgTeamsRepository {
 
   async removeTeamMember(teamId: string, userId: string): Promise<void> {
     if (!supabase) throw new Error('Supabase not configured');
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('org_team_members')
       .delete()
       .eq('team_id', teamId)
-      .eq('user_id', userId);
+      .eq('user_id', userId)
+      .select('user_id');
     if (error) throw normalizeApiError(error);
+    if (data?.length) return;
+    // Zéro ligne : déjà retirée, ou refus RLS (muet). Encore lisible : refus.
+    const { data: left, error: readError } = await supabase
+      .from('org_team_members').select('user_id').eq('team_id', teamId).eq('user_id', userId);
+    if (readError) throw normalizeApiError(readError);
+    if (left?.length) throw makeApiError('not_allowed');
   }
 
   async setTeamLead(teamId: string, userId: string, isLead: boolean): Promise<void> {

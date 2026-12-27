@@ -34,6 +34,7 @@ export {
   effectiveAssignTargets,
   canAssignTo,
   canGrant,
+  changedPermissions,
   canEditPermissionsOf,
   canEditTeamTask,
   canDeleteTeamTask,

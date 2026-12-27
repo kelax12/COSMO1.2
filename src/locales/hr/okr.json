@@ -45,6 +45,7 @@
   },
   "card": {
     "reached": "Dosegnuto",
+    "daysLeft": "još {{count}} d",
     "tasksCount_other": "{{count}} zadataka",
     "tasksCount_one": "{{count}} zadatak",
     "tasksCount_few": "{{count}} zadatka",
@@ -157,6 +158,7 @@
     "advancedFeature": "Više opcija",
     "advancedFeatureHide": "Sakrij",
     "weight": "Težina (1–10)",
+    "optional": "Neobavezno…",
     "weightHint": "Koliko se ovaj KR računa u ukupni napredak",
     "needOneKr": "Dodajte barem jedan ključni rezultat da biste izradili cilj.",
     "cancel": "Odustani",
@@ -182,6 +184,7 @@
   },
   "deadlineReview": {
     "dueToday": "Rok je danas",
+    "valueAria": "Napredak za {{title}} od {{target}}",
     "overdue": "Rok je istekao",
     "close": "Zatvori",
     "validate": "Dovrši"

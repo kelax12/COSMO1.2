@@ -266,6 +266,11 @@ export function useTeamTaskEditor({
 
   const hasChanges = creating || (!!openedTask && teamTaskHasChanges(form, openedTask, { listIds, baseListIds }));
 
+  // Ce qui serait perdu en fermant : en création, seulement ce qui a été écrit.
+  const dirty = creating
+    ? !!(form.name.trim() || form.description?.trim() || draft.comment.trim() || draft.subtasks.length + draft.blockedBy.length + draft.blocks.length > 0)
+    : hasChanges && !readOnly;
+
   // Portée d'assignation (mig. 115) : on ne propose que les membres à portée,
   // en gardant ceux DÉJÀ assignés, le serveur ne contrôle que les ajouts.
   const assignableMembers = members.filter(
@@ -304,7 +309,7 @@ export function useTeamTaskEditor({
   return {
     form, set, me, orgId, liveTask, creating, existingTask, editReason, deleteReason, readOnly,
     canCreateProject: can['project.create'], assignableMembers,
-    hasChanges, canSave, pending, error, disclosure, setOpen, completion,
+    hasChanges, dirty, canSave, pending, error, disclosure, setOpen, completion,
     listIds, setListIds, draft, patchDraft: (patch: Partial<TeamTaskDraft>) => setDraft((d) => ({ ...d, ...patch })),
     handleSave, rename, pickProject, submit,
   };

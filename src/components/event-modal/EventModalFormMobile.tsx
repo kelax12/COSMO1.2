@@ -94,7 +94,7 @@ const EventModalFormMobile: React.FC<EventModalFormBodyProps> = ({
 
       {/* Section HORAIRES */}
       <p className="text-label font-semibold text-[rgb(var(--color-text-muted))] px-4 pb-1 pt-5">
-        Horaires
+        {t('form.schedule')}
       </p>
       <div
         ref={(el) => { register('date')(el); register('startTime')(el); register('endTime')(el); }}
@@ -158,7 +158,7 @@ const EventModalFormMobile: React.FC<EventModalFormBodyProps> = ({
 
       {/* Section OPTIONS */}
       <p className="text-label font-semibold text-[rgb(var(--color-text-muted))] px-4 pb-1 pt-5">
-        Options
+        {t('form.options')}
       </p>
       <div className="bg-[rgb(var(--color-surface))] rounded-2xl shadow-sm overflow-hidden">
         {/* Récurrence */}
@@ -208,7 +208,7 @@ const EventModalFormMobile: React.FC<EventModalFormBodyProps> = ({
       {categories.length > 0 && (
         <>
           <p className="text-label font-semibold text-[rgb(var(--color-text-muted))] px-4 pb-1 pt-5">
-            Couleur
+            {t('form.color')}
           </p>
           <div className="bg-[rgb(var(--color-surface))] rounded-2xl shadow-sm overflow-hidden px-4 py-3">
             {/* Maquettes 321 et 322 : pastilles rondes sur une ligne, plus des cartes. */}
@@ -352,7 +352,7 @@ const EventModalFormMobile: React.FC<EventModalFormBodyProps> = ({
 
       {/* Description */}
       <p className="text-label font-semibold text-[rgb(var(--color-text-muted))] px-4 pb-1 pt-5">
-        Commentaire
+        {t('form.comment')}
       </p>
       <div className="bg-[rgb(var(--color-surface))] rounded-2xl shadow-sm overflow-hidden">
         {/* Maquette 323 : une ligne qui grandit (155), sans bouton intermédiaire. */}

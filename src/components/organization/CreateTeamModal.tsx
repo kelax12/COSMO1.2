@@ -37,7 +37,7 @@ interface CreateTeamModalProps {
    * Modification d'une équipe existante : le même formulaire,
    * pré-rempli, avec la description en plus.
    */
-  edit?: { color: string; description: string; leadId: string | null };
+  edit?: { color: string; description: string; leadId: string | null; otherLeadIds?: string[] };
   /** Crée (ou modifie) l'équipe, ses membres, son responsable. Rejette en cas d'échec. */
   onSubmit: (input: CreateTeamFullInput & { description?: string | null }) => Promise<void>;
   onClose: () => void;
@@ -45,6 +45,8 @@ interface CreateTeamModalProps {
 
 const labelClass = 'block text-caption font-semibold uppercase tracking-wide mb-2';
 const labelStyle = { color: 'rgb(var(--color-text-secondary))' };
+
+const NEW_TEAM: NonNullable<CreateTeamModalProps['edit']> = { color: TEAM_COLORS[0].value, description: '', leadId: null };
 
 /**
  * LE formulaire de création d'équipe (#2) : nom, couleur, responsable, membres.
@@ -64,8 +66,9 @@ export const CreateTeamForm = ({ members, currentUserId, initialMemberIds, initi
   const { t } = useT('org');
   const { t: tOrgAdmin } = useT('orgAdmin');
   const [name, setName] = useState(initialName ?? '');
-  const [color, setColor] = useState<string>(edit?.color ?? TEAM_COLORS[0].value);
-  const [description, setDescription] = useState(edit?.description ?? '');
+  const initial = edit ?? NEW_TEAM;
+  const [color, setColor] = useState<string>(initial.color);
+  const [description, setDescription] = useState(initial.description);
   const [selected, setSelected] = useState<string[]>(() => {
     // En modification, l'équipe telle qu'elle est : on ne s'y rajoute pas.
     const ids = currentUserId && !edit ? [currentUserId] : [];
@@ -191,7 +194,7 @@ export const CreateTeamForm = ({ members, currentUserId, initialMemberIds, initi
                   value={selected}
                   onChange={pickMembers}
                   currentUserId={currentUserId}
-                  lead={{ id: leadId, onChange: pickLead }}
+                  lead={{ id: leadId, onChange: pickLead, others: initial.otherLeadIds }}
                   alwaysSearchable
                   label={t('team.membersCount', { count: selected.length })}
                 />
@@ -318,13 +321,14 @@ export const EditTeamModal = ({ orgId, team, members, memberships, currentUserId
     memberIds: currentIds,
     leadId: memberships.find((m) => m.isLead)?.userId ?? null,
   }));
+  const otherLeadIds = memberships.filter((m) => m.isLead && m.userId !== opened.leadId).map((m) => m.userId);
   return (
     <CreateTeamModal
       members={members}
       currentUserId={currentUserId}
       initialName={opened.name}
       initialMemberIds={opened.memberIds}
-      edit={{ color: opened.color, description: opened.description ?? '', leadId: opened.leadId }}
+      edit={{ color: opened.color, description: opened.description ?? '', leadId: opened.leadId, otherLeadIds }}
       onSubmit={(input) => editTeam(team.id, opened, { ...input, description: input.description ?? null }, currentIds)}
       onClose={onClose}
     />

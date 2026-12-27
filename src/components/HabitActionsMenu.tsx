@@ -165,7 +165,7 @@ const HabitActionsMenu: React.FC<HabitActionsMenuProps> = ({ habit, onEdit, onDe
         >
           <div className="px-3 pt-2.5 pb-1.5">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-[rgb(var(--color-text-muted))]">
-              Actions
+              {t('actionsMenu.heading')}
             </span>
           </div>
           <ul className="pb-1.5">
@@ -316,13 +316,9 @@ const HabitActionsMenu: React.FC<HabitActionsMenuProps> = ({ habit, onEdit, onDe
           onClose={() => setEventModalOpen(false)}
           task={habitAsTask}
           lockedFields={['title', 'startDate']}
-          onAddEvent={(eventData) => {
-            createEventMutation.mutate(eventData as CreateEventInput, {
-              onSuccess: () => {
-                toast.success(t('actions.scheduled', { name: habit.name }));
-              },
-            });
-            setEventModalOpen(false);
+          onAddEvent={async (eventData) => {
+            await createEventMutation.mutateAsync(eventData as CreateEventInput);
+            toast.success(t('actions.scheduled', { name: habit.name }));
           }}
         />
       )}

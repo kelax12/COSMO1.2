@@ -31,10 +31,12 @@ interface AgendaEventActionsDeps {
   events: CalendarEvent[];
   /** Événements déjà mis en forme pour le calendrier (recherche de créneau libre). */
   calendarEvents: { start: string; end: string }[];
-  /** Date 'YYYY-MM-DD' de l'occurrence cliquée, `null` hors récurrence. */
+  /** Clé (`occurrenceKey`) de l'occurrence cliquée, `null` hors récurrence. */
   selectedInstanceDate: string | null;
 
-  createEvent: (input: CreateEventInput) => void;
+  /** Tenue quand l'événement est enregistré : la fiche attend, puis se ferme. */
+  createEvent: (input: CreateEventInput) => Promise<unknown>;
+  setOccurrenceRemoved: (id: string, key: string, removed: boolean) => void;
   updateEvent: (id: string, updates: UpdateEventInput, onSuccess?: () => void) => void;
   deleteEvent: (id: string) => void;
   /** Recrée l'événement sous SON identifiant (R-08). */
@@ -76,6 +78,7 @@ export function useAgendaEventActions({
   calendarEvents,
   selectedInstanceDate,
   createEvent,
+  setOccurrenceRemoved,
   updateEvent,
   deleteEvent,
   restoreEvent,
@@ -85,11 +88,9 @@ export function useAgendaEventActions({
   unselectCalendar,
   labels,
 }: AgendaEventActionsDeps) {
-  const handleAddEvent = (eventData: CreateEventInput) => {
+  // Rien n'est fermé ici : `EventModal` se ferme au succès (`handleCloseAddModal`).
+  const handleAddEvent = (eventData: CreateEventInput) =>
     createEvent({ ...eventData, taskId: eventData.taskId || undefined });
-    closeAddModal();
-    setTimeout(unselectCalendar, 100);
-  };
 
   const handleUpdateEvent = (eventId: string, eventData: UpdateEventInput) => {
     const opened = events.find((e) => e.id === eventId);
@@ -106,11 +107,10 @@ export function useAgendaEventActions({
 
     if (isRecurring && instanceDate && master) {
       // Une seule occurrence : sa date entre dans les exceptions du master.
-      const prevExceptions = master.exceptions ?? [];
-      updateEvent(eventId, { exceptions: [...prevExceptions, instanceDate] });
+      setOccurrenceRemoved(eventId, instanceDate, true);
       showUndoToast(labels.occurrenceDeleted, () => {
         // Annulation : on retire la date, l'occurrence réapparaît.
-        updateEvent(eventId, { exceptions: prevExceptions });
+        setOccurrenceRemoved(eventId, instanceDate, false);
       });
     } else if (master) {
       deleteEvent(eventId);
@@ -126,7 +126,8 @@ export function useAgendaEventActions({
     const source = events.find((e) => e.id === eventId);
     if (!source) return;
     const { id: _id, taskId: _taskId, ...rest } = source;
-    createEvent({ ...rest, title: `${source.title} ${labels.copySuffix}` } as CreateEventInput);
+    // L'échec est déjà dit par la mutation.
+    createEvent({ ...rest, title: `${source.title} ${labels.copySuffix}` } as CreateEventInput).catch(() => {});
     closeEditModal();
   };
 

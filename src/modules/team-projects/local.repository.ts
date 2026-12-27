@@ -220,6 +220,7 @@ export class LocalStorageTeamProjectsRepository implements ITeamProjectsReposito
     if (!project.archivedAt) throw makeApiError('invalid_input');
     this.saveProjects(projects.filter((p) => p.id !== projectId));
     this.saveTasks(this.getTasksArray().filter((t) => t.projectId !== projectId));
+    this.saveTrash(this.getTrashArray().filter((t) => t.projectId !== projectId));
     portfolio.purgeProjectPortfolio(projectId);
     appendDemoAudit({ orgId: project.orgId, action: 'project.deleted', targetType: 'project', targetId: projectId, meta: { name: project.name } });
   }

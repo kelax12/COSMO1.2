@@ -6,10 +6,11 @@ import { getTasksRepository } from '@/lib/repository.factory';
 import { useIsDemo } from '@/lib/app-mode.store';
 import { withTimeout } from '@/lib/withTimeout';
 import { ITasksRepository } from './repository';
-import { Task, CreateTaskInput, UpdateTaskInput, TaskDependency } from './types';
+import { Task, CreateTaskInput, UpdateTaskInput, TaskDependency, Subtask } from './types';
 import { nextOccurrenceDeadline } from './recurrence';
 import { applyStatusSync } from './status-sync';
 import { captureBeforeDelete } from './deleted-snapshot';
+import { mergeSubtasks } from './merge-subtasks';
 import { taskKeys } from './constants';
 import { dependencyErrorCode } from './dependency-errors';
 import { validateAsync } from '@/lib/validation/lazy';
@@ -254,9 +255,14 @@ export const useUpdateTask = (scopeId?: string) => {
   return useMutation({
     mutationKey: updateKey('task'),
     scope: scopeId ? { id: scopeId } : undefined,
-    mutationFn: async ({ id, updates }: { id: string; updates: UpdateTaskInput }) => {
+    // `baseSubtasks` : la checklist dont partait le geste. Le tableau s'écrit
+    // entier, il est donc fusionné avec celui que la base porte MAINTENANT.
+    mutationFn: async ({ id, updates, baseSubtasks }: { id: string; updates: UpdateTaskInput; baseSubtasks?: Subtask[] }) => {
       await validateAsync('task.update', updates);
-      return repository.update(id, updates);
+      if (!updates.subtasks || !baseSubtasks) return repository.update(id, updates);
+      const stored = await repository.getById(id);
+      const subtasks = mergeSubtasks(baseSubtasks, updates.subtasks, stored?.subtasks ?? []);
+      return repository.update(id, { ...updates, subtasks });
     },
 
     // Optimistic update : la liste reflète la modification immédiatement

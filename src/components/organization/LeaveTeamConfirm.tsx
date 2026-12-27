@@ -8,8 +8,8 @@ interface LeaveTeamConfirmProps {
   memberName: string;
   userId: string;
   teamName: string;
-  /** Projets que la personne ne verra plus (`projectsLostOnTeamLeave`). */
-  lostProjects: TeamProject[];
+  /** Projets que la personne ne verra plus (`projectsLostOnTeamLeave`) ; `null` = lecture en échec. */
+  lostProjects: TeamProject[] | null;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -20,8 +20,9 @@ interface LeaveTeamConfirmProps {
  * ne se voyait pas, c'est ce qu'il coupe. On nomme les projets, et on compte
  * les tâches OUVERTES de la personne dedans : elle ne les verra plus non plus.
  */
-const LeaveTeamConfirm = ({ orgId, memberName, userId, teamName, lostProjects, onConfirm, onCancel }: LeaveTeamConfirmProps) => {
+const LeaveTeamConfirm = ({ orgId, memberName, userId, teamName, lostProjects: lostRead, onConfirm, onCancel }: LeaveTeamConfirmProps) => {
   const { t: ta, tp: tpa } = useT('orgAdmin');
+  const lostProjects = lostRead ?? [];
   const filters = useMemo(() => ({ assigneeId: userId, completed: false }), [userId]);
   const { data: openTasks = [] } = useTeamTaskSlice(orgId, filters);
   const lostIds = new Set(lostProjects.map((p) => p.id));
@@ -36,7 +37,7 @@ const LeaveTeamConfirm = ({ orgId, memberName, userId, teamName, lostProjects, o
   return (
     <OrgConfirmDialog
       title={ta('teamLeave.title', { member: memberName, team: teamName })}
-      description={tpa('teamLeave.body', lostProjects.length, { member: memberName })}
+      description={lostRead ? tpa('teamLeave.body', lostProjects.length, { member: memberName }) : ta('teamLeave.unknown', { member: memberName })}
       impact={impact}
       confirmLabel={ta('teamLeave.confirm')}
       onConfirm={onConfirm}

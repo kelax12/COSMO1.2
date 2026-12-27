@@ -129,7 +129,7 @@ const BulkAddToListModal: React.FC<BulkAddToListModalProps> = ({ isOpen, onClose
                 <button
                   type="button"
                   onClick={onClose}
-                  aria-label="Fermer"
+                  aria-label={tCommon('actions.close')}
                   className="min-w-9 min-h-9 flex items-center justify-center rounded-lg text-[rgb(var(--color-text-muted))] hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                 >
                   <X size={18} />
@@ -193,7 +193,7 @@ const BulkAddToListModal: React.FC<BulkAddToListModalProps> = ({ isOpen, onClose
                           {list.name}
                         </span>
                         <span className="text-xs text-[rgb(var(--color-text-muted))] shrink-0">
-                          {activeTaskCount(list)} tâche{activeTaskCount(list) !== 1 ? 's' : ''}
+                          {tp('team.count', activeTaskCount(list))}
                         </span>
                         {checked && (
                           <span

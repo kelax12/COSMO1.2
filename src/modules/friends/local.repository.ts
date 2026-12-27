@@ -144,7 +144,10 @@ export class LocalStorageFriendsRepository implements IFriendsRepository {
       throw makeApiError('invalid_input');
     }
 
-    // Update request status
+    // Déjà acceptée (double clic, second onglet) : l'ami existe, on le rend.
+    const known = request.status === 'accepted' && this.getFriends().find((f) => f.email === request.senderEmail);
+    if (known) return known;
+
     request.status = 'accepted';
     this.saveRequests(requests);
 

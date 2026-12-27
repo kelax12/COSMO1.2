@@ -40,7 +40,7 @@ describe('seat-alert · secret en échec fermé', () => {
     expect(code.length).toBeGreaterThan(1000);
     expect(GUARD_ON_OWN_SECRET.test(code)).toBe(false);
     const missing = code.search(/if\s*[(]!CRON_SECRET[)]/);
-    const compare = code.search(/x-cron-secret'[)]\s*!==\s*CRON_SECRET/);
+    const compare = code.search(/!sameSecret\(req\.headers\.get\('x-cron-secret'\), CRON_SECRET\)/);
     expect(missing).toBeGreaterThan(0);
     expect(compare).toBeGreaterThan(missing);
     expect(code).toContain("'cron_secret_not_configured' }, 503");

@@ -200,7 +200,7 @@ const TeamProjectCard = ({
               </span>
             )}
             {contributors.length > 0 && (
-              <span className="flex -space-x-1.5" aria-label={`${contributors.length} contributeurs`}>
+              <span className="flex -space-x-1.5" aria-label={tp('project.contributorsAria', contributors.length)}>
                 {contributors.slice(0, 2).map(({ member, open, overdue }) => (
                   <span
                     key={member.userId}

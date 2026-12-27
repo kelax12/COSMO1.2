@@ -111,11 +111,13 @@
     "newList": "New list",
     "createCategory": "Create a category",
     "undo": "Undo",
+    "refreshing": "Refreshing",
     "save": "Save",
     "refuse": "Decline"
   },
   "auth": {
     "legalConsentTermsShort": "terms",
+    "newPassword": "New password",
     "legalConsentShort": "By creating an account, you accept the {{terms}} and have read the {{privacy}}.",
     "legalConsentLogin": "Continuing with Google creates your account and means you accept the {{terms}} and the {{privacy}}.",
     "createAccountTitle": "Create an account",
@@ -273,6 +275,7 @@
   },
   "discard": {
     "body": "Unsaved changes will be lost.",
+    "confirm": "Discard",
     "title": "Discard your changes?",
     "keepEditing": "Keep editing"
   },

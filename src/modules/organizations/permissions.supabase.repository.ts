@@ -76,9 +76,10 @@ export async function setMemberPermissions(
   // Whitelist stricte : on part des clés connues, jamais de l'objet reçu.
   const row: DbInsert<'org_member_permissions'> = { org_id: orgId, user_id: userId };
   for (const key of ORG_PERMISSION_KEYS) {
-    row[PERMISSION_COLUMNS[key]] = input.overrides[key] ?? null;
+    const value = input.overrides[key];
+    if (value !== undefined) row[PERMISSION_COLUMNS[key]] = value;
   }
-  row.assign_targets = input.assignTargets;
+  if (input.assignTargets !== undefined) row.assign_targets = input.assignTargets;
   const { error } = await supabase
     .from('org_member_permissions')
     .upsert(row, { onConflict: 'org_id,user_id' });

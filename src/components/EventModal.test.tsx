@@ -200,6 +200,23 @@ describe('EventModal · ajout depuis une tâche', () => {
     expect(localStorage.getItem('cosmo_draft_event-create')).toBeNull();
   });
 
+  it('un échec d enregistrement garde la fiche ouverte et la saisie ; un double envoi n en fait qu un', async () => {
+    let refuse: (e: Error) => void = () => {};
+    const onAddEvent = vi.fn(() => new Promise<void>((_resolve, reject) => { refuse = reject; }));
+    const onClose = vi.fn();
+    const slot = { start: '2026-11-09T09:00:00.000Z', end: '2026-11-09T10:00:00.000Z' };
+    renderModal(<EventModal isOpen onClose={onClose} mode="add" task={{ id: '', name: '' }} prefilledTimeSlot={slot} onAddEvent={onAddEvent} />);
+    await screen.findByRole('heading', { name: ev.t('headerAdd') });
+    fireEvent.change(titleField(), { target: { value: 'Rendez-vous banque' } });
+    fireEvent.submit(titleField().closest('form')!);
+    fireEvent.submit(titleField().closest('form')!);
+    expect(onAddEvent).toHaveBeenCalledTimes(1);
+    refuse(new Error('réseau'));
+    await waitFor(() => { fireEvent.submit(titleField().closest('form')!); expect(onAddEvent).toHaveBeenCalledTimes(2); });
+    expect(onClose).not.toHaveBeenCalled();
+    expect(titleField().value).toBe('Rendez-vous banque');
+  });
+
   it('ne rend rien sans tâche en mode ajout, ni fermée', () => {
     const closed = renderModal(<EventModal isOpen={false} onClose={vi.fn()} mode="add" task={TASK} />);
     expect(closed.container.querySelector('[role="dialog"]')).toBeNull();

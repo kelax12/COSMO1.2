@@ -219,7 +219,9 @@
     "loadFailed": "Les messages n'ont pas pu être chargés.",
     "placeholder": "Écrire un message…",
     "send": "Envoyer",
-    "delete": "Supprimer ce message"
+    "delete": "Supprimer ce message",
+    "confirmDelete": "Supprimer définitivement",
+    "limited": "Les {{limit}} derniers messages sont affichés."
   },
   "members": {
     "title": "Ajouter au projet",

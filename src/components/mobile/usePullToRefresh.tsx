@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocation } from 'react-router';
 import { ArrowDown } from 'lucide-react';
+import { translator } from '@/i18n/useT';
 import { cn } from '@/lib/utils';
 import { haptic } from './mobile-motion';
 
@@ -154,7 +155,7 @@ export function usePullToRefresh(
           <span
             className="size-4 rounded-full border-2 border-current border-t-transparent animate-spin"
             role="status"
-            aria-label="Actualisation"
+            aria-label={translator('common').t('actions.refreshing')}
           />
         ) : (
           <ArrowDown

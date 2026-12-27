@@ -55,3 +55,5 @@ export const teamProjectKeys = {
 export const DEMO_USER_ID = 'demo-user';
 
 export const PROJECT_MESSAGE_MAX = 2000;
+/** Les derniers messages seulement : un fil de projet ne se relit pas en entier. */
+export const PROJECT_MESSAGES_LIMIT = 200;

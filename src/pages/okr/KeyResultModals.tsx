@@ -46,10 +46,7 @@ const KeyResultModals: React.FC<Props> = ({ selection, showTask, onCloseTask, sh
             bookmarked: false,
             createdAt: '',
           }}
-          onAddEvent={(event) => {
-            createEventMutation.mutate(event);
-            onCloseEvent();
-          }}
+          onAddEvent={(event) => createEventMutation.mutateAsync(event)}
         />
       )}
     </>

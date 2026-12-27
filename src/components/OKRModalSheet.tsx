@@ -321,7 +321,7 @@ export default function OKRModalSheet({ isOpen, onClose, categories, editingObje
                       rows={2}
                       autoFocus={!description}
                       value={description}
-                      placeholder="Facultatif…"
+                      placeholder={t('modal.optional')}
                       onChange={(e) => setDescription(e.target.value)}
                       // `no-input-chrome` (index.css) : classe dédiée aux
                       // champs imbriqués dans un conteneur déjà bordé (ici la
@@ -398,7 +398,7 @@ export default function OKRModalSheet({ isOpen, onClose, categories, editingObje
                         variant="outline"
                         size="icon-sm"
                         aria-label={t('modal.moveUp')}
-                        title="Faire remonter"
+                        title={t('modal.moveUp')}
                         onClick={() => moveKR(index, index - 1)}
                       >
                         <ArrowUpDown aria-hidden="true" />
@@ -463,7 +463,7 @@ export default function OKRModalSheet({ isOpen, onClose, categories, editingObje
                         variant="outline"
                         size="icon-sm"
                         aria-label={t('modal.moveUp')}
-                        title="Faire remonter"
+                        title={t('modal.moveUp')}
                         onClick={() => moveKR(index, index - 1)}
                       >
                         <ArrowUpDown aria-hidden="true" />

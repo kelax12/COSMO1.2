@@ -5,9 +5,10 @@
 // Stratégie : un événement récurrent est stocké comme une seule ligne
 // (le « master »). À l'affichage, on génère des instances virtuelles
 // pour la fenêtre de temps demandée. L'id de chaque instance est
-// `${master.id}::${dateISO}` — utiliser `getMasterId(id)` pour
+// `${master.id}::${occurrenceKey}` : utiliser `getMasterId(id)` pour
 // retrouver le master avant toute mutation.
 
+import { isOccurrenceRemoved, occurrenceKey } from '@/lib/timezone';
 import type { CalendarEvent } from './types';
 
 const MAX_INSTANCES = 366; // garde-fou : ~1 an quotidien max
@@ -79,12 +80,11 @@ export function expandRecurringEvents(
       if (!isCustom || customDays.includes(cursor.getDay())) {
         const instanceStart = new Date(cursor);
         const instanceEnd = new Date(instanceStart.getTime() + durationMs);
-        const dateKey = instanceStart.toISOString().split('T')[0];
 
-        if (!ev.exceptions?.includes(dateKey)) {
+        if (!isOccurrenceRemoved(ev.exceptions, instanceStart, stepDays)) {
           out.push({
             ...ev,
-            id: `${ev.id}::${dateKey}`,
+            id: `${ev.id}::${occurrenceKey(instanceStart, stepDays)}`,
             start: instanceStart.toISOString(),
             end: instanceEnd.toISOString(),
           });

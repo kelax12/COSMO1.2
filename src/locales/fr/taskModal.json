@@ -1,4 +1,9 @@
 {
+  "collab": {
+    "joined_one": "🎉 {{names}} a rejoint la tâche !",
+    "joined_many": "🎉 {{names}} ont rejoint la tâche !",
+    "joined_other": "🎉 {{names}} ont rejoint la tâche !"
+  },
   "common": {
     "create": "Créer",
     "ok": "OK",

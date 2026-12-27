@@ -97,6 +97,7 @@
   },
   "recurrence": {
     "title": "Recurring events",
+    "startsOn": "starts on {{date}} at {{time}}",
     "empty": "No recurring events yet.",
     "daily": "Daily",
     "weekly": "Weekly",

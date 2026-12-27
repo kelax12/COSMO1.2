@@ -29,6 +29,8 @@ import {
   useKRProjects,
   useSetKRProjects,
   teamOkrKeys,
+  type KRProjectLink,
+  type TeamKeyResult,
   type TeamOKR,
   type TeamOKRAudience,
   type CreateTeamKRInput,
@@ -46,6 +48,7 @@ import AssigneesPicker from './AssigneesPicker';
 import { useOrgMembers } from '@/modules/organizations';
 import { useAuth } from '@/modules/auth/AuthContext';
 import { useT } from '@/i18n/useT';
+import OrgConfirmDialog from './OrgConfirmDialog';
 import { SheetDescriptionField, SheetTitleField } from '@/components/sheet-fields';
 import TeamOKRProperties from './TeamOKRProperties';
 
@@ -121,6 +124,26 @@ const FooterHint = ({ hasKeyResult, incomplete, pct }: { hasKeyResult: boolean; 
   );
 };
 
+const draftOf = (k: TeamKeyResult, krLinks: KRProjectLink[]): KRDraft => ({
+  id: k.id,
+  title: k.title,
+  currentValue: k.currentValue,
+  targetValue: k.targetValue,
+  unit: k.unit ?? '',
+  weight: k.weight ?? 1,
+  projectIds: krLinks.filter((l) => l.krId === k.id).map((l) => l.projectId),
+  byTasks: k.progressMode === 'tasks',
+  contributorIds: k.contributorIds ?? [],
+  assigneeId: k.assigneeId ?? null,
+  estimatedTime: k.estimatedTime,
+});
+
+const DiscardConfirm = ({ open, onConfirm, onCancel }: { open: boolean; onConfirm: () => void; onCancel: () => void }) => {
+  const { t } = useT('common');
+  if (!open) return null;
+  return <OrgConfirmDialog title={t('discard.title')} description={t('discard.body')} confirmLabel={t('discard.confirm')} onConfirm={onConfirm} onCancel={onCancel} />;
+};
+
 export default function TeamOKRModal({ orgId, editingOKR, onClose, onDelete }: TeamOKRModalProps) {
   const { t } = useT('org');
   const { t: tOrgAdmin } = useT('orgAdmin');
@@ -150,19 +173,7 @@ export default function TeamOKRModal({ orgId, editingOKR, onClose, onDelete }: T
   const parentOkrId = editingOKR?.parentOkrId ?? null;
   const [keyResults, setKeyResults] = useState<KRDraft[]>(
     editingOKR && editingOKR.keyResults.length > 0
-      ? editingOKR.keyResults.map((k) => ({
-          id: k.id,
-          title: k.title,
-          currentValue: k.currentValue,
-          targetValue: k.targetValue,
-          unit: k.unit ?? '',
-          weight: k.weight ?? 1,
-          projectIds: krLinks.filter((l) => l.krId === k.id).map((l) => l.projectId),
-          byTasks: k.progressMode === 'tasks',
-          contributorIds: k.contributorIds ?? [],
-          assigneeId: k.assigneeId ?? null,
-          estimatedTime: k.estimatedTime,
-        }))
+      ? editingOKR.keyResults.map((k) => draftOf(k, krLinks))
       : [newKR()],
   );
 
@@ -292,6 +303,11 @@ export default function TeamOKRModal({ orgId, editingOKR, onClose, onDelete }: T
     if (mode === 'org') setTeamIds([]);
   };
 
+  // Ce qui a été saisi depuis l'ouverture. Les projets reliés arrivent après coup : hors du compte.
+  const typed = JSON.stringify([title, description, categoryId, endDate, teamIds, visMode, memberIds, keyResults.map((k) => ({ ...k, projectIds: 0 }))]);
+  const [opened] = useState(typed);
+  const [discarding, setDiscarding] = useState(false);
+
   // Progression pondérée des KR valides, affichée en pied de fiche.
   const weighted = (() => {
     const valid = keyResults.filter(isWritableKR);
@@ -310,6 +326,7 @@ export default function TeamOKRModal({ orgId, editingOKR, onClose, onDelete }: T
       if (o || isPending) return;
       // Échap ou un clic dehors replie d'abord la ligne dépliée.
       if (openRow) setOpenRow(null);
+      else if (typed !== opened) setDiscarding(true);
       else handleClose();
     }}>
       <SheetContent
@@ -503,6 +520,7 @@ export default function TeamOKRModal({ orgId, editingOKR, onClose, onDelete }: T
             {isPending ? tOrgAdmin('okrModal.saving') : isEdit ? tOrgAdmin('okrModal.save') : tOrgAdmin('okrModal.create')}
           </Button>
         </SheetFooter>
+        <DiscardConfirm open={discarding} onConfirm={handleClose} onCancel={() => setDiscarding(false)} />
       </SheetContent>
     </Sheet>
   );

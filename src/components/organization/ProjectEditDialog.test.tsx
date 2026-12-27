@@ -12,6 +12,7 @@ vi.mock('@/modules/auth/AuthContext', async (importOriginal) => ({
 import ProjectEditDialog from './ProjectEditDialog';
 
 const org = lazyT('org');
+const common = lazyT('common');
 
 beforeAll(async () => { await warmDemoCaches(); });
 beforeEach(() => { resetOrgWorld(); setViewport('desktop'); });
@@ -29,6 +30,8 @@ describe('ProjectEditDialog', () => {
     expect(onClose).not.toHaveBeenCalled();
     expect(row.getAttribute('aria-expanded')).toBe('false');
     fireEvent.click(dialog.parentElement!);
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(await screen.findByRole('button', { name: common.t('discard.confirm') }));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

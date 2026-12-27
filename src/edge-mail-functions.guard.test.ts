@@ -128,14 +128,14 @@ describe('garde — report-bug et renewal-notice (C-36)', () => {
     });
 
     it('compare le secret par egalite stricte, pas par presence', () => {
-      expect(renewalNotice).toMatch(/x-cron-secret'[)]\s*!==\s*CRON_SECRET/);
+      expect(renewalNotice).toMatch(/!sameSecret\(req\.headers\.get\('x-cron-secret'\), CRON_SECRET\)/);
     });
   });
 
   describe('org-digest — appelee par la CI, fermee sans son secret', () => {
     it('refuse tout appel quand CRON_SECRET est absent, et compare par egalite', () => {
       expect(orgDigest).toMatch(/if\s*[(]!CRON_SECRET[)]/);
-      expect(orgDigest).toMatch(/x-cron-secret'[)]\s*!==\s*CRON_SECRET/);
+      expect(orgDigest).toMatch(/!sameSecret\(req\.headers\.get\('x-cron-secret'\), CRON_SECRET\)/);
     });
 
     it('note l envoi APRES l envoi, jamais avant', () => {

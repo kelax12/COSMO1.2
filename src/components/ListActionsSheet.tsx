@@ -5,12 +5,13 @@ import { Pencil, Pin, PinOff, Trash2, Share2 } from 'lucide-react';
 import type { TaskList } from '@/modules/lists';
 import { useSheetMotion } from '@/components/mobile/mobile-motion';
 import { useT } from '@/i18n/useT';
+import type { KeyOf } from '@/i18n/catalog';
 import { useModalA11y } from '@/hooks/use-modal-a11y';
 
 export interface ListColorOption {
   value: string;
   color: string;
-  name: string;
+  nameKey: KeyOf<'tasks'>;
 }
 
 interface ListActionsSheetProps {
@@ -38,6 +39,7 @@ const ListActionsSheet: React.FC<ListActionsSheetProps> = ({
   onShare,
 }) => {
   const { t } = useT('common');
+  const { t: tTasks } = useT('tasks');
   const sheetMotion = useSheetMotion();
   const isOpen = !!list;
   const isSmart = list?.type === 'smart';
@@ -124,7 +126,7 @@ const ListActionsSheet: React.FC<ListActionsSheetProps> = ({
                           key={opt.value}
                           type="button"
                           onClick={() => onPickColor(list, opt.value)}
-                          aria-label={opt.name}
+                          aria-label={tTasks(opt.nameKey)}
                           aria-pressed={selected}
                           className="min-w-[44px] min-h-[44px] flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 rounded-full"
                           style={{ ['--tw-ring-color' as string]: opt.color }}
@@ -165,7 +167,7 @@ const ListActionsSheet: React.FC<ListActionsSheetProps> = ({
                       style={{ color: 'rgb(var(--color-text-secondary))', flexShrink: 0 }}
                     />
                     <span className="text-[16px]" style={{ color: 'rgb(var(--color-text-primary))' }}>
-                      Renommer
+                      {tTasks('lists.menuRename')}
                     </span>
                   </button>
                   <div className="h-px ml-[60px]" style={{ backgroundColor: 'rgb(var(--color-border))' }} />
@@ -188,7 +190,7 @@ const ListActionsSheet: React.FC<ListActionsSheetProps> = ({
                       style={{ flexShrink: 0 }}
                     />
                     <span className="text-[16px]" style={{ color: 'rgb(var(--color-text-primary))' }}>
-                      Partager
+                      {tTasks('lists.menuShare')}
                     </span>
                   </button>
                   <div className="h-px ml-[60px]" style={{ backgroundColor: 'rgb(var(--color-border))' }} />

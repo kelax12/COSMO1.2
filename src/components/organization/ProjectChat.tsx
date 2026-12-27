@@ -6,11 +6,12 @@ import { useEffect, useRef, useState } from 'react';
 import { format, parseISO } from 'date-fns';
 import { SendHorizontal, Trash2 } from 'lucide-react';
 import {
-  useProjectMessages, useAddProjectMessage, useDeleteProjectMessage, useMarkProjectRead, useProjectUnread,
+  useProjectMessages, useAddProjectMessage, useDeleteProjectMessage, useMarkProjectRead, useProjectUnread, PROJECT_MESSAGES_LIMIT,
   type TeamProject, type TeamProjectMember,
 } from '@/modules/team-projects';
 import type { OrgMember } from '@/modules/organizations';
 import { getDateLocale } from '@/i18n/format';
+import { useFormDraft } from '@/lib/hooks/use-form-draft';
 import { useT } from '@/i18n/useT';
 import MemberAvatar from './MemberAvatar';
 import { LoadFailed } from './OrgPagePrimitives';
@@ -32,7 +33,11 @@ const ProjectChat = ({ project, projectMembers, members, currentUserId, readOnly
   const { data: messages = [], isLoading, isError, refetch } = useProjectMessages(project.id);
   const add = useAddProjectMessage(project.orgId, project.id);
   const remove = useDeleteProjectMessage(project.id);
-  const [draft, setDraft] = useState('');
+  // Gardé d'un onglet à l'autre de la page projet : le fil se démonte.
+  const { readDraft, saveDraft, clearDraft } = useFormDraft<string>(`project-chat-${project.id}`);
+  const [draft, setDraft] = useState(() => readDraft() ?? '');
+  /** Message dont la suppression attend sa confirmation : elle est définitive. */
+  const [confirming, setConfirming] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
   // Le dernier message reste en vue.
@@ -52,7 +57,7 @@ const ProjectChat = ({ project, projectMembers, members, currentUserId, readOnly
   const send = () => {
     const body = draft.trim();
     if (!body || add.isPending) return;
-    add.mutate(body, { onSuccess: () => setDraft('') });
+    add.mutate(body, { onSuccess: () => { setDraft(''); clearDraft(); } });
   };
 
   return (
@@ -68,6 +73,9 @@ const ProjectChat = ({ project, projectMembers, members, currentUserId, readOnly
         <LoadFailed when={isError && messages.length === 0} message={pf('chat.loadFailed')} onRetry={() => refetch()} className="py-6 text-center" />
         {!isLoading && !isError && messages.length === 0 && (
           <p className="py-6 text-center text-xs text-[rgb(var(--color-text-muted))]">{pf('chat.empty')}</p>
+        )}
+        {messages.length >= PROJECT_MESSAGES_LIMIT && (
+          <p className="py-2 text-center text-xs text-[rgb(var(--color-text-muted))]">{pf('chat.limited', { limit: PROJECT_MESSAGES_LIMIT })}</p>
         )}
         {messages.map((msg) => {
           const author = msg.authorId ? members.find((m) => m.userId === msg.authorId) : undefined;
@@ -88,10 +96,22 @@ const ProjectChat = ({ project, projectMembers, members, currentUserId, readOnly
                   <time dateTime={msg.createdAt} className="text-[11px] text-[rgb(var(--color-text-muted))]">
                     {format(parseISO(msg.createdAt), 'd MMM HH:mm', { locale: getDateLocale() })}
                   </time>
-                  {mine && (
+                  {mine && confirming === msg.id && (
                     <button
                       type="button"
-                      onClick={() => remove.mutate(msg.id)}
+                      autoFocus
+                      disabled={remove.isPending}
+                      onClick={() => remove.mutate(msg.id, { onSettled: () => setConfirming(null) })}
+                      onBlur={() => setConfirming(null)}
+                      className="ml-auto rounded-lg bg-red-600 px-2 py-0.5 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+                    >
+                      {pf('chat.confirmDelete')}
+                    </button>
+                  )}
+                  {mine && confirming !== msg.id && (
+                    <button
+                      type="button"
+                      onClick={() => setConfirming(msg.id)}
                       aria-label={pf('chat.delete')}
                       title={pf('chat.delete')}
                       className="ml-auto p-0.5 rounded text-[rgb(var(--color-text-muted))] hover:text-red-500 opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
@@ -114,7 +134,7 @@ const ProjectChat = ({ project, projectMembers, members, currentUserId, readOnly
         >
           <textarea
             value={draft}
-            onChange={(e) => setDraft(e.target.value.slice(0, MAX))}
+            onChange={(e) => { const next = e.target.value.slice(0, MAX); setDraft(next); saveDraft(next); }}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
             }}

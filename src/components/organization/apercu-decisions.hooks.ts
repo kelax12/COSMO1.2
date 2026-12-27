@@ -53,7 +53,7 @@ export function useApercuDecisions(orgId: string, currentUserId: string | undefi
   const isAdmin = members.some((m) => m.userId === me && m.role === 'admin');
   const reviewsQuery = useTeamTaskSlice(
     orgId,
-    { validatorId: me, status: 'review', limit: 50 },
+    { validatorId: me, status: 'review', limit: 200 },
     { enabled: !!me && !!orgId },
   );
   const { data: toValidate = [], isLoading: loadingReviews } = reviewsQuery;

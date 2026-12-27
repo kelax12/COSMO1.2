@@ -10,6 +10,7 @@ import { DEPENDENCY_ERRORS, makeDependencyError } from './dependency-errors';
 import { safeGetItem, safeParseArray, safeSetItem, writeJsonOrThrow } from '@/lib/safe-json';
 import { makeApiError } from '@/lib/normalizeApiError';
 import { applyStatusSync, effectiveStatus } from './status-sync';
+import { anchorMonthly } from './recurrence';
 import { localizedDemoTasks } from './local.seed';
 const STORAGE_KEY = 'cosmo_demo_tasks';
 
@@ -176,6 +177,9 @@ export class LocalStorageTasksRepository implements ITasksRepository {
       ...tasks[index],
       ...applyStatusSync(tasks[index], updates),
       updatedAt: nextUpdatedAt(tasks[index]),
+      // Une date ou un rythme choisis à la main font le nouveau jour visé.
+      ...((updates.deadline !== undefined && updates.deadline !== tasks[index].deadline) || updates.recurrence !== undefined && updates.recurrence !== tasks[index].recurrence
+        ? { recurrenceDay: undefined } : {}),
     };
     tasks[index] = updatedTask;
     this.saveTasks(tasks);
@@ -243,7 +247,8 @@ export class LocalStorageTasksRepository implements ITasksRepository {
       spawned = {
         ...task,
         id: crypto.randomUUID(),
-        deadline: nextDeadline,
+        recurrenceDay: undefined,
+        ...(task.recurrence === 'monthly' ? anchorMonthly(task.deadline, nextDeadline, task.recurrenceDay) : { deadline: nextDeadline }),
         completed: false,
         completedAt: undefined,
         createdAt: now,

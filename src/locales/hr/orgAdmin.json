@@ -360,7 +360,8 @@
     "ownTasks_one": "{{count}} otvoreni zadatak dodijeljen toj osobi",
     "ownTasks_few": "{{count}} otvorena zadatka dodijeljena toj osobi",
     "ownTasks_other": "{{count}} otvorenih zadataka dodijeljenih toj osobi",
-    "confirm": "Ukloni iz tima"
+    "confirm": "Ukloni iz tima",
+    "unknown": "Projekte nije moguće učitati. {{member}} više neće vidjeti one koji su otvoreni samo ovom timu."
   },
   "teamUndo": {
     "added": "Dodano u {{team}}",
@@ -1982,6 +1983,9 @@
     "trash": "Koš za smeće nije moguće učitati.",
     "automations": "Pravila nije moguće učitati.",
     "statuses": "Statuse nije moguće učitati.",
-    "permissions": "Prava nije moguće učitati."
+    "permissions": "Prava nije moguće učitati.",
+    "roles": "Uloge nije moguće učitati.",
+    "stats": "Statistika se nije mogla učitati.",
+    "notifSettings": "Vaše postavke obavijesti nisu se mogle učitati."
   }
 }

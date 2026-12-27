@@ -4,6 +4,7 @@ import {
   useTeamSubtasks, useCreateTeamSubtask, useUpdateTeamSubtask, useDeleteTeamSubtask,
 } from '@/modules/team-projects';
 import { useT } from '@/i18n/useT';
+import { LoadFailed } from './LoadFailed';
 
 interface TeamSubtasksSectionProps {
   taskId: string;
@@ -24,7 +25,7 @@ const TeamSubtasksSection = ({ taskId, readOnly }: TeamSubtasksSectionProps) => 
   const [adding, setAdding] = useState(false);
 
   // C-40 : sans `isLoading`, le premier rendu AFFIRME une absence qu'il ne connaît pas encore.
-  const { data: subtasks = [], isLoading } = useTeamSubtasks(taskId);
+  const { data: subtasks = [], isLoading, isLoadingError, refetch } = useTeamSubtasks(taskId);
   const createSubtask = useCreateTeamSubtask(taskId);
   const updateSubtask = useUpdateTeamSubtask(taskId);
   const deleteSubtask = useDeleteTeamSubtask(taskId);
@@ -42,6 +43,7 @@ const TeamSubtasksSection = ({ taskId, readOnly }: TeamSubtasksSectionProps) => 
     setDraft('');
   };
 
+  if (isLoadingError) return <LoadFailed when message={t('taskModal.subtasksFailed')} onRetry={() => void refetch()} />;
   if (isLoading || (readOnly && subtasks.length === 0)) return null;
 
   return (

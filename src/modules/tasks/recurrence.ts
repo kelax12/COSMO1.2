@@ -51,6 +51,26 @@ export function nextOccurrenceDeadline(
 }
 
 /**
+ * Rend à une occurrence mensuelle son jour d'origine : le 31 janvier donne le
+ * 28 février, puis le 31 mars, pas le 28. Sans effet quand l'occurrence a été
+ * recalée sur le jour courant (tâche en retard). Miroir SQL :
+ * `toggle_task_complete_v2`.
+ */
+export function anchorMonthly(
+  deadline: string,
+  next: string,
+  anchorDay: number | undefined,
+): { deadline: string; recurrenceDay?: number } {
+  const [y, m, d] = next.split('-').map(Number);
+  const lastDay = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const from = Number(deadline.slice(8, 10));
+  const wanted = Math.max(anchorDay ?? from, from);
+  if (d !== Math.min(from, lastDay)) return { deadline: next };
+  const day = String(Math.min(wanted, lastDay)).padStart(2, '0');
+  return { deadline: `${next.slice(0, 8)}${day}`, recurrenceDay: wanted };
+}
+
+/**
  * Construit l'input de la prochaine occurrence à partir de la tâche complétée.
  * Repart d'une tâche propre : non complétée, sous-tâches décochées, sans
  * champs collaboratifs (le partage ne se propage pas automatiquement).

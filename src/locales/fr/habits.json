@@ -1,6 +1,7 @@
 {
   "page": {
     "new": "Nouvelle",
+    "todayProgress": "Progression : {{percent}} % ({{done}}/{{total}})",
     "newHabit": "Nouvelle habitude",
     "errorTitle": "Impossible de charger les habitudes",
     "errorHint": "Vérifie ta connexion internet, puis réessaie.",
@@ -14,6 +15,10 @@
   },
   "card": {
     "paused": "En pause",
+    "days_one": "jour",
+    "days_many": "jours",
+    "days_other": "jours",
+    "lastSevenDays": "7 derniers jours",
     "pausedUntil": "En pause jusqu'au {{date}}",
     "history": "Historique",
     "deleted": "Habitude supprimée",
@@ -21,6 +26,7 @@
   },
   "table": {
     "title": "Tableau de suivi",
+    "habit": "Habitude",
     "subtitle": "Vue d'ensemble de toutes vos habitudes",
     "streak": "Série",
     "prevPeriod": "Période précédente",
@@ -102,6 +108,7 @@
   "recapImageCta": "Essayez sans inscription",
   "actionsMenu": {
     "createTask": "Créer une tâche",
+    "heading": "Actions",
     "scheduleInAgenda": "Planifier dans l'agenda",
     "scheduleHint": "Événement avec heure ajustable",
     "createTaskHint": "Aujourd'hui · {{minutes}} min",

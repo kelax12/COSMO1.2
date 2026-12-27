@@ -50,7 +50,7 @@ export type OrgPermissionKey = (typeof ORG_PERMISSION_KEYS)[number];
  * ❌ `task.deleteAny` n'y est PLUS (mig. 152, M4) : par défaut un membre ne
  * supprime que les tâches qu'il a créées.
  */
-const MEMBER_DEFAULT_KEYS: ReadonlySet<string> = new Set<OrgPermissionKey>([
+export const MEMBER_DEFAULT_KEYS: ReadonlySet<string> = new Set<OrgPermissionKey>([
   'task.create',
   'task.editAny',
 ]);
@@ -86,16 +86,30 @@ export interface OrgMemberPermissions {
 }
 
 /**
- * L'état complet de la fiche de permissions, tel qu'on l'enregistre.
- *
- * Remplacement TOTAL de la ligne, jamais un patch partiel : la fiche présente
- * les dix droits d'un seul tenant, et un enregistrement partiel laisserait
- * l'écran et la base en désaccord sur ce qui a été décidé.
+ * Ce que l'enregistrement de la fiche ÉCRIT : les seules lignes changées depuis
+ * son ouverture (`changedPermissions`). La ligne entière effacerait ce qu'un
+ * autre administrateur vient de régler ; une clé absente garde sa valeur.
  */
 export interface SetOrgPermissionsInput {
   overrides: Partial<Record<OrgPermissionKey, boolean | null>>;
-  /** `null` = aucune décision de portée. `[]` = « personne ». */
-  assignTargets: OrgAssignTarget[] | null;
+  /** Absent = inchangé. `null` = aucune décision de portée. `[]` = « personne ». */
+  assignTargets?: OrgAssignTarget[] | null;
+}
+
+/** Les réglages de `next` qui diffèrent de `opened`, la fiche telle qu'elle a été ouverte. */
+export function changedPermissions(
+  opened: Pick<OrgMemberPermissions, 'overrides' | 'assignTargets'> | null,
+  next: Pick<OrgMemberPermissions, 'overrides' | 'assignTargets'>,
+): SetOrgPermissionsInput {
+  const overrides: SetOrgPermissionsInput['overrides'] = {};
+  for (const key of ORG_PERMISSION_KEYS) {
+    const value = next.overrides[key] ?? null;
+    if (value !== (opened?.overrides[key] ?? null)) overrides[key] = value;
+  }
+  const signature = (t: OrgAssignTarget[] | null | undefined) => (t ? [...t].sort().join() : null);
+  return signature(opened?.assignTargets) === signature(next.assignTargets)
+    ? { overrides }
+    : { overrides, assignTargets: next.assignTargets };
 }
 
 /**
