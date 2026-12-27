@@ -69,7 +69,7 @@
       "li9": "**Sauvegardes de la base** : chiffrées, conservées 30 jours, puis remplacées automatiquement",
       "li10": "**Signalements de profil** : conservés jusqu'à leur traitement, puis **1 an** après, et supprimés avec le compte de leur auteur ou du profil visé",
       "li11": "**Absences en entreprise** : effacées 30 jours après leur date de fin, ou dès votre départ de l'organisation",
-      "li12": "**Contenus d'équipe** (commentaires, messages, points d'étape, liens) : ils restent à l'organisation après votre départ, jusqu'à leur suppression ou celle de l'organisation. Si vous supprimez votre compte, votre nom en est retiré",
+      "li12": "**Contenus d'équipe** (commentaires, messages, points d'étape, liens, rapports d'activité) : ils restent à l'organisation après votre départ, jusqu'à leur suppression ou celle de l'organisation. Si vous supprimez votre compte, votre nom en est retiré",
       "li13": "**Journal d'administration de l'organisation** : 1 an"
     },
     "s7": {

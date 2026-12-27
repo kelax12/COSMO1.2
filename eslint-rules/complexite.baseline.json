@@ -23,11 +23,11 @@
       "max-lines-per-function": [218]
     },
     "src/components/EventModal.tsx": {
-      "complexity": [39, 23],
-      "max-lines-per-function": [340]
+      "complexity": [35, 23],
+      "max-lines-per-function": [337]
     },
     "src/components/HabitActionsMenu.tsx": {
-      "max-lines-per-function": [258]
+      "max-lines-per-function": [254]
     },
     "src/components/HabitGlobalTracking.tsx": {
       "max-lines-per-function": [292]
@@ -106,9 +106,6 @@
     "src/components/organization/BulkActionsBar.tsx": {
       "complexity": [30]
     },
-    "src/components/organization/CreateTeamModal.tsx": {
-      "complexity": [21]
-    },
     "src/components/organization/DeleteTeamDialog.tsx": {
       "complexity": [37]
     },
@@ -117,7 +114,7 @@
     },
     "src/components/organization/MemberAgendaBody.tsx": {
       "complexity": [21],
-      "max-lines-per-function": [359]
+      "max-lines-per-function": [356]
     },
     "src/components/organization/MemberDirectory.tsx": {
       "complexity": [30],
@@ -132,7 +129,7 @@
       "max-lines-per-function": [213]
     },
     "src/components/organization/MemberPermissionsSheet.tsx": {
-      "max-lines-per-function": [248]
+      "max-lines-per-function": [247]
     },
     "src/components/organization/MyWorkSections.tsx": {
       "complexity": [25],
@@ -186,7 +183,7 @@
     },
     "src/components/organization/ProjectEditDialog.tsx": {
       "complexity": [39, 36],
-      "max-lines-per-function": [242]
+      "max-lines-per-function": [238]
     },
     "src/components/organization/TeamCategoryTreeManager.tsx": {
       "max-lines-per-function": [213]
@@ -202,11 +199,10 @@
     "src/components/organization/TeamOKRModal.tsx": {
       "complexity": [40],
       "max-depth": [5],
-      "max-lines-per-function": [334]
+      "max-lines-per-function": [327]
     },
     "src/components/organization/TeamOverviewTab.tsx": {
-      "complexity": [23],
-      "max-lines-per-function": [342]
+      "max-lines-per-function": [341]
     },
     "src/components/organization/TeamPage.tsx": {
       "complexity": [30],
@@ -311,7 +307,7 @@
     },
     "src/pages/HabitsPage.tsx": {
       "complexity": [23],
-      "max-lines-per-function": [230]
+      "max-lines-per-function": [228]
     },
     "src/pages/LandingPage.tsx": {
       "complexity": [29],

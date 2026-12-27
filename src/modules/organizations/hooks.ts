@@ -349,8 +349,9 @@ export const useClaimOrgInvite = () => {
   const repository = useOrgRepository();
   return useMutation({
     mutationFn: (token: string) => repository.claimInviteLink(token),
-    onSuccess: (result) => {
-      toast.success(translator('org').t('claim.joined', { name: result.orgName }));
+    onSuccess: () => {
+      // La page dit déjà « Vous avez rejoint X » : le toast ne répète pas la phrase.
+      toast.success(translator('org').t('inviteJoin.joinedOrg'));
       queryClient.invalidateQueries({ queryKey: orgKeys.all });
     },
     // Pas de toast d'erreur ici : la page de claim affiche un état dédié

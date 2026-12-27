@@ -16,7 +16,7 @@ vi.mock('@/modules/tasks', () => ({ useCreateTask: () => ({ mutate: createTask }
 vi.mock('@/modules/categories', () => ({
   useCategories: () => ({ data: [{ id: 'cat-1', name: 'Santé' }] }),
 }));
-vi.mock('@/modules/events', () => ({ useCreateEvent: () => ({ mutate: createEvent }) }));
+vi.mock('@/modules/events', () => ({ useCreateEvent: () => ({ mutateAsync: createEvent }) }));
 vi.mock('@/lib/toast', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('./EventModal', () => ({
   default: (props: { isOpen: boolean; onClose: () => void; onAddEvent: (e: unknown) => void; lockedFields: string[] }) => (
@@ -101,11 +101,12 @@ describe('HabitActionsMenu', () => {
     const modal = screen.getByRole('dialog', { name: 'event-modal' });
     expect(modal.getAttribute('data-locked')).toBe('title,startDate');
 
+    // La modale se ferme elle-même une fois l'enregistrement abouti (`EventModal.test.tsx`).
+    createEvent.mockResolvedValue({});
     fireEvent.click(screen.getByText('valider-evenement'));
     expect(createEvent).toHaveBeenCalledTimes(1);
-    (createEvent.mock.calls[0][1] as { onSuccess: () => void }).onSuccess();
-    expect(toast.success).toHaveBeenCalledWith('actions.scheduled');
-    expect(screen.queryByRole('dialog', { name: 'event-modal' })).toBeNull();
+    expect(toast.success).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(toast.success).toHaveBeenCalledWith('actions.scheduled'));
   });
 
   it('fermer la modale d’évènement ne crée rien', () => {

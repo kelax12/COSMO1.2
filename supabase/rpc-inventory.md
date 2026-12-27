@@ -134,7 +134,7 @@ Aucune.
 | `enforce_username_rules()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `enqueue_team_task_webhook(p_task uuid, p_event text)` | DEFINER | `""` | - | oui | oui | - |
 | `event_from_my_org(p_user uuid, p_creator uuid)` | DEFINER | `""` | - | oui | oui | - |
-| `event_occurrences(p_start timestamp with time zone, p_end timestamp with time zone, p_recurrence text, p_days integer[], p_exceptions text[], p_from timestamp with time zone, p_to timestamp with time zone, p_tz text)` | INVOKER | `""` | - | - | oui | - |
+| `event_occurrences(p_start timestamp with time zone, p_end timestamp with time zone, p_recurrence text, p_days integer[], p_exceptions text[], p_from timestamp with time zone, p_to timestamp with time zone, p_tz text)` | INVOKER | `""` | - | - | oui | ~`src/lib/timezone.ts` |
 | `events_enforce_created_by()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `events_refuse_member_busy()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `expire_org_member_roles()` | DEFINER | `""` | - | - | oui | - |

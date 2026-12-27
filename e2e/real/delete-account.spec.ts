@@ -23,7 +23,7 @@ test('supprimer son compte efface le compte et ses données', async ({ page, mak
   await page.getByRole('button', { name: 'Supprimer le compte' }).filter({ visible: true }).first().click();
   const confirm = page.getByRole('alertdialog');
   await expect(confirm).toBeVisible({ timeout: 15_000 });
-  await confirm.getByPlaceholder('Tapez "DELETE"').fill('DELETE');
+  await confirm.getByRole('textbox').fill('DELETE');
   await confirm.getByRole('button', { name: 'Confirmer' }).click();
   await expect(page.locator('[data-sonner-toast]').filter({ hasText: /compte supprimé/i })).toBeVisible({ timeout: 30_000 });
 

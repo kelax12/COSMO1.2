@@ -71,10 +71,11 @@ const ownersOf = (project: TeamProject | undefined, members: TeamProjectMember[]
   return project.ownerId ? [project.ownerId, ...leads] : leads;
 };
 
-interface ProjectDraft { name: string; description: string; categoryId: string | null; teamId: string; status: TeamProjectStatus; dueDate: string }
+interface ProjectDraft { name: string; description: string; categoryId: string | null; teamId: string; status: TeamProjectStatus; dueDate: string; peopleTouched: boolean[] }
 
 /** En création, seul le texte compte : l'équipe et la catégorie peuvent être proposées d'office. */
 const isEdited = (project: TeamProject | undefined, draft: ProjectDraft) => {
+  if (draft.peopleTouched.includes(true)) return true;
   if (!project) return draft.name !== '' || draft.description !== '';
   return draft.name !== project.name || draft.description !== (project.description ?? '')
     || draft.categoryId !== (project.categoryId ?? null) || (draft.teamId || null) !== (project.teamId ?? null)
@@ -128,7 +129,7 @@ const ProjectEditDialog = ({
   const [pending, setPending] = useState(false);
   const [openRow, setOpenRow] = useState<string | null>(null);
 
-  const dirty = membersTouched || ownersTouched || isEdited(project, { name, description, categoryId, teamId, status, dueDate });
+  const dirty = isEdited(project, { name, description, categoryId, teamId, status, dueDate, peopleTouched: [membersTouched, ownersTouched] });
   const { requestClose, discardDialog } = useDiscardGuard(dirty, onClose);
 
   // Échap ou un clic dehors replie d'abord la ligne dépliée.

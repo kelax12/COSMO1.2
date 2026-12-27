@@ -60,7 +60,7 @@ describe('DesktopAddToList', () => {
     expect(screen.getByText('2 listes manuelles')).toBeTruthy();
     // Courses : t1 active, t3 terminee, « fantome » supprimee -> 1 tache
     expect(screen.getAllByText('1 tâche').length).toBe(2); // Courses + Urgent
-    expect(screen.getByText('0 tâches')).toBeTruthy();
+    expect(screen.getByText('0 tâche')).toBeTruthy();
     expect(screen.getByText('Auto')).toBeTruthy();
   });
 

@@ -69,7 +69,7 @@
       "li9": "**Sigurnosne kopije baze**: šifrirane, čuvaju se 30 dana, a zatim se automatski zamjenjuju",
       "li10": "**Prijave profila**: čuvaju se do obrade, zatim još **1 godinu**, a brišu se zajedno s računom autora ili prijavljenog profila",
       "li11": "**Odsutnosti u organizaciji**: brišu se 30 dana nakon datuma završetka ili čim napustite organizaciju",
-      "li12": "**Timski sadržaj** (komentari, poruke, provjere napretka, poveznice): ostaje organizaciji nakon vašeg odlaska, dok se ne izbriše on ili organizacija. Ako izbrišete račun, vaše se ime iz njega uklanja",
+      "li12": "**Timski sadržaj** (komentari, poruke, provjere napretka, poveznice, izvješća o aktivnosti): ostaje organizaciji nakon vašeg odlaska, dok se ne izbriše on ili organizacija. Ako izbrišete račun, vaše se ime iz njega uklanja",
       "li13": "**Administrativni dnevnik organizacije**: 1 godina"
     },
     "s7": {

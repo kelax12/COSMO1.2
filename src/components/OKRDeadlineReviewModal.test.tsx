@@ -4,7 +4,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import type { OKR } from '@/modules/okrs';
 
 vi.mock('@/i18n/useT', () => ({
-  useT: () => ({ t: (key: string) => key }),
+  useT: () => ({ t: (key: string, vars?: { title?: string }) => (vars?.title ? `${key} ${vars.title}` : key) }),
 }));
 
 if (typeof window.matchMedia !== 'function') {
@@ -119,7 +119,7 @@ describe('OKRDeadlineReviewModal', () => {
 
   it('n’affiche la durée d’un résultat clé que si elle est définie, et le temps total attendu', () => {
     mount(makeOkr());
-    expect(screen.getByText('30min')).toBeTruthy();
+    expect(screen.getByText('30 min')).toBeTruthy();
     expect(screen.getAllByText(/min$/)).toHaveLength(1);
     // 5 × 30 = 150 min faites sur 10 × 30 = 300 min.
     expect(screen.getByText('card.timeSpent')).toBeTruthy();

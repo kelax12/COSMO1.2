@@ -57,7 +57,7 @@ describe('CookieBanner', () => {
   it('la croix à la première question vaut refus, jamais accord', () => {
     mount();
     firstGesture();
-    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'actions.close' }));
     expect(window.localStorage.getItem(COOKIE_CONSENT_KEY)).toBe('refused');
   });
 
@@ -75,7 +75,7 @@ describe('CookieBanner', () => {
     mount();
     act(() => requestConsentReview());
     expect(screen.getByRole('complementary')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'actions.close' }));
     expect(screen.queryByRole('complementary')).toBeNull();
     expect(window.localStorage.getItem(COOKIE_CONSENT_KEY)).toBe('accepted');
   });

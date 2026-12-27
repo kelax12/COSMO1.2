@@ -70,7 +70,7 @@ T1 à T10 et T12 vivent sur les tables applicatives de COSMO (nombre : [`FAITS.m
 - **Données** : relations entre comptes, invitations, éléments partagés, jetons de lien.
 - **Tables** : `friends`, `friend_requests`, `shared_tasks`, `shared_lists`, `share_links`.
 - **Point d'attention** : partager expose le contenu partagé au destinataire ; c'est l'objet de la fonctionnalité et la personne l'initie.
-- **Conservation** : jusqu'à retrait du partage ou suppression du compte.
+- **Conservation** : jusqu'à retrait du partage ou suppression du compte. Demande d'ami sans destinataire (adresse sans compte) : 90 jours, effective à l'application de la mig. `309` (`purge_unclaimed_friend_requests`, pg_cron).
 
 ## T4 · Mode entreprise
 
@@ -78,7 +78,7 @@ T1 à T10 et T12 vivent sur les tables applicatives de COSMO (nombre : [`FAITS.m
 - **Base légale** : exécution du contrat. L'organisation est co-responsable du traitement des données de ses propres membres.
 - **Données** : appartenance à une organisation et à une équipe, position dans la pyramide managériale, permissions, tâches et projets d'équipe, commentaires, journal d'activité.
 - **Tables** : `organizations`, `organization_members`, `org_teams`, `org_team_members`, `org_member_permissions`, `org_invitations`, `org_invite_links`, `organization_join_requests`, `org_notifications`, `org_okr_categories`, `team_projects`, `team_tasks`, `team_okrs`, `team_key_results`, `team_okr_teams`, `team_task_comments`, `team_task_activity`, `team_task_dependencies`, `team_task_subtasks`, `team_task_labels`, `team_categories`, `team_labels`, `org_absences`, `team_attachments`, `team_project_messages`, `team_kr_checkins`, `org_weekly_reviews`, `org_activity_reports`, `org_audit_log`, `org_notification_settings`, `org_webhooks`, `org_seat_alerts`.
-- **Journal d'administration** : `org_audit_log`, 1 an, purge quotidienne `cosmo-purge-org-audit-log` (pg_cron). **Rapports d'activité et bilans** : aussi longtemps que l'organisation, aucune purge. Messages, points d'étape et bilans : l'auteur devient `NULL` à la suppression de son compte.
+- **Journal d'administration** : `org_audit_log`, 1 an, purge quotidienne `cosmo-purge-org-audit-log` (pg_cron). **Rapports d'activité et bilans** : aussi longtemps que l'organisation, sans date de fin (décision d'Axel) : la durée est définie par ce critère (RGPD art. 13.2.a), et le compte supprimé en retire le nom (mig. `293`). Messages, points d'étape et bilans : l'auteur devient `NULL` à la suppression de son compte.
 - **Cloisonnement** : deux branches sœurs de l'organigramme ne se voient pas, règle appliquée en base par la RLS, pas seulement masquée dans l'interface.
 - **Séparation stricte** : un manager ne voit jamais les tâches ni les habitudes personnelles d'un membre (deux univers de tables distincts).
 - **Agenda** (mig. `298`, `301`) : la hiérarchie lit les événements posés par un membre de sa propre organisation. De l'agenda personnel, elle ne reçoit que des plages « occupé » (début, fin), sans titre, identifiant ni nombre d'événements.

@@ -229,7 +229,7 @@ Mig. `285`, `fr`, `en` et `hr`, `legalPrivacy.json` seul : § 2 (`li6`, « liens
 
 | Document | Empreinte |
 |---|---|
-| `src/locales/fr/{legal,legalTerms,legalPrivacy}.json` | `cabb00c8175ee28a` |
-| `src/locales/en/{legal,legalTerms,legalPrivacy}.json` | `b9de42d9ce875018` |
+| `src/locales/fr/{legal,legalTerms,legalPrivacy}.json` | `0d36da64e198d8b5` |
+| `src/locales/en/{legal,legalTerms,legalPrivacy}.json` | `e1e8cf6e3147baea` |
 
-`fr`, `en` et `hr`, `legalPrivacy.json` seul, pour décrire des traitements déjà en place : § 2 (`li6`, messages de projet, points d'étape et rapports d'activité ; `li8`, adresse d'une invitation acceptée ; `li11`, partage de la semaine), § 6 (`li12`, contenus d'équipe après un départ ; `li13`, journal d'administration, 1 an) et § 8 (contenu de l'export). Aucun traitement ni durée nouveaux. CGU et mentions légales inchangées : le préavis de l'article 11 des CGU ne s'applique pas. ⚠️ Qualification à confirmer par Axel.
+`fr`, `en` et `hr`, `legalPrivacy.json` seul, pour décrire des traitements déjà en place : § 2 (`li6`, messages de projet, points d'étape et rapports d'activité ; `li8`, adresse d'une invitation acceptée ; `li11`, partage de la semaine), § 6 (`li12`, contenus d'équipe et rapports d'activité après un départ ; `li13`, journal d'administration, 1 an) et § 8 (contenu de l'export). Aucun traitement ni durée nouveaux. CGU et mentions légales inchangées : le préavis de l'article 11 des CGU ne s'applique pas. ⚠️ Qualification à confirmer par Axel.
