@@ -111,7 +111,7 @@ const PLAFONDS_PAR_CHUNK = {
   // catalogues ne sont chargés que par leur page légale, jamais sur le chemin critique.
   // Relevé de nouveau sur arbitrage d'Axel le 2026-10-22 : section 7 ter « Prospection » (RGPD art. 14,
   // `899f707f`) et identification du responsable (art. 13.1.a, `e2e7679f`).
-  legalPrivacy: 13_800, // arbitrage d'Axel (mig. 270, profil social, signalements, Discord) : 13 526 o ; 13 000 du 2026-10-22, 12 200 du 10-13, 9 900 avant
+  legalPrivacy: 14_600, // arbitrage d'Axel du 2026-12-27 (données d'entreprise, partage de la semaine, durées) : 14,3 ko ; 13 800 (mig. 270), 13 000 du 2026-10-22, 12 200 du 10-13, 9 900 avant
   // 14 000 depuis le 2026-11-02, décision d'Axel : les CGV de vente réécrites le 2026-11-01
   // (`d765d9c5`, art. 5, 5 bis, 5 ter, 9, 10, 11 : rétractation L221-18 à L221-28, résiliation,
   // garantie de conformité L224-25-12) portent le catalogue à 13,4 ko sur 2 chunks. TEXTE LÉGAL
