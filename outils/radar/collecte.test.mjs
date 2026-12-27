@@ -23,6 +23,8 @@ describe('collecte reddit', () => {
   it('ne garde que la phrase qui nomme l outil et exprime un depart', () => {
     expect(passagePlainte('Nice post. Going to migrate off of Trello now too. Bye.', 'Trello')).toBe('Going to migrate off of Trello now too.')
     expect(passagePlainte('A notion of leaving the city.', 'Notion')).toBe('')
+    expect(passagePlainte('We are leaving monday.com soon.', 'Monday')).toBe('We are leaving monday.com soon.')
+    expect(passagePlainte('I am leaving on Monday.', 'Monday')).toBe('')
     expect(passagePlainte('I love Notion. The city is too expensive.', 'Notion')).toBe('')
   })
 })

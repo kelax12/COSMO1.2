@@ -147,7 +147,7 @@ async function redditApi(phrases, ids, erreurs) {
 
 /** Nom d'outil, casse stricte : « Notion » n'est pas « a notion of », « Asana » pas une posture de yoga. */
 const NOMS = {
-  Notion: /\bNotion\b/, ClickUp: /\bClick[Uu]p\b/, Asana: /\bAsana\b/, Monday: /\b[Mm]onday\.com\b/,
+  Notion: /\bNotion\b/, ClickUp: /\bClick[Uu]p\b/, Asana: /\bAsana\b/, Monday: /\b[Mm]onday\.[a-z]+\b/,
   Trello: /\b[Tt]rello\b/, Jira: /\b(Jira|JIRA)\b/, Todoist: /\b[Tt]odoist\b/, Basecamp: /\bBasecamp\b/, Linear: /\bLinear(\.app)\b/,
 }
 const DOULEUR = /\b(alternatives? (to|for)|instead of|replac(e|ed|ing)|switch(ed|ing)? (from|away|off)|mov(ed|ing) (away|off)|leaving|ditch(ed|ing)?|migrat(e|ed|ing) (from|off|away)|too (expensive|complex|complicated|slow|limited|bloated|much)|overkill|bloated|per[- ]seat|sluggish|hate|frustrat(ed|ing)|painful|unusable|alternative à|remplacer|quitter|trop (cher|complexe|compliqué|lent)|usine à gaz)\b/i
