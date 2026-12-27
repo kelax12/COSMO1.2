@@ -152,6 +152,12 @@ $mig$;
          (E, F, 'par C', C, 'task_created', 'set_status', 'done'),
          (E, F, 'avis B', A, 'task_created', 'notify_member', B::text),
          (E, F, 'avis C', A, 'task_created', 'notify_member', C::text);
+  -- `team_automation_before_write` pose `created_by` à `auth.uid()` : l'auteur se fixe après l'insertion.
+  UPDATE public.team_automations SET created_by = CASE name WHEN 'par B' THEN B WHEN 'par C' THEN C ELSE A END WHERE org_id = E;
+  SELECT count(*) INTO n FROM public.team_automations
+   WHERE org_id = E AND enabled AND created_by = CASE name WHEN 'par B' THEN B WHEN 'par C' THEN C ELSE A END;
+  IF n = 4 THEN res := res || 'ok 00 quatre regles, chacune son auteur'::text;
+  ELSE ko := ko+1; res := res || ('ECHEC 00 ' || COALESCE((n)::text, 'null')); END IF;
   PERFORM set_config('request.jwt.claim.sub', A::text, true);
   PERFORM set_config('request.jwt.claims', json_build_object('sub', A, 'role', 'authenticated')::text, true);
   INSERT INTO public.team_tasks (org_id, project_id, name, created_by, priority) VALUES (E, F, 'T', A, 4) RETURNING * INTO t;

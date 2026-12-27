@@ -15,9 +15,13 @@ DECLARE
   k   uuid;
 BEGIN
   INSERT INTO auth.users (id, email, raw_user_meta_data) VALUES
-    (A, 'a308@p308.invalid', '{"avatar_url":"https://exemple.invalid/x.png"}'),
-    (B, 'b308@p308.invalid', '{}'),
+    (A, 'a308@p308.invalid', '{}'), (B, 'b308@p308.invalid', '{}'),
     (D, 'd308@p308.invalid', '{"avatar_url":"https://lh3.googleusercontent.com/a/d"}');
+  -- Compte antérieur au contrôle d'hôte : ses métadonnées se posent sans les triggers,
+  -- qui refusent aujourd'hui un `avatar_url` d'hôte inconnu (`profiles_avatar_url_valid`).
+  PERFORM set_config('session_replication_role', 'replica', true);
+  UPDATE auth.users SET raw_user_meta_data = '{"avatar_url":"https://exemple.invalid/x.png","picture":"https://exemple.invalid/y.png"}' WHERE id = A;
+  PERFORM set_config('session_replication_role', 'origin', true);
   UPDATE public.profiles SET avatar_url = NULL WHERE id IN (A, D);
   INSERT INTO public.friend_requests (sender_id, receiver_id, email, status) VALUES (A, B, 'b308@p308.invalid', 'pending'), (D, B, 'b308@p308.invalid', 'pending');
   EXECUTE $mig$
@@ -147,6 +151,9 @@ END;
 $$;
 $mig$;
 
+  SELECT raw_user_meta_data ->> 'avatar_url' INTO v FROM auth.users WHERE id = A;
+  IF v = 'https://exemple.invalid/x.png' THEN res := res || 'ok 00 metadonnee d un hote inconnu posee'::text;
+  ELSE ko := ko+1; res := res || ('ECHEC 00 ' || COALESCE(v, 'null')); END IF;
   PERFORM set_config('request.jwt.claim.sub', B::text, true);
   PERFORM set_config('request.jwt.claims', json_build_object('sub', B, 'role', 'authenticated')::text, true);
   SELECT avatar_url INTO v FROM public.get_incoming_request_senders() WHERE sender_id = A;
