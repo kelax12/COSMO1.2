@@ -227,6 +227,7 @@ const fonctionsDe = (sql) => {
     }
     out.push({
       fn: m[2],
+      args: sql.slice(m.index + m[0].length, finArgs).toLowerCase().replace(/\s+/g, ' ').trim(),
       orReplace: Boolean(m[1]),
       header,
       body,
@@ -276,6 +277,7 @@ const fnGranted = new Set();
 const tablesNeuves = new Map(); // table -> fichier
 const tablesUserId = new Map(); // table -> fichier
 const fonctionsNeuves = new Map(); // nom -> { file, ...fonction }
+const dernieresDefinitions = new Map(); // nom(args) -> idem : une surcharge n'en cache pas une autre
 
 for (const f of files) {
   if (!NAME_RE.test(f)) continue;
@@ -350,18 +352,10 @@ for (const f of files) {
   const fns = fonctionsDe(sql);
   for (const fn of fns) {
     fonctionsNeuves.set(fn.fn.toLowerCase(), { file: f, ...fn });
+    dernieresDefinitions.set(`${fn.fn.toLowerCase()}(${fn.args})`, { file: f, ...fn });
     // (6) idempotence : CREATE OR REPLACE.
     if (!fn.orReplace) {
       err(f, `fonction ${fn.fn}() creee sans OR REPLACE : la migration doit pouvoir se rejouer (checklist, idempotence)`);
-    }
-    // (7) SECURITY DEFINER : SET search_path = ''.
-    if (fn.definer && !/\bSET\s+search_path\s*(?:=|TO)\s*''/i.test(fn.header)) {
-      err(f, `fonction ${fn.fn}() en SECURITY DEFINER sans SET search_path = '' : un search_path mutable laisse l'appelant substituer ses propres objets (advisor function_search_path_mutable)`);
-    }
-    // (10) fonction de trigger : jamais DEFINER, quel que soit son nom
-    //      (le prefixe validate_/enforce_/prevent_ est deja une erreur, regle 5).
-    if (fn.trigger && fn.definer && !/^(validate_|enforce_|prevent_)/.test(fn.fn)) {
-      err(f, `fonction de trigger ${fn.fn}() en SECURITY DEFINER a partir de la mig. ${CHECKLIST_FLOOR} : un trigger BEFORE s'execute avant le WITH CHECK de la RLS : ses erreurs deviennent un oracle (B-3). Ecrire au-dela des droits de l'appelant passe par une fonction dediee, appelee depuis un trigger INVOKER`);
     }
     // (14) raw_user_meta_data recopie : sanitize_display_name() (M-2).
     if (recopieMetadata(fn.body)) {
@@ -418,6 +412,19 @@ for (const [table, f] of tablesNeuves) {
 for (const [table, f] of tablesUserId) {
   if (!tablesPreventUid.has(table)) {
     err(f, `table ${table} porte user_id sans trigger prevent_user_id_change : un UPDATE pourrait transferer une ligne a un autre compte (checklist, mass-assignment V1)`);
+  }
+}
+// (7) et (10) jugent la DERNIERE definition d'une fonction : un fichier applique ne se
+// reecrit pas, une migration posterieure le repare (la 310 pour les 307 et 308).
+for (const fn of dernieresDefinitions.values()) {
+  // (7) SECURITY DEFINER : SET search_path = ''.
+  if (fn.definer && !/\bSET\s+search_path\s*(?:=|TO)\s*''/i.test(fn.header)) {
+    err(fn.file, `fonction ${fn.fn}() en SECURITY DEFINER sans SET search_path = '' : un search_path mutable laisse l'appelant substituer ses propres objets (advisor function_search_path_mutable)`);
+  }
+  // (10) fonction de trigger : jamais DEFINER, quel que soit son nom
+  //      (le prefixe validate_/enforce_/prevent_ est deja une erreur, regle 5).
+  if (fn.trigger && fn.definer && !/^(validate_|enforce_|prevent_)/.test(fn.fn)) {
+    err(fn.file, `fonction de trigger ${fn.fn}() en SECURITY DEFINER a partir de la mig. ${CHECKLIST_FLOOR} : un trigger BEFORE s'execute avant le WITH CHECK de la RLS : ses erreurs deviennent un oracle (B-3). Ecrire au-dela des droits de l'appelant passe par une fonction dediee, appelee depuis un trigger INVOKER`);
   }
 }
 // (16) GRANT EXECUTE / SECURITY DEFINER : REVOKE nomme a PUBLIC ET anon.

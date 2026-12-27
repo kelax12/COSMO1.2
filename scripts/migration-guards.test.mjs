@@ -49,14 +49,11 @@ REVOKE EXECUTE ON FUNCTION public.get_subtree(uuid, uuid) FROM authenticated, an
 // ne soit cassé — un timeout de contention se lit comme un échec de garde, ce
 // qui est le pire message possible pour un test de sécurité.
 describe('check-rls-advisors — règle 3 : fonction appelée par une policy (B-1)', { timeout: 30_000 }, () => {
+  const POLICY = (check) => `CREATE POLICY "t_update" ON public.t FOR UPDATE USING (true) WITH CHECK (${check});`;
+
   it('ÉCHOUE quand une policy appelle une fonction révoquée à authenticated', () => {
     write('100_revoke.sql', REVOKE_GET_SUBTREE);
-    write(
-      '107_policy.sql',
-      `CREATE POLICY "t_update" ON public.t FOR UPDATE
-         USING (true)
-         WITH CHECK (user_id IN (SELECT public.get_subtree(org_id, (select auth.uid()))));`,
-    );
+    write('107_policy.sql', POLICY('user_id IN (SELECT public.get_subtree(org_id, (select auth.uid())))'));
 
     const { code, out } = run(CHECK_RLS);
     expect(code).toBe(1);
@@ -65,12 +62,7 @@ describe('check-rls-advisors — règle 3 : fonction appelée par une policy (B-
 
   it('PASSE avec le helper équivalent resté exécutable (is_above)', () => {
     write('100_revoke.sql', REVOKE_GET_SUBTREE);
-    write(
-      '107_policy.sql',
-      `CREATE POLICY "t_update" ON public.t FOR UPDATE
-         USING (true)
-         WITH CHECK (public.is_above(org_id, user_id));`,
-    );
+    write('107_policy.sql', POLICY('public.is_above(org_id, user_id)'));
 
     expect(run(CHECK_RLS).code).toBe(0);
   });
@@ -78,12 +70,7 @@ describe('check-rls-advisors — règle 3 : fonction appelée par une policy (B-
   it("ne se déclenche pas si la fonction a été RE-GRANTée après le REVOKE", () => {
     write('100_revoke.sql', REVOKE_GET_SUBTREE);
     write('101_regrant.sql', 'GRANT EXECUTE ON FUNCTION public.get_subtree(uuid, uuid) TO authenticated;');
-    write(
-      '107_policy.sql',
-      `CREATE POLICY "t_update" ON public.t FOR UPDATE
-         USING (true)
-         WITH CHECK (user_id IN (SELECT public.get_subtree(org_id, (select auth.uid()))));`,
-    );
+    write('107_policy.sql', POLICY('user_id IN (SELECT public.get_subtree(org_id, (select auth.uid())))'));
 
     expect(run(CHECK_RLS).code).toBe(0);
   });
@@ -92,12 +79,7 @@ describe('check-rls-advisors — règle 3 : fonction appelée par une policy (B-
     // `REVOKE … FROM PUBLIC` ne retire pas le GRANT par défaut de Supabase :
     // la fonction reste exécutable, la policy reste valide.
     write('100_revoke.sql', 'REVOKE ALL ON FUNCTION public.get_subtree(uuid, uuid) FROM PUBLIC;');
-    write(
-      '107_policy.sql',
-      `CREATE POLICY "t_update" ON public.t FOR UPDATE
-         USING (true)
-         WITH CHECK (user_id IN (SELECT public.get_subtree(org_id, (select auth.uid()))));`,
-    );
+    write('107_policy.sql', POLICY('user_id IN (SELECT public.get_subtree(org_id, (select auth.uid())))'));
 
     expect(run(CHECK_RLS).code).toBe(0);
   });
@@ -292,8 +274,9 @@ GRANT EXECUTE ON FUNCTION public.notes_count() TO authenticated;
     expect(sql, `le sabotage n a rien remplace : ${chercher}`).not.toBe(CONFORME);
     return sql;
   };
-  const rougit = (sql, raison) => {
+  const rougit = (sql, raison, suite = '') => {
     write('227_notes.sql', sql);
+    write('228_notes.sql', suite);
     const { code, out } = run(VALIDATE);
     expect(out).toMatch(raison);
     expect(code).toBe(1);
@@ -308,6 +291,21 @@ GRANT EXECUTE ON FUNCTION public.notes_count() TO authenticated;
 
   it('TÉMOIN : ÉCHOUE sur une fonction SECURITY DEFINER sans SET search_path', () => {
     rougit(saboter("SET search_path = ''\n", ''), /notes_count\(\) en SECURITY DEFINER sans SET search_path = ''/);
+  });
+
+  // Un fichier appliqué ne se réécrit pas : une migration postérieure répare (310 pour 307 et 308).
+  const SANS_CHEMIN = saboter("SET search_path = ''\n", '');
+  const FONCTION = CONFORME.slice(CONFORME.indexOf('CREATE OR REPLACE FUNCTION'));
+
+  it('PASSE quand une migration ULTÉRIEURE redéfinit la fonction avec SET search_path', () => {
+    write('227_notes.sql', SANS_CHEMIN);
+    write('228_notes.sql', FONCTION);
+    expect(run(VALIDATE).code).toBe(0);
+  });
+
+  it('TÉMOIN : ÉCHOUE si la redéfinition ultérieure perd le SET search_path, ou porte d autres arguments', () => {
+    rougit(CONFORME, /228_notes\.sql: fonction notes_count\(\) en SECURITY DEFINER sans SET search_path/, FONCTION.replace("SET search_path = ''\n", ''));
+    rougit(SANS_CHEMIN, /227_notes\.sql: fonction notes_count\(\) en SECURITY DEFINER sans SET search_path/, FONCTION.replaceAll('notes_count()', 'notes_count(p_org uuid)'));
   });
 
   it('TÉMOIN : ÉCHOUE sur un GRANT EXECUTE sans REVOKE FROM PUBLIC, anon', () => {
@@ -338,28 +336,18 @@ GRANT EXECUTE ON FUNCTION public.notes_count() TO authenticated;
   // second n'est jamais appliqué (session interrompue, ordre inversé), elle le
   // reste, ouverte à tout rôle qui a le GRANT. L'état final ne suffit pas.
   it('TÉMOIN : ÉCHOUE sur une table dont la RLS n’est activée que dans une migration suivante', () => {
-    write('227_notes.sql', saboter('ALTER TABLE public.notes ENABLE ROW LEVEL SECURITY;\n', ''));
-    write('228_notes_rls.sql', 'ALTER TABLE public.notes ENABLE ROW LEVEL SECURITY;\n');
-    const { code, out } = run(VALIDATE);
-    expect(out).toMatch(/table notes creee sans ENABLE ROW LEVEL SECURITY dans le meme fichier/);
-    expect(code).toBe(1);
+    const active = 'ALTER TABLE public.notes ENABLE ROW LEVEL SECURITY;\n';
+    rougit(saboter(active, ''), /table notes creee sans ENABLE ROW LEVEL SECURITY dans le meme fichier/, active);
   });
 
   it('TÉMOIN : ÉCHOUE sur une table dont la RLS est désactivée par une migration suivante', () => {
-    write('227_notes.sql', CONFORME);
-    write('228_notes_rls.sql', 'ALTER TABLE public.notes DISABLE ROW LEVEL SECURITY;\n');
-    const { code, out } = run(VALIDATE);
-    expect(out).toMatch(/table notes : RLS desactivee par une migration ulterieure/);
-    expect(code).toBe(1);
+    rougit(CONFORME, /table notes : RLS desactivee par une migration ulterieure/, 'ALTER TABLE public.notes DISABLE ROW LEVEL SECURITY;\n');
   });
 
   // SEC-10 (mig. 242) : le défaut de `public` est fermé à `anon`. Le rouvrir
   // rendrait chaque table future lisible et écrivable par un visiteur.
   it('TÉMOIN : ÉCHOUE sur un privilège par défaut rendu à anon', () => {
-    write('227_notes.sql', `${CONFORME}\nALTER DEFAULT PRIVILEGES IN SCHEMA public\n  GRANT ALL ON TABLES TO anon, authenticated;\n`);
-    const { code, out } = run(VALIDATE);
-    expect(out).toMatch(/ALTER DEFAULT PRIVILEGES accorde a anon/);
-    expect(code).toBe(1);
+    rougit(`${CONFORME}\nALTER DEFAULT PRIVILEGES IN SCHEMA public\n  GRANT ALL ON TABLES TO anon, authenticated;\n`, /ALTER DEFAULT PRIVILEGES accorde a anon/);
   });
 
   it('PASSE sur la fermeture du défaut (REVOKE) et sur un défaut accordé à authenticated seul', () => {

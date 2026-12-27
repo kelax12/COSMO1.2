@@ -9,12 +9,12 @@
 | Fait | Valeur | Source |
 |---|---|---|
 | Edge Functions déployables | **17** | dossiers de `supabase/functions/` portant un `index.ts` (hors `_shared`) |
-| Migrations SQL | **276** | fichiers `NNN_*.sql` de `supabase/migration/` |
-| Dernière migration | **309** | plus grand préfixe numérique de `supabase/migration/` |
+| Migrations SQL | **277** | fichiers `NNN_*.sql` de `supabase/migration/` |
+| Dernière migration | **310** | plus grand préfixe numérique de `supabase/migration/` |
 | Workflows GitHub | **30** | fichiers de `.github/workflows/` |
 | dont planifiés | **22** | workflows portant un `schedule:` |
 | Fichiers de `scripts/` | **154** | fichiers suivis (budget d outillage, `scripts/outillage.reference.json`) |
-| Lignes de `scripts/` | **39619** | lignes des fichiers suivis de `scripts/` |
+| Lignes de `scripts/` | **39614** | lignes des fichiers suivis de `scripts/` |
 | Tests de garde | **113** | fichiers `*.guard.test.*` du dépôt |
 | Modules applicatifs | **27** | dossiers de `src/modules/` |
 | Namespaces i18n | **38** | fichiers de `src/locales/fr/` |
@@ -26,7 +26,7 @@
 | Tables du schéma `public` | **99** | `CREATE TABLE public.` dans `supabase/schema.sql` |
 | dont sous RLS | **99** | `ENABLE ROW LEVEL SECURITY` dans `supabase/schema.sql` |
 | Policies RLS | **226** | `CREATE POLICY` dans `supabase/schema.sql` |
-| Fonctions SQL de `public` | **315** | `CREATE FUNCTION public.` dans `supabase/schema.sql` |
+| Fonctions SQL de `public` | **317** | `CREATE FUNCTION public.` dans `supabase/schema.sql` |
 
 ## Se mesurent, ne s'écrivent pas
 

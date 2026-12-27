@@ -2,7 +2,6 @@
 -- 310 · Fonctions des 306 à 308 : forme attendue par la checklist des migrations
 -- ═══════════════════════════════════════════════════════════════════
 --
--- Écrite, pas encore en production (`supabase/migration-differee/`).
 -- Preuve : `supabase/proofs/310.proof.sql`.
 --
 -- Aucun changement de comportement : mêmes avis, mêmes destinataires, même photo.
