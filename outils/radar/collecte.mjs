@@ -6,8 +6,7 @@
 //
 // Sorties HORS depot (depot PUBLIC, ADR 0008) : <checkout principal>/prive/radar/, ou $RADAR_SORTIE.
 // Etape A : collecte seule, aucun envoi. Le tri et le score (B, C) : radar.mjs --entree signaux-AAAA-MM-JJ.json.
-// Sources : recherche Reddit en RSS (espacee, CGU : pas de compte, pas d'aspiration de pages),
-// API Algolia de Hacker News, flux RSS Maddyness (levees de fonds).
+// Sources : API officielle de Reddit (inactive sans accord de Reddit, voir LISEZMOI.md), API Algolia de Hacker News, flux RSS Maddyness (levees de fonds).
 // Inscrits a mail pro et visiteurs non convertis : non branches, voir LISEZMOI.md.
 
 import { execFileSync } from 'node:child_process'
@@ -17,8 +16,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ICI = dirname(fileURLToPath(import.meta.url))
-const UA = 'radar-veille/1.0 (lecture RSS publique, une requete toutes les 7 s)'
-const PAUSE_REDDIT_MS = 7000
+const UA = 'radar-veille/1.0 (lecture API et flux publics)'
 const FENETRE_JOURS = 7
 const OUBLI_JOURS = 60
 
@@ -37,6 +35,7 @@ export function decoder(s = '') {
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
     .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
     .replace(/&#0?39;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
     .replace(/&amp;/g, '&')
     .replace(/<[^>]+>/g, ' ')
     .replace(/\s+/g, ' ')
@@ -146,48 +145,41 @@ async function redditApi(phrases, ids, erreurs) {
   return out
 }
 
-async function reddit(phrases, erreurs, ids) {
-  if (ids) return redditApi(phrases, ids, erreurs)
-  const out = []
-  let echecsSuite = 0
-  for (const p of phrases) {
-    if (echecsSuite >= 3) { erreurs.push(`reddit « ${p.q} » : saute (3 refus de suite, limite de debit)`); continue }
-    const url = `https://www.reddit.com/search.rss?q=${encodeURIComponent(`"${p.q}"`)}&sort=new&t=week`
-    try {
-      for (const e of lireFlux(await obtenir(url))) out.push({ source: 'reddit', phrase: p.q, outil: p.outil, ...e })
-      echecsSuite = 0
-    } catch (err) {
-      echecsSuite++
-      erreurs.push(`reddit « ${p.q} » : ${err.message}`)
-    }
-    await attendre(PAUSE_REDDIT_MS)
-  }
-  return out
+/** Nom d'outil, casse stricte : « Notion » n'est pas « a notion of », « Asana » pas une posture de yoga. */
+const NOMS = {
+  Notion: /\bNotion\b/, ClickUp: /\bClick[Uu]p\b/, Asana: /\bAsana\b/, Monday: /\b[Mm]onday\.com\b/,
+  Trello: /\b[Tt]rello\b/, Jira: /\b(Jira|JIRA)\b/, Todoist: /\b[Tt]odoist\b/, Basecamp: /\bBasecamp\b/, Linear: /\bLinear(\.app)\b/,
+}
+const DOULEUR = /\b(alternatives? (to|for)|instead of|replac(e|ed|ing)|switch(ed|ing)? (from|away|off)|mov(ed|ing) (away|off)|leaving|ditch(ed|ing)?|migrat(e|ed|ing) (from|off|away)|too (expensive|complex|complicated|slow|limited|bloated|much)|overkill|bloated|per[- ]seat|sluggish|hate|frustrat(ed|ing)|painful|unusable|alternative à|remplacer|quitter|trop (cher|complexe|compliqué|lent)|usine à gaz)\b/i
+
+/** Premiere phrase qui nomme l'outil ET exprime une plainte ou un depart, sinon ''. */
+export function passagePlainte(texte, outil) {
+  const nom = NOMS[outil]
+  if (!nom) return ''
+  return texte.split(/(?<=[.!?])\s+|\n+/).find((ph) => nom.test(ph) && DOULEUR.test(ph))?.trim().slice(0, 400) ?? ''
 }
 
-async function hackerNews(phrases, erreurs) {
+/** Hacker News par nom d'outil : l'API filtre le nom, passagePlainte filtre l'intention. */
+async function hackerNews(erreurs) {
   const depuis = Math.floor(Date.now() / 1000) - FENETRE_JOURS * 86400
   const out = []
-  for (const p of phrases) {
-    const url = `https://hn.algolia.com/api/v1/search_by_date?query=${encodeURIComponent(p.q)}&tags=(story,comment)&numericFilters=created_at_i>${depuis}&hitsPerPage=30`
+  for (const outil of Object.keys(NOMS)) {
+    const q = outil === 'Monday' ? 'monday.com' : outil
+    const url = `https://hn.algolia.com/api/v1/search_by_date?query=${encodeURIComponent(`"${q}"`)}&advancedSyntax=true&typoTolerance=false&tags=(story,comment)&numericFilters=created_at_i>${depuis}&hitsPerPage=1000`
     try {
       const { hits = [] } = JSON.parse(await obtenir(url))
       for (const h of hits) {
-        const s = {
-          source: 'hn',
-          phrase: p.q,
-          outil: p.outil,
-          titre: decoder(h.title || h.story_title || ''),
-          lien: `https://news.ycombinator.com/item?id=${h.objectID}`,
-          date: h.created_at,
-          extrait: decoder(h.comment_text || h.story_text || '').slice(0, 2000),
-          pseudo: h.author,
-        }
-        // Algolia cherche les mots un par un : sans la phrase exacte, le resultat est hors sujet.
-        if (contientPhrase(s, p.q)) out.push(s)
+        const titre = decoder(h.title || h.story_title || '')
+        const extrait = decoder(h.comment_text || h.story_text || '').slice(0, 2000)
+        const passage = passagePlainte(h.title ? `${titre}\n${extrait}` : extrait, outil)
+        if (!passage) continue
+        out.push({
+          source: 'hn', phrase: '', outil, titre, passage, extrait,
+          lien: `https://news.ycombinator.com/item?id=${h.objectID}`, date: h.created_at, pseudo: h.author,
+        })
       }
     } catch (err) {
-      erreurs.push(`hn « ${p.q} » : ${err.message}`)
+      erreurs.push(`hn « ${outil} » : ${err.message}`)
     }
     await attendre(1000)
   }
@@ -256,10 +248,9 @@ async function principal() {
   try { vus = JSON.parse(readFileSync(cheminVus, 'utf8')) } catch { vus = {} }
 
   const erreurs = []
-  const [hn, lv] = await Promise.all([hackerNews(cfg.phrases, erreurs), levees(cfg.levees, erreurs)])
+  const [hn, lv] = await Promise.all([hackerNews(erreurs), levees(cfg.levees, erreurs)])
   const ids = identifiantsReddit()
-  if (!ids) erreurs.push('reddit : pas d\'app OAuth (REDDIT_CLIENT_ID absent), repli sur le RSS anonyme, souvent refuse')
-  const rd = await reddit(cfg.phrases, erreurs, ids)
+  const rd = ids ? await redditApi(cfg.phrases, ids, erreurs) : []
   const liste = dedupliquer([...rd, ...hn, ...lv], vus)
 
   const date = new Date().toISOString().slice(0, 10)

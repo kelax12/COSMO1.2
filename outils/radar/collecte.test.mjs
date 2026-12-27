@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { contientPhrase, depuisApiReddit, identifiantsReddit } from './collecte.mjs'
+import { contientPhrase, depuisApiReddit, identifiantsReddit, passagePlainte } from './collecte.mjs'
 
 describe('collecte reddit', () => {
   it('garde un message qui contient la phrase exacte, ecarte le reste', () => {
@@ -18,5 +18,11 @@ describe('collecte reddit', () => {
     expect(identifiantsReddit()).toBeNull()
     process.env.REDDIT_CLIENT_ID = 'a'; process.env.REDDIT_CLIENT_SECRET = 'b'
     expect(identifiantsReddit()).toEqual({ id: 'a', secret: 'b' })
+  })
+
+  it('ne garde que la phrase qui nomme l outil et exprime un depart', () => {
+    expect(passagePlainte('Nice post. Going to migrate off of Trello now too. Bye.', 'Trello')).toBe('Going to migrate off of Trello now too.')
+    expect(passagePlainte('A notion of leaving the city.', 'Notion')).toBe('')
+    expect(passagePlainte('I love Notion. The city is too expensive.', 'Notion')).toBe('')
   })
 })
