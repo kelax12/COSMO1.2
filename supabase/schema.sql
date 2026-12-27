@@ -6424,6 +6424,9 @@ CREATE FUNCTION public.handle_new_user_profile() RETURNS trigger
     AS $$
 BEGIN
   PERFORM public.create_profile_for_new_user(NEW.id, NEW.email, NEW.raw_user_meta_data);
+  IF TG_OP = 'UPDATE' THEN
+    PERFORM public.sync_google_photo(NEW.id, OLD.raw_user_meta_data, NEW.raw_user_meta_data);
+  END IF;
   RETURN NEW;
 END;
 $$;
@@ -10702,6 +10705,35 @@ BEGIN
   SELECT public.name_for_username(p.display_name, p.email) INTO v_name
     FROM public.profiles p WHERE p.id = v_uid;
   RETURN public.available_username(public.username_from_name(v_name));
+END;
+$$;
+
+
+--
+-- Name: sync_google_photo(uuid, jsonb, jsonb); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.sync_google_photo(p_id uuid, p_old jsonb, p_new jsonb) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+DECLARE
+  c_google constant text := '^https://lh3\.googleusercontent\.com/';
+  v_new    text := p_new ->> 'avatar_url';
+BEGIN
+  IF v_new IS NULL OR v_new !~ c_google OR length(v_new) > 2048
+     OR v_new IS NOT DISTINCT FROM (p_old ->> 'avatar_url') THEN
+    RETURN;
+  END IF;
+
+  UPDATE public.profiles
+     SET avatar_url = v_new
+   WHERE id = p_id
+     AND avatar_url IS DISTINCT FROM v_new
+     AND (avatar_url ~ c_google
+          OR (avatar_url IS NULL
+              AND p_old ->> 'avatar_url' IS NULL
+              AND p_old ->> 'picture' IS NULL));
 END;
 $$;
 
@@ -24249,6 +24281,15 @@ GRANT ALL ON FUNCTION public.shares_org_with(p_target uuid) TO service_role;
 REVOKE ALL ON FUNCTION public.suggest_my_username() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.suggest_my_username() TO authenticated;
 GRANT ALL ON FUNCTION public.suggest_my_username() TO service_role;
+
+
+--
+-- Name: FUNCTION sync_google_photo(p_id uuid, p_old jsonb, p_new jsonb); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.sync_google_photo(p_id uuid, p_old jsonb, p_new jsonb) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.sync_google_photo(p_id uuid, p_old jsonb, p_new jsonb) TO service_role;
+GRANT ALL ON FUNCTION public.sync_google_photo(p_id uuid, p_old jsonb, p_new jsonb) TO supabase_auth_admin;
 
 
 --

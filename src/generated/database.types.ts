@@ -3148,6 +3148,9 @@ isOneToOne: false
 "suggest_my_username":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"sync_google_photo":
+{ Args: { "p_id": string,"p_new": Json,"p_old": Json }; Returns: undefined
+                           },
 "task_dependency_would_cycle":
 { Args: { "p_depends_on_id": string,"p_task_id": string }; Returns: boolean
                            },

@@ -31,3 +31,9 @@ export function useOwnPhoto(user: User | null): User | null {
     [user, overwritten, imported],
   );
 }
+
+/** Le compte de la session, avec la photo de son profil. */
+export function useAccount() {
+  const [account, setAccount] = useState<User | null>(null);
+  return [useOwnPhoto(account), setAccount] as const;
+}

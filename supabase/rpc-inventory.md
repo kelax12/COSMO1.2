@@ -16,12 +16,12 @@ Regenerer : npm run contrat:generer (Docker, supabase start, node scripts/apply-
 
 | Mesure | Nombre |
 |---|---|
-| Fonctions | 314 |
+| Fonctions | 315 |
 | Executables par `anon` | 8 |
 | Executables par `authenticated` | 152 |
-| Executables par `service_role` | 307 |
+| Executables par `service_role` | 308 |
 | Droit accorde a `PUBLIC` | 3 |
-| SECURITY DEFINER | 188 |
+| SECURITY DEFINER | 189 |
 | SECURITY DEFINER sans `search_path` fige | 0 |
 | SECURITY DEFINER executables par `anon` | 4 |
 
@@ -316,6 +316,7 @@ Aucune.
 | `shared_task_client_columns()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `shares_org_with(p_target uuid)` | DEFINER | `""` | - | oui | oui | - |
 | `suggest_my_username()` | DEFINER | `""` | - | oui | oui | `src/modules/profile/supabase.repository.ts`<br>~`src/pages/profile/UsernameDialog.tsx` |
+| `sync_google_photo(p_id uuid, p_old jsonb, p_new jsonb)` | DEFINER | `""` | - | - | oui | - |
 | `sync_profile_email()` (trigger) | DEFINER | `""` | - | - | oui | - |
 | `sync_task_status()` (trigger) | INVOKER | `""` | - | - | oui | ~`src/modules/tasks/status-sync.ts`<br>~`src/modules/tasks/types.ts` |
 | `sync_team_task_status()` (trigger) | INVOKER | `""` | - | - | oui | ~`src/modules/team-projects/local.repository.ts` |

@@ -453,7 +453,7 @@ export const CATALOGUE = [
     ['admin-allowlisted', String.raw`/\badmin_allowlisted\s*\(/i.test(p.body)`, 'false',
       'TÉMOIN : ÉCHOUE sur une policy gardée par admin_allowlisted()',
       'admin_allowlisted() ignore le niveau d assurance de la session : la garde admin est is_admin() (mig. 131).'],
-    ['sanitize', 'if (/raw_user_meta_data/i.test(fn.body)', 'if (false && /raw_user_meta_data/i.test(fn.body)',
+    ['sanitize', 'if (recopieMetadata(fn.body))', 'if (false && recopieMetadata(fn.body))',
       'TÉMOIN : ÉCHOUE sur raw_user_meta_data recopié sans sanitize_display_name()',
       'raw_user_meta_data est contrôlé par l utilisateur : recopié sans sanitize_display_name(), il porte la faille M-2.'],
   ].map(([id, chercher, remplacer, attendu, pourquoi]) => ({

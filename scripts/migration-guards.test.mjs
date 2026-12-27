@@ -442,6 +442,20 @@ END; $$;`,
     expect(run(VALIDATE).code).toBe(0);
   });
 
+  const RATTRAPAGE = (colonne, filtre) => `${CONFORME}
+UPDATE public.profiles p SET avatar_url = u.raw_user_meta_data ->> '${colonne}'
+  FROM auth.users u WHERE u.id = p.id${filtre};`;
+  const GOOGLE = String.raw` AND u.raw_user_meta_data ->> 'avatar_url' ~ '^https://lh3\.googleusercontent\.com/'`;
+
+  it('accepte la photo Google filtrée par son hôte (mig. 304)', () => {
+    write('227_notes.sql', RATTRAPAGE('avatar_url', GOOGLE));
+    expect(run(VALIDATE).code).toBe(0);
+  });
+
+  it.each([['avatar_url', ''], ['name', GOOGLE]])('TÉMOIN : ÉCHOUE sur %s recopié hors de ce filtre', (colonne, filtre) => {
+    rougit(RATTRAPAGE(colonne, filtre), /raw_user_meta_data recopie hors fonction sans sanitize_display_name\(\)/);
+  });
+
   it("ne juge PAS les migrations antérieures au cliquet (226)", () => {
     write('226_notes.sql', saboter("SET search_path = ''\n", '').replace('ALTER TABLE public.notes ENABLE ROW LEVEL SECURITY;\n', ''));
     expect(run(VALIDATE).code).toBe(0);

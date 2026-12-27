@@ -79,6 +79,10 @@ export function applyDeleteToDrafts(
   };
 }
 
+/** Filet léger avant un enfant, trait marqué entre deux catégories parentes. */
+const rowSeparator = (index: number, depth: number) =>
+  index === 0 ? undefined : depth === 1 ? 'mt-2 border-t-[1.5px] border-[rgb(var(--color-border-strong))] pt-2' : 'mt-1 border-t border-[color:color-mix(in_srgb,rgb(var(--color-border-muted)),rgb(var(--color-border)))] pt-1';
+
 const ColorSettingsModalContent: React.FC<Omit<ColorSettingsModalProps, 'isOpen'>> = ({ onClose, isNested }) => {
   const { t } = useT('tasks');
   const { t: tCommon } = useT('common');
@@ -373,8 +377,7 @@ const ColorSettingsModalContent: React.FC<Omit<ColorSettingsModalProps, 'isOpen'
                   <motion.div
                     key={category.id}
                     layout
-                    // Filet léger avant un enfant, trait marqué entre deux catégories parentes.
-                    className={index === 0 ? undefined : depth === 1 ? 'mt-2 border-t-[1.5px] border-[rgb(var(--color-border-strong))] pt-2' : 'mt-1 border-t border-[color:color-mix(in_srgb,rgb(var(--color-border-muted)),rgb(var(--color-border)))] pt-1'}
+                    className={rowSeparator(index, depth)}
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.95 }}

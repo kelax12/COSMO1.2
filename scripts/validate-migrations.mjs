@@ -43,6 +43,17 @@ const TRIGGER_RULE_FLOOR = 109;
 // relever pour faire passer une migration : la corriger.
 const CHECKLIST_FLOOR = 227;
 
+// Regle 14 (M-2) : une valeur LIBRE de `raw_user_meta_data` ecrite sans nettoyage.
+// Deux lectures ne sont pas un texte libre : `TG_OP = 'UPDATE'` n'ecrit rien, et
+// `avatar_url` JUGE sur l'hote des photos Google (mig. 304) est une adresse bornee.
+function recopieMetadata(texte) {
+  let t = texte.replace(/\bTG_OP\s*=\s*'\w+'/gi, '');
+  if (/raw_user_meta_data\s*->>\s*'avatar_url'\s*~\s*'\^https:\/\/lh3\\\.googleusercontent\\\.com\/'/i.test(t)) {
+    t = t.replace(/raw_user_meta_data\s*->>\s*'avatar_url'/gi, '');
+  }
+  return /raw_user_meta_data/i.test(t) && /\b(INSERT|UPDATE)\b/i.test(t) && !/sanitize_display_name\s*\(/i.test(t);
+}
+
 let errors = 0;
 let warnings = 0;
 const err = (f, m) => { console.error(`✖ ${f}: ${m}`); errors++; };
@@ -358,13 +369,13 @@ for (const f of files) {
       err(f, `fonction de trigger ${fn.fn}() en SECURITY DEFINER a partir de la mig. ${CHECKLIST_FLOOR} : un trigger BEFORE s'execute avant le WITH CHECK de la RLS : ses erreurs deviennent un oracle (B-3). Ecrire au-dela des droits de l'appelant passe par une fonction dediee, appelee depuis un trigger INVOKER`);
     }
     // (14) raw_user_meta_data recopie : sanitize_display_name() (M-2).
-    if (/raw_user_meta_data/i.test(fn.body) && /\b(INSERT|UPDATE)\b/i.test(fn.body) && !/sanitize_display_name\s*\(/i.test(fn.body)) {
+    if (recopieMetadata(fn.body)) {
       err(f, `fonction ${fn.fn}() recopie raw_user_meta_data sans sanitize_display_name() : une donnee controlee par un tiers entre dans une table (mig. 026, faille M-2)`);
     }
   }
   let horsFonctions = sql;
   for (const fn of [...fns].reverse()) horsFonctions = horsFonctions.slice(0, fn.debut) + horsFonctions.slice(fn.fin);
-  if (/raw_user_meta_data/i.test(horsFonctions) && /\b(INSERT|UPDATE)\b/i.test(horsFonctions) && !/sanitize_display_name\s*\(/i.test(horsFonctions)) {
+  if (recopieMetadata(horsFonctions)) {
     err(f, 'raw_user_meta_data recopie hors fonction sans sanitize_display_name() (mig. 026, faille M-2)');
   }
 
