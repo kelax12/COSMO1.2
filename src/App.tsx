@@ -24,6 +24,7 @@ import { useFriendsInboxRealtime } from '@/modules/friends/useFriendsInboxRealti
 import { Analytics } from '@vercel/analytics/react';
 import { useCookieConsent } from '@/lib/use-cookie-consent';
 import { useIsMobile } from '@/lib/hooks/use-mobile';
+import { useDocumentTheme } from '@/hooks/useDocumentTheme';
 
 // Providers
 import { AuthProvider } from '@/modules/auth/AuthContext';
@@ -44,10 +45,19 @@ const CommandPalette = lazyWithRetry(() => import('@/components/CommandPalette')
 // ⚠️ Il lui faut son PROPRE `<Suspense>` : suspendre sur la frontière des routes cacherait la page.
 const Toaster = lazy(() => loadSonner().then((m) => ({ default: m.Toaster })));
 
-/** L'accueil entreprise (`/entreprise/onboarding`) a une DA nuit FIXE : ses toasts sont sombres, `system` partout ailleurs. */
+/** Toast sans type (rappel d'échéances) : les couleurs des cartes de l'app. */
+const TOAST_COLORS = {
+  '--normal-bg': 'rgb(var(--color-surface))',
+  '--normal-text': 'rgb(var(--color-text-primary))',
+  '--normal-border': 'rgb(var(--color-border))',
+} as React.CSSProperties;
+
+/** L'accueil entreprise (`/entreprise/onboarding`) a une DA nuit FIXE : ses toasts sont sombres. Ailleurs, le thème choisi dans l'app, jamais `system` : c'est celui de Windows ou du téléphone. */
 const ThemedToaster = () => {
   const { pathname } = useLocation();
   const isMobile = useIsMobile();
+  const nuit = pathname.endsWith('/entreprise/onboarding');
+  const clair = useDocumentTheme() === 'light';
   return (
     <Toaster
       // Téléphone : au-dessus de la barre d'onglets, jamais sur les commandes de l'en-tête.
@@ -55,7 +65,8 @@ const ThemedToaster = () => {
       mobileOffset={{ bottom: 'calc(76px + env(safe-area-inset-bottom))' }}
       richColors
       closeButton
-      theme={pathname.endsWith('/entreprise/onboarding') ? 'dark' : 'system'}
+      theme={nuit || !clair ? 'dark' : 'light'}
+      style={nuit ? undefined : TOAST_COLORS}
       toastOptions={{
         duration: 3000,
       }}

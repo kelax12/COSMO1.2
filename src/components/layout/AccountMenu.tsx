@@ -30,7 +30,7 @@ import { useInboxPendingCount } from '../inbox/useInboxItems';
 import { accountAnchorRef } from './account-anchor';
 
 interface AccountMenuProps {
-  /** Œil ouvert : le nom sous l'avatar (maquette 382). */
+  /** Barre dépliée. Rien sous l'avatar (décision d'Axel) : seule la barre d'entreprise écrit le nom, à côté. */
   showLabel: boolean;
   /** Barre d'entreprise : avatar et nom sur une ligne. */
   row?: boolean;
@@ -70,8 +70,8 @@ const AccountMenu: React.FC<AccountMenuProps> = ({ showLabel, row = false }) => 
           ref={accountAnchorRef}
           role="button"
           tabIndex={0}
-          title={showLabel ? undefined : name}
-          className={`sidebar-item cursor-pointer ${row && showLabel ? '!px-2 !py-1.5' : `justify-center px-0 ${showLabel ? 'flex-col !gap-1' : ''}`}`}
+          title={besideName ? undefined : name}
+          className={`sidebar-item cursor-pointer ${besideName ? '!px-2 !py-1.5' : 'justify-center px-0'}`}
           onMouseEnter={() => prefetchRoute('/settings')}
         >
           {/* Nom accessible par le contenu, pas par `aria-label` : un
@@ -94,7 +94,7 @@ const AccountMenu: React.FC<AccountMenuProps> = ({ showLabel, row = false }) => 
               </span>
             )}
           </div>
-          {showLabel && <span className={row ? 'text-sm truncate' : 'text-[10px] leading-tight truncate max-w-full'}>{name}</span>}
+          {besideName && <span className="text-sm truncate">{name}</span>}
           {besideName && <span className="ml-auto" aria-hidden="true"><Count value={inboxCount} label="" /></span>}
         </div>
       </DropdownMenuTrigger>
