@@ -320,7 +320,7 @@ function OrgWorkspace({ org: myOrg, user, urlTab, teamId, setTab, isDemo, arrive
   );
 
   return (
-    <div className="m-page m-org max-w-[1600px] mx-auto max-md:min-h-full max-md:px-gutter max-md:pt-2 md:px-6 pb-6">
+    <div className="m-page m-org max-w-[1600px] mx-auto max-md:min-h-full max-md:px-gutter max-md:pt-2 md:px-6 pb-6 md:pb-20">
       {/* Mobile : la section ouverte en titre ; l'organisation titre l'Aperçu. */}
       <MobileHeader
         title={tab === 'overview' ? myOrg.name : <>{sectionTitle(tab, t)}<span className="sr-only">, {myOrg.name}</span></>}

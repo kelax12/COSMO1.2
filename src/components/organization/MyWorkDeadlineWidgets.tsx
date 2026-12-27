@@ -135,7 +135,7 @@ interface BlockedByMeWidgetProps {
 }
 
 export const BlockedByMeWidget = ({ size, blocking, members, onToggle, onOpenTask }: BlockedByMeWidgetProps) => {
-  const { t } = useT('orgAdmin');
+  const { t, tp } = useT('orgAdmin');
   const pager = usePager(blocking, PER_PAGE[size] === 5 ? 3 : PER_PAGE[size]);
   const nameOf = (id?: string) => (id && members.find((m) => m.userId === id)?.displayName) || t('activity.someMember');
   const people = new Set(blocking.flatMap((b) => b.waiting.flatMap((w) => w.assigneeIds)));
@@ -145,7 +145,7 @@ export const BlockedByMeWidget = ({ size, blocking, members, onToggle, onOpenTas
     <WidgetShell
       icon={Lock}
       title={t('apercu.widgets.names.blockedByMe')}
-      titleExtra={size !== 'small' && urgent ? t('apercu.widgets.n.peopleWaiting', { count: people.size }) : undefined}
+      titleExtra={size !== 'small' && urgent ? tp('apercu.widgets.n.peopleWaiting', people.size) : undefined}
       count={blocking.length}
       countTone={urgent ? 'danger' : 'neutral'}
       pager={pager}

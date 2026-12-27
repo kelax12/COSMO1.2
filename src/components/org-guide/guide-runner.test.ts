@@ -65,6 +65,22 @@ describe('createGuideRun', () => {
     expect(deps.log).toEqual(['step:1/2', 'nav:teams', 'step:2/2', 'move:new', 'click:new']);
   });
 
+  it('unless : ne referme pas un panneau dont la cible est déjà visible', async () => {
+    const steps: GuideStep[] = [{ kind: 'click', target: 'filters', unless: 'inside' }, { kind: 'click', target: 'inside' }];
+    const play = async (deps: ReturnType<typeof makeDeps>) => {
+      const done = createGuideRun(steps, deps).start();
+      await vi.runAllTimersAsync();
+      expect(await done).toEqual({ status: 'completed' });
+      return deps.log.filter((l) => l.startsWith('click'));
+    };
+    expect(await play(makeDeps({ filters: tag('filters'), inside: tag('inside') }))).toEqual(['click:inside']);
+
+    const closed: Record<string, HTMLElement | null> = { filters: tag('filters') };
+    const deps = makeDeps(closed);
+    deps.click = (target) => { deps.log.push(`click:${target.dataset.g}`); closed.inside = tag('inside'); };
+    expect(await play(deps)).toEqual(['click:filters', 'click:inside']);
+  });
+
   it('cible conditionnelle absente : fin empty avec sa clé, pas missing', async () => {
     const deps = makeDeps({});
     const run = createGuideRun([

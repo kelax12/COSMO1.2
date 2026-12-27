@@ -71,7 +71,7 @@ const ConfirmDiscardDialog: React.FC<ConfirmDiscardDialogProps> = ({ isOpen, onC
                   onClick={onConfirm}
                   className="flex-1 min-h-11 px-4 py-2.5 rounded-lg text-sm font-semibold text-white bg-red-600 hover:bg-red-700 transition-all shadow-md shadow-red-500/20"
                 >
-                  Abandonner
+                  {t('discard.confirm')}
                 </button>
               </div>
             </div>

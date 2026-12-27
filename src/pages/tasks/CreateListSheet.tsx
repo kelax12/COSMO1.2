@@ -94,6 +94,7 @@ const CreateListSheet = ({
                 {t('lists.namePlaceholder')}
               </label>
               <input
+                data-guide-id="task-list-form-name"
                 autoFocus
                 type="text"
                 value={name}
@@ -112,7 +113,7 @@ const CreateListSheet = ({
               <label className="block text-xs font-semibold uppercase tracking-wider text-[rgb(var(--color-text-muted))] mb-2">
                 {t('lists.colorLabel')}
               </label>
-              <div className="flex flex-wrap gap-3 mb-6">
+              <div data-guide-id="task-list-form-color" className="flex flex-wrap gap-3 mb-6">
                 {colorOptions.map((opt) => (
                   <button
                     key={opt.value}

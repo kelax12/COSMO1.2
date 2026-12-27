@@ -120,7 +120,9 @@ describe('scénarios du guide entreprise', () => {
     // 28 tant que « Créer un projet depuis un modèle » est masqué (projectTemplatesFlag).
     // Moins un depuis le 2026-10-30 : « Placer un membre dans l'organigramme » est
     // retiré avec l'organigramme (mig. 229, décision d'Axel).
-    expect(GUIDE_ACTIONS).toHaveLength(SAVE_AS_TEMPLATE_ENABLED ? 27 : 26);
+    // 47 depuis le 2026-12-27 : 21 fonctionnalités sans entrée (commentaires, décisions,
+    // filtres, absences, accès, santé d'OKR, rubriques de Paramètres...).
+    expect(GUIDE_ACTIONS).toHaveLength(SAVE_AS_TEMPLATE_ENABLED ? 48 : 47);
     expect(new Set(GUIDE_ACTIONS.map((a) => a.id)).size).toBe(GUIDE_ACTIONS.length);
   });
 

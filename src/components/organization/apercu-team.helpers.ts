@@ -99,6 +99,7 @@ export function isOkrBehind(okr: TeamOKR, exec: OkrExec, now: Date = new Date())
 export interface OkrRow {
   okr: TeamOKR;
   progress: number;
+  /** À surveiller : la santé DÉCLARÉE tranche ; sans déclaration, le calendrier. */
   behind: boolean;
   /** Avancement (%) de chaque résultat clé, comme sur la carte OKR. */
   krPercent: Record<string, number>;
@@ -111,7 +112,7 @@ export function okrRows(okrs: readonly TeamOKR[], teamOnly: boolean, exec: OkrEx
     .map((okr) => ({
       okr,
       progress: okrRatioPercent(okr.keyResults, exec.links, exec.statsById),
-      behind: isOkrBehind(okr, exec, now),
+      behind: okr.health ? okr.health !== 'on_track' : isOkrBehind(okr, exec, now),
       krPercent: Object.fromEntries(
         okr.keyResults.map((kr) => [kr.id, Math.round(effectiveKrRatio(kr, exec.links, exec.statsById) * 100)]),
       ),

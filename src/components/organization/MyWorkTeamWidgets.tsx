@@ -158,10 +158,22 @@ const ALL = 'all';
 const OKR_TONE_COLOR = { warning: '#f59e0b', success: '#10b981', accent: '#3b82f6' } as const;
 const okrTone = (r: OkrRow): keyof typeof OKR_TONE_COLOR => (r.behind ? 'warning' : r.progress >= 70 ? 'success' : 'accent');
 
+/**
+ * L'état écrit sous un OKR est celui de la page OKR : la santé déclarée. Sans
+ * déclaration, seul un retard de calendrier se constate ; on n'invente jamais
+ * un « Dans les temps ».
+ */
+const OkrStanding = ({ row }: { row: OkrRow }) => {
+  const { t } = useT('orgAdmin');
+  const { t: pf } = useT('portfolio');
+  if (row.okr.health) return <>{pf(`health.${row.okr.health}`)}</>;
+  return <>{row.behind ? t('apercu.widgets.t.behind') : pf('attention.undeclared')}</>;
+};
+
 export const OkrsWidget = ({ size, rows, onOpen }: {
   size: WidgetSize; rows: OkrRow[]; onOpen: (okrId: string) => void;
 }) => {
-  const { t } = useT('orgAdmin');
+  const { t, tp } = useT('orgAdmin');
   const [pick, setPickState] = useState<string>(() => safeGetItem(OKR_PICK_KEY) ?? ALL);
   const setPick = (next: string) => { setPickState(next); safeSetItem(OKR_PICK_KEY, next); };
   // Un OKR retenu puis supprimé : on retombe sur « Tous les OKR ».
@@ -202,7 +214,7 @@ export const OkrsWidget = ({ size, rows, onOpen }: {
             <button type="button" onClick={() => onOpen(picked.okr.id)} className="mb-3 w-full text-left rounded-lg hover:bg-[rgb(var(--color-hover))] px-1 -mx-1">
               <span className={`text-2xl font-bold tabular-nums ${TONE_TEXT[picked.behind ? 'warning' : picked.progress >= 70 ? 'success' : 'accent']}`}>{picked.progress} %</span>{' '}
               <span className="text-sm text-[rgb(var(--color-text-secondary))]">
-                {picked.behind ? t('apercu.widgets.t.behind') : t('apercu.widgets.t.onTrack')}
+                <OkrStanding row={picked} />
                 {picked.okr.endDate && ` · ${format(parseISO(deadlineDayKey(picked.okr.endDate) || picked.okr.endDate), 'd MMM', { locale: getDateLocale() })}`}
               </span>
             </button>
@@ -235,11 +247,12 @@ export const OkrsWidget = ({ size, rows, onOpen }: {
           {size !== 'small' && (
             <p className="mb-3 text-sm text-[rgb(var(--color-text-secondary))]">
               <span className="text-2xl font-bold tabular-nums text-[rgb(var(--color-text-primary))]">{average} %</span>{' '}
-              {t('apercu.widgets.t.average', { count: rows.length })}
+              {tp('apercu.widgets.t.average', rows.length)}
             </p>
           )}
           <ul className="space-y-3">
-            {okrPager.slice.map(({ okr, progress, behind: late }) => {
+            {okrPager.slice.map((row) => {
+              const { okr, progress, behind: late } = row;
               const tone: WidgetTone = late ? 'warning' : progress >= 70 ? 'success' : 'accent';
               return (
                 <li key={okr.id}>
@@ -249,7 +262,7 @@ export const OkrsWidget = ({ size, rows, onOpen }: {
                       <span className={`shrink-0 font-bold tabular-nums ${size === 'small' ? 'text-2xl' : 'text-sm'} ${TONE_TEXT[tone]}`}>{progress} %</span>
                     </span>
                     <span className="block truncate text-xs text-[rgb(var(--color-text-muted))]">
-                      {late ? t('apercu.widgets.t.behind') : t('apercu.widgets.t.onTrack')}
+                      <OkrStanding row={row} />
                       {okr.endDate && ` · ${format(parseISO(deadlineDayKey(okr.endDate) || okr.endDate), 'd MMM', { locale: getDateLocale() })}`}
                     </span>
                     <Bar percent={progress} tone={tone} />

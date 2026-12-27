@@ -5,14 +5,15 @@
     "searchPlaceholder": "Inviter, rôle, projet…",
     "noResult": "Aucune action ne correspond. Essayez un autre mot.",
     "badgeAdmin": "Admin",
-    "badgeManager": "Gestion",
+    "badgeManager": "Droit requis",
     "badgeOwner": "Propriétaire"
   },
   "categories": {
     "work": "Projets et tâches",
     "people": "Équipes et membres",
     "roles": "Rôles et permissions",
-    "steer": "OKR et pilotage"
+    "steer": "OKR et pilotage",
+    "company": "Entreprise"
   },
   "denied": {
     "title": "Droit manquant",
@@ -20,7 +21,6 @@
     "seeAdmins": "Voir les admins",
     "rights": {
       "admin": "Administrateur",
-      "manager": "Gestion d'équipe",
       "owner": "Propriétaire",
       "task_create": "Créer des tâches",
       "task_editAny": "Modifier toutes les tâches",
@@ -46,7 +46,7 @@
     "quit": "Quitter la démo"
   },
   "end": {
-    "missing": "Cet écran a changé depuis l'écriture du guide. Ouvre-le à la main.",
+    "missing": "Cet écran a changé depuis l'écriture du guide. Ouvrez-le à la main.",
     "openDirect": "Ouvrir l'écran"
   },
   "empty": {
@@ -62,7 +62,9 @@
     "noOneToAdd": "Tous les membres sont déjà dans cette équipe : personne à ajouter.",
     "noProjectTeam": "Ce projet n'appartient à aucune équipe : il est déjà visible par toute l'entreprise.",
     "noTeamProject": "Cette équipe n'a pas encore de projet : rien à répartir pour l'instant.",
-    "startPrereq": "Montre-moi comment"
+    "startPrereq": "Montre-moi comment",
+    "noDecision": "Rien n'attend votre décision pour l'instant.",
+    "noOkrHealth": "Il vous faut d'abord un OKR."
   },
   "actions": {
     "project": {
@@ -70,8 +72,7 @@
         "label": "Créer un projet",
         "synonyms": "nouveau projet, chantier, dossier, initiative",
         "b1": "Le nom du projet, visible par toute l'audience choisie.",
-        "b2": "L'équipe propriétaire décide de qui pilote et gère le projet.",
-        "b3": "L'échéance alimente la timeline et déclenche les alertes de retard."
+        "b3": "L'échéance place le projet dans le Planning et déclenche les alertes de retard."
       },
       "fromTemplate": {
         "label": "Créer un projet depuis un modèle",
@@ -84,6 +85,23 @@
         "synonyms": "visibilité, audience, confidentiel, accès, privé",
         "b1": "Les personnes ajoutées au projet le voient, avec leur rôle : responsable, membre ou lecteur.",
         "b2": "Ajoutez une personne ou une équipe ; ouvrir le projet à une équipe demande une confirmation."
+      },
+      "views": {
+        "label": "Changer la vue des projets",
+        "synonyms": "portefeuille, liste, planning, calendrier, gantt, vue",
+        "b1": "Portefeuille compare les projets, Liste montre leurs tâches, Planning les place dans le temps."
+      },
+      "checkin": {
+        "label": "Faire le point sur un projet",
+        "synonyms": "santé, point, à risque, en difficulté, liens, documents",
+        "b1": "La santé dit où en est le projet ; son responsable la met à jour avec « Faire le point » et une note.",
+        "b2": "Les liens gardent sous la main les documents du projet."
+      },
+      "discuss": {
+        "label": "Discuter dans un projet et le suivre",
+        "synonyms": "conversation, message, discussion, suivre, notifications",
+        "b1": "L'onglet Conversation réunit les messages du projet ; le nombre indique les non lus.",
+        "b2": "« Suivre » vous prévient des changements importants du projet."
       }
     },
     "task": {
@@ -105,6 +123,27 @@
         "synonyms": "sous-tâche, dépendance, bloquant, étape, découper",
         "b1": "Ajoutez une sous-tâche pour découper le travail en étapes courtes.",
         "b2": "Une tâche bloquante doit être terminée avant que celle-ci puisse avancer."
+      },
+      "comment": {
+        "label": "Commenter et mentionner quelqu'un",
+        "synonyms": "commentaire, mention, arobase, répondre, discuter",
+        "b1": "Écrivez votre commentaire ; « @ » propose les membres, et la personne mentionnée est prévenue."
+      },
+      "decide": {
+        "label": "Valider ou refuser un travail",
+        "synonyms": "valider, refuser, approuver, à décider, relecture, validation",
+        "b1": "Ce qui attend votre décision est ici : « Valider » termine la tâche, « Refuser » la renvoie en cours."
+      },
+      "filter": {
+        "label": "Filtrer les tâches et changer de vue",
+        "synonyms": "filtrer, trier, tableau, kanban, liste, personne, colonnes",
+        "b1": "Choisissez une ou plusieurs personnes ; équipe et raccourcis se combinent en dessous.",
+        "b2": "Liste ou Tableau : le Tableau range les tâches en colonnes, par statut ou par personne."
+      },
+      "bulk": {
+        "label": "Modifier plusieurs tâches d'un coup",
+        "synonyms": "sélection, actions groupées, lot, reporter, plusieurs tâches",
+        "b1": "Cochez les tâches au survol (sur téléphone : Filtres, puis « Sélectionner ») : une barre permet de les reporter, assigner, terminer ou supprimer."
       }
     },
     "list": {
@@ -172,6 +211,16 @@
         "synonyms": "permissions, surcharge, droits individuels, exception, membre",
         "b1": "Une surcharge remplace le droit par défaut pour ce seul membre.",
         "b2": "« Tout remettre par défaut » rend à ce membre les droits de son rôle."
+      },
+      "agenda": {
+        "label": "Voir l'agenda d'un membre",
+        "synonyms": "agenda, calendrier, planning, disponibilité, membre",
+        "b1": "L'agenda montre les événements d'équipe de la personne ; glissez-y une tâche pour la planifier."
+      },
+      "access": {
+        "label": "Suspendre ou limiter un accès",
+        "synonyms": "suspendre, bloquer, accès, date de fin, prestataire, stagiaire",
+        "b1": "Suspendre coupe l'accès sans retirer la personne ; une date de fin le coupe toute seule."
       }
     },
     "role": {
@@ -186,19 +235,24 @@
         "label": "Modifier un rôle",
         "synonyms": "modifier un rôle, changer les droits, éditer, ajuster, permissions",
         "b1": "Les droits cochés s'appliquent à tous les membres qui ont ce rôle.",
-        "b2": "Un rôle actif prime sur les réglages individuels, et plusieurs rôles s'additionnent."
+        "b2": "Ce que le rôle n'autorise pas est refusé, même un droit que le membre avait par défaut."
       },
       "assign": {
         "label": "Attribuer un rôle",
         "synonyms": "attribuer, donner un rôle, assigner un rôle, droits, affecter",
         "b1": "Choisissez le rôle à donner à ce membre.",
-        "b2": "Les rôles déjà actifs restent : plusieurs rôles s'additionnent."
+        "b2": "Une personne a un seul rôle : celui-ci remplace le précédent."
       },
       "assignTimed": {
         "label": "Donner un rôle à durée limitée",
         "synonyms": "durée limitée, temporaire, échéance, expiration, intérim",
         "b1": "La date de fin dit jusqu'à quand le rôle reste actif.",
         "b2": "Le résumé dit jusqu'à quand le rôle s'applique ; à cette date, il est retiré tout seul."
+      },
+      "default": {
+        "label": "Choisir le rôle des nouveaux membres",
+        "synonyms": "rôle par défaut, nouveaux membres, arrivée, droits par défaut",
+        "b1": "Ce rôle est donné à chaque personne qui rejoint l'entreprise ; les membres déjà présents ne changent pas."
       }
     },
     "me": {
@@ -207,6 +261,16 @@
         "synonyms": "mes droits, mes permissions, ce que je peux faire, accès, rôle",
         "b1": "Les droits actifs listent ce que vous pouvez faire dans l'entreprise.",
         "b2": "Chaque droit indique d'où il vient : statut d'admin, défaut de votre rôle ou réglage décidé pour vous."
+      },
+      "absence": {
+        "label": "Déclarer une absence",
+        "synonyms": "absence, congés, vacances, indisponible, relais",
+        "b1": "Indiquez seulement les dates : le motif n'est jamais demandé. Vos collègues vous verront absent au moment d'assigner."
+      },
+      "notifications": {
+        "label": "Choisir mes notifications",
+        "synonyms": "notifications, alertes, e-mail, cloche, résumé quotidien",
+        "b1": "Ouvrez ces préférences pour choisir, type par type, ce que vous recevez dans l'app ou par e-mail."
       }
     },
     "org": {
@@ -218,10 +282,36 @@
       },
       "profile": {
         "label": "Modifier le profil de l'entreprise",
-        "synonyms": "profil, entreprise, nom, logo, fuseau horaire",
+        "synonyms": "profil, entreprise, nom, logo, image, description, secteur",
         "b1": "Le nom de l'entreprise s'affiche pour tous les membres.",
         "b2": "Le logo s'affiche à côté du nom de l'entreprise.",
         "b3": "La description résume l'activité de l'entreprise, visible dans son profil."
+      },
+      "settings": {
+        "label": "Régler l'entreprise",
+        "synonyms": "réglages, langue, fuseau horaire, jours ouvrés, semaine, défaut",
+        "b1": "Langue et fuseau des e-mails, semaine de travail et valeurs proposées par défaut."
+      },
+      "security": {
+        "label": "Sécuriser les invitations",
+        "synonyms": "sécurité, domaine, invitations, vérifié, e-mail",
+        "b1": "Déclarez vos domaines, puis réservez les invitations à leurs adresses."
+      },
+      "audit": {
+        "label": "Consulter le journal d'audit",
+        "synonyms": "journal, audit, historique, traçabilité, qui a fait quoi",
+        "b1": "Les gestes de gouvernance, conservés un an ; filtrez par action ou par personne, puis exportez."
+      },
+      "billing": {
+        "label": "Voir le forfait et les factures",
+        "synonyms": "forfait, facture, abonnement, paiement, sièges, prix",
+        "b1": "Votre forfait s'ouvre d'ici : sièges occupés, paliers et factures."
+      },
+      "switch": {
+        "label": "Changer d'organisation ou en rejoindre une",
+        "synonyms": "changer, organisation, rejoindre, créer une entreprise, plusieurs",
+        "b1": "Vos organisations sont ici ; un clic passe de l'une à l'autre.",
+        "b2": "« Créer ou rejoindre » en ajoute une nouvelle."
       }
     },
     "okr": {
@@ -231,13 +321,18 @@
         "b1": "L'objectif dit où l'entreprise veut aller, en une phrase.",
         "b2": "Les résultats clés mesurent concrètement si l'objectif est atteint.",
         "b3": "L'audience décide qui voit cet objectif et peut y contribuer."
+      },
+      "health": {
+        "label": "Déclarer la santé d'un OKR",
+        "synonyms": "santé, à risque, en difficulté, dans les temps, point",
+        "b1": "Dites si l'objectif est dans les temps, à risque ou en difficulté : l'Aperçu reprend cette déclaration."
       }
     },
     "kr": {
       "update": {
         "label": "Mettre à jour un résultat clé",
         "synonyms": "mettre à jour, avancement, progression, KR, saisir une valeur",
-        "b1": "La nouvelle valeur remplace l'ancienne et fait bouger la progression.",
+        "b1": "Changez sa valeur au bout de la ligne ; sur téléphone, touchez la ligne pour ouvrir l'objectif. La progression suit.",
         "b2": "Le compteur et la barre montrent où en est le résultat clé face à sa cible."
       }
     },
@@ -254,6 +349,28 @@
         "label": "Exporter les tâches",
         "synonyms": "exporter, export, CSV, télécharger, extraire",
         "b1": "L'export rassemble toutes les tâches de l'entreprise dans un fichier CSV, lisible dans un tableur."
+      }
+    },
+    "event": {
+      "create": {
+        "label": "Créer un événement d'équipe",
+        "synonyms": "événement, réunion, rendez-vous, agenda, créneau, inviter",
+        "b1": "Cochez les personnes à inviter.",
+        "b2": "Puis « Quand » propose des créneaux libres pour tous, et « Détails » donne le titre."
+      }
+    },
+    "overview": {
+      "widgets": {
+        "label": "Personnaliser l'Aperçu",
+        "synonyms": "widgets, personnaliser, tableau de bord, accueil, déplacer, taille",
+        "b1": "Ajoutez un bloc ici ; chaque bloc se déplace, change de taille ou se retire, puis « Terminé » referme."
+      }
+    },
+    "category": {
+      "manage": {
+        "label": "Gérer les catégories",
+        "synonyms": "catégorie, couleur, classer, étiquette, arborescence",
+        "b1": "Les catégories classent projets, tâches et objectifs ; elles peuvent s'emboîter."
       }
     }
   }

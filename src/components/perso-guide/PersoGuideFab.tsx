@@ -20,7 +20,7 @@ const markSeen = () => {
 /**
  * Boussole du guide perso. Desktop uniquement :
  * `Layout` ne la monte que dans son rendu desktop, et hors `/entreprise`,
- * dont le guide s'ouvre depuis le menu du compte.
+ * qui a la sienne (`OrgGuideLauncher`).
  */
 export function PersoGuideFab() {
   const { t } = useT('common');

@@ -10,6 +10,7 @@ import { TeamTaskDescription, TeamTaskTitle } from './TeamTaskHeading';
 import TeamTaskProperties, { TeamTaskProjectProperty } from './TeamTaskProperties';
 import TeamTaskBlockedNote from './TeamTaskBlockedNote';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
+import ConfirmDiscardDialog from '@/components/ConfirmDiscardDialog';
 import PreCreateCommentComposer from './PreCreateCommentComposer';
 import { OrgCreateBoundary } from './org-create.context';
 import { useIsWide, useTeamTaskEditor, type TeamTaskModalProps } from './team-task-modal.hooks';
@@ -108,9 +109,11 @@ function TeamTaskComments({ liveTask, members, draft, onDraftChange, toComments 
   const { user } = useAuth();
   return liveTask ? (
     <Suspense fallback={null}>
-      <TaskCommentsSection taskId={liveTask.id} members={members} currentUserId={user?.id} toComments={toComments} />
+      <div data-guide-id="task-detail-comments">
+        <TaskCommentsSection taskId={liveTask.id} members={members} currentUserId={user?.id} toComments={toComments} />
+      </div>
     </Suspense>
-  ) : <PreCreateCommentComposer value={draft} onChange={onDraftChange} />;
+  ) : <PreCreateCommentComposer value={draft} onChange={onDraftChange} members={members} currentUserId={user?.id} />;
 }
 
 /** Barre du haut : le projet, « … » et la croix (à gauche sur téléphone). */
@@ -254,11 +257,16 @@ const TeamTaskModal = (props: TeamTaskModalProps) => {
   const { t } = useT('org');
   const isWide = useIsWide();
   const [awaited, setAwaited] = useState<TeamTask | null>(null);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
   const editor = useTeamTaskEditor(props);
   const {
     form, set, me, orgId, liveTask, creating, existingTask, editReason, deleteReason, readOnly,
-    hasChanges, canSave, pending, error, disclosure, setOpen, handleSave,
+    hasChanges, unsavedInput, canSave, pending, error, disclosure, setOpen, handleSave,
   } = editor;
+
+  // Croix, voile et Échap sur une tâche modifiée : on demande avant de perdre le
+  // brouillon, comme le modal perso. « Annuler » reste un abandon explicite.
+  const requestClose = () => (unsavedInput ? setConfirmDiscard(true) : onClose());
 
   // C-53 : piège de focus, Échap, restitution au déclencheur. Échap replie
   // d'abord ce qui est déplié, puis suit la même règle que le voile : pas de
@@ -267,7 +275,7 @@ const TeamTaskModal = (props: TeamTaskModalProps) => {
     open: true,
     onClose: () => {
       if (disclosure.open) setOpen(null);
-      else if (!pending) onClose();
+      else if (!pending) requestClose();
     },
     label: teamTaskModalLabel(t, isCreating, task),
   });
@@ -292,7 +300,7 @@ const TeamTaskModal = (props: TeamTaskModalProps) => {
       <div
         className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 backdrop-blur-sm md:p-4"
         // Un choix déplié se referme d'abord, en gardant ce qui est coché.
-        onClick={pending ? undefined : () => (disclosure.open ? setOpen(null) : onClose())}
+        onClick={pending ? undefined : () => (disclosure.open ? setOpen(null) : requestClose())}
       >
         <div
           className="flex h-[100dvh] w-full flex-col overflow-hidden bg-[rgb(var(--color-surface))] pt-[env(safe-area-inset-top)] md:h-[min(720px,88vh)] md:max-w-[840px] md:rounded-2xl md:pt-0 md:shadow-2xl"
@@ -316,7 +324,7 @@ const TeamTaskModal = (props: TeamTaskModalProps) => {
               </Suspense>
             )}
             pending={pending}
-            onClose={onClose}
+            onClose={requestClose}
           />
 
           {/* Ordre du DOM = ordre de lecture sur téléphone : titre, propriétés, reste. */}
@@ -366,6 +374,9 @@ const TeamTaskModal = (props: TeamTaskModalProps) => {
             />
           )}
         </div>
+      </div>
+      <div className="relative z-[10000]">
+        <ConfirmDiscardDialog isOpen={confirmDiscard} onCancel={() => setConfirmDiscard(false)} onConfirm={onClose} />
       </div>
       {/* Frère du voile, pas son enfant : un clic dedans remonterait jusqu'à lui et fermerait tout. */}
       {awaited && (

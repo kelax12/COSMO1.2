@@ -69,7 +69,7 @@ const TeamKRRow = ({ kr, links, statsById, onCommit, onSetHealth, personOf, onOp
     <div className="flex items-center gap-3">
       <div className="flex-1 min-w-0" onClick={onOpen ? () => { if (window.matchMedia('(max-width: 767px)').matches) onOpen(); } : undefined}>
         <div className="flex items-center gap-2">
-          <p className={`text-sm md:truncate max-md:min-w-0 ${kr.completed ? 'md:line-through text-[rgb(var(--color-text-muted))]' : 'text-[rgb(var(--color-text-primary))]'}`}>
+          <p data-guide-id="okr-kr-name" className={`text-sm md:truncate max-md:min-w-0 ${kr.completed ? 'md:line-through text-[rgb(var(--color-text-muted))]' : 'text-[rgb(var(--color-text-primary))]'}`}>
             {kr.title}
           </p>
           {krWeight(kr) !== 1 && (
@@ -121,7 +121,7 @@ const TeamKRRow = ({ kr, links, statsById, onCommit, onSetHealth, personOf, onOp
           data-guide-id="okr-kr-value"
           onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
           aria-label={tOrgAdmin('okrTab.currentValueAria', { title: kr.title })}
-          className="max-md:hidden w-16 h-8 px-2 rounded-lg border border-[rgb(var(--color-border))] bg-[rgb(var(--color-background))] text-sm text-center focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+          className="max-md:hidden w-20 h-8 px-2 rounded-lg border border-[rgb(var(--color-border))] bg-[rgb(var(--color-background))] text-sm text-center focus:outline-none focus:ring-2 focus:ring-blue-500/40"
         />
       )}
       {/* Menu d'état, même vocabulaire que le filtre « État » : changer l'état

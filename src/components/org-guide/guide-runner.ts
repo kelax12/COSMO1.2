@@ -70,6 +70,22 @@ export const createGuideRun = (steps: GuideStep<string>[], deps: GuideRunDeps) =
     return { status: 'missing', target: id };
   };
 
+  /** Le geste de l'étape sur sa cible ; rend la fin de la démo s'il n'y a rien à choisir. */
+  const perform = async (step: Exclude<GuideStep<string>, { kind: 'handoff' }>, target: HTMLElement): Promise<GuideRunResult | null> => {
+    if (step.kind === 'goto') { deps.navigate(step.section); return null; }
+    if (step.kind === 'field') { deps.showBubble(step.bubbleKey, target); await sleep(FIELD_DWELL_MS, true); return null; }
+    let clicked = target;
+    if (step.kind === 'pick-first') {
+      const first = target.querySelector<HTMLElement>('[data-guide-item]');
+      if (!first) return { status: 'empty', emptyKey: step.emptyKey };
+      await deps.moveCursor(first);
+      clicked = first;
+    }
+    deps.click(clicked);
+    if (step.bubbleKey) deps.showBubble(step.bubbleKey, clicked);
+    return null;
+  };
+
   const run = async (): Promise<GuideRunResult> => {
     try {
       for (let i = 0; i < steps.length; i++) {
@@ -77,6 +93,7 @@ export const createGuideRun = (steps: GuideStep<string>[], deps: GuideRunDeps) =
         const step = steps[i];
         deps.onStep(i, steps.length);
         if (step.kind === 'handoff') { deps.showBubble(step.bubbleKey, null); continue; }
+        if (step.kind === 'click' && step.unless && deps.find(step.unless)) continue;
         const id = step.kind === 'goto' ? step.via : step.target;
         const brief = step.kind === 'goto' || (step.kind === 'click' && step.optional === true);
         const target = await waitFor(id, brief ? OPTIONAL_TIMEOUT_MS : TARGET_TIMEOUT_MS);
@@ -88,16 +105,8 @@ export const createGuideRun = (steps: GuideStep<string>[], deps: GuideRunDeps) =
         }
         await deps.moveCursor(target);
         await gate();
-        if (step.kind === 'goto') deps.navigate(step.section);
-        else if (step.kind === 'click') { deps.click(target); if (step.bubbleKey) deps.showBubble(step.bubbleKey, target); }
-        else if (step.kind === 'field') { deps.showBubble(step.bubbleKey, target); await sleep(FIELD_DWELL_MS, true); }
-        else if (step.kind === 'pick-first') {
-          const first = target.querySelector<HTMLElement>('[data-guide-item]');
-          if (!first) return { status: 'empty', emptyKey: step.emptyKey };
-          await deps.moveCursor(first);
-          deps.click(first);
-          if (step.bubbleKey) deps.showBubble(step.bubbleKey, first);
-        }
+        const end = await perform(step, target);
+        if (end) return end;
         if (i < steps.length - 1) await sleep(STEP_GAP_MS);
       }
       return { status: 'completed' };

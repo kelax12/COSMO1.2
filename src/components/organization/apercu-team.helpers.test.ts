@@ -64,6 +64,13 @@ describe('OKR', () => {
     const rows = okrRows([okr('ok', [kr(9, 10)], { teamIds: ['t'] }), okr('late', [kr(1, 10)], { endDate: '2026-10-01', teamIds: ['t'] }), okr('solo', [kr(0, 1)])], true, exec, NOW);
     expect(rows.map((r) => r.okr.id)).toEqual(['late', 'ok']);
   });
+  it('la santé déclarée prime sur le calendrier, comme sur la page OKR', () => {
+    const rows = okrRows([
+      okr('tenu', [kr(1, 10)], { endDate: '2026-10-01', health: 'on_track' }),
+      okr('inquiet', [kr(9, 10)], { health: 'at_risk' }),
+    ], false, exec, NOW);
+    expect(rows.map((r) => [r.okr.id, r.behind])).toEqual([['inquiet', true], ['tenu', false]]);
+  });
 });
 
 describe('administration', () => {

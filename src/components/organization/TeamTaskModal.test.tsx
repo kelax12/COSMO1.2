@@ -2,7 +2,7 @@
 // Fiche de tâche d'équipe : le vrai composant et les vrais dépôts de démo.
 // Seule la session est simulée.
 import { describe, it, expect, vi, beforeAll, beforeEach } from 'vitest';
-import { act, screen, within, waitFor, fireEvent } from '@testing-library/react';
+import { act, cleanup, screen, within, waitFor, fireEvent } from '@testing-library/react';
 import {
   renderApp, setViewport, resetOrgWorld, warmDemoCaches, demoMembers, denyPermissions, lazyT,
   session, fakeAuth, MEMBER_ID,
@@ -19,6 +19,8 @@ vi.mock('@/modules/auth/AuthContext', async (importOriginal) => ({
 }));
 
 import TeamTaskModal from './TeamTaskModal';
+import { setGuideDemoActive } from '@/lib/guide-demo-active';
+import { readDemoNotifications } from '@/modules/organizations/notifications';
 import { LocalStorageTeamProjectsRepository } from '@/modules/team-projects/local.repository';
 
 const org = lazyT('org');
@@ -99,6 +101,29 @@ describe('TeamTaskModal, une tâche existante', () => {
     expect(save(dialog)).toBeNull();
   });
 
+  it('Échap avec une modification : demande avant de la perdre', () => {
+    const { dialog, onClose } = openTask(taskOf('ttask-2'));
+    fireEvent.change(within(dialog).getByLabelText(org.t('taskModal.name')), { target: { value: 'Header, version 2' } });
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Abandonner' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('l’ouvrir lit sa notification, sauf quand c’est le guide qui l’ouvre', async () => {
+    const unread = () => readDemoNotifications().filter((n) => n.taskId === 'ttask-8' && n.readAt === null).length;
+    expect(unread()).toBe(1);
+    setGuideDemoActive(true);
+    openTask(taskOf('ttask-8'));
+    await act(async () => { await new Promise((r) => setTimeout(r, 50)); });
+    setGuideDemoActive(false);
+    expect(unread()).toBe(1);
+    cleanup();
+    // Témoin : une ouverture à la main, elle, la marque lue.
+    openTask(taskOf('ttask-8'));
+    await waitFor(() => expect(unread()).toBe(0));
+  });
+
   it('Échap replie d’abord le choix ouvert, puis ferme', () => {
     const { dialog, onClose } = openTask(taskOf('ttask-2'));
     const priority = property(dialog, org.t('taskModal.priority'));
@@ -165,6 +190,25 @@ describe('TeamTaskModal, une création', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: org.t('taskModal.create') }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(onCreate).toHaveBeenCalledWith(expect.objectContaining({ name: 'Nouvelle', projectId: projects[0].id }));
+  });
+
+  it('formulaire vide : se ferme sans question ; nom tapé : demande', () => {
+    const { dialog, onClose } = openCreation();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    fireEvent.change(within(dialog).getByLabelText(org.t('taskModal.name')), { target: { value: 'Nouvelle' } });
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Abandonner' })).toBeTruthy();
+  });
+
+  it('« @ » propose les membres dès la création', async () => {
+    const { dialog } = openCreation();
+    fireEvent.click(within(dialog).getByRole('button', { name: org.t('popups.task.moreDetails') }));
+    const box = await within(dialog).findByLabelText(org.t('comments.placeholder')) as HTMLTextAreaElement;
+    fireEvent.change(box, { target: { value: '@Mar', selectionStart: 4 } });
+    fireEvent.click(within(dialog).getByRole('option', { name: /Marie Dupont/ }));
+    expect(box.value).toBe('@Marie Dupont ');
   });
 
   it('« Créer » publie aussi le commentaire écrit', async () => {

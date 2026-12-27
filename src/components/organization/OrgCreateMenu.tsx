@@ -41,6 +41,7 @@ const OrgCreateMenu = ({ can, compact = false, ...context }: OrgCreateMenuProps)
         <DropdownMenuTrigger
           aria-label={compact ? t('orgNav.create') : undefined}
           data-org-create=""
+          data-guide-id="overview-create"
           className={compact
             ? '-mr-2.5 flex size-11 items-center justify-center text-[rgb(var(--color-text-primary))]'
             : 'inline-flex items-center gap-1.5 h-9 px-3 rounded-lg text-sm font-semibold bg-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-accent-solid-foreground))] hover:opacity-90 transition-opacity'}
@@ -50,7 +51,7 @@ const OrgCreateMenu = ({ can, compact = false, ...context }: OrgCreateMenuProps)
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-[180px]">
           {kinds.map((k) => (
-            <DropdownMenuItem key={k} onSelect={() => setKind(k)} className="max-md:min-h-touch">
+            <DropdownMenuItem key={k} data-guide-id={k === 'event' ? 'overview-create-event' : undefined} onSelect={() => setKind(k)} className="max-md:min-h-touch">
               {k === 'okr' ? tOrg('tabs.okr') : t(LABEL[k])}
             </DropdownMenuItem>
           ))}

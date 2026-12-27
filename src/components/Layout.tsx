@@ -431,8 +431,8 @@ const NavItems = () =>
         </main>
       </div>
 
-      {/* Guide perso (boussole), desktop seulement. Celui de l'entreprise s'ouvre
-          depuis le menu du compte (`OrgSidebar`). */}
+      {/* Guide perso (boussole), desktop seulement. Celui de l'entreprise
+          a la sienne, montée par `OrgGuideLauncher`. */}
       {!location.pathname.startsWith('/entreprise') && <PersoGuideFab />}
 
       {globalOverlays}

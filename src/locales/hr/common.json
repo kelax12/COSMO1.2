@@ -279,7 +279,8 @@
   "discard": {
     "body": "Nespremljene promjene bit će izgubljene.",
     "title": "Odbaciti promjene?",
-    "keepEditing": "Nastavi uređivati"
+    "keepEditing": "Nastavi uređivati",
+    "confirm": "Odbaci"
   },
   "loading": "Učitavanje...",
   "tasksSummary": {

@@ -30,7 +30,7 @@ const AbsenceButton = ({ member }: { member: OrgMember }) => {
           {t('lot9Absences.chooseCover')}
         </button>
       )}
-      <button type="button" onClick={() => setOpen(true)} className={BUTTON}>
+      <button type="button" onClick={() => setOpen(true)} data-guide-id="absence-open" className={BUTTON}>
         <CalendarOff size={16} aria-hidden="true" /> {t('lot9Absences.button')}
       </button>
       {open && (

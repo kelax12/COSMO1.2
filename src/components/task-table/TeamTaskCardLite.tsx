@@ -47,6 +47,7 @@ const TeamTaskCardLiteInner = React.forwardRef<HTMLDivElement, TeamTaskCardLiteP
       <div
         ref={ref}
         data-testid="team-task-card"
+        data-guide-item
         // Une tâche d'équipe est une ligne comme les autres (maquette 88) : seul
         // le nom de son projet la distingue. ❌ Ni fond teinté ni barre de couleur.
         className="relative -mx-gutter flex min-h-[62px] cursor-pointer items-stretch pl-gutter"

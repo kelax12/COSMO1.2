@@ -109,7 +109,7 @@ const TeamTasksControls = ({
         </div>
         {isMobile ? (
           <div className="ml-auto shrink-0">
-            <MobileFiltersButton activeCount={chips.length} onOpenChange={onPanelOpenChange} />
+            <MobileFiltersButton guideId="tasks-filters" activeCount={chips.length} onOpenChange={onPanelOpenChange} />
             <MobileFiltersSheet open={panelOpen} onOpenChange={onPanelOpenChange}>
               {/* La feuille ne défile pas d'elle-même : sans cela le bas du panneau est hors écran. */}
               <div className="flex flex-col gap-2.5 max-h-[calc(92vh-7rem)] overflow-y-auto overscroll-contain">
@@ -126,6 +126,7 @@ const TeamTasksControls = ({
               <button
                 type="button"
                 aria-expanded={panelOpen}
+                data-guide-id="tasks-filters"
                 onClick={() => onPanelOpenChange(!panelOpen)}
                 className={`${viewBtn} border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))] aria-expanded:bg-[rgb(var(--color-hover))]`}
               >

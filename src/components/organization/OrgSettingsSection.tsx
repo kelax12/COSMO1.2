@@ -1,5 +1,5 @@
 import { Suspense, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import {
   AlertTriangle, ArrowRightLeft, Bell, Building2, Check, ChevronRight, Download, History, KeyRound,
   Lock, LogOut, Plug, Plus, Receipt, Repeat, ShieldCheck, SlidersHorizontal, Tags, Trash2, UserPlus, Zap,
@@ -86,6 +86,18 @@ const SHOW_AUTOMATIONS_INTEGRATIONS = false;
 const CARD = 'rounded-2xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] p-4';
 const TITLE = 'text-sm font-bold text-[rgb(var(--color-text-primary))]';
 const HINT = 'text-xs text-[rgb(var(--color-text-muted))] mt-0.5';
+
+/** Rubrique ouverte sur téléphone ; le guide ramène à la liste même si l'une l'est déjà. */
+function useMobileSection() {
+  const [open, setOpen] = useState(false);
+  const location = useLocation();
+  const [seenKey, setSeenKey] = useState(location.key);
+  if (location.key !== seenKey) {
+    setSeenKey(location.key);
+    if ((location.state as { sectionHome?: boolean } | null)?.sectionHome) setOpen(false);
+  }
+  return [open, setOpen] as const;
+}
 
 /**
  * Paramètres de l'organisation, `/entreprise/settings`. Réunit deux audits
@@ -180,7 +192,7 @@ const OrgSettingsSection = ({
   // Un droit retiré en cours de visite referme la rubrique, il ne l'affiche pas vide.
   const active: PanelId = visibleIds.has(requested) ? requested : 'profile';
   // Mobile (295) : `false` = la liste des rubriques.
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useMobileSection();
 
   const navButton = (id: PanelId, Icon: LucideIcon, label: string, danger = false) => (
     <button
@@ -273,7 +285,7 @@ const OrgSettingsSection = ({
       {/* Catégories (M13) : elles classent projets, tâches ET objectifs de
           toute l'organisation ; leur gestion vivait sous l'onglet OKR. */}
       {active === 'categories' && canManageCategories && (
-        <section className={`${CARD} relative`}>
+        <section className={`${CARD} relative`} data-guide-id="settings-categories">
           <h2 className={TITLE}>{ta('settings.tab_categories')}</h2>
           <p className={`${HINT} mb-3`}>{ta('settings.categoriesIntro')}</p>
           <Suspense fallback={null}>
@@ -321,7 +333,7 @@ const OrgSettingsSection = ({
       <section className={CARD}>
         <button
           type="button"
-          onClick={() => setNotifOpen(true)}
+          onClick={() => setNotifOpen(true)} data-guide-id="settings-notifications"
           className="w-full flex items-center gap-3 -m-1 p-1 rounded-xl text-left hover:bg-[rgb(var(--color-hover))] transition-colors"
         >
           <Bell size={18} aria-hidden="true" className="text-[rgb(var(--color-text-muted))] shrink-0" />
@@ -337,7 +349,7 @@ const OrgSettingsSection = ({
       {/* Mes organisations : le changement vivait dans la barre latérale de
           l'application, et seulement quand on en avait plusieurs. */}
       {active === 'orgs' && (
-      <section className={CARD}>
+      <section className={CARD} data-guide-id="settings-orgs">
         <h2 className={TITLE}>{ta('orgSettings.orgsTitle')}</h2>
         <p className={HINT}>{ta('orgSettings.orgsHint')}</p>
         <ul className="mt-3 space-y-1">
@@ -372,7 +384,7 @@ const OrgSettingsSection = ({
           })}
         </ul>
         <Link
-          to="/entreprise/onboarding"
+          to="/entreprise/onboarding" data-guide-id="settings-orgs-add"
           className="mt-2 inline-flex items-center gap-1.5 px-2 min-h-11 text-sm font-medium text-[rgb(var(--color-accent))] hover:underline"
         >
           <Plus size={14} aria-hidden="true" /> {t('switcher.createOrJoin')}
@@ -382,7 +394,7 @@ const OrgSettingsSection = ({
 
       {/* Forfait : au seul propriétaire, comme la pastille de l'en-tête. */}
       {active === 'plan' && isOwner && (
-        <section className={CARD}>
+        <section className={CARD} data-guide-id="settings-plan">
           <h2 className={TITLE}>{ta('orgSettings.planTitle')}</h2>
           <p className={`${HINT} mb-3`}>{ta('orgSettings.planHint')}</p>
           <OrgPlanChip orgId={org.id} active={false} onOpen={() => navigate(buildOrgLink('billing'))} />

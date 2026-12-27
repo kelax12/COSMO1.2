@@ -82,6 +82,7 @@ const ProjectsToolbar = ({
     <div className="flex items-center gap-2 flex-wrap">
       {/* ── Vue, réglages rares ──────────────────────────────────── */}
       <div
+        data-guide-id="projects-view"
         className="inline-flex rounded-lg border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] p-0.5 gap-0.5"
         role="group"
         aria-label={pf('toolbar.viewLabel')}

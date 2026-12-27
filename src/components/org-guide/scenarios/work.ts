@@ -1,8 +1,15 @@
 // src/components/org-guide/scenarios/work.ts
-import type { GuideAction } from '../guide-types';
+import type { GuideAction, GuideStep } from '../guide-types';
 import { SAVE_AS_TEMPLATE_ENABLED } from '@/components/organization/projectTemplatesFlag';
 
 const k = (id: string, b: string) => `actions.${id}.${b}`;
+
+/** Ouvre le premier projet : ligne du portefeuille, ou menu ⋯ de la carte en vue liste. */
+const OPEN_PROJECT: GuideStep[] = [
+  { kind: 'goto', section: 'projects', via: 'nav-projects' },
+  { kind: 'pick-first', target: 'projects-list', emptyKey: 'empty.noProject' },
+  { kind: 'click', target: 'project-menu-open', optional: true },
+];
 
 export const WORK_ACTIONS: GuideAction[] = [
   { id: 'project.create', category: 'work', requires: 'project.create', steps: [
@@ -58,9 +65,48 @@ export const WORK_ACTIONS: GuideAction[] = [
   // Le formulaire de liste porte un nom et une couleur ; l'épinglage se fait sur une liste existante.
   { id: 'list.create', category: 'work', steps: [
     { kind: 'goto', section: 'tasks', via: 'nav-tasks' },
+    { kind: 'click', target: 'tasks-filters', unless: 'task-lists-new' },
     { kind: 'click', target: 'task-lists-new' },
     { kind: 'field', target: 'task-list-form-name', bubbleKey: k('list.create', 'b1') },
     { kind: 'field', target: 'task-list-form-color', bubbleKey: k('list.create', 'b2') },
+  ] },
+  { id: 'task.comment', category: 'work', steps: [
+    { kind: 'goto', section: 'tasks', via: 'nav-tasks' },
+    { kind: 'pick-first', target: 'tasks-list', emptyKey: 'empty.noTask' },
+    { kind: 'field', target: 'task-detail-comments', bubbleKey: k('task.comment', 'b1') },
+  ] },
+  // Valider et Refuser ÉCRIVENT : la bulle vise la liste, jamais ses boutons.
+  { id: 'task.decide', category: 'work', steps: [
+    { kind: 'goto', section: 'overview', via: 'nav-overview' },
+    { kind: 'field', target: 'apercu-decisions-list', emptyKey: 'empty.noDecision', bubbleKey: k('task.decide', 'b1') },
+  ] },
+  { id: 'task.filter', category: 'work', steps: [
+    { kind: 'goto', section: 'tasks', via: 'nav-tasks' },
+    { kind: 'click', target: 'tasks-filters', unless: 'tasks-view' },
+    { kind: 'field', target: 'tasks-filter-person', bubbleKey: k('task.filter', 'b1') },
+    { kind: 'field', target: 'tasks-view', bubbleKey: k('task.filter', 'b2') },
+  ] },
+  { id: 'task.bulk', category: 'work', steps: [
+    { kind: 'goto', section: 'tasks', via: 'nav-tasks' },
+    { kind: 'field', target: 'tasks-list', emptyKey: 'empty.noTask', bubbleKey: k('task.bulk', 'b1') },
+  ] },
+  { id: 'project.views', category: 'work', steps: [
+    { kind: 'goto', section: 'projects', via: 'nav-projects' },
+    // Téléphone seulement : les vues vivent dans la feuille des filtres.
+    { kind: 'click', target: 'projects-filters', unless: 'projects-view', optional: true },
+    { kind: 'field', target: 'projects-view', emptyKey: 'empty.noProject', bubbleKey: k('project.views', 'b1') },
+  ] },
+  { id: 'project.checkin', category: 'work', steps: [
+    ...OPEN_PROJECT,
+    { kind: 'field', target: 'project-health', bubbleKey: k('project.checkin', 'b1') },
+    { kind: 'field', target: 'team-links', bubbleKey: k('project.checkin', 'b2') },
+  ] },
+  // Ouvrir l'onglet marquerait la conversation comme lue, suivre s'enregistre :
+  // la démo montre les deux sans cliquer.
+  { id: 'project.discuss', category: 'work', steps: [
+    ...OPEN_PROJECT,
+    { kind: 'field', target: 'project-tab-chat', bubbleKey: k('project.discuss', 'b1') },
+    { kind: 'field', target: 'project-follow', bubbleKey: k('project.discuss', 'b2') },
   ] },
   // La corbeille vit dans la barre de l'onglet Projets (et OKR), pas dans Tâches.
   { id: 'trash.restore', category: 'work', requires: 'task.deleteAny', steps: [

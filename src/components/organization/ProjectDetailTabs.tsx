@@ -51,6 +51,7 @@ const ProjectDetailTabs = ({ projectId, tab, onChange, taskCount }: ProjectDetai
           type="button"
           role="tab"
           id={`project-tab-${id}`}
+          data-guide-id={id === 'discussion' ? 'project-tab-chat' : undefined}
           aria-selected={tab === id}
           aria-controls="project-tabpanel"
           tabIndex={tab === id ? 0 : -1}

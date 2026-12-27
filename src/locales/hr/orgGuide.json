@@ -5,14 +5,15 @@
     "searchPlaceholder": "Pozivnica, uloga, projekt…",
     "noResult": "Nijedna radnja ne odgovara. Pokušajte s drugom riječi.",
     "badgeAdmin": "Admin",
-    "badgeManager": "Upravljanje",
+    "badgeManager": "Potrebno pravo",
     "badgeOwner": "Vlasnik"
   },
   "categories": {
     "work": "Projekti i zadaci",
     "people": "Timovi i članovi",
     "roles": "Uloge i dopuštenja",
-    "steer": "OKR i praćenje"
+    "steer": "OKR i praćenje",
+    "company": "Tvrtka"
   },
   "denied": {
     "title": "Potrebno dopuštenje",
@@ -20,7 +21,6 @@
     "seeAdmins": "Pogledajte administratore",
     "rights": {
       "admin": "Administrator",
-      "manager": "Upravljanje timom",
       "owner": "Vlasnik",
       "task_create": "Izrada zadataka",
       "task_editAny": "Uređivanje svih zadataka",
@@ -62,7 +62,9 @@
     "noOneToAdd": "Svi su članovi već u ovom timu: nema više nikoga za dodavanje.",
     "noProjectTeam": "Ovaj projekt ne pripada nijednom timu: cijela ga tvrtka već vidi.",
     "noTeamProject": "Ovaj tim još nema projekt: zasad nema opterećenja za raspodjelu.",
-    "startPrereq": "Pokažite mi kako"
+    "startPrereq": "Pokažite mi kako",
+    "noDecision": "Trenutačno ništa ne čeka vašu odluku.",
+    "noOkrHealth": "Najprije vam treba OKR."
   },
   "actions": {
     "project": {
@@ -70,8 +72,7 @@
         "label": "Izradite projekt",
         "synonyms": "novi projekt, radni tok, mapa, inicijativa",
         "b1": "Naziv projekta, vidljiv cijeloj publici koju odaberete.",
-        "b2": "Tim vlasnik određuje tko vodi projekt i upravlja njime.",
-        "b3": "Rok se prikazuje na vremenskoj crti i pokreće upozorenja o kašnjenju."
+        "b3": "Rok smješta projekt u vremenski plan i pokreće upozorenja o kašnjenju."
       },
       "fromTemplate": {
         "label": "Izradite projekt iz predloška",
@@ -84,6 +85,23 @@
         "synonyms": "vidljivost, publika, povjerljivo, pristup, privatno",
         "b1": "Osobe dodane u projekt mogu ga vidjeti, uz svoju ulogu: voditelj, član ili promatrač.",
         "b2": "Dodajte osobu ili tim; otvaranje projekta timu traži potvrdu."
+      },
+      "views": {
+        "label": "Promijeni prikaz projekata",
+        "synonyms": "portfelj, popis, vremenski plan, kalendar, gantt, prikaz",
+        "b1": "Portfelj uspoređuje projekte, popis prikazuje zadatke, vremenski plan ih smješta u vrijeme."
+      },
+      "checkin": {
+        "label": "Ažuriraj stanje projekta",
+        "synonyms": "zdravlje, stanje, rizik, poteškoće, poveznice, dokumenti",
+        "b1": "Zdravlje pokazuje stanje projekta; odgovorna osoba ga ažurira uz bilješku.",
+        "b2": "Poveznice drže dokumente projekta pri ruci."
+      },
+      "discuss": {
+        "label": "Raspravljaj o projektu i prati ga",
+        "synonyms": "razgovor, poruka, rasprava, praćenje, obavijesti",
+        "b1": "Kartica razgovora okuplja poruke projekta; broj pokazuje nepročitane.",
+        "b2": "Praćenje vas obavještava o važnim promjenama projekta."
       }
     },
     "task": {
@@ -105,6 +123,27 @@
         "synonyms": "podzadatak, ovisnost, blokada, korak, raščlaniti",
         "b1": "Dodajte podzadatak kako biste posao podijelili na kratke korake.",
         "b2": "Blokirajući zadatak mora biti završen prije nego što ovaj može napredovati."
+      },
+      "comment": {
+        "label": "Komentiraj i spomeni nekoga",
+        "synonyms": "komentar, spominjanje, odgovor, rasprava",
+        "b1": "Napišite komentar; „@” predlaže članove, a spomenuta osoba dobiva obavijest."
+      },
+      "decide": {
+        "label": "Odobri ili odbij rad",
+        "synonyms": "odobri, odbij, potvrdi, odluka, pregled",
+        "b1": "Ovdje je sve što čeka vašu odluku: odobrenje dovršava zadatak, odbijanje ga vraća u tijek."
+      },
+      "filter": {
+        "label": "Filtriraj zadatke i promijeni prikaz",
+        "synonyms": "filtar, sortiranje, ploča, kanban, popis, osoba, stupci",
+        "b1": "Odaberite jednu ili više osoba; tim i prečaci kombiniraju se ispod.",
+        "b2": "Popis ili Ploča: Ploča slaže zadatke u stupce, po statusu ili po osobi."
+      },
+      "bulk": {
+        "label": "Uredi više zadataka odjednom",
+        "synonyms": "odabir, skupne radnje, odgoda, više zadataka",
+        "b1": "Prijeđite mišem i označite zadatke (na telefonu: Filtri, zatim „Odaberi”): traka omogućuje odgodu, dodjelu, dovršetak ili brisanje."
       }
     },
     "list": {
@@ -172,6 +211,16 @@
         "synonyms": "dopuštenja, nadjačavanje, pojedinačna prava, iznimka, član",
         "b1": "Nadjačavanje zamjenjuje zadano pravo samo za ovog člana.",
         "b2": "„Vrati sve na zadano“ vraća ovom članu prava njegove uloge."
+      },
+      "agenda": {
+        "label": "Pogledaj kalendar člana",
+        "synonyms": "kalendar, raspored, planiranje, dostupnost, član",
+        "b1": "Kalendar prikazuje timske događaje osobe; povucite zadatak na njega da ga zakažete."
+      },
+      "access": {
+        "label": "Obustavi ili ograniči pristup",
+        "synonyms": "obustava, blokiranje, pristup, datum završetka, vanjski suradnik, pripravnik",
+        "b1": "Obustava prekida pristup bez uklanjanja osobe; datum završetka to čini automatski."
       }
     },
     "role": {
@@ -186,19 +235,24 @@
         "label": "Uredite ulogu",
         "synonyms": "urediti ulogu, promijeniti prava, prilagoditi, ažurirati, dopuštenja",
         "b1": "Označena prava vrijede za svakog člana koji ima ovu ulogu.",
-        "b2": "Aktivna uloga ima prednost pred pojedinačnim postavkama, a više uloga se zbraja."
+        "b2": "Sve što uloga ne dopušta odbijeno je, čak i pravo koje je član imao prema zadanim postavkama."
       },
       "assign": {
         "label": "Dodijelite ulogu",
         "synonyms": "dodijeliti, dati ulogu, odobriti, prava, raspodijeliti",
         "b1": "Odaberite ulogu koju želite dati ovom članu.",
-        "b2": "Već aktivne uloge ostaju: više uloga se zbraja."
+        "b2": "Svaka osoba ima samo jednu ulogu: ova zamjenjuje prethodnu."
       },
       "assignTimed": {
         "label": "Dajte ulogu na ograničeno vrijeme",
         "synonyms": "ograničeno vrijeme, privremeno, istek, rok, zamjena",
         "b1": "Datum završetka kaže do kada uloga ostaje aktivna.",
         "b2": "Sažetak kaže do kada uloga vrijedi; tog se datuma automatski uklanja."
+      },
+      "default": {
+        "label": "Odaberi ulogu novih članova",
+        "synonyms": "zadana uloga, novi članovi, dolazak, zadana prava",
+        "b1": "Tu ulogu dobiva svatko tko se pridruži tvrtki; postojeći članovi se ne mijenjaju."
       }
     },
     "me": {
@@ -207,6 +261,16 @@
         "synonyms": "moja prava, moja dopuštenja, što mogu, pristup, uloga",
         "b1": "Aktivna prava navode što možete raditi unutar tvrtke.",
         "b2": "Svako pravo pokazuje odakle dolazi: status administratora, zadana postavka vaše uloge ili postavka za vas."
+      },
+      "absence": {
+        "label": "Prijavi odsutnost",
+        "synonyms": "odsutnost, godišnji odmor, praznici, nedostupnost, zamjena",
+        "b1": "Unesite samo datume: razlog se nikad ne traži. Kolege će pri dodjeli vidjeti da ste odsutni."
+      },
+      "notifications": {
+        "label": "Odaberi moje obavijesti",
+        "synonyms": "obavijesti, upozorenja, e-pošta, zvono, dnevni sažetak",
+        "b1": "Otvorite ove postavke i po vrsti odaberite što primate u aplikaciji ili e-poštom."
       }
     },
     "org": {
@@ -218,10 +282,36 @@
       },
       "profile": {
         "label": "Uredite profil tvrtke",
-        "synonyms": "profil, tvrtka, naziv, logotip, vremenska zona",
+        "synonyms": "profil, tvrtka, naziv, logotip, slika, opis, djelatnost",
         "b1": "Naziv tvrtke prikazuje se svakom članu.",
         "b2": "Logotip se prikazuje uz naziv tvrtke.",
         "b3": "Opis sažima čime se tvrtka bavi i prikazuje se na njezinu profilu."
+      },
+      "settings": {
+        "label": "Postavi tvrtku",
+        "synonyms": "postavke, jezik, vremenska zona, radni dani, tjedan, zadano",
+        "b1": "Jezik i vremenska zona e-pošte, radni tjedan i zadane vrijednosti."
+      },
+      "security": {
+        "label": "Osiguraj pozivnice",
+        "synonyms": "sigurnost, domena, pozivnice, potvrđeno, e-pošta",
+        "b1": "Prijavite svoje domene, zatim ograničite pozivnice na njihove adrese."
+      },
+      "audit": {
+        "label": "Pregledaj zapisnik revizije",
+        "synonyms": "zapisnik, revizija, povijest, sljedivost, tko je što učinio",
+        "b1": "Upravljačke radnje, čuvane godinu dana; filtrirajte po radnji ili osobi, zatim izvezite."
+      },
+      "billing": {
+        "label": "Pogledaj paket i račune",
+        "synonyms": "paket, račun, pretplata, plaćanje, mjesta, cijena",
+        "b1": "Vaš se paket otvara odavde: zauzeta mjesta, razine i računi."
+      },
+      "switch": {
+        "label": "Promijeni organizaciju ili joj se pridruži",
+        "synonyms": "promjena, organizacija, pridruživanje, nova tvrtka, više",
+        "b1": "Ovdje su vaše organizacije; jednim klikom prelazite s jedne na drugu.",
+        "b2": "Ova poveznica stvara novu ili vas pridružuje postojećoj."
       }
     },
     "okr": {
@@ -231,13 +321,18 @@
         "b1": "Cilj u jednoj rečenici kaže kamo tvrtka želi ići.",
         "b2": "Ključni rezultati konkretno mjere je li cilj postignut.",
         "b3": "Publika određuje tko vidi ovaj cilj i može doprinijeti."
+      },
+      "health": {
+        "label": "Prijavi zdravlje OKR-a",
+        "synonyms": "zdravlje, rizik, poteškoće, prema planu, stanje",
+        "b1": "Navedite je li cilj prema planu, u riziku ili u poteškoćama: pregled prikazuje isto stanje."
       }
     },
     "kr": {
       "update": {
         "label": "Ažurirajte ključni rezultat",
         "synonyms": "ažurirati, napredak, provjera, KR, unijeti vrijednost",
-        "b1": "Nova vrijednost zamjenjuje staru i pomiče napredak.",
+        "b1": "Promijenite vrijednost na kraju retka; na telefonu dodirnite redak da otvorite cilj. Napredak se ažurira.",
         "b2": "Brojač i traka pokazuju gdje je ključni rezultat u odnosu na cilj."
       }
     },
@@ -254,6 +349,28 @@
         "label": "Izvezite zadatke",
         "synonyms": "izvoz, CSV, preuzimanje, izdvojiti, proračunska tablica",
         "b1": "Izvoz skuplja sve zadatke tvrtke u CSV datoteku koju možete otvoriti u proračunskoj tablici."
+      }
+    },
+    "event": {
+      "create": {
+        "label": "Stvori timski događaj",
+        "synonyms": "događaj, sastanak, kalendar, termin, pozivnica",
+        "b1": "Označite osobe koje pozivate.",
+        "b2": "Zatim odaberite termin koji svima odgovara i u detaljima dodajte naslov."
+      }
+    },
+    "overview": {
+      "widgets": {
+        "label": "Prilagodi pregled",
+        "synonyms": "widgeti, prilagodba, nadzorna ploča, početna, premještanje, veličina",
+        "b1": "Ovdje dodajte blok; svaki se blok može premjestiti, promijeniti veličinu ili ukloniti."
+      }
+    },
+    "category": {
+      "manage": {
+        "label": "Upravljaj kategorijama",
+        "synonyms": "kategorija, boja, razvrstavanje, oznaka, stablo",
+        "b1": "Kategorije razvrstavaju projekte, zadatke i ciljeve; mogu se ugnijezditi."
       }
     }
   }

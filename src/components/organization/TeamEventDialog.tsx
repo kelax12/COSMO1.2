@@ -183,7 +183,7 @@ const TeamEventDialog = ({
       <DialogContent className="sm:max-w-[39rem] max-h-[90vh] sm:max-h-[83vh] sm:[zoom:1.08] overflow-y-auto" aria-describedby={undefined}>
         <DialogTitle>{t('ui.event.title')}</DialogTitle>
 
-        <ol className="flex items-center gap-2" aria-label={t('ui.event.stepOf', { step: step + 1, total: steps.length })}>
+        <ol data-guide-id="event-steps" className="flex items-center gap-2" aria-label={t('ui.event.stepOf', { step: step + 1, total: steps.length })}>
           {steps.map((s, i) => {
             const done = i < step;
             const current = i === step;
@@ -211,7 +211,7 @@ const TeamEventDialog = ({
 
         <form onSubmit={submit} className="space-y-4" noValidate>
           {step === 0 && (
-            <fieldset className="min-w-0">
+            <fieldset data-guide-id="event-people" className="min-w-0">
               <legend className={labelClass}>{tp('ui.event.participants', selectedCount)}</legend>
               <div className="relative mb-2">
                 <Search size={14} aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-[rgb(var(--color-text-muted))]" />

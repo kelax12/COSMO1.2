@@ -364,7 +364,7 @@ function ProjectsFilterArea({ ctx, filters, setFilters, toolbar, onCreateTeam, c
       ) : undefined}
       trailing={(
         <>
-          {isMobile && <MobileFiltersButton activeCount={0} onOpenChange={setFiltersOpen} />}
+          {isMobile && <MobileFiltersButton guideId="projects-filters" activeCount={0} onOpenChange={setFiltersOpen} />}
           {/* Corbeille (M4) : ne s'affiche que s'il y a quelque chose à restaurer. */}
           <TeamTrashDialog orgId={ctx.orgId} projects={ctx.allProjects} members={ctx.members} />
           <NewProjectButton

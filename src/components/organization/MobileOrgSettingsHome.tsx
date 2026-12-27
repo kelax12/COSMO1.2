@@ -22,6 +22,7 @@ function MobileOrgSettingsHome<Id extends string>({ groups, danger, onOpen }: Pr
       <button
         type="button"
         onClick={() => onOpen(item.id)}
+        data-guide-id={`settings-panel-${item.id}`}
         className={`w-full flex items-center gap-3 min-h-touch py-2 text-left text-body active:bg-[rgb(var(--color-hover))] ${
           isDanger ? 'text-[rgb(var(--color-danger-text))]' : 'text-[rgb(var(--color-text-primary))]'
         }`}

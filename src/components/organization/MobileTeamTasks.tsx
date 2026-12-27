@@ -39,7 +39,7 @@ interface ListProps {
 export const MobileTeamTaskList: React.FC<ListProps> = ({
   lines, groupLabel, onToggleGroup, projectById, onToggleComplete, onOpen, selectMode, selectedIds, onToggleSelect, priorityInWords,
 }) => (
-  <div>
+  <div data-guide-id="tasks-list">
     {lines.map((line) => {
       if (line.kind === 'group') {
         const { label, sub, current, dot } = groupLabel(line.key);
@@ -104,12 +104,13 @@ interface FiltersProps {
  * (« En retar », « Sélection »). La recherche reste ; tout le reste vit dans
  * cette feuille, derrière un bouton « Filtres ».
  */
-export const MobileFiltersButton: React.FC<Omit<FiltersProps, 'children' | 'open'>> = ({ activeCount, onOpenChange }) => {
+export const MobileFiltersButton: React.FC<Omit<FiltersProps, 'children' | 'open'> & { guideId?: string }> = ({ activeCount, onOpenChange, guideId }) => {
   const { t } = useT('portfolio');
   return (
     <button
       type="button"
       onClick={() => onOpenChange(true)}
+      data-guide-id={guideId}
       aria-haspopup="dialog"
       aria-label={t('filters.mobileButton')}
       // C-57 : mesuré 42 x 40 px. `min-w-11` porte la largeur

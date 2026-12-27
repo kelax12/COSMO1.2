@@ -120,7 +120,7 @@ const ActivitySmall = ({ items, myTaskIds, me, nameOf, avatarOf, describe, open,
 /* ─────────────────────────── Moyen ─────────────────────────────────── */
 
 const ActivityMedium = ({ items, myTaskIds, me }: Shared) => {
-  const { t } = useT('orgAdmin');
+  const { t, tp } = useT('orgAdmin');
   const counts = kindCounts(items);
   const max = Math.max(1, ...COUNTED_KINDS.map((k) => counts[k]));
   const aboutMe = items.filter((i) => isAboutMe(i, myTaskIds, me)).length;
@@ -141,7 +141,7 @@ const ActivityMedium = ({ items, myTaskIds, me }: Shared) => {
           </ul>
           <div className="mt-3 pt-3 border-t border-[rgb(var(--color-border))] flex items-center gap-2 text-sm">
             <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${TONE_BADGE[aboutMe > 0 ? 'warning' : 'neutral']}`}>{t('apercu.widgets.act.onMyTasks')}</span>
-            <span className="text-[rgb(var(--color-text-primary))]">{t('apercu.widgets.act.actionsCount', { count: aboutMe })}</span>
+            <span className="text-[rgb(var(--color-text-primary))]">{tp('apercu.widgets.act.actionsCount', aboutMe)}</span>
           </div>
         </>
       )}
@@ -154,7 +154,7 @@ const ActivityMedium = ({ items, myTaskIds, me }: Shared) => {
 const FILTERS: readonly ActivityFilter[] = ['all', 'mine', 'completed'];
 
 const ActivityLarge = ({ items, myTaskIds, me, nameOf, avatarOf, describe, open, ago }: WithText) => {
-  const { t } = useT('orgAdmin');
+  const { t, tp } = useT('orgAdmin');
   const [filter, setFilter] = useState<ActivityFilter>('all');
   const groups = useMemo(() => groupByActor(items, myTaskIds, me, filter), [items, myTaskIds, me, filter]);
   const pager = usePager(groups, 4);
@@ -190,7 +190,7 @@ const ActivityLarge = ({ items, myTaskIds, me, nameOf, avatarOf, describe, open,
               <div className="flex-1 min-w-0">
                 <p className="text-sm text-[rgb(var(--color-text-primary))]">
                   <span className="font-semibold">{nameOf(g.actorId)}</span>
-                  {g.items.length > 1 && <span className="text-[rgb(var(--color-text-muted))]"> · {t('apercu.widgets.act.actionsCount', { count: g.items.length })}</span>}
+                  {g.items.length > 1 && <span className="text-[rgb(var(--color-text-muted))]"> · {tp('apercu.widgets.act.actionsCount', g.items.length)}</span>}
                   {g.onMine && <span className={`ml-2 px-2 py-0.5 rounded-full text-xs font-semibold ${TONE_BADGE.warning}`}>{t('apercu.widgets.act.onYourTask')}</span>}
                 </p>
                 <ul className="mt-0.5 space-y-0.5">

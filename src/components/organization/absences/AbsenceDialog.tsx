@@ -29,7 +29,7 @@ const DateFields = ({ startDay, endDay, minStart, onStart, onEnd }: Period & {
 }) => {
   const { t: ta } = useT('orgAdmin');
   return (
-    <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
+    <div data-guide-id="absence-dates" className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
       <div>
         <label htmlFor="absence-start" className="block text-xs font-semibold text-[rgb(var(--color-text-secondary))] mb-1">{ta('lot9Absences.from')}</label>
         <DatePicker id="absence-start" value={startDay} onChange={onStart} minDate={minStart} allowClear={false} className="min-h-11" />

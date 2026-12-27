@@ -465,7 +465,7 @@ const TeamTasksTab = ({ orgId, members, currentUserId, canEditDependencies, isAd
       )}
 
       {isMobile && projects.length > 0 && can['task.create'] && !bulk.selectMode && bulk.selectedTasks.length === 0 && (
-        <OrgHeaderAction label={t('projects.tasksTabNewTask')} onClick={() => setTaskModal({ mode: 'create' })} />
+        <OrgHeaderAction label={t('projects.tasksTabNewTask')} onClick={() => setTaskModal({ mode: 'create' })} guideId="tasks-new" />
       )}
 
       {taskModal && (

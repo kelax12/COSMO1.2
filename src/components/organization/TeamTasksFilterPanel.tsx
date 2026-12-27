@@ -12,8 +12,8 @@ import type { OrgTaskFilters } from './task-filters';
 
 const chip = 'inline-flex items-center gap-1.5 min-h-11 md:min-h-7 px-3 md:px-2.5 rounded-full text-sm font-medium bg-[rgb(var(--color-chip-bg))] text-[rgb(var(--color-text-secondary))] hover:bg-[rgb(var(--color-hover))] aria-pressed:bg-[rgb(var(--color-accent-solid))] aria-pressed:text-[rgb(var(--color-accent-solid-foreground))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]';
 
-export const PanelSection = ({ label, children }: { label: string; children: ReactNode }) => (
-  <div role="group" aria-label={label} className="space-y-1">
+export const PanelSection = ({ label, children, guideId }: { label: string; children: ReactNode; guideId?: string }) => (
+  <div data-guide-id={guideId} role="group" aria-label={label} className="space-y-1">
     <p className="text-xs font-semibold text-[rgb(var(--color-text-muted))]">{label}</p>
     {children}
   </div>
@@ -36,7 +36,7 @@ const TeamTasksFilterPanel = ({ filters, setFilters, members, teams, currentUser
   return (
     <div className="flex flex-col gap-2.5">
       {lists}
-      <PanelSection label={t('lot7Tasks.person')}>
+      <PanelSection label={t('lot7Tasks.person')} guideId="tasks-filter-person">
         <PeopleFilterField
           members={members}
           value={filters.assignees}

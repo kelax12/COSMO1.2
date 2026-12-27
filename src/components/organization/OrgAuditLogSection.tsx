@@ -81,7 +81,7 @@ const OrgAuditLogSection = ({ orgId, members }: OrgAuditLogSectionProps) => {
   };
 
   return (
-    <section aria-labelledby="org-audit-title" className="rounded-2xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] p-4 space-y-3">
+    <section data-guide-id="settings-audit" aria-labelledby="org-audit-title" className="rounded-2xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] p-4 space-y-3">
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
           <h2 id="org-audit-title" className="flex items-center gap-1.5 text-sm font-bold text-[rgb(var(--color-text-primary))]">
