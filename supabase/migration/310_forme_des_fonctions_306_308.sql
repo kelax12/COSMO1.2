@@ -2,6 +2,7 @@
 -- 310 · Fonctions des 306 à 308 : forme attendue par la checklist des migrations
 -- ═══════════════════════════════════════════════════════════════════
 --
+-- Appliquée en production, relue au catalogue (ledger `20261227230533`).
 -- Preuve : `supabase/proofs/310.proof.sql`.
 --
 -- Aucun changement de comportement : mêmes avis, mêmes destinataires, même photo.
