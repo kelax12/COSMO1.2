@@ -143,6 +143,7 @@ const TaskModalMobileBody: React.FC<MobileBodyProps> = ({
   const { register, trigger, clear, isInvalid } = useInvalidShake();
 
   const isValid = isFormValid();
+  const deadlineDate = formData.deadline ? new Date(formData.deadline + 'T12:00:00') : undefined;
 
   const handleCreateOrSave = () => {
     const nameOk = formData.name.trim().length >= 1;
@@ -279,8 +280,7 @@ const TaskModalMobileBody: React.FC<MobileBodyProps> = ({
                     <div className="overflow-hidden">
                       <Calendar
                         mode="single"
-                        selected={formData.deadline ? new Date(formData.deadline + 'T12:00:00') : undefined}
-                        defaultMonth={formData.deadline ? new Date(formData.deadline + 'T12:00:00') : undefined}
+                        selected={deadlineDate} defaultMonth={deadlineDate}
                         onSelect={(date) => {
                           if (!date) return;
                           handleInputChange('deadline', format(date, 'yyyy-MM-dd'));

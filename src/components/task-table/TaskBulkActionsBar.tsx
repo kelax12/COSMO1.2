@@ -51,8 +51,7 @@ interface Props {
  */
 const TaskBulkActionsBar: React.FC<Props> = ({
   open,
-  count,
-  deadline,
+  count, deadline,
   categories,
   onComplete,
   onAddToList,
