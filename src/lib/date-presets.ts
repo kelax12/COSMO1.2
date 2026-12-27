@@ -43,3 +43,9 @@ export const buildDatePresets = (now: Date = new Date()): DatePreset[] => [
   { labelKey: 'datePicker.tomorrow', value: tomorrowStr(now) },
   { labelKey: 'datePicker.nextMonday', value: nextWeekStr(now) },
 ];
+
+/** L'échéance commune à une sélection de tâches ; rien si les dates diffèrent. */
+export function sharedDeadline(tasks: readonly { deadline?: string }[]): string | undefined {
+  const first = tasks[0]?.deadline;
+  return first && tasks.every((task) => task.deadline === first) ? first.slice(0, 10) : undefined;
+}

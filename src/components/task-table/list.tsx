@@ -518,6 +518,7 @@ export const TaskRow = React.memo(({
         {snoozeCalendar && (
           <DatePopup
             title={task.name}
+            value={task.deadline}
             // Jamais vers hier : borne au jour du fuseau CHOISI.
             minDate={todayKeyInTz(getTimezonePref())}
             allowClear={false}

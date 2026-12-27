@@ -16,6 +16,7 @@ import { useTaskDeletion } from './task-table/useTaskDeletion';
 import TaskQuickFilters from './task-table/TaskQuickFilters';
 import { useQuickFilter } from './task-table/quick-filter.store';
 import OverdueBanner from './task-table/OverdueBanner';
+import { sharedDeadline } from '@/lib/date-presets';
 import TaskBulkActionsBar from './task-table/TaskBulkActionsBar';
 import { ArchiveFeedMore, ArchiveCaption } from './task-table/ArchiveLoadMore';
 import { useArchiveView, type ArchiveFeed } from './task-table/useArchiveView';
@@ -588,6 +589,7 @@ const TaskTable: React.FC<TaskTableProps> = ({
       <TaskBulkActionsBar
         open={selectMode}
         count={selectedIds.length}
+        deadline={sharedDeadline(tasks.filter((task) => selectedIds.includes(task.id)))}
         categories={categories}
         onComplete={bulkComplete}
         onAddToList={openBulkListModal}
