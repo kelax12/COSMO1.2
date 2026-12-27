@@ -255,8 +255,8 @@
     "empty": "No tasks to import in these files."
   },
   "lot10Links": {
-    "label": "Links added in organizations",
-    "exported": "Links exported: {{count}}"
+    "label": "Files added in organizations",
+    "exported": "Files exported: {{count}}"
   },
   "lot9Absences": {
     "label": "Organization absences",

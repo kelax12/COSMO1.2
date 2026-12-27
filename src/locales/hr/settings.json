@@ -260,8 +260,8 @@
     "empty": "U ovim datotekama nema zadataka za uvoz."
   },
   "lot10Links": {
-    "label": "Poveznice dodane u organizaciji",
-    "exported": "Izvezeno poveznica: {{count}}"
+    "label": "Datoteke dodane u organizaciji",
+    "exported": "Izvezeno datoteka: {{count}}"
   },
   "lot9Absences": {
     "label": "Odsutnosti u organizaciji",

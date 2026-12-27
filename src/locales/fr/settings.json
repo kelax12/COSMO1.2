@@ -260,8 +260,8 @@
     "empty": "Aucune tâche à importer dans ces fichiers."
   },
   "lot10Links": {
-    "label": "Liens ajoutés en entreprise",
-    "exported": "Liens exportés : {{count}}"
+    "label": "Fichiers ajoutés en entreprise",
+    "exported": "Fichiers exportés : {{count}}"
   },
   "lot9Absences": {
     "label": "Absences en entreprise",
