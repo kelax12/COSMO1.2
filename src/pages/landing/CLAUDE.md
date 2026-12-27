@@ -24,6 +24,8 @@ Après le header, `landing/LandingGateway` aiguille vers l'un des deux :
 - ❌ Un `top-[…]` en dur sous le header. ❌ Une hauteur variable sur le header collant (il est dans le flux : la page saute au scroll). La rangée mobile du sélecteur est hors du header pour cela.
 - ⚠️ Pastille active du sommaire : `left`/`width` mesurés par `offsetLeft` depuis le `<ul>` ; un `<li>` en `relative` ramène `offsetLeft` à 0.
 - ⚠️ `use-active-anchor.ts` tourne sur `requestAnimationFrame`, absent d'un panneau de navigateur masqué : mesurer en Playwright headless.
+- ✅ « Fonctionnalités » perso = `ModulesMenu` (cinq modules, tuiles de `hero-tuiles.ts`) ; `ModulesGrid` dans le burger. Un lien `#module-<id>` vise un panneau du deck épinglé : position calculée par `deckProgress` (`module-anchor.ts`), à revoir avec la timeline de `FeaturesSection`.
+- ⚠️ Le burger est dans le flux : son repli déplace la cible d'une ancre. Tout lien d'ancre y passe par `useMenuAnchor`.
 
 ## DA perso : blanc, mouvement par le trait
 

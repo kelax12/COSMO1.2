@@ -8,6 +8,8 @@ import { useFaqSchema } from './landing/faq-schema';
 import LandingFooter from './landing/LandingFooter';
 import TrackSwitcher from './landing/TrackSwitcher';
 import TrackAnchors from './landing/TrackAnchors';
+import MobileAnchors from './landing/MobileAnchors';
+import { useMenuAnchor } from './landing/use-menu-anchor';
 import PersoTrack from './landing/PersoTrack';
 import { useActiveAnchor } from './landing/use-active-anchor';
 import { useLandingTrack, type LandingTrack } from './landing/use-landing-track';
@@ -102,6 +104,7 @@ const LandingPage: React.FC = () => {
   // focus y entre à l'ouverture et revient au bouton à la fermeture clavier.
   const burgerRef = useRef<HTMLButtonElement>(null);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
+  const { followAnchor, onMenuClosed } = useMenuAnchor(() => setShowMobileMenu(false), !!reduceMotion);
   useEffect(() => {
     if (!showMobileMenu) return;
     const frame = requestAnimationFrame(() => {
@@ -322,6 +325,7 @@ const LandingPage: React.FC = () => {
               label={t(isEnterprise ? 'enterprise.gateway.entreprise.title' : 'enterprise.gateway.perso.title')}
               active={activeAnchor}
               variant="inline"
+              onDemo={handleDemo}
               className="hidden min-w-0 flex-1 justify-center lg:flex"
             />
 
@@ -397,7 +401,7 @@ const LandingPage: React.FC = () => {
             </div>
           </div>
 
-          <AnimatePresence>
+          <AnimatePresence onExitComplete={onMenuClosed}>
             {showMobileMenu && (
               <motion.div
                 id="landing-mobile-menu"
@@ -423,21 +427,7 @@ const LandingPage: React.FC = () => {
                   />
                   {/* Le sommaire du parcours affiché — sous `lg` il n'est pas
                       dans la rangée du header, ce menu le remplace. */}
-                  {flatAnchors(track).map(({ href, labelKey }) => (
-                    <a
-                      key={href}
-                      href={href}
-                      onClick={() => setShowMobileMenu(false)}
-                      aria-current={href === `#${activeAnchor}` ? 'location' : undefined}
-                      className={`font-medium transition-colors px-3 py-2.5 rounded-lg ${
-                        isEnterprise
-                          ? 'text-slate-300 hover:text-white hover:bg-white/[0.06] aria-[current=location]:text-white aria-[current=location]:bg-white/[0.06]'
-                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-900/[0.04] aria-[current=location]:text-slate-900 aria-[current=location]:bg-slate-900/[0.04]'
-                      }`}
-                    >
-                      {t(labelKey)}
-                    </a>
-                  ))}
+                  <MobileAnchors track={track} active={activeAnchor} onNavigate={followAnchor} />
                   <a
                     href="/login"
                     onClick={(e) => { e.preventDefault(); handleLoginClick(); setShowMobileMenu(false); }}

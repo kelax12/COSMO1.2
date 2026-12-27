@@ -2,6 +2,7 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { useT } from '@/i18n/useT';
 import { TRACK_ANCHORS } from './anchors';
+import { ModulesMenu } from './ModulesMenu';
 import type { LandingTrack } from './use-landing-track';
 
 interface TrackAnchorsProps {
@@ -16,6 +17,7 @@ interface TrackAnchorsProps {
    * l'îlot (`max-w-6xl`) à côté du sélecteur et des actions.
    */
   variant: 'inline' | 'bar';
+  onDemo: () => void;
   className?: string;
 }
 
@@ -35,7 +37,7 @@ interface TrackAnchorsProps {
  *
  * Masqué sous `lg` : sur mobile, les mêmes liens sont dans le menu burger.
  */
-const TrackAnchors: React.FC<TrackAnchorsProps> = ({ track, label, active, variant, className = '' }) => {
+const TrackAnchors: React.FC<TrackAnchorsProps> = ({ track, label, active, variant, onDemo, className = '' }) => {
   const { t } = useT('landing');
   const isEnterprise = track === 'entreprise';
   const listRef = useRef<HTMLUListElement>(null);
@@ -94,7 +96,7 @@ const TrackAnchors: React.FC<TrackAnchorsProps> = ({ track, label, active, varia
           } ${bar ? 'inset-y-1.5' : 'inset-y-0'}`}
           style={{ left: pill?.left ?? 0, width: pill?.width ?? 0, opacity: pill ? 1 : 0 }}
         />
-        {TRACK_ANCHORS[track].map(({ href, labelKey, children }) => {
+        {TRACK_ANCHORS[track].map(({ href, labelKey, children, modules }) => {
           const ids = children?.map((c) => c.href.slice(1)) ?? [];
           const current = href === `#${active}` || (active !== null && ids.includes(active));
           const linkCls = `flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 ${
@@ -102,6 +104,18 @@ const TrackAnchors: React.FC<TrackAnchorsProps> = ({ track, label, active, varia
               ? `focus-visible:ring-[#58A6FF] ${current ? 'text-white' : 'text-slate-400 hover:text-white'}`
               : `focus-visible:ring-blue-500 ${current ? 'text-slate-900' : 'text-slate-600 hover:text-slate-900'}`
           }`;
+          if (modules) {
+            return (
+              <ModulesMenu
+                key={href}
+                href={href}
+                label={t(labelKey)}
+                current={current}
+                linkClassName={linkCls}
+                onDemo={onDemo}
+              />
+            );
+          }
           if (!children) {
             return (
               <li key={href}>

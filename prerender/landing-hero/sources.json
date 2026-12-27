@@ -1,8 +1,9 @@
 {
-  "src/pages/LandingPage.tsx": "d8d8a4eeb49704c5",
+  "src/pages/LandingPage.tsx": "37a696a83235073f",
   "src/pages/landing/TrackSwitcher.tsx": "0e67aad036fdcc9f",
-  "src/pages/landing/TrackAnchors.tsx": "c59957dc289b7508",
-  "src/pages/landing/anchors.ts": "8155900b8a027902",
+  "src/pages/landing/TrackAnchors.tsx": "464d6267014b4a47",
+  "src/pages/landing/ModulesMenu.tsx": "59f4e8ecb1ee3a45",
+  "src/pages/landing/anchors.ts": "49929731b72326c2",
   "src/pages/landing/PersoTrack.tsx": "fe510782d1cb20a2",
   "src/pages/landing/HeroAppIcon.tsx": "833f42eacdf27da3",
   "src/pages/landing/HeroModuleDock.tsx": "d99e3ad0b2d8e75e",
@@ -16,8 +17,8 @@
   "src/pages/landing/entreprise/EnterpriseHero.tsx": "2b8d8ff69fb1a72f",
   "src/pages/landing/entreprise/HeroStack.tsx": "a43fed39f94f639c",
   "src/pages/landing/entreprise/free-offer.ts": "a2c663f26b9b51df",
-  "src/locales/fr/landing.json": "a62ad43e19d14231",
-  "src/locales/en/landing.json": "37e41a6bec238ac7",
+  "src/locales/fr/landing.json": "34e086cc5cfe420e",
+  "src/locales/en/landing.json": "48a464cd8868e35e",
   "src/locales/fr/landingEnterprise.json": "ebefa054de2d8015",
   "src/locales/en/landingEnterprise.json": "7c53767bb701f650"
 }

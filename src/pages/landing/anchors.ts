@@ -8,6 +8,8 @@ export interface TrackAnchor {
   labelKey: KeyOf<'landing'>;
   /** Sous-menu ouvert au survol (ex. « Fonctionnalités » en entreprise). */
   children?: TrackAnchor[];
+  /** Menu illustré des cinq modules (`ModulesMenu`), parcours perso. */
+  modules?: boolean;
 }
 
 /**
@@ -21,7 +23,7 @@ export interface TrackAnchor {
  */
 export const TRACK_ANCHORS: Record<LandingTrack, TrackAnchor[]> = {
   perso: [
-    { href: '#features', labelKey: 'nav.features' },
+    { href: '#features', labelKey: 'nav.features', modules: true },
     { href: '#solutions', labelKey: 'nav.solutions' },
     { href: '#faq', labelKey: 'nav.faq' },
     { href: '/guide', labelKey: 'nav.guide' },

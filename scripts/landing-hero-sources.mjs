@@ -28,6 +28,7 @@ export const HERO_SOURCES = [
   'src/pages/LandingPage.tsx',
   'src/pages/landing/TrackSwitcher.tsx',
   'src/pages/landing/TrackAnchors.tsx',
+  'src/pages/landing/ModulesMenu.tsx',
   'src/pages/landing/anchors.ts',
   'src/pages/landing/PersoTrack.tsx',
   'src/pages/landing/HeroAppIcon.tsx',

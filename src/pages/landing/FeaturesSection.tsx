@@ -24,6 +24,7 @@ const HabitMobileShowcase = vitrineMobile('HabitMobileShowcase');
 const OKRMobileShowcase = vitrineMobile('OKRMobileShowcase');
 const StatsMobileShowcase = vitrineMobile('StatsMobileShowcase');
 import { useT } from '@/i18n/useT';
+import { deckProgress, moduleAnchorId, moduleIndexOf } from './module-anchor';
 import WhenVisible from '@/components/showcase/WhenVisible';
 import ShowcaseTheme from '@/components/showcase/ShowcaseTheme';
 import { basisColonneAgenda } from '@/components/showcase/agenda-geometrie';
@@ -217,6 +218,7 @@ const FeaturesSection: React.FC<FeaturesSectionProps> = ({ isMobile, handleFeatu
 
   const sectionRef = useRef<HTMLElement>(null);
   const deckRef = useRef<HTMLDivElement>(null);
+  const deckTlRef = useRef<gsap.core.Timeline | null>(null);
 
   useGSAP(
     () => {
@@ -254,6 +256,8 @@ const FeaturesSection: React.FC<FeaturesSectionProps> = ({ isMobile, handleFeatu
         },
       });
 
+      deckTlRef.current = tl;
+
       panels.forEach((panel, i) => {
         if (i === 0) return;
         const prev = panels[i - 1];
@@ -276,6 +280,32 @@ const FeaturesSection: React.FC<FeaturesSectionProps> = ({ isMobile, handleFeatu
     },
     { scope: sectionRef, dependencies: [stacked], revertOnUpdate: true },
   );
+
+  // Menu « Fonctionnalités » : `#module-okr` vise un panneau. Empilés, les
+  // panneaux portent cet `id` et le navigateur suffit. Dans le deck épinglé ils
+  // sont superposés : la position se déduit de la timeline.
+  useEffect(() => {
+    if (stacked) return;
+    const aller = (hash: string) => {
+      const index = moduleIndexOf(hash, FEATURES.map((f) => f.id));
+      const st = deckTlRef.current?.scrollTrigger;
+      if (index === null || !st) return;
+      const part = deckProgress(index, deckTlRef.current?.duration() ?? 0);
+      window.scrollTo({ top: st.start + (st.end - st.start) * part, behavior: 'smooth' });
+    };
+    const onClick = (e: MouseEvent) => {
+      const lien = e.target instanceof Element ? e.target.closest('a[href^="#module-"]') : null;
+      if (lien) aller(lien.getAttribute('href') ?? '');
+    };
+    document.addEventListener('click', onClick);
+    // Lien suivi avant l'arrivée de ce chunk : on le rejoint, une fois les
+    // positions recalées (`useSuivreAncre` rafraîchit à 0,15 s).
+    const rattrapage = gsap.delayedCall(0.3, () => aller(window.location.hash));
+    return () => {
+      document.removeEventListener('click', onClick);
+      rattrapage.kill();
+    };
+  }, [stacked]);
 
   return (
     <section ref={sectionRef} id="features" className="py-24 overflow-hidden">
@@ -314,7 +344,8 @@ const FeaturesSection: React.FC<FeaturesSectionProps> = ({ isMobile, handleFeatu
               return (
                 <div
                   key={feature.id}
-                  className={`flex flex-col ${feature.fromRight ? 'lg:flex-row-reverse' : 'lg:flex-row'} items-center gap-10 lg:gap-16`}
+                  id={moduleAnchorId(feature.id)}
+                  className={`scroll-mt-28 flex flex-col ${feature.fromRight ? 'lg:flex-row-reverse' : 'lg:flex-row'} items-center gap-10 lg:gap-16`}
                 >
                   <motion.div
                     className="flex-1 px-4 lg:px-0"
