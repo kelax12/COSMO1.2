@@ -3,7 +3,7 @@
     "seoTitle": "Politika privatnosti – Cosmo App",
     "seoDescription": "Politika privatnosti aplikacije Cosmo: prikupljeni podaci, sigurna pohrana na Supabaseu, Row Level Security, prava prema GDPR-u i kontakt.",
     "title": "Politika privatnosti",
-    "updatedAt": "12. prosinca 2026.",
+    "updatedAt": "27. prosinca 2026.",
     "s1": {
       "title": "1. Voditelj obrade",
       "p1": "Voditelj obrade osobnih podataka prikupljenih putem aplikacije Cosmo je Axel Longatte, samostalni poduzetnik (EI, SIREN 131 769 317), izdavatelj Cosma, 138 avenue Victor Hugo, 75116 Pariz, dostupan na [contact@thecosmo.app](mailto:contact@thecosmo.app)."
@@ -20,13 +20,14 @@
       "p2": "**Interno mjerenje:** unutar aplikacije statistiku korištenja izračunava sam Cosmo iz vlastite baze podataka (gore opisani dani prijave). Nikakvi podaci o korištenju ne prenose se alatu za mjerenje treće strane. Ti se podaci nikad ne povezuju sa sadržajem vaših zadataka, navika ili OKR-ova.",
       "p3": "**Opseg mjerenja:** ako to prihvatite, Vercel Analytics učitava se na cijeloj stranici, uključujući aplikaciju. Broji samo preglede stranica: ne čita sadržaj vaših stranica ni ono što unosite u obrasce.",
       "note": "Ne koristi se nijedan drugi alat za praćenje treće strane (Google Analytics, Mixpanel, Hotjar itd.). Unutar aplikacije o vašem se ponašanju ne prikuplja ništa osim gore opisanih dana prijave.",
-      "li6": "**Podaci prostora za tvrtke:** pripadnost organizaciji, uloga, timski zadaci i projekti, komentari, dodane poveznice, povijest aktivnosti i obavijesti. Za te je podatke organizacija voditelj obrade, a Cosmo djeluje u njezino ime, kako predviđa odjeljak 6. OUK",
+      "li6": "**Podaci prostora za tvrtke:** pripadnost organizaciji, uloga, timski zadaci i projekti, komentari, poruke projekta, provjere napretka ciljeva, dodane poveznice, povijest aktivnosti, izvješća o aktivnosti i obavijesti. Za te je podatke organizacija voditelj obrade, a Cosmo djeluje u njezino ime, kako predviđa odjeljak 6. OUK",
       "li7": "**Prijave grešaka:** poruka i snimke zaslona koje priložite, e-adresa vašeg računa ako ste prijavljeni i tehnički kontekst stranice, poslani timu e-poštom",
-      "li8": "**Pozivnice e-poštom:** kad vas član organizacije pozove, vaša se e-adresa koristi za slanje poveznice za pozivnicu u ime te organizacije. Neprihvaćena poveznica istječe nakon 7 dana i briše se 30 dana kasnije",
+      "li8": "**Pozivnice e-poštom:** kad vas član organizacije pozove, vaša se e-adresa koristi za slanje poveznice za pozivnicu u ime te organizacije. Neprihvaćena poveznica istječe nakon 7 dana i briše se 30 dana kasnije. Adresa prihvaćene pozivnice čuva se dok organizacija postoji, a briše se ako izbrišete svoj račun",
       "p4": "**Podrijetlo vaše registracije:** ako to prihvatite u natpisu, Cosmo 30 dana u lokalnoj pohrani vašeg preglednika pamti kanal koji vas je doveo (parametar „ref“ ili „utm“ poveznice kampanje ili „demo“), a zatim ga bilježi na vaš račun ako ga stvorite. Služi samo da bismo znali koji kanali donose registracije. Bez vaše privole ništa se ne pohranjuje niti bilježi.",
       "p5": "**Isprobavanje dema:** ako to prihvatite, pri pokretanju dema pohranjuje se nasumični identifikator uređaja i posjet se broji. Ako zatim s istog uređaja stvorite račun, posjet se povezuje s vašim računom kako bismo izmjerili koliko isprobavanja završi registracijom. Bez vaše privole demo radi jednako i ništa se ne broji.",
       "li9": "**Društveni profil:** korisničko ime (`@korisnicko_ime`), prekidač „Javni profil” (isključen prema zadanim postavkama) i postavka vidljivosti svake stavke (Privatno, Prijatelji ili Javno, prema zadanim postavkama Privatno). Ako svoj profil učinite javnim, ono što postavite na Javno (navike, ciljevi, zadaci, tjedna statistika, odrađeno vrijeme) može pročitati bilo tko na adresi `thecosmo.app/@korisnicko_ime` i mogu ga indeksirati tražilice; pregled poveznice na vaš profil prikazuje samo vaše ime, avatar i korisničko ime. Ako prijavite profil, čuvamo odabrani razlog, prijavljeni profil i vaš račun",
-      "li10": "**Odsutnosti u organizaciji:** datumi početka i završetka koje unesete vi ili administrator vaše organizacije. Vidljivi su članovima te organizacije. Razlog se nikad ne traži niti pohranjuje"
+      "li10": "**Odsutnosti u organizaciji:** datumi početka i završetka koje unesete vi ili administrator vaše organizacije. Vidljivi su članovima te organizacije. Razlog se nikad ne traži niti pohranjuje",
+      "li11": "**Dijeljenje tjedna:** ako ga uključite, brojke vašeg tjedna, nazivi vaših navika i ciljeva (osim ako ih sakrijete), vaše prikazano ime ako ga unesete i slika čitljivi su svakome tko ima poveznicu. Možete ga povući u bilo kojem trenutku; slika se tada briše"
     },
     "s3": {
       "title": "3. Načini autentifikacije",
@@ -67,7 +68,9 @@
       "li8": "**Prijave grešaka**: primljene e-poruke čuvaju se najviše 12 mjeseci nakon obrade",
       "li9": "**Sigurnosne kopije baze**: šifrirane, čuvaju se 30 dana, a zatim se automatski zamjenjuju",
       "li10": "**Prijave profila**: čuvaju se do obrade, zatim još **1 godinu**, a brišu se zajedno s računom autora ili prijavljenog profila",
-      "li11": "**Odsutnosti u organizaciji**: brišu se 30 dana nakon datuma završetka ili čim napustite organizaciju"
+      "li11": "**Odsutnosti u organizaciji**: brišu se 30 dana nakon datuma završetka ili čim napustite organizaciju",
+      "li12": "**Timski sadržaj** (komentari, poruke, provjere napretka, poveznice): ostaje organizaciji nakon vašeg odlaska, dok se ne izbriše on ili organizacija. Ako izbrišete račun, vaše se ime iz njega uklanja",
+      "li13": "**Administrativni dnevnik organizacije**: 1 godina"
     },
     "s7": {
       "title": "7. Dijeljenje podataka",
@@ -109,7 +112,7 @@
       "li4": "**Pravo na prenosivost**: izvesti svoje podatke u čitljivom formatu",
       "li5": "**Pravo na prigovor**: usprotiviti se određenim obradama",
       "li6": "**Pravo na ograničenje**: ograničiti obradu u određenim slučajevima",
-      "p1": "Prenosivost se ostvaruje izravno u **Postavke, kartica Moji podaci**: izvoz obuhvaća vaše zadatke, navike, događaje, OKR-ove, kategorije, popise i profil, u formatu CSV.",
+      "p1": "Prenosivost se ostvaruje izravno u **Postavke, kartica Moji podaci**: izvoz obuhvaća vaše zadatke, navike, događaje, OKR-ove, kategorije, popise, profil, dnevnik vaših ključnih rezultata te, u organizaciji, vaše uloge, odsutnosti i poveznice koje ste dodali, u formatu CSV.",
       "p2": "Za sva ostala prava: [contact@thecosmo.app](mailto:contact@thecosmo.app). Odgovaramo u roku od **mjesec dana** od primitka vašeg zahtjeva, u skladu s člankom 12. GDPR-a. Taj se rok može produljiti za dva mjeseca u slučaju složenog zahtjeva, o čemu vas obavještavamo u roku od mjesec dana.",
       "p3": "Možete se obratiti i **CNIL-u**: [www.cnil.fr](https://www.cnil.fr)",
       "li7": "**Upute za slučaj smrti**: odrediti upute o čuvanju, brisanju i priopćavanju vaših podataka nakon vaše smrti (članak 85. francuskog Zakona o informatici i slobodama)"

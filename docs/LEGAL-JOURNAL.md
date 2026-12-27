@@ -224,3 +224,12 @@ Branche `ent-b/l9-absences` (mig. `275`), `fr`, `en` et `hr`, `legalPrivacy.json
 | `src/locales/en/{legal,legalTerms,legalPrivacy}.json` | `df08463812c58c58` |
 
 Mig. `285`, `fr`, `en` et `hr`, `legalPrivacy.json` seul : § 2 (`li6`, « liens ajoutés » dans la liste des données de l'espace entreprise). Même finalité, même conservation et même responsable que les commentaires. CGU et mentions légales inchangées : le préavis de l'article 11 des CGU ne s'applique pas. À mettre en ligne AVEC la fonctionnalité ; `privacy.updatedAt` à dater ce jour-là, ce qui changera les empreintes. ⚠️ Texte et qualification à relire par Axel, non rédigés par un juriste.
+
+### 2026-12-27 · politique de confidentialité : données d'entreprise, partage de la semaine, durées · FOND (information complétée) · aucun préavis CGU
+
+| Document | Empreinte |
+|---|---|
+| `src/locales/fr/{legal,legalTerms,legalPrivacy}.json` | `cabb00c8175ee28a` |
+| `src/locales/en/{legal,legalTerms,legalPrivacy}.json` | `b9de42d9ce875018` |
+
+`fr`, `en` et `hr`, `legalPrivacy.json` seul, pour décrire des traitements déjà en place : § 2 (`li6`, messages de projet, points d'étape et rapports d'activité ; `li8`, adresse d'une invitation acceptée ; `li11`, partage de la semaine), § 6 (`li12`, contenus d'équipe après un départ ; `li13`, journal d'administration, 1 an) et § 8 (contenu de l'export). Aucun traitement ni durée nouveaux. CGU et mentions légales inchangées : le préavis de l'article 11 des CGU ne s'applique pas. ⚠️ Qualification à confirmer par Axel.

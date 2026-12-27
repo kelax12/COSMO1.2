@@ -15,7 +15,7 @@
 | | |
 |---|---|
 | Identité | Axel Longatte, 138 avenue Victor Hugo, 75016 Paris (domiciliation Les Tricolores) |
-| Statut | Personne physique. Aucune structure juridique n'est immatriculée à ce jour. |
+| Statut | Entrepreneur individuel (EI), SIREN 131 769 317. |
 | Contact | contact@thecosmo.app |
 | Délégué à la protection des données | Non désigné. Non obligatoire : pas de suivi systématique à grande échelle, pas de données sensibles au sens de l'art. 9. |
 
@@ -39,6 +39,8 @@ T1 à T10 et T12 vivent sur les tables applicatives de COSMO (nombre : [`FAITS.m
 | T10 | Administration de la plateforme | Intérêt légitime | Tous, sous forme agrégée |
 | T11 | Prospection commerciale B2B par email | Intérêt légitime | Professionnels prospectés |
 | T12 | Profil social, profil `@pseudo` et signalements | Contrat + intérêt légitime (signalements) | Utilisateurs inscrits, visiteurs d'un profil public |
+| T13 | Partage public de la semaine | Contrat | Utilisateurs qui l'activent |
+| T14 | Programme d'affiliation | Contrat | Affiliés |
 
 ## T1 · Comptes et authentification
 
@@ -75,7 +77,8 @@ T1 à T10 et T12 vivent sur les tables applicatives de COSMO (nombre : [`FAITS.m
 - **Finalité** : organiser le travail collectif au sein d'une organisation.
 - **Base légale** : exécution du contrat. L'organisation est co-responsable du traitement des données de ses propres membres.
 - **Données** : appartenance à une organisation et à une équipe, position dans la pyramide managériale, permissions, tâches et projets d'équipe, commentaires, journal d'activité.
-- **Tables** : `organizations`, `organization_members`, `org_teams`, `org_team_members`, `org_member_permissions`, `org_invitations`, `org_invite_links`, `organization_join_requests`, `org_notifications`, `org_okr_categories`, `team_projects`, `team_tasks`, `team_okrs`, `team_key_results`, `team_okr_teams`, `team_task_comments`, `team_task_activity`, `team_task_dependencies`, `team_task_subtasks`, `team_task_labels`, `team_categories`, `team_labels`, `org_absences`, `team_attachments`.
+- **Tables** : `organizations`, `organization_members`, `org_teams`, `org_team_members`, `org_member_permissions`, `org_invitations`, `org_invite_links`, `organization_join_requests`, `org_notifications`, `org_okr_categories`, `team_projects`, `team_tasks`, `team_okrs`, `team_key_results`, `team_okr_teams`, `team_task_comments`, `team_task_activity`, `team_task_dependencies`, `team_task_subtasks`, `team_task_labels`, `team_categories`, `team_labels`, `org_absences`, `team_attachments`, `team_project_messages`, `team_kr_checkins`, `org_weekly_reviews`, `org_activity_reports`, `org_audit_log`, `org_notification_settings`, `org_webhooks`, `org_seat_alerts`.
+- **Journal d'administration** : `org_audit_log`, 1 an, purge quotidienne `cosmo-purge-org-audit-log` (pg_cron). **Rapports d'activité et bilans** : aussi longtemps que l'organisation, aucune purge. Messages, points d'étape et bilans : l'auteur devient `NULL` à la suppression de son compte.
 - **Cloisonnement** : deux branches sœurs de l'organigramme ne se voient pas, règle appliquée en base par la RLS, pas seulement masquée dans l'interface.
 - **Séparation stricte** : un manager ne voit jamais les tâches ni les habitudes personnelles d'un membre (deux univers de tables distincts).
 - **Agenda** (mig. `298`, `301`) : la hiérarchie lit les événements posés par un membre de sa propre organisation. De l'agenda personnel, elle ne reçoit que des plages « occupé » (début, fin), sans titre, identifiant ni nombre d'événements.
@@ -103,7 +106,7 @@ T1 à T10 et T12 vivent sur les tables applicatives de COSMO (nombre : [`FAITS.m
 - **Base légale** : obligation légale (art. 6.1.c).
 - **Données** : identifiant d'événement Stripe, montant, devise, date, identifiant de facture, rattachement à une organisation ou à un utilisateur.
 - **Tables** : `payment_records`, `payment_closures`.
-- **Conservation** : dix ans ; le droit à l'effacement ne s'y applique pas (RGPD art. 17.3.b). Une demande de suppression de compte anonymise `user_id`, elle ne supprime jamais la ligne.
+- **Conservation** : dix ans ; le droit à l'effacement ne s'y applique pas (RGPD art. 17.3.b). Une suppression de compte ne touche jamais la ligne : `user_id` y reste, scellé par `row_hash`, et ne se rattache plus à personne une fois le compte supprimé.
 - **Sécurité** : append-only garanti par trigger, chaînage de hash SHA-256, vérifiable par `verify_payment_chain()`.
 
 ## T7 · Support et signalement de bug
@@ -168,6 +171,24 @@ T1 à T10 et T12 vivent sur les tables applicatives de COSMO (nombre : [`FAITS.m
 - **Conservation** : profil et réglages, durée de vie du compte. Signalement ouvert : jusqu'à son traitement ; signalement traité : 1 an après le traitement (décision d'Axel, assez pour repérer une récidive), purge quotidienne `pg_cron` `cosmo-prune-profile-reports` (mig. `270`). Masquage : jusqu'à ce qu'un administrateur le lève. Tout tombe avec le compte de l'auteur ou de la cible (`ON DELETE CASCADE`).
 - **Droits** : l'utilisateur rend son profil privé à tout moment (interrupteur, réglage par élément) ; la personne signalée n'est pas prévenue du signalement, mais peut demander l'accès aux signalements la concernant (art. 15), sans l'identité de leur auteur.
 - ✅ Preuve que la durée est appliquée : `select * from cron.job where jobname = 'cosmo-prune-profile-reports'` rend une ligne.
+
+## T13 · Partage public de la semaine
+
+- **Finalité** : montrer un résumé de sa semaine par un lien.
+- **Base légale** : exécution du contrat ; désactivé par défaut, la personne l'active.
+- **Données** : chiffres de la semaine, nom des habitudes et des objectifs sauf si l'auteur les masque, nom affiché s'il en donne un, image publique. Jamais de titre de tâche.
+- **Tables** : `weekly_shares`, bucket `weekly-share` (mig. `268`).
+- **Personnes** : lisible par toute personne qui a le lien, `noindex` sauf choix de l'auteur.
+- **Conservation** : jusqu'au retrait (l'image est supprimée) ou à la suppression du compte.
+
+## T14 · Programme d'affiliation
+
+- **Finalité** : attribuer un abonnement à un affilié et calculer sa commission.
+- **Base légale** : exécution du contrat avec l'affilié.
+- **Données** : nom, e-mail, téléphone et notes de l'affilié ; clics datés sans identifiant de visiteur ; commissions et versements.
+- **Tables** : `affiliates`, `affiliate_contacts`, `affiliate_links`, `affiliate_clicks`, `affiliate_commissions`, `affiliate_payouts`.
+- **Destinataires** : Supabase.
+- ⚠️ **Conservation** : aucune durée automatique ; un affilié est archivé (`archived_at`), pas effacé. Durée à décider.
 
 ## Transferts hors Union européenne
 

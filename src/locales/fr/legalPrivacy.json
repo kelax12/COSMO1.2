@@ -3,7 +3,7 @@
     "seoTitle": "Politique de confidentialité – Cosmo App",
     "seoDescription": "Politique de confidentialité de Cosmo : données collectées, stockage sécurisé Supabase, Row Level Security, droits RGPD et contact.",
     "title": "Politique de confidentialité",
-    "updatedAt": "12 décembre 2026",
+    "updatedAt": "27 décembre 2026",
     "s1": {
       "title": "1. Responsable du traitement",
       "p1": "Le responsable du traitement des données personnelles collectées via l'application Cosmo est Axel Longatte, entrepreneur individuel (EI, SIREN 131 769 317), éditeur de Cosmo, 138 avenue Victor Hugo, 75116 Paris, joignable à [contact@thecosmo.app](mailto:contact@thecosmo.app)."
@@ -20,13 +20,14 @@
       "p2": "**Mesure interne :** à l'intérieur de l'application, les statistiques d'usage sont calculées par Cosmo lui-même, à partir de sa propre base de données (jours de connexion décrits plus haut). Aucune donnée d'usage n'est transmise à un outil de mesure tiers. Ces données ne sont jamais recoupées avec le contenu de vos tâches, habitudes ou OKR.",
       "p3": "**Périmètre de la mesure :** si vous l'acceptez, Vercel Analytics est chargé sur l'ensemble du site, application comprise. Il ne compte que des pages vues : il ne lit ni le contenu de vos pages, ni ce que vous saisissez dans les formulaires.",
       "note": "Aucun autre outil de tracking tiers (Google Analytics, Mixpanel, Hotjar, etc.) n'est utilisé. À l'intérieur de l'application, rien d'autre n'est collecté sur votre comportement que les jours de connexion décrits plus haut.",
-      "li6": "**Données de l'espace entreprise :** appartenance à une organisation, rôle, tâches et projets d'équipe, commentaires, liens ajoutés, historique d'activité et notifications. Pour ces données, l'organisation est responsable de traitement et Cosmo agit pour son compte, comme le prévoit la section 6 des CGU",
+      "li6": "**Données de l'espace entreprise :** appartenance à une organisation, rôle, tâches et projets d'équipe, commentaires, messages de projet, points d'étape des objectifs, liens ajoutés, historique d'activité, rapports d'activité et notifications. Pour ces données, l'organisation est responsable de traitement et Cosmo agit pour son compte, comme le prévoit la section 6 des CGU",
       "li7": "**Signalements de bug :** le message et les captures que vous joignez, l'adresse e-mail de votre compte si vous êtes connecté, et le contexte technique de la page, transmis par e-mail à l'équipe",
-      "li8": "**Invitations par e-mail :** lorsqu'un membre d'une organisation vous invite, votre adresse e-mail sert à vous envoyer le lien d'invitation, pour le compte de cette organisation. Un lien non accepté expire après 7 jours et est effacé 30 jours plus tard",
+      "li8": "**Invitations par e-mail :** lorsqu'un membre d'une organisation vous invite, votre adresse e-mail sert à vous envoyer le lien d'invitation, pour le compte de cette organisation. Un lien non accepté expire après 7 jours et est effacé 30 jours plus tard. L'adresse d'une invitation acceptée est gardée tant que l'organisation existe, et effacée si vous supprimez votre compte",
       "p4": "**Origine de votre inscription :** si vous l'acceptez dans le bandeau, Cosmo retient pendant 30 jours, dans le stockage local de votre navigateur, le canal qui vous a amené (le paramètre « ref » ou « utm » d'un lien de campagne, ou « démo »), puis l'enregistre sur votre compte si vous en créez un. Il sert uniquement à savoir quels canaux amènent des inscriptions. Sans votre accord, rien n'est déposé ni enregistré.",
       "p5": "**Essai de la démonstration :** si vous l'acceptez, un identifiant aléatoire d'appareil est déposé quand vous lancez la démonstration, et la visite est comptée. Si vous créez ensuite un compte depuis ce même appareil, la visite est rattachée à votre compte, pour mesurer combien d'essais aboutissent à une inscription. Sans votre accord, la démonstration fonctionne à l'identique et rien n'est compté.",
       "li9": "**Profil social :** pseudo (`@pseudo`), interrupteur « Profil public » (désactivé par défaut) et réglage de visibilité de chaque élément (Privé, Amis ou Public, Privé par défaut). Si vous rendez votre profil public, ce que vous réglez en Public (habitudes, objectifs, tâches, statistiques de la semaine, temps travaillé) est lisible par toute personne à l'adresse `thecosmo.app/@pseudo` et peut être indexé par les moteurs de recherche ; l'aperçu d'un lien vers votre profil ne montre que votre nom, votre avatar et votre pseudo. Si vous signalez un profil, nous conservons le motif choisi, le profil visé et votre compte",
-      "li10": "**Absences en entreprise :** les dates de début et de fin que vous, ou un administrateur de votre organisation, y indiquez. Elles sont visibles des membres de cette organisation. Le motif n'est jamais demandé ni enregistré"
+      "li10": "**Absences en entreprise :** les dates de début et de fin que vous, ou un administrateur de votre organisation, y indiquez. Elles sont visibles des membres de cette organisation. Le motif n'est jamais demandé ni enregistré",
+      "li11": "**Partage de la semaine :** si vous l'activez, les chiffres de votre semaine, le nom de vos habitudes et de vos objectifs (sauf si vous les masquez), votre nom affiché si vous l'indiquez et une image sont lisibles par toute personne qui a le lien. Vous pouvez le retirer à tout moment ; l'image est alors supprimée"
     },
     "s3": {
       "title": "3. Méthodes d'authentification",
@@ -67,7 +68,9 @@
       "li8": "**Signalements de bug** : les e-mails reçus sont conservés au plus 12 mois après leur traitement",
       "li9": "**Sauvegardes de la base** : chiffrées, conservées 30 jours, puis remplacées automatiquement",
       "li10": "**Signalements de profil** : conservés jusqu'à leur traitement, puis **1 an** après, et supprimés avec le compte de leur auteur ou du profil visé",
-      "li11": "**Absences en entreprise** : effacées 30 jours après leur date de fin, ou dès votre départ de l'organisation"
+      "li11": "**Absences en entreprise** : effacées 30 jours après leur date de fin, ou dès votre départ de l'organisation",
+      "li12": "**Contenus d'équipe** (commentaires, messages, points d'étape, liens) : ils restent à l'organisation après votre départ, jusqu'à leur suppression ou celle de l'organisation. Si vous supprimez votre compte, votre nom en est retiré",
+      "li13": "**Journal d'administration de l'organisation** : 1 an"
     },
     "s7": {
       "title": "7. Partage des données",
@@ -109,7 +112,7 @@
       "li4": "**Droit à la portabilité** : exporter vos données dans un format lisible",
       "li5": "**Droit d'opposition** : s'opposer à certains traitements",
       "li6": "**Droit à la limitation** : restreindre le traitement dans certains cas",
-      "p1": "La portabilité s'exerce directement depuis **Paramètres, onglet Mes données** : l'export couvre vos tâches, habitudes, événements, OKR, catégories, listes et votre profil, au format CSV.",
+      "p1": "La portabilité s'exerce directement depuis **Paramètres, onglet Mes données** : l'export couvre vos tâches, habitudes, événements, OKR, catégories, listes, votre profil, le journal de vos résultats clés, et en entreprise vos rôles, vos absences et les liens que vous avez ajoutés, au format CSV.",
       "p2": "Pour tout autre droit : [contact@thecosmo.app](mailto:contact@thecosmo.app). Nous répondons dans un délai d'**un mois** à compter de la réception de votre demande, conformément à l'article 12 du RGPD. Ce délai peut être prolongé de deux mois en cas de demande complexe, auquel cas nous vous en informons dans le mois.",
       "p3": "Vous pouvez également saisir la **CNIL** : [www.cnil.fr](https://www.cnil.fr)",
       "li7": "**Directives post mortem** : définir des directives relatives à la conservation, à l'effacement et à la communication de vos données après votre décès (article 85 de la loi Informatique et Libertés)"

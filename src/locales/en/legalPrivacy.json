@@ -3,7 +3,7 @@
     "seoTitle": "Privacy policy – Cosmo App",
     "seoDescription": "Cosmo's privacy policy: data collected, secure Supabase storage, Row Level Security, GDPR rights and contact.",
     "title": "Privacy policy",
-    "updatedAt": "12 December 2026",
+    "updatedAt": "27 December 2026",
     "s1": {
       "title": "1. Data controller",
       "p1": "The controller of the personal data collected through the Cosmo application is Axel Longatte, sole proprietor (EI, SIREN 131 769 317), publisher of Cosmo, 138 avenue Victor Hugo, 75116 Paris, France, reachable at [contact@thecosmo.app](mailto:contact@thecosmo.app)."
@@ -20,13 +20,14 @@
       "p2": "**Internal measurement:** inside the application, usage statistics are computed by Cosmo itself, from its own database (the sign-in days described above). No usage data is sent to a third-party measurement tool. This data is never cross-referenced with the content of your tasks, habits or OKRs.",
       "p3": "**Scope of measurement:** if you accept it, Vercel Analytics is loaded across the whole site, application included. It only counts page views: it reads neither the content of your pages nor what you type into forms.",
       "note": "No other third-party tracking tool (Google Analytics, Mixpanel, Hotjar, and so on) is used. Inside the application, nothing else is collected about your behaviour apart from the sign-in days described above.",
-      "li6": "**Business workspace data:** membership of an organisation, role, team tasks and projects, comments, links added, activity history and notifications. For this data, the organisation is the controller and Cosmo acts on its behalf, as set out in section 6 of the Terms of Use",
+      "li6": "**Business workspace data:** membership of an organisation, role, team tasks and projects, comments, project messages, objective check-ins, links added, activity history, activity reports and notifications. For this data, the organisation is the controller and Cosmo acts on its behalf, as set out in section 6 of the Terms of Use",
       "li7": "**Bug reports:** the message and any screenshots you attach, your account email address if you are signed in, and the technical context of the page, sent by email to the team",
-      "li8": "**Email invitations:** when a member of an organisation invites you, your email address is used to send you the invitation link, on behalf of that organisation. A link that is not accepted expires after 7 days and is erased 30 days later",
+      "li8": "**Email invitations:** when a member of an organisation invites you, your email address is used to send you the invitation link, on behalf of that organisation. A link that is not accepted expires after 7 days and is erased 30 days later. The address of an accepted invitation is kept for as long as the organisation exists, and erased if you delete your account",
       "p4": "**Where your sign-up came from:** if you accept it in the banner, Cosmo keeps for 30 days, in your browser's local storage, the channel that brought you here (the “ref” or “utm” parameter of a campaign link, or “demo”), then records it on your account if you create one. It is used only to know which channels bring sign-ups. Without your consent, nothing is stored or recorded.",
       "p5": "**Trying the demo:** if you accept, a random device identifier is stored when you start the demo, and the visit is counted. If you then create an account from the same device, the visit is attached to your account, to measure how many trials lead to a sign-up. Without your consent, the demo works exactly the same and nothing is counted.",
       "li9": "**Social profile:** username (`@username`), the \"Public profile\" switch (off by default) and a visibility setting for each item (Private, Friends or Public, Private by default). If you make your profile public, what you set to Public (habits, objectives, tasks, weekly statistics, time worked) can be read by anyone at `thecosmo.app/@username` and may be indexed by search engines; a link preview of your profile only shows your name, avatar and username. If you report a profile, we keep the reason you chose, the profile reported and your account",
-      "li10": "**Workspace absences:** the start and end dates that you, or an administrator of your organisation, enter there. They are visible to the members of that organisation. The reason is never asked for or stored"
+      "li10": "**Workspace absences:** the start and end dates that you, or an administrator of your organisation, enter there. They are visible to the members of that organisation. The reason is never asked for or stored",
+      "li11": "**Sharing your week:** if you turn it on, your week in figures, the names of your habits and objectives (unless you hide them), your display name if you enter one and an image can be read by anyone who has the link. You can withdraw it at any time; the image is then deleted"
     },
     "s3": {
       "title": "3. Authentication methods",
@@ -67,7 +68,9 @@
       "li8": "**Bug reports**: the emails received are kept for at most 12 months after they have been handled",
       "li9": "**Database backups**: encrypted, kept for 30 days, then replaced automatically",
       "li10": "**Profile reports**: kept until they are handled, then for **1 year**, and deleted with the account of their author or of the profile reported",
-      "li11": "**Workspace absences**: erased 30 days after their end date, or as soon as you leave the organisation"
+      "li11": "**Workspace absences**: erased 30 days after their end date, or as soon as you leave the organisation",
+      "li12": "**Team content** (comments, messages, check-ins, links): it stays with the organisation after you leave, until it is deleted or the organisation is. If you delete your account, your name is removed from it",
+      "li13": "**Organisation admin log**: 1 year"
     },
     "s7": {
       "title": "7. Data sharing",
@@ -109,7 +112,7 @@
       "li4": "**Right to data portability**: export your data in a readable format",
       "li5": "**Right to object**: object to certain processing",
       "li6": "**Right to restriction**: restrict processing in certain cases",
-      "p1": "Portability is exercised directly from **Settings, My data tab**: the export covers your tasks, habits, events, OKRs, categories, lists and your profile, in CSV format.",
+      "p1": "Portability is exercised directly from **Settings, My data tab**: the export covers your tasks, habits, events, OKRs, categories, lists, your profile, the log of your key results and, in a business workspace, your roles, your absences and the links you added, in CSV format.",
       "p2": "For any other right: [contact@thecosmo.app](mailto:contact@thecosmo.app). We reply within **one month** of receiving your request, in accordance with Article 12 of the GDPR. That period may be extended by two months for a complex request, in which case we tell you within the first month.",
       "p3": "You can also lodge a complaint with the **CNIL**, the French data protection authority: [www.cnil.fr](https://www.cnil.fr)",
       "li7": "**Post-mortem instructions**: set instructions on how your data is kept, erased and disclosed after your death (Article 85 of the French Data Protection Act)"
