@@ -4,6 +4,21 @@
 // (the vast majority — pure logic) from loading react-dom needlessly.
 import { afterEach, beforeAll } from 'vitest';
 
+// Horloge avancée (`TEST_JOURS_EN_AVANCE=60 npx vitest run`) : un test écrit avec
+// une date en dur passe aujourd'hui et bloque toutes les poussées le jour venu.
+// `Sabotages` rejoue la suite ainsi chaque semaine. Seul « maintenant » bouge ;
+// un test qui fige l'heure lui-même n'est pas concerné.
+const aheadMs = Number(process.env.TEST_JOURS_EN_AVANCE ?? 0) * 86_400_000;
+if (aheadMs > 0) {
+  const RealDate = Date;
+  globalThis.Date = new Proxy(RealDate, {
+    construct: (target, args, newTarget) =>
+      Reflect.construct(target, args.length === 0 ? [RealDate.now() + aheadMs] : args, newTarget),
+    apply: (target) => new target(RealDate.now() + aheadMs).toString(),
+    get: (target, key) => (key === 'now' ? () => RealDate.now() + aheadMs : Reflect.get(target, key)),
+  });
+}
+
 // ──────────────────────────────────────────────────────────────────
 // Locale déterministe
 //

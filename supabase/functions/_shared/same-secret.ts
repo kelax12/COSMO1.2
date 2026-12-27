@@ -1,6 +1,6 @@
 // ═══════════════════════════════════════════════════════════════════
 // Comparaison d'un secret d'en-tête en temps constant (SV-10)
-// Module PUR, exécuté par vitest (`src/same-secret.guard.test.ts`).
+// Module PUR, exécuté par vitest (`src/edge-audit-serveur.guard.test.ts`).
 // ═══════════════════════════════════════════════════════════════════
 //
 // `!==` s'arrête au premier caractère différent : la durée de la réponse dit

@@ -12,9 +12,10 @@
 //    seul `npm run check:edge` relie le dépôt à la production (C-35).
 // ═══════════════════════════════════════════════════════════════════
 import { describe, it, expect, vi } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { membershipIsActive, pickOrgSuccessor } from '../supabase/functions/_shared/org-membership';
+import { sameSecret } from '../supabase/functions/_shared/same-secret';
 import { callerIp } from '../supabase/functions/_shared/caller-ip';
 import { renewalNoticeMail } from '../supabase/functions/_shared/renewal-notice-text';
 import { stopSubscription, type StripeSubscriptions } from '../supabase/functions/_shared/stop-subscription';
@@ -339,5 +340,42 @@ describe('createDispatchGate : une cible muette ne retient pas les autres', () =
     expect(src.indexOf('gate.next(d.webhook_id')).toBeGreaterThan(0);
     expect(src.indexOf('gate.next(d.webhook_id')).toBeLessThan(src.indexOf('await fetch(d.url'));
     expect(src).toContain('gate.record(d.webhook_id, status)');
+  });
+});
+
+const FUNCTIONS_ROOT = 'supabase/functions';
+
+describe('sameSecret (SV-10)', () => {
+  it('accepte le secret exact, accents compris', () => {
+    expect(sameSecret('abc123', 'abc123')).toBe(true);
+    expect(sameSecret('clé-é', 'clé-é')).toBe(true);
+  });
+
+  it('refuse un préfixe, une suite, une différence et une absence', () => {
+    expect(sameSecret('abc12', 'abc123')).toBe(false);
+    expect(sameSecret('abc1234', 'abc123')).toBe(false);
+    expect(sameSecret('abc124', 'abc123')).toBe(false);
+    expect(sameSecret('', 'abc123')).toBe(false);
+    expect(sameSecret(null, 'abc123')).toBe(false);
+  });
+
+  it('échec fermé : un secret attendu absent ou vide refuse tout', () => {
+    expect(sameSecret('', '')).toBe(false);
+    expect(sameSecret('x', undefined)).toBe(false);
+  });
+});
+
+describe('aucune fonction ne compare un secret par `===` ou `!==`', () => {
+  const functions = readdirSync(FUNCTIONS_ROOT, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && d.name !== '_shared')
+    .map((d) => ({ slug: d.name, src: readFileSync(`${FUNCTIONS_ROOT}/${d.name}/index.ts`, 'utf8') }));
+
+  it('le parcours voit les fonctions planifiées', () => {
+    expect(functions.filter((f) => f.src.includes('x-cron-secret')).length).toBeGreaterThanOrEqual(6);
+  });
+
+  it.each(functions.map((f) => [f.slug, f.src] as const))('%s', (_slug, src) => {
+    expect(src).not.toMatch(/[!=]==\s*CRON_SECRET/);
+    if (src.includes("headers.get('x-cron-secret')")) expect(src).toContain('sameSecret(');
   });
 });
