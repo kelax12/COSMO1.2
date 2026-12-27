@@ -23,6 +23,7 @@ import { useFriends } from '@/modules/friends';
 import { useInviteFriendToOrg, useOrgMembers, usePendingSentInvitations } from '@/modules/organizations';
 import { useIsDemo } from '@/lib/app-mode.store';
 import { useT } from '@/i18n/useT';
+import MemberAvatar from './MemberAvatar';
 
 interface InviteFriendsToOrgProps {
   orgId: string;
@@ -76,11 +77,7 @@ const InviteFriendsToOrg: React.FC<InviteFriendsToOrgProps> = ({ orgId, variant 
               return (
                 <li key={friend.id}>
                   <div className="flex items-center gap-2.5 rounded-xl border border-[rgb(var(--color-border))] px-3 py-2">
-                    <span className="w-7 h-7 rounded-full bg-[rgb(var(--color-hover))] flex items-center justify-center text-xs font-semibold text-[rgb(var(--color-text-secondary))] shrink-0 overflow-hidden">
-                      {friend.avatar
-                        ? <img src={friend.avatar} alt="" className="w-full h-full object-cover" />
-                        : (friend.name || friend.email || '?').slice(0, 1).toUpperCase()}
-                    </span>
+                    <MemberAvatar avatar={friend.avatar} name={friend.name || friend.email} size={28} />
                     <span className="flex-1 min-w-0 text-xs text-[rgb(var(--color-text-primary))] truncate">
                       {friend.name || friend.email}
                     </span>

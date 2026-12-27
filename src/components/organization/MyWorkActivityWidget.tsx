@@ -10,6 +10,7 @@ import type { ActivityItem } from './my-work.helpers';
 import {
   COUNTED_KINDS, groupByActor, highlights, isAboutMe, kindCounts, recentItems, type ActivityFilter, type CountedKind,
 } from './apercu-activity.helpers';
+import MemberAvatar from './MemberAvatar';
 import { ItemAction, WidgetEmpty, WidgetShell } from './WidgetShell';
 import { TONE_BADGE, usePager, type WidgetTone } from './widget-shell.helpers';
 
@@ -28,15 +29,6 @@ const BAR: Record<WidgetTone, string> = {
   success: 'bg-emerald-500', accent: 'bg-[rgb(var(--color-accent))]',
 };
 
-const initialsOf = (name: string) =>
-  name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('') || '?';
-
-const Avatar = ({ name }: { name: string }) => (
-  <span className="w-7 h-7 shrink-0 rounded-full bg-[rgb(var(--color-accent)/0.14)] text-[rgb(var(--color-accent))] text-[11px] font-bold inline-flex items-center justify-center" aria-hidden="true">
-    {initialsOf(name)}
-  </span>
-);
-
 interface ActivityWidgetProps {
   size: WidgetSize;
   activity: TeamTaskActivity[];
@@ -51,6 +43,7 @@ export const ActivityWidget = ({ size, activity, myTaskIds, me, members, taskByI
   const { t } = useT('orgAdmin');
   const items = useMemo(() => recentItems(activity), [activity]);
   const nameOf = (id: string | null) => (id && members.find((m) => m.userId === id)?.displayName) || t('activity.someMember');
+  const avatarOf = (id: string | null) => members.find((m) => m.userId === id)?.avatar;
   const taskName = (id: string) => taskById.get(id)?.name ?? t('apercu.widgets.act.aTask');
 
   /** « a terminé Logo v2 », « a reporté Revue budget au 24 octobre »… */
@@ -78,9 +71,9 @@ export const ActivityWidget = ({ size, activity, myTaskIds, me, members, taskByI
       : formatDistanceToNowStrict(date, { locale: getDateLocale(), addSuffix: true });
   };
 
-  if (size === 'small') return <ActivitySmall items={items} {...{ myTaskIds, me, nameOf, describe, open, ago }} />;
+  if (size === 'small') return <ActivitySmall items={items} {...{ myTaskIds, me, nameOf, avatarOf, describe, open, ago }} />;
   if (size === 'medium') return <ActivityMedium items={items} {...{ myTaskIds, me }} />;
-  return <ActivityLarge items={items} {...{ myTaskIds, me, nameOf, describe, open, ago }} />;
+  return <ActivityLarge items={items} {...{ myTaskIds, me, nameOf, avatarOf, describe, open, ago }} />;
 };
 
 interface Shared {
@@ -90,6 +83,7 @@ interface Shared {
 }
 interface WithText extends Shared {
   nameOf: (id: string | null) => string;
+  avatarOf: (id: string | null) => string | undefined;
   describe: (item: ActivityItem) => string;
   open: (item: ActivityItem) => void;
   ago: (iso: string) => string;
@@ -97,7 +91,7 @@ interface WithText extends Shared {
 
 /* ─────────────────────────── Petit ─────────────────────────────────── */
 
-const ActivitySmall = ({ items, myTaskIds, me, nameOf, describe, open, ago }: WithText) => {
+const ActivitySmall = ({ items, myTaskIds, me, nameOf, avatarOf, describe, open, ago }: WithText) => {
   const { t } = useT('orgAdmin');
   const ordered = useMemo(() => highlights(items, myTaskIds, me), [items, myTaskIds, me]);
   const pager = usePager(ordered, 1);
@@ -108,7 +102,7 @@ const ActivitySmall = ({ items, myTaskIds, me, nameOf, describe, open, ago }: Wi
       <p className="mt-1 text-xs text-[rgb(var(--color-text-secondary))]">{t('apercu.widgets.act.actions24h')}</p>
       {item ? (
         <button type="button" onClick={() => open(item)} className="mt-3 w-full flex items-center gap-2 text-left rounded-lg border-t border-[rgb(var(--color-border))] pt-3 hover:bg-[rgb(var(--color-hover))]">
-          <Avatar name={nameOf(item.actorId)} />
+          <MemberAvatar avatar={avatarOf(item.actorId)} name={nameOf(item.actorId)} size={28} />
           <span className="flex-1 min-w-0">
             <span className="block truncate text-sm text-[rgb(var(--color-text-primary))]">
               <span className="font-semibold">{nameOf(item.actorId).split(' ')[0]}</span> {describe(item)}
@@ -159,7 +153,7 @@ const ActivityMedium = ({ items, myTaskIds, me }: Shared) => {
 
 const FILTERS: readonly ActivityFilter[] = ['all', 'mine', 'completed'];
 
-const ActivityLarge = ({ items, myTaskIds, me, nameOf, describe, open, ago }: WithText) => {
+const ActivityLarge = ({ items, myTaskIds, me, nameOf, avatarOf, describe, open, ago }: WithText) => {
   const { t } = useT('orgAdmin');
   const [filter, setFilter] = useState<ActivityFilter>('all');
   const groups = useMemo(() => groupByActor(items, myTaskIds, me, filter), [items, myTaskIds, me, filter]);
@@ -192,7 +186,7 @@ const ActivityLarge = ({ items, myTaskIds, me, nameOf, describe, open, ago }: Wi
         <ul className="divide-y divide-[rgb(var(--color-border))]">
           {pager.slice.map((g) => (
             <li key={g.actorId ?? 'unknown'} className="py-2.5 first:pt-0 last:pb-0 flex items-start gap-3 min-w-0">
-              <Avatar name={nameOf(g.actorId)} />
+              <MemberAvatar avatar={avatarOf(g.actorId)} name={nameOf(g.actorId)} size={28} />
               <div className="flex-1 min-w-0">
                 <p className="text-sm text-[rgb(var(--color-text-primary))]">
                   <span className="font-semibold">{nameOf(g.actorId)}</span>

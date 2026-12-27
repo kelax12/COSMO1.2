@@ -89,7 +89,7 @@ export const WaitingOnOthersCard = ({ entries, members, onOpenTask }: WaitingOnP
             return (
               <li key={task.id}>
                 <TaskLink onClick={() => onOpenTask(task)}>
-                  {who ? <MemberInitials name={fullName(who)} /> : <span className="w-6 shrink-0" />}
+                  {who ? <MemberInitials name={fullName(who)} avatar={members.find((x) => x.userId === who)?.avatar} /> : <span className="w-6 shrink-0" />}
                   <span className="flex-1 min-w-0">
                     <span className="block truncate text-sm text-[rgb(var(--color-text-primary))]">{task.name}</span>
                     <span className="flex items-center gap-1 text-caption text-[rgb(var(--color-text-muted))]">

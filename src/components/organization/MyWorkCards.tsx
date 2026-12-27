@@ -13,6 +13,7 @@ import { buildOrgLink } from './deep-link.helpers';
 import { projectColor, PRIORITY_META, priorityLabelOf, formatDuration } from './team-projects.helpers';
 import { projectElapsed, type Horizon, type MyKeyResult, type MyProjectSummary } from './my-work.helpers';
 import { useOrgPins } from './org-pins';
+import MemberAvatar from './MemberAvatar';
 import TaskSelectCheckbox from './TaskSelectCheckbox';
 
 // Cartes de l'Aperçu entreprise (audit). Les dérivations sont
@@ -24,16 +25,10 @@ export const CARD = 'min-w-0 rounded-2xl border border-[rgb(var(--color-border))
 export const TITLE = 'text-sm font-bold text-[rgb(var(--color-text-primary))]';
 const shortDate = (iso: string) => format(parseISO(iso), 'd MMM', { locale: getDateLocale() });
 
-const initials = (name: string) =>
-  name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('') || '?';
-
-/** Pastille d'initiales ; le nom complet passe en `title` et en texte masqué. */
-export const MemberInitials = ({ name, className = '' }: { name: string; className?: string }) => (
-  <span
-    title={name}
-    className={`w-6 h-6 rounded-full shrink-0 inline-flex items-center justify-center text-[10px] font-bold bg-[rgb(var(--color-border))] text-[rgb(var(--color-text-secondary))] ring-2 ring-[rgb(var(--color-background))] md:ring-[rgb(var(--color-surface))] ${className}`}
-  >
-    <span aria-hidden="true">{initials(name)}</span>
+/** Photo du membre, ou ses initiales ; le nom complet passe en `title` et en texte masqué. */
+export const MemberInitials = ({ name, avatar }: { name: string; avatar?: string }) => (
+  <span title={name} className="shrink-0 rounded-full ring-2 ring-[rgb(var(--color-background))] md:ring-[rgb(var(--color-surface))]">
+    <MemberAvatar avatar={avatar} name={name} size={24} neutral />
     <span className="sr-only">{name}</span>
   </span>
 );
@@ -238,7 +233,7 @@ export const MyProjectsCard = ({ summaries, orgId, userId, people, members }: My
                       rangée d'initiales coupées. */}
                   {others.length > 0 && (
                     <span className="flex -space-x-1 shrink-0">
-                      {others.slice(0, 2).map((id) => <MemberInitials key={id} name={nameOf(id)} />)}
+                      {others.slice(0, 2).map((id) => <MemberInitials key={id} name={nameOf(id)} avatar={members.find((m) => m.userId === id)?.avatar} />)}
                       {others.length > 2 && (
                         <span className="w-6 h-6 rounded-full inline-flex items-center justify-center text-[10px] font-bold bg-[rgb(var(--color-border))] text-[rgb(var(--color-text-secondary))] ring-2 ring-[rgb(var(--color-background))] md:ring-[rgb(var(--color-surface))]">
                           +{others.length - 2}

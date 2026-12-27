@@ -70,7 +70,6 @@ export const DEMO_JOIN_REQUESTS: OrgJoinRequest[] = [
     status: 'pending',
     requesterName: 'Hugo Lefèvre',
     requesterEmail: 'hugo.lefevre@email.com',
-    requesterAvatar: '🧔',
     orgName: 'Nova Studio',
   },
 ];
