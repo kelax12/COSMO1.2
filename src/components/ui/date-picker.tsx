@@ -84,7 +84,8 @@ export function DateCalendarPanel({ value, onSelect, allowClear = true, minDate 
         // « 2 décembre 2026 », calendrier ouvert sur « septembre 2026 ». Le
         // jour focalisé était alors hors de la grille affichée, et les
         // flèches ne déplaçaient plus rien.
-        defaultMonth={selectedDate}
+        // Une date passée sous la borne ouvrirait sur un mois entièrement grisé.
+        defaultMonth={selectedDate && floor && selectedDate < floor ? floor : selectedDate}
         onSelect={(date) => { if (date) onSelect(format(date, "yyyy-MM-dd")) }}
         disabled={floor ? { before: floor } : undefined}
         locale={getDateLocale()}
@@ -113,7 +114,9 @@ export function DateCalendarPanel({ value, onSelect, allowClear = true, minDate 
           labelDayButton: dayLabel,
           labelGridcell: dayLabel,
         }}
-        className="w-full p-3 [--cell-size:2.5rem]"
+        // Le carré du jour grandit avec la pop-up, jusqu'à 3,25rem ; en dessous
+        // (téléphone), il remplit son septième de largeur.
+        className="w-full p-3 [--cell-size:2.25rem] [&_button[data-day]]:max-w-[3.25rem] [&_button[data-day]]:text-base"
         classNames={{
           root: "w-full",
           // `relative` est OBLIGATOIRE ici : le défaut de shadcn le porte
@@ -127,10 +130,12 @@ export function DateCalendarPanel({ value, onSelect, allowClear = true, minDate 
           // au clic, en réalité c'est la nav du calendrier qui l'interceptait.
           months: "relative w-full",
           month: "w-full",
+          // Sans largeur, la grille (un <table>) se tasse à gauche de la pop-up.
+          month_grid: "w-full",
           weekdays: "flex w-full",
-          weekday: "flex-1 text-center",
-          week: "mt-2 flex w-full",
-          day: "group/day relative flex-1 aspect-square rounded-[var(--cell-radius)] p-0 text-center select-none",
+          weekday: "flex-1 py-1 text-center text-sm font-medium text-muted-foreground",
+          week: "mt-1 flex w-full",
+          day: "group/day relative flex flex-1 items-center justify-center rounded-[var(--cell-radius)] p-0 text-center select-none",
         }}
       />
     </>
@@ -158,7 +163,7 @@ export function DatePopup({ title, onClose, onSelect, note, ...panel }: DatePopu
         aria-describedby={undefined}
         // Au-dessus des fiches maison (z-[9999]) et de leurs pop-up (z-[10000]).
         overlayClassName="z-[10040] bg-black/40 backdrop-blur-none"
-        className="z-[10050] block max-h-[90dvh] w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl p-0 sm:max-w-[28rem]"
+        className="z-[10050] block max-h-[90dvh] w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl p-0 sm:max-w-[30.8rem]"
         onClick={(e) => e.stopPropagation()}
         // Radix viserait la croix ou un préréglage, où les flèches ne font
         // rien : on vise le jour que la grille rend focalisable.
