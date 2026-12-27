@@ -18,6 +18,8 @@
   "denied": {
     "title": "Droit manquant",
     "body": "Il vous faut le droit « {{right}} ». Un admin de l'entreprise peut vous l'accorder.",
+    "adminBody": "Réservé aux administrateurs de l'entreprise. Un admin peut vous donner ce statut.",
+    "ownerBody": "Réservé au propriétaire de l'entreprise. Lui seul peut transmettre ce statut.",
     "seeAdmins": "Voir les admins",
     "rights": {
       "admin": "Administrateur",
