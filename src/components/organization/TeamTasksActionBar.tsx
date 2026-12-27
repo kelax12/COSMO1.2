@@ -10,6 +10,7 @@ import { Suspense, useState, type ReactNode } from 'react';
 import { CalendarClock, CircleDot, MoreHorizontal, UserPlus, X } from 'lucide-react';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import { DatePopup } from '@/components/ui/date-picker';
+import { sharedDeadline } from '@/lib/date-presets';
 import type { OrgMember } from '@/modules/organizations';
 import type { TeamProject } from '@/modules/team-projects';
 import { useT } from '@/i18n/useT';
@@ -77,6 +78,7 @@ const TeamTasksActionBar = ({ orgId, bulk, members, projects }: TeamTasksActionB
       {panel === 'deadline' && count > 0 && (
         <DatePopup
           title={t('lot7Tasks.postpone')}
+          value={sharedDeadline(bulk.selectedTasks)}
           onClose={() => setPanel(null)}
           onSelect={(d) => run(actions.setDeadline(d))}
         />

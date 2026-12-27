@@ -15,6 +15,8 @@ interface Props {
   open: boolean;
   /** Nombre de tâches sélectionnées. Zéro désactive les actions, sans masquer la barre. */
   count: number;
+  /** Échéance commune à la sélection, montrée en bleu dans le calendrier. */
+  deadline?: string;
   categories: Category[];
   onComplete: () => void;
   onAddToList: () => void;
@@ -50,6 +52,7 @@ interface Props {
 const TaskBulkActionsBar: React.FC<Props> = ({
   open,
   count,
+  deadline,
   categories,
   onComplete,
   onAddToList,
@@ -272,7 +275,7 @@ const TaskBulkActionsBar: React.FC<Props> = ({
               )}
             </AnimatePresence>
             {dateOpen && (
-              <DatePopup allowClear={false} onClose={() => setDateOpen(false)} onSelect={(date) => { if (date) onSetDeadline(date); }} />
+              <DatePopup value={deadline} allowClear={false} onClose={() => setDateOpen(false)} onSelect={(date) => { if (date) onSetDeadline(date); }} />
             )}
           </div>
           <button

@@ -119,7 +119,7 @@ function Calendar({
           defaultClassNames.range_end
         ),
         today: cn(
-          "rounded-[var(--cell-radius)] bg-blue-500/15 text-blue-500 data-[selected=true]:rounded-none",
+          "text-[rgb(var(--color-accent-text))]",
           defaultClassNames.today
         ),
         outside: cn(
@@ -202,8 +202,9 @@ function CalendarDayButton({
         "data-[range-end=true]:rounded-[var(--cell-radius)] data-[range-end=true]:rounded-r-[var(--cell-radius)] data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground",
         "data-[range-middle=true]:rounded-none data-[range-middle=true]:bg-muted data-[range-middle=true]:text-foreground",
         "data-[range-start=true]:rounded-[var(--cell-radius)] data-[range-start=true]:rounded-l-[var(--cell-radius)] data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground",
-        "data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground",
-        "data-[today=true]:text-blue-500 data-[today=true]:font-semibold data-[selected-single=true]:data-[today=true]:text-primary-foreground",
+        // Aujourd'hui en teinte, le jour choisi en bleu plein : le second l'emporte.
+        "data-[today=true]:bg-blue-500/15 data-[today=true]:text-[rgb(var(--color-accent-text))] data-[today=true]:font-semibold",
+        "data-[selected-single=true]:!bg-[rgb(var(--color-accent-solid))] data-[selected-single=true]:!text-[rgb(var(--color-accent-solid-foreground))] data-[selected-single=true]:font-semibold",
         "dark:hover:text-foreground [&>span]:text-xs [&>span]:opacity-70",
         defaultClassNames.day,
         className
