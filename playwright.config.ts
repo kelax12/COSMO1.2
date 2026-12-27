@@ -58,6 +58,10 @@ export default defineConfig({
     timezoneId: 'Europe/Paris',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
+    // Sans ce délai, un clic sur un élément absent attend tout le délai du test, trois
+    // fois : 109 des 141 minutes d'une CI étendue rouge partaient là. Une attente longue
+    // et voulue garde son propre `timeout`.
+    actionTimeout: 30_000,
     // `retain-on-failure` ENREGISTRE tout et jette après coup : chaque test paie
     // la capture, et la fermeture du contexte attend le flush du .webm. Mesuré
     // sur cette machine : fixture démo à 12,8 s sans vidéo contre 55,4 s avec,

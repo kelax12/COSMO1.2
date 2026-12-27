@@ -86,7 +86,7 @@ describe('classer · ce qu un début de fichier dit de lui', () => {
     expect(classer('baseline.sql', Buffer.from(schema))).toBeNull();
     expect(classer('baseline.sql', Buffer.from('CREATE FUNCTION f() AS $$\n  INSERT INTO public.t SELECT 1;'))).toBeNull();
     expect(classer('d.sql', Buffer.from("SET x = 1;\nINSERT INTO public.users (id, email) VALUES (1, 'a@b.fr');\n"))).toMatch(/INSERT/);
-    expect(classer('d.sql', Buffer.from(schema + '\nINSERT INTO auth.users (id) VALUES (2);\n'))).toMatch(/INSERT/);
+    expect(classer('d.sql', Buffer.from(schema + '\nINSERT INTO auth.users (id)\nVALUES (2);\n'))).toMatch(/INSERT/); expect(classer('274.sql', Buffer.from('INSERT INTO public.lues (id)\nSELECT p.id\n  FROM public.projets p;\n'))).toBeNull(); expect(classer('coupe.sql', Buffer.from('INSERT INTO public.lues (id'))).toMatch(/INSERT/);
     expect(classer('d.sql', Buffer.from('COPY public.users (id) FROM stdin;\n1\n'))).toMatch(/COPY/);
   });
 
