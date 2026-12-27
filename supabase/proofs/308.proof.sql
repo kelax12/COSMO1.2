@@ -14,14 +14,13 @@ DECLARE
   j   jsonb;
   k   uuid;
 BEGIN
+  -- Compte antérieur au contrôle d'hôte : `profiles_avatar_url_valid` refuserait aujourd'hui
+  -- son `avatar_url`. Levée ici seulement, l'exception finale la rend.
+  ALTER TABLE public.profiles DROP CONSTRAINT profiles_avatar_url_valid;
   INSERT INTO auth.users (id, email, raw_user_meta_data) VALUES
-    (A, 'a308@p308.invalid', '{}'), (B, 'b308@p308.invalid', '{}'),
+    (A, 'a308@p308.invalid', '{"avatar_url":"https://exemple.invalid/x.png","picture":"https://exemple.invalid/y.png"}'),
+    (B, 'b308@p308.invalid', '{}'),
     (D, 'd308@p308.invalid', '{"avatar_url":"https://lh3.googleusercontent.com/a/d"}');
-  -- Compte antérieur au contrôle d'hôte : ses métadonnées se posent sans les triggers,
-  -- qui refusent aujourd'hui un `avatar_url` d'hôte inconnu (`profiles_avatar_url_valid`).
-  PERFORM set_config('session_replication_role', 'replica', true);
-  UPDATE auth.users SET raw_user_meta_data = '{"avatar_url":"https://exemple.invalid/x.png","picture":"https://exemple.invalid/y.png"}' WHERE id = A;
-  PERFORM set_config('session_replication_role', 'origin', true);
   UPDATE public.profiles SET avatar_url = NULL WHERE id IN (A, D);
   INSERT INTO public.friend_requests (sender_id, receiver_id, email, status) VALUES (A, B, 'b308@p308.invalid', 'pending'), (D, B, 'b308@p308.invalid', 'pending');
   EXECUTE $mig$
