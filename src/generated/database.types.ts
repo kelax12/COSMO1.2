@@ -2874,6 +2874,12 @@ isOneToOne: false
 "notify_project_assigned":
 { Args: { "p_project": string }; Returns: undefined
                            },
+"notify_project_health":
+{ Args: { "p_project": string }; Returns: undefined
+                           },
+"notify_task_automation_rules":
+{ Args: { "p_status": string,"p_task": string,"p_trigger": string }; Returns: undefined
+                           },
 "offboard_org_member":
 { Args: { "p_krs_to"?: string,"p_leads_to"?: string,"p_mode"?: string,"p_org": string,"p_projects_to"?: string,"p_reports_to"?: string,"p_tasks_to"?: string,"p_user": string }; Returns: Json
                            },
