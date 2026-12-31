@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import {
   installFocusHistory,
   lastFocusedOutside,
@@ -176,16 +176,29 @@ export function useRadixFocusReturn<E extends Event>(
  * dans la pile, sinon Échap et Tab restent à la modale du dessous (Échap dans
  * un calendrier fermait toute la fiche). Montée par `DialogContent`.
  */
-export function StackedSurface(): null {
+export function StackedSurface({ id }: { id: symbol }): null {
   useLayoutEffect(() => {
-    const id = Symbol('radix-surface');
     openStack.push(id);
     return () => {
       const idx = openStack.lastIndexOf(id);
       if (idx !== -1) openStack.splice(idx, 1);
     };
-  }, []);
+  }, [id]);
   return null;
+}
+
+/**
+ * L'inverse : une modale MAISON ouverte par-dessus une surface Radix. Radix
+ * écoute Échap avant elle et se fermait aussi : sur téléphone, quitter le choix
+ * « Répéter » fermait toute la fiche de tâche.
+ */
+export function useStackedEscape(onEscapeKeyDown?: (event: KeyboardEvent) => void) {
+  const [id] = useState(() => Symbol('radix-surface'));
+  const handleEscape = (event: KeyboardEvent) => {
+    if (isTopmost(id)) onEscapeKeyDown?.(event);
+    else event.preventDefault();
+  };
+  return { id, onEscapeKeyDown: handleEscape };
 }
 
 export interface ModalA11yOptions {

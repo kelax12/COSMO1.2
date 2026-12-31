@@ -4,7 +4,7 @@ import * as React from "react"
 import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { XIcon } from "lucide-react"
 import { useT } from "@/i18n/useT"
-import { StackedSurface, useRadixFocusReturn } from "@/hooks/use-modal-a11y"
+import { StackedSurface, useRadixFocusReturn, useStackedEscape } from "@/hooks/use-modal-a11y"
 
 import { cn } from "@/lib/utils"
 
@@ -62,6 +62,7 @@ function DialogContent({
   overlayClassName,
   ref,
   onCloseAutoFocus,
+  onEscapeKeyDown,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
@@ -78,6 +79,7 @@ function DialogContent({
   const { t } = useT('common')
   // FRO-01 : Radix ne rend le focus qu'a `DialogTrigger`, que le produit n'utilise jamais.
   const focusReturn = useRadixFocusReturn(onCloseAutoFocus, ref)
+  const stacked = useStackedEscape(onEscapeKeyDown)
   return (
     <DialogPortal data-slot="dialog-portal">
       {/* Un portail remonte ses clics React : sans arrêt, fermer par le voile
@@ -88,6 +90,7 @@ function DialogContent({
         aria-modal="true"
         ref={focusReturn.ref}
         onCloseAutoFocus={focusReturn.onCloseAutoFocus}
+        onEscapeKeyDown={stacked.onEscapeKeyDown}
         className={cn(
           "bg-background fixed z-50 grid w-full gap-4 border p-6 shadow-lg",
           variant === 'bottom-sheet'
@@ -97,7 +100,7 @@ function DialogContent({
         )}
         {...props}
       >
-        <StackedSurface />
+        <StackedSurface id={stacked.id} />
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close

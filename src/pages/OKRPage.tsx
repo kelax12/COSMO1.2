@@ -41,6 +41,9 @@ const OKRBoard = lazyWithRetry(() => import('./okr/OKRBoard'), ['okr']);
 const OKRDeadlineReviewModal = lazyWithRetry(() => import('@/components/OKRDeadlineReviewModal'));
 const CompletedOKRsModal = lazyWithRetry(() => import('@/components/CompletedOKRsModal'));
 
+/** Le compte visible sur l'icône fait partie de son nom (WCAG 2.5.3). */
+const withCount = (label: string, count: number) => (count > 0 ? `${label} (${count})` : label);
+
 const OKRPage: React.FC = () => {
   const { t } = useT('okr');
   const { t: tCommon } = useT('common');
@@ -240,7 +243,7 @@ const OKRPage: React.FC = () => {
             // 0,0,0,0). Un seul des deux reçoit la ref à la fois.
             ref={isMobile ? finishedButtonRef : undefined}
             onClick={() => setShowCompletedModal(true)}
-            aria-label={t('page.seeCompleted')}
+            aria-label={withCount(t('page.seeCompleted'), completedCount)}
             className="relative text-[rgb(var(--color-text-primary))]"
           >
             <CheckCircle2 size={22} aria-hidden="true" />

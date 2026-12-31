@@ -51,7 +51,8 @@ test('MESURE · InviteOrJoinModal (« Créer ou rejoindre une entreprise »)', a
   // Pas `page.reload()` : sous WebKit il peut être interrompu par une navigation
   // encore en cours (« Frame load interrupted »).
   await gotoTolerant(page, '/dashboard');
-  await visible(page.getByRole('button', { name: /^plus d'options$/i })).click();
+  // Sans `$` : le nom de l'avatar porte aussi les décisions en attente.
+  await visible(page.getByRole('button', { name: /^plus d'options/i })).click();
   await ouvrirAuClavier(page, visible(page.getByRole('button', { name: /^créer ou rejoindre une entreprise$/i })));
   await mesurerSurface(
     page,
