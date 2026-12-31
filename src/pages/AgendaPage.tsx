@@ -12,7 +12,7 @@ import EventModal from '@/components/EventModal';
 import ColorSettingsModal from '@/components/ColorSettingsModal';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useT } from '@/i18n/useT';
-import { eventDraft, useQuickSlot, type PrefilledSlot } from './agenda/quick-slot';
+import { EVENT_DRAFT, useQuickSlot, type TimeSlot } from './agenda/quick-slot';
 import { useIsMobile } from '@/lib/hooks/use-mobile';
 import { useTutorial } from '@/components/tutorial/useTutorial';
 import { buildCalendarEvents, defaultEventsWindow, bufferedWindow } from './agenda/calendar-events';
@@ -79,15 +79,14 @@ const AgendaPage: React.FC = () => {
       window.history.replaceState({}, document.title);
     }
   }, [location]);
-  const [selectedTimeSlot, setSelectedTimeSlot] = useState<PrefilledSlot | null>(null);
-  // Création rapide depuis une plage : carte ancrée au clic, feuille basse sur téléphone.
-  const { quickSlot, setQuickSlot, handleQuickClose, handleQuickCreate, handleQuickMore } = useQuickSlot({
+  const [selectedTimeSlot, setSelectedTimeSlot] = useState<TimeSlot | null>(null);
+  const openAddModal = (slot: TimeSlot) => { setSelectedTimeSlot(slot); setShowAddEventModal(true); };
+  const unselectGrids = () => [calendarRef, mobileCalendarRef].forEach((ref) => ref.current?.getApi().unselect());
+  const { quickSlot, handleSlot, handleQuickClose, handleQuickCreate } = useQuickSlot({
     create: (event) => createEventMutation.mutate(event),
-    unselect: () => {
-      calendarRef.current?.getApi().unselect();
-      mobileCalendarRef.current?.getApi().unselect();
-    },
-    openForm: (slot) => { setSelectedTimeSlot(slot); setShowAddEventModal(true); },
+    unselect: unselectGrids,
+    openForm: openAddModal,
+    fullForm: isMobile,
   });
   const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
   // ⚠️ `eventPendingDecision` / `AgendaEventToTaskConfirm` ont disparu le
@@ -113,7 +112,7 @@ const AgendaPage: React.FC = () => {
     // Le calendrier renvoie des instants dans le fuseau d'affichage : on retire
     // le décalage pour stocker l'instant « vrai ». QuickEventCard réaffiche
     // ensuite l'heure dans le fuseau choisi (formatTimeInTz).
-    setQuickSlot({
+    handleSlot({
       start: fromDisplayISO(selectInfo.start.toISOString(), tzPref),
       end: fromDisplayISO(selectInfo.end.toISOString(), tzPref),
       x: je?.clientX ?? Math.round(window.innerWidth / 2),
@@ -256,8 +255,8 @@ const AgendaPage: React.FC = () => {
       setSelectedEvent(null);
       setSelectedInstanceDate(null);
     },
-    openAddModal: (slot) => { setSelectedTimeSlot(slot); setShowAddEventModal(true); },
-    unselectCalendar: () => calendarRef.current?.getApi().unselect(),
+    openAddModal,
+    unselectCalendar: unselectGrids,
     labels: {
       occurrenceDeleted: t('event.occurrenceDeleted'),
       eventDeleted: t('event.eventDeleted'),
@@ -401,7 +400,6 @@ const AgendaPage: React.FC = () => {
           tzPref={tzPref}
           onCreate={handleQuickCreate}
           onClose={handleQuickClose}
-          onMore={handleQuickMore}
           onAddCategory={() => setShowQuickCategoryModal(true)}
         />
       )}
@@ -416,7 +414,7 @@ const AgendaPage: React.FC = () => {
           mode="add"
           isOpen={showAddEventModal}
           onClose={handleCloseAddModal}
-          task={eventDraft(selectedTimeSlot)}
+          task={EVENT_DRAFT}
           onAddEvent={handleAddEvent}
           prefilledTimeSlot={selectedTimeSlot || undefined}
         />

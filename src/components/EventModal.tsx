@@ -28,6 +28,7 @@ import {
 } from './event-modal/helpers';
 import RecurrenceDaysModal from './event-modal/RecurrenceDaysModal';
 import EventModalForm from './event-modal/EventModalForm';
+import { useBackdropPress } from './event-modal/useBackdropPress';
 import { useT } from '@/i18n/useT';
 import { NO_CATEGORY_COLOR } from '@/lib/category-colors';
 
@@ -460,8 +461,9 @@ const EventModal: React.FC<EventModalProps> = ({
     label: t(headerTitleKey(mode) as Parameters<typeof t>[0]),
   });
 
-  if (!isOpen) return null;
-  if (mode === 'edit' && !event) return null;
+  const backdrop = useBackdropPress(guardedClose);
+
+  if (!isOpen || (mode === 'edit' && !event)) return null;
   if ((mode === 'add' || mode === 'convert') && !task) return null;
 
   const isPrefilledMode = mode === 'add';
@@ -475,7 +477,7 @@ const EventModal: React.FC<EventModalProps> = ({
         ref={overlayRef}
         {...dialogProps}
         className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/30 backdrop-blur-md md:p-4 opacity-0 animate-modal-backdrop"
-        onClick={guardedClose}
+        {...backdrop}
       >
         {sidePanel && (
           <div

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { ensureNamespaces } from '@/i18n/catalog';
 import CategorySheet from './CategorySheet';
 
@@ -73,6 +73,32 @@ describe('CategorySheet', () => {
     expect(createMutate.mock.calls[0][0]).toEqual({ name: 'Netlinking', color: '#3b82f6', parentId: 'seo' });
     expect(onPick).toHaveBeenCalledWith('new');
     expect(saveParent).not.toHaveBeenCalled();
+  });
+
+  it('maintenir une catégorie y crée une sous-catégorie, sans la choisir', () => {
+    vi.useFakeTimers();
+    const { onPick } = setup();
+    const seo = screen.getByRole('button', { name: 'SEO' });
+    fireEvent.pointerDown(seo, { clientX: 10, clientY: 10 });
+    act(() => { vi.advanceTimersByTime(500); });
+    vi.useRealTimers();
+    fireEvent.change(screen.getByLabelText('Nom de la sous-catégorie'), { target: { value: 'Technique' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Créer et choisir' }));
+    expect(createMutate.mock.calls[0][0]).toMatchObject({ name: 'Technique', parentId: 'seo' });
+    expect(onPick).not.toHaveBeenCalled();
+  });
+
+  it('un défilement commencé sur une catégorie n’ouvre rien ; Maj+F10 fait comme l’appui', () => {
+    vi.useFakeTimers();
+    setup();
+    const root = screen.getByRole('button', { name: 'Travail' });
+    fireEvent.pointerDown(root, { clientX: 10, clientY: 10 });
+    fireEvent.pointerMove(root, { clientX: 10, clientY: 60 });
+    act(() => { vi.advanceTimersByTime(900); });
+    vi.useRealTimers();
+    expect(screen.queryByLabelText('Nom de la sous-catégorie')).toBeNull();
+    fireEvent.contextMenu(root);
+    expect(screen.getByLabelText('Nom de la sous-catégorie')).toBeTruthy();
   });
 
   it('une catégorie sans enfant en accepte un', () => {

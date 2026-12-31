@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Check, Plus, Settings2, X } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import { TouchTarget } from '@/components/mobile';
+import { TouchTarget, haptic } from '@/components/mobile';
 import { buildTree, CATEGORY_MAX_DEPTH, useCreateCategory, type Category, type CategoryNode } from '@/modules/categories';
 import { CATEGORY_COLORS, getColorHex, textOnCategoryColor } from '@/lib/category-colors';
 import { useT } from '@/i18n/useT';
@@ -44,12 +44,13 @@ const NAME_INPUT = 'no-input-chrome w-full bg-transparent font-hero text-title f
 const SAVE = `min-h-[48px] flex-1 rounded-full text-body font-semibold disabled:opacity-60 ${CHIP_ON}`;
 
 /** Sous-catégorie, saisie dans le bloc de sa racine : elle prend la couleur de son parent, comme dans « Gérer les catégories ». */
-const NewSubcategory: React.FC<{ parents: Place[]; onCreated: (id: string) => void; onCancel: () => void }> = ({ parents, onCreated, onCancel }) => {
+const NewSubcategory: React.FC<{ parents: Place[]; within: Place; onCreated: (id: string) => void; onCancel: () => void }> = ({ parents, within, onCreated, onCancel }) => {
   const { t } = useT('tasks');
   const { t: tCommon } = useT('common');
   const create = useCreateCategory();
   const [name, setName] = useState('');
-  const [parent, setParent] = useState(parents[0]);
+  const [parentId, setParentId] = useState(within.id);
+  const parent = parents.find((place) => place.id === parentId) ?? parents[0];
   const ready = name.trim().length >= 2 && !create.isPending;
   return (
     <form
@@ -74,7 +75,7 @@ const NewSubcategory: React.FC<{ parents: Place[]; onCreated: (id: string) => vo
         <div role="group" aria-label={t('categorySheet.inside')} className="mt-1.5 flex flex-wrap items-center gap-2">
           <span aria-hidden="true" className="text-body font-medium">{t('categorySheet.inside')}</span>
           {parents.map((place) => (
-            <button key={place.id} type="button" aria-pressed={place === parent} onClick={() => setParent(place)} className={`${CHIP} ${place === parent ? CHIP_ON : CHIP_OFF}`}>
+            <button key={place.id} type="button" aria-pressed={place === parent} onClick={() => setParentId(place.id)} className={`${CHIP} ${place === parent ? CHIP_ON : CHIP_OFF}`}>
               <span className="truncate">{place.label}</span>
             </button>
           ))}
@@ -88,38 +89,91 @@ const NewSubcategory: React.FC<{ parents: Place[]; onCreated: (id: string) => vo
   );
 };
 
+const HOLD_MS = 450;
+
+/**
+ * Toucher choisit, maintenir ouvre la sous-catégorie. Clavier : Menu ou Maj+F10
+ * (`contextmenu`, qu'Android émet aussi à l'appui long), et le bouton « + ».
+ */
+function useHold(onTap: () => void, onHold?: () => void) {
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const origin = useRef({ x: 0, y: 0 });
+  const held = useRef(false);
+  const finger = useRef<HTMLElement | null>(null);
+  const cancel = () => { clearTimeout(timer.current); finger.current = null; };
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const hold = () => {
+    // 🔴 Le formulaire remplace les pastilles sous le doigt : sans cela, le lever
+    // touche celle qui vient d'apparaître et change le parent. Écouté sur la cible,
+    // qui reçoit `touchend` même retirée du document.
+    finger.current?.addEventListener('touchend', (e) => e.preventDefault(), { once: true, passive: false });
+    cancel();
+    held.current = true;
+    haptic(15);
+    onHold?.();
+  };
+  return {
+    onClick: () => { if (held.current) held.current = false; else onTap(); },
+    ...(onHold && {
+      'aria-keyshortcuts': 'Shift+F10',
+      style: { WebkitTouchCallout: 'none', userSelect: 'none' } as React.CSSProperties,
+      onPointerDown: (e: React.PointerEvent) => {
+        held.current = false;
+        origin.current = { x: e.clientX, y: e.clientY };
+        cancel();
+        finger.current = e.currentTarget as HTMLElement;
+        timer.current = setTimeout(hold, HOLD_MS);
+      },
+      onPointerMove: (e: React.PointerEvent) => {
+        if (Math.hypot(e.clientX - origin.current.x, e.clientY - origin.current.y) > 10) cancel();
+      },
+      onPointerUp: cancel,
+      onPointerCancel: cancel,
+      onContextMenu: (e: React.MouseEvent) => { e.preventDefault(); if (!held.current) { hold(); held.current = false; } },
+    }),
+  };
+}
+
+const PlaceChip: React.FC<{ place: Place; chosen: boolean; onPick: () => void; onHold?: () => void }> = ({ place, chosen, onPick, onHold }) => (
+  <li className="min-w-0 max-w-full">
+    <button type="button" aria-pressed={chosen} {...useHold(onPick, onHold)} className={`${CHIP} ${chosen ? CHIP_ON : CHIP_OFF}`}>
+      <span className="truncate">{place.label}</span>
+      {chosen && <Check size={16} strokeWidth={3} aria-hidden="true" className="shrink-0" />}
+    </button>
+  </li>
+);
+
 /** Une catégorie : un bloc plein à SA couleur. Ses sous-catégories sont dedans, rien à déplier. */
 const CategoryBlock: React.FC<{ node: CategoryNode; selectedId: string; onPick: (id: string) => void; canCreate: boolean }> = ({ node, selectedId, onPick, canCreate }) => {
   const { t } = useT('tasks');
-  const [adding, setAdding] = useState(false);
-  const [root, ...below] = places(node);
+  /** La catégorie qui reçoit la sous-catégorie en cours de saisie. */
+  const [within, setWithin] = useState<Place | null>(null);
+  const all = places(node);
+  const [root, ...below] = all;
+  const holdOn = (place: Place) => (canCreate && place.depth < CATEGORY_MAX_DEPTH ? () => setWithin(place) : undefined);
+  const rootPress = useHold(() => onPick(root.id), holdOn(root));
   return (
     <li style={paint(root.color)} className="min-w-0 rounded-[24px]">
       <button
         type="button"
         aria-pressed={root.id === selectedId}
-        onClick={() => onPick(root.id)}
+        {...rootPress}
         className="flex min-h-[60px] w-full items-center justify-between gap-2 rounded-[24px] px-4 text-left"
       >
         <span className="min-w-0 font-hero text-title font-bold leading-tight tracking-[-0.03em] line-clamp-2 [overflow-wrap:anywhere]">{root.label}</span>
         {root.id === selectedId && <Selected />}
       </button>
-      {adding ? (
-        <NewSubcategory parents={places(node).filter((place) => place.depth < CATEGORY_MAX_DEPTH)} onCreated={onPick} onCancel={() => setAdding(false)} />
+      {within ? (
+        <NewSubcategory key={within.id} within={within} parents={all.filter((place) => place.depth < CATEGORY_MAX_DEPTH)} onCreated={onPick} onCancel={() => setWithin(null)} />
       ) : (below.length > 0 || canCreate) && (
         <ul className="flex flex-wrap gap-2 px-3 pb-3.5">
-          {below.map(({ id, label }) => (
-            <li key={id} className="min-w-0 max-w-full">
-              <button type="button" aria-pressed={id === selectedId} onClick={() => onPick(id)} className={`${CHIP} ${id === selectedId ? CHIP_ON : CHIP_OFF}`}>
-                <span className="truncate">{label}</span>
-                {id === selectedId && <Check size={16} strokeWidth={3} aria-hidden="true" className="shrink-0" />}
-              </button>
-            </li>
+          {below.map((place) => (
+            <PlaceChip key={place.id} place={place} chosen={place.id === selectedId} onPick={() => onPick(place.id)} onHold={holdOn(place)} />
           ))}
           {canCreate && (
             <li>
-              {/* Contour, pas papier : une action, pas une catégorie de plus. */}
-              <button type="button" aria-label={t('colorModal.addChildTo', { name: root.label })} onClick={() => setAdding(true)} className={`${CHIP} border-[1.5px] border-current pl-3`}>
+              {/* Blanc (demande d'Axel) ; le voile dessous le garde lisible sur l'orange ou le cyan. */}
+              <button type="button" aria-label={t('colorModal.addChildTo', { name: root.label })} onClick={() => setWithin(root)} className={`${CHIP} border-[1.5px] border-white bg-black/45 pl-3 text-white`}>
                 <Plus size={18} strokeWidth={2.4} aria-hidden="true" />{t('categorySheet.sub')}
               </button>
             </li>
