@@ -20,9 +20,8 @@ interface Props {
 interface CreateRow {
   labelKey: KeyOf<'common'>;
   icon: LucideIcon;
-  /** Teinte du module, celle de la page d'accueil publique : fond de la case, puis icône. */
-  tile: string;
-  tint: string;
+  /** Le module créé : la case prend sa couleur (`.m-tile`, index.css). */
+  module: 'tasks' | 'agenda' | 'habits' | 'okr';
   /** Page qui porte le formulaire ; absente pour une tâche, dont la fiche s'ouvre sur place. */
   to?: string;
   /** Évènement que cette page écoute quand on y est déjà. */
@@ -30,10 +29,10 @@ interface CreateRow {
 }
 
 const ROWS: CreateRow[] = [
-  { labelKey: 'nav.createSheet.task', icon: CheckSquare, tile: 'bg-blue-500/10 dark:bg-blue-500/20', tint: 'text-blue-600 dark:text-blue-400' },
-  { labelKey: 'nav.createSheet.event', icon: Calendar, tile: 'bg-red-500/10 dark:bg-red-500/20', tint: 'text-red-600 dark:text-red-400', to: '/agenda', event: 'open-agenda-create' },
-  { labelKey: 'nav.createSheet.habit', icon: HabitIcon, tile: 'bg-yellow-500/15 dark:bg-yellow-500/20', tint: 'text-yellow-700 dark:text-yellow-400', to: '/habits' },
-  { labelKey: 'nav.createSheet.objective', icon: OkrIcon, tile: 'bg-green-500/10 dark:bg-green-500/20', tint: 'text-green-700 dark:text-green-400', to: '/okr' },
+  { labelKey: 'nav.createSheet.task', icon: CheckSquare, module: 'tasks' },
+  { labelKey: 'nav.createSheet.event', icon: Calendar, module: 'agenda', to: '/agenda', event: 'open-agenda-create' },
+  { labelKey: 'nav.createSheet.habit', icon: HabitIcon, module: 'habits', to: '/habits' },
+  { labelKey: 'nav.createSheet.objective', icon: OkrIcon, module: 'okr', to: '/okr' },
 ];
 
 /**
@@ -61,17 +60,18 @@ const MobileCreateSheet: React.FC<Props> = ({ open, onClose }) => {
     <>
     <BottomSheet open={open} onClose={onClose} ariaLabel={t('nav.createSheet.title')}>
       <div className="px-5 pb-5 pt-1" data-mobile-create-sheet>
-        <h2 className="pb-3 text-title font-bold text-[rgb(var(--color-text-primary))]">{t('nav.createSheet.title')}</h2>
+        <h2 className="m-headline-sm pb-3 text-[rgb(var(--color-text-primary))]">{t('nav.createSheet.title')}</h2>
         <ul className="grid grid-cols-2 gap-2.5">
           {ROWS.map(({ icon: Icon, ...row }) => (
             <li key={row.labelKey}>
               <button
                 type="button"
                 onClick={() => pick(row)}
-                className={`flex min-h-[104px] w-full flex-col items-start justify-between rounded-2xl p-4 text-left transition-transform active:scale-[0.97] ${row.tile}`}
+                data-module={row.module}
+                className="m-tile flex min-h-[124px] w-full flex-col items-start justify-between rounded-[24px] p-4 text-left transition-transform active:scale-[0.97]"
               >
-                <Icon size={26} strokeWidth={1.9} aria-hidden="true" className={row.tint} />
-                <span className="text-headline font-semibold text-[rgb(var(--color-text-primary))]">{t(row.labelKey)}</span>
+                <Icon size={30} strokeWidth={2.1} aria-hidden="true" />
+                <span className="font-hero text-title font-bold tracking-[-0.03em]">{t(row.labelKey)}</span>
               </button>
             </li>
           ))}

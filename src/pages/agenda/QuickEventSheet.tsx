@@ -79,7 +79,7 @@ const QuickEventSheet: React.FC<QuickEventSheetProps> = ({
               aria-label={t('quickCreate.titlePlaceholder')}
               placeholder={t('quickCreate.titlePlaceholder')}
               enterKeyHint="done"
-              className="no-input-chrome min-h-[56px] w-full bg-transparent text-title font-semibold text-[rgb(var(--color-text-primary))] placeholder:text-[rgb(var(--color-text-muted))] focus:outline-none"
+              className="no-input-chrome min-h-[60px] w-full bg-transparent font-hero text-title font-bold text-[rgb(var(--color-text-primary))] placeholder:text-[rgb(var(--color-text-muted))] focus:outline-none"
             />
             <div className={ROW}>
               <span className="text-[rgb(var(--color-text-secondary))]">{day}</span>
@@ -98,7 +98,7 @@ const QuickEventSheet: React.FC<QuickEventSheetProps> = ({
             <button
               type="submit"
               disabled={!title.trim()}
-              className="mt-2 min-h-[50px] w-full rounded-2xl bg-[rgb(var(--color-accent-solid))] text-body font-semibold text-[rgb(var(--color-accent-solid-foreground))] disabled:opacity-40"
+              className="mt-2 min-h-[52px] w-full rounded-full bg-[rgb(var(--color-accent-solid))] text-body font-semibold text-[rgb(var(--color-accent-solid-foreground))] disabled:opacity-40"
             >
               {t('quickCreate.create')}
             </button>

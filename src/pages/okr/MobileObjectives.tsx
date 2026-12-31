@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CalendarPlus, Check, Gauge, ListPlus, Minus, MoreHorizontal, Pencil, Plus, Trash2 } from 'lucide-react';
-import { BottomSheet, TouchTarget, haptic, prefersReducedMotion } from '@/components/mobile';
+import { BottomSheet, ProgressTrack, TouchTarget, haptic, prefersReducedMotion } from '@/components/mobile';
 import { useTasks } from '@/modules/tasks';
 import type { KeyResult } from '@/modules/okrs';
 import { formatDurationMinutes } from '@/lib/duration';
@@ -89,8 +89,7 @@ const ObjectiveSlab: React.FC<{ objective: Objective; onPick: () => void }> = ({
 
 /**
  * Les objectifs sur téléphone (maquette 396) : le premier occupe la tête de
- * page, dont le fond EST la jauge (`--gauge`, posé par `useFeaturedObjective`), ses
- * résultats clés dessous, puis les autres en dalles.
+ * page, avancement en grand, ses résultats clés dessous, puis les autres en dalles.
  */
 const FeaturedObjective: React.FC<Props & { objective: Objective; onFeature: (id: string) => void }> = ({
   objectives, categoryOf, objective, onFeature, onEdit, onDelete, onKrTask, onKrEvent, onKrValue, children,
@@ -133,6 +132,7 @@ const FeaturedObjective: React.FC<Props & { objective: Objective; onFeature: (id
     <>
       <section className="m-on-tone pb-6 pt-1" data-tutorial-id="okr-first-card">
         <p className="m-figure tabular-nums">{progress}<span className="text-[0.42em] tracking-normal"> %</span></p>
+        <ProgressTrack value={progress} color="rgb(var(--color-text-primary))" className="mt-4 h-2 bg-[rgb(var(--color-text-primary)/0.25)]" />
         <div className="mt-4 flex items-end gap-2">
           <div className="min-w-0 flex-1">
             <h2 ref={titleRef} tabIndex={-1} className="m-headline-sm line-clamp-3 focus:outline-none">{objective.title}</h2>

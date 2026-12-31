@@ -540,9 +540,9 @@ const TaskListsBar: React.FC<TaskListsBarProps> = ({
                           initial={{ opacity: 0, y: -8 }}
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -8 }}
-                          className="mt-3 flex items-center gap-3 px-6 py-5 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-[rgb(var(--color-accent-solid))]"
+                          className="m-paper mt-3 flex items-center gap-3 px-6 py-5 rounded-lg max-md:mt-1 max-md:gap-2 max-md:rounded-2xl max-md:border-0 max-md:py-2.5 max-md:pl-4 max-md:pr-1.5 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-[rgb(var(--color-accent-solid))]"
                         >
-                          <span className="text-sm text-blue-700 dark:text-blue-300 font-medium flex-1">
+                          <span className="text-sm text-blue-700 dark:text-blue-300 max-md:text-[rgb(var(--color-text-primary))] font-medium flex-1">
                             {selectedTasksForList.length === 0
                               ? selectingTasksForListId === VIRTUAL_TODAY_ID
                                 ? t('lists.selectPromptToday')
@@ -552,13 +552,13 @@ const TaskListsBar: React.FC<TaskListsBarProps> = ({
                           <button
                             onClick={confirmAddTasksToList}
                             disabled={selectedTasksForList.length === 0}
-                            className="px-5 py-2.5 text-sm rounded-lg bg-[rgb(var(--color-accent-solid))] hover:bg-[rgb(var(--color-accent-solid-hover))] text-[rgb(var(--color-accent-solid-foreground))] font-semibold disabled:opacity-40 transition-all"
+                            className="px-5 py-2.5 max-md:min-h-touch max-md:rounded-full text-sm rounded-lg bg-[rgb(var(--color-accent-solid))] hover:bg-[rgb(var(--color-accent-solid-hover))] text-[rgb(var(--color-accent-solid-foreground))] font-semibold disabled:opacity-40 transition-all"
                           >
                             {t('lists.validate')}
                           </button>
                           <button
-                            onClick={cancelSelectingTasks}
-                            className="p-2 rounded text-blue-500 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
+                            onClick={cancelSelectingTasks} aria-label={t('lists.cancel')}
+                            className="p-2 max-md:flex max-md:size-11 max-md:items-center max-md:justify-center rounded text-blue-500 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
                           >
                             <X size={20} />
                           </button>

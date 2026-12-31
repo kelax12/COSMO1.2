@@ -154,11 +154,10 @@
     "target": "Cible",
     "unit": "Unité",
     "duration": "Durée",
-    "optional": "(Facultatif)",
+    "optional": "Facultatif…",
     "advancedFeature": "Plus d'options",
     "advancedFeatureHide": "Masquer",
     "weight": "Coef. (1–10)",
-    "optional": "Facultatif…",
     "weightHint": "Importance du KR dans la progression globale",
     "needOneKr": "Ajoutez au moins un résultat clé pour créer l'objectif.",
     "cancel": "Annuler",
@@ -191,7 +190,9 @@
   },
   "modalSheet": {
     "titlePlaceholder": "Ex. Lancer la v2 du produit",
-    "pickPlaceholder": "Choisir…"
+    "pickPlaceholder": "Choisir…",
+    "editShort": "Modifier",
+    "newShort": "Nouvel objectif"
   },
   "import": {
     "done_one": "{{count}} objectif du modèle ajouté, prêt à ajuster",

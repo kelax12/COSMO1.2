@@ -12,6 +12,7 @@ import { format } from 'date-fns';
 import { getDateLocale } from '@/i18n/format';
 import { Bookmark, Check, UserPlus } from 'lucide-react';
 import { haptic } from '@/components/mobile';
+import ToneSheetHead from '@/components/mobile/ToneSheetHead';
 import { useTasks, useToggleTaskComplete } from '@/modules/tasks';
 import { Calendar } from '@/components/ui/calendar';
 import { useBottomSheet } from '@/hooks/use-bottom-sheet';
@@ -27,7 +28,7 @@ import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { isImageAvatar, isEmojiAvatar } from '@/lib/avatar';
 import { buildDatePresets } from '@/lib/date-presets';
 import SubtaskChecklist from './SubtaskChecklist';
-import TaskStateFields from './TaskStateFields';
+import TaskStateMenus from './TaskStateMenus';
 import TaskVisibilityField from './TaskVisibilityField';
 import TaskDependenciesSection from './TaskDependenciesSection';
 import DescriptionField from '@/components/DescriptionField';
@@ -111,7 +112,7 @@ const valueClass = 'text-[rgb(var(--color-text-secondary))]';
 /** Cartes Statut / État et Visibilité de la fiche mobile, sorties du corps pour sa longueur. */
 const TaskStateCards: React.FC<{ taskId: string }> = ({ taskId }) => (
   <>
-    <SectionCard className="mt-4"><div className="px-4 py-3"><TaskStateFields taskId={taskId} /></div></SectionCard>
+    <SectionCard className="mt-4"><TaskStateMenus taskId={taskId} /></SectionCard>
     <TaskVisibilityField taskId={taskId} card />
   </>
 );
@@ -164,7 +165,7 @@ const TaskModalMobileBody: React.FC<MobileBodyProps> = ({
   }, [autoOpenCollaborators]);
   const [showDeadlinePicker, setShowDeadlinePicker] = useState(false);
   const [cellErrors, setCellErrors] = useState<Record<string, boolean>>({});
-  const { sheetRef, sheetDragProps } = useBottomSheet(handleClose);
+  const { sheetRef, handleBarWidth, sheetDragProps } = useBottomSheet(handleClose);
   const { register, trigger, clear, isInvalid } = useInvalidShake();
 
   const isValid = isFormValid();
@@ -186,30 +187,14 @@ const TaskModalMobileBody: React.FC<MobileBodyProps> = ({
   return (
     <motion.div ref={sheetRef} {...sheetDragProps} data-tone="tasks" className="flex flex-col h-full w-full rounded-t-3xl bg-[rgb(var(--tone))] overflow-hidden">
 
-      {/* ── Header ── */}
-      <div className="m-on-tone shrink-0" style={{ paddingTop: '10px' }}>
-        <div className="flex justify-center pb-2">
-          <div className="w-9 h-1 rounded-full bg-[rgb(var(--color-text-primary)/0.45)]" />
-        </div>
-        <div className="flex items-center justify-between px-4 h-11">
-          <button type="button" onClick={handleClose} className="min-h-touch min-w-[64px] text-left text-body">
-            {tCommon('actions.cancel')}
-          </button>
-          <span className="text-body font-medium">
-            {isCreating ? t('form.headingCreate') : t('form.headingEditShort')}
-          </span>
-          <button
-            type="button"
-            onClick={handleCreateOrSave}
-            disabled={isLoading}
-            // Maquette 154 : sans nom, « Créer » se lit comme indisponible.
-            aria-disabled={!isValid}
-            className={`min-h-touch min-w-[64px] text-right text-body font-semibold transition-opacity ${isValid ? '' : 'opacity-60'}`}
-          >
-            {isLoading ? '…' : isCreating ? t('common.create') : t('common.validate')}
-          </button>
-        </div>
-      </div>
+      <ToneSheetHead
+        handleBarWidth={handleBarWidth}
+        cancelLabel={tCommon('actions.cancel')} onCancel={handleClose}
+        title={isCreating ? t('form.headingCreate') : t('form.headingEditShort')}
+        // Maquette 154 : sans nom, « Créer » se lit comme indisponible, et dit pourquoi au toucher.
+        submitLabel={isLoading ? '…' : isCreating ? t('common.create') : t('common.validate')}
+        onSubmit={handleCreateOrSave} ready={isValid} disabled={isLoading}
+      />
 
       {/* ── Scroll area ── */}
       <div className="flex-1 overflow-y-auto" data-scroll-area>

@@ -3,8 +3,9 @@ import { useNavigate, useLocation } from 'react-router';
 import { ChevronRight, Check, Plus } from 'lucide-react';
 import UserAvatar from '@/components/UserAvatar';
 import { useInboxPendingCount } from '@/components/inbox/useInboxItems';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, type MotionValue } from 'framer-motion';
 import { useAuth } from '@/modules/auth/AuthContext';
+import { pageToneOf } from './page-tone';
 import { prefetchRoute } from '@/lib/route-prefetch';
 import { PROFILE_ENABLED } from '@/lib/profile-flag';
 import { useBilling } from '@/modules/billing/billing.context';
@@ -144,6 +145,15 @@ const EventRows: React.FC<{ rows: { label: string; event: string }[]; onPick: ()
   </>
 );
 
+const DragHandle: React.FC<{ width: MotionValue<number> }> = ({ width }) => (
+  <div className="m-on-tone flex shrink-0 justify-center pb-1 pt-2.5">
+    <motion.div className="h-[5px] rounded-full bg-[rgb(var(--color-text-primary)/0.35)]" style={{ width }} />
+  </div>
+);
+
+/** Entrées du menu qui ouvrent un module, repérées par sa couleur. */
+const MODULE_TONES = new Set(['/okr', '/statistics', '/habits']);
+
 const MobileMoreSheetPanel: React.FC<MobileMoreSheetProps> = ({ open, onOpenChange }) => {
   const sheetMotion = useSheetMotion();
   const { t } = useT('common');
@@ -227,23 +237,18 @@ const MobileMoreSheetPanel: React.FC<MobileMoreSheetProps> = ({ open, onOpenChan
             // la valeur `initial` reste appliquee — la feuille s ouvrait
             // 100 % sous l ecran. Mesure (cf. mobile-motion.ts).
             {...sheetMotion}
-            className="fixed bottom-0 inset-x-0 z-50 rounded-t-[28px] bg-[rgb(var(--color-background))] flex flex-col"
+            data-tone="home"
+            className="fixed bottom-0 inset-x-0 z-50 flex flex-col overflow-hidden rounded-t-[28px] bg-[rgb(var(--tone))]"
             style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
             {...sheetDragProps}
           >
-            {/* Drag handle */}
-            <div className="flex justify-center pt-2.5 pb-1 shrink-0">
-              <motion.div
-                className="h-[5px] rounded-full bg-[rgb(var(--color-border-strong))]"
-                style={{ width: handleBarWidth }}
-              />
-            </div>
+            <DragHandle width={handleBarWidth} />
 
             {/* Content */}
-            <div className="px-4 pb-5 flex flex-col gap-3" data-scroll-area>
+            <div className="flex flex-col px-gutter" data-scroll-area>
 
               {/* — Profil — maquette 225 : une ligne, plus une carte surélevée. */}
-              <div className="border-b border-[rgb(var(--color-border))]">
+              <div className="m-on-tone pb-3">
                 <button
                   type="button"
                   onPointerDown={() => prefetchRoute(PROFILE_ENABLED ? '/profile' : '/settings')}
@@ -256,10 +261,10 @@ const MobileMoreSheetPanel: React.FC<MobileMoreSheetProps> = ({ open, onOpenChan
 
                   {/* Name + email */}
                   <div className="flex-1 min-w-0 text-left">
-                    <p className="text-[15px] font-semibold text-[rgb(var(--color-text-primary))] truncate leading-snug">
+                    <p className="m-headline-sm truncate">
                       {user?.name ?? t('nav.userFallback')}
                     </p>
-                    <p className="text-[13px] text-[rgb(var(--color-text-muted))] truncate mt-0.5 leading-snug">
+                    <p className="text-label truncate mt-0.5">
                       {user?.email ?? ''}
                     </p>
                   </div>
@@ -276,6 +281,7 @@ const MobileMoreSheetPanel: React.FC<MobileMoreSheetProps> = ({ open, onOpenChan
                 </button>
               </div>
 
+              <div className="m-sheet flex flex-col gap-3">
               {/* Maquette 222 : la mention démo vit ici, plus en bandeau. */}
               {isDemo && (
                 <button
@@ -311,6 +317,8 @@ const MobileMoreSheetPanel: React.FC<MobileMoreSheetProps> = ({ open, onOpenChan
                           <span className="ml-2 text-caption font-semibold text-amber-500 uppercase tracking-wide">{t('nav.premiumActive')}</span>
                         )}
                       </span>
+                      {/* La couleur du module qu'on va ouvrir ; rien pour le reste. */}
+                      {MODULE_TONES.has(to) && <span aria-hidden="true" data-module={pageToneOf(to)} className="m-tile size-3.5 shrink-0 rounded-[5px]" />}
                       <ChevronRight size={16} className="text-[rgb(var(--color-text-muted))] shrink-0" />
                     </button>
                   );
@@ -377,6 +385,7 @@ const MobileMoreSheetPanel: React.FC<MobileMoreSheetProps> = ({ open, onOpenChan
                     {isDemo ? t('nav.account.quitDemo') : t('nav.logout')}
                   </span>
                 </button>
+              </div>
               </div>
 
             </div>

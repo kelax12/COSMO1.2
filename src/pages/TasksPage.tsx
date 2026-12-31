@@ -43,8 +43,9 @@ import { enterDelay } from './tasks/enter-delay';
 import { useHiddenWhileSearching } from './tasks/search-open.store';
 import { useChipLongPress } from './tasks/useChipLongPress';
 import { useTaskLists } from './tasks/useTaskLists';
-import { FocusTaskContext } from './tasks/focus-task';
-import { focusIdOf, useFocusTask } from './tasks/useFocusTask';
+import { MobileListContext, useMobileListInfo } from './tasks/mobile-list.context';
+import ListsBarPlace from './tasks/ListsBarPlace';
+import { useFocusTask } from './tasks/useFocusTask';
 import TaskFocusHero from './tasks/TaskFocusHero';
 import { useSlashToSearch } from './tasks/useSlashToSearch';
 import { useT } from '@/i18n/useT';
@@ -226,6 +227,7 @@ const TasksPage: React.FC = () => {
 
   // Tête d'affiche du téléphone (maquette 393).
   const focus = useFocusTask(filteredTasks, { searchTerm, showCompleted, selectingTasksForListId, selectedListId, selectedCategories });
+  const mobileList = useMobileListInfo({ focus, lists, selectedListId, startSelectingTasks });
 
   // Archive « Terminées » en pages serveur, mêmes filtres (V14.1, PER-01).
   const archiveProps = useTasksPageArchive({ searchTerm, selectedCategories, priorityRange, selectedListId, selectingTasksForListId, lists, categories, showCompleted });
@@ -257,6 +259,56 @@ const TasksPage: React.FC = () => {
     onClearSearch: () => setSearchTerm(''),
   };
 
+  const listsBar = !showCompleted && (
+    <TaskListsBar
+      lists={lists}
+      orderedLists={orderedLists}
+      tasksCountByListId={tasksCountByListId}
+      isMobile={isMobile}
+      colorOptions={colorOptions}
+      resolveListColor={resolveListColor}
+      chipLongPressFired={chipLongPressFired}
+      selectedListId={selectedListId}
+      setSelectedListId={setSelectedListId}
+      hoveredListId={hoveredListId}
+      setHoveredListId={setHoveredListId}
+      todayHidden={todayHidden}
+      setTodayHidden={setTodayHidden}
+      showCreateList={showCreateList}
+      setShowCreateList={setShowCreateList}
+      newListName={newListName}
+      setNewListName={setNewListName}
+      newListColor={newListColor}
+      setNewListColor={setNewListColor}
+      editingListId={editingListId}
+      editListName={editListName}
+      setEditListName={setEditListName}
+      editListColor={editListColor}
+      setEditListColor={setEditListColor}
+      selectingTasksForListId={selectingTasksForListId}
+      selectedTasksForList={selectedTasksForList}
+      setListToDeleteId={deleteListById}
+      createListMutation={createListMutation}
+      deleteListMutation={deleteListMutation}
+      clearListFilter={clearListFilter}
+      handleListSelect={handleListSelect}
+      startSelectingTasks={startSelectingTasks}
+      confirmAddTasksToList={confirmAddTasksToList}
+      cancelSelectingTasks={cancelSelectingTasks}
+      startEditList={startEditList}
+      cancelEditList={cancelEditList}
+      submitEditList={submitEditList}
+      handleToggleDefault={handleToggleDefault}
+      handleReorderLists={handleReorderLists}
+      commitReorderLists={commitReorderLists}
+      onShareList={(list) => setShareListTarget(list)}
+      handleCreateSmartList={handleCreateSmartList}
+      startChipLongPress={startChipLongPress}
+      cancelChipLongPress={cancelChipLongPress}
+      openListActions={setActionSheetListId}
+    />
+  );
+
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -268,7 +320,7 @@ const TasksPage: React.FC = () => {
       {/* Recherche (mobile), ouverte par la loupe de l'en-tête dont elle prend la place. */}
       <MobileTaskSearch searchTerm={searchTerm} onSearchTermChange={setSearchTerm}
         listPicker={{ lists: orderedLists, selectedListId, onSelect: handleListSelect, todayHidden }} />
-      <FocusTaskContext.Provider value={focusIdOf(focus)}>
+      <MobileListContext.Provider value={mobileList}>
       <div className="max-md:contents flex flex-col gap-row sm:gap-8">
         <div className={headerClass}>
         <TasksHeader
@@ -278,6 +330,7 @@ const TasksPage: React.FC = () => {
         />
         </div>
 
+        <ListsBarPlace at="head" className={hiddenWhileSearching}>{listsBar}</ListsBarPlace>
         <TaskFocusHero focus={focus} onOpen={setSelectedTaskId} />
 
         <AnimatePresence>
@@ -305,57 +358,7 @@ const TasksPage: React.FC = () => {
                 Enfermer une liste pleine largeur dans une carte ajoutait une
                 2ᵉ gouttière et volait ~24px de largeur utile par ligne. */}
             <div className="card card-plain-mobile tasks-flat p-0 sm:p-6">
-              {!showCompleted && !showAddTaskForm && (
-              <div className={hiddenWhileSearching}>
-              <TaskListsBar
-                lists={lists}
-                orderedLists={orderedLists}
-                tasksCountByListId={tasksCountByListId}
-                isMobile={isMobile}
-                colorOptions={colorOptions}
-                resolveListColor={resolveListColor}
-                chipLongPressFired={chipLongPressFired}
-                selectedListId={selectedListId}
-                setSelectedListId={setSelectedListId}
-                hoveredListId={hoveredListId}
-                setHoveredListId={setHoveredListId}
-                todayHidden={todayHidden}
-                setTodayHidden={setTodayHidden}
-                showCreateList={showCreateList}
-                setShowCreateList={setShowCreateList}
-                newListName={newListName}
-                setNewListName={setNewListName}
-                newListColor={newListColor}
-                setNewListColor={setNewListColor}
-                editingListId={editingListId}
-                editListName={editListName}
-                setEditListName={setEditListName}
-                editListColor={editListColor}
-                setEditListColor={setEditListColor}
-                selectingTasksForListId={selectingTasksForListId}
-                selectedTasksForList={selectedTasksForList}
-                setListToDeleteId={deleteListById}
-                createListMutation={createListMutation}
-                deleteListMutation={deleteListMutation}
-                clearListFilter={clearListFilter}
-                handleListSelect={handleListSelect}
-                startSelectingTasks={startSelectingTasks}
-                confirmAddTasksToList={confirmAddTasksToList}
-                cancelSelectingTasks={cancelSelectingTasks}
-                startEditList={startEditList}
-                cancelEditList={cancelEditList}
-                submitEditList={submitEditList}
-                handleToggleDefault={handleToggleDefault}
-                handleReorderLists={handleReorderLists}
-                commitReorderLists={commitReorderLists}
-                onShareList={(list) => setShareListTarget(list)}
-                handleCreateSmartList={handleCreateSmartList}
-                startChipLongPress={startChipLongPress}
-                cancelChipLongPress={cancelChipLongPress}
-                openListActions={setActionSheetListId}
-              />
-              </div>
-              )}
+              <ListsBarPlace at="card" className={hiddenWhileSearching}>{!showAddTaskForm && listsBar}</ListsBarPlace>
 
               {!showAddTaskForm && (
                 <motion.div 
@@ -500,7 +503,7 @@ const TasksPage: React.FC = () => {
           )}
         </AnimatePresence>
       </div>
-      </FocusTaskContext.Provider>
+      </MobileListContext.Provider>
 
       {/* Menu d'actions de liste (mobile) — appui long sur une chip */}
       <ListActionsSheet

@@ -1,6 +1,7 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useContext, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router';
 import { useLazyMount } from '@/hooks/use-lazy-mount';
+import { MobileListContext } from '@/pages/tasks/mobile-list.context';
 import { BulkAddToListModal, TaskToEventModal } from './task-table/lazy-dialogs';
 import { useBilling } from '@/modules/billing/billing.context';
 import TaskModal from './TaskModal';
@@ -300,6 +301,7 @@ function TaskTableDialogs({
   team: Pick<ReturnType<typeof useTeamTasksInList>, 'editingTeamTask' | 'setEditingTeamTask' | 'teamProjects' | 'orgMembers' | 'updateFromModal'>;
 }) {
   const { t, tp } = useT('tasks');
+  const { listId, draft, draftListIds } = useContext(MobileListContext);
   return (
     <>
       {/* Modal d'ajout groupé à une liste (#23) */}
@@ -314,9 +316,12 @@ function TaskTableDialogs({
 
       {/* Création directe depuis l'état vide (#45) */}
       <TaskModal
+        key={listId}
         isOpen={showCreateFromEmpty}
         onClose={() => setShowCreateFromEmpty(false)}
         isCreating={true}
+        initialData={draft}
+        initialListIds={draftListIds}
       />
 
       {selectedTaskData && (

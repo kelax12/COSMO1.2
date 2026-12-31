@@ -1,4 +1,3 @@
-import { createContext } from 'react';
 import type { Task } from '@/modules/tasks';
 import { daysUntilDeadline } from '@/lib/deadline';
 
@@ -21,6 +20,3 @@ export function pickFocusTask(tasks: Task[]): Task | null {
   }
   return best;
 }
-
-/** Identifiant de cette tâche : la liste mobile ne la répète pas juste en dessous. */
-export const FocusTaskContext = createContext<string | null>(null);

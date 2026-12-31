@@ -108,5 +108,6 @@
     "editAria": "Uredi ponavljanje",
     "deleteAria": "Izbriši ponavljanje",
     "deleteLabel": "Ponavljanje"
-  }
+  },
+  "nextEvent": "{{when}}: {{title}}"
 }

@@ -1,5 +1,7 @@
 import React from 'react';
 import { ChevronLeft, ChevronRight, Shield, Database, Palette, Globe, Clock, Building2, BookOpen, LogOut, Check } from 'lucide-react';
+import { BackButton, MobileHeader } from '@/components/mobile';
+import type { KeyOf } from '@/i18n/catalog';
 import { useT } from '@/i18n/useT';
 import { useDarkMode } from '@/hooks/useDarkMode';
 import { useLocale } from '@/i18n/store';
@@ -117,14 +119,29 @@ const MobileSettingsHome: React.FC<Props> = ({ user, initials, hasOrganization, 
   );
 };
 
-/** Retour à l'accueil des Paramètres, en tête d'une sous-page mobile. */
-export const MobileSettingsBack: React.FC<{ onBack: () => void }> = ({ onBack }) => {
+const PAGE_TITLES: Record<MobileSettingsPage, KeyOf<'settings'>> = {
+  profile: 'nav.profile',
+  security: 'nav.security',
+  appearance: 'nav.appearance',
+  data: 'nav.myData',
+  guide: 'nav.guide',
+  timezone: 'timezone.heading',
+  org: 'mobile.organizationRow',
+};
+
+/** En-tête des Paramètres sur téléphone : la page ouverte en titre, le retour ramène d'abord à la liste. */
+export const SettingsMobileHeader: React.FC<{ page: MobileSettingsPage | null; onBack: () => void }> = ({ page, onBack }) => {
   const { t } = useT('settings');
+  if (page === null) return <MobileHeader leading={<BackButton />} title={t('page.title')} />;
   return (
-    <button type="button" onClick={onBack} className="-ml-2 mb-3 inline-flex items-center gap-1 min-h-touch pr-3 text-body text-[rgb(var(--color-accent))]">
-      <ChevronLeft size={20} aria-hidden="true" />
-      {t('page.title')}
-    </button>
+    <MobileHeader
+      leading={(
+        <button type="button" aria-label={t('page.title')} onClick={onBack} className="-ml-3 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-full text-[rgb(var(--color-text-primary))]">
+          <ChevronLeft size={28} aria-hidden="true" />
+        </button>
+      )}
+      title={t(PAGE_TITLES[page])}
+    />
   );
 };
 

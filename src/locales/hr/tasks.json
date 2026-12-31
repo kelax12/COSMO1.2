@@ -168,7 +168,10 @@
     "archiveLoading": "Učitavanje…",
     "archiveShown_one": "Prikazano obavljenih zadataka: {{count}} od {{total}}",
     "archiveShown_few": "Prikazano obavljenih zadataka: {{count}} od {{total}}",
-    "archiveShown_other": "Prikazano obavljenih zadataka: {{count}} od {{total}}"
+    "archiveShown_other": "Prikazano obavljenih zadataka: {{count}} od {{total}}",
+    "pickTask": "Dodaj zadatak",
+    "emptyList": "Ovaj je popis prazan",
+    "emptyListHint": "Izradite zadatak ili dodajte postojeći."
   },
   "toast": {
     "leftShared": "Napustili ste podijeljeni zadatak",

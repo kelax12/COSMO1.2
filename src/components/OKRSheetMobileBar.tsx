@@ -3,33 +3,6 @@ import { Label } from '@/components/ui/label';
 import type { KeyResult } from '@/modules/okrs';
 import { useT } from '@/i18n/useT';
 
-/**
- * Tête mobile de la création d'objectif (maquette 335) : la même
- * que la fiche tâche, « Annuler · Nouvel objectif · Créer ». Pas de poignée :
- * la feuille Radix ne se glisse pas, et une poignée promettrait un geste (C-07).
- */
-const OKRSheetMobileBar = ({ cancelLabel, submitLabel, canSubmit, onCancel, onSubmit }: {
-  cancelLabel: string;
-  submitLabel: string;
-  canSubmit: boolean;
-  onCancel: () => void;
-  onSubmit: () => void;
-}) => (
-  <div className="sm:hidden flex items-center justify-between px-4 h-14 border-b border-[rgb(var(--color-border))]">
-    <button type="button" onClick={onCancel} className="min-w-16 min-h-11 text-left text-body text-[rgb(var(--color-accent))]">
-      {cancelLabel}
-    </button>
-    <button
-      type="button"
-      onClick={onSubmit}
-      aria-disabled={!canSubmit}
-      className={`min-w-16 min-h-11 text-right text-body font-semibold ${canSubmit ? 'text-[rgb(var(--color-accent))]' : 'text-[rgb(var(--color-text-muted))]'}`}
-    >
-      {submitLabel}
-    </button>
-  </div>
-);
-
 /** Minutes → `HH:MM` pour l'input natif `type="time"` (roue OS sur mobile,
  *  même pattern que TaskModalMobileBody / HabitModal). */
 const minutesToTimeValue = (minutes: number | string): string => {
@@ -97,5 +70,3 @@ export const KrAdvancedMobile = ({ kr, open, onOpenChange, onChange }: {
     </div>
   );
 };
-
-export default OKRSheetMobileBar;

@@ -1,6 +1,7 @@
 import React, { useContext, useMemo } from 'react';
 import type { TaskQuery } from '@/modules/tasks';
-import { FocusTaskContext } from '@/pages/tasks/focus-task';
+import { MobileListContext } from '@/pages/tasks/mobile-list.context';
+import { useQuickFilter } from './quick-filter.store';
 import { useT } from '@/i18n/useT';
 import { VirtualizedTaskList, type UnifiedTaskRow } from './list';
 import { withDaySections } from './mobile-sections';
@@ -54,7 +55,8 @@ export default function MobileTaskView({
   rows, rowProps, addToListMode, archiveView, showCompleted, onShowCompleted, completedQuery, hiddenCompletedCount, reversed, onSnoozeAll,
 }: Props) {
   // La tâche déjà montrée en grand en tête de page ne se répète pas ici.
-  const focusId = useContext(FocusTaskContext);
+  const { focusId, listId } = useContext(MobileListContext);
+  const { activeQuickFilter } = useQuickFilter();
   // L'archive est une chronologie de ce qui est FAIT : l'échéance n'y range rien.
   const items = useMemo(
     () => (showCompleted || archiveView.active
@@ -64,7 +66,9 @@ export default function MobileTaskView({
   );
   return (
     <div className="md:hidden">
-      <VirtualizedTaskList rows={items} {...rowProps} onSnoozeAll={onSnoozeAll} />
+      {/* `key` : changer de liste ou de filtre remplace les lignes d'un coup. Sans elle,
+          chacune sortait puis entrait en glissant (retour d'Axel). */}
+      <VirtualizedTaskList key={`${listId}-${activeQuickFilter}-${showCompleted}`} rows={items} {...rowProps} onSnoozeAll={onSnoozeAll} />
 
       <ArchiveFeedMore feed={archiveView.feed} />
 

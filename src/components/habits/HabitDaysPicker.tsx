@@ -34,6 +34,7 @@ const HabitDaysPicker: React.FC<HabitDaysPickerProps> = ({ value, onChange, vari
           onClick={openSheet}
           aria-label={t('modal.daysAria', { days: label })}
           data-testid="habit-days-button"
+          data-row=""
           className="w-full flex items-center justify-between gap-3 px-4 min-h-11 text-left"
         >
           <span className="text-[15px] text-[rgb(var(--color-text-primary))]">{t('modal.days')}</span>

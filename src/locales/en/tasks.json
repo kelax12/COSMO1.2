@@ -158,7 +158,10 @@
     "archiveLoadMore": "Load more",
     "archiveLoading": "Loading more…",
     "archiveShown_one": "{{count}} completed task shown out of {{total}}",
-    "archiveShown_other": "{{count}} completed tasks shown out of {{total}}"
+    "archiveShown_other": "{{count}} completed tasks shown out of {{total}}",
+    "pickTask": "Add a task",
+    "emptyList": "This list is empty",
+    "emptyListHint": "Create a task, or add one you already have."
   },
   "toast": {
     "leftShared": "You left the shared task",

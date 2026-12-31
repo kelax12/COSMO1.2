@@ -46,7 +46,7 @@ export const SheetTitleField = ({ id, label, value, onChange, placeholder, autoF
         maxLength={maxLength}
         aria-invalid={invalid}
         readOnly={readOnly}
-        className="no-input-chrome w-full resize-none overflow-hidden bg-transparent px-0 py-1.5 md:py-0 text-title font-bold leading-8 tracking-tight text-[rgb(var(--color-text-primary))] placeholder:text-[rgb(var(--color-text-muted))] focus:outline-none"
+        className="m-sheet-title no-input-chrome w-full resize-none overflow-hidden bg-transparent px-0 py-1.5 md:py-0 text-title font-bold leading-8 tracking-tight text-[rgb(var(--color-text-primary))] placeholder:text-[rgb(var(--color-text-muted))] focus:outline-none"
       />
     </div>
   );

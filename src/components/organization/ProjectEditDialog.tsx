@@ -236,11 +236,11 @@ const ProjectEditDialog = ({
     >
       <div
         ref={ref}
-        {...dialogProps}
+        {...dialogProps} data-tone="org"
         onClick={(e) => e.stopPropagation()}
-        className="flex h-[100dvh] w-full flex-col overflow-hidden bg-[rgb(var(--color-surface))] pt-[env(safe-area-inset-top)] sm:h-[min(620px,88vh)] sm:max-w-[840px] sm:rounded-2xl sm:pt-0 sm:shadow-2xl"
+        className="flex h-[100dvh] w-full flex-col overflow-hidden bg-[rgb(var(--color-surface))] max-md:bg-[rgb(var(--tone))] pt-[env(safe-area-inset-top)] sm:h-[min(620px,88vh)] sm:max-w-[840px] sm:rounded-2xl sm:pt-0 sm:shadow-2xl"
       >
-        <div className="flex shrink-0 items-center gap-2 px-4 pt-2 md:pl-6 md:pr-3 md:pt-3">
+        <div className="m-on-tone flex shrink-0 items-center gap-2 px-4 pt-2 md:pl-6 md:pr-3 md:pt-3">
           <h2 className="min-w-0 flex-1 truncate text-label text-[rgb(var(--color-text-muted))]">
             {creating ? t('common.newProject') : pf('edit.title')}
           </h2>
@@ -256,7 +256,7 @@ const ProjectEditDialog = ({
         </div>
 
         <form className={SHEET_GRID} onSubmit={(e) => { e.preventDefault(); void submit(); }}>
-          <div className="space-y-4 px-4 pt-2 pb-4 md:px-6">
+          <div className="m-on-tone space-y-4 px-4 pt-2 pb-5 md:pb-4 md:px-6">
             {error && (
               <div role="alert" className="p-3 rounded-lg text-sm font-medium bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300">
                 {error}
@@ -284,7 +284,7 @@ const ProjectEditDialog = ({
             {!creating && <p className="text-xs text-[rgb(var(--color-text-muted))]">{pf('edit.ownerHint')}</p>}
           </div>
 
-          <div className={SHEET_SIDE}>
+          <div className={`m-paper max-md:min-h-full max-md:rounded-t-[1.75rem] max-md:pt-3 ${SHEET_SIDE}`}>
             <ProjectEditProperties
               orgId={orgId}
               members={members}

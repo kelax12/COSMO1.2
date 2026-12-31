@@ -187,7 +187,7 @@ const OKRPage: React.FC = () => {
     openModal(true);
   };
   const view = okrView({ isMobile, isPending: isLoadingOkrs, isError: isOkrsError, total: objectives.length, ...filters });
-  const { featured, setFeaturedId, gaugeClass, gaugeStyle, bodyClass } = useFeaturedObjective(filters.visibleObjectives, isMobile);
+  const { featured, setFeaturedId, bodyClass } = useFeaturedObjective(filters.visibleObjectives, isMobile);
 
   // Les deux modales lazy se montent à leur PREMIÈRE ouverture, puis restent
   // montées : leur sortie animée (AnimatePresence) vit à l'intérieur.
@@ -226,8 +226,7 @@ const OKRPage: React.FC = () => {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      style={gaugeStyle}
-      className={`m-page ${gaugeClass} min-h-full p-gutter pb-6 pt-2 md:min-h-[100dvh] md:p-8 md:px-4 max-w-7xl md:max-w-[calc(50%+40rem)] mx-auto`}>
+      className="m-page min-h-full p-gutter pb-6 pt-2 md:min-h-[100dvh] md:p-8 md:px-4 max-w-7xl md:max-w-[calc(50%+40rem)] mx-auto">
 
       {/* « OKR terminés » vit DANS `actions` : posé à part, il ne suivait pas l'en-tête compacté. */}
       <MobileHeader

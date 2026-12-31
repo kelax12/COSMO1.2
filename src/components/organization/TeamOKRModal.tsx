@@ -61,6 +61,24 @@ interface TeamOKRModalProps {
   onDelete?: () => void;
 }
 
+/** Titre et description : sur la couleur au téléphone, en tête de colonne sur ordinateur. */
+const OKRHead = ({ title, onTitle, description, onDescription }: {
+  title: string;
+  onTitle: (v: string) => void;
+  description: string;
+  onDescription: (v: string) => void;
+}) => {
+  const { t } = useT('orgAdmin');
+  return (
+    <div className="m-on-tone m-head-block space-y-4">
+      <div data-guide-id="okr-form-objective">
+        <SheetTitleField id="tokr-title" label={t('okrModal.objective')} value={title} onChange={onTitle} autoFocus placeholder={t('okrModal.objectivePlaceholder')} />
+      </div>
+      <SheetDescriptionField id="tokr-desc" label={t('okrModal.descriptionLabel')} value={description} onChange={onDescription} placeholder={t('okrModal.descPlaceholder')} />
+    </div>
+  );
+};
+
 interface KRDraft {
   id?: string;
   title: string;
@@ -330,24 +348,23 @@ export default function TeamOKRModal({ orgId, editingOKR, onClose, onDelete }: T
       else handleClose();
     }}>
       <SheetContent
-        className={`flex w-full flex-col gap-0 p-0 rounded-l-2xl border-l-0 overflow-hidden ${CENTERED_SHEET}`}>
-        <SheetHeader className="border-b border-[rgb(var(--color-border-muted))]">
+        data-tone="org"
+        className={`flex w-full flex-col gap-0 p-0 rounded-l-2xl border-l-0 overflow-hidden max-md:bg-[rgb(var(--tone))] ${CENTERED_SHEET}`}>
+        <SheetHeader className="m-on-tone max-md:border-0 border-b border-[rgb(var(--color-border-muted))]">
           <SheetTitle>{isEdit ? tOrgAdmin('okrModal.edit') : tOrgAdmin('okrModal.new')}</SheetTitle>
           <SheetDescription className="sr-only">{tOrgAdmin('okrModal.description')}</SheetDescription>
         </SheetHeader>
 
         {/* min-h-0 : sans lui, l'enfant flex-1 garde sa hauteur de contenu et le
             viewport Radix ne scrolle jamais (flexbox min-height:auto). */}
-        <ScrollArea className="flex-1 min-h-0 bg-[rgb(var(--color-surface))] md:[&_[data-radix-scroll-area-viewport]>div]:!flex md:[&_[data-radix-scroll-area-viewport]>div]:!min-h-full md:[&_[data-radix-scroll-area-viewport]>div]:flex-col">
+        <ScrollArea className="flex-1 min-h-0 bg-[rgb(var(--color-surface))] max-md:bg-transparent md:[&_[data-radix-scroll-area-viewport]>div]:!flex md:[&_[data-radix-scroll-area-viewport]>div]:!min-h-full md:[&_[data-radix-scroll-area-viewport]>div]:flex-col">
           {/* Tous les champs sur fond surface (blanc en thème clair), y compris
               les déclencheurs de listes (date, catégorie, objectif parent). */}
           <div className="grid md:grid-cols-[0.923fr_1fr] md:flex-1">
             {/* Colonne gauche : le cadre de l'objectif. */}
-            <div className="content-start space-y-4 bg-[rgb(var(--color-surface))] p-4 md:border-r md:border-[rgb(var(--color-border-muted))] md:px-6">
-              <div data-guide-id="okr-form-objective">
-                <SheetTitleField id="tokr-title" label={tOrgAdmin('okrModal.objective')} value={title} onChange={setTitle} autoFocus placeholder={tOrgAdmin('okrModal.objectivePlaceholder')} />
-              </div>
-              <SheetDescriptionField id="tokr-desc" label={tOrgAdmin('okrModal.descriptionLabel')} value={description} onChange={setDescription} placeholder={tOrgAdmin('okrModal.descPlaceholder')} />
+            <div className="m-paper content-start space-y-4 bg-[rgb(var(--color-surface))] p-4 md:border-r md:border-[rgb(var(--color-border-muted))] md:px-6">
+              <OKRHead title={title} onTitle={setTitle} description={description} onDescription={setDescription} />
+              <div className="m-under-head">
               <TeamOKRProperties
                 orgId={orgId}
                 members={members}
@@ -366,6 +383,7 @@ export default function TeamOKRModal({ orgId, editingOKR, onClose, onDelete }: T
                 teamIds={teamIds}
                 onTeams={setTeamIds}
               />
+              </div>
             </div>
 
             {/* Colonne droite : les résultats clés. */}

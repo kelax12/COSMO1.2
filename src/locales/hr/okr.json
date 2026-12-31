@@ -154,11 +154,10 @@
     "target": "Cilj",
     "unit": "Jedinica",
     "duration": "Trajanje",
-    "optional": "(Neobavezno)",
+    "optional": "Neobavezno…",
     "advancedFeature": "Više opcija",
     "advancedFeatureHide": "Sakrij",
     "weight": "Težina (1–10)",
-    "optional": "Neobavezno…",
     "weightHint": "Koliko se ovaj KR računa u ukupni napredak",
     "needOneKr": "Dodajte barem jedan ključni rezultat da biste izradili cilj.",
     "cancel": "Odustani",
@@ -191,7 +190,9 @@
   },
   "modalSheet": {
     "titlePlaceholder": "npr. Pokrenuti proizvod v2",
-    "pickPlaceholder": "Odaberite…"
+    "pickPlaceholder": "Odaberite…",
+    "editShort": "Uredi",
+    "newShort": "Novi cilj"
   },
   "import": {
     "done_one": "Dodan je {{count}} cilj iz predloška, spreman za prilagodbu",

@@ -13,8 +13,8 @@ function untilText(minutes: number): string {
 }
 
 /**
- * Le prochain rendez-vous de la journée, en grand au-dessus de la grille
- * (maquette 394). Rien s'il n'en reste aucun : la grille prend la place.
+ * Le prochain événement de la journée, sur UNE ligne au-dessus de la grille.
+ * Rien s'il n'en reste aucun : la grille prend la place.
  */
 const MobileNextEvent: React.FC = () => {
   const { t } = useT('agenda');
@@ -37,10 +37,12 @@ const MobileNextEvent: React.FC = () => {
 
   return (
     // Dépend de l'heure du run : masqué par la garde visuelle comme le résumé de l'accueil.
-    <div className="m-on-tone px-gutter pb-5" data-testid="dashboard-summary">
-      <p className="text-body font-medium">{untilText(Math.max(1, Math.ceil((new Date(next.start).getTime() - now.getTime()) / MINUTE)))}</p>
-      <p className="m-headline-sm mt-0.5 line-clamp-2">{next.title || t('quickCreate.slot')}</p>
-    </div>
+    <p className="m-on-tone -mt-1 truncate px-gutter pb-3.5 font-hero text-headline font-bold tracking-[-0.02em]" data-testid="dashboard-summary">
+      {t('nextEvent', {
+        when: untilText(Math.max(1, Math.ceil((new Date(next.start).getTime() - now.getTime()) / MINUTE))),
+        title: next.title || t('quickCreate.slot'),
+      })}
+    </p>
   );
 };
 

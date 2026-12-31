@@ -6,7 +6,7 @@ export const HabitAutoTaskCheckbox: React.FC<{
   label: string;
   className: string;
 }> = ({ checked, onChange, label, className }) => (
-  <label className={`flex items-center cursor-pointer text-[rgb(var(--color-text-primary))] ${className}`}>
+  <label data-row="" className={`flex items-center cursor-pointer text-[rgb(var(--color-text-primary))] ${className}`}>
     <input
       type="checkbox"
       checked={checked}

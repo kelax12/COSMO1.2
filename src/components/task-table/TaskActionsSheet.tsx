@@ -129,7 +129,7 @@ const TaskActionsSheet: React.FC<TaskActionsSheetProps> = ({
               </div>
               <div className="min-w-0 flex-1">
                 <p
-                  className="text-body font-semibold leading-snug line-clamp-2"
+                  className="font-hero text-title font-bold leading-tight tracking-[-0.03em] line-clamp-2"
                   style={{ color: 'rgb(var(--color-text-primary))' }}
                 >
                   {task.name}

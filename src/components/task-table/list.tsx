@@ -142,7 +142,8 @@ export const VirtualizedTaskList: React.FC<VirtualizedTaskListProps> = (props) =
   // En dessous du seuil, garder AnimatePresence pour les anims
   if (!virtualized) {
     return (
-      <AnimatePresence mode="popLayout">
+      // `initial={false}` : les lignes présentes à l'arrivée ne s'animent pas, seules celles qui viennent ou partent.
+      <AnimatePresence mode="popLayout" initial={false}>
         {rows.map((row, index) => renderRow(row, index))}
       </AnimatePresence>
     );

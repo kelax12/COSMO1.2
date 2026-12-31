@@ -106,5 +106,6 @@
     "editAria": "Edit recurrence",
     "deleteAria": "Delete recurrence",
     "deleteLabel": "Recurrence"
-  }
+  },
+  "nextEvent": "{{when}}: {{title}}"
 }

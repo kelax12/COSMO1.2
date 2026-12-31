@@ -160,9 +160,9 @@
     "habits_one": "{{count}} habitude",
     "habits_many": "{{count}} d'habitudes",
     "habits_other": "{{count}} habitudes",
-    "events_one": "{{count}} rendez-vous",
-    "events_many": "{{count}} de rendez-vous",
-    "events_other": "{{count}} rendez-vous"
+    "events_one": "{{count}} événement",
+    "events_many": "{{count}} d'événements",
+    "events_other": "{{count}} événements"
   },
   "widgets": {
     "names": {
@@ -257,15 +257,15 @@
     "habitsDone_other": "{{count}} habitudes faites",
     "open": "Ouvrir",
     "seeAll": "Voir tout",
-    "noEvent": "Aucun rendez-vous aujourd'hui",
+    "noEvent": "Aucun événement aujourd'hui",
     "left": "Il reste",
     "and": "et",
     "todo": "À faire",
     "habitsLeft_one": "{{count}} habitude",
     "habitsLeft_many": "{{count}} d'habitudes",
     "habitsLeft_other": "{{count}} habitudes",
-    "eventsLeft_one": "{{count}} rendez-vous",
-    "eventsLeft_many": "{{count}} de rendez-vous",
-    "eventsLeft_other": "{{count}} rendez-vous"
+    "eventsLeft_one": "{{count}} événement",
+    "eventsLeft_many": "{{count}} d'événements",
+    "eventsLeft_other": "{{count}} événements"
   }
 }

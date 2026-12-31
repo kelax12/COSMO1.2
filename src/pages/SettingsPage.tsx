@@ -26,12 +26,11 @@ import AppearanceTab from './settings/AppearanceTab';
 import GuideTab from './settings/GuideTab';
 import { SettingsSidebar, SettingsTabPills } from './settings/SettingsNav';
 import TimezoneSection from './settings/TimezoneSection';
-import MobileSettingsHome, { MobileSettingsBack, type MobileSettingsPage } from './settings/MobileSettingsHome';
+import MobileSettingsHome, { SettingsMobileHeader, type MobileSettingsPage } from './settings/MobileSettingsHome';
 import { useAvatarActions } from './settings/useAvatarUpload';
 import { useAccountActions, type ConfirmConfig } from './settings/useAccountActions';
 import OrganizationSettingsCard from '@/components/organization/OrganizationSettingsCard';
 import { PageHeading } from '@/components/ui/typography';
-import { BackButton, MobileHeader } from '@/components/mobile';
 import { CONTACT_EMAIL } from '@/lib/contact.mjs';
 
 /** Compte OAuth (fournisseur autre que l'email), hors démo. */
@@ -136,7 +135,7 @@ const SettingsPage: React.FC = () => {
 
   return (
     <div
-      className="min-h-[100dvh] lg:h-full lg:min-h-0 bg-[rgb(var(--color-background))] transition-colors duration-300 flex pb-6 md:pb-0">
+      className="min-h-full md:min-h-[100dvh] lg:h-full lg:min-h-0 bg-[rgb(var(--color-background))] transition-colors duration-300 flex">
 
       {/* ──────── SIDEBAR ──────── */}
       <SettingsSidebar
@@ -150,8 +149,10 @@ const SettingsPage: React.FC = () => {
       />
 
       {/* ──────── MAIN CONTENT ──────── */}
-      <main className="flex-1 min-w-0 pt-4 pb-10 md:py-10 px-gutter sm:px-8 lg:px-12">
-        <SettingsMobileShell isMobile={isMobile} page={mobilePage} user={user} initials={initials} onOpen={openMobile} onLogout={confirmLogout} />
+      <main className="m-page flex-1 min-w-0 pt-2 md:py-10 px-gutter md:px-8 lg:px-12">
+        <SettingsMobileHeader page={mobilePage} onBack={() => openMobile(null)} />
+        <div className="m-sheet md:contents">
+        {isMobile && <SettingsMobileShell page={mobilePage} user={user} initials={initials} onOpen={openMobile} onLogout={confirmLogout} />}
         <div className="mb-8 max-w-3xl hidden md:block">
           <PageHeading variant="standard" className="tracking-tight">
             {t('page.title')}
@@ -206,6 +207,7 @@ const SettingsPage: React.FC = () => {
             <GuideTab key="guide" reduced={prefersReducedMotion} isAdmin={isAdmin} onOpenGuide={() => navigate('/guide')} onOpenAdmin={() => navigate('/admin')} onOpenSupport={handleOpenSupport} />
           )}
         </AnimatePresence>}
+        </div>
       </main>
 
       <SettingsConfirmDialog
@@ -221,29 +223,19 @@ const SettingsPage: React.FC = () => {
 
 /**
  * Accueil mobile (maquette 205) et pages qui ne sont pas des onglets :
- * `null` = l'accueil en liste groupée, sinon un retour au-dessus de la page.
+ * `null` = l'accueil en liste groupée.
  */
-function SettingsMobileShell({ isMobile, page, user, initials, onOpen, onLogout }: {
-  isMobile: boolean;
+function SettingsMobileShell({ page, user, initials, onOpen, onLogout }: {
   page: MobileSettingsPage | null;
   user: User;
   initials: string;
   onOpen: (page: MobileSettingsPage | null) => void;
   onLogout: () => void;
 }) {
-  const { t } = useT('settings');
-  return (
-    <>
-      {/* Maquette 206 : plus de sous-titre générique sur mobile. */}
-      {(!isMobile || page === null) && <MobileHeader leading={<BackButton />} title={t('page.title')} />}
-      {isMobile && page === null && (
-        <MobileSettingsHome user={user} initials={initials} hasOrganization onOpen={onOpen} onLogout={onLogout} />
-      )}
-      {isMobile && page !== null && <MobileSettingsBack onBack={() => onOpen(null)} />}
-      {isMobile && page === 'timezone' && <TimezoneSection />}
-      {isMobile && page === 'org' && <SectionCard><OrganizationSettingsCard /></SectionCard>}
-    </>
-  );
+  if (page === null) return <MobileSettingsHome user={user} initials={initials} hasOrganization onOpen={onOpen} onLogout={onLogout} />;
+  if (page === 'timezone') return <TimezoneSection />;
+  if (page === 'org') return <SectionCard><OrganizationSettingsCard /></SectionCard>;
+  return null;
 }
 
 /** L'unique boîte de confirmation des gestes du compte (cf. `useAccountActions`). */

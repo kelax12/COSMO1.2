@@ -10,11 +10,10 @@
 // courant (un déplacement fait depuis le Tableau, par exemple). V14.1 : dans
 // TOUS les caches (`useKnownTask`), une fiche ouverte depuis l'archive porte
 // une tâche absente du jeu de travail.
-import { effectiveStatus, useKnownTask, useUpdateTask, type TaskHealth } from '@/modules/tasks';
 import { HEALTH_DOT, HEALTHS } from '@/components/organization/health-state.helpers';
 import { BOARD_COLUMNS } from '@/components/task-board/board.helpers';
 import { STATUS_DOT } from '@/components/task-board/status-style';
-import { useMoveTask } from '@/components/task-board/use-move-task';
+import { useTaskState } from './useTaskState';
 import { useT } from '@/i18n/useT';
 
 const chip = (active: boolean) =>
@@ -26,16 +25,9 @@ const chip = (active: boolean) =>
 
 const TaskStateFields = ({ taskId }: { taskId: string }) => {
   const { t } = useT('tasks');
-  const task = useKnownTask(taskId);
-  const move = useMoveTask();
-  const { mutate: update } = useUpdateTask();
-  if (!task) return null;
-
-  const status = effectiveStatus(task);
-  const health = task.health ?? null;
-  const setHealth = (next: TaskHealth | null) => {
-    if (next !== health) update({ id: task.id, updates: { health: next } });
-  };
+  const state = useTaskState(taskId);
+  if (!state) return null;
+  const { status, health, setStatus, setHealth } = state;
 
   return (
     <div className="space-y-3">
@@ -50,7 +42,7 @@ const TaskStateFields = ({ taskId }: { taskId: string }) => {
               type="button"
               role="radio"
               aria-checked={status === s}
-              onClick={() => move(task, s)}
+              onClick={() => setStatus(s)}
               className={chip(status === s)}
             >
               <span className={`w-2 h-2 rounded-full ${STATUS_DOT[s]}`} aria-hidden="true" />

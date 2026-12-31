@@ -168,7 +168,10 @@
     "archiveLoading": "Chargement de la suite…",
     "archiveShown_one": "{{count}} tâche terminée affichée sur {{total}}",
     "archiveShown_many": "{{count}} de tâches terminées affichées sur {{total}}",
-    "archiveShown_other": "{{count}} tâches terminées affichées sur {{total}}"
+    "archiveShown_other": "{{count}} tâches terminées affichées sur {{total}}",
+    "pickTask": "Ajouter une tâche",
+    "emptyList": "Cette liste est vide",
+    "emptyListHint": "Créez une tâche, ou ajoutez-en une qui existe déjà."
   },
   "toast": {
     "leftShared": "Vous avez quitté la tâche partagée",

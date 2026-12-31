@@ -146,11 +146,10 @@
     "target": "Target",
     "unit": "Unit",
     "duration": "Duration",
-    "optional": "(Optional)",
+    "optional": "Optional…",
     "advancedFeature": "More options",
     "advancedFeatureHide": "Hide",
     "weight": "Weight (1–10)",
-    "optional": "Optional…",
     "weightHint": "How much this KR counts towards overall progress",
     "needOneKr": "Add at least one key result to create the objective.",
     "cancel": "Cancel",
@@ -182,7 +181,9 @@
   },
   "modalSheet": {
     "titlePlaceholder": "e.g. Launch product v2",
-    "pickPlaceholder": "Pick one…"
+    "pickPlaceholder": "Pick one…",
+    "editShort": "Edit",
+    "newShort": "New objective"
   },
   "import": {
     "done_one": "{{count}} objective from the template added, ready to adjust",

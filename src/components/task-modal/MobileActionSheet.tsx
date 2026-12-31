@@ -65,7 +65,7 @@ export const MobileActionSheet = ({ open, title, onClose, scrollable = false, ma
             {...sheetMotion}
             {...sheetDrag}
             onClick={(e) => e.stopPropagation()}
-            className={`w-full bg-[rgb(var(--color-surface))] rounded-t-2xl overflow-hidden${
+            className={`w-full bg-[rgb(var(--color-surface))] rounded-t-sheet overflow-hidden${
               scrollable ? ` ${maxHeightClass} flex flex-col` : ''
             }`}
             style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
@@ -73,7 +73,7 @@ export const MobileActionSheet = ({ open, title, onClose, scrollable = false, ma
             <div className={`flex justify-center pt-3 pb-2${scrollable ? ' shrink-0' : ''}`}>
               <div className="w-9 h-1 rounded-full bg-[rgb(var(--color-border-strong))]" />
             </div>
-            <p className={`text-[13px] font-semibold uppercase tracking-wider text-[rgb(var(--color-text-muted))] px-4 pb-2${scrollable ? ' shrink-0' : ''}`}>
+            <p className={`font-hero text-title font-bold tracking-[-0.03em] text-[rgb(var(--color-text-primary))] px-gutter pb-2 pt-1${scrollable ? ' shrink-0' : ''}`}>
               {title}
             </p>
             {scrollable ? <div className="flex-1 overflow-y-auto">{children}</div> : children}
@@ -123,17 +123,17 @@ export function MobileChoiceSheet<T extends string | number>({
           <button
             type="button"
             onClick={() => onSelect(opt.value)}
-            className="w-full flex items-center justify-between px-4 min-h-11 active:bg-[rgb(var(--color-hover))]"
+            className="w-full flex items-center justify-between px-gutter min-h-[52px] active:bg-[rgb(var(--color-hover))]"
           >
             {opt.dotColor ? (
               <span className="flex items-center gap-2.5">
                 <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: opt.dotColor }} />
-                <span className="text-[15px] text-[rgb(var(--color-text-primary))]">{opt.label}</span>
+                <span className="text-body text-[rgb(var(--color-text-primary))]">{opt.label}</span>
               </span>
             ) : (
-              <span className={`text-[15px] ${opt.labelClassName ?? 'text-[rgb(var(--color-text-primary))]'}`}>{opt.label}</span>
+              <span className={`text-body ${opt.labelClassName ?? 'text-[rgb(var(--color-text-primary))]'}`}>{opt.label}</span>
             )}
-            {selected === opt.value && <Check size={16} className="text-blue-500" />}
+            {selected === opt.value && <Check size={20} strokeWidth={2.5} className="text-[rgb(var(--color-accent))]" />}
           </button>
         </React.Fragment>
       ))}

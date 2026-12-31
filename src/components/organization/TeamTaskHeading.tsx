@@ -42,7 +42,7 @@ export const TeamTaskTitle = ({ name, onNameChange, completion, readOnly, autoFo
         </button>
       )}
       {readOnly ? (
-        <h2 className="min-w-0 flex-1 break-words py-1.5 md:py-0 text-title font-bold leading-8 tracking-tight text-[rgb(var(--color-text-primary))]">{name}</h2>
+        <h2 className="m-sheet-title min-w-0 flex-1 break-words py-1.5 md:py-0 text-title font-bold leading-8 tracking-tight text-[rgb(var(--color-text-primary))]">{name}</h2>
       ) : (
         <>
           <label htmlFor="team-task-name" className="sr-only">{t('taskModal.name')}</label>
@@ -61,7 +61,7 @@ export const TeamTaskTitle = ({ name, onNameChange, completion, readOnly, autoFo
             placeholder={t('taskModal.namePlaceholder')}
             autoFocus={autoFocus}
             maxLength={500}
-            className="no-input-chrome min-w-0 flex-1 resize-none overflow-hidden bg-transparent px-0 py-1.5 md:py-0 text-title font-bold leading-8 tracking-tight text-[rgb(var(--color-text-primary))] placeholder:text-[rgb(var(--color-text-muted))] focus:outline-none"
+            className="m-sheet-title no-input-chrome min-w-0 flex-1 resize-none overflow-hidden bg-transparent px-0 py-1.5 md:py-0 text-title font-bold leading-8 tracking-tight text-[rgb(var(--color-text-primary))] placeholder:text-[rgb(var(--color-text-muted))] focus:outline-none"
           />
         </>
       )}

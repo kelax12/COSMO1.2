@@ -5,7 +5,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Plus, Trash2, ArrowUpDown } from 'lucide-react';
 import ColorSettingsModal from './ColorSettingsModal';
 import KeyResultsLabel from './KeyResultsLabel';
-import OKRSheetMobileBar, { KrAdvancedMobile } from './OKRSheetMobileBar';
+import { KrAdvancedMobile } from './OKRSheetMobileBar';
+import ToneSheetHead from '@/components/mobile/ToneSheetHead';
+import ToneTitleField from '@/components/mobile/ToneTitleField';
 import KrDetails from './OKRKrDesktopFields';
 import {
   Sheet,
@@ -32,7 +34,6 @@ import type { Objective } from '@/pages/okr/okr-page-logic';
 import { useT } from '@/i18n/useT';
 import { deadlineDayKey } from '@/lib/deadline';
 import { addDaysToKey, getTimezonePref, todayKeyInTz } from '@/lib/timezone';
-import { useIsMobile } from '@/lib/hooks/use-mobile';
 
 interface OKRModalSheetProps {
   isOpen: boolean;
@@ -93,9 +94,9 @@ const toKeyResults = (drafts: KRDraft[]): KeyResult[] =>
 const OKRSheetHeader = ({ isEdit }: { isEdit: boolean }) => {
   const { t } = useT('okr');
   return (
-    <SheetHeader className="max-sm:pt-0 max-sm:-mt-12 max-sm:pointer-events-none max-sm:items-center sm:border-b sm:border-[rgb(var(--color-border-muted))] sm:py-2.5">
-      {/* Titre agrandi sur mobile (redesign), desktop inchangé. */}
-      <SheetTitle className="sm:text-lg max-sm:text-body max-sm:font-semibold">{isEdit ? t('card.editObjective') : t('page.newObjective')}</SheetTitle>
+    <SheetHeader className="max-sm:sr-only sm:border-b sm:border-[rgb(var(--color-border-muted))] sm:py-2.5">
+      {/* Sur téléphone, `ToneSheetHead` montre le titre ; celui-ci nomme la fenêtre. */}
+      <SheetTitle className="sm:text-lg">{isEdit ? t('card.editObjective') : t('page.newObjective')}</SheetTitle>
       <SheetDescription className="sr-only">{t('modal.description')}</SheetDescription>
     </SheetHeader>
   );
@@ -163,7 +164,6 @@ export default function OKRModalSheet({ isOpen, onClose, categories, editingObje
   };
 
   // Un objectif sans résultat clé n'est pas mesurable : au moins 1 KR nommé requis.
-  const isMobile = useIsMobile();
   // Sous 640 px la feuille est plein écran et garde sa présentation de téléphone.
   const phone = typeof window !== 'undefined' && window.innerWidth < 640;
   const [openRow, setOpenRow] = useState<string | null>(null);
@@ -217,24 +217,35 @@ export default function OKRModalSheet({ isOpen, onClose, categories, editingObje
           téléphone, transition brutale ; même traitement que le coin
           arrondi de TaskModalMobileBody (`rounded-t-3xl`). */}
       <SheetContent
-        className={`flex w-full flex-col gap-0 p-0 border-0 rounded-t-3xl overflow-hidden ${CENTERED_SHEET}`}
+        data-tone="okr"
+        className={`flex w-full flex-col gap-0 p-0 border-0 rounded-t-3xl overflow-hidden max-sm:bg-[rgb(var(--tone))] ${CENTERED_SHEET}`}
         // Croix de fermeture agrandie sur mobile, desktop inchangé.
         closeButtonClassName="max-sm:hidden"
         closeIconClassName="max-sm:size-6"
       >
-        {/* Maquette 335 : sur mobile, la même tête que la fiche tâche. */}
-        <OKRSheetMobileBar
-          cancelLabel={t('modal.cancel')}
+        {/* La même tête que la fiche tâche, sans poignée : la feuille Radix ne se glisse pas (C-07). */}
+        <ToneSheetHead
+          className="sm:hidden"
+          cancelLabel={t('modal.cancel')} onCancel={onClose}
+          title={t(isEdit ? 'modalSheet.editShort' : 'modalSheet.newShort')}
           submitLabel={isEdit ? t('modal.save') : t('modal.create')}
-          canSubmit={canSave}
-          onCancel={onClose}
-          onSubmit={handleSave}
+          onSubmit={handleSave} ready={canSave}
         />
         <OKRSheetHeader isEdit={isEdit} />
 
         {/* min-h-0 : sans lui, l'enfant flex-1 garde sa hauteur de contenu et le
             viewport Radix ne scrolle jamais (flexbox min-height:auto). */}
         <ScrollArea className="flex-1 min-h-0 sm:bg-[rgb(var(--color-surface))] sm:[&_[data-radix-scroll-area-viewport]>div]:!flex sm:[&_[data-radix-scroll-area-viewport]>div]:!min-h-full sm:[&_[data-radix-scroll-area-viewport]>div]:flex-col">
+          {phone && (
+            <div data-guide-id="perso-okr-form-title">
+              <ToneTitleField
+                id="okr-title" className="px-gutter" autoFocus
+                value={title} onChange={setTitle}
+                placeholder={t('modalSheet.titlePlaceholder')} label={t('modal.objective')}
+              />
+            </div>
+          )}
+          <div className="m-paper m-fiche max-sm:min-h-[calc(100dvh-9rem)] max-sm:rounded-t-[1.75rem] max-sm:pt-2 sm:contents">
           <div className="grid sm:grid-cols-[0.923fr_1fr] sm:flex-1">
           {/* Colonne gauche : le cadre de l'objectif. */}
           <div className="grid content-start gap-4 px-4 pb-4 sm:p-4 sm:border-r sm:border-[rgb(var(--color-border-muted))]">
@@ -255,27 +266,6 @@ export default function OKRModalSheet({ isOpen, onClose, categories, editingObje
               />
             ) : (
               <>
-            <div className="grid gap-2" data-guide-id="perso-okr-form-title">
-              <Label htmlFor="okr-title" className="max-sm:sr-only">{t('modal.objective')}</Label>
-              <Input
-                id="okr-title"
-                // Sur mobile, le champ sort du style global des champs (`data-slot`),
-                // dont le `!important` gagnait sur le « sans cadre » de la maquette 338.
-                {...(isMobile ? { 'data-slot': 'input-bare' } : {})}
-                value={title}
-                autoFocus
-                placeholder={t('modalSheet.titlePlaceholder')}
-                onChange={(e) => setTitle(e.target.value)}
-                // Fond éclairci et taille agrandie sur mobile (redesign
-                // `bg-transparent` se confondait avec le fond du
-                // sheet, comme l'input « Choix catégorie »
-                // (`bg-[rgb(var(--color-surface))]`) juste en dessous. Desktop
-                // inchangé.
-                // Maquette 338 : le nom sans cadre, en titre.
-                className={`${isMobile ? 'no-input-chrome ' : ''}sm:h-11 sm:rounded-xl max-sm:!bg-transparent max-sm:!border-0 max-sm:!shadow-none max-sm:px-1 max-sm:h-12 max-sm:!text-title max-sm:font-semibold`}
-              />
-            </div>
-
             {/* Mobile (redesign) : catégorie + échéance en lignes
                 « cellule » dans une carte, pattern repris de
                 TaskModalMobileBody (task-modal/primitives) — remplace la
@@ -284,8 +274,8 @@ export default function OKRModalSheet({ isOpen, onClose, categories, editingObje
                 `pt-5` (moins d'écart avec le champ Objectif au-dessus), et la
                 carte juste en dessous colle à cette ligne (`-mt-4` annule le
                 `gap-4` du parent — ne reste que le `pb-1` de la ligne). */}
-            <div className="sm:hidden flex items-center justify-between px-4 pb-1 pt-2">
-              <span className="text-label font-semibold text-[rgb(var(--color-text-muted))]">
+            <div className="sm:hidden flex items-center justify-between">
+              <span data-section-label="" className="text-label font-semibold text-[rgb(var(--color-text-muted))]">
                 {t('modal.detailsSection')}
               </span>
             </div>
@@ -384,7 +374,7 @@ export default function OKRModalSheet({ isOpen, onClose, categories, editingObje
 
             <div className="grid gap-3">
               {keyResults.map((kr, index) => (
-                <div key={kr.id} className="group border-border grid gap-3 rounded-lg border p-3 sm:rounded-xl sm:border-[rgb(var(--color-border))] sm:bg-[rgb(var(--color-surface))] sm:transition-shadow sm:hover:border-[rgb(var(--color-accent)/0.35)] sm:hover:shadow-md">
+                <div key={kr.id} className="group border-border grid gap-3 rounded-lg border p-3 max-sm:rounded-2xl max-sm:border-0 max-sm:bg-[rgb(var(--color-chip-page))] sm:rounded-xl sm:border-[rgb(var(--color-border))] sm:bg-[rgb(var(--color-surface))] sm:transition-shadow sm:hover:border-[rgb(var(--color-accent)/0.35)] sm:hover:shadow-md">
                   {/* Desktop (sm+, inchangé) : nom seul sur sa ligne. */}
                   <div className="hidden sm:flex items-end gap-2">
                     <Input data-slot="input-bare" value={kr.title} aria-label={t('modal.keyResultPlaceholder')} placeholder={t('modal.keyResultPlaceholder')} className="no-input-chrome h-9 min-w-0 px-1 text-sm font-medium" onChange={(e) => setKR(kr.id, { title: e.target.value })} />
@@ -491,8 +481,9 @@ export default function OKRModalSheet({ isOpen, onClose, categories, editingObje
           </div>
           </div>
           {!hasKeyResult && (
-            <p className="sm:hidden px-5 pb-4 text-label text-[rgb(var(--color-text-muted))]">{t('modal.needOneKr')}</p>
+            <p className="sm:hidden px-gutter pb-4 text-label text-[rgb(var(--color-text-muted))]">{t('modal.needOneKr')}</p>
           )}
+          </div>
         </ScrollArea>
 
         {/* Maquette 343 : sur mobile, plus de pied ; l'aide grise vit sous la liste. */}

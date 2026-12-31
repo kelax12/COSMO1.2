@@ -72,7 +72,7 @@ const CreateListSheet = ({
             {...sheetDragProps}
             {...sheetMotion}
             onClick={(e) => e.stopPropagation()}
-            className="bg-[rgb(var(--color-surface))] rounded-t-2xl shadow-2xl w-full overflow-hidden border-t border-[rgb(var(--color-border))]"
+            className="m-paper bg-[rgb(var(--color-surface))] rounded-t-sheet shadow-2xl w-full overflow-hidden border-t border-[rgb(var(--color-border))]"
             style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
           >
             <div className="flex justify-center pt-4 pb-3">
@@ -87,7 +87,7 @@ const CreateListSheet = ({
                 onSubmit();
               }}
             >
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-4">
+              <h3 className="m-headline-sm text-[rgb(var(--color-text-primary))] mb-4">
                 {t('lists.newList')}
               </h3>
 
@@ -133,14 +133,14 @@ const CreateListSheet = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="min-h-11 px-4 rounded-lg text-sm font-semibold text-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all"
+                  className="min-h-touch px-4 rounded-full text-body font-medium text-[rgb(var(--color-text-secondary))] transition-colors"
                 >
                   {tCommon('actions.cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={!name.trim()}
-                  className="min-h-11 px-4 rounded-lg text-sm font-semibold text-white bg-[rgb(var(--color-accent-solid))] hover:bg-[rgb(var(--color-accent-solid-hover))] disabled:opacity-40 transition-all"
+                  className="min-h-[52px] px-4 rounded-full text-body font-semibold text-[rgb(var(--color-accent-solid-foreground))] bg-[rgb(var(--color-accent-solid))] hover:bg-[rgb(var(--color-accent-solid-hover))] disabled:opacity-40 transition-all"
                 >
                   {t('lists.create')}
                 </button>

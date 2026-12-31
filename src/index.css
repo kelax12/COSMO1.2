@@ -2288,7 +2288,7 @@ html:not(.dark) .tasks-table-clair .data-table tbody tr:hover {
   [data-tone="tasks"] { --tone: 37 99 235; --tone-chip: 28 77 190; --tone-text: 37 99 235; }
   [data-tone="agenda"] { --tone: 194 20 31; --tone-chip: 152 14 23; --tone-text: 194 20 31; }
   [data-tone="habits"] { --tone: 255 197 38; --tone-on: 11 18 32; --tone-chip: 235 176 16; --tone-text: 133 85 0; }
-  [data-tone="okr"] { --tone: 13 128 70; --tone-chip: 9 97 52; --tone-deep: 6 70 38; --tone-text: 13 118 64; }
+  [data-tone="okr"] { --tone: 13 128 70; --tone-chip: 9 97 52; --tone-text: 13 118 64; }
   [data-tone="stats"] { --tone: 107 61 240; --tone-chip: 82 42 199; --tone-text: 95 48 226; }
   [data-tone="org"] { --tone: 11 18 32; --tone-chip: 43 55 80; --tone-text: 37 99 235; }
 
@@ -2406,9 +2406,39 @@ html:not(.dark) .tasks-table-clair .data-table tbody tr:hover {
     border-radius: 0.46em;
   }
   .m-pill svg { width: 0.72em; height: 0.72em; flex: none; }
-  .m-pill[data-module="tasks"] { background: rgb(37 99 235); color: #fff; }
-  .m-pill[data-module="habits"] { background: rgb(255 197 38); color: rgb(11 18 32); }
-  .m-pill[data-module="agenda"] { background: rgb(194 20 31); color: #fff; }
+  :is(.m-pill, .m-tile)[data-module="tasks"] { background: rgb(37 99 235); color: #fff; }
+  :is(.m-pill, .m-tile)[data-module="habits"] { background: rgb(255 197 38); color: rgb(11 18 32); }
+  :is(.m-pill, .m-tile)[data-module="agenda"] { background: rgb(194 20 31); color: #fff; }
+
+  .m-tile[data-module="okr"] { background: rgb(13 128 70); color: #fff; }
+  .m-tile[data-module="stats"] { background: rgb(107 61 240); color: #fff; }
+
+  /* Fenêtres : elles se montent dans <body>, qui porte aussi `data-tone`. Leurs
+     actions prennent donc la couleur de l'écran ; titres et arrondis suivent ici. */
+  [data-tone] { --r-sheet: 1.75rem; }
+  [data-tone] :is([role="dialog"], [role="alertdialog"]) :is(h1, h2, h3, .text-title) {
+    font-family: 'Albert Sans', Inter, system-ui, sans-serif;
+    letter-spacing: -0.025em;
+  }
+
+  /* Titre d'une fiche commune aux deux largeurs (`sheet-fields`, tâche d'équipe) :
+     en grand dès qu'il est posé sur la couleur. */
+  [data-tone] .m-on-tone .m-sheet-title {
+    font-family: 'Albert Sans', Inter, system-ui, sans-serif;
+    font-size: min(1.95rem, 8.4vw) !important;
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+  }
+  /* Fiche dont titre et réglages partagent la même colonne : le bloc de tête
+     déborde des marges, la feuille remonte dessus. */
+  [data-tone] .m-head-block { margin: -1rem -1rem 0; padding: 0.5rem 1rem 2.75rem; background: rgb(var(--tone)); }
+  [data-tone] .m-under-head {
+    position: relative;
+    margin: -1.75rem -1rem 0;
+    padding: 1rem 1rem 0;
+    border-radius: 1.75rem 1.75rem 0 0;
+    background: rgb(var(--sheet));
+  }
 
   /* Fiche de tâche (maquette 398) : des lignes à même la feuille, ni fond ni
      cadre. Les atomes (`task-modal/primitives.tsx`) gardent leur carte ailleurs. */
@@ -2418,15 +2448,16 @@ html:not(.dark) .tasks-table-clair .data-table tbody tr:hover {
     box-shadow: none;
     border-top: 1px solid rgb(var(--color-border-muted));
   }
+  [data-tone] .m-fiche { padding-bottom: max(env(safe-area-inset-bottom), 1.5rem); }
+  [data-tone] .m-fiche [data-section-label] {
+    padding: 1.5rem 0.125rem 0.375rem;
+    font-size: 1rem;
+    color: rgb(var(--color-text-primary));
+  }
   [data-tone] .m-fiche [data-row] { padding-inline: 0.125rem; min-height: 3.375rem; }
+  [data-tone] .m-fiche [data-section] .px-4 { padding-inline: 0.125rem; }
   [data-tone] .m-fiche [data-row] > span { font-size: 1rem; }
   [data-tone] .m-fiche [data-row-line] { margin-left: 0; background: rgb(var(--color-border-muted)); }
-
-  /* Objectifs : la page EST la jauge, l'avancement remplit le bloc de tête. */
-  [data-tone] .m-page.m-gauge {
-    background: linear-gradient(90deg, rgb(var(--tone)) var(--gauge), rgb(var(--tone-deep)) var(--gauge));
-    transition: --gauge 500ms cubic-bezier(0.32, 0.72, 0, 1);
-  }
 
   /* Entreprise : les décisions suivantes attendent sous la première. */
   .m-stack { position: relative; margin-bottom: 1.25rem; }
@@ -2440,8 +2471,4 @@ html:not(.dark) .tasks-table-clair .data-table tbody tr:hover {
   .m-stack::after { inset: 40% 1.75rem -1.2rem; background: rgb(43 55 80); z-index: -1; }
   .m-stack > * { position: relative; z-index: 1; }
   .m-stack { isolation: isolate; }
-}
-@property --gauge { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
-@media (prefers-reduced-motion: reduce) {
-  [data-tone] .m-page.m-gauge { transition: none; }
 }

@@ -48,6 +48,8 @@ export interface TaskModalProps {
   isCreating?: boolean;
   showCollaborators?: boolean;
   initialData?: Partial<Task> & { isFromOKR?: boolean };
+  /** Création depuis une liste ouverte : la tâche y entre d'emblée. Lu au montage : poser une `key` par liste. */
+  initialListIds?: string[];
 }
 
 // Palette des listes créées depuis la popup : constante, hors du hook.
@@ -62,7 +64,7 @@ const listColorOptions = [
   { value: 'indigo', color: '#6366F1' },
 ];
 
-export function useTaskModal({ task, isOpen, onClose, isCreating = false, showCollaborators = false, initialData }: TaskModalProps) {
+export function useTaskModal({ task, isOpen, onClose, isCreating = false, showCollaborators = false, initialData, initialListIds }: TaskModalProps) {
   // TASKS - Depuis le module tasks
   const createTaskMutation = useCreateTask();
   const updateTaskMutation = useUpdateTask();
@@ -146,7 +148,7 @@ export function useTaskModal({ task, isOpen, onClose, isCreating = false, showCo
   // Brouillon de création (#47) : la saisie survit à une fermeture accidentelle.
   const { readDraft, saveDraft, clearDraft } = useFormDraft<typeof formData>('task-create');
 
-  const [selectedListIds, setSelectedListIds] = useState<string[]>([]);
+  const [selectedListIds, setSelectedListIds] = useState<string[]>(initialListIds ?? []);
   const [showCategoryModal, setShowCategoryModal] = useState(false);
   const [okrFields, setOkrFields] = useState<Record<string, boolean>>({});
 

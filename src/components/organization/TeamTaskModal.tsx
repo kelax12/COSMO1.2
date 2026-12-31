@@ -135,7 +135,7 @@ function TeamTaskModalHeader({ isWide, project, menu, pending, onClose }: {
     </button>
   );
   return (
-    <div className="flex shrink-0 items-start gap-1 px-2 pt-2 md:pl-6 md:pr-3 md:pt-3">
+    <div className="m-on-tone flex shrink-0 items-start gap-1 px-2 pt-2 md:pl-6 md:pr-3 md:pt-3">
       {!isWide && cross}
       <div className="min-w-0 flex-1">{isWide && project}</div>
       {menu}
@@ -157,7 +157,7 @@ function TeamTaskModalFooter({ pending, creating, saveDisabled, onClose, onSave 
   const idle = creating ? t('taskModal.create') : t('taskModal.save');
   return (
     <div
-      className="flex shrink-0 items-center gap-2 border-t border-[rgb(var(--color-border))] px-4 pt-3 md:px-6"
+      className="m-paper flex shrink-0 items-center gap-2 border-t border-[rgb(var(--color-border))] px-4 pt-3 md:px-6"
       style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 0.75rem)' }}
     >
       <p role="status" className="min-w-0 flex-1 truncate text-label text-[rgb(var(--color-text-muted))]">
@@ -297,7 +297,8 @@ const TeamTaskModal = (props: TeamTaskModalProps) => {
         onClick={pending ? undefined : () => (disclosure.open ? setOpen(null) : requestClose())}
       >
         <div
-          className="flex h-[100dvh] w-full flex-col overflow-hidden bg-[rgb(var(--color-surface))] pt-[env(safe-area-inset-top)] md:h-[min(720px,88vh)] md:max-w-[840px] md:rounded-2xl md:pt-0 md:shadow-2xl"
+          data-tone="org"
+          className="flex h-[100dvh] w-full flex-col overflow-hidden bg-[rgb(var(--color-surface))] max-md:bg-[rgb(var(--tone))] pt-[env(safe-area-inset-top)] md:h-[min(720px,88vh)] md:max-w-[840px] md:rounded-2xl md:pt-0 md:shadow-2xl"
           onClick={(e) => e.stopPropagation()}
           ref={modalA11yRef}
           {...modalA11yProps}
@@ -323,7 +324,7 @@ const TeamTaskModal = (props: TeamTaskModalProps) => {
 
           {/* Ordre du DOM = ordre de lecture sur téléphone : titre, propriétés, reste. */}
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain md:grid md:grid-cols-[minmax(0,1fr)_272px] md:grid-rows-[auto_1fr]">
-            <div className="px-4 pt-2 md:px-6">
+            <div className="m-on-tone px-4 pt-2 max-md:pb-5 md:px-6">
               <TeamTaskNotices editReason={editReason} error={error} />
               <TeamTaskReviewSlot orgId={orgId} task={task} me={me} hasChanges={hasChanges} onDone={onClose} />
               <TeamTaskTitle
@@ -337,7 +338,9 @@ const TeamTaskModal = (props: TeamTaskModalProps) => {
               {!isWide && project}
             </div>
 
-            <div className="mt-3 px-4 md:col-start-2 md:row-span-2 md:row-start-1 md:my-2 md:border-y md:border-l md:border-[rgb(var(--color-border))] md:bg-[rgb(var(--color-background))] md:px-5 md:rounded-l-2xl">
+            {/* Téléphone : la feuille, sous le titre posé sur la couleur. */}
+            <div className="m-paper max-md:min-h-full max-md:rounded-t-[1.75rem] max-md:pt-3 md:contents">
+            <div className="px-4 md:mt-3 md:col-start-2 md:row-span-2 md:row-start-1 md:my-2 md:border-y md:border-l md:border-[rgb(var(--color-border))] md:bg-[rgb(var(--color-background))] md:px-5 md:rounded-l-2xl">
               <div className="md:sticky md:top-0 md:space-y-4 md:py-4">
                 <TeamTaskProperties
                   orgId={orgId}
@@ -355,6 +358,7 @@ const TeamTaskModal = (props: TeamTaskModalProps) => {
             <div className="space-y-6 px-4 pb-6 pt-4 md:col-start-1 md:px-6">
               <TeamTaskContent editor={editor} members={members} canEditDependencies={canEditDependencies} onOpenTask={setAwaited} toComments={props.toComments} />
               {!isWide && record}
+            </div>
             </div>
           </div>
 

@@ -11,6 +11,8 @@ import { NO_CATEGORY_COLOR } from '@/lib/category-colors';
 import { useCreateHabit, useUpdateHabit, useHabitAutoTask, Habit } from '@/modules/habits';
 import { HabitAutoTaskCheckbox } from '@/components/habits/use-habit-auto-task';
 import { habitCreateInput, habitUpdates, initialHabitForm, keepsHabitDraft, type HabitFormData } from '@/components/habits/habit-form';
+import ToneSheetHead from '@/components/mobile/ToneSheetHead';
+import ToneTitleField from '@/components/mobile/ToneTitleField';
 import HabitDaysPicker from '@/components/habits/HabitDaysPicker';
 import ColorSettingsModal from './ColorSettingsModal';
 import HabitDesktopForm from '@/components/habits/HabitDesktopForm';
@@ -149,75 +151,36 @@ const HabitModal: React.FC<HabitModalProps> = ({ isOpen, onClose, habit }) => {
             >
               {isMobile ? (
                 /* ── MOBILE iOS ── */
-                <div className="flex flex-col bg-[rgb(var(--color-background))] rounded-t-3xl">
-                  {/* Drag handle */}
-                  <div className="flex justify-center pt-2.5 shrink-0">
-                    <motion.div style={{ width: handleBarWidth }} className="h-1 rounded-full bg-[rgb(var(--color-border-strong))]" />
-                  </div>
+                <div data-tone="habits" className="flex min-h-0 flex-col overflow-hidden rounded-t-[28px] bg-[rgb(var(--tone))]">
+                  <ToneSheetHead
+                    handleBarWidth={handleBarWidth}
+                    cancelLabel={tCommon('actions.cancel')} onCancel={guardedClose}
+                    title={isEditing ? t('modal.edit') : t('modal.newHabit')}
+                    submitLabel={isEditing ? t('modal.ok') : t('modal.create')}
+                    onSubmit={doSave} ready={!!formData.name.trim()}
+                  />
 
-                  {/* iOS Header */}
-                  <div className="flex items-center justify-between px-4 h-14 border-b border-[rgb(var(--color-border))] shrink-0">
-                    <button
-                      type="button"
-                      onClick={guardedClose}
-                      className="text-blue-500 text-[15px] min-w-16 min-h-11 flex items-center"
-                    >
-                      {tCommon('actions.cancel')}
-                    </button>
-                    <span className="text-[17px] font-semibold text-[rgb(var(--color-text-primary))]">
-                      {isEditing ? t('modal.edit') : t('modal.newHabit')}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={doSave}
-                      className={`text-[15px] font-semibold min-w-16 min-h-11 flex items-center justify-end ${
-                        formData.name.trim() ? 'text-blue-500' : 'text-[rgb(var(--color-text-muted))]'
-                      }`}
-                    >
-                      {isEditing ? t('modal.ok') : t('modal.create')}
-                    </button>
-                  </div>
-
-                  {/* Scroll area — le padding bas remplace celui de l'ancien
-                      CTA plein-largeur (supprimé) pour garder le contenu au-
-                      dessus de l'indicateur d'accueil iOS. */}
-                  <div
-                    data-scroll-area
-                    className="flex-1 overflow-y-auto px-4 pt-4"
-                    style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 1rem)' }}
-                  >
-
-                    {/* Groupe 1 — Nom (sans overflow-hidden pour iOS selection handles) */}
-                    <div
-                      ref={register('name')}
-                      // Maquette 325 : le nom sans cadre, en titre.
-                      className={`rounded-xl transition-[box-shadow] ${
-                        isInvalid('name') ? 'ring-2 ring-red-500' : ''
-                      }`}
-                    >
-                      <input
-                        type="text" aria-label={t('modal.nameLabel')}
-                        value={formData.name}
-                        onChange={(e) => { setFormData({ ...formData, name: e.target.value }); clear('name'); }}
-                        placeholder={t('modal.namePlaceholder')}
-                        // Maquette 331 : le clavier s'ouvre sur le nom.
-                        autoFocus={!isEditing}
-                        className="no-input-chrome w-full px-1 min-h-12 text-title font-semibold bg-transparent focus:outline-none focus:ring-0 text-[rgb(var(--color-text-primary))] placeholder-[rgb(var(--color-text-muted))]"
-                        style={{ border: 'none' }}
-                      />
-                    </div>
-
+                  <div data-scroll-area className="flex min-h-0 flex-1 flex-col overflow-y-auto px-gutter">
+                    <ToneTitleField
+                      value={formData.name}
+                      onChange={(name) => { setFormData({ ...formData, name }); clear('name'); }}
+                      placeholder={t('modal.namePlaceholder')} label={t('modal.nameLabel')}
+                      boxRef={register('name')} shaking={isInvalid('name')}
+                      // Maquette 331 : le clavier s'ouvre sur le nom.
+                      autoFocus={!isEditing}
+                    />
+                    <div className="m-sheet m-fiche">
                     {/* Maquettes 326 à 334 : un seul groupe, comme la
                         fiche tâche (332). Durée lue « 30 min » (326) ; catégorie en
                         une ligne point et nom (328), choisie PAR IDENTIFIANT : par
                         couleur, trois catégories bleues paraissaient choisies (329). */}
-                    <p className="text-label font-semibold text-[rgb(var(--color-text-muted))] px-4 pb-1 pt-5">
+                    <p data-section-label="" className="text-label font-semibold text-[rgb(var(--color-text-muted))] px-4 pb-1 pt-5">
                       {t('modal.details')}
                     </p>
-                    <div className="bg-[rgb(var(--color-surface))] rounded-2xl shadow-sm overflow-hidden">
-                      <label className="relative flex items-center justify-between px-4 min-h-11">
-                        <span className="text-[15px] text-[rgb(var(--color-text-primary))]">{t('modal.duration')}</span>
-                        <span className="text-[15px] text-[rgb(var(--color-text-secondary))]">{formatDurationMinutes(formData.estimatedTime)}</span>
+                    <div  data-section="" className="bg-[rgb(var(--color-surface))] rounded-2xl shadow-sm overflow-hidden">
+                      <label data-row="" className="relative flex items-center justify-between px-4 min-h-11">
+                        <span className="text-body text-[rgb(var(--color-text-primary))]">{t('modal.duration')}</span>
+                        <span className="text-body text-[rgb(var(--color-text-secondary))]">{formatDurationMinutes(formData.estimatedTime)}</span>
                         <input
                           type="time"
                           aria-label={t('modal.duration')}
@@ -227,10 +190,10 @@ const HabitModal: React.FC<HabitModalProps> = ({ isOpen, onClose, habit }) => {
                           style={{ border: 'none' }}
                         />
                       </label>
-                      <div className="h-px bg-[rgb(var(--color-border))] ml-4" />
-                      <label className="relative flex items-center justify-between gap-3 px-4 min-h-11">
-                        <span className="text-[15px] text-[rgb(var(--color-text-primary))]">{t('modal.category')}</span>
-                        <span className="flex items-center gap-2 min-w-0 text-[15px] text-[rgb(var(--color-text-secondary))]">
+                      <div data-row-line="" className="h-px bg-[rgb(var(--color-border))] ml-4" />
+                      <label data-row="" className="relative flex items-center justify-between gap-3 px-4 min-h-11">
+                        <span className="text-body text-[rgb(var(--color-text-primary))]">{t('modal.category')}</span>
+                        <span className="flex items-center gap-2 min-w-0 text-body text-[rgb(var(--color-text-secondary))]">
                           {selectedCategory ? (
                             <>
                               <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: selectedCategory.color }} aria-hidden="true" />
@@ -263,14 +226,15 @@ const HabitModal: React.FC<HabitModalProps> = ({ isOpen, onClose, habit }) => {
                           <option value="__new">{t('modal.newCategory')}</option>
                         </select>
                       </label>
-                      <div className="h-px bg-[rgb(var(--color-border))] ml-4" />
+                      <div data-row-line="" className="h-px bg-[rgb(var(--color-border))] ml-4" />
                       <HabitDaysPicker
                         variant="row"
                         value={formData.scheduledDays}
                         onChange={(days) => setFormData({ ...formData, scheduledDays: days })}
                       />
-                      <div className="h-px bg-[rgb(var(--color-border))] ml-4" />
-                      <HabitAutoTaskCheckbox checked={autoTask.checked} onChange={autoTask.setChecked} label={t('modal.autoTask')} className="gap-3 px-4 min-h-11 text-[15px]" />
+                      <div data-row-line="" className="h-px bg-[rgb(var(--color-border))] ml-4" />
+                      <HabitAutoTaskCheckbox checked={autoTask.checked} onChange={autoTask.setChecked} label={t('modal.autoTask')} className="gap-3 px-4 min-h-11 text-body" />
+                    </div>
                     </div>
                   </div>
                 </div>
