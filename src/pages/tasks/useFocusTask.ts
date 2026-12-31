@@ -12,17 +12,27 @@ import { pickFocusTask } from './focus-task';
 export type Focus = { source: 'personal'; task: Task } | { source: 'team'; item: TodayItem };
 export const focusIdOf = (focus: Focus | null) => (focus ? (focus.source === 'team' ? focus.item.id : focus.task.id) : null);
 
+interface PageState {
+  searchTerm: string;
+  showCompleted: boolean;
+  selectingTasksForListId: string | null;
+  selectedListId: string | null;
+  selectedCategories: string[];
+}
+
 /**
  * La tâche en tête d'affiche, ou rien : ce qu'on a restreint (recherche, filtre
- * rapide, sélection, tâches terminées) se lit en liste. `off` porte les états de
- * la page ; `narrowed`, une liste ou une catégorie choisie, qui écarte l'équipe.
+ * rapide, sélection, tâches terminées) se lit en liste. Une liste ou une
+ * catégorie choisie écarte seulement les tâches d'équipe.
  */
-export function useFocusTask(tasks: Task[], off: boolean, narrowed: boolean): Focus | null {
+export function useFocusTask(tasks: Task[], page: PageState): Focus | null {
   const isMobile = useIsMobile();
   const searchOpen = useSearchOpen();
   const { activeQuickFilter } = useQuickFilter();
   const selecting = useSelectModeActive();
   const { items } = useTodayItems();
+  const off = !!page.searchTerm || page.showCompleted || !!page.selectingTasksForListId;
+  const narrowed = !!page.selectedListId || page.selectedCategories.length > 0;
   const hidden = off || !isMobile || searchOpen || activeQuickFilter !== 'none' || selecting;
 
   return useMemo(() => {

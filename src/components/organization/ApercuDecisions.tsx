@@ -25,6 +25,9 @@ import { LoadFailed } from './OrgPagePrimitives';
 /** Distance horizontale à partir de laquelle un glissement change de décision. */
 const SWIPE_PX = 50;
 
+/** Des décisions attendent encore sous celle qu'on lit : leur papier dépasse. */
+const stackClass = (isMobile: boolean, left: number) => (isMobile && left > 1 ? 'm-stack mt-4' : 'max-md:mt-4');
+
 interface Status {
   text: string;
   undo?: () => void;
@@ -155,7 +158,7 @@ const ApercuDecisions = ({ orgId, currentUserId, members, onOpenTask }: Props) =
       {!empty && (
         <>
           {/* Téléphone : la décision en cours est du papier, les suivantes dépassent dessous. */}
-          <div className={isMobile && count - current > 1 ? 'm-stack mt-4' : 'max-md:mt-4'}>
+          <div className={stackClass(isMobile, count - current)}>
           <ul className="m-paper max-md:rounded-[1.5rem] max-md:p-5 divide-y divide-[rgb(var(--color-border-muted))]" {...(isMobile ? swipe : {})}>
             {shown.map((d) => (
               <ApercuDecisionRow

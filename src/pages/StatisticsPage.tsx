@@ -3,7 +3,7 @@
 import React, { useState, useMemo, useCallback } from 'react';
 import { PageHeading } from '@/components/ui/typography';
 import { BackButton, MobileHeader } from '@/components/mobile';
-import { BarChart3, ChevronRight } from 'lucide-react';
+import { BarChart3 } from 'lucide-react';
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis, ReferenceLine } from 'recharts';
 import {
   ChartContainer,
@@ -28,6 +28,7 @@ import { PremiumGateModal, StatisticsFamilies } from './statistics/lazy-surfaces
 import { formatTime, formatTimeShort } from './statistics/format';
 import PeriodSummaryCard from './statistics/PeriodSummaryCard';
 import { MobileOverview } from './statistics/MobileStatistics';
+import DetailToggle from './statistics/DetailToggle';
 import { rollingPair } from './statistics/period-delta';
 import { buildInsights } from '@/lib/stats-insights';
 import { useInsightText } from './statistics/insights';
@@ -368,20 +369,7 @@ export default function StatisticsPage() {
         />
       )}
       <div className="m-sheet md:contents">
-      <div className="flex items-center justify-end gap-3 mb-1 md:mb-0">
-        {(
-          <button
-            type="button"
-            onClick={() => setOverviewDetail(!overviewDetail)}
-            aria-pressed={overviewDetail}
-            className="inline-flex items-center gap-1 min-h-touch md:min-h-0 px-1 text-sm font-medium underline-offset-4 hover:underline transition-colors shrink-0"
-            style={{ color: 'rgb(var(--color-accent))' }}
-          >
-            {overviewDetail ? t('overview.showAll') : t('page.seeDetail')}
-            <ChevronRight size={15} aria-hidden="true" />
-          </button>
-        )}
-      </div>
+      <DetailToggle open={overviewDetail} onToggle={() => setOverviewDetail(!overviewDetail)} />
 
       {/* Graphique principal */}
       {overviewDetail ? (

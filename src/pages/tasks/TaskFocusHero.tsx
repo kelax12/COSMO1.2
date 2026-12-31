@@ -111,8 +111,9 @@ const TeamFocus: React.FC<{ item: TodayItem }> = ({ item }) => {
  * La première chose à faire, en grand (maquette 393). La terminer ou la
  * reporter fait monter la suivante. Téléphone seulement.
  */
-const TaskFocusHero: React.FC<{ focus: Focus; onOpen: (id: string) => void }> = ({ focus, onOpen }) => (
-  focus.source === 'team' ? <TeamFocus item={focus.item} /> : <PersonalFocus task={focus.task} onOpen={onOpen} />
-);
+const TaskFocusHero: React.FC<{ focus: Focus | null; onOpen: (id: string) => void }> = ({ focus, onOpen }) => {
+  if (!focus) return null;
+  return focus.source === 'team' ? <TeamFocus item={focus.item} /> : <PersonalFocus task={focus.task} onOpen={onOpen} />;
+};
 
 export default TaskFocusHero;

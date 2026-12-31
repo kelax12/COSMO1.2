@@ -18,7 +18,7 @@ import { WaitingOnOthersCard, WeekLoadCard } from './MyWorkExtraCards';
 import { buildOrgEvents } from './org-events.helpers';
 import { useNavigate } from 'react-router';
 import type { CalendarEvent } from '@/modules/events';
-import ApercuWidgetGrid from './ApercuWidgetGrid';
+import ApercuSheet from './ApercuSheet';
 import type { TemplateId } from './apercu-templates';
 import type { PlacedWidget, WidgetId, WidgetSize } from './apercu-widgets';
 import { useApercuCatalog } from './use-apercu-catalog';
@@ -346,11 +346,7 @@ const MyWorkSections = ({
   return (
     <>
       <ApercuDecisions orgId={orgId} currentUserId={currentUserId} members={members} onOpenTask={onOpenTask} />
-      <div className="m-sheet md:contents">
-      {hints}
-
-      <ApercuWidgetGrid layout={layout} onChange={onLayoutChange} renderWidget={renderWidget} isEmpty={(id) => !!emptyWhen[id]} roleTemplate={roleTemplate} catalog={catalog} />
-      </div>
+      <ApercuSheet hints={hints} layout={layout} onChange={onLayoutChange} renderWidget={renderWidget} isEmpty={(id) => !!emptyWhen[id]} roleTemplate={roleTemplate} catalog={catalog} />
 
       {bulk.selectMode && (
         <Suspense fallback={null}>

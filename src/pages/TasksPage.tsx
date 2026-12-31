@@ -46,6 +46,7 @@ import { useTaskLists } from './tasks/useTaskLists';
 import { FocusTaskContext } from './tasks/focus-task';
 import { focusIdOf, useFocusTask } from './tasks/useFocusTask';
 import TaskFocusHero from './tasks/TaskFocusHero';
+import { useSlashToSearch } from './tasks/useSlashToSearch';
 import { useT } from '@/i18n/useT';
 import { useTasksView } from '@/components/task-board/view-mode.store';
 
@@ -122,22 +123,10 @@ const TasksPage: React.FC = () => {
   // ═══════════════════════════════════════════════════════════════════
   const [searchTerm, setSearchTerm] = useState('');
   // Recherche mobile ouverte : elle prend la place de l'en-tête, des listes et des pilules de filtre.
-  const { block: hiddenWhileSearching, flex: hiddenWhileSearchingFlex, header: headerClass, list: listClass } = useHiddenWhileSearching(searchTerm);
+  const { block: hiddenWhileSearching, flex: hiddenWhileSearchingFlex, header: headerClass, list: listClass, sheet: sheetClass } = useHiddenWhileSearching(searchTerm);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
 
-  // Touche « / » : focus la recherche de la page (#20 — convention GitHub/Gmail).
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      const el = e.target as HTMLElement | null;
-      const editable = el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
-      if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey && !editable) {
-        e.preventDefault();
-        document.getElementById('search-tasks-main')?.focus();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  useSlashToSearch('search-tasks-main');
 
   const location = useLocation();
   const [filter, setFilter] = useState('priority');
@@ -236,7 +225,7 @@ const TasksPage: React.FC = () => {
   );
 
   // Tête d'affiche du téléphone (maquette 393).
-  const focus = useFocusTask(filteredTasks, !!searchTerm || showCompleted || !!selectingTasksForListId, !!selectedListId || selectedCategories.length > 0);
+  const focus = useFocusTask(filteredTasks, { searchTerm, showCompleted, selectingTasksForListId, selectedListId, selectedCategories });
 
   // Archive « Terminées » en pages serveur, mêmes filtres (V14.1, PER-01).
   const archiveProps = useTasksPageArchive({ searchTerm, selectedCategories, priorityRange, selectedListId, selectingTasksForListId, lists, categories, showCompleted });
@@ -289,7 +278,7 @@ const TasksPage: React.FC = () => {
         />
         </div>
 
-        {focus && <TaskFocusHero focus={focus} onOpen={setSelectedTaskId} />}
+        <TaskFocusHero focus={focus} onOpen={setSelectedTaskId} />
 
         <AnimatePresence>
           {showDeadlineCalendar && (
@@ -305,7 +294,7 @@ const TasksPage: React.FC = () => {
           )}
         </AnimatePresence>
         
-        <div className={`m-sheet max-md:block grid grid-cols-1 gap-4 sm:gap-8 items-start ${summaryAtBottom ? '' : 'xl:grid-cols-4'}`}>
+        <div className={`m-sheet ${sheetClass} grid grid-cols-1 gap-4 sm:gap-8 items-start ${summaryAtBottom ? '' : 'xl:grid-cols-4'}`}>
           <motion.div 
             initial={{ x: -20, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}

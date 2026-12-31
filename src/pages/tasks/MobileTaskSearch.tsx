@@ -73,7 +73,7 @@ const MobileTaskSearch: React.FC<Props> = ({ searchTerm, onSearchTermChange, lis
       className="contents md:hidden"
       onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); cancel(); } }}
     >
-      <div className="sticky top-0 z-30 -mx-gutter mb-2 flex items-center gap-1 py-1.5 pl-gutter pr-2 backdrop-blur-xl">
+      <div className="m-on-tone sticky top-0 z-30 -mx-gutter mb-2 flex items-center gap-1 bg-[rgb(var(--color-background))] py-1.5 pl-gutter pr-2">
         {/* La forme est portée par le conteneur : `index.css` impose un cadre à tout `input`. */}
         <div className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-[12px] bg-[rgb(var(--color-chip-page))] pl-3.5">
           <Search size={18} aria-hidden="true" className="shrink-0 text-[rgb(var(--color-text-muted))]" />
@@ -106,7 +106,7 @@ const MobileTaskSearch: React.FC<Props> = ({ searchTerm, onSearchTermChange, lis
       </div>
 
       {searchTerm.trim() === '' && (
-        <ul className="pb-4">
+        <ul className="m-sheet">
           {!listPicker.todayHidden && (
             <SuggestionRow
               label={t('filters.today')} icon={Sparkles}

@@ -17,8 +17,9 @@ import { useTutorial } from '@/components/tutorial/useTutorial';
 import { okrTutorialStepsDesktop } from '@/tutorials/okr.desktop';
 import { okrTutorialStepsMobile } from '@/tutorials/okr.mobile';
 import { useIsMobile } from '@/lib/hooks/use-mobile';
-import { getProgress, okrEdit, shouldReopenOnDeadlineExtension, type Objective } from './okr/okr-page-logic';
+import { okrEdit, shouldReopenOnDeadlineExtension, type Objective } from './okr/okr-page-logic';
 import MobileObjectives from './okr/MobileObjectives';
+import { useFeaturedObjective } from './okr/useFeaturedObjective';
 import MobileOKRFilters from './okr/MobileOKRFilters';
 import { OKRListSkeleton } from '@/components/skeletons';
 import { DeleteObjectiveConfirm, OKRModalSheet } from './okr/lazy-dialogs';
@@ -44,7 +45,6 @@ const OKRPage: React.FC = () => {
   const { t } = useT('okr');
   const { t: tCommon } = useT('common');
   const isMobile = useIsMobile();
-  const [featuredId, setFeaturedId] = useState<string | null>(null);
   const tutorial = useTutorial(isMobile ? 'okr_mobile' : 'okr_desktop', 600, !isMobile);
   const tutorialSteps = isMobile ? okrTutorialStepsMobile : okrTutorialStepsDesktop;
   const location = useLocation();
@@ -187,15 +187,7 @@ const OKRPage: React.FC = () => {
     openModal(true);
   };
   const view = okrView({ isMobile, isPending: isLoadingOkrs, isError: isOkrsError, total: objectives.length, ...filters });
-  // Téléphone : l'objectif en tête d'affiche, le premier tant qu'on n'en a pas choisi un autre.
-  const featured = filters.visibleObjectives.find((o) => o.id === featuredId) ?? filters.visibleObjectives[0];
-  const mobileList = isMobile && !!featured;
-  const proOkrs = (
-    <Suspense fallback={null}>
-      {/* Sur téléphone ils suivent les objectifs perso : pas de titre « perso » à remettre dessous. */}
-      <ProOKRBlock hidden={!filters.showPro} hasPersonal={!mobileList && filters.hasPersonal} query={filters.needle} />
-    </Suspense>
-  );
+  const { featured, setFeaturedId, gaugeClass, gaugeStyle, bodyClass } = useFeaturedObjective(filters.visibleObjectives, isMobile);
 
   // Les deux modales lazy se montent à leur PREMIÈRE ouverture, puis restent
   // montées : leur sortie animée (AnimatePresence) vit à l'intérieur.
@@ -234,8 +226,8 @@ const OKRPage: React.FC = () => {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      style={mobileList ? ({ '--gauge': `${getProgress(featured.keyResults)}%` } as React.CSSProperties) : undefined}
-      className={`m-page ${mobileList ? 'm-gauge' : ''} min-h-full p-gutter pb-6 pt-2 md:min-h-[100dvh] md:p-8 md:px-4 max-w-7xl md:max-w-[calc(50%+40rem)] mx-auto`}>
+      style={gaugeStyle}
+      className={`m-page ${gaugeClass} min-h-full p-gutter pb-6 pt-2 md:min-h-[100dvh] md:p-8 md:px-4 max-w-7xl md:max-w-[calc(50%+40rem)] mx-auto`}>
 
       {/* « OKR terminés » vit DANS `actions` : posé à part, il ne suivait pas l'en-tête compacté. */}
       <MobileHeader
@@ -291,7 +283,7 @@ const OKRPage: React.FC = () => {
       />
 
       {/* Téléphone sans objectif à mettre en tête (chargement, vide, erreur) : la feuille seule. */}
-      <div className={isMobile && !mobileList ? 'm-sheet' : 'contents'}>
+      <div className={bodyClass}>
       {/* État d'erreur (#39) : sans lui, un échec réseau laissait la page
           vide — indistinguable de « vous n'avez aucun OKR ». */}
       {isOkrsError && objectives.length === 0 && (
@@ -323,23 +315,23 @@ const OKRPage: React.FC = () => {
             onAddToTodo={addKrAs(setShowAddTaskModal)}
           />
         </Suspense>
-      ) : mobileList ? (
+      ) : (
+        // Jamais atteint sur ordinateur, où `OKRBoard` porte les objectifs perso.
         <MobileObjectives
           objectives={filters.visibleObjectives}
+          featured={featured} onFeature={setFeaturedId}
           categoryOf={getCategoryById}
-          featuredId={featured.id}
-          onFeature={setFeaturedId}
           onEdit={handleEditObjective}
           onDelete={setDeletingObjective}
           onKrTask={addKrAs(setShowAddTaskModal)}
           onKrEvent={addKrAs(setShowAddEventModal)}
           onKrValue={updateKeyResult}
         >
-          {proOkrs}
+          <Suspense fallback={null}>
+            {/* Ils suivent les objectifs perso : pas de titre « perso » à remettre dessous. */}
+            <ProOKRBlock hidden={!filters.showPro} hasPersonal={false} query={filters.needle} />
+          </Suspense>
         </MobileObjectives>
-      ) : (
-        // Jamais atteint sur ordinateur, où `OKRBoard` porte les objectifs perso.
-        proOkrs
       )}
       </div>
 

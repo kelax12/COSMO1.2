@@ -64,7 +64,7 @@ export function useSearchOpen(): boolean {
  *
  * Ici plutôt que dans `TasksPage`, qui frôle son plafond de 600 lignes.
  */
-export function useHiddenWhileSearching(searchTerm: string): { block: string; flex: string; header: string; list: string } {
+export function useHiddenWhileSearching(searchTerm: string): { block: string; flex: string; header: string; list: string; sheet: string } {
   const open = useSearchOpen();
   return {
     block: open ? 'hidden md:block' : '',
@@ -72,5 +72,7 @@ export function useHiddenWhileSearching(searchTerm: string): { block: string; fl
     // `contents` : l'en-tête mobile est collant, il lui faut la hauteur de la page et non celle de son bloc.
     header: open ? 'hidden md:block' : 'max-md:contents',
     list: open && searchTerm.trim() === '' ? 'hidden md:block' : '',
+    // La feuille de la liste, vide tant qu'on n'a rien tapé : les suggestions ont la leur.
+    sheet: open && searchTerm.trim() === '' ? 'max-md:hidden' : 'max-md:block',
   };
 }

@@ -12,7 +12,6 @@ import { format } from 'date-fns';
 import { getDateLocale } from '@/i18n/format';
 import { Bookmark, Check, UserPlus } from 'lucide-react';
 import { haptic } from '@/components/mobile';
-import { formatLate, isTaskOverdue } from '@/components/task-table/helpers';
 import { useTasks, useToggleTaskComplete } from '@/modules/tasks';
 import { Calendar } from '@/components/ui/calendar';
 import { useBottomSheet } from '@/hooks/use-bottom-sheet';
@@ -34,6 +33,7 @@ import TaskDependenciesSection from './TaskDependenciesSection';
 import DescriptionField from '@/components/DescriptionField';
 import { RECURRENCE_OPTIONS } from './constants';
 import TaskDurationField from './TaskDurationField';
+import TaskTitleField from './TaskTitleField';
 import TaskPrioritySegmented from './TaskPrioritySegmented';
 import { useT } from '@/i18n/useT';
 
@@ -215,34 +215,13 @@ const TaskModalMobileBody: React.FC<MobileBodyProps> = ({
       <div className="flex-1 overflow-y-auto" data-scroll-area>
         <div className="min-h-full flex flex-col gap-0 px-gutter">
 
-          {/* ── Nom ── Maquette 398 : le titre de la fiche, en grand sur la
-              couleur, et il passe à la ligne. Un `textarea` calé sur un double
-              invisible : la hauteur suit le texte sans mesure en JS. Le cadre
-              d'erreur reste porté par le conteneur. */}
-          <div className="m-on-tone pb-6 pt-4">
-          {!isCreating && isTaskOverdue(formData.deadline || undefined, formData.completed) && <p className="mb-1 text-body font-medium first-letter:uppercase">{formatLate(formData.deadline)}</p>}
-          <div
-            ref={register('name')}
-            className={`m-headline grid rounded-xl transition-[box-shadow] ${isInvalid('name') ? 'ring-2 ring-[rgb(var(--color-text-primary))]' : ''}`}
-          >
-            <span aria-hidden="true" className="invisible whitespace-pre-wrap [grid-area:1/1]">{`${formData.name || t('form.namePlaceholder')} `}</span>
-            <textarea
-              ref={nameRef}
-              rows={1}
-              enterKeyHint="done"
-              value={formData.name}
-              // Un nom tient sur une ligne en base : Entrée valide la saisie, un collage perd ses retours.
-              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); } }}
-              onChange={(e) => { handleInputChange('name', e.target.value.replace(/\s*\n+\s*/g, ' ')); clear('name'); }}
-              placeholder={t('form.namePlaceholder')}
-              aria-label={t('form.namePlaceholder')}
-              autoFocus={isCreating}
-              style={{ border: 'none' }}
-              aria-invalid={cellErrors.name || undefined}
-              className="m-title-input no-input-chrome w-full resize-none overflow-hidden bg-transparent p-0 [grid-area:1/1] placeholder:text-[rgb(var(--color-text-primary)/0.7)] focus:outline-none focus:ring-0"
-            />
-          </div>
-          </div>
+          <TaskTitleField
+            value={formData.name}
+            onChange={(value) => { handleInputChange('name', value); clear('name'); }}
+            inputRef={nameRef} boxRef={register('name')}
+            shaking={isInvalid('name')} invalid={!!cellErrors.name} isCreating={isCreating}
+            deadline={formData.deadline} completed={formData.completed}
+          />
 
           <div className="m-sheet m-fiche">
 

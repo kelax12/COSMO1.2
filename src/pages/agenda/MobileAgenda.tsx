@@ -7,6 +7,7 @@ import {
 import { ChevronLeft, ChevronRight, ListChecks } from 'lucide-react';
 import { AvatarMenuButton, Segmented, TouchTarget } from '@/components/mobile';
 import { useT } from '@/i18n/useT';
+import MobileNextEvent from './MobileNextEvent';
 import { formatDate, getDateLocale } from '@/i18n/format';
 
 export type MobileView = 'timeGridDay' | 'timeGrid2Day' | 'dayGridMonth';
@@ -111,6 +112,7 @@ const MobileDayStripBase: React.FC<MobileDayStripProps> = ({ selectedDate, onSel
   }, [selectedKey]);
 
   return (
+    <>
     <div className="m-on-tone flex items-center pb-4 pt-1.5">
       <div className="flex min-w-0 flex-1 overflow-x-auto overscroll-x-contain px-2 hide-scrollbar">
         {days.map((day) => {
@@ -156,6 +158,8 @@ const MobileDayStripBase: React.FC<MobileDayStripProps> = ({ selectedDate, onSel
         </button>
       )}
     </div>
+    {span === 1 && isToday(selectedDate) && <MobileNextEvent />}
+    </>
   );
 };
 

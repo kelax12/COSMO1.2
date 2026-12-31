@@ -89,11 +89,11 @@ const ObjectiveSlab: React.FC<{ objective: Objective; onPick: () => void }> = ({
 
 /**
  * Les objectifs sur téléphone (maquette 396) : le premier occupe la tête de
- * page, dont le fond EST la jauge (`--gauge`, posé par `OKRPage`), ses
+ * page, dont le fond EST la jauge (`--gauge`, posé par `useFeaturedObjective`), ses
  * résultats clés dessous, puis les autres en dalles.
  */
-const MobileObjectives: React.FC<Props & { featuredId: string | null; onFeature: (id: string) => void }> = ({
-  objectives, categoryOf, featuredId, onFeature, onEdit, onDelete, onKrTask, onKrEvent, onKrValue, children,
+const FeaturedObjective: React.FC<Props & { objective: Objective; onFeature: (id: string) => void }> = ({
+  objectives, categoryOf, objective, onFeature, onEdit, onDelete, onKrTask, onKrEvent, onKrValue, children,
 }) => {
   const { t } = useT('okr');
   const [menuOpen, setMenuOpen] = useState(false);
@@ -101,7 +101,6 @@ const MobileObjectives: React.FC<Props & { featuredId: string | null; onFeature:
   const { data: tasks = [] } = useTasks();
   const titleRef = useRef<HTMLHeadingElement>(null);
   const picked = useRef(false);
-  const objective = objectives.find((item) => item.id === featuredId) ?? objectives[0];
 
   // La dalle touchée part en tête : la page remonte et le focus la suit.
   useEffect(() => {
@@ -109,7 +108,7 @@ const MobileObjectives: React.FC<Props & { featuredId: string | null; onFeature:
     picked.current = false;
     titleRef.current?.focus({ preventScroll: true });
     titleRef.current?.closest('main')?.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
-  }, [featuredId]);
+  }, [objective.id]);
 
   const progress = getProgress(objective.keyResults);
   const end = new Date(objective.endDate);
@@ -212,5 +211,10 @@ const MobileObjectives: React.FC<Props & { featuredId: string | null; onFeature:
     </>
   );
 };
+
+/** Sans objectif à mettre en tête (vide, filtré, chargement) : ce que la page y ajoute, seul. */
+const MobileObjectives: React.FC<Props & { featured?: Objective; onFeature: (id: string) => void }> = ({ featured, children, ...props }) => (
+  featured ? <FeaturedObjective objective={featured} {...props}>{children}</FeaturedObjective> : <>{children}</>
+);
 
 export default MobileObjectives;

@@ -29,8 +29,6 @@ import { dayCellNameFromContent } from '@/lib/fullcalendar-a11y';
 import { COSMO_CALENDAR_SKIN, cosmoEventClass } from '@/lib/fullcalendar-theme';
 import { useTimezonePref, displayNow } from '@/lib/timezone';
 import { type MobileView, MobileDayStrip, WeekdayLetters } from './MobileAgenda';
-import MobileNextEvent from './MobileNextEvent';
-import { isToday } from 'date-fns';
 import EventMarks from './EventMarks';
 import MobileEventBlock from './MobileEventBlock';
 import type { MobileZoomOrder } from './useAgendaMobileView';
@@ -216,7 +214,6 @@ const AgendaCalendarSection = ({
         : (
           <div data-tutorial-id="agenda-mobile-day-strip" className="shrink-0">
             <MobileDayStrip selectedDate={mobileSelectedDate} onSelectDate={onMobileSelectDate} span={mobileViewMode === 'timeGrid2Day' ? 2 : 1} />
-            {mobileViewMode === 'timeGridDay' && isToday(mobileSelectedDate) && <MobileNextEvent />}
           </div>
         ))}
 

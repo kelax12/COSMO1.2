@@ -98,6 +98,11 @@ function OrgDesktopHeader({ org, tab, actions }: { org: MyOrganization; tab: Org
 }
 
 /** Bannières d'abonnement, au-dessus du contenu. */
+// Téléphone : une section vit dans la feuille. L'Aperçu pose la sienne lui-même, une fois chargé.
+const SHEET = 'm-sheet md:contents';
+const contentClass = (tab: OrgTab, locked: boolean) => (tab === 'overview' && !locked ? 'contents' : SHEET);
+const fallbackClass = (tab: OrgTab) => (tab === 'overview' ? SHEET : 'contents');
+
 function OrgSubscriptionBanners({ orgId, memberCount, showPastDue, showSeatsFull }: {
   orgId: string;
   memberCount: number;
@@ -340,8 +345,7 @@ function OrgWorkspace({ org: myOrg, user, urlTab, teamId, setTab, isDemo, arrive
       {/* Mobile : les sections en onglets. Desktop : la barre de gauche (`OrgSidebar`). */}
       <OrgSectionNav orgId={myOrg.id} userId={userId} access={access} activeId={tab} onSearch={openSearch} />
 
-      {/* Téléphone : l'Aperçu pose lui-même sa feuille, sous « À décider » (maquette 399). */}
-      <div className={tab === 'overview' && !sectionLocked ? 'contents' : 'm-sheet md:contents'}>
+      <div className={contentClass(tab, sectionLocked)}>
       {!overQuota && !teamId && (tab === 'teams' || tab === 'members') && <OrgTeamsViews active={tab} />}
 
       {/* Contenu */}
@@ -355,7 +359,7 @@ function OrgWorkspace({ org: myOrg, user, urlTab, teamId, setTab, isDemo, arrive
         orgId={myOrg.id} orgName={myOrg.name} userId={userId ?? ''} members={members} isDemo={isDemo}
         arrivedBare={arrivedBare} hasEntityParam={hasEntityParam}
       >
-      <Suspense fallback={<div className={tab === 'overview' ? 'm-sheet md:contents' : 'contents'}>{tabFallback(tab, tOrgAdmin)}</div>}>
+      <Suspense fallback={<div className={fallbackClass(tab)}>{tabFallback(tab, tOrgAdmin)}</div>}>
       {sectionLocked ? (
         <OrgOverQuotaLock
           memberCount={members.length}

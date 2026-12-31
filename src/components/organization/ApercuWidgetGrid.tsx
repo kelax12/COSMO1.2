@@ -25,7 +25,7 @@ import type { AddWidgetPageProps } from './AddWidgetPage';
 const AddWidgetPage = lazy(() => import('./AddWidgetPage')) as unknown as <Id extends string>(props: AddWidgetPageProps<Id>) => ReactNode;
 const TemplatePicker = lazy(() => import('./TemplatePicker'));
 
-interface ApercuWidgetGridProps<Id extends string> {
+export interface ApercuWidgetGridProps<Id extends string> {
   layout: PlacedOf<Id>[];
   onChange: (next: PlacedOf<Id>[]) => void;
   /** Rend le contenu d'un widget ; `null` = rien à montrer pour l'instant. */

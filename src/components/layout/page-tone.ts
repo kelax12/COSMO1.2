@@ -20,8 +20,9 @@ export function pageToneOf(pathname: string): PageTone | undefined {
 
 const META = 'meta[name="theme-color"][media="(max-width: 767px)"]';
 
-/** La barre d'état du navigateur prolonge l'écran : elle en prend la couleur. */
-export function useToneThemeColor(tone: PageTone | undefined, enabled: boolean): void {
+/** Couleur de l'écran ouvert ; la barre d'état du navigateur le prolonge, elle la prend aussi. */
+export function usePageTone(pathname: string, enabled: boolean): PageTone | undefined {
+  const tone = pageToneOf(pathname);
   useEffect(() => {
     if (!enabled) return;
     const meta = document.querySelector<HTMLMetaElement>(META);
@@ -29,4 +30,5 @@ export function useToneThemeColor(tone: PageTone | undefined, enabled: boolean):
     if (!meta || !shell) return;
     meta.content = getComputedStyle(shell).backgroundColor || meta.content;
   }, [tone, enabled]);
+  return tone;
 }
