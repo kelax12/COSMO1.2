@@ -16,9 +16,4 @@ const SectionTitle: React.FC<Props> = ({ title, action, className }) => (
   </div>
 );
 
-/** L'action d'un `SectionTitle` : du texte en accent, sur une cible de 44 px. */
-export const SectionLink: React.FC<React.ButtonHTMLAttributes<HTMLButtonElement>> = ({ className, ...props }) => (
-  <button type="button" className={cn('min-h-touch shrink-0 pl-3 text-label font-medium text-[rgb(var(--color-accent))]', className)} {...props} />
-);
-
 export default SectionTitle;

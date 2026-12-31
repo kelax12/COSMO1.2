@@ -82,7 +82,7 @@ const MobileHome: React.FC = () => {
             eventsLeft={eventsLeft}
             report={report}
           />
-          <div className="m-sheet">
+          <div className="m-sheet space-y-2.5">
             <HomeTasks items={items} />
             <HomeAgenda events={events} isLoading={eventsLoading} />
             <HomeHabits habits={todaysHabits} today={today} isLoading={habitsLoading} />

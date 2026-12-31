@@ -255,8 +255,6 @@
     "habitsDone_one": "{{count}} navika obavljena",
     "habitsDone_few": "{{count}} navike obavljene",
     "habitsDone_other": "{{count}} navika obavljeno",
-    "open": "Otvori",
-    "seeAll": "Prikaži sve",
     "noEvent": "Danas nema događaja",
     "left": "Preostaje",
     "and": "i",
@@ -266,6 +264,7 @@
     "habitsLeft_other": "{{count}} navika",
     "eventsLeft_one": "{{count}} događaj",
     "eventsLeft_few": "{{count}} događaja",
-    "eventsLeft_other": "{{count}} događaja"
+    "eventsLeft_other": "{{count}} događaja",
+    "habitsCount": "{{done}} od {{total}}"
   }
 }

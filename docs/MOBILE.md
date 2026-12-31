@@ -43,6 +43,7 @@ Tout est adossé à des TOKENS (`src/index.css` `:root`, utilitaires dans `tailw
 - ✅ Fenêtres : elles se montent dans `<body>`, qui porte aussi `data-tone` (`usePageTone`) ; actions, titres et arrondis suivent l'écran. Une fiche de création ou d'édition = `data-tone` de SON module, `ToneSheetHead`, `ToneTitleField`, puis `.m-sheet.m-fiche` (lignes à plat, repérées par `data-section`, `data-row`, `data-section-label`). ⚠️ Une feuille rendue DANS un bloc `.m-on-tone` porte `.m-paper`, sinon son texte prend la couleur de l'aplat.
 - ✅ Filtres et listes d'une page : sur l'aplat, sous l'en-tête (`ListsBarPlace`, `MobileOKRFilters`). Changer de liste ou de filtre remplace les lignes sans les animer (`key` de `VirtualizedTaskList`, décision d'Axel). Liste vide : « Créer une tâche » (elle y entre) et « Ajouter une tâche » (sélection), sur une ligne ; liste intelligente : créer seulement (`mobile-list.context.ts`).
 - ✅ Statut et santé d'une tâche : menus déroulants (`TaskStateMenus`). ❌ Des pastilles sur téléphone (décision d'Axel).
+- ✅ Accueil (maquette 400, choix d'Axel) : une section = un bloc plein, `HomeBlock` (`data-tone` du module, `.m-block`), dont le titre ouvre la page. ❌ Une section d'accueil en liste nue sur la feuille.
 - ✅ Grands corps du bloc de tête : `.m-headline`, `.m-headline-sm`, `.m-figure`, `.m-figure-lg` (Albert Sans, en `rem` bornés par `vw`), un seul par écran. ❌ Un texte sur aplat sous 4,5:1 (`--tone-chip` est plus foncé que l'aplat pour cela). Paramètres et Profil n'ont pas de couleur.
 - ✅ `.m-page` porte aussi les crans de texte et le rayon de carte (18 px), par jetons, hors de tout `@layer` ; `.m-stats` met les `.card` communes à la forme mobile. ❌ Un dégradé de tête.
 - 🔴 `cn()` (`src/lib/utils.ts`) déclare les sept tailles dans le groupe `font-size` par `extendTailwindMerge` : sans cela tailwind-merge les prend pour des couleurs et les SUPPRIME silencieusement si une couleur suit. ❌ Ajouter une taille custom à `tailwind.config.js` sans l'ajouter aussi là.
@@ -57,7 +58,7 @@ Tout est adossé à des TOKENS (`src/index.css` `:root`, utilitaires dans `tailw
 | Primitive | Rôle |
 |---|---|
 | `MobileHeader` | avatar ou retour, grand titre qui se compacte au scroll, actions. Collant : son parent doit avoir la hauteur de la page (`max-md:contents` sinon) |
-| `SectionTitle` / `SectionLink` | titre de section 20 px et son action en accent |
+| `SectionTitle` | titre de section 20 px, avec une action éventuelle |
 | `CheckDot` | coche ronde, anneau GRIS au repos, pleine à la couleur du module une fois cochée ; à poser dans un bouton de 44 px |
 | `FilterChip` | pilule de filtre |
 | `ProgressTrack` | barre d'avancement de 6 px, le chiffre s'écrit à côté |

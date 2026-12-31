@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ListChecks } from 'lucide-react';
-import { CheckDot, SectionTitle } from '@/components/mobile';
+import { CheckDot } from '@/components/mobile';
 import TaskModal from '@/components/TaskModal';
 import { formatLate } from '@/components/task-table/helpers';
 import { useTasks } from '@/modules/tasks';
@@ -11,7 +11,7 @@ import { useCompleteTodayItem, type TodayItem } from '@/modules/today';
 import { formatDurationMinutes } from '@/lib/duration';
 import { showUndoToast } from '@/lib/undo-toast';
 import { useT } from '@/i18n/useT';
-import { HomeCard, MoreRow, ROW_LINE } from './home-parts';
+import { HomeBlock, MoreRow, ROW_LINE } from './home-parts';
 
 /** Au-delà, la carte devient la page Tâches : une dernière ligne y mène. */
 const VISIBLE = 5;
@@ -58,8 +58,7 @@ const HomeTasks: React.FC<{ items: TodayItem[] }> = ({ items }) => {
   const hidden = items.length - shown.length;
 
   return (
-    <HomeCard>
-      <SectionTitle title={t('home.todo')} className="mt-0" />
+    <HomeBlock tone="tasks" title={t('home.todo')} onOpen={() => navigate('/tasks')}>
       <ul>
         {shown.map((item, index) => {
           const context = contextOf(item);
@@ -93,7 +92,7 @@ const HomeTasks: React.FC<{ items: TodayItem[] }> = ({ items }) => {
         <MoreRow label={tp('home.moreTasks', hidden)} icon={<ListChecks size={22} />} onClick={() => navigate('/tasks')} />
       )}
       <TaskModal isOpen={!!openId} task={tasks.find((task) => task.id === openId)} onClose={() => setOpenId(null)} />
-    </HomeCard>
+    </HomeBlock>
   );
 };
 

@@ -19,7 +19,7 @@ export { default as TouchTarget } from './TouchTarget';
 export { default as BottomSheet } from './BottomSheet';
 export { AvatarMenuButton, BackButton, OPEN_MOBILE_MENU } from './HeaderLeading';
 export { default as CheckDot } from './CheckDot';
-export { default as SectionTitle, SectionLink } from './SectionTitle';
+export { default as SectionTitle } from './SectionTitle';
 export { default as FilterChip } from './FilterChip';
 export { default as ProgressTrack } from './ProgressTrack';
 export { default as RollingNumber } from './RollingNumber';

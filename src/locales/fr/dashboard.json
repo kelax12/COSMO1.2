@@ -255,8 +255,6 @@
     "habitsDone_one": "{{count}} habitude faite",
     "habitsDone_many": "{{count}} d'habitudes faites",
     "habitsDone_other": "{{count}} habitudes faites",
-    "open": "Ouvrir",
-    "seeAll": "Voir tout",
     "noEvent": "Aucun événement aujourd'hui",
     "left": "Il reste",
     "and": "et",
@@ -266,6 +264,7 @@
     "habitsLeft_other": "{{count}} habitudes",
     "eventsLeft_one": "{{count}} événement",
     "eventsLeft_many": "{{count}} d'événements",
-    "eventsLeft_other": "{{count}} événements"
+    "eventsLeft_other": "{{count}} événements",
+    "habitsCount": "{{done}} sur {{total}}"
   }
 }
