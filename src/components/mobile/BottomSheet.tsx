@@ -2,7 +2,8 @@ import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { createPortal } from 'react-dom';
-import { FADE_TRANSITION, useRecedeWhileOpen, useSheetDrag, useSheetMotion } from './mobile-motion';
+import { FADE_TRANSITION, useRecedeWhileOpen, useSheetMotion } from './mobile-motion';
+import { useSheetDrag } from './sheet-drag';
 import { useModalA11y } from '@/hooks/use-modal-a11y';
 import type { PageTone } from '@/components/layout/page-tone';
 

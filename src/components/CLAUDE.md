@@ -28,7 +28,7 @@ Règles transversales : [`CLAUDE.md`](../../CLAUDE.md).
 
 ## Animations
 
-- ❌ Écrire à la main le mouvement d'une feuille : `useSheetMotion()` et `useSheetDrag()` (`src/components/mobile/mobile-motion.ts`). Sous `prefers-reduced-motion` une feuille manuelle reste à `translateY` initial, hors écran, et `MobileMoreSheet` (seul accès mobile à Entreprise, Statistiques, Paramètres, déconnexion) devient inaccessible. Garde : `src/design-system.guard.test.ts`.
+- ❌ Écrire à la main le mouvement d'une feuille : `useSheetMotion()` et `useSheetDrag()` (`src/components/mobile/mobile-motion.ts`, `sheet-drag.ts`). Sous `prefers-reduced-motion` une feuille manuelle reste à `translateY` initial, hors écran, et `MobileMoreSheet` (seul accès mobile à Entreprise, Statistiques, Paramètres, déconnexion) devient inaccessible. Garde : `src/design-system.guard.test.ts`.
 - ❌ Faire dépendre une position finale d'une animation de transform : `<MotionConfig reducedMotion="user">` laisse la valeur `initial` appliquée. La position vient du CSS, l'animation ne porte que l'opacité (`CookieBanner`, `DemoBridgePrompt`). Détail : `docs/MOBILE.md`.
 - ⚠️ `prefers-reduced-motion` est actif sur la machine d'Axel : une animation « absente » = vérifier ce réglage avant le code.
 - ❌ Une POIGNÉE de feuille sans le geste (`useSheetDrag(onClose)`) : pire que pas de poignée. `RemoveFriendConfirm` (`alertdialog` de suppression) n'en a pas. Cliquet : `design-system.guard.test.ts`. ⚠️ Une barre de progression a la même forme : c'est son `overflow-hidden` sur le MÊME élément qui la distingue.

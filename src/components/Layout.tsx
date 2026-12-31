@@ -32,6 +32,7 @@ import { useActiveOrganization } from '@/modules/organizations';
 import { useOrgNotificationCount } from '@/lib/hooks/use-org-notifications';
 import MobileTabBar from './layout/MobileTabBar';
 import { usePageTone } from './layout/page-tone';
+import './layout/pleine-couleur.css';
 import { useMobileMain } from './mobile/usePullToRefresh';
 import DemoConversionBanner from './DemoConversionBanner';
 import OfflineBanner from './OfflineBanner';

@@ -4,7 +4,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useT } from '@/i18n/useT';
-import { useSheetDrag, useSheetMotion } from '@/components/mobile/mobile-motion';
+import { useSheetMotion } from '@/components/mobile/mobile-motion';
+import { useSheetDrag } from '@/components/mobile/sheet-drag';
 import { useModalA11y } from '@/hooks/use-modal-a11y';
 
 interface DeleteObjectiveConfirmProps {

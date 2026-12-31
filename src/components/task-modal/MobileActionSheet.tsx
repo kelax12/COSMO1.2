@@ -20,7 +20,8 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Check } from 'lucide-react';
-import { useSheetMotion, useSheetDrag } from '@/components/mobile/mobile-motion';
+import { useSheetMotion } from '@/components/mobile/mobile-motion';
+import { useSheetDrag } from '@/components/mobile/sheet-drag';
 import { CellSeparator } from './primitives';
 import { useModalA11y } from '@/hooks/use-modal-a11y';
 

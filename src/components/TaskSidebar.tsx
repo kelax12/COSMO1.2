@@ -2,8 +2,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Search, Filter, X, Info, ChevronDown, Lightbulb, Plus } from 'lucide-react';
 import TaskModal from './TaskModal';
 import PersonalTaskCard from './task-sidebar/PersonalTaskCard';
-import TeamTaskCard from './task-sidebar/TeamTaskCard';
-import TaskContextMenu, { type ContextMenuState } from './task-sidebar/TaskContextMenu';
+import type { ContextMenuState } from './task-sidebar/TaskContextMenu';
+import { TaskContextMenu, TeamTaskCard } from './task-sidebar/lazy';
 import { showUndoToast } from '@/lib/undo-toast';
 
 // Module tasks - Hooks indépendants

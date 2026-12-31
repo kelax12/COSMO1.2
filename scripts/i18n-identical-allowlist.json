@@ -109,6 +109,8 @@
       "taskModal.fields.description": {"categorie": "mot-identique", "valeur": "Description"},
       "taskModal.mobile.participants": {"categorie": "mot-identique", "valeur": "Participants"},
       "tasks.card.options": {"categorie": "mot-identique", "valeur": "Options"},
+      "tasks.categorySheet.colors.orange": {"categorie": "mot-identique", "valeur": "Orange"},
+      "tasks.categorySheet.colors.cyan": {"categorie": "mot-identique", "valeur": "Cyan"},
       "tasks.subtasks.progress": {"categorie": "symbole-ou-format", "valeur": "{{done}}/{{total}}"},
       "tasks.table.colActions": {"categorie": "mot-identique", "valeur": "Actions"},
       "tools.habit.total": {"categorie": "mot-identique", "valeur": "Total"},

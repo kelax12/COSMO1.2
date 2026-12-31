@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-/** Couleur d'un écran sur téléphone : celle de son module (`src/index.css`, « Pleine couleur »). */
+/** Couleur d'un écran sur téléphone : celle de son module (`pleine-couleur.css`). */
 export type PageTone = 'home' | 'tasks' | 'agenda' | 'habits' | 'okr' | 'stats' | 'org';
 
 const TONES: Record<string, PageTone> = {

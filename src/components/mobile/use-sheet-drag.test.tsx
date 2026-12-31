@@ -8,7 +8,7 @@ vi.mock('framer-motion', async (importOriginal) => ({
   ...(await importOriginal<typeof import('framer-motion')>()),
   useDragControls: () => ({ start }),
 }));
-const { useSheetDrag } = await import('./mobile-motion');
+const { useSheetDrag } = await import('./sheet-drag');
 
 const Sheet = ({ content }: { content: number }) => {
   const { onPointerDown } = useSheetDrag(vi.fn());

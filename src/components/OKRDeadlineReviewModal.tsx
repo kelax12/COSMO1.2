@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useSheetDrag } from '@/components/mobile/mobile-motion';
+import { useSheetDrag } from '@/components/mobile/sheet-drag';
 import { X, Clock } from 'lucide-react';
 import { recalcProgress, type OKR, type KeyResult } from '@/modules/okrs';
 import { formatDate } from '@/i18n/format';
