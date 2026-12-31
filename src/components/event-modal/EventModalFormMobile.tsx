@@ -15,12 +15,32 @@ import { NO_CATEGORY_COLOR } from '@/lib/category-colors';
 import type { EventModalFormBodyProps } from './event-modal-form.types';
 import { useT } from '@/i18n/useT';
 
+/**
+ * Une heure en pastille, la roue du système posée dessus. Vide : trois points,
+ * un champ natif sans valeur ne montre RIEN sur iPhone (retour d'Axel).
+ */
+const TimeField: React.FC<{ label: string; value: string; onChange: (value: string) => void }> = ({ label, value, onChange }) => (
+  <span className="relative inline-flex min-h-9 min-w-[4.25rem] items-center justify-center rounded-xl bg-[rgb(var(--color-chip-page))] px-2.5 text-body font-medium tabular-nums text-[rgb(var(--color-text-primary))] focus-within:ring-2 focus-within:ring-[rgb(var(--color-accent))]">
+    <span aria-hidden="true">{value || '•••'}</span>
+    <input
+      type="time"
+      aria-label={label}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      // Souris : sans l'horloge native, masquée ici, un clic n'ouvrirait rien.
+      onClick={(e) => { try { e.currentTarget.showPicker?.(); } catch { /* déjà ouvert, ou refusé */ } }}
+      className="absolute -inset-y-1 inset-x-0 w-full cursor-pointer opacity-0"
+      style={{ border: 'none', minWidth: 0 }}
+    />
+  </span>
+);
+
 const EventModalFormMobile: React.FC<EventModalFormBodyProps> = ({
   mode, onClose, handleBarWidth,
   title, setTitle, startDate, setStartDate, startTime, setStartTime,
   setEndDate, endTime, setEndTime, notes, setNotes, color, setColor,
   recurrence, setRecurrence, recurrenceDays, setShowDaysModal,
-  showDescription,
+  showDescription, setIsColorSettingsOpen,
   categories, lockedSet, register, isInvalid,
   handleFieldChange, doSave, handleDelete, handleDuplicate,
   getHeaderTitle, getSubmitButtonText, duration, isMobileFormValid,
@@ -86,23 +106,9 @@ const EventModalFormMobile: React.FC<EventModalFormBodyProps> = ({
         {/* Maquettes 318 et 319 : début, fin et durée sur une ligne, sans horloges. */}
         <div data-row="" className="flex items-center px-4 min-h-11 gap-1">
           <span className="flex-1 text-body text-[rgb(var(--color-text-primary))]">{t('form.timeRange')}</span>
-          <input
-            type="time"
-            aria-label={t('start')}
-            value={startTime}
-            onChange={(e) => handleFieldChange("startTime", setStartTime, e.target.value)}
-            className="w-[4.5rem] text-body text-[rgb(var(--color-text-secondary))] bg-transparent focus:outline-none text-center [&::-webkit-calendar-picker-indicator]:hidden"
-            style={{ border: 'none', minWidth: 0 }}
-          />
+          <TimeField label={t('start')} value={startTime} onChange={(value) => handleFieldChange('startTime', setStartTime, value)} />
           <span aria-hidden="true" className="text-[rgb(var(--color-text-muted))]">→</span>
-          <input
-            type="time"
-            aria-label={t('end')}
-            value={endTime}
-            onChange={(e) => handleFieldChange("endTime", setEndTime, e.target.value)}
-            className="w-[4.5rem] text-body text-[rgb(var(--color-text-secondary))] bg-transparent focus:outline-none text-center [&::-webkit-calendar-picker-indicator]:hidden"
-            style={{ border: 'none', minWidth: 0 }}
-          />
+          <TimeField label={t('end')} value={endTime} onChange={(value) => handleFieldChange('endTime', setEndTime, value)} />
           {duration && duration.kind !== 'invalid' && (
             <span className="text-body text-[rgb(var(--color-text-muted))] whitespace-nowrap">· {duration.text}</span>
           )}
@@ -166,6 +172,7 @@ const EventModalFormMobile: React.FC<EventModalFormBodyProps> = ({
             onChange={(id) => handleFieldChange('color', setColor, categories.find((cat) => cat.id === id)?.color ?? NO_CATEGORY_COLOR)}
             categories={categories.map((cat, position) => ({ ...cat, position }))}
             cellLabel={t('form.color')}
+            onManage={() => setIsColorSettingsOpen(true)}
           />
         </div>
       )}

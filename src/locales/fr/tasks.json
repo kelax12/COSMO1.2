@@ -617,6 +617,9 @@
       "pink": "Rose",
       "indigo": "Indigo",
       "cyan": "Cyan"
-    }
+    },
+    "sub": "Sous-catégorie",
+    "subName": "Nom de la sous-catégorie",
+    "inside": "Dans"
   }
 }

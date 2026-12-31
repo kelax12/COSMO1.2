@@ -62,10 +62,29 @@ describe('CategorySheet', () => {
     expect(onPick).toHaveBeenCalledWith('new');
   });
 
+  it('🔴 ajoute une sous-catégorie, au niveau choisi, sans enregistrer la fiche du dessous', () => {
+    createMutate.mockImplementation((_input, options) => options.onSuccess({ id: 'new' }));
+    const onPick = vi.fn(); const saveParent = vi.fn((e: React.FormEvent) => e.preventDefault());
+    render(<form onSubmit={saveParent}><CategorySheet open categories={categories} selectedId="" onPick={onPick} onClose={vi.fn()} /></form>);
+    fireEvent.click(screen.getByRole('button', { name: 'Ajouter une sous-catégorie à Travail' }));
+    fireEvent.change(screen.getByLabelText('Nom de la sous-catégorie'), { target: { value: 'Netlinking' } });
+    fireEvent.click(screen.getByRole('group', { name: 'Dans' }).querySelectorAll('button')[1]);
+    fireEvent.click(screen.getByRole('button', { name: 'Créer et choisir' }));
+    expect(createMutate.mock.calls[0][0]).toEqual({ name: 'Netlinking', color: '#3b82f6', parentId: 'seo' });
+    expect(onPick).toHaveBeenCalledWith('new');
+    expect(saveParent).not.toHaveBeenCalled();
+  });
+
+  it('une catégorie sans enfant en accepte un', () => {
+    setup();
+    expect(screen.getByRole('button', { name: 'Ajouter une sous-catégorie à Personnel' })).toBeTruthy();
+  });
+
   it('en filtre : pas de création, un accès à la gestion', () => {
     const onManage = vi.fn();
     setup({ onManage, emptyLabel: 'Toutes les catégories' });
     expect(screen.queryByRole('button', { name: 'Nouvelle catégorie' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /sous-catégorie/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Gérer les catégories' }));
     expect(onManage).toHaveBeenCalledOnce();
   });

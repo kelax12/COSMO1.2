@@ -590,6 +590,9 @@
       "pink": "Pink",
       "indigo": "Indigo",
       "cyan": "Cyan"
-    }
+    },
+    "sub": "Subcategory",
+    "subName": "Subcategory name",
+    "inside": "In"
   }
 }

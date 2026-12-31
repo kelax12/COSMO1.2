@@ -617,6 +617,9 @@
       "pink": "Ružičasta",
       "indigo": "Indigo",
       "cyan": "Cijan"
-    }
+    },
+    "sub": "Potkategorija",
+    "subName": "Naziv potkategorije",
+    "inside": "U"
   }
 }

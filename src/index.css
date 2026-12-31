@@ -2262,6 +2262,9 @@ html:not(.dark) .tasks-table-clair .data-table tbody tr:hover {
   html[data-vt]::view-transition-group(task-hero) { animation: none; }
 }
 
+/* Feuille qui se tire (`useSheetDrag`) : ses listes gardent leur défilement. */
+[data-sheet-drag] { touch-action: pan-x; user-select: none; }
+
 /* ── Pleine couleur (maquettes 392 à 399) ──
    Chaque écran principal prend la couleur de son module : un bloc de tête en
    aplat, une feuille en dessous. La couleur est posée UNE fois, par `data-tone`
@@ -2415,13 +2418,13 @@ html:not(.dark) .tasks-table-clair .data-table tbody tr:hover {
     --row-bg: color-mix(in srgb, rgb(var(--tone)) 7%, rgb(var(--sheet)));
     --row-line: rgb(var(--color-text-primary) / 0.1);
     --day-ink: rgb(var(--color-text-primary));
-    --check-ring: rgb(var(--tone-text));
     margin-inline: -0.375rem;
     background: var(--row-bg);
   }
   [data-tone] .m-day[data-day="today"] {
     --row-bg: color-mix(in srgb, rgb(var(--tone)) 17%, rgb(var(--sheet)));
     --day-ink: rgb(var(--tone-chip));
+    --check-ring: rgb(var(--tone-text));
   }
   [data-tone] .m-day[data-day="late"] {
     --row-bg: color-mix(in srgb, rgb(220 38 38) 10%, rgb(var(--sheet)));

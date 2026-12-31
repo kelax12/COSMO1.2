@@ -65,7 +65,7 @@ const TeamTaskCardLiteInner = React.forwardRef<HTMLDivElement, TeamTaskCardLiteP
         </button>
 
         <div className={`flex min-w-0 flex-1 flex-col justify-center gap-0.5 py-2 pr-gutter ${separated ? 'border-t border-[var(--row-line,rgb(var(--color-border-muted)))]' : ''}`}>
-          <p className={`font-hero text-headline font-semibold leading-snug tracking-[-0.015em] line-clamp-2 text-[rgb(var(--color-text-primary))] ${task.completed ? 'line-through' : ''}`}>
+          <p className={`text-body font-medium leading-snug line-clamp-2 text-[rgb(var(--color-text-primary))] ${task.completed ? 'line-through' : ''}`}>
             {task.name}
           </p>
           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-label text-[rgb(var(--color-text-secondary))]">

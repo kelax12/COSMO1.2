@@ -194,6 +194,7 @@ const HabitModal: React.FC<HabitModalProps> = ({ isOpen, onClose, habit }) => {
                       <div data-row-line="" className="h-px bg-[rgb(var(--color-border))] ml-4" />
                       <CategoryTreeSelect
                         cellLabel={t('modal.category')}
+                        onManage={() => setIsColorSettingsOpen(true)}
                         categories={categories}
                         value={selectedCategory?.id ?? ''}
                         onChange={(id) => {

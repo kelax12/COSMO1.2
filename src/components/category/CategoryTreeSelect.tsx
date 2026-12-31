@@ -63,6 +63,8 @@ interface CategoryTreeSelectProps {
    * tous les autres appelants.
    */
   cellLabel?: React.ReactNode;
+  /** Téléphone : ouvre « Modifier les catégories », montée par l'appelant. */
+  onManage?: () => void;
 }
 
 /** Le champ fermé : une ligne « libellé, valeur » (`cellLabel`), ou un cadre. `PopoverTrigger` lui passe ses props. */
@@ -115,6 +117,7 @@ const CategoryTreeSelect: React.FC<CategoryTreeSelectProps> = ({
   fromOkr = false,
   panelClassName = '',
   cellLabel,
+  onManage,
 }) => {
   const { t } = useT('tasks');
   const [open, setOpen] = useState(false);
@@ -228,7 +231,7 @@ const CategoryTreeSelect: React.FC<CategoryTreeSelectProps> = ({
     return (
       <>
         {trigger}
-        <CategorySheet open={open} onClose={close} categories={categories} selectedId={value} onPick={onChange} />
+        <CategorySheet open={open} onClose={close} categories={categories} selectedId={value} onPick={onChange} onManage={onManage} />
       </>
     );
   }

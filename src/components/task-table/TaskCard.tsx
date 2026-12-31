@@ -183,7 +183,7 @@ const TaskCardInner = React.forwardRef<HTMLDivElement, TaskCardProps>(({
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 py-2">
         {/* Deux lignes au plus, jamais `truncate` : la carte est mesurée par le
             virtualiseur, et c'est au libellé qu'on distingue deux tâches. */}
-        <p className={`min-w-0 font-hero text-headline font-semibold leading-snug tracking-[-0.015em] line-clamp-2 text-[rgb(var(--color-text-primary))] ${task.completed ? 'line-through' : ''}`}>
+        <p className={`min-w-0 text-body font-medium leading-snug line-clamp-2 text-[rgb(var(--color-text-primary))] ${task.completed ? 'line-through' : ''}`}>
           {task.name}
         </p>
 
