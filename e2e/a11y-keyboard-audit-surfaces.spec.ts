@@ -388,7 +388,7 @@ test('MESURE · BulkAddToListModal (« Liste », barre de sélection)', async ({
   await mesurerSurface(page, 'BulkAddToListModal', page.getByRole('dialog', { name: /ajouter à une liste/i }));
 });
 
-test('MESURE · MobileActionSheet (« Catégorie », tâche, mobile)', async ({ demoPage: page }) => {
+test('MESURE · MobileActionSheet (« Répéter ») et CategorySheet, tâche, mobile', async ({ demoPage: page }) => {
   // La fiche complète d'une tâche s'ouvre en touchant une tâche existante (la
   // création passe par la saisie rapide). La carte est un arrêt de tabulation.
   await passerEnMobile(page);
@@ -397,8 +397,10 @@ test('MESURE · MobileActionSheet (« Catégorie », tâche, mobile)', async ({ 
   await visible(page.locator('[aria-keyshortcuts="Shift+F10"]:not(button)')).click();
   const fiche = page.getByRole('dialog').first();
   await expect(fiche).toBeVisible({ timeout: 30_000 });
+  await ouvrirAuClavier(page, fiche.getByRole('button', { name: /^répéter/i }).first());
+  await mesurerSurface(page, 'MobileActionSheet', page.getByRole('dialog', { name: /^répéter$/i }));
   await ouvrirAuClavier(page, fiche.getByRole('button', { name: /^catégorie/i }).first());
-  await mesurerSurface(page, 'MobileActionSheet', page.getByRole('dialog', { name: /^catégorie$/i }));
+  await mesurerSurface(page, 'CategorySheet', page.getByRole('dialog', { name: /^catégorie$/i }));
 });
 
 // ── Catégories : feuilles empilées sur « Modifier les catégories » ──
