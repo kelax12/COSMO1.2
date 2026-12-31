@@ -63,7 +63,7 @@ export const KrAdvancedMobile = ({ kr, open, onOpenChange, onChange }: {
           </button>
         </div>
       ) : (
-        <button type="button" onClick={() => onOpenChange(true)} className="text-sm font-semibold text-[rgb(var(--color-accent-solid))]">
+        <button type="button" onClick={() => onOpenChange(true)} className="text-sm font-semibold text-[rgb(var(--color-accent))]">
           {t('modal.advancedFeature')}
         </button>
       )}

@@ -326,7 +326,7 @@ export default function OKRModalSheet({ isOpen, onClose, categories, editingObje
                 ) : (
                   <Cell
                     label={
-                      <span className="flex items-center gap-1.5 font-semibold text-[rgb(var(--color-accent-solid))]">
+                      <span className="flex items-center gap-1.5 font-semibold text-[rgb(var(--color-accent))]">
                         <Plus size={16} aria-hidden="true" />
                         {t('modal.addDescription')}
                       </span>
@@ -356,7 +356,7 @@ export default function OKRModalSheet({ isOpen, onClose, categories, editingObje
                   {keyResults.length}
                 </span>
                 {filledKrCount > 0 && (
-                  <span className="sm:hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-[rgb(var(--color-accent-solid))]/10 text-[rgb(var(--color-accent-solid))]">
+                  <span className="sm:hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-[rgb(var(--color-accent-solid))]/10 text-[rgb(var(--color-accent))]">
                     {tp('modal.krCount', filledKrCount)}
                   </span>
                 )}
