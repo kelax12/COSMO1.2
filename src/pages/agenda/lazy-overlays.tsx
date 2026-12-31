@@ -32,6 +32,10 @@ const RecurringEventsManagerLazy = lazyWithRetry(() => import('./RecurringEvents
 const AgendaTutorialLazy = lazyWithRetry(() => import('./AgendaTutorial'));
 const SlotReviewPanelLazy = lazyWithRetry(() => import('./SlotReviewPanel'));
 const SlotReviewMenuLazy = lazyWithRetry(() => import('./SlotReviewMenu'));
+const MobileNextEventLazy = lazyWithRetry(() => import('./MobileNextEvent'));
+
+/** « Dans une heure : Sport », téléphone seulement. */
+export const MobileNextEvent = () => <Suspense fallback={null}><MobileNextEventLazy /></Suspense>;
 
 export function AgendaTutorial(props: React.ComponentProps<typeof AgendaTutorialLazy>) {
   // Gardé monté après la première ouverture : le tutoriel anime sa fermeture.

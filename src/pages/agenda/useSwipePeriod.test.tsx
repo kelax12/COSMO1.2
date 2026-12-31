@@ -1,18 +1,15 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
-import { render } from '@testing-library/react';
-import { stepBy, useSwipePeriod } from './useSwipePeriod';
+import { attachSwipe } from './swipe-period';
+import { stepBy } from './useSwipePeriod';
 
 vi.mock('@/components/mobile/mobile-motion', () => ({ haptic: vi.fn(), prefersReducedMotion: () => true }));
 
-const Grid = ({ onStep }: { onStep: (direction: 1 | -1) => void }) => {
-  const ref = useSwipePeriod(true, onStep);
-  return <div ref={ref} data-testid="shell"><div /></div>;
-};
-
 function swipe(points: [x: number, y: number, at: number][]) {
   const onStep = vi.fn();
-  const shell = render(<Grid onStep={onStep} />).container.firstElementChild!;
+  const shell = document.createElement('div');
+  shell.append(document.createElement('div'));
+  attachSwipe(shell, onStep);
   points.forEach(([clientX, clientY, at], i) => {
     const event = new Event(i === 0 ? 'touchstart' : 'touchmove', { bubbles: true });
     Object.defineProperties(event, { touches: { value: [{ clientX, clientY }] }, timeStamp: { value: at } });
@@ -39,7 +36,7 @@ describe('stepBy', () => {
   });
 });
 
-describe('useSwipePeriod', () => {
+describe('attachSwipe', () => {
   it('vers la gauche : le jour suivant ; vers la droite : le précédent', () => {
     expect(swipe([[300, 200, 0], [270, 202, 40], [180, 204, 300]])).toHaveBeenCalledExactlyOnceWith(1);
     expect(swipe([[100, 200, 0], [130, 202, 40], [220, 204, 300]])).toHaveBeenCalledExactlyOnceWith(-1);

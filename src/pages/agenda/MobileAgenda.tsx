@@ -7,7 +7,7 @@ import {
 import { ChevronLeft, ChevronRight, ListChecks } from 'lucide-react';
 import { AvatarMenuButton, CreateButton, Segmented, TouchTarget } from '@/components/mobile';
 import { useT } from '@/i18n/useT';
-import MobileNextEvent from './MobileNextEvent';
+import { MobileNextEvent } from './lazy-overlays';
 import { formatDate, getDateLocale } from '@/i18n/format';
 
 export type MobileView = 'timeGridDay' | 'timeGrid2Day' | 'dayGridMonth';
