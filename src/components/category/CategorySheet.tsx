@@ -140,8 +140,8 @@ const CategorySheet: React.FC<Props> = ({ open, onClose, categories, selectedId,
         aria-describedby={undefined}
         variant="bottom-sheet"
         showCloseButton={false}
-        overlayClassName="z-[10040] bg-black/50 backdrop-blur-none"
-        className="m-paper inset-x-0 bottom-0 z-[10050] flex max-h-[88dvh] max-w-none flex-col gap-0 rounded-t-sheet border-0 p-0"
+        overlayClassName="z-[10000] bg-black/50 backdrop-blur-none"
+        className="m-paper inset-x-0 bottom-0 z-[10001] flex max-h-[88dvh] max-w-none flex-col gap-0 rounded-t-sheet border-0 p-0"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex shrink-0 items-center justify-between gap-2 px-gutter pb-1 pt-3">

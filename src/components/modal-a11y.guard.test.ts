@@ -137,6 +137,8 @@ const RADIX_SURFACES = [
   'components/DescriptionField.tsx',
   'components/OKRModalSheet.tsx',
   'components/TaskModal.tsx',
+  // Focus à l'entrée et Échap mesurés par `CategorySheet.test.tsx`.
+  'components/category/CategorySheet.tsx',
   'components/layout/LogoutConfirmDialog.tsx',
   'components/org-guide/OrgGuideDrawer.tsx',
   'components/organization/AssignMembersDialog.tsx',

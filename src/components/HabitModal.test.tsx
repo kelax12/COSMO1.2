@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { installMatchMedia } from '@/test/match-media';
 import type { Habit } from '@/modules/habits';
+import { NO_CATEGORY_COLOR } from '@/lib/category-colors';
 import HabitModal from './HabitModal';
 
 const createMutate = vi.fn();
@@ -25,6 +26,7 @@ vi.mock('@/modules/ui-states', () => ({ useFavoriteColors: () => stable.favorite
 vi.mock('@/modules/categories', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/modules/categories')>()),
   useCategories: () => stable.categories,
+  useCreateCategory: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 vi.mock('@/modules/habits', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/modules/habits')>()),
@@ -47,6 +49,12 @@ const habit = {
   completions: {},
   createdAt: new Date().toISOString(),
 } as unknown as Habit;
+
+/** Feuille mobile : la ligne « Catégorie » ouvre `CategorySheet`, on y touche un bloc. */
+const pickCategory = (name: string) => {
+  fireEvent.click(screen.getByRole('button', { name: /^Catégorie/ }));
+  fireEvent.click(screen.getByRole('button', { name }));
+};
 
 beforeEach(() => {
   installMatchMedia();
@@ -142,7 +150,7 @@ describe('HabitModal mobile', () => {
     render(<HabitModal isOpen onClose={onClose} />);
     fireEvent.change(screen.getByPlaceholderText("Nom de l'habitude"), { target: { value: 'Marcher' } });
     fireEvent.change(screen.getByLabelText('Durée'), { target: { value: '01:15' } });
-    fireEvent.change(screen.getAllByLabelText('Catégorie')[0], { target: { value: 'c2' } });
+    pickCategory('Travail');
     fireEvent.click(screen.getByRole('button', { name: 'Créer' }));
     expect(createMutate.mock.calls[0][0]).toMatchObject({ name: 'Marcher', estimatedTime: 75, color: '#3B82F6' });
     expect(onClose).toHaveBeenCalled();
@@ -154,13 +162,12 @@ describe('HabitModal mobile', () => {
     expect(createMutate).not.toHaveBeenCalled();
   });
 
-  it('« Sans catégorie » et « Nouvelle catégorie » (ouvre les reglages)', () => {
-    render(<HabitModal isOpen onClose={vi.fn()} />);
-    const select = screen.getAllByLabelText('Catégorie')[0] as HTMLSelectElement;
-    fireEvent.change(select, { target: { value: '__none' } });
-    expect(screen.getAllByText('Sans catégorie').length).toBeGreaterThanOrEqual(1);
-    fireEvent.change(select, { target: { value: '__new' } });
-    expect(screen.getByRole('dialog', { name: 'reglages couleurs' })).toBeTruthy();
+  it('« Sans catégorie » retire la couleur de la catégorie', () => {
+    render(<HabitModal isOpen onClose={vi.fn()} habit={habit} />);
+    expect(screen.getByRole('button', { name: /^Catégorie.*Travail/ })).toBeTruthy();
+    pickCategory('Sans catégorie');
+    fireEvent.click(screen.getByRole('button', { name: 'OK' }));
+    expect(updateMutate.mock.calls[0][0]).toMatchObject({ updates: { color: NO_CATEGORY_COLOR } });
   });
 
   it('Annuler sur un brouillon passe par la confirmation', () => {
