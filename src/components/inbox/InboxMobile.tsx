@@ -132,7 +132,7 @@ const InboxMobile: React.FC<Props> = ({ feed, visible, tab, onTab, seenAt, onRes
   const answer = (item: InboxFeedItem, accept: boolean) => { haptic(10); onRespond([{ item, accept }]); };
   const pick = (key: string) => {
     setPickedKey(key);
-    scrollRef.current?.scrollTo({ top: 0 });
+    if (scrollRef.current) scrollRef.current.scrollTop = 0;
   };
 
   return (
