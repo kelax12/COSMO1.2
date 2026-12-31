@@ -1,9 +1,9 @@
 // ═══════════════════════════════════════════════════════════════════
-// Pièces de la bulle de la boîte de réception : en-tête, onglets, liste des
+// Pièces de la bulle de la boîte de réception (ordinateur ; téléphone : `InboxMobile`) : en-tête, onglets, liste des
 // amis, état vide. Sans état propre : `InboxMenu` les pilote.
 // ═══════════════════════════════════════════════════════════════════
-import { ArrowLeft, Check, Trash2, Users, X } from 'lucide-react';
-import TouchTarget from '@/components/mobile/TouchTarget';
+import { ArrowLeft, Check, Trash2, Users } from 'lucide-react';
+import MemberAvatar from '@/components/organization/MemberAvatar';
 import { useT } from '@/i18n/useT';
 import type { Friend } from '@/modules/friends';
 import type { InboxFeedItem, InboxTab } from './feed';
@@ -18,13 +18,10 @@ interface InboxHeaderProps {
   onBack: () => void;
   onManage: () => void;
   onMarkAllRead: () => void;
-  /** Croix, mobile seulement : la bulle d'ordinateur se ferme au clic à côté. */
-  onClose: () => void;
 }
 
-export function InboxHeader({ managing, friendsCount, hasItems, onBack, onManage, onMarkAllRead, onClose }: InboxHeaderProps) {
+export function InboxHeader({ managing, friendsCount, hasItems, onBack, onManage, onMarkAllRead }: InboxHeaderProps) {
   const ov = useT('overlays');
-  const { t: tCommon } = useT('common');
   const { t: tTasks } = useT('tasks');
   const ruled = managing || !hasItems;
   return (
@@ -41,20 +38,20 @@ export function InboxHeader({ managing, friendsCount, hasItems, onBack, onManage
         </>
       ) : (
         <>
-          <span className="font-semibold text-label sm:text-sm max-md:text-title max-md:font-bold whitespace-nowrap text-[rgb(var(--color-text-primary))]">{tTasks('inbox.label')}</span>
+          <span className="font-semibold text-label sm:text-sm whitespace-nowrap text-[rgb(var(--color-text-primary))]">{tTasks('inbox.label')}</span>
           <div className="ml-auto flex items-center gap-1">
             {hasItems && (
               <button
                 type="button"
                 onClick={onMarkAllRead}
-                className="h-7 max-md:min-h-touch px-2 whitespace-nowrap rounded-md inline-flex items-center gap-1 text-caption sm:text-xs text-[rgb(var(--color-text-secondary))] hover:text-[rgb(var(--color-text-primary))] hover:bg-[rgb(var(--color-hover))] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]"
+                className="h-7 px-2 whitespace-nowrap rounded-md inline-flex items-center gap-1 text-caption sm:text-xs text-[rgb(var(--color-text-secondary))] hover:text-[rgb(var(--color-text-primary))] hover:bg-[rgb(var(--color-hover))] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]"
               >
                 <Check size={13} aria-hidden="true" />{ov.t('inbox.markAllRead')}
               </button>
             )}
             <button
               onClick={onManage}
-              className={`max-md:hidden ${ICON_BTN}`}
+              className={ICON_BTN}
               aria-label={ov.t('inbox.manageFriends')}
               title={ov.t('inbox.manageFriends')}
             >
@@ -63,9 +60,6 @@ export function InboxHeader({ managing, friendsCount, hasItems, onBack, onManage
           </div>
         </>
       )}
-      <TouchTarget onClick={onClose} aria-label={tCommon('actions.close')} className="-mr-2.5 md:hidden">
-        <X size={22} aria-hidden="true" />
-      </TouchTarget>
     </div>
   );
 }
@@ -87,7 +81,7 @@ export function InboxTabs({ feed, tab, onChange }: { feed: InboxFeedItem[]; tab:
           role="tab"
           aria-selected={tab === t}
           onClick={() => onChange(t)}
-          className={`relative -mb-px py-2 max-md:min-h-touch inline-flex items-center gap-1.5 whitespace-nowrap text-label sm:text-sm border-b-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))] rounded-t ${tab === t ? 'border-[rgb(var(--color-text-primary))] text-[rgb(var(--color-text-primary))] font-semibold' : 'border-transparent text-[rgb(var(--color-text-secondary))] hover:text-[rgb(var(--color-text-primary))]'}`}
+          className={`relative -mb-px py-2 inline-flex items-center gap-1.5 whitespace-nowrap text-label sm:text-sm border-b-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))] rounded-t ${tab === t ? 'border-[rgb(var(--color-text-primary))] text-[rgb(var(--color-text-primary))] font-semibold' : 'border-transparent text-[rgb(var(--color-text-secondary))] hover:text-[rgb(var(--color-text-primary))]'}`}
         >
           {ov.t(`inbox.tab.${t}`)}
           <span className="min-w-[1.25rem] px-1.5 rounded-full bg-[rgb(var(--color-hover))] text-caption font-medium text-[rgb(var(--color-text-secondary))] tabular-nums">{counts[t]}</span>
@@ -119,19 +113,20 @@ export function InboxFriendsList({ friends, loading, removing, onRemove }: Frien
   return (
     <div className="divide-y divide-[rgb(var(--color-border))]">
       {friends.map((friend) => (
-        <div key={friend.id} className="flex items-center gap-3 px-4 py-2.5">
+        <div key={friend.id} className="flex items-center gap-3 px-4 py-2.5 max-md:px-0 max-md:py-3">
+          <span className="md:hidden" aria-hidden="true"><MemberAvatar avatar={friend.avatar} name={friend.name} size={44} /></span>
           <div className="flex-1 min-w-0">
-            <p className="text-label sm:text-sm font-medium text-[rgb(var(--color-text-primary))] truncate">{friend.name}</p>
-            <p className="text-caption sm:text-xs text-[rgb(var(--color-text-muted))] truncate">{friend.email}</p>
+            <p className="text-label sm:text-sm font-medium max-md:font-hero max-md:text-headline max-md:font-semibold text-[rgb(var(--color-text-primary))] truncate">{friend.name}</p>
+            <p className="text-caption sm:text-xs max-md:text-label text-[rgb(var(--color-text-muted))] truncate">{friend.email}</p>
           </div>
           <button
             onClick={() => onRemove({ id: friend.id, name: friend.name })}
             disabled={removing}
             title={ov.t('inbox.removeFriendShort')}
-            className="w-7 h-7 rounded-md flex items-center justify-center text-[rgb(var(--color-text-muted))] hover:bg-[rgb(var(--color-hover))] hover:text-red-500 disabled:opacity-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 shrink-0"
+            className="w-7 h-7 max-md:size-11 rounded-md flex items-center justify-center text-[rgb(var(--color-text-muted))] hover:bg-[rgb(var(--color-hover))] hover:text-red-500 disabled:opacity-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 shrink-0"
             aria-label={ov.t('inbox.removeFriendAria', { name: friend.name })}
           >
-            <Trash2 size={15} aria-hidden="true" />
+            <Trash2 className="size-[15px] max-md:size-5" aria-hidden="true" />
           </button>
         </div>
       ))}

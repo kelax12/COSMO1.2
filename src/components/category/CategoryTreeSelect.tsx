@@ -5,8 +5,8 @@
 // même si « Travail › SEO » existe. C'est une décision produit, pas un oubli.
 //
 // Souris : les enfants s'ouvrent en CASCADE à droite du parent survolé
-// (`CascadeFlyout`, demande). Au doigt, pas de survol : on garde le
-// panneau unique, indenté, à chevrons, qui tient à n'importe quelle profondeur.
+// (`CascadeFlyout`, demande). Téléphone : `CategorySheet`. Tablette au doigt, pas
+// de survol : un panneau unique, indenté, à chevrons.
 //
 // Seules les RACINES sont visibles par défaut, repliées sur elles-mêmes.
 // État d'expansion LOCAL au composant (pas `useCollapsedCategories`, partagé
@@ -33,6 +33,8 @@ import { buildTree, categoryPath, formatPath } from '@/modules/categories';
 import type { Category, CategoryNode } from '@/modules/categories';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import NoCategoryOption from './NoCategoryOption';
+import CategorySheet from './CategorySheet';
+import { useIsMobile } from '@/lib/hooks/use-mobile';
 import { useCanHover } from '@/hooks/use-can-hover';
 import { CascadeFlyout, CascadeLevel } from './CascadeFlyout';
 
@@ -63,6 +65,47 @@ interface CategoryTreeSelectProps {
   cellLabel?: React.ReactNode;
 }
 
+/** Le champ fermé : une ligne « libellé, valeur » (`cellLabel`), ou un cadre. `PopoverTrigger` lui passe ses props. */
+const CategoryField: React.FC<React.ComponentProps<'button'> & {
+  cellLabel?: React.ReactNode;
+  selected?: Category;
+  path: string;
+  invalid: boolean;
+  fromOkr: boolean;
+}> = ({ cellLabel, selected, path, invalid, fromOkr, ...button }) => {
+  const { t } = useT('tasks');
+  if (cellLabel !== undefined) {
+    return (
+      <button
+        type="button"
+        {...button}
+        data-row=""
+        className="w-full flex items-center justify-between gap-2 min-h-11 px-4 text-left text-body text-[rgb(var(--color-text-primary))]"
+      >
+        <span>{cellLabel}</span>
+        <span className="flex min-w-0 items-center gap-2 text-[rgb(var(--color-text-secondary))]">
+          {selected && <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: selected.color }} />}
+          {/* Le nom seul : le chemin entier se coupait (« Travail › SEO › Ba… »). */}
+          <span className="truncate" title={path || undefined}>{selected?.name ?? t('fields.categoryNone')}</span>
+          <ChevronRight size={16} aria-hidden="true" className="shrink-0" />
+        </span>
+      </button>
+    );
+  }
+  const border = fromOkr ? 'border-[rgb(var(--color-accent-solid))]' : 'border-[rgb(var(--color-border))]';
+  return (
+    <button
+      type="button"
+      {...button}
+      className={`w-full min-h-11 rounded-xl border px-3 text-left text-sm truncate text-[rgb(var(--color-text-primary))] ${
+        invalid ? 'border-[rgb(var(--color-error))]' : border
+      } ${fromOkr ? 'bg-blue-50/50 dark:bg-blue-900/20' : 'bg-[rgb(var(--color-surface))]'}`}
+    >
+      {path || t('fields.categoryNone')}
+    </button>
+  );
+};
+
 const CategoryTreeSelect: React.FC<CategoryTreeSelectProps> = ({
   value,
   onChange,
@@ -76,6 +119,7 @@ const CategoryTreeSelect: React.FC<CategoryTreeSelectProps> = ({
   const { t } = useT('tasks');
   const [open, setOpen] = useState(false);
   const canHover = useCanHover();
+  const isMobile = useIsMobile();
   // Local, PAS le magasin partagé : identifiants des racines DÉPLIÉES.
   // Absent = replié, l'inverse de `useCollapsedCategories` (qui mémorise le
   // replié) — ici le défaut voulu est justement l'inverse du leur.
@@ -87,6 +131,8 @@ const CategoryTreeSelect: React.FC<CategoryTreeSelectProps> = ({
     () => (value ? formatPath(categoryPath(value, categories)) : ''),
     [value, categories],
   );
+
+  const selected = categories.find((c) => c.id === value);
 
   const pick = (id: string) => { onChange(id); close(); };
 
@@ -165,36 +211,32 @@ const CategoryTreeSelect: React.FC<CategoryTreeSelectProps> = ({
     );
   };
 
+  const trigger = (
+    <CategoryField
+      cellLabel={cellLabel}
+      selected={selected}
+      path={selectedPath}
+      invalid={hasError || shaking}
+      fromOkr={fromOkr}
+      aria-haspopup={isMobile ? 'dialog' : 'listbox'}
+      aria-expanded={open}
+      onClick={isMobile ? () => setOpen(true) : undefined}
+    />
+  );
+
+  if (isMobile) {
+    return (
+      <>
+        {trigger}
+        <CategorySheet open={open} onClose={close} categories={categories} selectedId={value} onPick={onChange} />
+      </>
+    );
+  }
+
   return (
     <Popover open={open} onOpenChange={(next) => (next ? setOpen(true) : close())}>
       <PopoverTrigger asChild>
-        {cellLabel !== undefined ? (
-          <button
-            type="button"
-            aria-haspopup="listbox"
-            aria-expanded={open}
-            className="w-full flex items-center justify-between gap-2 min-h-11 px-4 text-left text-[15px] text-[rgb(var(--color-text-primary))]"
-          >
-            <span>{cellLabel}</span>
-            <span className="flex items-center gap-1.5 shrink-0 text-[rgb(var(--color-text-muted))]">
-              <span className="truncate max-w-[9rem]">{selectedPath || t('fields.categoryNone')}</span>
-              <ChevronRight size={16} aria-hidden="true" />
-            </span>
-          </button>
-        ) : (
-          <button
-            type="button"
-            aria-haspopup="listbox"
-            aria-expanded={open}
-            className={`w-full min-h-11 rounded-xl border px-3 text-left text-sm truncate text-[rgb(var(--color-text-primary))] ${
-              hasError || shaking
-                ? 'border-[rgb(var(--color-error))]'
-                : (fromOkr ? 'border-[rgb(var(--color-accent-solid))]' : 'border-[rgb(var(--color-border))]')
-            } ${fromOkr ? 'bg-blue-50/50 dark:bg-blue-900/20' : 'bg-[rgb(var(--color-surface))]'}`}
-          >
-            {selectedPath || t('fields.categoryNone')}
-          </button>
-        )}
+        {trigger}
       </PopoverTrigger>
       {/* Largeur du CHAMP lui-même (`--radix-popover-trigger-width`, calculée
           par Radix), hauteur bornée avec défilement interne pour un arbre

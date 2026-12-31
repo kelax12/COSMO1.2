@@ -17,7 +17,7 @@ import {
 } from '@/modules/tasks';
 
 // Module categories
-import { useCategories, useCreateCategory } from '@/modules/categories';
+import { useCategories } from '@/modules/categories';
 
 // Module lists
 import { useLists, useAddTaskToList, useRemoveTaskFromList, useCreateList } from '@/modules/lists';
@@ -52,18 +52,6 @@ export interface TaskModalProps {
   initialListIds?: string[];
 }
 
-// Palette des listes créées depuis la popup : constante, hors du hook.
-const listColorOptions = [
-  { value: 'blue', color: '#3B82F6' },
-  { value: 'red', color: '#EF4444' },
-  { value: 'green', color: '#10B981' },
-  { value: 'purple', color: '#8B5CF6' },
-  { value: 'orange', color: '#F97316' },
-  { value: 'yellow', color: '#F59E0B' },
-  { value: 'pink', color: '#EC4899' },
-  { value: 'indigo', color: '#6366F1' },
-];
-
 export function useTaskModal({ task, isOpen, onClose, isCreating = false, showCollaborators = false, initialData, initialListIds }: TaskModalProps) {
   // TASKS - Depuis le module tasks
   const createTaskMutation = useCreateTask();
@@ -91,7 +79,6 @@ export function useTaskModal({ task, isOpen, onClose, isCreating = false, showCo
 
   // CATEGORIES - Depuis le module categories
   const { data: categories = [] } = useCategories();
-  const createCategoryMutation = useCreateCategory();
 
   // LISTS - Depuis le module lists
   const { data: lists = [] } = useLists();
@@ -523,8 +510,8 @@ export function useTaskModal({ task, isOpen, onClose, isCreating = false, showCo
     formData, setFormData, handleInputChange,
     errors, setErrors, okrFields, hasChanges, setHasChanges, step, setStep,
     // categories / lists
-    categories, createCategoryMutation,
-    lists, selectedListIds, setSelectedListIds, createListMutation, listColorOptions,
+    categories,
+    lists, selectedListIds, setSelectedListIds, createListMutation,
     // collaborators
     collaborators, pendingInvitesLocal, emailInput, setEmailInput, inputError, setInputError,
     friends, filteredFriends, sentRequests, displayInfo,

@@ -574,5 +574,22 @@
     "finish": "Finish",
     "finishAria": "Finish {{name}}",
     "reopen": "Done, reopen it"
+  },
+  "categorySheet": {
+    "create": "New category",
+    "name": "Category name",
+    "color": "Color",
+    "save": "Create and select",
+    "manage": "Manage categories",
+    "colors": {
+      "blue": "Blue",
+      "red": "Red",
+      "green": "Green",
+      "purple": "Purple",
+      "orange": "Orange",
+      "pink": "Pink",
+      "indigo": "Indigo",
+      "cyan": "Cyan"
+    }
   }
 }

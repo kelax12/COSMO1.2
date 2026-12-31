@@ -3,7 +3,7 @@ import { useLocation } from 'react-router';
 import { Plus, Calendar, Grid3X3, List, TrendingUp, Share2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { PageHeading } from '@/components/ui/typography';
-import { MobileHeader } from '@/components/mobile';
+import { CreateButton, MobileHeader } from '@/components/mobile';
 import MobileHabitBoard from './habits/MobileHabitBoard';
 import { Button } from "@/components/ui/button";
 
@@ -98,7 +98,7 @@ const HabitsPage: React.FC = () => {
   return (
     <div className="m-page min-h-full p-gutter pb-6 pt-2 md:min-h-[100dvh] md:p-8">
 
-      <MobileHeader title={tCommon('nav.habits')} />
+      <MobileHeader title={tCommon('nav.habits')} actions={<CreateButton />} />
 
       <div className="hidden md:flex flex-row justify-between items-center gap-6 mb-8">
         <div>

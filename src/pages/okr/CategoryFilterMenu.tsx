@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Check, Settings2 } from 'lucide-react';
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useT } from '@/i18n/useT';
+import { useIsMobile } from '@/lib/hooks/use-mobile';
+import CategorySheet from '@/components/category/CategorySheet';
 import { rootCategories, childrenOfCategory, toggleRootCategory } from './category-filter-logic';
 
 export interface CategoryLite {
@@ -25,12 +27,35 @@ export interface CategoryFilterProps {
 export const selectedCategory = (categories: CategoryLite[], active: ReadonlySet<string>) =>
   categories.find((c) => active.has(c.id) && !(c.parentId && active.has(c.parentId)));
 
-/** Menu « Catégories » de la page Objectifs ; le déclencheur est l'enfant. */
-const CategoryFilterMenu: React.FC<CategoryFilterProps & { children: React.ReactNode }> = ({
+/** Menu « Catégories » de la page Objectifs (feuille `CategorySheet` sur téléphone) ; le déclencheur est l'enfant. */
+const CategoryFilterMenu: React.FC<CategoryFilterProps & { children: React.ReactElement<React.ComponentProps<'button'>> }> = ({
   categories, activeCategoryIds, setActiveCategoryIds, resolveColor, onManageCategories, children,
 }) => {
   const { t } = useT('okr');
+  const isMobile = useIsMobile();
+  const [open, setOpen] = useState(false);
   const selected = selectedCategory(categories, activeCategoryIds);
+  if (isMobile) {
+    const pick = (id: string) => {
+      const picked = categories.find((c) => c.id === id);
+      if (!picked) setActiveCategoryIds(new Set());
+      else setActiveCategoryIds(picked.parentId ? new Set([id]) : toggleRootCategory(id, new Set(), categories));
+    };
+    return (
+      <>
+        {React.cloneElement(children, { onClick: () => setOpen(true), 'aria-haspopup': 'dialog', 'aria-expanded': open })}
+        <CategorySheet
+          open={open}
+          onClose={() => setOpen(false)}
+          categories={categories}
+          selectedId={selected?.id ?? ''}
+          onPick={pick}
+          emptyLabel={t('categories.allLong')}
+          onManage={onManageCategories}
+        />
+      </>
+    );
+  }
   const item = (key: string, text: string, active: boolean, onPick: () => void, color?: string, indent = false) => (
     <DropdownMenuItem key={key} onClick={onPick} className={indent ? 'pl-7' : undefined}>
       {color && <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: color }} aria-hidden="true" />}

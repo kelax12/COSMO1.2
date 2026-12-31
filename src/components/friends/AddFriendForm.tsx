@@ -70,7 +70,7 @@ export const InboxAddFriend: React.FC = () => {
   if (PROFILE_ENABLED) return null;
   return (
     <AddFriendForm
-      className="px-4 py-3 border-b border-[rgb(var(--color-border))]"
+      className="px-4 py-3 border-b border-[rgb(var(--color-border))] max-md:px-0 max-md:pb-4 max-md:[&>button]:h-12 max-md:[&>button]:rounded-full max-md:[&>button]:px-5 max-md:[&>input]:h-12 max-md:[&>input]:!rounded-full max-md:[&>input]:px-4"
       labels={{
         placeholder: t('inbox.addFriendPlaceholder'),
         label: t('inbox.addFriendLabel'),

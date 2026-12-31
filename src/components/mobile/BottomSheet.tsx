@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils';
 import { createPortal } from 'react-dom';
 import { FADE_TRANSITION, useRecedeWhileOpen, useSheetDrag, useSheetMotion } from './mobile-motion';
 import { useModalA11y } from '@/hooks/use-modal-a11y';
+import type { PageTone } from '@/components/layout/page-tone';
 
 interface BottomSheetProps {
   open: boolean;
@@ -19,6 +20,8 @@ interface BottomSheetProps {
    * elle la fin du geste.
    */
   concealed?: boolean;
+  /** Feuille à la couleur d'un module (« Pleine couleur ») : aplat jusqu'à la poignée. */
+  tone?: PageTone;
 }
 
 /**
@@ -28,7 +31,7 @@ interface BottomSheetProps {
  * reprise à l'identique par les feuilles maison, au lieu de deux copies qui
  * divergeraient avec le temps, une seule brique. Cf. docs/MOBILE.md.
  */
-export default function BottomSheet({ open, onClose, children, ariaLabel, className, concealed = false }: BottomSheetProps) {
+export default function BottomSheet({ open, onClose, children, ariaLabel, className, concealed = false, tone }: BottomSheetProps) {
   // Mouvement ET geste viennent des helpers du design system : c'est la
   // primitive, elle ne peut pas etre l'endroit ou la convention se reecrit
   // a la main. `useSheetDrag` porte les memes seuils (80 px OU 500 px/s) et
@@ -73,6 +76,7 @@ export default function BottomSheet({ open, onClose, children, ariaLabel, classN
             key="sheet-panel"
             ref={panelRef}
             {...dialogProps}
+            data-tone={tone}
             {...sheetMotion}
             {...(concealed ? {} : sheetDrag)}
             onClick={(e) => e.stopPropagation()}
@@ -82,11 +86,12 @@ export default function BottomSheet({ open, onClose, children, ariaLabel, classN
               // Point 5 : palier « feuille » (--color-elevated) sur mobile, sans
               // ombre ; le desktop garde sa surface et son ombre de dialogue.
               'w-full sm:max-w-md bg-[rgb(var(--color-elevated))] sm:bg-[rgb(var(--color-surface))] sm:rounded-2xl rounded-t-sheet sm:shadow-2xl flex flex-col max-h-[92vh]',
+              tone && 'bg-[rgb(var(--tone))] sm:bg-[rgb(var(--tone))]',
               className,
             )}
             style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
           >
-            <div className="sm:hidden flex justify-center pt-2 pb-1" aria-hidden="true">
+            <div className={cn('sm:hidden flex justify-center pt-2 pb-1', tone && 'm-on-tone')} aria-hidden="true">
               <div className="w-9 h-[5px] rounded-full bg-[rgb(var(--color-border-strong))]" />
             </div>
             {children}

@@ -145,6 +145,7 @@
     "progress": "Progress",
     "target": "Target",
     "unit": "Unit",
+    "unitPlaceholder": "km, €, %…",
     "duration": "Duration",
     "optional": "Optional…",
     "advancedFeature": "More options",

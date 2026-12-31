@@ -153,6 +153,7 @@
     "progress": "Avancement",
     "target": "Cible",
     "unit": "Unité",
+    "unitPlaceholder": "km, €, %…",
     "duration": "Durée",
     "optional": "Facultatif…",
     "advancedFeature": "Plus d'options",

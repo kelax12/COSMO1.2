@@ -2408,6 +2408,32 @@ html:not(.dark) .tasks-table-clair .data-table tbody tr:hover {
     background: rgb(var(--tone));
   }
 
+  /* Liste des tâches : un jour = un bloc à la teinte de la page, qui prolonge
+     l'aplat du haut dans la liste. Liste plate (virtualiseur) : chaque ligne
+     porte son morceau de bloc. `--row-bg` est opaque, il couvre le glissement. */
+  [data-tone] .m-day {
+    --row-bg: color-mix(in srgb, rgb(var(--tone)) 7%, rgb(var(--sheet)));
+    --row-line: rgb(var(--color-text-primary) / 0.1);
+    --day-ink: rgb(var(--color-text-primary));
+    --check-ring: rgb(var(--tone-text));
+    margin-inline: -0.375rem;
+    background: var(--row-bg);
+  }
+  [data-tone] .m-day[data-day="today"] {
+    --row-bg: color-mix(in srgb, rgb(var(--tone)) 17%, rgb(var(--sheet)));
+    --day-ink: rgb(var(--tone-chip));
+  }
+  [data-tone] .m-day[data-day="late"] {
+    --row-bg: color-mix(in srgb, rgb(220 38 38) 10%, rgb(var(--sheet)));
+    --day-ink: rgb(var(--color-danger-text));
+    --check-ring: rgb(var(--color-danger-text));
+  }
+  [data-tone] .m-day[data-first] { border-radius: 1.75rem 1.75rem 0 0; }
+  [data-tone] .m-day[data-last] { padding-bottom: 0.5rem; border-radius: 0 0 1.75rem 1.75rem; }
+  html:is(.dark, .gris, .noir) [data-tone] .m-day { --row-bg: color-mix(in srgb, rgb(var(--tone)) 14%, rgb(var(--sheet))); }
+  html:is(.dark, .gris, .noir) [data-tone] .m-day[data-day="today"] { --row-bg: color-mix(in srgb, rgb(var(--tone)) 34%, rgb(var(--sheet))); --day-ink: rgb(var(--tone-text)); }
+  html:is(.dark, .gris, .noir) [data-tone] .m-day[data-day="late"] { --row-bg: color-mix(in srgb, rgb(220 38 38) 20%, rgb(var(--sheet))); }
+
   /* Un module nommé dans la phrase de l'accueil : sa couleur, son icône. */
   .m-pill {
     display: inline-flex;
@@ -2424,6 +2450,8 @@ html:not(.dark) .tasks-table-clair .data-table tbody tr:hover {
 
   .m-tile[data-module="okr"] { background: rgb(13 128 70); color: #fff; }
   .m-tile[data-module="stats"] { background: rgb(107 61 240); color: #fff; }
+  .m-tile[data-module="org"] { background: rgb(11 18 32); color: #fff; }
+  html:is(.dark, .gris, .noir) .m-tile[data-module="org"] { background: rgb(71 90 128); }
 
   /* Fenêtres : elles se montent dans <body>, qui porte aussi `data-tone`. Leurs
      actions prennent donc la couleur de l'écran ; titres et arrondis suivent ici. */

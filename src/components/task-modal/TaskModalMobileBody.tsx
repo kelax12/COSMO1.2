@@ -17,12 +17,11 @@ import { useTasks, useToggleTaskComplete } from '@/modules/tasks';
 import { Calendar } from '@/components/ui/calendar';
 import { useBottomSheet } from '@/hooks/use-bottom-sheet';
 import { useInvalidShake } from '@/hooks/use-invalid-shake';
-import { useCreateCategory } from '@/modules/categories';
 import type { Category } from '@/modules/categories';
 import AddToListModal from '@/components/AddToListModal';
 import { SectionCard, CellSeparator, Cell } from './primitives';
 import { MobileChoiceSheet } from './MobileActionSheet';
-import TaskModalCategorySheet from './TaskModalCategorySheet';
+import CategorySheet from '@/components/category/CategorySheet';
 import MobileCollaboratorsSheet from './MobileCollaboratorsSheet';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { isImageAvatar, isEmojiAvatar } from '@/lib/avatar';
@@ -30,7 +29,6 @@ import { buildDatePresets } from '@/lib/date-presets';
 import SubtaskChecklist from './SubtaskChecklist';
 import TaskStateMenus from './TaskStateMenus';
 import TaskVisibilityField from './TaskVisibilityField';
-import TaskDependenciesSection from './TaskDependenciesSection';
 import DescriptionField from '@/components/DescriptionField';
 import { RECURRENCE_OPTIONS } from './constants';
 import TaskDurationField from './TaskDurationField';
@@ -58,7 +56,6 @@ export interface MobileBodyProps {
   categories: Category[];
   lists: Array<{ id: string; name: string; color: string; taskIds: string[]; type?: string; smartRule?: string; isDefault?: boolean; position?: number }>;
   selectedListIds: string[];
-  listColorOptions: { value: string; color: string }[];
   collaborators: string[];
   pendingInvitesLocal: string[];
   emailInput: string;
@@ -72,7 +69,6 @@ export interface MobileBodyProps {
   handleAddEmail: () => void;
   handleRemoveCollaborator: (id: string) => void;
   toggleCollaborator: (id: string) => void;
-  createCategoryMutation: ReturnType<typeof useCreateCategory>;
   handleSave: () => void;
   handleClose: () => void;
   handleDelete: () => void;
@@ -142,11 +138,10 @@ const FinishTaskBar: React.FC<{ taskId: string; onDone: () => void }> = ({ taskI
 const TaskModalMobileBody: React.FC<MobileBodyProps> = ({
   formData, handleInputChange, onSubtasksChange,
   showDescription, setShowDescription,
-  categories, lists, selectedListIds, listColorOptions,
+  categories, lists, selectedListIds,
   collaborators, pendingInvitesLocal: _pendingInvitesLocal, emailInput, setEmailInput, inputError,
   friends: _friends, filteredFriends, sentRequests: _sentRequests, collabIdOf, displayInfo,
   handleAddEmail, handleRemoveCollaborator, toggleCollaborator,
-  createCategoryMutation,
   handleSave, handleClose, handleDelete, isCreating, isLoading, isFormValid,
   taskId, autoOpenCollaborators, isTaskOwner, ownerId, pendingShareIds, onGenerateShareLink,
 }) => {
@@ -433,9 +428,7 @@ const TaskModalMobileBody: React.FC<MobileBodyProps> = ({
                   ) : (
                     <SubtaskChecklist hideLabel variant="line" value={formData.subtasks ?? []} onChange={onSubtasksChange} />
                   )}
-                  {/* Dépendances (édition seulement : une arête référence deux
-                      tâches, la seconde n'existe pas encore en création). */}
-                  {!isCreating && taskId && <TaskDependenciesSection taskId={taskId} />}
+                  {/* ❌ Les dépendances : sur ordinateur seulement en mode perso (décision d'Axel). */}
                 </div>
                 <CellSeparator />
               </>
@@ -500,19 +493,15 @@ const TaskModalMobileBody: React.FC<MobileBodyProps> = ({
           contrairement aux feuilles Priorité/Répéter ci-dessus qui restent des
           listes plates : seule celle-ci a une hiérarchie à représenter, et c'est
           ce qui lui vaut son propre fichier (C-75). */}
-      <TaskModalCategorySheet
+      <CategorySheet
         open={showCategorySheet}
         onClose={() => setShowCategorySheet(false)}
         categories={categories}
         selectedId={formData.category}
-        onSelect={(categoryId) => { handleInputChange('category', categoryId); setShowCategorySheet(false); }}
-        onCreated={(categoryId) => {
+        onPick={(categoryId) => {
           handleInputChange('category', categoryId);
           setCellErrors((prev) => ({ ...prev, category: false }));
-          setShowCategorySheet(false);
         }}
-        createCategoryMutation={createCategoryMutation}
-        listColorOptions={listColorOptions}
       />
 
       {/* ── Modal Listes (composant existant) ── */}

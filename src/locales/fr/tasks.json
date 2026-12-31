@@ -601,5 +601,22 @@
     "finish": "Terminer",
     "finishAria": "Terminer {{name}}",
     "reopen": "Terminée, la rouvrir"
+  },
+  "categorySheet": {
+    "create": "Nouvelle catégorie",
+    "name": "Nom de la catégorie",
+    "color": "Couleur",
+    "save": "Créer et choisir",
+    "manage": "Gérer les catégories",
+    "colors": {
+      "blue": "Bleu",
+      "red": "Rouge",
+      "green": "Vert",
+      "purple": "Violet",
+      "orange": "Orange",
+      "pink": "Rose",
+      "indigo": "Indigo",
+      "cyan": "Cyan"
+    }
   }
 }

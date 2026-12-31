@@ -9,6 +9,7 @@ import { KrAdvancedMobile } from './OKRSheetMobileBar';
 import ToneSheetHead from '@/components/mobile/ToneSheetHead';
 import ToneTitleField from '@/components/mobile/ToneTitleField';
 import KrDetails from './OKRKrDesktopFields';
+import OKRKrMobileFields from './OKRKrMobileFields';
 import {
   Sheet,
   SheetContent,
@@ -22,7 +23,6 @@ import { Input } from '@/components/ui/input';
 import { DatePicker } from '@/components/ui/date-picker';
 import OKRSheetDesktopFields from './OKRSheetDesktopFields';
 import { Textarea } from '@/components/ui/textarea';
-import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { CENTERED_SHEET } from '@/components/ui/centered-sheet';
@@ -401,70 +401,12 @@ export default function OKRModalSheet({ isOpen, onClose, categories, editingObje
                     )}
                   </div>
 
-                  {/* Mobile (redesign) : nom (80%) + cible/unité
-                      fusionnés dans un seul champ (20%) sur la même ligne —
-                      Cible et Unité n'ont plus de ligne à elles. */}
-                  <div className="flex sm:hidden items-end gap-2">
-                    <div className="flex-[7] min-w-0 grid gap-1">
-                      <Label className="text-muted-foreground text-xs">{t('modal.keyResultName')}</Label>
-                      <Input data-slot="input-bare" value={kr.title} aria-label={t('modal.keyResultName')} placeholder={t('modal.keyResultPlaceholder')} className="no-input-chrome h-8 min-w-0 px-1 !bg-transparent" onChange={(e) => setKR(kr.id, { title: e.target.value })} />
-                    </div>
-                    {/* Plus de bordure commune : Cible et Unité reprennent
-                        chacun leur propre `Input` bordé au lieu d'un seul
-                        cadre partagé. Taille HORIZONTALE (pas verticale,
-                        hauteur h-8 inchangée) : la colonne passe de 20% à
-                        30% de la ligne (flex-[3] contre flex-[7] pour le nom,
-                        soit 70/30) — +50% de largeur pour cette colonne. */}
-                    <div className="flex-[3] min-w-0 flex items-end gap-1">
-                      <div className="min-w-0 flex-1 grid gap-1">
-                        <Label className="text-muted-foreground text-xs">{t('modal.target')}</Label>
-                        <Input
-                          type="number"
-                          aria-label={t('modal.target')}
-                          value={kr.targetValue}
-                          onChange={(e) => setKR(kr.id, { targetValue: Number(e.target.value) })}
-                          className="h-8 min-w-0 px-1 text-center !bg-[rgb(var(--color-surface))]"
-                        />
-                      </div>
-                      {/* Unité : largeur auto-ajustée au contenu — `size`
-                          (fallback universel, en caractères) + `field-sizing:
-                          content` (Chrome 123+, natif), même duo que
-                          TaskListsBar/CategoryFilterBar. `2` = la largeur
-                          d'origine pour 0 ou 1 caractère (« laisse-le comme
-                          ça ») ; au-delà, l'input grandit avec le texte. */}
-                      <div className="shrink-0 grid gap-1">
-                        <Label className="sr-only">{t('modal.unit')}</Label>
-                        <Input
-                          aria-label={t('modal.unit')}
-                          data-slot="input-bare"
-                          value={kr.unit}
-                          placeholder="%"
-                          onChange={(e) => setKR(kr.id, { unit: e.target.value })}
-                          size={Math.max(kr.unit.length, 2)}
-                          // Maquette 341 : l'unité se lit après la cible, sans pastille.
-                          className="no-input-chrome h-8 px-1 text-center !bg-transparent !border-0 !shadow-none"
-                          style={{ fieldSizing: 'content' } as React.CSSProperties}
-                        />
-                      </div>
-                    </div>
-                    {index > 0 && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="icon-sm"
-                        aria-label={t('modal.moveUp')}
-                        title={t('modal.moveUp')}
-                        onClick={() => moveKR(index, index - 1)}
-                      >
-                        <ArrowUpDown aria-hidden="true" />
-                      </Button>
-                    )}
-                    {keyResults.length > 1 && (
-                      <Button type="button" variant="destructive" size="icon-sm" aria-label={tCommon('actions.remove')} onClick={() => setKeyResults((p) => p.filter((k) => k.id !== kr.id))}>
-                        <Trash2 aria-hidden="true" />
-                      </Button>
-                    )}
-                  </div>
+                  <OKRKrMobileFields
+                    kr={kr}
+                    onChange={(patch) => setKR(kr.id, patch)}
+                    onMoveUp={index > 0 ? () => moveKR(index, index - 1) : undefined}
+                    onRemove={keyResults.length > 1 ? () => setKeyResults((p) => p.filter((k) => k.id !== kr.id)) : undefined}
+                  />
 
                   {/* Avancement, cible, unité, durée, coef. : repliés hors survol (sm+), comme l'entreprise. */}
                   <KrDetails kr={kr} isEdit={isEdit} onChange={(patch) => setKR(kr.id, patch)} />

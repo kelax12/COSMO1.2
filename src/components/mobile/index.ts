@@ -17,6 +17,7 @@ export { default as SectionHeader } from './SectionHeader';
 export { default as Segmented } from './Segmented';
 export { default as TouchTarget } from './TouchTarget';
 export { default as BottomSheet } from './BottomSheet';
+export { default as CreateButton, OPEN_MOBILE_CREATE } from './CreateButton';
 export { AvatarMenuButton, BackButton, OPEN_MOBILE_MENU } from './HeaderLeading';
 export { default as CheckDot } from './CheckDot';
 export { default as SectionTitle } from './SectionTitle';

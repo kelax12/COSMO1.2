@@ -2,15 +2,14 @@
 // EventModalFormMobile — corps iOS bottom-sheet de EventModal
 // ═══════════════════════════════════════════════════════════════════
 // Extrait verbatim de EventModalForm (branche isMobile), piloté par props.
-import React, { useState } from 'react';
-import { Plus, Ban } from 'lucide-react';
+import React from 'react';
 import { format } from 'date-fns';
 import { getDateLocale } from '@/i18n/format';
 import type { EventRecurrence } from '@/modules/events';
 import ToneSheetHead from '@/components/mobile/ToneSheetHead';
 import ToneTitleField from '@/components/mobile/ToneTitleField';
 import DescriptionField from '@/components/DescriptionField';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import CategoryTreeSelect from '@/components/category/CategoryTreeSelect';
 import { DAY_LABEL_KEYS } from './helpers';
 import { NO_CATEGORY_COLOR } from '@/lib/category-colors';
 import type { EventModalFormBodyProps } from './event-modal-form.types';
@@ -21,20 +20,13 @@ const EventModalFormMobile: React.FC<EventModalFormBodyProps> = ({
   title, setTitle, startDate, setStartDate, startTime, setStartTime,
   setEndDate, endTime, setEndTime, notes, setNotes, color, setColor,
   recurrence, setRecurrence, recurrenceDays, setShowDaysModal,
-  showDescription, setIsColorSettingsOpen,
+  showDescription,
   categories, lockedSet, register, isInvalid,
   handleFieldChange, doSave, handleDelete, handleDuplicate,
   getHeaderTitle, getSubmitButtonText, duration, isMobileFormValid,
 }) => {
   const { t } = useT('eventModal');
   const { t: tCommon } = useT('common');
-  // Bulle de sous-catégories — même comportement que EventModalFormDesktop :
-  // ouverte pour au plus une racine, sur sélection (pas au survol, absent au
-  // toucher). Grille RACINES seules : une sous-catégorie n'apparaît que dans
-  // la bulle de sa racine, jamais dans la grille elle-même.
-  const [openSubcategoriesFor, setOpenSubcategoriesFor] = useState<string | null>(null);
-  const rootCategories = categories.filter((cat) => !cat.parentId);
-  const subcategoriesOf = (parentId: string) => categories.filter((cat) => cat.parentId === parentId);
   return (
   <div data-tone="agenda" className="flex h-full flex-col bg-[rgb(var(--tone))]">
     <ToneSheetHead
@@ -166,152 +158,16 @@ const EventModalFormMobile: React.FC<EventModalFormBodyProps> = ({
         )}
       </div>
 
-      {/* Section COULEUR — chip nominée par catégorie pour que
-          l'utilisateur identifie quelle couleur correspond à quelle
-          catégorie (le swatch seul est ambigu). */}
+      {/* Catégorie : un événement n'en garde que la couleur, d'où la recherche par couleur. */}
       {categories.length > 0 && (
-        <>
-          <p data-section-label="" className="text-label font-semibold text-[rgb(var(--color-text-muted))] px-4 pb-1 pt-5">
-            {t('form.color')}
-          </p>
-          <div  data-section="" className="bg-[rgb(var(--color-surface))] rounded-2xl shadow-sm overflow-hidden px-4 py-3">
-            {/* Maquettes 321 et 322 : pastilles rondes sur une ligne, plus des cartes. */}
-            <div className="flex flex-wrap items-center gap-3">
-              {/* « Sans catégorie » : couleur grise neutre, toujours en premier. */}
-              <button
-                type="button"
-                onClick={() => { handleFieldChange("color", setColor, NO_CATEGORY_COLOR); setOpenSubcategoriesFor(null); }}
-                aria-label={tCommon('noCategory')}
-                aria-pressed={color === NO_CATEGORY_COLOR}
-                className={`relative w-9 h-9 rounded-full flex items-center justify-center transition-all active:scale-95 ${
-                  color === NO_CATEGORY_COLOR ? 'ring-2 ring-[rgb(var(--color-text-primary))] ring-offset-2 ring-offset-[rgb(var(--color-surface))]' : ''
-                }`}
-              >
-                <span className="w-7 h-7 rounded-full shrink-0 flex items-center justify-center" style={{ backgroundColor: "rgb(var(--color-hover))" }}>
-                  <Ban size={14} style={{ color: "rgb(var(--color-text-muted))" }} aria-hidden="true" />
-                </span>
-              </button>
-              {rootCategories.map((cat) => {
-                const subs = subcategoriesOf(cat.id);
-                const hasSubs = subs.length > 0;
-                const isSelected = color === cat.color || subs.some((s) => s.color === color);
-                return (
-                  <Popover
-                    key={cat.id}
-                    open={openSubcategoriesFor === cat.id}
-                    onOpenChange={(next) => setOpenSubcategoriesFor(next ? cat.id : null)}
-                  >
-                    <PopoverTrigger asChild>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          handleFieldChange("color", setColor, cat.color);
-                          setOpenSubcategoriesFor(hasSubs ? cat.id : null);
-                        }}
-                        aria-label={cat.name}
-                        aria-pressed={isSelected}
-                        className={`relative w-9 h-9 rounded-full flex items-center justify-center transition-all active:scale-95 ${
-                          isSelected ? 'ring-2 ring-[rgb(var(--color-text-primary))] ring-offset-2 ring-offset-[rgb(var(--color-surface))]' : ''
-                        }`}
-                      >
-                        <span
-                          className="relative w-7 h-7 rounded-full shrink-0"
-                          style={{ backgroundColor: cat.color }}
-                        >
-                          {hasSubs && (
-                            <span
-                              className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full border-2"
-                              style={{ backgroundColor: 'rgb(59 130 246)', borderColor: 'rgb(var(--color-surface))' }}
-                              aria-hidden="true"
-                            />
-                          )}
-                        </span>
-                      </button>
-                    </PopoverTrigger>
-                    {hasSubs && (
-                      <PopoverContent
-                        align="start"
-                        className="w-auto p-2 z-[100]"
-                        aria-label={t('subcategoriesOf', { name: cat.name })}
-                      >
-                        <p
-                          className="text-caption font-bold uppercase tracking-widest mb-1.5 px-0.5"
-                          style={{ color: "rgb(var(--color-text-muted))" }}
-                        >
-                          {cat.name}
-                        </p>
-                        <div className="grid grid-cols-2 gap-1.5">
-                          {/* « Aucune » — reste sur la couleur simple de la racine,
-                              sans se raffiner vers une sous-catégorie. Toujours en
-                              premier : c'est le choix le moins engageant. */}
-                          {(() => {
-                            const noneSelected = color === cat.color;
-                            return (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  handleFieldChange("color", setColor, cat.color);
-                                  setOpenSubcategoriesFor(null);
-                                }}
-                                aria-label={t('subcategoryNoneAria', { name: cat.name })}
-                                aria-pressed={noneSelected}
-                                className={`flex items-center gap-2 px-2.5 py-2 rounded-lg border transition-all active:scale-95 ${
-                                  noneSelected
-                                    ? 'border-[rgb(var(--color-accent-solid))] bg-blue-50 dark:bg-blue-900/20'
-                                    : 'border-[rgb(var(--color-border))]'
-                                }`}
-                              >
-                                <span className="w-5 h-5 rounded-md shrink-0 flex items-center justify-center" style={{ backgroundColor: "rgb(var(--color-hover))" }}>
-                                  <Ban size={12} style={{ color: "rgb(var(--color-text-muted))" }} aria-hidden="true" />
-                                </span>
-                                <span className="flex-1 text-left text-[12px] font-medium text-[rgb(var(--color-text-primary))] truncate">
-                                  {t('subcategoryNone')}
-                                </span>
-                              </button>
-                            );
-                          })()}
-                          {subs.map((sub) => {
-                            const subSelected = color === sub.color;
-                            return (
-                              <button
-                                key={sub.id}
-                                type="button"
-                                onClick={() => {
-                                  handleFieldChange("color", setColor, sub.color);
-                                  setOpenSubcategoriesFor(null);
-                                }}
-                                aria-label={sub.name}
-                                aria-pressed={subSelected}
-                                className={`flex items-center gap-2 px-2.5 py-2 rounded-lg border transition-all active:scale-95 ${
-                                  subSelected
-                                    ? 'border-[rgb(var(--color-accent-solid))] bg-blue-50 dark:bg-blue-900/20'
-                                    : 'border-[rgb(var(--color-border))]'
-                                }`}
-                              >
-                                <span className="w-5 h-5 rounded-md shrink-0" style={{ backgroundColor: sub.color }} />
-                                <span className="flex-1 text-left text-[12px] font-medium text-[rgb(var(--color-text-primary))] truncate">
-                                  {sub.name}
-                                </span>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </PopoverContent>
-                    )}
-                  </Popover>
-                );
-              })}
-              <button
-                type="button"
-                onClick={() => setIsColorSettingsOpen(true)}
-                aria-label={t('form.customizeColors')}
-                className="w-9 h-9 rounded-full flex items-center justify-center text-[rgb(var(--color-accent))]"
-              >
-                <Plus className="w-5 h-5" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-        </>
+        <div data-section="" className="mt-5 overflow-hidden rounded-2xl bg-[rgb(var(--color-surface))] shadow-sm">
+          <CategoryTreeSelect
+            value={categories.find((cat) => cat.color === color)?.id ?? ''}
+            onChange={(id) => handleFieldChange('color', setColor, categories.find((cat) => cat.id === id)?.color ?? NO_CATEGORY_COLOR)}
+            categories={categories.map((cat, position) => ({ ...cat, position }))}
+            cellLabel={t('form.color')}
+          />
+        </div>
       )}
 
       {/* Description */}

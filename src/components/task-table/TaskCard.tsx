@@ -15,7 +15,7 @@ import { formatDeadlineSmart, formatDuration, formatLate } from "./helpers";
 import { NO_CATEGORY_COLOR } from '@/lib/category-colors';
 import { useT } from '@/i18n/useT';
 import { isTaskOverdue } from './helpers';
-import { sectionOf } from './mobile-sections';
+import { dayBlock, type SectionKey } from './mobile-sections';
 import TaskStateBadges from './TaskStateBadges';
 
 interface TaskCardProps {
@@ -38,15 +38,17 @@ interface TaskCardProps {
   friends: Friend[];
   /** true pour la 1ʳᵉ carte de la liste — déclenche le hint de swipe animé (1× / device). */
   isFirst?: boolean;
-  /** La ligne vit sous le titre de son jour : la méta ne le répète pas. */
-  sectioned?: boolean;
+  /** Le jour où la ligne est rangée : la méta ne le répète pas, le fond en prend la teinte. */
+  section?: SectionKey;
   /** Filet au-dessus de la ligne (toutes sauf la première d'une section). */
   separated?: boolean;
+  /** Dernière du bloc de son jour. */
+  last?: boolean;
 }
 
 /** Contenu de la ligne : le filet part du titre, pas de la case. */
 function contentClass(selecting: boolean, separated: boolean): string {
-  return `flex min-w-0 flex-1 items-center gap-2 ${selecting ? 'pr-gutter' : 'pr-1.5'} ${separated ? 'border-t border-[rgb(var(--color-border-muted))]' : ''}`;
+  return `flex min-w-0 flex-1 items-center gap-2 ${selecting ? 'pr-gutter' : 'pr-1.5'} ${separated ? 'border-t border-[var(--row-line,rgb(var(--color-border-muted)))]' : ''}`;
 }
 
 const TaskCardInner = React.forwardRef<HTMLDivElement, TaskCardProps>(({
@@ -67,8 +69,9 @@ const TaskCardInner = React.forwardRef<HTMLDivElement, TaskCardProps>(({
   pendingCollaboratorTaskIds,
   friends,
   isFirst = false,
-  sectioned = false,
+  section,
   separated = false,
+  last = false,
 }: TaskCardProps, ref) => {
   // Lookup catégorie via hook React Query — re-render automatique quand
   // les catégories Supabase finissent de charger (asynchrone en prod).
@@ -109,12 +112,13 @@ const TaskCardInner = React.forwardRef<HTMLDivElement, TaskCardProps>(({
     },
   });
   const { cancelLongPress } = gestures;
+  const block = dayBlock(section, last);
 
   const isOverdue = isTaskOverdue(task.deadline, task.completed);
   const surface = cardSurface(addToListMode, task.completed, selectedForListIds.includes(task.id));
   // Au repos la ligne laisse voir le fond de la page ; elle devient opaque dès
   // qu'elle glisse, pour couvrir les calques du geste dessinés derrière elle.
-  const background = useTransform(x, (v) => (v === 0 ? surface.backgroundColor : 'rgb(var(--color-background))'));
+  const background = useTransform(x, (v) => (v === 0 ? surface.backgroundColor : 'var(--row-bg, rgb(var(--color-background)))'));
 
   return (
     <motion.div
@@ -125,7 +129,8 @@ const TaskCardInner = React.forwardRef<HTMLDivElement, TaskCardProps>(({
       data-testid="task-card"
       // Pas de carte autour de la tâche (arbitrage d'Axel). La ligne va d'un bord
       // à l'autre de l'écran : c'est la course du glissement.
-      className="relative -mx-gutter"
+      {...block}
+      className={`relative ${block.className}`}
       layout
       animate={isExiting ? { x: '100%', opacity: 0 } : { x: 0, opacity: 1 }}
       transition={{ type: 'spring', damping: 22, stiffness: 260 }}
@@ -178,11 +183,11 @@ const TaskCardInner = React.forwardRef<HTMLDivElement, TaskCardProps>(({
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 py-2">
         {/* Deux lignes au plus, jamais `truncate` : la carte est mesurée par le
             virtualiseur, et c'est au libellé qu'on distingue deux tâches. */}
-        <p className={`min-w-0 text-body font-medium leading-snug line-clamp-2 text-[rgb(var(--color-text-primary))] ${task.completed ? 'line-through' : ''}`}>
+        <p className={`min-w-0 font-hero text-headline font-semibold leading-snug tracking-[-0.015em] line-clamp-2 text-[rgb(var(--color-text-primary))] ${task.completed ? 'line-through' : ''}`}>
           {task.name}
         </p>
 
-        <TaskCardMeta task={task} category={addToListMode ? undefined : category} isOverdue={isOverdue} sectioned={sectioned} />
+        <TaskCardMeta task={task} category={addToListMode ? undefined : category} isOverdue={isOverdue} section={section} />
       </div>
 
       <TaskCardTrailing
@@ -506,17 +511,16 @@ const CheckMark = () => (
  * de 218 px, durée comprise, sans défilement pour l'atteindre. La catégorie
  * est absente en mode « ajout à une liste ».
  */
-function TaskCardMeta({ task, category, isOverdue, sectioned }: {
+function TaskCardMeta({ task, category, isOverdue, section }: {
   task: Task;
   category?: { name: string } | null;
   isOverdue: boolean;
-  sectioned: boolean;
+  section?: SectionKey;
 }) {
   const { t } = useT('tasks');
   const subtasks = task.subtasks ?? [];
   // Sous un titre de jour, seuls le retard et « Plus tard » ont une date à dire.
-  const section = sectioned ? sectionOf(task.deadline) : null;
-  const when = isOverdue ? formatLate(task.deadline, sectioned)
+  const when = isOverdue ? formatLate(task.deadline, !!section)
     : section && section !== 'later' ? null
       : task.deadline ? formatDeadlineSmart(task.deadline) : t('card.noDeadline');
   const parts: React.ReactNode[] = [];
@@ -539,14 +543,14 @@ function TaskCardMeta({ task, category, isOverdue, sectioned }: {
     );
   }
   return (
-    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-label text-[rgb(var(--color-text-muted))]">
+    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-label text-[rgb(var(--color-text-secondary))]">
       {parts.map((part, index) => (
         <React.Fragment key={index}>
           {index > 0 && <span aria-hidden="true">·</span>}
           {part}
         </React.Fragment>
       ))}
-      <TaskStateBadges task={task} />
+      <TaskStateBadges task={task} withBlockers={false} />
     </div>
   );
 }
@@ -624,7 +628,8 @@ export const TaskCard = React.memo(TaskCardInner, (prevProps, nextProps) => {
     prevProps.task.category === nextProps.task.category &&
     prevProps.addToListMode === nextProps.addToListMode &&
     prevProps.separated === nextProps.separated &&
-    prevProps.sectioned === nextProps.sectioned &&
+    prevProps.section === nextProps.section &&
+    prevProps.last === nextProps.last &&
     prevProps.selectedForListIds === nextProps.selectedForListIds &&
     prevProps.pendingCollaboratorTaskIds.has(prevProps.task.id) === nextProps.pendingCollaboratorTaskIds.has(nextProps.task.id)
   );

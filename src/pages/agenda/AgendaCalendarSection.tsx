@@ -32,6 +32,7 @@ import { type MobileView, MobileDayStrip, WeekdayLetters } from './MobileAgenda'
 import EventMarks from './EventMarks';
 import MobileEventBlock from './MobileEventBlock';
 import type { MobileZoomOrder } from './useAgendaMobileView';
+import { stepBy, useSwipePeriod } from './useSwipePeriod';
 import { useFocusableScrollers } from './useFocusableScrollers';
 
 /** Cible du lien d'évitement du panneau des tâches : conteneur du calendrier DESKTOP uniquement. */
@@ -166,7 +167,7 @@ const AgendaCalendarSection = ({
 
   // ── Animation de bascule Mois → Jour (MOBILE UNIQUEMENT) ──
   // La grille du jour s'ouvre depuis la case touchée (agrandissement centré sur le doigt, retour à l'échelle 1). Contrôles impératifs et non une `key` : une `key` REMONTERAIT `<FullCalendar>`, or la bascule s'appuie sur `api.changeView` pour ne PAS démonter (`handleMobileSelectDate`).
-  const mobileShellRef = React.useRef<HTMLDivElement>(null);
+  const mobileShellRef = useSwipePeriod(isMobile, stepBy(mobileViewMode, mobileSelectedDate, onMobileSelectDate, mobileRef));
   const zoomControls = useAnimationControls();
   const reduceMotion = useReducedMotion();
   const zoomToken = mobileZoom?.token ?? 0;
@@ -204,7 +205,7 @@ const AgendaCalendarSection = ({
       scale: 1,
       transition: { duration: 0.34, ease: [0.22, 1, 0.36, 1] },
     });
-  }, [zoomToken, reduceMotion, zoomControls]);
+  }, [zoomToken, reduceMotion, zoomControls, mobileShellRef]);
 
 
   return (

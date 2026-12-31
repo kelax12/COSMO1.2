@@ -1,7 +1,7 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import { NavLink } from 'react-router';
-import { Building2, Calendar, CheckSquare, LayoutDashboard, Plus, type LucideIcon } from 'lucide-react';
-import { HabitIcon } from '@/components/icons/cosmo-icons';
+import { Calendar, CheckSquare, LayoutDashboard, type LucideIcon } from 'lucide-react';
+import { HabitIcon, OkrIcon } from '@/components/icons/cosmo-icons';
 import { cn } from '@/lib/utils';
 import { prefetchRoute } from '@/lib/route-prefetch';
 import { usePendingRequestCount } from '@/modules/friends';
@@ -11,6 +11,8 @@ import { useOrgBadges } from '@/lib/hooks/use-org-notifications';
 import MobileMoreSheet from './MobileMoreSheet';
 import MobileCreateSheet from './MobileCreateSheet';
 import { OPEN_MOBILE_MENU } from '@/components/mobile/HeaderLeading';
+import { OPEN_MOBILE_CREATE } from '@/components/mobile/CreateButton';
+import { publishMenuSignal, type MenuSignal } from '@/components/mobile/menu-signal.store';
 import RollingNumber from '@/components/mobile/RollingNumber';
 import { haptic } from '@/components/mobile/mobile-motion';
 import { markViewTransition } from '@/lib/view-nav';
@@ -27,32 +29,21 @@ interface TabConfig {
    * chargement du chunk.
    */
   labelKey: KeyOf<'common'>;
+  /** Nom accessible, quand le libellé visible ne suffit pas (« Objectifs (OKR) »). */
+  ariaLabelKey?: KeyOf<'common'>;
   /** Même icône que la barre latérale du bureau (`Layout.tsx`). */
   icon: LucideIcon;
   end?: boolean;
 }
 
+/** L'ordre d'Axel. Entreprise et Statistiques s'ouvrent depuis l'avatar. */
 const TABS: TabConfig[] = [
   { to: '/dashboard', labelKey: 'nav.dashboard', icon: LayoutDashboard, end: true },
   { to: '/tasks',     labelKey: 'nav.tasks',     icon: CheckSquare },
   { to: '/agenda',    labelKey: 'nav.agenda',    icon: Calendar },
   { to: '/habits',    labelKey: 'nav.habits',    icon: HabitIcon },
+  { to: '/okr',       labelKey: 'nav.objectives', ariaLabelKey: 'nav.objectivesAria', icon: OkrIcon },
 ];
-
-/**
- * Entreprise n'entre dans la barre que pour un membre d'une organisation, et
- * remplace alors « Habitudes » plutôt que de s'ajouter en 6e position.
- *
- * Pourquoi un REMPLACEMENT : à 375 px, la barre fait 5 éléments de 75 px. Un
- * 6e les ramène à 62,5 px, sous la cible tactile de 44 px une fois les marges
- * internes retirées, et « Habitudes » comme « Entreprise » se tronquent.
- * Mesuré, pas supposé.
- *
- * Pourquoi « Habitudes » : l'espace entreprise est la seule zone
- * collaborative du produit. Habitudes reste atteignable par le menu de
- * l'avatar (`MobileMoreSheet`), conditionnée au même déclencheur (`myOrg`).
- */
-const ENTERPRISE_TAB: TabConfig = { to: '/entreprise', labelKey: 'nav.enterprise', icon: Building2 };
 
 // `min-h-touch` sur toute la surface de l'onglet (et pas seulement sur le lien) :
 // la zone tactile d'un onglet doit couvrir la hauteur entière de la barre.
@@ -111,44 +102,35 @@ const BlockingBadge: React.FC<{ count: number; label: string }> = ({ count, labe
   </span>
 );
 
-/** Point discret — pour ce qui est seulement nouveau (cf. maquette 84). */
-const NewsDot: React.FC<{ label: string }> = ({ label }) => (
-  <span
-    aria-label={label}
-    // Le liseré à la couleur de la barre détache le point de l'icône quand
-    // les deux se superposent ; sans lui il se lit comme une partie du dessin.
-    className={cn(
-      BADGE_POSITION,
-      'size-2.5 rounded-full bg-[rgb(var(--color-accent))] ring-2 ring-[rgb(var(--color-background))]',
-    )}
-  />
-);
+/** Pose sur l'avatar des en-têtes ce qui attend dans l'espace entreprise. */
+const PublishMenuSignal: React.FC<MenuSignal> = ({ decisions, news }) => {
+  useEffect(() => { publishMenuSignal({ decisions, news }); }, [decisions, news]);
+  useEffect(() => () => publishMenuSignal(), []);
+  return null;
+};
 
 const MobileTabBar: React.FC = () => {
   const { t, tp } = useT('common');
   const [moreOpen, setMoreOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
-  // Le menu s'ouvre depuis l'avatar des en-têtes, plusieurs niveaux ailleurs.
+  // Menu (avatar) et création (« + ») se demandent depuis l'en-tête de chaque page.
   useEffect(() => {
-    const open = () => setMoreOpen(true);
-    window.addEventListener(OPEN_MOBILE_MENU, open);
-    return () => window.removeEventListener(OPEN_MOBILE_MENU, open);
+    const openMenu = () => setMoreOpen(true);
+    const openCreate = () => setCreateOpen(true);
+    window.addEventListener(OPEN_MOBILE_MENU, openMenu);
+    window.addEventListener(OPEN_MOBILE_CREATE, openCreate);
+    return () => {
+      window.removeEventListener(OPEN_MOBILE_MENU, openMenu);
+      window.removeEventListener(OPEN_MOBILE_CREATE, openCreate);
+    };
   }, []);
   const pendingRequestCount = usePendingRequestCount();
   // Badge neutre « tâches restantes aujourd'hui » sur l'onglet Tâches (#49).
   const { data: allTasks = [] } = useTasks();
-  const { activeOrg, isLoading: orgLoading, wasOrgMember } = useActiveOrganization();
-  // Maquette 84 : sans décision en attente, le nouveau (`projects` :
-  // assignations, notifications non lues) se signale par un point.
+  const { activeOrg } = useActiveOrganization();
+  // Sans décision en attente, le nouveau (`projects` : assignations,
+  // notifications non lues) se signale par un point.
   const orgBadges = useOrgBadges();
-  // `wasOrgMember` : la barre du bas ne doit pas changer d'identité sous le
-  // doigt. Sans l'indice, elle affichait « Habitudes » le temps de la requête,
-  // puis la remplaçait par « Entreprise » — un onglet qui bouge pendant qu'on
-  // le vise est pire qu'un onglet qui manque.
-  const showOrgTab = !!activeOrg || (orgLoading && wasOrgMember);
-  const tabs = showOrgTab
-    ? [...TABS.filter((tab) => tab.to !== '/habits'), ENTERPRISE_TAB]
-    : TABS;
   const tasksDueTodayCount = allTasks.filter(
     (t) => !t.completed && isDueToday(t.deadline)
   ).length;
@@ -173,11 +155,12 @@ const MobileTabBar: React.FC = () => {
         }}
       >
         <ul className="flex items-stretch h-16">
-          {tabs.map(({ to, labelKey, icon: Icon, end }) => (
+          {TABS.map(({ to, labelKey, ariaLabelKey, icon: Icon, end }) => (
             <li key={to} className="flex-1 flex min-w-0">
               <NavLink
                 to={to!}
                 end={end}
+                aria-label={ariaLabelKey ? t(ariaLabelKey) : undefined}
                 // `pointerdown` se declenche des la pose du doigt, ~100 ms avant
                 // que le tap ne se termine : le chunk de la page a une longueur
                 // d'avance. Sans ca, le comportement startTransition de React
@@ -212,20 +195,6 @@ const MobileTabBar: React.FC = () => {
                           label={tp('nav.badge.pendingRequest', pendingRequestCount)}
                         />
                       )}
-                      {/* Entreprise — la décision d'abord, la nouveauté sinon.
-                          Jamais les deux : deux marques sur une icône de 24 px
-                          se chevauchent, et la plus urgente perdrait. */}
-                      {to === '/entreprise' && activeOrg && (
-                        <Suspense fallback={null}>
-                          <OrgTabBadge
-                            orgId={activeOrg.id}
-                            render={(count) => {
-                              if (count > 0) return <BlockingBadge count={count} label={tp('nav.badge.decision', count)} />;
-                              return orgBadges.projects > 0 ? <NewsDot label={t('nav.badge.orgNews')} /> : null;
-                            }}
-                          />
-                        </Suspense>
-                      )}
                       {to === '/tasks' && tasksDueTodayCount > 0 && (
                         <span
                           aria-label={tp('nav.badge.taskDueToday', tasksDueTodayCount)}
@@ -242,28 +211,17 @@ const MobileTabBar: React.FC = () => {
             </li>
           ))}
 
-          <li className="flex-1 flex min-w-0">
-            <button
-              type="button"
-              onClick={() => { haptic(8); setCreateOpen(true); }}
-              aria-haspopup="dialog"
-              data-tutorial-id="create-tab"
-              className={cn(
-                tabBaseClasses,
-                createOpen
-                  ? 'text-[rgb(var(--color-text-primary))]'
-                  : 'text-[rgb(var(--color-text-muted))]'
-              )}
-            >
-              <span className={cn(TAB_ICON, 'bg-[rgb(var(--color-text-primary))] text-[rgb(var(--sheet,var(--color-background)))]')}>
-                <Plus size={22} strokeWidth={2.2} aria-hidden="true" />
-              </span>
-              <span className={tabLabelClasses}>{t('nav.create')}</span>
-            </button>
-          </li>
         </ul>
       </nav>
 
+      {activeOrg && (
+        <Suspense fallback={null}>
+          <OrgTabBadge
+            orgId={activeOrg.id}
+            render={(count) => <PublishMenuSignal decisions={count} news={orgBadges.projects > 0} />}
+          />
+        </Suspense>
+      )}
       <MobileCreateSheet open={createOpen} onClose={() => setCreateOpen(false)} />
       <MobileMoreSheet open={moreOpen} onOpenChange={setMoreOpen} />
     </>

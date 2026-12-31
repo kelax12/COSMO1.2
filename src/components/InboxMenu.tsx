@@ -10,6 +10,7 @@ import { useFriendTaskLinks } from './friends/useFriendTaskLinks';
 import RemoveFriendConfirm from './RemoveFriendConfirm';
 import { InboxAddFriend } from './friends/AddFriendForm';
 import InboxFeed from './inbox/InboxFeed';
+import InboxMobile from './inbox/InboxMobile';
 import { InboxEmpty, InboxFriendsList, InboxHeader, InboxTabs } from './inbox/InboxPanel';
 import { useInboxFeed } from './inbox/useInboxFeed';
 import { readSeenAt, writeSeenAt, type InboxTab } from './inbox/feed';
@@ -155,6 +156,7 @@ const InboxMenu: React.FC<InboxMenuProps> = ({ anchorRef, open: openProp, onOpen
   const activeTab: InboxTab = tab !== 'all' && !feed.some((i) => i.source === tab) ? 'all' : tab;
   const visible = activeTab === 'all' ? feed : feed.filter((i) => i.source === activeTab);
 
+  // Ordinateur seulement : sur téléphone, fermer la boîte suffit à tout marquer lu.
   const markAllRead = () => {
     const now = Date.now();
     writeSeenAt(user?.id, now);
@@ -170,6 +172,19 @@ const InboxMenu: React.FC<InboxMenuProps> = ({ anchorRef, open: openProp, onOpen
     setFriendToRemove(null);
   };
 
+  // Ajout compris tant que le Profil est masqué.
+  const friendsPanel = (
+    <>
+      <InboxAddFriend />
+      <InboxFriendsList
+        friends={friends}
+        loading={loadingFriends}
+        removing={removeFriendMutation.isPending}
+        onRemove={setFriendToRemove}
+      />
+    </>
+  );
+
   // ── Popover ────────────────────────────────────────────────────────────
   const popoverInner = (
     <>
@@ -180,22 +195,12 @@ const InboxMenu: React.FC<InboxMenuProps> = ({ anchorRef, open: openProp, onOpen
         onBack={() => setShowManageFriends(false)}
         onManage={() => setShowManageFriends(true)}
         onMarkAllRead={markAllRead}
-        onClose={() => setOpen(false)}
       />
       {!showManageFriends && feed.length > 0 && <InboxTabs feed={feed} tab={activeTab} onChange={setTab} />}
 
-      <div className="min-h-0 flex-1 md:max-h-[60vh] overflow-y-auto overscroll-contain" data-scroll-area>
+      <div className="max-h-[60vh] overflow-y-auto overscroll-contain" data-scroll-area>
         {showManageFriends ? (
-          <>
-            {/* Ajout compris tant que le Profil est masqué. */}
-            <InboxAddFriend />
-            <InboxFriendsList
-              friends={friends}
-              loading={loadingFriends}
-              removing={removeFriendMutation.isPending}
-              onRemove={setFriendToRemove}
-            />
-          </>
+          friendsPanel
         ) : feed.length === 0 ? (
           <InboxEmpty />
         ) : (
@@ -203,21 +208,16 @@ const InboxMenu: React.FC<InboxMenuProps> = ({ anchorRef, open: openProp, onOpen
         )}
       </div>
 
-      {/* Mobile (maquette 351) : la gestion des amis (et leur ajout) en pied. */}
-      {!showManageFriends && (
-        <div className="md:hidden px-3 py-2.5 border-t border-[rgb(var(--color-border))] text-label">
-          <button type="button" onClick={() => setShowManageFriends(true)} className="min-h-touch px-1 text-[rgb(var(--color-text-secondary))]">
-            {ov.t('inbox.manageFriends')}
-          </button>
-        </div>
-      )}
     </>
   );
 
-  // La hauteur s'arrête sous le haut de l'écran : la page reste visible derrière, on voit qu'on peut sortir.
   const popoverContent = isMobile ? (
-    <BottomSheet open={open} onClose={() => setOpen(false)} ariaLabel={tTasks('inbox.label')} className="max-h-[82dvh]">
-      {popoverInner}
+    <BottomSheet open={open} onClose={() => setOpen(false)} ariaLabel={tTasks('inbox.label')} className="h-[92dvh]" tone="home">
+      <InboxMobile
+        feed={feed} visible={visible} tab={activeTab} onTab={setTab} seenAt={seenAt} onRespond={respond}
+        onClose={() => setOpen(false)}
+        friends={friendsPanel} managing={showManageFriends} onManaging={setShowManageFriends}
+      />
     </BottomSheet>
   ) : (
     <AnimatePresence>

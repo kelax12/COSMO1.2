@@ -25,12 +25,17 @@ const TaskBlockedLock = ({ taskId }: { taskId: string }) => {
   return <BlockedLock blockers={blockers} />;
 };
 
-const TaskStateBadges = ({ task, withHealth = true }: { task: Task; withHealth?: boolean }) => {
+const TaskStateBadges = ({ task, withHealth = true, withBlockers = true }: {
+  task: Task;
+  withHealth?: boolean;
+  /** Téléphone : pas de dépendances, donc « Bloquée » en toutes lettres plutôt que le cadenas qui les nomme. */
+  withBlockers?: boolean;
+}) => {
   const { t } = useT('tasks');
   const status = effectiveStatus(task);
   const showStatus = status === 'in_progress' || status === 'blocked';
   const health = withHealth ? task.health ?? null : null;
-  const isBlocked = status === 'blocked';
+  const isBlocked = withBlockers && status === 'blocked';
   if (!showStatus && !health) return null;
 
   return (

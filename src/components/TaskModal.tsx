@@ -28,8 +28,8 @@ const TaskModal: React.FC<TaskModalProps> = (props) => {
     task, isCreating, onGenerateShareLink,
     formData, setFormData, handleInputChange,
     errors, setErrors, okrFields, hasChanges, setHasChanges,
-    categories, createCategoryMutation,
-    lists, selectedListIds, setSelectedListIds, createListMutation, listColorOptions,
+    categories,
+    lists, selectedListIds, setSelectedListIds, createListMutation,
     collaborators, pendingInvitesLocal, emailInput, setEmailInput, inputError, setInputError,
     friends, filteredFriends, sentRequests, displayInfo,
     handleAddEmail, handleRemoveCollaborator, toggleCollaborator,
@@ -122,7 +122,6 @@ const TaskModal: React.FC<TaskModalProps> = (props) => {
             categories={categories}
             lists={lists}
             selectedListIds={selectedListIds}
-            listColorOptions={listColorOptions}
             collaborators={collaborators}
             pendingInvitesLocal={pendingInvitesLocal}
             emailInput={emailInput}
@@ -136,7 +135,6 @@ const TaskModal: React.FC<TaskModalProps> = (props) => {
             handleAddEmail={handleAddEmail}
             handleRemoveCollaborator={handleRemoveCollaborator}
             toggleCollaborator={toggleCollaborator}
-            createCategoryMutation={createCategoryMutation}
             handleSave={handleSave}
             handleClose={handleClose}
             handleDelete={handleDelete}

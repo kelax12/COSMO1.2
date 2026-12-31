@@ -12,7 +12,7 @@ export const habitsTutorialStepsMobile: TutorialStep[] = [
     titleKey: 'habitsMobile.step3Title',
     descriptionKey: 'habitsMobile.step3Desc',
     target: '[data-tutorial-id="create-tab"]',
-    cardPlacement: 'top',
+    cardPlacement: 'bottom',
     action: 'pulse',
   },
   {

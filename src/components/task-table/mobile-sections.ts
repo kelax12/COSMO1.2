@@ -20,6 +20,16 @@ export function sectionOf(deadline: string | undefined | null): SectionKey {
   return days < 7 ? `day-${days}` : 'later';
 }
 
+/**
+ * Bloc teinté d'un jour (`.m-day`, index.css) : chaque ligne en porte un morceau,
+ * la liste étant plate pour le virtualiseur. Sans section, rien.
+ */
+export function dayBlock(section: SectionKey | undefined, last = false) {
+  if (!section) return { className: '-mx-gutter' };
+  const tint = section === 'late' ? 'late' : section === 'day-0' ? 'today' : 'next';
+  return { className: 'm-day', 'data-day': tint, 'data-last': last || undefined };
+}
+
 const RANK: Record<string, number> = { late: -1, later: 7, none: 8 };
 const rankOf = (key: SectionKey) => RANK[key] ?? Number(key.slice(4));
 

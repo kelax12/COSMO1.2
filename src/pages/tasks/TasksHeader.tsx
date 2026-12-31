@@ -2,7 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { CalendarDays, Search } from 'lucide-react';
 import { PageHeading } from '@/components/ui/typography';
-import { MobileHeader, TouchTarget } from '@/components/mobile';
+import { CreateButton, MobileHeader, TouchTarget } from '@/components/mobile';
 import MobileSortButton from './MobileSortButton';
 import { openTaskSearch } from './search-open.store';
 import { useT } from '@/i18n/useT';
@@ -52,6 +52,7 @@ const TasksHeader: React.FC<TasksHeaderProps> = ({
               <Search size={22} aria-hidden="true" />
             </TouchTarget>
             <MobileSortButton {...sort} />
+            <CreateButton />
           </>
         }
       />

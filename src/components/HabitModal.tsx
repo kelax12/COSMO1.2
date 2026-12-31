@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, ChevronRight } from 'lucide-react';
+import { X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useBottomSheet } from '@/hooks/use-bottom-sheet';
 import { useInvalidShake } from '@/hooks/use-invalid-shake';
@@ -13,6 +13,7 @@ import { HabitAutoTaskCheckbox } from '@/components/habits/use-habit-auto-task';
 import { habitCreateInput, habitUpdates, initialHabitForm, keepsHabitDraft, type HabitFormData } from '@/components/habits/habit-form';
 import ToneSheetHead from '@/components/mobile/ToneSheetHead';
 import ToneTitleField from '@/components/mobile/ToneTitleField';
+import CategoryTreeSelect from '@/components/category/CategoryTreeSelect';
 import HabitDaysPicker from '@/components/habits/HabitDaysPicker';
 import ColorSettingsModal from './ColorSettingsModal';
 import HabitDesktopForm from '@/components/habits/HabitDesktopForm';
@@ -191,41 +192,15 @@ const HabitModal: React.FC<HabitModalProps> = ({ isOpen, onClose, habit }) => {
                         />
                       </label>
                       <div data-row-line="" className="h-px bg-[rgb(var(--color-border))] ml-4" />
-                      <label data-row="" className="relative flex items-center justify-between gap-3 px-4 min-h-11">
-                        <span className="text-body text-[rgb(var(--color-text-primary))]">{t('modal.category')}</span>
-                        <span className="flex items-center gap-2 min-w-0 text-body text-[rgb(var(--color-text-secondary))]">
-                          {selectedCategory ? (
-                            <>
-                              <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: selectedCategory.color }} aria-hidden="true" />
-                              <span className="truncate">{selectedCategory.name}</span>
-                            </>
-                          ) : noCategory ? (
-                            <span className="truncate">{tCommon('noCategory')}</span>
-                          ) : (
-                            <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: formData.color }} aria-hidden="true" />
-                          )}
-                          <ChevronRight size={16} aria-hidden="true" className="text-[rgb(var(--color-text-muted))]" />
-                        </span>
-                        <select
-                          aria-label={t('modal.category')}
-                          value={selectedCategory?.id ?? (noCategory ? '__none' : '')}
-                          onChange={(e) => {
-                            if (e.target.value === '__new') { setIsColorSettingsOpen(true); return; }
-                            if (e.target.value === '__none') { setCategoryId('__none'); setFormData({ ...formData, color: NO_CATEGORY_COLOR }); return; }
-                            const cat = categories.find((c) => c.id === e.target.value);
-                            if (cat) { setCategoryId(cat.id); setFormData({ ...formData, color: cat.color }); }
-                          }}
-                          className="absolute inset-0 opacity-0 cursor-pointer"
-                        >
-                          {!selectedCategory && !noCategory && <option value="">{t('modal.category')}</option>}
-                          <option value="__none">{tCommon('noCategory')}</option>
-                          {categories.map((cat) => (
-                            <option key={cat.id} value={cat.id}>{cat.name}</option>
-                          ))}
-                          {/* Maquette 334 : « Nouvelle catégorie », plus « + Personnaliser » en pointillés. */}
-                          <option value="__new">{t('modal.newCategory')}</option>
-                        </select>
-                      </label>
+                      <CategoryTreeSelect
+                        cellLabel={t('modal.category')}
+                        categories={categories}
+                        value={selectedCategory?.id ?? ''}
+                        onChange={(id) => {
+                          setCategoryId(id || '__none');
+                          setFormData((prev) => ({ ...prev, color: categories.find((c) => c.id === id)?.color ?? NO_CATEGORY_COLOR }));
+                        }}
+                      />
                       <div data-row-line="" className="h-px bg-[rgb(var(--color-border))] ml-4" />
                       <HabitDaysPicker
                         variant="row"

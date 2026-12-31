@@ -28,7 +28,7 @@
     "step2Desc": "Swipe the week to move to the next one, tap a date to open it. The chevron shows the whole month.",
     "step3Desc": "Day for hour-by-hour detail, 2D to compare two days, Month for wider context. One tap to switch.",
     "step4Desc": "This button opens your unscheduled tasks. Tap one to pick a slot for it.",
-    "step5Desc": "Tap “Create” at the bottom right, then “Event”. It is pre-filled with the current time.",
+    "step5Desc": "Tap “+” at the top right, then “Event”. It is pre-filled with the current time.",
     "step6Desc": "Press and hold an empty time range in the grid to create an event right at that hour."
   },
   "habitsDesktop": {
@@ -47,7 +47,7 @@
     "step4Title": "Tick it off with one tap",
     "step5Title": "Your week at a glance",
     "step1Desc": "A habit is a behavior you repeat every day, or several times a week. One tap is enough to tick off the day.",
-    "step3Desc": "Tap “Create” at the bottom right, then “Habit”. Name, color, cadence: 30 seconds to set up.",
+    "step3Desc": "Tap “+” at the top right, then “Habit”. Name, color, cadence: 30 seconds to set up.",
     "step4Desc": "Tap today on a habit's row to tick it off. Tap again to undo a mistaken tap.",
     "step5Desc": "Each habit shows its week and its current streak: the more circles are filled, the more consistent you are."
   },
@@ -69,7 +69,7 @@
     "step5Title": "The strategic link: tasks → KRs",
     "step1Desc": "OKR = Objective (an ambitious direction) + Key Results (3-5 numeric indicators). The method startups use to move in the right direction.",
     "step2Desc": "“Categories” filters your objectives (Work, Personal, Health…). The magnifier at the top finds them by name.",
-    "step3Desc": "Tap “Create” at the bottom right, then “Objective”. Set 3 to 5 measurable KRs, no more, or you spread yourself thin.",
+    "step3Desc": "Tap “+” at the top right, then “Objective”. Set 3 to 5 measurable KRs, no more, or you spread yourself thin.",
     "step4Desc": "The big percentage shows where the objective stands. Just below, − and + move its key results forward. Tap another objective to bring it to the top.",
     "step5Desc": "Tip: create your OKRs first. Then create tasks that move a KR forward. Your dashboard will reflect real progress."
   },
@@ -96,7 +96,7 @@
     "step1Desc": "This is where you run all your tasks. The circle on the left completes one, the “⋯” button on the right opens every action.",
     "step2Desc": "Your lists (Work, Shopping, Travel…) live here. Tap a list to filter. Swipe the carousel to see them all.",
     "step3Desc": "The magnifier searches your tasks. Leave it empty and it offers its filters: Bookmarked, Done, Overdue, Shared, Select.",
-    "step5Desc": "The “Create” tab, at the bottom right, adds a task. A name is enough, everything else is optional.",
+    "step5Desc": "The “+”, at the top right, adds a task. A name is enough, everything else is optional.",
     "step6Desc": "On a task, swipe your finger to the right. A green “Complete” area appears. Let go: the task is ticked (with a light vibration)."
   }
 }

@@ -1,6 +1,6 @@
 import React, { Suspense, useState, useEffect, useRef } from 'react';
 import { PageHeading } from '@/components/ui/typography';
-import { BackButton, MobileHeader, TouchTarget } from '@/components/mobile';
+import { CreateButton, MobileHeader, TouchTarget } from '@/components/mobile';
 import { Plus, CheckCircle2, Search } from 'lucide-react';
 import { getColorHex } from '@/lib/category-colors';
 import { motion } from 'framer-motion';
@@ -230,7 +230,6 @@ const OKRPage: React.FC = () => {
 
       {/* « OKR terminés » vit DANS `actions` : posé à part, il ne suivait pas l'en-tête compacté. */}
       <MobileHeader
-        leading={<BackButton />}
         title={t('page.titleShort')}
         actions={<>
           <TouchTarget
@@ -257,10 +256,11 @@ const OKRPage: React.FC = () => {
           <TouchTarget
             onClick={() => setSearching(true)}
             aria-label={t('filters.searchLabel')}
-            className="-mr-2.5 text-[rgb(var(--color-text-primary))]"
+            className="text-[rgb(var(--color-text-primary))]"
           >
             <Search size={22} aria-hidden="true" />
           </TouchTarget>
+          <CreateButton />
         </>}
       />
 

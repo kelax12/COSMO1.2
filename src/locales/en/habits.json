@@ -36,7 +36,6 @@
     "dayCellDone": "{{name}}, {{date}} (done)"
   },
   "modal": {
-    "newCategory": "New category",
     "autoTask": "Automatically create a task on scheduled days",
     "namePlaceholder": "Habit name",
     "descriptionPlaceholder": "e.g. Read for 30 minutes...",

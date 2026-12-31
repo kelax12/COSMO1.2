@@ -1,8 +1,5 @@
 import React, { Suspense, useMemo } from 'react';
-import { useNavigate } from 'react-router';
-import { Settings } from 'lucide-react';
-import { MobileHeader, TouchTarget } from '@/components/mobile';
-import { navigateWithTransition } from '@/lib/view-nav';
+import { CreateButton, MobileHeader } from '@/components/mobile';
 import { isEventPast, todayCompletionReport } from '@/components/today-moments.helpers';
 import { useEventsAroundToday } from '@/modules/events';
 import { useHabits } from '@/modules/habits';
@@ -28,7 +25,6 @@ const InboxMenu = React.lazy(() => import('@/components/InboxMenu'));
  */
 const MobileHome: React.FC = () => {
   const { t } = useT('common');
-  const navigate = useNavigate();
   const { user } = useAuth();
   const { activeOrg } = useActiveOrganization();
   const { items, isLoading } = useTodayItems();
@@ -66,9 +62,7 @@ const MobileHome: React.FC = () => {
           <Suspense fallback={<span className="inline-block size-11" aria-hidden="true" />}>
             <InboxMenu />
           </Suspense>
-          <TouchTarget aria-label={t('nav.settings')} onClick={() => navigateWithTransition(navigate, '/settings', 'push')} className="-mr-2.5">
-            <Settings size={21} aria-hidden="true" />
-          </TouchTarget>
+          <CreateButton />
         </>}
       />
       {isError ? (

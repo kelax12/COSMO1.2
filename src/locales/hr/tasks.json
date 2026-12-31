@@ -601,5 +601,22 @@
     "finish": "Završi",
     "finishAria": "Završi {{name}}",
     "reopen": "Završeno, ponovno otvori"
+  },
+  "categorySheet": {
+    "create": "Nova kategorija",
+    "name": "Naziv kategorije",
+    "color": "Boja",
+    "save": "Izradi i odaberi",
+    "manage": "Upravljanje kategorijama",
+    "colors": {
+      "blue": "Plava",
+      "red": "Crvena",
+      "green": "Zelena",
+      "purple": "Ljubičasta",
+      "orange": "Narančasta",
+      "pink": "Ružičasta",
+      "indigo": "Indigo",
+      "cyan": "Cijan"
+    }
   }
 }

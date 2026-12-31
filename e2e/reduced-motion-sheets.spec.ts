@@ -331,10 +331,10 @@ test.describe('mouvement réduit — les feuilles s’ouvrent réellement', () =
     await assertPageIsPainting(page);
     await page.goto('/habits');
 
-    // « Nouvelle » dans l'en-tête de bureau ; sous 768 px, l'onglet « Créer »
+    // « Nouvelle » dans l'en-tête de bureau ; sous 768 px, « Créer » en haut à droite
     // puis « Habitude » : la MÊME HabitModal derrière les deux.
     if ((page.viewportSize()?.width ?? 1280) < 768) {
-      await page.locator('[data-tutorial-id="create-tab"]').click({ timeout: 20_000 });
+      await page.locator('[data-tutorial-id="create-tab"]').filter({ visible: true }).click({ timeout: 20_000 });
       await page.locator('[data-mobile-create-sheet]').getByRole('button', { name: /^habitude$/i }).click({ timeout: 20_000 });
     } else await page
       .getByRole('button', { name: /^nouvelle( habitude)?$/i })

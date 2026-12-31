@@ -24,7 +24,7 @@ const ago = (iso?: string | null) =>
   iso ? formatDistanceToNowStrict(new Date(iso), { locale: getDateLocale(), addSuffix: true }) : '';
 
 const BTN =
-  'h-8 max-md:h-10 px-3 rounded-lg text-caption sm:text-xs max-md:text-label font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]';
+  'h-8 px-3 rounded-lg text-caption sm:text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]';
 const BTN_PRIMARY = `${BTN} bg-[rgb(var(--color-accent-solid))] hover:bg-[rgb(var(--color-accent-solid-hover))] text-[rgb(var(--color-accent-solid-foreground))]`;
 const BTN_GHOST = `${BTN} border border-[rgb(var(--color-border))] text-[rgb(var(--color-text-primary))] hover:bg-[rgb(var(--color-hover))]`;
 
@@ -225,7 +225,7 @@ const InboxFeed = ({ items, seenAt, onRespond, onNavigate }: InboxFeedProps) => 
             <button
               type="button"
               onClick={() => onRespond(decisions.map((item) => ({ item, accept: true })))}
-              className="text-caption sm:text-xs max-md:text-label max-md:min-h-touch font-semibold text-[rgb(var(--color-accent))] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))] rounded"
+              className="text-caption sm:text-xs font-semibold text-[rgb(var(--color-accent))] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))] rounded"
             >
               {tTasks('inbox.acceptAll')}
             </button>

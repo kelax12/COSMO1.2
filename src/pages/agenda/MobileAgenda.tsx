@@ -5,7 +5,7 @@ import {
   addDays, differenceInCalendarDays, format, isSameDay, isSameYear, isToday, max, min, startOfWeek,
 } from 'date-fns';
 import { ChevronLeft, ChevronRight, ListChecks } from 'lucide-react';
-import { AvatarMenuButton, Segmented, TouchTarget } from '@/components/mobile';
+import { AvatarMenuButton, CreateButton, Segmented, TouchTarget } from '@/components/mobile';
 import { useT } from '@/i18n/useT';
 import MobileNextEvent from './MobileNextEvent';
 import { formatDate, getDateLocale } from '@/i18n/format';
@@ -50,7 +50,7 @@ const MobileAgendaHeaderBase: React.FC<MobileAgendaHeaderProps> = ({
     <div className="m-on-tone shrink-0 px-gutter pt-2 md:hidden">
       <header className="flex items-center gap-2 py-1">
         <AvatarMenuButton />
-        <h1 aria-label={month} className="min-w-0 flex-1 truncate text-title font-bold text-[rgb(var(--color-text-primary))]">{short}</h1>
+        <h1 aria-label={month} className="min-w-0 flex-1 truncate text-title max-[359px]:sr-only font-bold text-[rgb(var(--color-text-primary))]">{short}</h1>
         <div className="shrink-0" data-tutorial-id="agenda-mobile-view-switcher">
           <Segmented
             ariaLabel={t('view.aria')}
@@ -69,10 +69,11 @@ const MobileAgendaHeaderBase: React.FC<MobileAgendaHeaderProps> = ({
           aria-label={t('nav.tasks')}
           aria-expanded={showTaskSidebar}
           aria-haspopup="dialog"
-          className="-mr-2.5 text-[rgb(var(--color-text-primary))]"
+          className="-mx-1.5 text-[rgb(var(--color-text-primary))]"
         >
           <ListChecks size={22} aria-hidden="true" />
         </TouchTarget>
+        <CreateButton />
       </header>
       {isMonthView && (
         <div className="flex items-center justify-center gap-4 pt-1 text-[rgb(var(--color-text-primary))]">

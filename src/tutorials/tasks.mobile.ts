@@ -28,7 +28,7 @@ export const tasksTutorialStepsMobile: TutorialStep[] = [
     titleKey: 'tasksMobile.step5Title',
     descriptionKey: 'tasksMobile.step5Desc',
     target: '[data-tutorial-id="create-tab"]',
-    cardPlacement: 'top',
+    cardPlacement: 'bottom',
     action: 'pulse',
   },
   {

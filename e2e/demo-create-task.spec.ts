@@ -25,10 +25,10 @@ test('démo : créer une tâche l\'ajoute à la liste', async ({ demoPage: page 
   await navTo(page, /to ?do|tâches|tasks/i, /\/tasks/);
   await expect(page.getByRole('heading').first()).toBeVisible({ timeout: 10_000 });
 
-  // Bureau : le bouton de l'en-tête. Téléphone : l'onglet « Créer », puis « Tâche ».
+  // Bureau : le bouton de l'en-tête. Téléphone : « Créer » en haut à droite, puis « Tâche ».
   const surTelephone = (page.viewportSize()?.width ?? 1280) < 768;
   if (surTelephone) {
-    await page.locator('[data-tutorial-id="create-tab"]').click({ timeout: 10_000 });
+    await page.locator('[data-tutorial-id="create-tab"]').filter({ visible: true }).click({ timeout: 10_000 });
     await page.locator('[data-mobile-create-sheet]').getByRole('button', { name: /^tâche$/i }).click({ timeout: 10_000 });
   } else {
     await page

@@ -44,7 +44,7 @@ export const agendaTutorialStepsMobile: TutorialStep[] = [
     titleKey: 'agendaMobile.step5Title',
     descriptionKey: 'agendaMobile.step5Desc',
     target: '[data-tutorial-id="create-tab"]',
-    cardPlacement: 'top',
+    cardPlacement: 'bottom',
     action: 'pulse',
   },
   {

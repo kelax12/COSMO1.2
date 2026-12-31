@@ -28,7 +28,7 @@ import { Friend } from "@/modules/friends";
 import { TaskCard } from "./TaskCard";
 import { TeamTaskCardLite } from "./TeamTaskCardLite";
 import { MobileSectionHeader } from "./MobileSectionHeader";
-import type { SectionRow } from "./mobile-sections";
+import { sectionOf, type SectionRow } from "./mobile-sections";
 import { isTaskOverdue, formatDeadlineSmart } from "./helpers";
 import { useRowOpen } from '@/hooks/use-row-open';
 import { useT } from '@/i18n/useT';
@@ -113,7 +113,12 @@ export const VirtualizedTaskList: React.FC<VirtualizedTaskListProps> = (props) =
     if (row.kind === 'section') {
       return <MobileSectionHeader key={row.id} ref={refProp} row={row} onSnoozeAll={props.onSnoozeAll} />;
     }
-    const layout = { sectioned, separated: index > 0 && rows[index - 1].kind !== 'section' };
+    const next = rows[index + 1];
+    const layout = {
+      section: sectioned ? sectionOf(row.task.deadline) : undefined,
+      separated: index > 0 && rows[index - 1].kind !== 'section',
+      last: !next || next.kind === 'section',
+    };
     return row.kind === 'perso'
       ? <TaskCard key={row.id} ref={refProp} {...cardProps(row.task)} {...layout} isFirst={row.id === firstTaskId} />
       : (
