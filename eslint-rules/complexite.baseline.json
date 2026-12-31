@@ -33,14 +33,13 @@
       "max-lines-per-function": [292]
     },
     "src/components/HabitModal.tsx": {
-      "complexity": [25],
-      "max-lines-per-function": [262]
+      "max-lines-per-function": [204]
     },
     "src/components/HabitTable.tsx": {
       "max-lines-per-function": [347]
     },
     "src/components/InboxMenu.tsx": {
-      "complexity": [24]
+      "complexity": [23]
     },
     "src/components/Layout.tsx": {
       "complexity": [21],
@@ -50,7 +49,7 @@
       "max-lines-per-function": [229]
     },
     "src/components/OKRModalSheet.tsx": {
-      "max-lines-per-function": [350]
+      "max-lines-per-function": [301]
     },
     "src/components/QuickAddBar.tsx": {
       "max-lines-per-function": [214]
@@ -75,8 +74,7 @@
       "max-lines-per-function": [296]
     },
     "src/components/event-modal/EventModalFormMobile.tsx": {
-      "complexity": [24],
-      "max-lines-per-function": [369]
+      "complexity": [21]
     },
     "src/components/layout/NavItemLink.tsx": {
       "complexity": [25]
@@ -133,7 +131,7 @@
     },
     "src/components/organization/MyWorkSections.tsx": {
       "complexity": [25],
-      "max-lines-per-function": [221]
+      "max-lines-per-function": [220]
     },
     "src/components/organization/MyWorkTab.tsx": {
       "complexity": [25]
@@ -249,12 +247,12 @@
       "max-lines-per-function": [413]
     },
     "src/components/task-modal/TaskModalMobileBody.tsx": {
-      "complexity": [35],
-      "max-lines-per-function": [387]
+      "complexity": [32],
+      "max-lines-per-function": [352]
     },
     "src/components/task-modal/useTaskModal.ts": {
       "complexity": [45],
-      "max-lines-per-function": [323]
+      "max-lines-per-function": [322]
     },
     "src/components/task-table/TaskBulkActionsBar.tsx": {
       "max-lines-per-function": [234]
@@ -297,7 +295,7 @@
     },
     "src/pages/AgendaPage.tsx": {
       "complexity": [21],
-      "max-lines-per-function": [370]
+      "max-lines-per-function": [369]
     },
     "src/pages/DashboardPage.tsx": {
       "max-lines-per-function": [261]
@@ -315,15 +313,14 @@
     },
     "src/pages/OKRPage.tsx": {
       "complexity": [22],
-      "max-lines-per-function": [285]
+      "max-lines-per-function": [284]
     },
     "src/pages/StatisticsPage.tsx": {
-      "complexity": [21],
-      "max-lines-per-function": [395]
+      "max-lines-per-function": [384]
     },
     "src/pages/TasksPage.tsx": {
       "complexity": [25],
-      "max-lines-per-function": [406]
+      "max-lines-per-function": [400]
     },
     "src/pages/agenda/AgendaCalendarSection.tsx": {
       "max-lines-per-function": [236]

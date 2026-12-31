@@ -17,6 +17,7 @@ import { readFileSync } from 'fs';
 import path from 'path';
 import { render } from '@testing-library/react';
 import { TaskCardSkeleton } from './index';
+import { dayBlock } from '@/components/task-table/mobile-sections';
 
 vi.mock('@/i18n/useT', () => ({ useT: () => ({ t: (k: string) => k, tp: (k: string) => k }) }));
 
@@ -35,12 +36,18 @@ describe('squelette de tâche — même forme que la ligne', () => {
     // a bougé sans l'autre.
     const card = source('src/components/task-table/TaskCard.tsx');
     expect(card).toContain('gap-0.5 py-2"');
-    expect(card).toContain('relative -mx-gutter');
+    expect(card).toContain('dayBlock(section, last)');
     expect(card).toContain("minHeight: '62px'");
 
-    expect(classes).toContain('-mx-gutter');
+    expect(classes).toContain('px-gutter');
     expect(classes).toContain('py-2');
     expect(classes).toContain('min-h-[62px]');
+  });
+
+  it('se pose dans un bloc de jour, comme la liste', () => {
+    // `m-day` : la classe que `dayBlock` donne aux lignes (`mobile-sections.ts`).
+    expect(dayBlock('day-1').className).toBe('m-day');
+    expect(source('src/components/skeletons/index.tsx')).toMatch(/className="m-day [^"]*" data-day="next" role="status"/);
   });
 
   it('sépare par un filet, comme la liste', () => {

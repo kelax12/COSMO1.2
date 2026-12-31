@@ -8,28 +8,16 @@ import { useDelayed } from '@/lib/hooks/use-delayed';
  */
 
 /**
- * Maquette 47 — « Le chargement a la forme du résultat ».
- *
- * ⚠️ Ce squelette a cessé d'avoir la forme du résultat, quand les
- * lignes de tâches ont perdu leur carte : il continuait à dessiner un cadre
- * arrondi sur fond `surface` là où la liste rend des lignes à plat séparées par
- * un filet. Un squelette qui annonce une autre mise en page fait sauter l'écran
- * au moment où les données arrivent — c'est précisément ce qu'il existe pour
- * éviter. Il reprend donc, sur mobile, les mesures EXACTES de `TaskCard` :
- * `px-3 py-2.5`, hauteur minimale 60 px, barre de catégorie de 4 px, pastille
- * de 24 px, deux lignes de texte, filet en bas.
- *
- * Desktop (`md:`) garde son rendu en carte, inchangé.
+ * Le chargement a la forme du résultat (maquette 47), sinon l'écran saute quand
+ * les données arrivent. Sur mobile, les mesures de `TaskCard` : 62 px au moins,
+ * pastille de 24 px, deux lignes de texte, filet ; et `TaskListSkeleton` pose
+ * les lignes dans un bloc de jour. ⚠️ On ne le voit qu'une fraction de seconde :
+ * la garde `task-skeleton.guard.test.tsx` signale la dérive. Desktop : une carte.
  */
 export function TaskCardSkeleton() {
   return (
-    <div className="flex items-center gap-3 -mx-gutter px-gutter py-2 min-h-[62px] border-b border-[rgb(var(--color-border-muted))] md:mx-0 md:min-h-0 md:p-3 md:rounded-xl md:border md:border-[rgb(var(--color-border))] md:bg-[rgb(var(--color-surface))]">
-      {/* La barre de catégorie de 4 px qui vivait ici n'existe plus dans la
-          ligne : `TaskCard` commence par sa case à cocher. Le squelette avait
-          donc DÉRIVÉ une seconde fois, exactement comme l'avertit l'en-tête de
-          ce fichier, et pour la même raison — on ne le voit qu'une fraction de
-          seconde. Retirée (maquette 103). Elle reste sur desktop,
-          où la ligne la porte encore. */}
+    <div className="flex items-center gap-3 px-gutter py-2 min-h-[62px] border-b border-[var(--row-line,rgb(var(--color-border-muted)))] md:mx-0 md:min-h-0 md:p-3 md:rounded-xl md:border md:border-[rgb(var(--color-border))] md:bg-[rgb(var(--color-surface))]">
+      {/* Barre de catégorie : la ligne d'ordinateur la porte encore. */}
       <Skeleton className="hidden md:block md:h-10 w-1 rounded-full shrink-0" />
       <Skeleton className="w-6 h-6 rounded-full shrink-0 md:w-5 md:h-5 md:rounded-md" />
       <div className="flex-1 min-w-0 space-y-2">
@@ -48,7 +36,8 @@ export function TaskListSkeleton({ count = 6 }: { count?: number }) {
   const show = useDelayed(true);
   if (!show) return null;
   return (
-    <div className="space-y-0 md:space-y-2" role="status" aria-label={t('loadingLabel.tasks')}>
+    <div className="m-day max-md:mt-2.5 max-md:overflow-hidden max-md:rounded-[1.75rem] md:space-y-2" data-day="next" role="status" aria-label={t('loadingLabel.tasks')}>
+      <div className="px-gutter pb-1 pt-4 md:hidden"><Skeleton className="h-7 w-36" /></div>
       {Array.from({ length: count }).map((_, i) => (
         // « … et s'estompe vers le bas » : l'opacité décroît ligne à ligne, ce
         // qui dit que la liste continue au-delà du dernier placeholder au lieu
