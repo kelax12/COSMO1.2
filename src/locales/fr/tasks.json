@@ -592,5 +592,11 @@
     "late": "En retard",
     "later": "Plus tard",
     "none": "Sans échéance"
+  },
+  "focus": {
+    "title": "À faire d'abord",
+    "finish": "Terminer",
+    "finishAria": "Terminer {{name}}",
+    "reopen": "Terminée, la rouvrir"
   }
 }

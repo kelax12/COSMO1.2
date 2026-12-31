@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router';
 import { Settings } from 'lucide-react';
 import { MobileHeader, TouchTarget } from '@/components/mobile';
 import { navigateWithTransition } from '@/lib/view-nav';
-import { todayCompletionReport } from '@/components/today-moments.helpers';
+import { isEventPast, todayCompletionReport } from '@/components/today-moments.helpers';
 import { useEventsAroundToday } from '@/modules/events';
 import { useHabits } from '@/modules/habits';
 import { isHabitScheduledOn } from '@/modules/habits/schedule';
@@ -53,8 +53,12 @@ const MobileHome: React.FC = () => {
     [tasks, teamTasks, user, habits, events],
   );
 
+  const now = new Date();
+  const eventsLeft = events.filter((event) =>
+    new Date(event.start).toLocaleDateString('en-CA') === today && !isEventPast(event, now)).length;
+
   return (
-    <div className="m-page m-page-hero min-h-full px-gutter pb-6 pt-2">
+    <div className="m-page min-h-full px-gutter pb-6 pt-2">
       <MobileHeader
         compactTitle={t('nav.dashboard')}
         compactAt={150}
@@ -68,20 +72,22 @@ const MobileHome: React.FC = () => {
         </>}
       />
       {isError ? (
-        <PageErrorState subject={t('pageError.subjectTasks')} error={error} onRetry={() => void refetch()} />
+        <div className="m-sheet"><PageErrorState subject={t('pageError.subjectTasks')} error={error} onRetry={() => void refetch()} /></div>
       ) : (
         <>
           <HomeHero
             isLoading={isLoading}
             left={items.length}
-            late={items.filter((item) => item.overdue).length}
             habitsLeft={todaysHabits.filter((habit) => !habit.completions[today]).length}
+            eventsLeft={eventsLeft}
             report={report}
           />
-          <HomeTasks items={items} />
-          <HomeAgenda events={events} isLoading={eventsLoading} />
-          <HomeHabits habits={todaysHabits} today={today} isLoading={habitsLoading} />
-          <HomeObjectives />
+          <div className="m-sheet">
+            <HomeTasks items={items} />
+            <HomeAgenda events={events} isLoading={eventsLoading} />
+            <HomeHabits habits={todaysHabits} today={today} isLoading={habitsLoading} />
+            <HomeObjectives />
+          </div>
         </>
       )}
     </div>

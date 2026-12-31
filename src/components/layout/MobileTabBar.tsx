@@ -69,6 +69,9 @@ const ENTERPRISE_TAB: TabConfig = { to: '/entreprise', labelKey: 'nav.enterprise
 const tabBaseClasses =
   'flex flex-col items-center justify-center gap-0.5 flex-1 min-w-0 min-h-touch text-caption font-medium transition-colors active:scale-95 transform-gpu';
 
+/** Le logement de l'icône : même taille pour tous, seul son fond change. */
+const TAB_ICON = 'relative flex h-8 w-14 max-w-full items-center justify-center rounded-full transition-colors duration-200';
+
 const tabLabelClasses = 'leading-tight max-w-full text-center hyphens-auto [overflow-wrap:anywhere]';
 
 /**
@@ -93,7 +96,7 @@ const tabLabelClasses = 'leading-tight max-w-full text-center hyphens-auto [over
  * ❌ Ne jamais mettre en rouge un compteur qui ne peut pas tomber par une
  * action de l'utilisateur dans cet onglet.
  */
-const BADGE_POSITION = 'absolute -top-1.5 -right-1.5';
+const BADGE_POSITION = 'absolute -top-1 right-1.5';
 
 /** Nombre en rouge — pour ce qui attend une décision (cf. maquette 84). */
 const BlockingBadge: React.FC<{ count: number; label: string }> = ({ count, label }) => (
@@ -155,11 +158,9 @@ const MobileTabBar: React.FC = () => {
       <nav
         aria-label={t('nav.mobileNavLabel')}
         data-mobile-tabbar
-        // Point 1 (lot A) : barre translucide floutée, la matière de la tab bar
-        // d'iOS. Le contenu défile DESSOUS (`<main>` va jusqu'en bas de
-        // l'écran) et se devine à travers ; une bordure d'un demi-pixel suffit
-        // à la détacher, l'ombre portée disparaît.
-        className="fixed bottom-0 inset-x-0 z-40 bg-[rgb(var(--color-background)/0.94)] backdrop-blur-xl border-t-[0.5px] border-[rgb(var(--color-border))] pb-safe"
+        // La matière de la feuille, OPAQUE : à travers une barre translucide,
+        // les aplats de couleur (394, 397) viendraient teinter les libellés.
+        className="fixed bottom-0 inset-x-0 z-40 bg-[rgb(var(--sheet,var(--color-background)))] border-t-[0.5px] border-[rgb(var(--color-border))] pb-safe"
         // `translateZ(0)` + `will-change` : force son propre calque de
         // composition. Aucun ancêtre à transform n'a été trouvé dans
         // Layout.tsx/index.css (la barre est déjà `position: fixed` correcte
@@ -192,8 +193,8 @@ const MobileTabBar: React.FC = () => {
                 className={({ isActive }) =>
                   cn(
                     tabBaseClasses,
-                    // L'onglet actif se dit par la FORME pleine et la couleur du
-                    // texte ; l'accent reste aux actions.
+                    // L'onglet actif : une pastille à la couleur du module, la
+                    // même que l'écran qu'il ouvre, et son libellé en plein.
                     isActive
                       ? 'text-[rgb(var(--color-text-primary))]'
                       : 'text-[rgb(var(--color-text-muted))]'
@@ -202,8 +203,8 @@ const MobileTabBar: React.FC = () => {
               >
                 {({ isActive }) => (
                   <>
-                    <span className="relative">
-                      <Icon size={24} strokeWidth={isActive ? 2.4 : 1.8} aria-hidden="true" />
+                    <span className={cn(TAB_ICON, isActive && 'bg-[rgb(var(--tone-nav,var(--color-text-primary)))] text-[rgb(var(--tone-nav-on,var(--color-background)))]')}>
+                      <Icon size={22} strokeWidth={isActive ? 2.2 : 1.9} aria-hidden="true" />
                       {/* Accueil — une demande d'ami attend une réponse. */}
                       {end && pendingRequestCount > 0 && (
                         <BlockingBadge
@@ -228,7 +229,7 @@ const MobileTabBar: React.FC = () => {
                       {to === '/tasks' && tasksDueTodayCount > 0 && (
                         <span
                           aria-label={tp('nav.badge.taskDueToday', tasksDueTodayCount)}
-                          className="absolute -top-1.5 -right-1.5 bg-[rgb(var(--color-hover))] text-[rgb(var(--color-text-secondary))] border border-[rgb(var(--color-border))] text-caption leading-none rounded-full min-w-4 h-4 px-1 flex items-center justify-center"
+                          className="absolute -top-1 right-1.5 bg-[rgb(var(--color-hover))] text-[rgb(var(--color-text-secondary))] border border-[rgb(var(--color-border))] text-caption leading-none rounded-full min-w-4 h-4 px-1 flex items-center justify-center"
                         >
                           <RollingNumber value={tasksDueTodayCount} />
                         </span>
@@ -254,7 +255,9 @@ const MobileTabBar: React.FC = () => {
                   : 'text-[rgb(var(--color-text-muted))]'
               )}
             >
-              <Plus size={24} strokeWidth={1.8} aria-hidden="true" />
+              <span className={cn(TAB_ICON, 'bg-[rgb(var(--color-text-primary))] text-[rgb(var(--sheet,var(--color-background)))]')}>
+                <Plus size={22} strokeWidth={2.2} aria-hidden="true" />
+              </span>
               <span className={tabLabelClasses}>{t('nav.create')}</span>
             </button>
           </li>

@@ -277,7 +277,7 @@ export default function StatisticsPage() {
 
       {/* Gate premium — graphiques et détails */}
       {!isPremium() ? (
-        <div className="relative">
+        <div className="m-sheet relative">
           {/* Aperçu flouté */}
           <div className="pointer-events-none select-none blur-sm opacity-40 space-y-4">
             <div className="card p-6 h-48 flex items-center justify-center">
@@ -367,6 +367,7 @@ export default function StatisticsPage() {
           pair={pairBuckets}
         />
       )}
+      <div className="m-sheet md:contents">
       <div className="flex items-center justify-end gap-3 mb-1 md:mb-0">
         {(
           <button
@@ -517,6 +518,7 @@ export default function StatisticsPage() {
         colorSettings={colorSettings}
         categories={categories}
       />
+      </div>
       </>
       )}
 

@@ -188,13 +188,13 @@ const MyWorkTab = ({ orgId, members, currentUserId, canEditDependencies }: MyWor
   // « Aucune tâche » et une synthèse à 0 % le temps du fetch, et la checklist
   // montrait ses 5 étapes non faites à un admin qui les avait toutes faites.
   if ([loadingProjects, loadingMine && !!me, loadingOkrs, loadingTeams, loadingTeamMembers].some(Boolean)) {
-    return <MyWorkSkeleton label={tOrgAdmin('myWork.loading')} />;
+    return <div className="m-sheet md:contents"><MyWorkSkeleton label={tOrgAdmin('myWork.loading')} /></div>;
   }
 
   return (
-    <div className="space-y-5">
+    <div className="max-md:contents md:space-y-5">
       {mine.length >= TEAM_TASKS_READ_LIMIT && <TruncatedDataNotice limit={TEAM_TASKS_READ_LIMIT} />}
-      <Suspense fallback={<MyWorkSkeleton label={tOrgAdmin('myWork.loading')} />}>
+      <Suspense fallback={<div className="m-sheet md:contents"><MyWorkSkeleton label={tOrgAdmin('myWork.loading')} /></div>}>
         <MyWorkSections
           orgId={orgId}
           currentUserId={currentUserId}

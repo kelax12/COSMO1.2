@@ -6,7 +6,7 @@ Notes /100 cessées (ADR 0012). Journal et audit DA : [`archive/MOBILE-journal-d
 ## Breakpoint et layout
 
 - ✅ Mobile = `< md` (768 px) ; `sm` (640 px) sépare petit mobile et phablette. `useIsMobile()` (`@/lib/hooks/use-mobile`, `window.innerWidth < 768`) seulement quand la LOGIQUE JS diverge ; sinon `md:hidden` / `md:flex`. ❌ Lire `window.innerWidth` en boucle dans le render.
-- ✅ `MobileTabBar` (~64 px, mobile seulement) : Accueil, Tâches, Agenda, Habitudes (Entreprise à sa place pour un membre d'organisation), Créer. Mêmes icônes que la barre latérale du bureau ; l'actif se dit par un trait plus épais et la couleur du texte, jamais par l'accent.
+- ✅ `MobileTabBar` (~64 px, mobile seulement) : Accueil, Tâches, Agenda, Habitudes (Entreprise à sa place pour un membre d'organisation), Créer. Mêmes icônes que la barre latérale du bureau ; l'actif se dit par une pastille à la couleur du module, « Créer » par une pastille d'encre. Fond OPAQUE (`--sheet`).
 - 🔴 Réserve de la barre d'onglets : portée par `<main>` (`src/components/Layout.tsx`). Une page n'ajoute que `pb-6` et `min-h-full`. ❌ Recompter `64px + safe-area` dans une page : le vide double. ❌ Recréer `MobileScreen` ou `ListRow` d'après une note (supprimés).
 - ✅ `min-h-[100dvh]` sur les wrappers de page et `h-[100dvh]` pour un plein écran ; ❌ `min-h-screen` / `100vh` (Safari iOS rogne).
 - ✅ Toast : au-dessus de la barre d'onglets (`ThemedToaster`, `App.tsx`). ❌ En haut : il couvre la loupe, le tri et l'avatar.
@@ -39,7 +39,9 @@ Tout est adossé à des TOKENS (`src/index.css` `:root`, utilitaires dans `tailw
 | `min-h-touch` / `min-w-touch` | `--touch-min` | 44 px (WCAG 2.5.5) |
 
 - ❌ `text-[Npx]` sur du mobile ; ❌ un 8ᵉ cran. L'échelle est FERMÉE à 7 crans ; 11 px est le plancher absolu et `design-system.guard.test.ts` plafonne le stock de `text-[Npx]` (budget qui ne fait que baisser).
-- ✅ `.m-page` (racine de chaque écran principal) porte les crans de texte, le rayon de carte (18 px) et le HALO bleu de tête, par jetons, hors de tout `@layer`. Le halo est un fond de page : il défile et ne recouvre rien. `.m-page-hero` (accueil) le double ; `.m-stats` met les `.card` communes à la forme mobile. ❌ Un second dégradé ailleurs.
+- ✅ **Pleine couleur** (maquettes 392 à 399) : chaque écran principal prend la couleur de son module, posée UNE fois par `data-tone` sur la coque (`src/components/layout/page-tone.ts`, jetons `--tone*` dans `src/index.css`). Accueil lavande, Tâches bleu, Agenda rouge, Habitudes jaune, Objectifs vert, Statistiques violet, Entreprise encre. Un écran = `.m-page`, un bloc de tête `.m-on-tone` (aplat), puis une feuille `.m-sheet`. Ces deux classes redéfinissent les jetons `--color-*` : ❌ une couleur de module en dur dans un composant. `.m-paper` = papier posé sur l'aplat.
+- ✅ Grands corps du bloc de tête : `.m-headline`, `.m-headline-sm`, `.m-figure`, `.m-figure-lg` (Albert Sans, en `rem` bornés par `vw`), un seul par écran. ❌ Un texte sur aplat sous 4,5:1 (`--tone-chip` est plus foncé que l'aplat pour cela). Paramètres et Profil n'ont pas de couleur.
+- ✅ `.m-page` porte aussi les crans de texte et le rayon de carte (18 px), par jetons, hors de tout `@layer` ; `.m-stats` met les `.card` communes à la forme mobile. ❌ Un dégradé de tête.
 - 🔴 `cn()` (`src/lib/utils.ts`) déclare les sept tailles dans le groupe `font-size` par `extendTailwindMerge` : sans cela tailwind-merge les prend pour des couleurs et les SUPPRIME silencieusement si une couleur suit. ❌ Ajouter une taille custom à `tailwind.config.js` sans l'ajouter aussi là.
 - ✅ Champs de saisie : `src/index.css` impose `font-size: 16px` sous 768 px (en dessous, iOS zoome au focus). ❌ `text-xs` sur un input mobile.
 - ✅ Fonds en trois paliers sous 768 px (choix d'Axel ; règle d'Apple, Material 3 et Spotify) : page `--color-background` (Clair #F3F4F8, Gris #14171B), section `--color-surface`, feuille `--color-elevated` ; la profondeur se dit par le fond, jamais par l'ombre. `.card-plain-mobile` est une CARTE sous 768 px (surface, rayon `--r-card`, sans bordure ni ombre) : sections de l'accueil, widgets, `OKRCard`. Exception `.tasks-flat` (`TasksPage`) : la liste reste bord à bord, ses lignes `TaskCard` portent la surface. ⚠️ Clair : `--color-text-muted` et `--color-border-muted` ont une valeur mobile propre (contraste du texte, filets visibles aussi sur la page). ❌ Une ombre pour séparer deux paliers.
@@ -53,7 +55,7 @@ Tout est adossé à des TOKENS (`src/index.css` `:root`, utilitaires dans `tailw
 |---|---|
 | `MobileHeader` | avatar ou retour, grand titre qui se compacte au scroll, actions. Collant : son parent doit avoir la hauteur de la page (`max-md:contents` sinon) |
 | `SectionTitle` / `SectionLink` | titre de section 20 px et son action en accent |
-| `CheckDot` | coche ronde, anneau de la couleur de la catégorie ou du projet ; à poser dans un bouton de 44 px |
+| `CheckDot` | coche ronde, anneau GRIS au repos, pleine à la couleur du module une fois cochée ; à poser dans un bouton de 44 px |
 | `FilterChip` | pilule de filtre |
 | `ProgressTrack` | barre d'avancement de 6 px, le chiffre s'écrit à côté |
 | `SectionHeader` | libellé de groupe discret + compte + action |
@@ -124,6 +126,7 @@ Tous les modals tâche (`TaskModal`, `AddToListModal`, `EventModal`, `ColorSetti
 ## Liste de tâches mobile (`src/components/task-table/`)
 
 - ✅ `MobileTaskView` groupe par échéance (En retard, Aujourd'hui, jours de la semaine, Plus tard, Sans date : `mobile-sections.ts`), quel que soit le tri, qui reste vrai DANS chaque groupe ; les listes de tâches faites et l'archive restent plates. « Tout replanifier » vit dans le titre « En retard ».
+- ✅ Tête d'affiche (`TaskFocusHero`, `pickFocusTask`) : la plus en retard, puis le jour le plus proche, puis la priorité, quel que soit le tri de la liste. La liste ne la répète pas (`FocusTaskContext`). Absente dès qu'on cherche, filtre, sélectionne ou lit les terminées (`useFocusTask`).
 - ✅ `TaskCard` : ligne posée sur la page, sans carte ni barre de couleur. Coche à anneau GRIS (`CheckDot` ; ❌ une couleur de catégorie ou de priorité sur la coche, décision d'Axel, tâches comme habitudes), titre sur deux lignes au plus, méta `retard ou date · catégorie · durée`, puis « ⋯ » qui ouvre `TaskActionsSheet`. ❌ La priorité sur la ligne (décision d'Axel) : elle se lit dans la fiche.
 - ✅ Raccourcis en plus du « ⋯ », jamais à sa place : appui long (500 ms) ou `contextmenu` / `Shift+F10`, glissé à gauche > 80 px (feuille d'actions), glissé à droite > 80 px (`completed`).
 - ❌ Une action (validation, suppression) accessible QUE par glissement : toujours un repli visible.

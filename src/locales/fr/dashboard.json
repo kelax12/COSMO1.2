@@ -245,15 +245,10 @@
     "tasksLeft_one": "{{count}} tâche",
     "tasksLeft_many": "{{count}} de tâches",
     "tasksLeft_other": "{{count}} tâches",
-    "toFinish": "à terminer",
     "allDone1": "Tout est",
     "allDone2": "terminé",
     "nothing1": "Aucune tâche",
     "nothing2": "aujourd'hui",
-    "late_one": "dont {{count}} en retard",
-    "late_many": "dont {{count}} en retard",
-    "late_other": "dont {{count}} en retard",
-    "noneLate": "Aucun retard",
     "moreTasks_one": "{{count}} autre tâche",
     "moreTasks_many": "{{count}} d'autres tâches",
     "moreTasks_other": "{{count}} autres tâches",
@@ -262,6 +257,15 @@
     "habitsDone_other": "{{count}} habitudes faites",
     "open": "Ouvrir",
     "seeAll": "Voir tout",
-    "noEvent": "Aucun rendez-vous aujourd'hui"
+    "noEvent": "Aucun rendez-vous aujourd'hui",
+    "left": "Il reste",
+    "and": "et",
+    "todo": "À faire",
+    "habitsLeft_one": "{{count}} habitude",
+    "habitsLeft_many": "{{count}} d'habitudes",
+    "habitsLeft_other": "{{count}} habitudes",
+    "eventsLeft_one": "{{count}} rendez-vous",
+    "eventsLeft_many": "{{count}} de rendez-vous",
+    "eventsLeft_other": "{{count}} rendez-vous"
   }
 }

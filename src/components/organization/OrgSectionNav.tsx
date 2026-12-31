@@ -43,7 +43,7 @@ const OrgSectionNav = ({ orgId, userId, access, activeId, onSearch }: Props) => 
   return (
     <nav
       aria-label={t('sideNav.label')}
-      className="-mx-gutter mb-4 flex gap-5 overflow-x-auto overscroll-x-contain border-b border-[rgb(var(--color-border-muted))] px-gutter hide-scrollbar md:hidden"
+      className="m-on-tone -mx-gutter mb-3 flex shrink-0 gap-5 overflow-x-auto overscroll-x-contain px-gutter hide-scrollbar md:hidden"
     >
       {items.map(({ id, label, href }) => {
         const active = id === entryId;
@@ -55,7 +55,7 @@ const OrgSectionNav = ({ orgId, userId, access, activeId, onSearch }: Props) => 
             aria-current={active ? 'page' : undefined}
             className={`${TAB} ${active
               ? 'border-[rgb(var(--color-text-primary))] font-semibold text-[rgb(var(--color-text-primary))]'
-              : 'border-transparent font-medium text-[rgb(var(--color-text-muted))]'}`}
+              : 'border-transparent font-medium opacity-70'}`}
           >
             {label}
             {id === 'overview' && decisions > 0 && (
@@ -70,7 +70,7 @@ const OrgSectionNav = ({ orgId, userId, access, activeId, onSearch }: Props) => 
         );
       })}
       {pinned.map((item) => (
-        <Link key={item.id} to={item.href} className={`${TAB} border-transparent font-medium text-[rgb(var(--color-text-muted))]`}>
+        <Link key={item.id} to={item.href} className={`${TAB} border-transparent font-medium opacity-70`}>
           <span className={`size-2 rounded-full ${item.dotClass}`} aria-hidden="true" />
           {item.label}
         </Link>

@@ -10,7 +10,10 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { format } from 'date-fns';
 import { getDateLocale } from '@/i18n/format';
-import { Bookmark, UserPlus } from 'lucide-react';
+import { Bookmark, Check, UserPlus } from 'lucide-react';
+import { haptic } from '@/components/mobile';
+import { formatLate, isTaskOverdue } from '@/components/task-table/helpers';
+import { useTasks, useToggleTaskComplete } from '@/modules/tasks';
 import { Calendar } from '@/components/ui/calendar';
 import { useBottomSheet } from '@/hooks/use-bottom-sheet';
 import { useInvalidShake } from '@/hooks/use-invalid-shake';
@@ -113,6 +116,28 @@ const TaskStateCards: React.FC<{ taskId: string }> = ({ taskId }) => (
   </>
 );
 
+/** Terminer (ou rouvrir) la tâche sans quitter la fiche des yeux ; terminer la referme. */
+const FinishTaskBar: React.FC<{ taskId: string; onDone: () => void }> = ({ taskId, onDone }) => {
+  const { t } = useT('tasks');
+  const { data: tasks = [] } = useTasks();
+  const toggle = useToggleTaskComplete();
+  const task = tasks.find((item) => item.id === taskId);
+  if (!task) return null;
+  return (
+    <div className="m-paper shrink-0 px-gutter pt-2.5 pb-[max(env(safe-area-inset-bottom),16px)]">
+      <button
+        type="button"
+        disabled={toggle.isPending}
+        onClick={() => { haptic(12); toggle.mutate(taskId); if (!task.completed) onDone(); }}
+        className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-full bg-[rgb(var(--color-accent-solid))] text-body font-semibold text-[rgb(var(--color-accent-solid-foreground))]"
+      >
+        <Check size={20} strokeWidth={2.6} aria-hidden="true" />
+        {t(task.completed ? 'focus.reopen' : 'focus.finish')}
+      </button>
+    </div>
+  );
+};
+
 const TaskModalMobileBody: React.FC<MobileBodyProps> = ({
   formData, handleInputChange, onSubtasksChange,
   showDescription, setShowDescription,
@@ -129,7 +154,7 @@ const TaskModalMobileBody: React.FC<MobileBodyProps> = ({
   const { t: tOv } = useT('overlays');
   const [showCategorySheet, setShowCategorySheet] = useState(false);
   const [showRecurrenceSheet, setShowRecurrenceSheet] = useState(false);
-  const nameRef = React.useRef<HTMLInputElement>(null);
+  const nameRef = React.useRef<HTMLTextAreaElement>(null);
   const [showListsModal, setShowListsModal] = useState(false);
   const [showCollabSheet, setShowCollabSheet] = useState(false);
   // Ouvre directement la feuille Collaborateurs quand le modal est demandé
@@ -159,28 +184,27 @@ const TaskModalMobileBody: React.FC<MobileBodyProps> = ({
   };
 
   return (
-    <motion.div ref={sheetRef} {...sheetDragProps} className="flex flex-col h-full w-full rounded-t-3xl bg-[rgb(var(--color-background))] overflow-hidden">
+    <motion.div ref={sheetRef} {...sheetDragProps} data-tone="tasks" className="flex flex-col h-full w-full rounded-t-3xl bg-[rgb(var(--tone))] overflow-hidden">
 
       {/* ── Header ── */}
-      <div className="shrink-0 bg-[rgb(var(--color-background))]/95 backdrop-blur-sm border-b border-[rgb(var(--color-border))]" style={{ paddingTop: '10px' }}>
+      <div className="m-on-tone shrink-0" style={{ paddingTop: '10px' }}>
         <div className="flex justify-center pb-2">
-          <div className="w-9 h-1 rounded-full bg-[rgb(var(--color-border-strong))]" />
+          <div className="w-9 h-1 rounded-full bg-[rgb(var(--color-text-primary)/0.45)]" />
         </div>
         <div className="flex items-center justify-between px-4 h-11">
-          <button type="button" onClick={handleClose} className="text-[rgb(var(--color-accent))] text-[15px] min-w-[64px] text-left">
+          <button type="button" onClick={handleClose} className="min-h-touch min-w-[64px] text-left text-body">
             {tCommon('actions.cancel')}
           </button>
-          <span className="text-[17px] font-semibold text-[rgb(var(--color-text-primary))]">
+          <span className="text-body font-medium">
             {isCreating ? t('form.headingCreate') : t('form.headingEditShort')}
           </span>
           <button
             type="button"
             onClick={handleCreateOrSave}
             disabled={isLoading}
-            // Maquette 154 : sans nom, « Créer » passe au gris (et non à un
-            // bleu pâle qui se lisait encore comme une action disponible).
+            // Maquette 154 : sans nom, « Créer » se lit comme indisponible.
             aria-disabled={!isValid}
-            className={`text-[15px] font-semibold min-w-[64px] text-right transition-colors ${isValid ? 'text-[rgb(var(--color-accent))]' : 'text-[rgb(var(--color-text-muted))]'}`}
+            className={`min-h-touch min-w-[64px] text-right text-body font-semibold transition-opacity ${isValid ? '' : 'opacity-60'}`}
           >
             {isLoading ? '…' : isCreating ? t('common.create') : t('common.validate')}
           </button>
@@ -189,31 +213,38 @@ const TaskModalMobileBody: React.FC<MobileBodyProps> = ({
 
       {/* ── Scroll area ── */}
       <div className="flex-1 overflow-y-auto" data-scroll-area>
-        <div className="px-4 py-4 flex flex-col gap-0">
+        <div className="min-h-full flex flex-col gap-0 px-gutter">
 
-          {/* ── Nom ── Maquette 152 : le nom est le titre de la
-              fiche, sans cadre (c'était un champ encadré de 48 px). Le cadre
-              rouge d'erreur reste porté par le conteneur. */}
+          {/* ── Nom ── Maquette 398 : le titre de la fiche, en grand sur la
+              couleur, et il passe à la ligne. Un `textarea` calé sur un double
+              invisible : la hauteur suit le texte sans mesure en JS. Le cadre
+              d'erreur reste porté par le conteneur. */}
+          <div className="m-on-tone pb-6 pt-4">
+          {!isCreating && isTaskOverdue(formData.deadline || undefined, formData.completed) && <p className="mb-1 text-body font-medium first-letter:uppercase">{formatLate(formData.deadline)}</p>}
           <div
             ref={register('name')}
-            className={`rounded-xl transition-[box-shadow] ${isInvalid('name') ? 'ring-2 ring-red-500' : ''}`}
+            className={`m-headline grid rounded-xl transition-[box-shadow] ${isInvalid('name') ? 'ring-2 ring-[rgb(var(--color-text-primary))]' : ''}`}
           >
-            <input
+            <span aria-hidden="true" className="invisible whitespace-pre-wrap [grid-area:1/1]">{`${formData.name || t('form.namePlaceholder')} `}</span>
+            <textarea
               ref={nameRef}
-              type="text"
+              rows={1}
+              enterKeyHint="done"
               value={formData.name}
-              onChange={(e) => { handleInputChange('name', e.target.value); clear('name'); }}
+              // Un nom tient sur une ligne en base : Entrée valide la saisie, un collage perd ses retours.
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); } }}
+              onChange={(e) => { handleInputChange('name', e.target.value.replace(/\s*\n+\s*/g, ' ')); clear('name'); }}
               placeholder={t('form.namePlaceholder')}
               aria-label={t('form.namePlaceholder')}
               autoFocus={isCreating}
               style={{ border: 'none' }}
-              className={`no-input-chrome w-full min-h-12 text-title font-semibold bg-transparent focus:outline-none focus:ring-0 ${
-                cellErrors.name
-                  ? 'text-red-500 placeholder-red-300'
-                  : 'text-[rgb(var(--color-text-primary))] placeholder-[rgb(var(--color-text-muted))]'
-              }`}
+              aria-invalid={cellErrors.name || undefined}
+              className="m-title-input no-input-chrome w-full resize-none overflow-hidden bg-transparent p-0 [grid-area:1/1] placeholder:text-[rgb(var(--color-text-primary)/0.7)] focus:outline-none focus:ring-0"
             />
           </div>
+          </div>
+
+          <div className="m-sheet m-fiche">
 
           {/* ── Note ── Maquette 155 : sous le nom, une ligne qui grandit avec
               le texte. En modification elle réservait ~170 px pour une ligne. */}
@@ -381,8 +412,8 @@ const TaskModalMobileBody: React.FC<MobileBodyProps> = ({
                 lien tâche↔KR géré via l'auto-liaison depuis la page OKR. */}
             <CellSeparator />
             {/* Favori — toggle iOS */}
-            <div className="flex items-center justify-between px-4 min-h-11">
-              <span className="flex items-center gap-2 text-[15px] text-[rgb(var(--color-text-primary))]">
+            <div data-row="" className="flex items-center justify-between px-4 min-h-11">
+              <span className="flex items-center gap-2 text-body text-[rgb(var(--color-text-primary))]">
                 <Bookmark size={16} className="text-[rgb(var(--color-text-muted))]" />
                 {/* 🔴 Ce libellé était écrit EN DUR, en français, au milieu
                     d'un corps de modale par ailleurs entièrement traduit.
@@ -432,7 +463,7 @@ const TaskModalMobileBody: React.FC<MobileBodyProps> = ({
           <SectionCard>
             {((!isCreating && taskId) || (isCreating && onSubtasksChange)) && (
               <>
-                <div className="px-4">
+                <div className="px-1">
                   {!isCreating && taskId ? (
                     <SubtaskChecklist taskId={taskId} hideLabel variant="line" />
                   ) : (
@@ -457,7 +488,7 @@ const TaskModalMobileBody: React.FC<MobileBodyProps> = ({
               <button
                 type="button"
                 onClick={() => setShowCollabSheet(true)}
-                className="w-full flex items-center gap-2.5 px-4 min-h-11 text-body text-[rgb(var(--color-accent))] active:bg-[rgb(var(--color-hover))]"
+                data-row="" className="w-full flex items-center gap-2.5 px-4 min-h-11 text-body text-[rgb(var(--color-accent))] active:bg-[rgb(var(--color-hover))]"
               >
                 <UserPlus size={18} aria-hidden="true" />
                 {t('form.inviteSomeone')}
@@ -476,7 +507,7 @@ const TaskModalMobileBody: React.FC<MobileBodyProps> = ({
                   type="button"
                   onClick={handleDelete}
                   disabled={isLoading}
-                  className="w-full flex items-center justify-center min-h-11 text-red-500 text-[15px] active:bg-[rgb(var(--color-hover))] disabled:opacity-50 transition-colors"
+                  data-row="" className="w-full flex items-center justify-center min-h-11 text-body text-[rgb(var(--color-danger-text))] active:bg-[rgb(var(--color-hover))] disabled:opacity-50 transition-colors"
                 >
                   {t('form.deleteTask')}
                 </button>
@@ -484,9 +515,12 @@ const TaskModalMobileBody: React.FC<MobileBodyProps> = ({
             </>
           )}
 
-          <div style={{ height: 'max(env(safe-area-inset-bottom), 16px)' }} />
+          </div>
         </div>
       </div>
+
+      {/* ── Terminer ── l'action de la fiche, sous le pouce (maquette 398). */}
+      {!isCreating && taskId && <FinishTaskBar taskId={taskId} onDone={handleClose} />}
 
       {/* ── Action sheet : Répéter ── */}
       <MobileChoiceSheet

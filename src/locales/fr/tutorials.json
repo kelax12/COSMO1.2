@@ -70,7 +70,7 @@
     "step1Desc": "OKR = Objective (un cap ambitieux) + Key Results (3-5 indicateurs chiffrés). La méthode des startups pour avancer dans la bonne direction.",
     "step2Desc": "« Catégories » filtre vos objectifs (Travail, Perso, Santé…). La loupe, en haut, les cherche par leur nom.",
     "step3Desc": "Touchez « Créer » en bas à droite, puis « Objectif ». Définissez 3 à 5 KR mesurables, pas plus, sinon vous diluez votre énergie.",
-    "step4Desc": "Le grand pourcentage dit où en est l'objectif. Touchez-le pour déplier ses résultats clés, puis − et + pour les faire avancer.",
+    "step4Desc": "Le grand pourcentage dit où en est l'objectif. Juste en dessous, − et + font avancer ses résultats clés. Touchez un autre objectif pour le mettre en tête.",
     "step5Desc": "Astuce : créez d'abord vos OKR. Ensuite, créez des tâches qui font progresser un KR. Votre dashboard reflètera l'avancement réel."
   },
   "tasksDesktop": {

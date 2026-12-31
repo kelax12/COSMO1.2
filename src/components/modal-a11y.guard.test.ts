@@ -169,7 +169,7 @@ const BOTTOMSHEET_CONSUMERS = [
   'components/share/WeeklyRecapSheet.tsx',
   'components/task-board/MoveTaskSheet.tsx',
   'pages/agenda/MobileScheduleSheet.tsx',
-  'pages/okr/MobileObjectiveCard.tsx',
+  'pages/okr/MobileObjectives.tsx',
   'pages/okr/OKRCard.tsx',
   'pages/settings/ImportTasksDialog.tsx',
   'pages/tasks/MobileSortButton.tsx',

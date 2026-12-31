@@ -1,5 +1,6 @@
-import React, { useMemo } from 'react';
+import React, { useContext, useMemo } from 'react';
 import type { TaskQuery } from '@/modules/tasks';
+import { FocusTaskContext } from '@/pages/tasks/focus-task';
 import { useT } from '@/i18n/useT';
 import { VirtualizedTaskList, type UnifiedTaskRow } from './list';
 import { withDaySections } from './mobile-sections';
@@ -52,10 +53,14 @@ interface Props {
 export default function MobileTaskView({
   rows, rowProps, addToListMode, archiveView, showCompleted, onShowCompleted, completedQuery, hiddenCompletedCount, reversed, onSnoozeAll,
 }: Props) {
+  // La tâche déjà montrée en grand en tête de page ne se répète pas ici.
+  const focusId = useContext(FocusTaskContext);
   // L'archive est une chronologie de ce qui est FAIT : l'échéance n'y range rien.
   const items = useMemo(
-    () => (showCompleted || archiveView.active ? rows : withDaySections(rows, reversed)),
-    [rows, showCompleted, archiveView.active, reversed],
+    () => (showCompleted || archiveView.active
+      ? rows
+      : withDaySections(focusId ? rows.filter((row) => row.task.id !== focusId) : rows, reversed)),
+    [rows, focusId, showCompleted, archiveView.active, reversed],
   );
   return (
     <div className="md:hidden">

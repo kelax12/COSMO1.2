@@ -49,7 +49,7 @@ const ENFORCED_SCOPE = [
   'src/pages/agenda/MobileAgenda.tsx',
   'src/pages/agenda/MobileEventBlock.tsx',
   'src/pages/habits/MobileHabitBoard.tsx',
-  'src/pages/okr/MobileObjectiveCard.tsx',
+  'src/pages/okr/MobileObjectives.tsx',
   'src/pages/okr/MobileOKRFilters.tsx',
   'src/pages/statistics/MobileStatistics.tsx',
   'src/components/CollaborativeTasks.tsx',

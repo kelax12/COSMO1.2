@@ -46,7 +46,7 @@ const MobileAgendaHeaderBase: React.FC<MobileAgendaHeaderProps> = ({
   const short = capital(format(currentDate, isSameYear(currentDate, new Date()) ? 'MMM' : 'MMM yy', { locale: getDateLocale() }));
 
   return (
-    <div className="shrink-0 px-gutter pt-2 md:hidden">
+    <div className="m-on-tone shrink-0 px-gutter pt-2 md:hidden">
       <header className="flex items-center gap-2 py-1">
         <AvatarMenuButton />
         <h1 aria-label={month} className="min-w-0 flex-1 truncate text-title font-bold text-[rgb(var(--color-text-primary))]">{short}</h1>
@@ -111,7 +111,7 @@ const MobileDayStripBase: React.FC<MobileDayStripProps> = ({ selectedDate, onSel
   }, [selectedKey]);
 
   return (
-    <div className="flex items-center pt-1.5">
+    <div className="m-on-tone flex items-center pb-4 pt-1.5">
       <div className="flex min-w-0 flex-1 overflow-x-auto overscroll-x-contain px-2 hide-scrollbar">
         {days.map((day) => {
           const distance = differenceInCalendarDays(day, selectedDate);
@@ -124,20 +124,21 @@ const MobileDayStripBase: React.FC<MobileDayStripProps> = ({ selectedDate, onSel
               aria-pressed={selected}
               aria-current={isToday(day) ? 'date' : undefined}
               onClick={() => onSelectDate(day)}
-              className="relative flex min-w-12 shrink-0 flex-col items-center gap-1 pb-2 pt-1"
+              className={`relative flex min-w-[50px] shrink-0 flex-col items-center gap-0.5 rounded-[18px] pb-2 pt-2 transition-colors ${
+                // Le jour choisi est du papier posé sur l'aplat : couleurs inversées.
+                selected ? 'bg-[rgb(var(--color-text-primary))] text-[rgb(var(--color-background))]'
+                  : distance > 0 && distance < span ? 'bg-[rgb(var(--color-chip-page))]' : ''
+              }`}
             >
               {/* La date complète se lit, l'abrégé se voit (WCAG 2.5.3). */}
               <span className="sr-only">{formatDate(day, { weekday: 'long', day: 'numeric', month: 'long' })}</span>
-              <span aria-hidden="true" className={`text-caption font-medium ${selected ? 'text-[rgb(var(--color-accent))]' : 'text-[rgb(var(--color-text-muted))]'}`}>
+              <span aria-hidden="true" className="text-caption font-medium">
                 {format(day, 'EEE', { locale: getDateLocale() })}
               </span>
               <span
                 aria-hidden="true"
-                className={`flex size-9 items-center justify-center rounded-full text-body font-semibold tabular-nums ${
-                  selected
-                    ? 'bg-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-accent-solid-foreground))]'
-                    : `${distance > 0 && distance < span ? 'bg-[rgb(var(--color-chip-page))]' : ''} ${isToday(day) ? 'text-[rgb(var(--color-accent))]' : 'text-[rgb(var(--color-text-primary))]'}`
-                }`}
+                // Aujourd'hui, quand on regarde un autre jour : souligné.
+                className={`font-hero text-title font-bold leading-tight tabular-nums ${isToday(day) && !selected ? 'underline decoration-2 underline-offset-4' : ''}`}
               >
                 {day.getDate()}
               </span>

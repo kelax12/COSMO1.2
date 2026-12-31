@@ -245,15 +245,10 @@
     "tasksLeft_one": "{{count}} zadatak",
     "tasksLeft_few": "{{count}} zadatka",
     "tasksLeft_other": "{{count}} zadataka",
-    "toFinish": "za završiti",
     "allDone1": "Sve je",
     "allDone2": "završeno",
     "nothing1": "Nema zadataka",
     "nothing2": "danas",
-    "late_one": "{{count}} kasni",
-    "late_few": "{{count}} kasne",
-    "late_other": "{{count}} kasni",
-    "noneLate": "Ništa ne kasni",
     "moreTasks_one": "Još {{count}} zadatak",
     "moreTasks_few": "Još {{count}} zadatka",
     "moreTasks_other": "Još {{count}} zadataka",
@@ -262,6 +257,15 @@
     "habitsDone_other": "{{count}} navika obavljeno",
     "open": "Otvori",
     "seeAll": "Prikaži sve",
-    "noEvent": "Danas nema događaja"
+    "noEvent": "Danas nema događaja",
+    "left": "Preostaje",
+    "and": "i",
+    "todo": "Za napraviti",
+    "habitsLeft_one": "{{count}} navika",
+    "habitsLeft_few": "{{count}} navike",
+    "habitsLeft_other": "{{count}} navika",
+    "eventsLeft_one": "{{count}} događaj",
+    "eventsLeft_few": "{{count}} događaja",
+    "eventsLeft_other": "{{count}} događaja"
   }
 }

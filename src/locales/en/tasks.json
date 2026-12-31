@@ -565,5 +565,11 @@
     "late": "Overdue",
     "later": "Later",
     "none": "No due date"
+  },
+  "focus": {
+    "title": "Do this first",
+    "finish": "Finish",
+    "finishAria": "Finish {{name}}",
+    "reopen": "Done, reopen it"
   }
 }

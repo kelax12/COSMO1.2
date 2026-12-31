@@ -11,13 +11,13 @@ export const SectionTitle: React.FC<{ children: React.ReactNode }> = ({ children
 );
 
 export const SectionCard: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => (
-  <div className={`bg-[rgb(var(--color-surface))] rounded-2xl overflow-hidden shadow-sm ${className}`}>
+  <div data-section="" className={`bg-[rgb(var(--color-surface))] rounded-2xl overflow-hidden shadow-sm ${className}`}>
     {children}
   </div>
 );
 
 export const CellSeparator: React.FC = () => (
-  <div className="h-px bg-[rgb(var(--color-border))] ml-4" />
+  <div data-row-line="" className="h-px bg-[rgb(var(--color-border))] ml-4" />
 );
 
 export interface CellProps {
@@ -31,6 +31,7 @@ export interface CellProps {
 export const Cell: React.FC<CellProps> = ({ label, value, onTap, showChevron = true, className = '' }) => (
   <button
     type="button"
+    data-row=""
     onClick={onTap}
     disabled={!onTap}
     className={`w-full flex items-center justify-between px-4 min-h-11 active:bg-[rgb(var(--color-hover))] transition-colors disabled:cursor-default ${className}`}

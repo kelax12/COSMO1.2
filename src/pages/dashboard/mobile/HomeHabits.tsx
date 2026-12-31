@@ -58,7 +58,7 @@ const HomeHabits: React.FC<Props> = ({ habits, today, isLoading }) => {
               <button
                 type="button"
                 onClick={() => navigate('/habits')}
-                className={`flex min-h-[62px] w-full min-w-0 flex-1 flex-col justify-center py-2 pr-4 text-left ${index > 0 ? ROW_LINE : ''}`}
+                className={`flex min-h-[62px] w-full min-w-0 flex-1 flex-col justify-center py-2 text-left ${index > 0 ? ROW_LINE : ''}`}
               >
                 <span className="block w-full truncate text-body font-medium text-[rgb(var(--color-text-primary))]">{habit.name}</span>
                 <span className="mt-0.5 block text-label text-[rgb(var(--color-text-muted))]">{formatDurationMinutes(habit.estimatedTime)}</span>

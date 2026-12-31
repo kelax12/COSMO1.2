@@ -31,6 +31,7 @@ import type { KeyOf } from '@/i18n/catalog';
 import { useActiveOrganization } from '@/modules/organizations';
 import { useOrgNotificationCount } from '@/lib/hooks/use-org-notifications';
 import MobileTabBar from './layout/MobileTabBar';
+import { pageToneOf, useToneThemeColor } from './layout/page-tone';
 import { useMobileMain } from './mobile/usePullToRefresh';
 import DemoConversionBanner from './DemoConversionBanner';
 import OfflineBanner from './OfflineBanner';
@@ -166,6 +167,8 @@ const Layout: React.FC = () => {
   // Mémorise la page courante : à la prochaine ouverture, l'app rouvre ici
   // (RootRoute lit cette valeur) au lieu de toujours retomber sur le dashboard.
   const location = useLocation();
+  const tone = pageToneOf(location.pathname);
+  useToneThemeColor(tone, isMobile);
   // Un seul monde à la fois : sur `/entreprise`, la barre est celle de l'organisation.
   const sidebar = sidebarKind(isMobile, showOrgEntry, location.pathname);
   // Raccourci « [ » : affiche/masque les libellés (#14) ; la barre d'entreprise a le sien.
@@ -323,8 +326,9 @@ const NavItems = () =>
     return (
       <div
         data-mobile-shell // recule sous une feuille ouverte (point 12, index.css)
-        className="flex flex-col h-[100dvh] overflow-hidden"
-        style={{ backgroundColor: 'rgb(var(--color-background))' }}
+        // La couleur du module, posée ici une fois (« Pleine couleur », index.css).
+        data-tone={tone}
+        className="flex flex-col h-[100dvh] overflow-hidden bg-[rgb(var(--color-background))]"
       >
         {pullIndicator}
         {/* Lien d'évitement (WCAG 2.4.1) — premier arrêt de tabulation. */}
@@ -351,8 +355,7 @@ const NavItems = () =>
           // Le reste du dégagement bas appartient à chaque page.
           className={`flex-1 overflow-x-hidden pb-20 focus:outline-none ${
             location.pathname === '/agenda' ? 'overflow-hidden' : 'overflow-y-auto'
-          }`}
-          style={{ backgroundColor: 'rgb(var(--color-background))' }}
+          } ${tone ? '' : 'bg-[rgb(var(--color-background))]'}`}
         >
           <KeepAliveOutlet />
         </main>

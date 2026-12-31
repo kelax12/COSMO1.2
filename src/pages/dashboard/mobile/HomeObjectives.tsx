@@ -43,7 +43,7 @@ const HomeObjectives: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigate('/okr')}
-                  className="flex min-h-[70px] w-full flex-col justify-center gap-2.5 pr-4 text-left"
+                  className="flex min-h-[70px] w-full flex-col justify-center gap-2.5 text-left"
                 >
                   <span className="flex items-center gap-3 text-body text-[rgb(var(--color-text-primary))]">
                     <span className="min-w-0 flex-1 truncate font-medium">{okr.title}</span>

@@ -346,9 +346,11 @@ const MyWorkSections = ({
   return (
     <>
       <ApercuDecisions orgId={orgId} currentUserId={currentUserId} members={members} onOpenTask={onOpenTask} />
+      <div className="m-sheet md:contents">
       {hints}
 
       <ApercuWidgetGrid layout={layout} onChange={onLayoutChange} renderWidget={renderWidget} isEmpty={(id) => !!emptyWhen[id]} roleTemplate={roleTemplate} catalog={catalog} />
+      </div>
 
       {bulk.selectMode && (
         <Suspense fallback={null}>

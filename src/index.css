@@ -2131,7 +2131,7 @@ html:not(.dark) .tasks-table-clair .data-table tbody tr:hover {
     --t-body: 1rem;
     --r-card: 1.125rem;
     background-image: linear-gradient(
-      color-mix(in srgb, rgb(79 85 208) calc(var(--wash-mix, 0%) * var(--wash-force, 0.5)), rgb(var(--color-background))),
+      color-mix(in srgb, rgb(79 85 208) calc(var(--wash-mix, 0%) * 0.5), rgb(var(--color-background))),
       rgb(var(--color-background))
     );
     background-repeat: no-repeat;
@@ -2152,17 +2152,6 @@ html:not(.dark) .tasks-table-clair .data-table tbody tr:hover {
     border-color: transparent;
     border-radius: var(--r-card);
     box-shadow: none;
-  }
-
-  /* L'accueil : halo plein, deux fois plus haut. */
-  .m-page-hero {
-    --wash-force: 1;
-    background-image: linear-gradient(
-      color-mix(in srgb, rgb(79 85 208) var(--wash-mix, 0%), rgb(var(--color-background))),
-      color-mix(in srgb, rgb(79 85 208) calc(var(--wash-mix, 0%) * 0.45), rgb(var(--color-background))) 45%,
-      rgb(var(--color-background))
-    );
-    background-size: 100% 460px;
   }
 
   /* Palier 2 : les sections deviennent des cartes, sans bordure ni ombre. */
@@ -2271,4 +2260,188 @@ html:not(.dark) .tasks-table-clair .data-table tbody tr:hover {
   html[data-vt]::view-transition-old(root),
   html[data-vt]::view-transition-new(root),
   html[data-vt]::view-transition-group(task-hero) { animation: none; }
+}
+
+/* ── Pleine couleur (maquettes 392 à 399) ──
+   Chaque écran principal prend la couleur de son module : un bloc de tête en
+   aplat, une feuille en dessous. La couleur est posée UNE fois, par `data-tone`
+   sur la coque mobile (`src/components/layout/page-tone.ts`). Les composants
+   n'en savent rien : `.m-on-tone` (sur l'aplat) et `.m-sheet` / `.m-paper`
+   (sur la feuille) redéfinissent les jetons `--color-*` pour ce qu'ils portent.
+   Contrastes : texte sur aplat 4,5:1 au moins, `--tone-chip` plus foncé que
+   l'aplat pour que ses libellés tiennent aussi. */
+@media (max-width: 767px) {
+  [data-tone] {
+    --tone-on: 255 255 255;
+    --tone-nav: var(--tone);
+    --tone-nav-on: var(--tone-on);
+    --tone-solid: var(--tone);
+    --tone-solid-on: var(--tone-on);
+    --sheet: 255 255 255;
+    --color-accent: var(--tone-text);
+    --color-accent-text: var(--tone-text);
+    --color-accent-solid: var(--tone-solid);
+    --color-accent-solid-hover: var(--tone-solid);
+    --color-accent-solid-foreground: var(--tone-solid-on);
+  }
+  [data-tone="home"] { --tone: 227 228 247; --tone-on: 11 18 32; --tone-chip: 255 255 255; --tone-text: 67 56 202; --tone-solid: 79 70 229; --tone-solid-on: 255 255 255; --tone-nav: 79 70 229; --tone-nav-on: 255 255 255; }
+  [data-tone="tasks"] { --tone: 37 99 235; --tone-chip: 28 77 190; --tone-text: 37 99 235; }
+  [data-tone="agenda"] { --tone: 194 20 31; --tone-chip: 152 14 23; --tone-text: 194 20 31; }
+  [data-tone="habits"] { --tone: 255 197 38; --tone-on: 11 18 32; --tone-chip: 235 176 16; --tone-text: 133 85 0; }
+  [data-tone="okr"] { --tone: 13 128 70; --tone-chip: 9 97 52; --tone-deep: 6 70 38; --tone-text: 13 118 64; }
+  [data-tone="stats"] { --tone: 107 61 240; --tone-chip: 82 42 199; --tone-text: 95 48 226; }
+  [data-tone="org"] { --tone: 11 18 32; --tone-chip: 43 55 80; --tone-text: 37 99 235; }
+
+  html:is(.dark, .gris, .noir) [data-tone] { --sheet: 30 34 38; }
+  html:is(.dark, .gris, .noir) [data-tone="home"] { --tone: 28 22 80; --tone-on: 255 255 255; --tone-chip: 52 45 118; --tone-text: 180 174 255; }
+  html:is(.dark, .gris, .noir) [data-tone="tasks"] { --tone-text: 145 198 255; }
+  html:is(.dark, .gris, .noir) [data-tone="agenda"] { --tone-text: 255 138 128; }
+  html:is(.dark, .gris, .noir) [data-tone="habits"] { --tone-text: 255 197 38; }
+  html:is(.dark, .gris, .noir) [data-tone="okr"] { --tone-text: 110 220 160; }
+  html:is(.dark, .gris, .noir) [data-tone="stats"] { --tone-text: 190 172 255; }
+  html:is(.dark, .gris, .noir) [data-tone="org"] { --tone-text: 145 198 255; --tone-solid: 240 243 247; --tone-solid-on: 11 18 32; --tone-nav: 71 90 128; }
+
+  /* La coque et la zone qui défile : la couleur en haut (rebond iOS, encoche),
+     la feuille en bas (sous la barre d'onglets). */
+  [data-tone][data-mobile-shell] { background-color: rgb(var(--tone)); }
+  [data-tone] > main {
+    /* 6rem : la réserve de la barre d'onglets et le rebond du bas. Au-dessus,
+       l'aplat seul, qui est aussi l'écran de chargement. */
+    background: linear-gradient(rgb(var(--tone)) calc(100% - 6rem), rgb(var(--sheet)) calc(100% - 6rem));
+  }
+
+  [data-tone] .m-page { background: rgb(var(--tone)); padding-bottom: 0; }
+  [data-tone] .m-page:not(.agenda-page) { display: flex; flex-direction: column; }
+
+  /* Sur l'aplat. `--color-background` devient l'aplat : une pastille active
+     (couleurs inversées) s'écrit donc dans la couleur du module. */
+  [data-tone] .m-on-tone {
+    --color-background: var(--tone);
+    --color-text-primary: var(--tone-on);
+    --color-text-secondary: var(--tone-on);
+    --color-text-muted: var(--tone-on);
+    --color-danger-text: var(--tone-on);
+    --color-accent: var(--tone-on);
+    --color-accent-text: var(--tone-on);
+    --color-border: var(--tone-chip);
+    --color-border-muted: var(--tone-chip);
+    --color-chip-page: var(--tone-chip);
+    --color-chip-bg: var(--tone-chip);
+    --color-hover: var(--tone-chip);
+    color: rgb(var(--tone-on));
+  }
+  /* Compacté, l'en-tête est opaque : le texte de la feuille transparaissait. */
+  [data-tone] header.m-on-tone.backdrop-blur-xl { background-color: rgb(var(--tone)); }
+  [data-tone] .m-on-tone h1 { font-family: 'Albert Sans', Inter, system-ui, sans-serif; }
+
+  /* La feuille, et tout papier posé sur l'aplat (`.m-paper`). */
+  [data-tone] :is(.m-sheet, .m-paper) {
+    --color-background: var(--sheet);
+    --color-surface: 243 244 248;
+    --color-chip-page: 240 241 246;
+    --color-chip-bg: 232 235 241;
+    --color-hover: 241 243 247;
+    --color-border: 222 227 235;
+    --color-border-muted: 230 232 239;
+    --color-text-primary: 11 18 32;
+    --color-text-secondary: 71 85 105;
+    --color-text-muted: 86 96 114;
+    --color-danger-text: 185 28 28;
+    --color-accent: var(--tone-text);
+    --color-accent-text: var(--tone-text);
+    color: rgb(var(--color-text-primary));
+    background-color: rgb(var(--sheet));
+  }
+  html:is(.dark, .gris, .noir) [data-tone] :is(.m-sheet, .m-paper) {
+    --color-surface: 42 47 53;
+    --color-chip-page: 48 54 61;
+    --color-chip-bg: 54 60 68;
+    --color-hover: 48 54 61;
+    --color-border: 62 69 78;
+    --color-border-muted: 54 60 67;
+    --color-text-primary: 247 249 251;
+    --color-text-secondary: 190 200 211;
+    --color-text-muted: 173 184 196;
+    --color-danger-text: 255 138 128;
+  }
+  [data-tone] .m-sheet {
+    position: relative;
+    flex: 1 0 auto;
+    min-width: 0;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 0.75rem var(--gutter) 1.5rem;
+    border-radius: 1.75rem 1.75rem 0 0;
+  }
+  [data-tone] .m-sheet :is(h2, h3).text-title { font-family: 'Albert Sans', Inter, system-ui, sans-serif; }
+
+  /* Les grands corps du bloc de tête. `vw` : le chiffre tient à 320 px. */
+  .m-headline, .m-headline-sm, .m-figure, .m-figure-lg {
+    font-family: 'Albert Sans', Inter, system-ui, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    overflow-wrap: break-word;
+  }
+  .m-headline { font-size: min(2.6rem, 11vw); }
+  .m-headline-sm { font-size: min(1.95rem, 8.4vw); }
+  /* Le nom d'une tâche se modifie dans son titre : le champ prend le corps du
+     titre (la règle anti-zoom d'iOS, plus haut, le ramènerait à 16 px). */
+  .m-headline > textarea.m-title-input {
+    font: inherit;
+    font-size: inherit !important;
+    line-height: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+  }
+  .m-figure { font-size: min(7.5rem, 31vw); line-height: 0.84; letter-spacing: -0.06em; }
+  .m-figure-lg { font-size: min(5.25rem, 21.5vw); line-height: 0.95; letter-spacing: -0.055em; }
+
+  /* Un module nommé dans la phrase de l'accueil : sa couleur, son icône. */
+  .m-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2em;
+    margin-block: 0.07em;
+    padding: 0.12em 0.4em 0.18em 0.32em;
+    border-radius: 0.46em;
+  }
+  .m-pill svg { width: 0.72em; height: 0.72em; flex: none; }
+  .m-pill[data-module="tasks"] { background: rgb(37 99 235); color: #fff; }
+  .m-pill[data-module="habits"] { background: rgb(255 197 38); color: rgb(11 18 32); }
+  .m-pill[data-module="agenda"] { background: rgb(194 20 31); color: #fff; }
+
+  /* Fiche de tâche (maquette 398) : des lignes à même la feuille, ni fond ni
+     cadre. Les atomes (`task-modal/primitives.tsx`) gardent leur carte ailleurs. */
+  [data-tone] .m-fiche [data-section] {
+    background: none;
+    border-radius: 0;
+    box-shadow: none;
+    border-top: 1px solid rgb(var(--color-border-muted));
+  }
+  [data-tone] .m-fiche [data-row] { padding-inline: 0.125rem; min-height: 3.375rem; }
+  [data-tone] .m-fiche [data-row] > span { font-size: 1rem; }
+  [data-tone] .m-fiche [data-row-line] { margin-left: 0; background: rgb(var(--color-border-muted)); }
+
+  /* Objectifs : la page EST la jauge, l'avancement remplit le bloc de tête. */
+  [data-tone] .m-page.m-gauge {
+    background: linear-gradient(90deg, rgb(var(--tone)) var(--gauge), rgb(var(--tone-deep)) var(--gauge));
+    transition: --gauge 500ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  /* Entreprise : les décisions suivantes attendent sous la première. */
+  .m-stack { position: relative; margin-bottom: 1.25rem; }
+  .m-stack::before, .m-stack::after {
+    content: '';
+    position: absolute;
+    inset: 40% 0.875rem -0.6rem;
+    border-radius: 1.5rem;
+    background: rgb(93 108 140);
+  }
+  .m-stack::after { inset: 40% 1.75rem -1.2rem; background: rgb(43 55 80); z-index: -1; }
+  .m-stack > * { position: relative; z-index: 1; }
+  .m-stack { isolation: isolate; }
+}
+@property --gauge { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+@media (prefers-reduced-motion: reduce) {
+  [data-tone] .m-page.m-gauge { transition: none; }
 }

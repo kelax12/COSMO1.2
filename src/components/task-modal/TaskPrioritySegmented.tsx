@@ -17,7 +17,7 @@ interface Props {
 const TaskPrioritySegmented: React.FC<Props> = ({ value, invalid, onChange }) => {
   const { t } = useT('taskModal');
   return (
-    <div className="flex items-center justify-between gap-3 px-4 min-h-11">
+    <div data-row="" className="flex items-center justify-between gap-3 px-4 min-h-11">
       <span className={`text-body ${invalid ? 'text-red-500' : 'text-[rgb(var(--color-text-primary))]'}`}>
         {t('fields.priority')}
       </span>

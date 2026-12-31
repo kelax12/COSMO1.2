@@ -174,8 +174,8 @@ const HabitsPage: React.FC = () => {
       </div>
 
       {effectiveViewMode === 'list' && (
-        <div className="space-y-4 md:space-y-6" data-tutorial-id="habits-list" data-guide-id="perso-habits-list">
-          {isLoading && habits.length === 0 && <HabitListSkeleton count={4} />}
+        <div className="max-md:contents md:space-y-6" data-tutorial-id="habits-list" data-guide-id="perso-habits-list">
+          {isLoading && habits.length === 0 && <div className="m-sheet"><HabitListSkeleton count={4} /></div>}
 
           {isMobile && habits.length > 0 && <MobileHabitBoard habits={habits} />}
           {!isMobile && habits.map(habit => (
@@ -183,7 +183,7 @@ const HabitsPage: React.FC = () => {
           ))}
 
           {isEmpty && (
-            <div className="py-16 text-center md:rounded-2xl md:border md:border-[rgb(var(--color-border))] md:bg-[rgb(var(--color-surface))] md:p-12">
+            <div className="m-sheet max-md:pt-16 text-center md:rounded-2xl md:border md:border-[rgb(var(--color-border))] md:bg-[rgb(var(--color-surface))] md:p-12">
               <div
                 className="w-12 h-12 md:w-16 md:h-16 rounded-2xl flex items-center justify-center mx-auto mb-4"
                 style={{ backgroundColor: 'rgb(var(--color-hover))' }}

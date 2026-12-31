@@ -225,20 +225,23 @@
   "home": {
     "tasksLeft_one": "{{count}} task",
     "tasksLeft_other": "{{count}} tasks",
-    "toFinish": "to finish",
     "allDone1": "Everything",
     "allDone2": "is done",
     "nothing1": "No tasks",
     "nothing2": "today",
-    "late_one": "{{count}} late",
-    "late_other": "{{count}} late",
-    "noneLate": "Nothing late",
     "moreTasks_one": "{{count}} more task",
     "moreTasks_other": "{{count}} more tasks",
     "habitsDone_one": "{{count}} habit done",
     "habitsDone_other": "{{count}} habits done",
     "open": "Open",
     "seeAll": "See all",
-    "noEvent": "No events today"
+    "noEvent": "No events today",
+    "left": "Still to go",
+    "and": "and",
+    "todo": "To do",
+    "habitsLeft_one": "{{count}} habit",
+    "habitsLeft_other": "{{count}} habits",
+    "eventsLeft_one": "{{count}} event",
+    "eventsLeft_other": "{{count}} events"
   }
 }

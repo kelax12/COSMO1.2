@@ -132,7 +132,8 @@ const MobileHeader: React.FC<MobileHeaderProps> = ({
     <header
       ref={headerRef}
       className={cn(
-        'sticky top-0 z-30 -mx-gutter px-gutter md:hidden',
+        // `m-on-tone` : sur un écran en couleur, l'en-tête prend celle du module.
+        'm-on-tone sticky top-0 z-30 -mx-gutter px-gutter md:hidden',
         // Seules les COULEURS s'animent. Une hauteur qui s'anime ne peut pas
         // être compensée dans la même frame (la marge ci-dessus arrive une
         // frame après l'ancrage de scroll) : mesuré, 10 px de dérive.

@@ -43,6 +43,9 @@ import { enterDelay } from './tasks/enter-delay';
 import { useHiddenWhileSearching } from './tasks/search-open.store';
 import { useChipLongPress } from './tasks/useChipLongPress';
 import { useTaskLists } from './tasks/useTaskLists';
+import { FocusTaskContext } from './tasks/focus-task';
+import { focusIdOf, useFocusTask } from './tasks/useFocusTask';
+import TaskFocusHero from './tasks/TaskFocusHero';
 import { useT } from '@/i18n/useT';
 import { useTasksView } from '@/components/task-board/view-mode.store';
 
@@ -232,6 +235,9 @@ const TasksPage: React.FC = () => {
     [tasks, searchTerm, selectedCategories, priorityRange, selectedListId, selectingTasksForListId, lists, categories]
   );
 
+  // Tête d'affiche du téléphone (maquette 393).
+  const focus = useFocusTask(filteredTasks, !!searchTerm || showCompleted || !!selectingTasksForListId, !!selectedListId || selectedCategories.length > 0);
+
   // Archive « Terminées » en pages serveur, mêmes filtres (V14.1, PER-01).
   const archiveProps = useTasksPageArchive({ searchTerm, selectedCategories, priorityRange, selectedListId, selectingTasksForListId, lists, categories, showCompleted });
 
@@ -268,12 +274,13 @@ const TasksPage: React.FC = () => {
       animate={{ opacity: 1 }}
       // Gouttière mobile = --gutter (16px), unique pour toute l'app.
       // `sm:p-8` reprend la main dès 640px : le desktop est inchangé.
-      className="m-page p-gutter pt-2 sm:p-8 h-fit min-h-full pb-6 md:min-h-0 md:pb-8"
+      className="m-page max-md:flex max-md:flex-col p-gutter pt-2 sm:p-8 h-fit min-h-full pb-6 md:min-h-0 md:pb-8"
     >
       {/* Recherche (mobile), ouverte par la loupe de l'en-tête dont elle prend la place. */}
       <MobileTaskSearch searchTerm={searchTerm} onSearchTermChange={setSearchTerm}
         listPicker={{ lists: orderedLists, selectedListId, onSelect: handleListSelect, todayHidden }} />
-      <div className="flex flex-col gap-row sm:gap-8">
+      <FocusTaskContext.Provider value={focusIdOf(focus)}>
+      <div className="max-md:contents flex flex-col gap-row sm:gap-8">
         <div className={headerClass}>
         <TasksHeader
           showDeadlineCalendar={showDeadlineCalendar}
@@ -281,6 +288,8 @@ const TasksPage: React.FC = () => {
           sort={{ field: filter, direction: sortDirection, onFieldChange: handleFilterChange, onToggleDirection: toggleSortDirection }}
         />
         </div>
+
+        {focus && <TaskFocusHero focus={focus} onOpen={setSelectedTaskId} />}
 
         <AnimatePresence>
           {showDeadlineCalendar && (
@@ -296,7 +305,7 @@ const TasksPage: React.FC = () => {
           )}
         </AnimatePresence>
         
-        <div className={`grid grid-cols-1 gap-4 sm:gap-8 items-start ${summaryAtBottom ? '' : 'xl:grid-cols-4'}`}>
+        <div className={`m-sheet max-md:block grid grid-cols-1 gap-4 sm:gap-8 items-start ${summaryAtBottom ? '' : 'xl:grid-cols-4'}`}>
           <motion.div 
             initial={{ x: -20, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
@@ -502,6 +511,7 @@ const TasksPage: React.FC = () => {
           )}
         </AnimatePresence>
       </div>
+      </FocusTaskContext.Provider>
 
       {/* Menu d'actions de liste (mobile) — appui long sur une chip */}
       <ListActionsSheet

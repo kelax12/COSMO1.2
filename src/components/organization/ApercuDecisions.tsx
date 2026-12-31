@@ -140,21 +140,23 @@ const ApercuDecisions = ({ orgId, currentUserId, members, onOpenTask }: Props) =
   // Sur grand écran, le titre de la page dit déjà le nombre.
   const heading = (
     <div className={reviewEntry ? 'flex flex-wrap items-center gap-2' : 'md:hidden'}>
-      <h2 id="apercu-decisions-title" className="md:sr-only text-display tracking-[-0.035em] font-bold text-[rgb(var(--color-text-primary))]">
+      <h2 id="apercu-decisions-title" className="m-headline md:sr-only text-[rgb(var(--color-text-primary))]">
         {headline}
-        <span className="block mt-1 text-label font-normal tracking-normal text-[rgb(var(--color-text-muted))]">{today}</span>
+        <span className="block mt-1.5 font-sans text-body font-medium tracking-normal text-[rgb(var(--color-text-muted))]">{today}</span>
       </h2>
       {reviewEntry}
     </div>
   );
 
   return (
-    <section className={empty && !status ? '' : CARD} aria-labelledby="apercu-decisions-title" data-guide-id="apercu-decisions">
+    <section className={`m-on-tone max-md:pb-6 ${empty && !status ? '' : CARD}`} aria-labelledby="apercu-decisions-title" data-guide-id="apercu-decisions">
       {heading}
       <LoadFailed when={decisions.isError} message={t('decisions.loadFailed')} onRetry={decisions.retry} className="py-2" />
       {!empty && (
         <>
-          <ul className="max-md:mt-3 max-md:rounded-[var(--r-card)] max-md:bg-[rgb(var(--color-surface))] max-md:p-4 divide-y divide-[rgb(var(--color-border-muted))]" {...(isMobile ? swipe : {})}>
+          {/* Téléphone : la décision en cours est du papier, les suivantes dépassent dessous. */}
+          <div className={isMobile && count - current > 1 ? 'm-stack mt-4' : 'max-md:mt-4'}>
+          <ul className="m-paper max-md:rounded-[1.5rem] max-md:p-5 divide-y divide-[rgb(var(--color-border-muted))]" {...(isMobile ? swipe : {})}>
             {shown.map((d) => (
               <ApercuDecisionRow
                 key={d.key}
@@ -165,6 +167,7 @@ const ApercuDecisions = ({ orgId, currentUserId, members, onOpenTask }: Props) =
               />
             ))}
           </ul>
+          </div>
           {isMobile ? count > 1 && (
             <div className="mt-1 flex items-center justify-center gap-3">
               <button type="button" className={step} disabled={current === 0} aria-label={t('decisions.previous')} onClick={() => go(-1)}>

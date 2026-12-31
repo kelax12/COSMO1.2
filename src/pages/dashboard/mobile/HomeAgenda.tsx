@@ -41,7 +41,7 @@ const HomeAgenda: React.FC<{ events: CalendarEvent[]; isLoading: boolean }> = ({
             const tone = past ? 'text-[rgb(var(--color-text-muted))]' : 'text-[rgb(var(--color-text-primary))]';
             return (
               <li key={event.id} className={index > 0 ? ROW_LINE : ''}>
-                <button type="button" onClick={() => navigate('/agenda')} className="flex min-h-[54px] w-full items-center gap-3.5 pr-4 text-left">
+                <button type="button" onClick={() => navigate('/agenda')} className="flex min-h-[54px] w-full items-center gap-3.5 text-left">
                   <span className={`w-11 shrink-0 text-body tabular-nums ${past ? '' : 'font-semibold'} ${tone}`}>
                     {formatTime(new Date(event.start), { hour: '2-digit', minute: '2-digit' })}
                   </span>

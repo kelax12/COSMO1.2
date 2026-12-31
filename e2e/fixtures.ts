@@ -69,7 +69,7 @@ export async function gotoTolerant(page: Page, url: string): Promise<void> {
 export const HORLOGE_FIGEE = '2026-10-19T10:00:00+02:00';
 
 /** Le `h1` de l'accueil sous 768 px : reste à faire, tout fait, rien de prévu. */
-export const TITRE_ACCUEIL_MOBILE = /à terminer|tout est terminé|aucune tâche/i;
+export const TITRE_ACCUEIL_MOBILE = /il reste|tout est terminé|aucune tâche/i;
 
 export const test = base.extend<{ demoPage: Page; horlogeFigee: string | null }>({
   /**
@@ -195,7 +195,7 @@ export const test = base.extend<{ demoPage: Page; horlogeFigee: string | null }>
     //    le DashboardPage lazy (+ recharts) pendant que l'animation joue.
     //
     // 🔴 LE TITRE N'EST PAS LE MÊME AUX DEUX TAILLES : « Bonjour, <prénom> »
-    //    au bureau, « 5 tâches à terminer » (`HomeHero`) sous 768 px. On attend
+    //    au bureau, « Il reste 5 tâches » (`HomeHero`) sous 768 px. On attend
     //    le titre que la taille courante rend RÉELLEMENT.
     // ❌ Ne pas accepter n'importe quel h1 : un h1 vide ou celui d'une autre
     //    page passerait, et la fixture ne prouverait plus qu'on est arrivé.

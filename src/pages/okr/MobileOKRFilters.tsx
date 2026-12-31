@@ -15,7 +15,7 @@ const MobileOKRFilters: React.FC<OKRFilterBarProps & { searching: boolean; onClo
   useEffect(() => { if (searching) inputRef.current?.focus(); }, [searching]);
 
   return (
-    <div className="mb-4 mt-2" data-tutorial-id="okr-category-filter">
+    <div className="m-on-tone mb-3 mt-2" data-tutorial-id="okr-category-filter">
       {(searching || !!query) && (
         // La forme est portée par le conteneur : `index.css` impose un cadre à tout `input`.
         <div className="mb-3 flex h-11 items-center gap-2 rounded-full bg-[rgb(var(--color-chip-page))] pl-4">

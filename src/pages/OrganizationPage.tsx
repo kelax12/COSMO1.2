@@ -340,6 +340,8 @@ function OrgWorkspace({ org: myOrg, user, urlTab, teamId, setTab, isDemo, arrive
       {/* Mobile : les sections en onglets. Desktop : la barre de gauche (`OrgSidebar`). */}
       <OrgSectionNav orgId={myOrg.id} userId={userId} access={access} activeId={tab} onSearch={openSearch} />
 
+      {/* Téléphone : l'Aperçu pose lui-même sa feuille, sous « À décider » (maquette 399). */}
+      <div className={tab === 'overview' && !sectionLocked ? 'contents' : 'm-sheet md:contents'}>
       {!overQuota && !teamId && (tab === 'teams' || tab === 'members') && <OrgTeamsViews active={tab} />}
 
       {/* Contenu */}
@@ -353,7 +355,7 @@ function OrgWorkspace({ org: myOrg, user, urlTab, teamId, setTab, isDemo, arrive
         orgId={myOrg.id} orgName={myOrg.name} userId={userId ?? ''} members={members} isDemo={isDemo}
         arrivedBare={arrivedBare} hasEntityParam={hasEntityParam}
       >
-      <Suspense fallback={tabFallback(tab, tOrgAdmin)}>
+      <Suspense fallback={<div className={tab === 'overview' ? 'm-sheet md:contents' : 'contents'}>{tabFallback(tab, tOrgAdmin)}</div>}>
       {sectionLocked ? (
         <OrgOverQuotaLock
           memberCount={members.length}
@@ -371,6 +373,7 @@ function OrgWorkspace({ org: myOrg, user, urlTab, teamId, setTab, isDemo, arrive
       )}
       </Suspense>
       </OrgWelcomeGate>
+      </div>
 
       {/* Guide : ouvert depuis le menu du compte ou la feuille « Plus ». */}
       <OrgGuideLauncher viewer={guideViewer} openAtMount={openGuide} />

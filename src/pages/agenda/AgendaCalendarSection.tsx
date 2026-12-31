@@ -29,6 +29,8 @@ import { dayCellNameFromContent } from '@/lib/fullcalendar-a11y';
 import { COSMO_CALENDAR_SKIN, cosmoEventClass } from '@/lib/fullcalendar-theme';
 import { useTimezonePref, displayNow } from '@/lib/timezone';
 import { type MobileView, MobileDayStrip, WeekdayLetters } from './MobileAgenda';
+import MobileNextEvent from './MobileNextEvent';
+import { isToday } from 'date-fns';
 import EventMarks from './EventMarks';
 import MobileEventBlock from './MobileEventBlock';
 import type { MobileZoomOrder } from './useAgendaMobileView';
@@ -210,10 +212,11 @@ const AgendaCalendarSection = ({
   return (
     <>
       {isMobile && (isMonthView
-        ? <div className="shrink-0 pb-1.5 pt-3"><WeekdayLetters /></div>
+        ? <div className="m-on-tone shrink-0 pb-3 pt-3"><WeekdayLetters /></div>
         : (
           <div data-tutorial-id="agenda-mobile-day-strip" className="shrink-0">
             <MobileDayStrip selectedDate={mobileSelectedDate} onSelectDate={onMobileSelectDate} span={mobileViewMode === 'timeGrid2Day' ? 2 : 1} />
+            {mobileViewMode === 'timeGridDay' && isToday(mobileSelectedDate) && <MobileNextEvent />}
           </div>
         ))}
 
@@ -223,7 +226,7 @@ const AgendaCalendarSection = ({
           animate={zoomControls}
           data-tutorial-id="agenda-mobile-calendar"
           // Pas de `pb` : le conteneur `flex-1` s'arrête au-dessus de la tab bar.
-          className="md:hidden mobile-calendar flex-1 overflow-hidden"
+          className="md:hidden mobile-calendar m-paper flex-1 overflow-hidden rounded-t-[1.75rem]"
         >
           <FullCalendar
             key={mobileKey}

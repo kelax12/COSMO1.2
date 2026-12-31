@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ListChecks } from 'lucide-react';
-import { CheckDot } from '@/components/mobile';
+import { CheckDot, SectionTitle } from '@/components/mobile';
 import TaskModal from '@/components/TaskModal';
 import { formatLate } from '@/components/task-table/helpers';
 import { useTasks } from '@/modules/tasks';
@@ -59,7 +59,8 @@ const HomeTasks: React.FC<{ items: TodayItem[] }> = ({ items }) => {
 
   return (
     <HomeCard>
-      <ul className="py-1">
+      <SectionTitle title={t('home.todo')} className="mt-0" />
+      <ul>
         {shown.map((item, index) => {
           const context = contextOf(item);
           return (
@@ -75,7 +76,7 @@ const HomeTasks: React.FC<{ items: TodayItem[] }> = ({ items }) => {
               <button
                 type="button"
                 onClick={() => (item.source === 'personal' ? setOpenId(item.id) : navigate(item.href))}
-                className={`flex min-h-[62px] w-full min-w-0 flex-1 flex-col justify-center py-2 pr-4 text-left ${index > 0 ? ROW_LINE : ''}`}
+                className={`flex min-h-[62px] w-full min-w-0 flex-1 flex-col justify-center py-2 text-left ${index > 0 ? ROW_LINE : ''}`}
               >
                 <span className="block w-full truncate text-body font-medium text-[rgb(var(--color-text-primary))]">{item.name}</span>
                 <span className="mt-0.5 block w-full truncate text-label text-[rgb(var(--color-text-muted))]">

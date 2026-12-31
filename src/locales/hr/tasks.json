@@ -592,5 +592,11 @@
     "late": "Kasni",
     "later": "Kasnije",
     "none": "Bez roka"
+  },
+  "focus": {
+    "title": "Prvo ovo",
+    "finish": "Završi",
+    "finishAria": "Završi {{name}}",
+    "reopen": "Završeno, ponovno otvori"
   }
 }

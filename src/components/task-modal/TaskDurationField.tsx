@@ -50,7 +50,7 @@ const TaskDurationField: React.FC<Props> = ({ value, onChange }) => {
       {custom && (
         <>
           <CellSeparator />
-          <div className="flex items-center justify-between px-4 min-h-11">
+          <div data-row="" className="flex items-center justify-between px-4 min-h-11">
             <span className="text-body text-[rgb(var(--color-text-secondary))]">{t('form.durationOther')}</span>
             <input
               type="time"

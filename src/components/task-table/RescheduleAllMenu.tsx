@@ -14,9 +14,13 @@ import { getSnoozeOptions } from '@/modules/tasks/snooze';
  * ⚠️ Le calendrier s'ouvre depuis `onSelect`, hors du menu : monté dans un
  * popover ancré au menu, il se refermait avec lui (course au focus de Radix).
  */
-export default function RescheduleAllMenu({ onSnoozeAll, className }: {
+export default function RescheduleAllMenu({ onSnoozeAll, className, label, title, align = 'end' }: {
   onSnoozeAll: (deadline: string) => void;
   className: string;
+  /** Autre libellé, pour reporter UNE tâche (`TaskFocusHero`). */
+  label?: string;
+  title?: string;
+  align?: 'start' | 'end';
 }) {
   const { t } = useT('tasks');
   const [showCalendar, setShowCalendar] = useState(false);
@@ -24,9 +28,9 @@ export default function RescheduleAllMenu({ onSnoozeAll, className }: {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <button type="button" className={className}>{t('table.rescheduleAllBtn')}</button>
+          <button type="button" className={className}>{label ?? t('table.rescheduleAllBtn')}</button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
+        <DropdownMenuContent align={align}>
           {getSnoozeOptions().map((opt) => (
             <DropdownMenuItem key={opt.id} onClick={() => onSnoozeAll(opt.deadline)}>
               {t(opt.labelKey)}
@@ -39,7 +43,7 @@ export default function RescheduleAllMenu({ onSnoozeAll, className }: {
       </DropdownMenu>
       {showCalendar && (
         <DatePopup
-          title={t('table.rescheduleAll')}
+          title={title ?? t('table.rescheduleAll')}
           allowClear={false}
           onClose={() => setShowCalendar(false)}
           onSelect={(date) => { if (date) onSnoozeAll(date); }}
