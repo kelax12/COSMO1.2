@@ -5,7 +5,6 @@ import { useBottomSheet } from '@/hooks/use-bottom-sheet';
 import { useInvalidShake } from '@/hooks/use-invalid-shake';
 import { useModalA11y } from '@/hooks/use-modal-a11y';
 import { useIsMobile } from '@/lib/hooks/use-mobile';
-import { useFavoriteColors } from '@/modules/ui-states';
 import { useCategories } from '@/modules/categories';
 import { NO_CATEGORY_COLOR } from '@/lib/category-colors';
 import { useCreateHabit, useUpdateHabit, useHabitAutoTask, Habit } from '@/modules/habits';
@@ -46,7 +45,6 @@ const timeValueToMinutes = (value: string): number => {
 const HabitModal: React.FC<HabitModalProps> = ({ isOpen, onClose, habit }) => {
   const { t } = useT('habits');
   const { t: tCommon } = useT('common');
-  const { favoriteColors } = useFavoriteColors();
   const { data: categories = [] } = useCategories();
   const createHabitMutation = useCreateHabit();
   const updateHabitMutation = useUpdateHabit();
@@ -57,7 +55,7 @@ const HabitModal: React.FC<HabitModalProps> = ({ isOpen, onClose, habit }) => {
   // catégories partagent une couleur, la couleur seule ne la désigne pas.
   const [categoryId, setCategoryId] = useState<string | null>(null);
 
-  const [formData, setFormData] = useState<HabitFormData>(() => initialHabitForm(null, '#3B82F6'));
+  const [formData, setFormData] = useState<HabitFormData>(() => initialHabitForm(null));
   const [isColorSettingsOpen, setIsColorSettingsOpen] = useState(false);
   const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
   const { register, trigger, clear, isInvalid } = useInvalidShake();
@@ -72,13 +70,13 @@ const HabitModal: React.FC<HabitModalProps> = ({ isOpen, onClose, habit }) => {
   const openedFor = useRef<string | null>(null);
   useEffect(() => {
     if (keepsHabitDraft(openedFor, isOpen ? habit?.id ?? 'create' : null, formData, initialSnapshotRef.current)) return;
-    const initial = initialHabitForm(habit, categories[0]?.color || favoriteColors[0] || '#3B82F6');
+    const initial = initialHabitForm(habit);
     setFormData(initial);
     setCategoryId(autoTask.savedCategory);
     initialSnapshotRef.current = JSON.stringify(initial);
     /* eslint-disable-next-line react-hooks/exhaustive-deps --
     `formData` se lit au moment d'une relecture ; l'ajouter relancerait l'effet a chaque frappe. */
-  }, [isOpen, habit, categories, favoriteColors]);
+  }, [isOpen, habit, categories]);
 
   const isDirty = autoTask.withDirty(initialSnapshotRef.current !== '' && JSON.stringify(formData) !== initialSnapshotRef.current);
   const guardedClose = () => {
@@ -180,12 +178,12 @@ const HabitModal: React.FC<HabitModalProps> = ({ isOpen, onClose, habit }) => {
                     </p>
                     <div  data-section="" className="bg-[rgb(var(--color-surface))] rounded-2xl shadow-sm overflow-hidden">
                       <label data-row="" className="relative flex items-center justify-between px-4 min-h-11">
-                        <span className="text-body text-[rgb(var(--color-text-primary))]">{t('modal.duration')}</span>
-                        <span className="text-body text-[rgb(var(--color-text-secondary))]">{formatDurationMinutes(formData.estimatedTime)}</span>
+                        <span className="text-body text-[rgb(var(--color-text-primary))]">{t('modal.timeLabel')}</span>
+                        <span className="text-body text-[rgb(var(--color-text-secondary))]">{formData.estimatedTime > 0 ? formatDurationMinutes(formData.estimatedTime) : t('modal.pickDuration')}</span>
                         <input
                           type="time"
-                          aria-label={t('modal.duration')}
-                          value={minutesToTimeValue(formData.estimatedTime)}
+                          aria-label={t('modal.timeLabel')}
+                          value={formData.estimatedTime > 0 ? minutesToTimeValue(formData.estimatedTime) : ''}
                           onChange={(e) => setFormData({ ...formData, estimatedTime: timeValueToMinutes(e.target.value) })}
                           className="absolute inset-0 opacity-0 cursor-pointer"
                           style={{ border: 'none' }}
@@ -194,6 +192,7 @@ const HabitModal: React.FC<HabitModalProps> = ({ isOpen, onClose, habit }) => {
                       <div data-row-line="" className="h-px bg-[rgb(var(--color-border))] ml-4" />
                       <CategoryTreeSelect
                         cellLabel={t('modal.category')}
+                        placeholder={t('modal.pickCategory')}
                         onManage={() => setIsColorSettingsOpen(true)}
                         categories={categories}
                         value={selectedCategory?.id ?? ''}

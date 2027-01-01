@@ -309,7 +309,7 @@ const HabitActionsMenu: React.FC<HabitActionsMenuProps> = ({ habit, onEdit, onDe
           start time = 12:00, end time = start + estimatedTime, couleur.
           lockedFields verrouille titre + startDate → seuls les horaires
           et la couleur (catégorie) restent éditables par l'utilisateur. */}
-      {eventModalOpen && (
+      {eventModalOpen && createPortal(
         <EventModal
           mode="add"
           isOpen={eventModalOpen}
@@ -320,8 +320,7 @@ const HabitActionsMenu: React.FC<HabitActionsMenuProps> = ({ habit, onEdit, onDe
             await createEventMutation.mutateAsync(eventData as CreateEventInput);
             toast.success(t('actions.scheduled', { name: habit.name }));
           }}
-        />
-      )}
+        />, document.body)}
     </>
   );
 };

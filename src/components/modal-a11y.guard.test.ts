@@ -139,6 +139,8 @@ const RADIX_SURFACES = [
   'components/TaskModal.tsx',
   // Focus à l'entrée et Échap mesurés par `CategorySheet.test.tsx`.
   'components/category/CategorySheet.tsx',
+  // Focus à l'entrée et Échap mesurés par `use-habit-deletion.test.tsx`.
+  'components/habits/use-habit-deletion.tsx',
   'components/layout/LogoutConfirmDialog.tsx',
   'components/org-guide/OrgGuideDrawer.tsx',
   'components/organization/AssignMembersDialog.tsx',

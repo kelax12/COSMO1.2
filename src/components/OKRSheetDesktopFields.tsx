@@ -42,7 +42,7 @@ const OKRSheetDesktopFields = ({
           popup
           guideId="perso-okr-form-deadline"
           label={t('modal.deadline')}
-          value={endDate ? formatDate(new Date(`${endDate}T12:00:00`), { day: 'numeric', month: 'long', year: 'numeric' }) : '-'}
+          value={endDate ? formatDate(new Date(`${endDate}T12:00:00`), { day: 'numeric', month: 'long', year: 'numeric' }) : <span className="font-normal text-[rgb(var(--color-text-muted))]">{t('modal.pickDate')}</span>}
           open={dateOpen}
           onToggle={onToggleDate}
         >
@@ -54,6 +54,7 @@ const OKRSheetDesktopFields = ({
         </TaskProperty>
         <CategoryProperty
           value={category}
+          placeholder={t('modal.pickCategory')}
           categories={categories}
           onChange={onCategory}
           onAdd={onAddCategory}

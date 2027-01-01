@@ -199,20 +199,6 @@ describe('TaskModal · création', () => {
     expect(screen.getByLabelText(/^Description/)).toBeTruthy();
   });
 
-  it("règle le statut dès la création et l'enregistre avec la tâche", async () => {
-    await openCreation();
-    fireEvent.change(nameField(), { target: { value: 'Statut choisi' } });
-    openMore();
-    const statut = () => screen.getByRole('button', { name: /^Statut/ });
-    expect(statut().textContent).toContain('À faire');
-    fireEvent.click(statut());
-    fireEvent.click(screen.getByRole('button', { name: /^En cours/ }));
-    expect(statut().textContent).toContain('En cours');
-    fireEvent.click(screen.getByRole('button', { name: 'Créer la tâche' }));
-    await waitFor(() => expect(storedTasks().some((t) => t.name === 'Statut choisi')).toBe(true));
-    expect(storedTasks().find((t) => t.name === 'Statut choisi')!.status).toBe('in_progress');
-  });
-
   it('propose les dépendances dès la création', async () => {
     await openCreation();
     openMore();
@@ -285,10 +271,9 @@ describe('TaskModal · modification', () => {
     for (const name of ['Bloquée par', 'Bloque', 'Collaborateurs']) expect(screen.getByRole('region', { name })).toBeTruthy();
   });
 
-  it('change le statut sur-le-champ, sans « Sauvegarder »', async () => {
+  it('le statut ne se choisit plus dans la fiche', async () => {
     await openEdition();
-    pick('Statut', 'En cours');
-    await waitFor(() => expect(stored('t1')?.status).toBe('in_progress'));
+    expect(screen.queryByRole('button', { name: /^Statut/ })).toBeNull();
   });
 
   it('garde « Sauvegarder » inactif tant que rien n\'a changé, puis signale « Non sauvegardé »', async () => {

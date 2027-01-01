@@ -1,18 +1,20 @@
 // Formulaire d'habitude (`HabitModal`) : état initial et charge utile
 // d'enregistrement, en fonctions pures.
 import type { CreateHabitInput, Habit, UpdateHabitInput } from '@/modules/habits';
+import { NO_CATEGORY_COLOR } from '@/lib/category-colors';
 import { ALL_WEEK_DAYS, isEveryDay, nextScheduleHistory, normalizeScheduledDays } from '@/modules/habits/schedule';
 
 export interface HabitFormData {
   name: string;
+  /** Minutes ; 0 = non renseigné (facultatif). */
   estimatedTime: number;
   color: string;
   /** Jours prévus (mig. 254). 7 jours = tous les jours, le défaut. */
   scheduledDays: number[];
 }
 
-export function initialHabitForm(habit: Habit | null | undefined, fallbackColor: string): HabitFormData {
-  if (!habit) return { name: '', estimatedTime: 30, color: fallbackColor, scheduledDays: [...ALL_WEEK_DAYS] };
+export function initialHabitForm(habit: Habit | null | undefined): HabitFormData {
+  if (!habit) return { name: '', estimatedTime: 0, color: NO_CATEGORY_COLOR, scheduledDays: [...ALL_WEEK_DAYS] };
   return {
     name: habit.name,
     estimatedTime: habit.estimatedTime,

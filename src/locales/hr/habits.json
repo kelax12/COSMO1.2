@@ -22,6 +22,8 @@
     "pausedUntil": "Pauzirano do {{date}}",
     "history": "Povijest",
     "deleted": "Navika je izbrisana",
+    "deleteTitle": "Izbrisati naviku?",
+    "deleteBody": "„{{name}}“ i njezina povijest bit će izbrisane.",
     "detailedTracking": "Detaljno praćenje (30 dana)"
   },
   "table": {
@@ -54,7 +56,9 @@
     "editHabit": "Uredi naviku",
     "details": "Detalji",
     "nameLabel": "Naziv navike",
-    "timeLabel": "Vrijeme (min)",
+    "timeLabel": "Vrijeme (neobavezno)",
+    "pickDuration": "Odaberite trajanje",
+    "pickCategory": "Odaberite kategoriju",
     "legend": "Legenda",
     "category": "Kategorija",
     "customize": "Prilagodi",

@@ -17,9 +17,11 @@ interface CategoryPropertyProps {
   open: boolean;
   onToggle: () => void;
   guideId?: string;
+  /** Lu tant que rien n'est choisi (défaut : « Aucune catégorie »). */
+  placeholder?: string;
 }
 
-const CategoryProperty = ({ value, categories, onChange, onAdd, open, onToggle, guideId }: CategoryPropertyProps) => {
+const CategoryProperty = ({ value, categories, onChange, onAdd, open, onToggle, guideId, placeholder }: CategoryPropertyProps) => {
   const { t } = useT('tasks');
   const list = useMemo<Category[]>(() => categories.map((c, i) => ({ ...c, position: c.position ?? i })), [categories]);
   const path = value ? formatPath(categoryPath(value, list)) : '';
@@ -28,7 +30,7 @@ const CategoryProperty = ({ value, categories, onChange, onAdd, open, onToggle, 
     <TaskProperty
       guideId={guideId}
       label={t('fields.category')}
-      value={path || <span className="font-normal text-[rgb(var(--color-text-muted))]">{t('fields.categoryNone')}</span>}
+      value={path || <span className="font-normal text-[rgb(var(--color-text-muted))]">{placeholder ?? t('fields.categoryNone')}</span>}
       open={open}
       onToggle={onToggle}
     >

@@ -22,13 +22,15 @@ const show = (isTaskOwner: boolean) =>
 describe('CreateTaskShareField', () => {
   it('tâche reçue : nomme le propriétaire, sans « Ajouter »', () => {
     show(false);
-    expect(screen.getByText('Marie (Propriétaire), Jean')).toBeTruthy();
+    expect(screen.getByText('Marie (Propriétaire)')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Ajouter' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Retirer/ })).toBeNull();
   });
 
-  it('ma tâche : les noms seuls, avec « Ajouter »', () => {
+  it('ma tâche : les noms seuls, avec « Ajouter » et « Retirer »', () => {
     show(true);
-    expect(screen.getByText('Marie, Jean')).toBeTruthy();
+    expect(screen.getByText('Marie')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Retirer Jean' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Ajouter' })).toBeTruthy();
   });
 });

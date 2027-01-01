@@ -8,6 +8,8 @@ import { BOARD_COLUMNS } from '@/components/task-board/board.helpers';
 import { STATUS_DOT } from '@/components/task-board/status-style';
 import { useT } from '@/i18n/useT';
 import { CellSeparator } from './primitives';
+import { STATUS_EDITABLE } from './constants';
+import { useIsBlocked } from './use-is-blocked';
 import { useTaskState } from './useTaskState';
 
 interface Choice<T extends string> {
@@ -59,16 +61,26 @@ function StateMenu<T extends string>({ label, choices, current, onPick }: {
 const TaskStateMenus = ({ taskId }: { taskId: string }) => {
   const { t } = useT('tasks');
   const state = useTaskState(taskId);
+  const blocked = useIsBlocked(taskId);
   if (!state) return null;
   return (
     <>
-      <StateMenu
+      {!STATUS_EDITABLE && blocked && (
+        <>
+          <div data-row="" className="flex min-h-11 items-center justify-between gap-3 px-4 text-body">
+            <span className="text-[rgb(var(--color-text-primary))]">{t('board.statusLabel')}</span>
+            <span className="flex items-center gap-2 text-[rgb(var(--color-text-secondary))]"><Dot className={STATUS_DOT.blocked} />{t('board.columns.blocked')}</span>
+          </div>
+          <CellSeparator />
+        </>
+      )}
+      {STATUS_EDITABLE && <><StateMenu
         label={t('board.statusLabel')}
         choices={BOARD_COLUMNS.map((status) => ({ value: status, label: t(`board.columns.${status}`), dot: STATUS_DOT[status] }))}
         current={state.status}
         onPick={state.setStatus}
       />
-      <CellSeparator />
+      <CellSeparator /></>}
       <StateMenu
         label={t('board.health.label')}
         choices={[

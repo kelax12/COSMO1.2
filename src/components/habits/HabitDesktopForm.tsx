@@ -54,8 +54,8 @@ const HabitDesktopForm = (p: HabitDesktopFormProps) => {
               id="habit-time"
               type="number"
               min="1"
-              required
-              value={p.formData.estimatedTime}
+              placeholder="min"
+              value={p.formData.estimatedTime || ''}
               onChange={(e) => p.onPatch({ estimatedTime: Number(e.target.value) })}
               className="min-h-9 w-20 rounded-lg bg-transparent px-2 text-right text-sm font-medium text-[rgb(var(--color-text-primary))] hover:bg-[rgb(var(--color-hover))] focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--color-accent))]"
             />
@@ -63,6 +63,7 @@ const HabitDesktopForm = (p: HabitDesktopFormProps) => {
           <div data-guide-id="perso-habit-form-color">
             <CategoryProperty
               value={p.categoryId}
+              placeholder={t('modal.pickCategory')}
               categories={p.categories}
               onChange={(id) => p.onCategory(p.categories.find((c) => c.id === id))}
               onAdd={p.onAddCategory}

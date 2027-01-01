@@ -4,6 +4,9 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import type { Habit } from '@/modules/habits';
 import HabitTable from './HabitTable';
 
+// Actions de ligne (menu, suppression) : hors du sujet de ces tests.
+vi.mock('./habits/HabitRowActions', () => ({ default: () => null }));
+
 const mutate = vi.fn();
 let habits: Habit[] = [];
 

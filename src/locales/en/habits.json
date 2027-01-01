@@ -21,6 +21,8 @@
     "pausedUntil": "Paused until {{date}}",
     "history": "History",
     "deleted": "Habit deleted",
+    "deleteTitle": "Delete this habit?",
+    "deleteBody": "“{{name}}” and its history will be deleted.",
     "detailedTracking": "Detailed tracking (30 days)"
   },
   "table": {
@@ -53,7 +55,9 @@
     "editHabit": "Edit habit",
     "details": "Details",
     "nameLabel": "Habit name",
-    "timeLabel": "Time (min)",
+    "timeLabel": "Time (optional)",
+    "pickDuration": "Pick a duration",
+    "pickCategory": "Pick a category",
     "legend": "Legend",
     "category": "Category",
     "customize": "Customize",

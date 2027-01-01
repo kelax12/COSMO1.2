@@ -22,6 +22,8 @@
     "pausedUntil": "En pause jusqu'au {{date}}",
     "history": "Historique",
     "deleted": "Habitude supprimée",
+    "deleteTitle": "Supprimer l'habitude ?",
+    "deleteBody": "« {{name}} » et son historique seront supprimés.",
     "detailedTracking": "Suivi détaillé (30 jours)"
   },
   "table": {
@@ -54,7 +56,9 @@
     "editHabit": "Modifier l'habitude",
     "details": "Détails",
     "nameLabel": "Nom de l'habitude",
-    "timeLabel": "Temps (min)",
+    "timeLabel": "Temps (facultatif)",
+    "pickDuration": "Choisir une durée",
+    "pickCategory": "Choisir une catégorie",
     "legend": "Légende",
     "category": "Catégorie",
     "customize": "Personnaliser",

@@ -4,23 +4,29 @@ import { HEALTH_DOT, HEALTHS } from '@/components/organization/health-state.help
 import { BOARD_COLUMNS } from '@/components/task-board/board.helpers';
 import { STATUS_DOT } from '@/components/task-board/status-style';
 import type { TaskHealth, TaskStatus } from '@/modules/tasks';
+import { STATUS_EDITABLE } from './constants';
 import { useT } from '@/i18n/useT';
 
 interface CreateTaskStateRowsProps {
   status: TaskStatus;
   health: TaskHealth | null;
+  /** Une dépendance la bloque : dit en lecture seule quand le statut ne s'édite pas. */
+  blocked?: boolean;
   onStatus: (v: TaskStatus) => void;
   onHealth: (v: TaskHealth | null) => void;
   openRow: string | null;
   setOpenRow: (v: string | null) => void;
 }
 
-const CreateTaskStateRows = ({ status, health, onStatus, onHealth, openRow, setOpenRow }: CreateTaskStateRowsProps) => {
+const CreateTaskStateRows = ({ status, health, blocked = false, onStatus, onHealth, openRow, setOpenRow }: CreateTaskStateRowsProps) => {
   const { t } = useT('tasks');
   const row = (id: string) => ({ open: openRow === id, onToggle: () => setOpenRow(openRow === id ? null : id) });
   return (
     <div>
-      <TaskProperty {...row('status')} label={t('board.statusLabel')} value={t(`board.columns.${status}`)}>
+      {!STATUS_EDITABLE && blocked && (
+        <TaskProperty {...row('status')} readOnly label={t('board.statusLabel')} value={t('board.columns.blocked')}>{() => null}</TaskProperty>
+      )}
+      {STATUS_EDITABLE && <TaskProperty {...row('status')} label={t('board.statusLabel')} value={t(`board.columns.${status}`)}>
         {(close) => (
           <TaskChoices
             label={t('board.statusLabel')}
@@ -29,7 +35,7 @@ const CreateTaskStateRows = ({ status, health, onStatus, onHealth, openRow, setO
             onPick={(s) => { onStatus(s); close(); }}
           />
         )}
-      </TaskProperty>
+      </TaskProperty>}
       <TaskProperty {...row('health')} label={t('board.health.label')} value={health ? t(`board.health.${health}`) : t('board.health.none')}>
         {(close) => (
           <TaskChoices

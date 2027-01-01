@@ -1,7 +1,7 @@
 // Collaborateurs d'une tâche : les noms sur la fiche, le choix dans
 // une pop-up posée par-dessus.
 import { Suspense, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import { useT } from '@/i18n/useT';
@@ -28,7 +28,24 @@ const CreateTaskShareField = (p: DesktopCollaboratorsStepProps) => {
         </button>}
       </div>
       {p.collaborators.length > 0 && (
-        <p className="text-sm text-[rgb(var(--color-text-primary))]">{p.collaborators.map(nameOf).join(', ')}</p>
+        <ul>
+          {p.collaborators.map((id) => (
+            <li key={id} className="group/person -mx-2 flex min-h-9 items-center gap-2 rounded-lg px-2 text-sm text-[rgb(var(--color-text-primary))] hover:bg-[rgb(var(--color-hover))]">
+              <span className="min-w-0 flex-1 truncate">{nameOf(id)}</span>
+              {/* Au survol du nom ou au clavier ; toujours là sans survol possible. Part avec « Enregistrer ». */}
+              {p.isTaskOwner && (
+                <button
+                  type="button"
+                  onClick={() => p.handleRemoveCollaborator(id)}
+                  aria-label={t('collaborators.removeNamed', { name: nameOf(id) })}
+                  className="flex size-8 shrink-0 items-center justify-center rounded-lg text-[rgb(var(--color-error))] opacity-0 hover:bg-red-500/10 focus-visible:opacity-100 group-hover/person:opacity-100 [@media(hover:none)]:opacity-100"
+                >
+                  <Trash2 size={15} aria-hidden="true" />
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
       )}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent overlayClassName="backdrop-blur-none" className="flex max-h-[80dvh] flex-col gap-2 overflow-hidden sm:max-w-[34rem]">

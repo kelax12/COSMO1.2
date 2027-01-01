@@ -3,12 +3,12 @@ import { Check } from 'lucide-react';
 import HabitActionsMenu from '@/components/HabitActionsMenu';
 import HabitModal from '@/components/HabitModal';
 import { haptic } from '@/components/mobile';
-import { useDeleteHabit, useRestoreHabit, useToggleHabitCompletion, type Habit } from '@/modules/habits';
+import { useToggleHabitCompletion, type Habit } from '@/modules/habits';
 import { isHabitScheduledOn } from '@/modules/habits/schedule';
 import { habitStreak } from '@/modules/habits/streak';
 import { useHabitPauses } from '@/lib/hooks/use-habit-pauses';
 import { formatDurationMinutes } from '@/lib/duration';
-import { showUndoToast } from '@/lib/undo-toast';
+import { useHabitDeletion } from '@/components/habits/use-habit-deletion';
 import { formatDate } from '@/i18n/format';
 import { useT } from '@/i18n/useT';
 
@@ -95,9 +95,7 @@ const TodayButton: React.FC<CheckProps> = ({ name, day, done, scheduled, onToggl
 const HabitRow: React.FC<{ habit: Habit; days: Day[] }> = ({ habit, days }) => {
   const { t, tp } = useT('habits');
   const toggle = useToggleHabitCompletion();
-  const remove = useDeleteHabit();
-  // « Annuler » rend l'habitude sous SON identifiant, avec son historique (R-08).
-  const restore = useRestoreHabit();
+  const { askDelete, dialog: deleteDialog } = useHabitDeletion(habit);
   const { isPaused } = useHabitPauses();
   const [editOpen, setEditOpen] = useState(false);
   const streak = habitStreak(habit);
@@ -109,12 +107,6 @@ const HabitRow: React.FC<{ habit: Habit; days: Day[] }> = ({ habit, days }) => {
     onToggle: () => toggle.mutate({ id: habit.id, date: day.key }),
   });
 
-  const handleDelete = () => {
-    remove.mutate(habit.id, {
-      onSuccess: () => showUndoToast(t('card.deleted'), () => restore.mutate(habit)),
-    });
-  };
-
   return (
     <li className="flex gap-3 border-t border-[rgb(var(--color-border-muted))] py-1.5 first:border-t-0">
       <div className="min-w-0 flex-1">
@@ -123,11 +115,11 @@ const HabitRow: React.FC<{ habit: Habit; days: Day[] }> = ({ habit, days }) => {
             <span className="block w-full truncate text-body font-medium text-[rgb(var(--color-text-primary))]">{habit.name}</span>
             <span className="block text-label text-[rgb(var(--color-text-muted))]">
               {isPaused(habit.id) ? t('card.paused')
-                : streak > 0 ? tp('board.streak', streak) : formatDurationMinutes(habit.estimatedTime)}
+                : streak > 0 ? tp('board.streak', streak) : habit.estimatedTime > 0 && formatDurationMinutes(habit.estimatedTime)}
             </span>
           </button>
           <span className="shrink-0">
-            <HabitActionsMenu habit={habit} withEditDelete onEdit={() => setEditOpen(true)} onDelete={handleDelete} />
+            <HabitActionsMenu habit={habit} withEditDelete onEdit={() => setEditOpen(true)} onDelete={askDelete} />
           </span>
         </div>
         <div className="-mx-[2.5px] grid grid-cols-6">
@@ -135,6 +127,7 @@ const HabitRow: React.FC<{ habit: Habit; days: Day[] }> = ({ habit, days }) => {
         </div>
       </div>
       <TodayButton {...check(days[days.length - 1])} />
+      {deleteDialog}
       <HabitModal isOpen={editOpen} onClose={() => setEditOpen(false)} habit={habit} />
     </li>
   );

@@ -39,7 +39,7 @@ export default function KrDetails({ kr, isEdit, onChange }: { kr: KrFields; isEd
       </div>
       <div className="grid gap-1">
         <Label className="text-muted-foreground text-xs">{t('modal.unit')}</Label>
-        <Input aria-label={t('modal.unit')} className="h-8" value={kr.unit} placeholder="%" onChange={(e) => onChange({ unit: e.target.value })} />
+        <Input aria-label={t('modal.unit')} className="h-8" value={kr.unit} placeholder={t('modal.unitPlaceholder')} onChange={(e) => onChange({ unit: e.target.value })} />
       </div>
       <div className="grid gap-1">
         <Label className="text-muted-foreground text-xs whitespace-nowrap">{t('modal.duration')} <span className="normal-case font-normal opacity-70">{t('modal.optional')}</span></Label>

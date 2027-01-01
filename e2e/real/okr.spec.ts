@@ -20,10 +20,13 @@ test('créer un OKR et faire progresser un résultat clé', async ({ page, makeA
     .filter({ visible: true })
     .first()
     .click({ timeout: 30_000 });
-  const dialog = page.getByRole('dialog');
+  const dialog = page.getByRole('dialog').filter({ has: page.locator('#okr-title') });
   await expect(dialog).toBeVisible({ timeout: 15_000 });
   await dialog.locator('#okr-title').fill(objective);
   await dialog.getByPlaceholder('Résultat clé mesurable').filter({ visible: true }).first().fill(keyResult);
+  // L'échéance n'est plus pré-remplie. « Demain » : échue, elle ouvrirait la revue.
+  await dialog.getByRole('button', { name: /^échéance/i }).filter({ visible: true }).first().click();
+  await page.getByRole('button', { name: 'Demain', exact: true }).click();
   await dialog.getByRole('button', { name: 'Créer', exact: true }).filter({ visible: true }).first().click();
   await expect(dialog).toBeHidden({ timeout: 15_000 });
 

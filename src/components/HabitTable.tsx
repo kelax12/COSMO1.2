@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { formatDate } from '@/i18n/format';
 import { createPortal } from 'react-dom';
 import HabitModal from './HabitModal';
+import HabitRowActions from './habits/HabitRowActions';
 
 const colorOptions = [
 { value: 'blue', color: '#3B82F6' },
@@ -470,7 +471,7 @@ const HabitTable: React.FC = () => {
               // Série de jours consécutifs (parité vue Liste).
               const streak = habitStreak(habit);
               return (
-              <tr key={habit.id} className="border-b transition-colors" style={{
+              <tr key={habit.id} className="group/row border-b transition-colors" style={{
                 borderColor: 'rgb(var(--table-border))',
                 backgroundColor: index % 2 === 0 ? 'rgb(var(--table-row-even))' : 'rgb(var(--table-row-odd))'
               }}>
@@ -483,10 +484,9 @@ const HabitTable: React.FC = () => {
 
                       <div className="min-w-0">
                         <HabitNameButton habit={habit} />
-                        <div className="hidden md:flex text-xs items-center gap-2 mt-0.5" style={{ color: 'rgb(var(--color-text-secondary))' }}>
-                          <span>{formatDurationMinutes(habit.estimatedTime)}</span>
-                        </div>
+                        {habit.estimatedTime > 0 && <div className="hidden md:block text-xs mt-0.5 text-[rgb(var(--color-text-secondary))]">{formatDurationMinutes(habit.estimatedTime)}</div>}
                       </div>
+                      <HabitRowActions habit={habit} />
                     </div>
                   </td>
                     {days.map((day) => {

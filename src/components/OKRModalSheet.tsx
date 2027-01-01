@@ -33,7 +33,7 @@ import { recalcProgress, type KeyResult } from '@/modules/okrs';
 import type { Objective } from '@/pages/okr/okr-page-logic';
 import { useT } from '@/i18n/useT';
 import { deadlineDayKey } from '@/lib/deadline';
-import { addDaysToKey, getTimezonePref, todayKeyInTz } from '@/lib/timezone';
+import { getTimezonePref, todayKeyInTz } from '@/lib/timezone';
 
 interface OKRModalSheetProps {
   isOpen: boolean;
@@ -72,13 +72,20 @@ const newKR = (): KRDraft => ({
 // Une échéance d'OKR est un JOUR (colonnes `date`) : passer par un instant la
 // reculait d'un jour à chaque enregistrement à l'est de Greenwich.
 const todayKey = () => todayKeyInTz(getTimezonePref());
-const plusDaysKey = (n: number) => addDaysToKey(todayKey(), n);
 
-/** Les résultats clés nommés, prêts à écrire. */
+/**
+ * Ce qui empêche d'enregistrer, à dire à la personne. Un résultat clé sans nom
+ * bloque : l'écarter en silence en faisait disparaître un sur quatre.
+ */
+const missingKey = (drafts: KRDraft[], endDate: string) => {
+  if (drafts.every((k) => !k.title.trim())) return 'modal.needOneKr' as const;
+  if (drafts.some((k) => !k.title.trim())) return 'modal.nameEveryKr' as const;
+  return endDate ? null : ('modal.needDeadline' as const);
+};
+
+/** Les résultats clés, prêts à écrire (tous nommés, cf. `missingKey`). */
 const toKeyResults = (drafts: KRDraft[]): KeyResult[] =>
-  drafts
-    .filter((k) => k.title.trim())
-    .map((k) => ({
+  drafts.map((k) => ({
       id: k.id,
       title: k.title.trim(),
       currentValue: Number(k.currentValue) || 0,
@@ -138,15 +145,12 @@ export default function OKRModalSheet({ isOpen, onClose, categories, editingObje
     } else {
       setTitle('');
       setDescription('');
-      setCategory(categories[0]?.id ?? '');
-      setEndDate(plusDaysKey(90));
+      // Rien n'est choisi à la place de la personne.
+      setCategory('');
+      setEndDate('');
       setKeyResults([newKR()]);
       setShowDescriptionMobile(false);
     }
-    /* eslint-disable-next-line react-hooks/exhaustive-deps --
-    `categories` omis : il ne sert qu a choisir une categorie PAR DEFAUT a
-       la creation. L ajouter reecrirait le formulaire sous la personne a
-       chaque refetch de categories, y compris apres qu elle a choisi. */
   }, [isOpen, editingObjective]);
 
   const setKR = (id: string, patch: Partial<KRDraft>) =>
@@ -167,10 +171,10 @@ export default function OKRModalSheet({ isOpen, onClose, categories, editingObje
   // Sous 640 px la feuille est plein écran et garde sa présentation de téléphone.
   const phone = typeof window !== 'undefined' && window.innerWidth < 640;
   const [openRow, setOpenRow] = useState<string | null>(null);
-  const hasKeyResult = keyResults.some((k) => k.title.trim().length > 0);
-  const canSave = title.trim().length > 0 && hasKeyResult;
+  const missing = missingKey(keyResults, endDate);
+  const canSave = title.trim().length > 0 && !missing;
   // Badge mobile à côté de « Résultats clés » (redesign) : ne
-  // compte que les KR effectivement nommés, comme `hasKeyResult`.
+  // compte que les KR effectivement nommés, comme `missingKey`.
   const filledKrCount = keyResults.filter((k) => k.title.trim().length > 0).length;
 
   // Un second clic pendant l'écriture créerait un second objectif.
@@ -192,7 +196,7 @@ export default function OKRModalSheet({ isOpen, onClose, categories, editingObje
         keyResults: krs,
         // Date de début non éditable : aujourd'hui à la création, préservée en édition.
         startDate: editingObjective?.startDate || todayKey(),
-        endDate: endDate || plusDaysKey(90),
+        endDate,
       },
       isEdit
       );
@@ -284,7 +288,7 @@ export default function OKRModalSheet({ isOpen, onClose, categories, editingObje
                 value={category}
                 onChange={setCategory}
                 categories={categories}
-                cellLabel={t('modal.category')}
+                cellLabel={t('modal.category')} placeholder={t('modal.pickCategory')}
               />
               <CellSeparator />
               <DatePicker
@@ -292,7 +296,7 @@ export default function OKRModalSheet({ isOpen, onClose, categories, editingObje
                 onChange={setEndDate}
                 displayFormat="d MMMM yyyy"
                 allowClear={false}
-                cellLabel={t('modal.deadline')}
+                cellLabel={t('modal.deadline')} placeholder={t('modal.pickDate')}
               />
             </SectionCard>
 
@@ -422,17 +426,17 @@ export default function OKRModalSheet({ isOpen, onClose, categories, editingObje
             </div>
           </div>
           </div>
-          {!hasKeyResult && (
-            <p className="sm:hidden px-gutter pb-4 text-label text-[rgb(var(--color-text-muted))]">{t('modal.needOneKr')}</p>
+          {missing && (
+            <p className="sm:hidden px-gutter pb-4 text-label text-[rgb(var(--color-text-muted))]">{t(missing)}</p>
           )}
           </div>
         </ScrollArea>
 
         {/* Maquette 343 : sur mobile, plus de pied ; l'aide grise vit sous la liste. */}
         <SheetFooter className="flex-row items-center justify-end gap-2 border-t max-sm:hidden">
-          {!hasKeyResult && (
+          {missing && (
             <span className="text-xs text-amber-600 dark:text-amber-400 max-sm:text-[rgb(var(--color-text-muted))] mr-auto" role="status">
-              {t('modal.needOneKr')}
+              {t(missing)}
             </span>
           )}
           <Button type="button" variant="outline" onClick={onClose}>{t('modal.cancel')}</Button>

@@ -65,16 +65,19 @@ interface CategoryTreeSelectProps {
   cellLabel?: React.ReactNode;
   /** Téléphone : ouvre « Modifier les catégories », montée par l'appelant. */
   onManage?: () => void;
+  /** Ligne « cellule » : lu tant que rien n'est choisi (défaut : « Aucune catégorie »). */
+  placeholder?: string;
 }
 
 /** Le champ fermé : une ligne « libellé, valeur » (`cellLabel`), ou un cadre. `PopoverTrigger` lui passe ses props. */
 const CategoryField: React.FC<React.ComponentProps<'button'> & {
   cellLabel?: React.ReactNode;
+  placeholder?: string;
   selected?: Category;
   path: string;
   invalid: boolean;
   fromOkr: boolean;
-}> = ({ cellLabel, selected, path, invalid, fromOkr, ...button }) => {
+}> = ({ cellLabel, placeholder, selected, path, invalid, fromOkr, ...button }) => {
   const { t } = useT('tasks');
   if (cellLabel !== undefined) {
     return (
@@ -88,7 +91,7 @@ const CategoryField: React.FC<React.ComponentProps<'button'> & {
         <span className="flex min-w-0 items-center gap-2 text-[rgb(var(--color-text-secondary))]">
           {selected && <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: selected.color }} />}
           {/* Le nom seul : le chemin entier se coupait (« Travail › SEO › Ba… »). */}
-          <span className="truncate" title={path || undefined}>{selected?.name ?? t('fields.categoryNone')}</span>
+          <span className="truncate" title={path || undefined}>{selected?.name ?? placeholder ?? t('fields.categoryNone')}</span>
           <ChevronRight size={16} aria-hidden="true" className="shrink-0" />
         </span>
       </button>
@@ -118,6 +121,7 @@ const CategoryTreeSelect: React.FC<CategoryTreeSelectProps> = ({
   panelClassName = '',
   cellLabel,
   onManage,
+  placeholder,
 }) => {
   const { t } = useT('tasks');
   const [open, setOpen] = useState(false);
@@ -217,6 +221,7 @@ const CategoryTreeSelect: React.FC<CategoryTreeSelectProps> = ({
   const trigger = (
     <CategoryField
       cellLabel={cellLabel}
+      placeholder={placeholder}
       selected={selected}
       path={selectedPath}
       invalid={hasError || shaking}

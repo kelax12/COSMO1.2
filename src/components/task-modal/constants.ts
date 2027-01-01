@@ -24,3 +24,10 @@ export const RECURRENCE_OPTIONS = [
   { value: 'weekly', labelKey: 'fields.recurrenceWeekly' as const },
   { value: 'monthly', labelKey: 'fields.recurrenceMonthly' as const },
 ];
+
+/**
+ * Choix du statut (à faire, en cours, bloqué, terminé) dans la fiche perso :
+ * masqué, le code reste (décision d'Axel, 2027-01-01). « Bloqué » se lit encore,
+ * déduit d'une dépendance non terminée (`useIsBlocked`), sans s'éditer.
+ */
+export const STATUS_EDITABLE: boolean = false;

@@ -149,7 +149,7 @@ describe('HabitModal mobile', () => {
     const onClose = vi.fn();
     render(<HabitModal isOpen onClose={onClose} />);
     fireEvent.change(screen.getByPlaceholderText("Nom de l'habitude"), { target: { value: 'Marcher' } });
-    fireEvent.change(screen.getByLabelText('Durée'), { target: { value: '01:15' } });
+    fireEvent.change(screen.getByLabelText('Temps (facultatif)'), { target: { value: '01:15' } });
     pickCategory('Travail');
     fireEvent.click(screen.getByRole('button', { name: 'Créer' }));
     expect(createMutate.mock.calls[0][0]).toMatchObject({ name: 'Marcher', estimatedTime: 75, color: '#3B82F6' });

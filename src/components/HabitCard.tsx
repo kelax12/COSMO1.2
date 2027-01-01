@@ -3,13 +3,13 @@ import { Clock, Flame, Calendar, Edit2, Trash2, CheckCircle, Pause } from 'lucid
 import { useHabitPauses } from '@/lib/hooks/use-habit-pauses';
 import { format } from 'date-fns';
 import { formatDate, getDateLocale } from '@/i18n/format';
-import { Habit, useDeleteHabit, useToggleHabitCompletion, useRestoreHabit } from '@/modules/habits';
+import { Habit, useToggleHabitCompletion } from '@/modules/habits';
 import { useT } from '@/i18n/useT';
 import { useIsMobile } from '@/lib/hooks/use-mobile';
 import { habitStreak } from '@/modules/habits/streak';
 import RollingNumber from '@/components/mobile/RollingNumber';
 import { isHabitScheduledOn } from '@/modules/habits/schedule';
-import { showUndoToast } from '@/lib/undo-toast';
+import { useHabitDeletion } from '@/components/habits/use-habit-deletion';
 import { Button } from '@/components/ui/button';
 import HabitModal from './HabitModal';
 import HabitActionsMenu from './HabitActionsMenu';
@@ -23,10 +23,6 @@ const HabitCard: React.FC<HabitCardProps> = React.memo(({ habit }) => {
   const { t, tp } = useT('habits');
   const { t: tCommon } = useT('common');
   const isMobile = useIsMobile();
-  const deleteHabitMutation = useDeleteHabit();
-  // « Annuler » uniquement : rend l'habitude sous SON identifiant, sinon sa
-  // pause (keyee par id) et son historique restent orphelins (R-08, C-37).
-  const restoreHabitMutation = useRestoreHabit();
   const toggleCompletionMutation = useToggleHabitCompletion();
 
   const [showDetails, setShowDetails] = useState(false);
@@ -38,18 +34,7 @@ const HabitCard: React.FC<HabitCardProps> = React.memo(({ habit }) => {
   const paused = isPaused(habit.id);
   const pausedUntil = getPauseUntil(habit.id);
 
-  const handleDelete = () => {
-    const snapshot = habit;
-    deleteHabitMutation.mutate(habit.id, {
-      onSuccess: () => {
-        // Raccourci d'annulation (barre de progression 5 s, haut à droite).
-        // On rend l'habitude sous SON identifiant, avec son historique.
-        showUndoToast(t('card.deleted'), () => {
-          restoreHabitMutation.mutate(snapshot);
-        });
-      },
-    });
-  };
+  const { askDelete, dialog: deleteDialog } = useHabitDeletion(habit);
 
   const generateDays = (count: number) => {
     const today = new Date();
@@ -165,10 +150,10 @@ const HabitCard: React.FC<HabitCardProps> = React.memo(({ habit }) => {
               <div className="flex items-center gap-4 mt-1 text-xs md:text-sm text-slate-600 flex-wrap">
                 {/* Maquette 179 : la durée se lit seule sur mobile, sans
                     horloge ; même écriture que partout (`@/lib/duration`). */}
-                <div className="flex items-center gap-1">
+                {habit.estimatedTime > 0 && <div className="flex items-center gap-1">
                   <Clock size={12} className="hidden md:block md:w-3.5 md:h-3.5" />
                   <span>{formatDurationMinutes(habit.estimatedTime)}</span>
-                </div>
+                </div>}
                 <div className="flex items-center gap-1">
                   <Flame size={12} className="md:w-3.5 md:h-3.5 text-orange-500" />
                   <span><RollingNumber value={streak} /> {tp('card.days', streak)}</span>
@@ -217,9 +202,9 @@ const HabitCard: React.FC<HabitCardProps> = React.memo(({ habit }) => {
                 habit={habit}
                 withEditDelete={isMobile}
                 onEdit={() => setEditOpen(true)}
-                onDelete={handleDelete}
+                onDelete={askDelete}
               />
-              <Button variant="ghost" size="icon" className="hidden sm:flex h-11 w-11 sm:h-9 sm:w-9" onClick={handleDelete} aria-label={tCommon('actions.delete')}>
+              <Button variant="ghost" size="icon" className="hidden sm:flex h-11 w-11 sm:h-9 sm:w-9" onClick={askDelete} aria-label={tCommon('actions.delete')}>
                 <Trash2 size={18} className="md:w-4 md:h-4" />
               </Button>
             </div>
@@ -256,6 +241,7 @@ const HabitCard: React.FC<HabitCardProps> = React.memo(({ habit }) => {
         )}
       </div>
 
+      {deleteDialog}
       <HabitModal isOpen={editOpen} onClose={() => setEditOpen(false)} habit={habit} />
     </>
   );
