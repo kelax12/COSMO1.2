@@ -189,7 +189,7 @@ describe('OKRPage, création et suppression', () => {
     expect(await screen.findByRole('dialog')).toBeTruthy();
   });
 
-  it('crée un objectif avec un résultat clé : le bouton reste grisé tant qu’il manque le titre ou un résultat clé', async () => {
+  it('crée un objectif avec un résultat clé : le bouton reste grisé tant qu’il manque le titre, un résultat clé ou l’échéance', async () => {
     renderApp(<OKRPage />, { route: '/okr' });
     await openObjective();
     const avant = storedOkrs().length;
@@ -208,6 +208,10 @@ describe('OKRPage, création et suppression', () => {
     expect(creates().every(off)).toBe(true);
 
     fireEvent.change(within(dialog).getAllByPlaceholderText(okr.t('modal.keyResultPlaceholder'))[0], { target: { value: 'Courir 3 fois par semaine' } });
+    // Ni échéance ni catégorie pré-remplies : l'échéance se choisit.
+    expect(creates().every(off)).toBe(true);
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Échéance/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Demain' }));
     expect(creates().every((b) => !off(b))).toBe(true);
     fireEvent.change(within(dialog).getAllByLabelText(okr.t('modal.target'))[0], { target: { value: '36' } });
     fireEvent.click(creates()[creates().length - 1]);

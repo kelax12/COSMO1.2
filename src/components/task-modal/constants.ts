@@ -27,7 +27,7 @@ export const RECURRENCE_OPTIONS = [
 
 /**
  * Choix du statut (à faire, en cours, bloqué, terminé) dans la fiche perso :
- * masqué, le code reste (décision d'Axel, 2027-01-01). « Bloqué » se lit encore,
+ * masqué, le code reste (décision d'Axel). « Bloqué » se lit encore,
  * déduit d'une dépendance non terminée (`useIsBlocked`), sans s'éditer.
  */
 export const STATUS_EDITABLE: boolean = false;

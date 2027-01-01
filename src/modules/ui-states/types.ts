@@ -28,7 +28,6 @@ export type TaskSortPrefs = Record<string, TaskSortPref>;
  * UI State configuration
  */
 export interface UIState {
-  favoriteColors: string[];
   priorityRange: PriorityRange;
   colorSettings: ColorSettings;
 }

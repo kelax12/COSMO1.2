@@ -27,7 +27,7 @@
       "max-lines-per-function": [337]
     },
     "src/components/HabitActionsMenu.tsx": {
-      "max-lines-per-function": [254]
+      "max-lines-per-function": [253]
     },
     "src/components/HabitGlobalTracking.tsx": {
       "max-lines-per-function": [292]
@@ -36,7 +36,7 @@
       "max-lines-per-function": [204]
     },
     "src/components/HabitTable.tsx": {
-      "max-lines-per-function": [347]
+      "max-lines-per-function": [346]
     },
     "src/components/InboxMenu.tsx": {
       "complexity": [23]

@@ -8,19 +8,11 @@ import { ColorSettings, PriorityRange } from './types';
  * LocalStorage keys
  */
 export const UI_STATE_STORAGE_KEY = 'cosmo_ui_state';
-export const FAVORITE_COLORS_KEY = 'cosmo_favorite_colors';
 export const PRIORITY_RANGE_KEY = 'cosmo_priority_range';
 export const TASK_SORT_PREFS_KEY = 'cosmo_task_sort_prefs';
 export const LAST_VISITED_PAGE_KEY = 'cosmo_last_visited_page';
 /** Clé de tri utilisée quand aucune liste n'est sélectionnée. */
 export const SORT_PREF_ALL_TASKS_KEY = '__all__';
-
-/**
- * Default favorite colors
- */
-export const DEFAULT_FAVORITE_COLORS: string[] = [
-  '#3B82F6', '#10B981', '#EF4444', '#8B5CF6', '#F97316', '#EC4899', '#06B6D4', '#14B8A6'
-];
 
 /**
  * Default priority range

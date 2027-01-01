@@ -12,9 +12,8 @@ let mobile = false;
 let pending = false;
 
 vi.mock('@/lib/hooks/use-mobile', () => ({ useIsMobile: () => mobile }));
-// Références STABLES : l'effet d'ouverture dépend de `categories` et `favoriteColors`.
+// Références STABLES : l'effet d'ouverture dépend de `categories`.
 const stable = vi.hoisted(() => ({
-  favorites: { favoriteColors: ['#10B981'] },
   categories: {
     data: [
       { id: 'c1', name: 'Sante', color: '#EF4444' },
@@ -22,7 +21,6 @@ const stable = vi.hoisted(() => ({
     ],
   },
 }));
-vi.mock('@/modules/ui-states', () => ({ useFavoriteColors: () => stable.favorites }));
 vi.mock('@/modules/categories', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/modules/categories')>()),
   useCategories: () => stable.categories,

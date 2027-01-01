@@ -7,11 +7,9 @@ import { useLocale } from '@/i18n/store';
 import type { Locale } from '@/i18n/locale';
 import { ColorSettings, PriorityRange, TaskSortPref, TaskSortPrefs } from './types';
 import {
-  FAVORITE_COLORS_KEY,
   PRIORITY_RANGE_KEY,
   TASK_SORT_PREFS_KEY,
   LAST_VISITED_PAGE_KEY,
-  DEFAULT_FAVORITE_COLORS,
   DEFAULT_PRIORITY_RANGE,
   DEFAULT_COLOR_SETTINGS,
   DEFAULT_COLOR_SETTINGS_EN,
@@ -30,17 +28,6 @@ function readPriorityRange(): PriorityRange {
     }
   } catch { /* ignore */ }
   return DEFAULT_PRIORITY_RANGE;
-}
-
-function readFavoriteColors(): string[] {
-  try {
-    const stored = localStorage.getItem(FAVORITE_COLORS_KEY);
-    if (stored) {
-      const parsed = JSON.parse(stored);
-      if (Array.isArray(parsed)) return parsed;
-    }
-  } catch { /* ignore */ }
-  return DEFAULT_FAVORITE_COLORS;
 }
 
 function readTaskSortPrefs(): TaskSortPrefs {
@@ -63,35 +50,11 @@ function readLastVisitedPage(): string | null {
 let priorityRangeState: PriorityRange = readPriorityRange();
 const priorityRangeListeners = new Set<() => void>();
 
-let favoriteColorsState: string[] = readFavoriteColors();
-const favoriteColorsListeners = new Set<() => void>();
-
 let taskSortPrefsState: TaskSortPrefs = readTaskSortPrefs();
 const taskSortPrefsListeners = new Set<() => void>();
 
 let lastVisitedPageState: string | null = readLastVisitedPage();
 const lastVisitedPageListeners = new Set<() => void>();
-
-// ═══════════════════════════════════════════════════════════════════
-// FAVORITE COLORS HOOK
-// ═══════════════════════════════════════════════════════════════════
-
-export const useFavoriteColors = () => {
-  const favoriteColors = useSyncExternalStore(
-    (cb) => { favoriteColorsListeners.add(cb); return () => favoriteColorsListeners.delete(cb); },
-    () => favoriteColorsState,
-    () => favoriteColorsState,
-  );
-
-  const setFavoriteColors = useCallback((colors: string[] | ((prev: string[]) => string[])) => {
-    const next = typeof colors === 'function' ? colors(favoriteColorsState) : colors;
-    favoriteColorsState = next;
-    try { localStorage.setItem(FAVORITE_COLORS_KEY, JSON.stringify(next)); } catch { /* ignore */ }
-    favoriteColorsListeners.forEach(l => l());
-  }, []);
-
-  return { favoriteColors, setFavoriteColors };
-};
 
 // ═══════════════════════════════════════════════════════════════════
 // PRIORITY RANGE HOOK
@@ -172,9 +135,6 @@ if (typeof window !== 'undefined') {
     if (e.key === PRIORITY_RANGE_KEY) {
       priorityRangeState = readPriorityRange();
       priorityRangeListeners.forEach(l => l());
-    } else if (e.key === FAVORITE_COLORS_KEY) {
-      favoriteColorsState = readFavoriteColors();
-      favoriteColorsListeners.forEach(l => l());
     } else if (e.key === TASK_SORT_PREFS_KEY) {
       taskSortPrefsState = readTaskSortPrefs();
       taskSortPrefsListeners.forEach(l => l());
