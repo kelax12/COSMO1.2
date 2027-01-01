@@ -29,7 +29,8 @@ export function filterTasksForPage(tasks: Task[], params: TaskPageFilterParams):
     searchTerm, selectedCategories, priorityRange, selectedListId,
     selectingTasksForListId, lists, categories = [],
   } = params;
-  let result = tasks;
+  // Archivées : consultées par leur raccourci (`archiveQueryForPage`), jamais ici.
+  let result = tasks.filter(task => !task.archivedAt);
 
   // Filtre par terme de recherche
   if (searchTerm) {
@@ -103,12 +104,13 @@ export function filterTasksForPage(tasks: Task[], params: TaskPageFilterParams):
  * descendants de catégorie, même règle « priorité 0 toujours visible ». Le
  * test `task-page-filter.test.ts` compare les deux sur un même lot.
  */
-export function archiveQueryForPage(params: TaskPageFilterParams): TaskQuery | null {
+export function archiveQueryForPage(params: TaskPageFilterParams, archived = false): TaskQuery | null {
   const {
     searchTerm, selectedCategories, priorityRange, selectedListId,
     selectingTasksForListId, lists, categories = [],
   } = params;
-  const query: TaskQuery = { status: 'completed' };
+  // Le raccourci « Archive » : les archivées, terminées ou non.
+  const query: TaskQuery = archived ? { archived: true } : { status: 'completed', archived: false };
 
   const search = searchTerm.trim();
   if (search) query.search = searchTerm;
@@ -127,10 +129,10 @@ export function archiveQueryForPage(params: TaskPageFilterParams): TaskQuery | n
   if (priorities.length < 6) query.priorities = priorities;
 
   if (selectedListId && !selectingTasksForListId) {
-    if (selectedListId === VIRTUAL_TODAY_ID) return null;
+    if (selectedListId === VIRTUAL_TODAY_ID) return archived ? query : null;
     const list = lists.find((l) => l.id === selectedListId);
     if (list) {
-      if (list.type === 'smart' && list.smartRule) return null;
+      if (list.type === 'smart' && list.smartRule) return archived ? query : null;
       query.ids = [...list.taskIds];
     }
   }

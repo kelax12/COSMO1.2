@@ -11,7 +11,7 @@
 // Règle : une modification optimiste passe par `patchTaskCaches`, qui
 // l'applique à chaque cache sous `taskKeys.lists()`, puis retire d'un cache
 // filtré (archive, sous-ensemble) les lignes qui ne répondent plus à SA
-// requête : une tâche décochée quitte l'archive des terminées d'elle-même.
+// requête (le jeu de travail, lui, perd une tâche archivée) : une tâche décochée quitte l'archive des terminées d'elle-même.
 // Les compteurs (`taskKeys.count(q)`) sont des nombres : ils ne se patchent
 // pas, ils se recomptent (`invalidateSecondaryTaskQueries`).
 import type { InfiniteData, QueryClient, QueryKey } from '@tanstack/react-query';
@@ -52,7 +52,7 @@ export function patchTaskCaches(qc: QueryClient, fn: (tasks: Task[]) => Task[]):
     const q = queryOfKey(key);
     const apply = (tasks: Task[]) => {
       const next = fn(tasks);
-      return q ? next.filter((t) => matchesTaskQuery(t, q)) : next;
+      return q ? next.filter((t) => matchesTaskQuery(t, q)) : next.filter((t) => t.completed || !t.archivedAt);
     };
     if (Array.isArray(data)) {
       qc.setQueryData<Task[]>(key, apply(data as Task[]));

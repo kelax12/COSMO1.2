@@ -9,7 +9,7 @@ import { deadlineDayKey } from './deadline.mjs';
 
 /** = TASK_LIST_COLUMNS du repository applicatif (garde anti-dérive : api.test.mjs). */
 export const TASK_COLUMNS =
-  'id,name,priority,category,due_date,estimated_time,created_at,updated_at,bookmarked,completed,completed_at,subtasks,kr_id,recurrence,is_collaborative,pending_invites,user_id,status,health';
+  'id,name,priority,category,due_date,estimated_time,created_at,updated_at,bookmarked,completed,completed_at,subtasks,kr_id,recurrence,is_collaborative,pending_invites,user_id,status,health,archived_at';
 
 // Échéance : la seule colonne `due_date` (un jour, mig. 251, DAT-01). Avant la
 // mig. 253, le trigger de la 251 tient l'ancienne `deadline` d'accord ; après,
@@ -83,14 +83,14 @@ async function resolveCategoryId(client, wanted) {
 export async function listTasks(client, { completed, category, deadlineBefore, limit, full } = {}) {
   let query = client.from('tasks').select(full ? '*' : TASK_COLUMNS);
   if (completed !== undefined) query = query.eq('completed', completed);
+  if (completed !== true) query = query.is('archived_at', null); // archivée = plus à faire
   // Résolu seulement si fourni : sans valeur, la résolution rendrait la catégorie par défaut.
   if (category) query = query.eq('category', await resolveCategoryId(client, category));
   // Borne haute incluse, en jour : aucun fuseau en jeu.
   if (deadlineBefore) query = query.lte('due_date', deadlineDayKey(deadlineBefore));
   query = query.order('due_date', { ascending: true }).order('priority', { ascending: true }); // 1 = très haute
   if (limit) query = query.limit(limit);
-  const rows = unwrap(await query) ?? [];
-  return rows.map(mapTaskFromRow);
+  return (unwrap(await query) ?? []).map(mapTaskFromRow);
 }
 
 /** Une tâche complète, `description` incluse (`select('*')`). */

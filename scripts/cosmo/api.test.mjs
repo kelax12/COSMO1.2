@@ -21,7 +21,7 @@ function makeFakeClient(result = { data: [], error: null }, byTable = {}) {
   const chain = {
     select: (...a) => (calls.push(['select', ...a]), chain),
     eq: (...a) => (calls.push(['eq', ...a]), chain),
-    gte: (...a) => (calls.push(['gte', ...a]), chain),
+    is: (...a) => (calls.push(['is', ...a]), chain), gte: (...a) => (calls.push(['gte', ...a]), chain),
     lte: (...a) => (calls.push(['lte', ...a]), chain),
     order: (...a) => (calls.push(['order', ...a]), chain),
     limit: (...a) => (calls.push(['limit', ...a]), chain),
@@ -96,7 +96,7 @@ describe('listTasks', () => {
   it('filtre sur completed quand l option est fournie', async () => {
     const client = makeFakeClient({ data: [], error: null });
     await listTasks(client, { completed: false });
-    expect(client.calls).toContainEqual(['eq', 'completed', false]);
+    expect(client.calls).toEqual(expect.arrayContaining([['eq', 'completed', false], ['is', 'archived_at', null]]));
   });
 
   it('ne filtre pas sur completed quand l option est absente', async () => {

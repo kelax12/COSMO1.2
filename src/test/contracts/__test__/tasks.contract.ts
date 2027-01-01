@@ -321,6 +321,22 @@ export function tasksContract(side: string, make: () => Promise<TasksContractCon
       expect(await repo.listAll({ search: token, completedBefore: iso(t - 60_000) })).toEqual([]);
     });
 
+    contractCase(opts, 'archivage : hors des tâches actives, lisible par `archived`, réversible', async () => {
+      const token = unique('Archive');
+      const kept = await repo.create(input({ name: `${token} gardée` }));
+      const gone = await repo.create(input({ name: `${token} archivée` }));
+      await repo.update(gone.id, { archivedAt: new Date().toISOString() });
+      const ids = async (q: object) => (await repo.listAll({ search: token, ...q })).map((t) => t.id);
+      expect(await ids({ status: 'active' })).toEqual([kept.id]);
+      expect(await ids({ archived: true })).toEqual([gone.id]);
+      expect(await ids({ archived: false })).toEqual([kept.id]);
+      expect(await ids({})).toHaveLength(2);
+      expect(await repo.count({ search: token, archived: true })).toBe(1);
+      const back = await repo.update(gone.id, { archivedAt: null });
+      expect(back.archivedAt ?? null).toBeNull();
+      expect(await ids({ status: 'active' })).toHaveLength(2);
+    });
+
     contractCase(opts, 'une liste de filtres vide ne rend rien, sans erreur', async () => {
       expect(await repo.listAll({ ids: [] })).toEqual([]);
       expect(await repo.count({ categories: [] })).toBe(0);

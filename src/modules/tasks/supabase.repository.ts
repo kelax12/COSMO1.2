@@ -8,7 +8,7 @@ import { asInsert, fromJson, type DbInsert, type RpcRow } from '@/lib/db-contrac
 import { PaginatedResult, DEFAULT_PAGE_SIZE, assertValidCursor } from '@/lib/pagination.types';
 import { fetchAllByCursor } from '@/lib/fetch-all-pages';
 import {
-  type TaskQuery, type TaskCursor, isEmptyTaskQuery, wantsCompleted, escapeLikePattern, assertSupportedTaskQuery,
+  type TaskQuery, type TaskCursor, isEmptyTaskQuery, wantsCompleted, escapeLikePattern, archivedFilter, assertSupportedTaskQuery,
 } from './task-query';
 import type { CreateOptions } from '@/lib/restore-id';
 
@@ -21,7 +21,7 @@ import type { CreateOptions } from '@/lib/restore-id';
  * Ne PAS y ajouter une colonne sans vérifier qu'un consommateur de liste la lit.
  */
 const TASK_LIST_COLUMNS =
-  'id,name,priority,category,due_date,estimated_time,created_at,updated_at,bookmarked,completed,completed_at,subtasks,kr_id,recurrence,is_collaborative,pending_invites,user_id,status,health' as const;
+  'id,name,priority,category,due_date,estimated_time,created_at,updated_at,bookmarked,completed,completed_at,subtasks,kr_id,recurrence,is_collaborative,pending_invites,user_id,status,health,archived_at' as const;
 
 /** Taille d'une page de clé quand on enchaîne tout un sous-ensemble (listAll). */
 const LIST_ALL_PAGE_SIZE = 1000;
@@ -38,6 +38,7 @@ interface TaskFilterBuilder {
   ilike(column: TaskColumn, pattern: string): TaskFilterBuilder;
   in(column: TaskColumn, values: readonly unknown[]): TaskFilterBuilder;
   is(column: TaskColumn, value: null): TaskFilterBuilder;
+  not(column: TaskColumn, operator: 'is', value: null): TaskFilterBuilder;
 }
 
 export class SupabaseTasksRepository implements ITasksRepository {
@@ -69,6 +70,8 @@ export class SupabaseTasksRepository implements ITasksRepository {
     let b = builder as unknown as TaskFilterBuilder;
     if (q.status === 'active') b = b.eq('completed', false);
     if (wantsCompleted(q)) b = b.eq('completed', true);
+    const archived = archivedFilter(q);
+    if (archived !== undefined) b = archived ? b.not('archived_at', 'is', null) : b.is('archived_at', null);
     if (q.completedSince) b = b.gte('completed_at', q.completedSince);
     if (q.completedBefore) b = b.lt('completed_at', q.completedBefore);
     if (q.search) b = b.ilike('name', `%${escapeLikePattern(q.search)}%`);

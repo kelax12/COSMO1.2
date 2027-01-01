@@ -1,9 +1,10 @@
 import React from 'react';
-import { AlertTriangle, Bookmark, Check, CheckCircle2, CheckSquare, List, Search, Sparkles, Users, X } from 'lucide-react';
+import { AlertTriangle, Archive, Bookmark, Check, CheckCircle2, CheckSquare, List, Search, Sparkles, Users, X } from 'lucide-react';
 import { TouchTarget } from '@/components/mobile';
 import { useQuickFilter } from '@/components/task-table/quick-filter.store';
 import { requestSelectMode, useSelectModeActive } from '@/components/task-table/select-mode.store';
 import type { QuickFilter } from '@/components/task-table/TaskQuickFilters';
+import { useTaskCount } from '@/modules/tasks';
 import type { TaskList } from '@/modules/lists';
 import { VIRTUAL_TODAY_ID } from './task-page-filter';
 import { SEARCH_INPUT_ID, closeTaskSearch, useSearchOpen } from './search-open.store';
@@ -60,10 +61,12 @@ const MobileTaskSearch: React.FC<Props> = ({ searchTerm, onSearchTermChange, lis
   const { t: tCommon } = useT('common');
   const open = useSearchOpen();
   const { activeQuickFilter, toggleQuickFilter } = useQuickFilter();
+  const { data: archivedCount = 0 } = useTaskCount({ archived: true }, { enabled: open });
   // On ne cherche pas une tâche pendant qu'on en coche cinq.
   const selectModeActive = useSelectModeActive();
   if (!open || selectModeActive) return null;
 
+  const showArchive = archivedCount > 0 || activeQuickFilter === 'archived';
   const cancel = () => { onSearchTermChange(''); closeTaskSearch(); };
 
   return (
@@ -129,6 +132,13 @@ const MobileTaskSearch: React.FC<Props> = ({ searchTerm, onSearchTermChange, lis
             />
           ))}
           <SuggestionRow label={t('table.select')} icon={CheckSquare} onPick={requestSelectMode} />
+          {showArchive && (
+            <SuggestionRow
+              label={t('table.quickFilter.archived')} icon={Archive}
+              active={activeQuickFilter === 'archived'}
+              onPick={() => toggleQuickFilter('archived')}
+            />
+          )}
         </ul>
       )}
     </div>

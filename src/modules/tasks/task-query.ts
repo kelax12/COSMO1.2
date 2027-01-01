@@ -26,6 +26,11 @@ import { makeApiError } from '@/lib/normalizeApiError';
 export interface TaskQuery {
   /** `active` : non terminées. `completed` : terminées. Absent : toutes. */
   status?: 'active' | 'completed';
+  /**
+   * `true` : archivées seules. `false` : sans elles. Absent : toutes, sauf avec
+   * `status: 'active'`, qui les écarte (une tâche archivée n'est plus à faire).
+   */
+  archived?: boolean;
   /** Terminées le ou après cet instant ISO (inclus). Implique `completed`. */
   completedSince?: string;
   /** Terminées strictement avant cet instant ISO. Implique `completed`. */
@@ -71,6 +76,16 @@ export function wantsCompleted(q: TaskQuery): boolean {
   return q.status === 'completed' || !!q.completedSince || !!q.completedBefore;
 }
 
+/** Filtre d'archivage effectif, le même pour la base et la démo ; `undefined` : aucun. */
+export function archivedFilter(q: TaskQuery): boolean | undefined {
+  return q.archived ?? (q.status === 'active' ? false : undefined);
+}
+
+function matchesArchived(task: Task, q: TaskQuery): boolean {
+  const wanted = archivedFilter(q);
+  return wanted === undefined || !!task.archivedAt === wanted;
+}
+
 const ms = (iso: string | undefined | null): number => {
   if (!iso) return Number.NEGATIVE_INFINITY;
   const t = new Date(iso).getTime();
@@ -108,7 +123,7 @@ function matchesDeadline(task: Task, q: TaskQuery): boolean {
 /** Miroir mémoire des filtres que `SupabaseTasksRepository` pousse en SQL. */
 export function matchesTaskQuery(task: Task, q: TaskQuery): boolean {
   const searchOk = !q.search || task.name.toLowerCase().includes(q.search.toLowerCase());
-  return matchesStatus(task, q) && matchesCompletedWindow(task, q) && searchOk && matchesSets(task, q) && matchesDeadline(task, q);
+  return matchesStatus(task, q) && matchesArchived(task, q) && matchesCompletedWindow(task, q) && searchOk && matchesSets(task, q) && matchesDeadline(task, q);
 }
 
 /** Ordre de pagination : `created_at` décroissant, puis `id` décroissant. */
@@ -144,6 +159,7 @@ export function isAfterCursor(task: Pick<Task, 'id' | 'createdAt'>, cursor: Task
 export function normalizeTaskQuery(q: TaskQuery): TaskQuery {
   const out: TaskQuery = {};
   if (q.status) out.status = q.status;
+  if (q.archived !== undefined) out.archived = q.archived;
   if (q.completedSince) out.completedSince = q.completedSince;
   if (q.completedBefore) out.completedBefore = q.completedBefore;
   const search = q.search?.trim();

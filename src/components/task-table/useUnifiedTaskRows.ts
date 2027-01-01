@@ -23,7 +23,7 @@ import { compareOptionalDeadlines, compareOptionalPriorities } from '@/lib/task-
 import { myAssignedTasks } from '../organization/team-projects.helpers';
 import type { UnifiedTaskRow } from './list';
 
-export type QuickFilter = 'none' | 'bookmarked' | 'completed' | 'overdue' | 'collaboration';
+export type QuickFilter = 'none' | 'bookmarked' | 'completed' | 'overdue' | 'collaboration' | 'archived';
 export type ScopeFilter = 'all' | 'perso' | 'entreprise';
 
 interface Params {

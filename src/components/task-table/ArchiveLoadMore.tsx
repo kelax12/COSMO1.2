@@ -47,7 +47,7 @@ export function ArchiveLoadMore({ hasMore, isFetchingMore, loadMore, shown, tota
     <div ref={sentinel} className="pt-4 pb-2 flex flex-col items-center gap-1" data-testid="archive-load-more">
       {total !== undefined && (
         <p className="text-caption text-[rgb(var(--color-text-muted))]" aria-live="polite">
-          {tp('table.archiveShown', shown, { total })}
+          {totalQuery?.archived ? t('table.archivedShown', { shown, total }) : tp('table.archiveShown', shown, { total })}
         </p>
       )}
       <button
@@ -80,5 +80,5 @@ export function ArchiveFeedMore({ feed }: { feed: ArchiveFeed | null }) {
 export function ArchiveCaption({ feed }: { feed: ArchiveFeed | null }) {
   const { t } = useT('tasks');
   if (!feed) return null;
-  return <p className="text-caption text-[rgb(var(--color-text-muted))] mb-2">{t('table.archiveOrder')}</p>;
+  return <p className="text-caption text-[rgb(var(--color-text-muted))] mb-2">{t(feed.totalQuery?.archived ? 'table.archivedOrder' : 'table.archiveOrder')}</p>;
 }

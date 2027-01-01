@@ -7,17 +7,20 @@ import { Task } from './types';
 import { isOverdue } from '@/lib/deadline';
 import { compareOptionalDeadlines, compareOptionalPriorities } from '@/lib/task-ordering';
 
-export type TaskQuickFilter = 'none' | 'bookmarked' | 'completed' | 'overdue' | 'collaboration';
+export type TaskQuickFilter = 'none' | 'bookmarked' | 'completed' | 'overdue' | 'collaboration' | 'archived';
 export type SortDirection = 'asc' | 'desc';
 
 /** Filtre « accès rapide » (chips Favoris / Terminées / Retard / Collaboration). */
 export function applyQuickFilter(
-  tasks: Task[],
+  allTasks: Task[],
   quickFilter: TaskQuickFilter,
   showCompleted: boolean,
   now: Date,
 ): Task[] {
+  const tasks = allTasks.filter((task) => !!task.archivedAt === (quickFilter === 'archived'));
   switch (quickFilter) {
+    case 'archived':
+      return tasks;
     case 'bookmarked':
       return tasks.filter((task) => task.bookmarked && !task.completed);
     case 'completed':

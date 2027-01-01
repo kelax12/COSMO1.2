@@ -26,6 +26,12 @@ Règles transversales : [`../CLAUDE.md`](../CLAUDE.md).
 - ❌ Une mise à jour optimiste par `setQueryData(taskKeys.lists())` seul : `patchTaskCaches` (`cache-patch.ts`), sinon l'archive affiche l'état d'avant.
 - ❌ Un filtre de `TaskQuery` en `.or()` : le curseur de clé l'occupe (`task-query.ts`).
 
+## Archivage (mig. `311`)
+
+- ✅ `tasks.archived_at`, propriétaire seul (trigger `archive_owner_only`). `status: 'active'` écarte les archivées (`archivedFilter`) : liste, tableau de bord, agenda et rappels suivent sans filtre à eux.
+- ✅ Une terminée archivée reste dans le jeu de travail : les statistiques la comptent. ❌ L'y retirer.
+- ❌ Compter ou lister les archivées depuis `useTasks()` : `useTaskCount({ archived: true })`, `useTaskArchive`.
+
 ## Échéance : `due_date` seule (mig. 251, DAT-01)
 
 - ✅ Prod, démo et CLI lisent, filtrent et écrivent la seule colonne `due_date` (un jour). `tasks.deadline` n'existe plus en base (mig. `253`).

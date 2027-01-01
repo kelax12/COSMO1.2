@@ -11,6 +11,7 @@ const LABEL_KEY: Record<Exclude<QuickFilter, 'none'>, KeyOf<'tasks'>> = {
   completed: 'table.quickFilter.completedShort',
   overdue: 'table.quickFilter.overdue',
   collaboration: 'table.quickFilter.collaboration',
+  archived: 'table.quickFilter.archived',
 };
 
 /**

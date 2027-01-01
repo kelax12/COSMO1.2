@@ -1,11 +1,12 @@
 import React from 'react';
-import { Bookmark, BookmarkCheck, CheckCircle2, CheckSquare, AlertTriangle, Users } from 'lucide-react';
+import { Bookmark, BookmarkCheck, CheckCircle2, CheckSquare, AlertTriangle, Users, Archive } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useT } from '@/i18n/useT';
+import { useTaskCount } from '@/modules/tasks';
 import { useSelectModeBridge } from './select-mode.store';
 import type { KeyOf } from '@/i18n/catalog';
 
-export type QuickFilter = 'none' | 'bookmarked' | 'completed' | 'overdue' | 'collaboration';
+export type QuickFilter = 'none' | 'bookmarked' | 'completed' | 'overdue' | 'collaboration' | 'archived';
 export type ScopeFilter = 'all' | 'perso' | 'entreprise';
 
 interface Props {
@@ -39,6 +40,19 @@ const SCOPE_LABEL_KEY: Record<ScopeFilter, KeyOf<'tasks'>> = {
   all: 'table.quickFilter.scopeAll',
   perso: 'table.quickFilter.scopePerso',
   entreprise: 'table.quickFilter.scopeEntreprise',
+};
+
+/** Raccourci « Archive » : là dès qu'une tâche est archivée, et tant qu'on la regarde. */
+const ArchivedChip = ({ active, onToggle }: { active: boolean; onToggle: () => void }) => {
+  const { t } = useT('tasks');
+  const { data: count = 0 } = useTaskCount({ archived: true });
+  if (count === 0 && !active) return null;
+  return (
+    <Button variant="outline" onClick={onToggle} aria-pressed={active} className={`flex items-center gap-2 ${active ? ACTIF : CHIP}`}>
+      <Archive size={20} data-icon="inline-start" />
+      <span>{t('table.quickFilter.archived')}</span>
+    </Button>
+  );
 };
 
 /**
@@ -129,6 +143,8 @@ const TaskQuickFilters: React.FC<Props> = ({
             <span>{selectMode ? t('table.cancelSelect') : t('table.select')}</span>
           </Button>
         )}
+
+        {!addToListMode && <ArchivedChip active={active === 'archived'} onToggle={() => onToggle('archived')} />}
 
         {/* Tout / Perso / Entreprise — visible seulement avec une org active,
             sinon aucune tâche d'équipe ne peut jamais apparaître ici. */}
