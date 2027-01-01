@@ -20,6 +20,7 @@ import OverdueBanner from './task-table/OverdueBanner';
 import { sharedDeadline } from '@/lib/date-presets';
 import TaskBulkActionsBar from './task-table/TaskBulkActionsBar';
 import { ArchiveFeedMore, ArchiveCaption } from './task-table/ArchiveLoadMore';
+import { useArchiveTask } from './task-table/use-archive-task';
 import { useArchiveView, type ArchiveFeed } from './task-table/useArchiveView';
 import TeamTaskModal from './organization/TeamTaskModal';
 import { useBottomSheet } from '@/hooks/use-bottom-sheet';
@@ -500,6 +501,7 @@ const TaskTable: React.FC<TaskTableProps> = ({
     setSelectedTask(id);
   }, [closeCollaborators, setSelectedTask]);
 
+  const archiveTask = useArchiveTask();
   const rowActions = useTaskRowActions({ tasks, toggleCompleteMutation, toggleBookmarkMutation, createMutation, updateMutation });
   const { handleToggleComplete, handleToggleBookmark, handleDuplicate, handleSnooze, overdueTasks, handleSnoozeAllOverdue } = rowActions;
 
@@ -521,6 +523,7 @@ const TaskTable: React.FC<TaskTableProps> = ({
     onOpenCollaborator: handleOpenCollaborator,
     onDeleteTask: handleDeleteRequest,
     onSnooze: handleSnooze,
+    onArchive: archiveTask,
     collaboratorsByTask,
     pendingCollaboratorTaskIds,
     friends,

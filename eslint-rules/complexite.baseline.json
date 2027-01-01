@@ -259,7 +259,7 @@
     },
     "src/components/task-table/list.tsx": {
       "complexity": [47],
-      "max-lines-per-function": [297]
+      "max-lines-per-function": [296]
     },
     "src/components/tutorial/PageTutorial.tsx": {
       "complexity": [28],

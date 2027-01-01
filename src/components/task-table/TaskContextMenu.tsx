@@ -5,6 +5,7 @@ import { Pencil, Bookmark, UserPlus, Calendar, ListPlus, Trash2, CheckCircle2, R
 import { useModalA11y } from '@/hooks/use-modal-a11y';
 import { useT } from '@/i18n/useT';
 import { haptic } from '@/components/mobile/mobile-motion';
+import { archiveAction } from './archive-action';
 import { formatDeadlineSmart } from './helpers';
 
 export interface TaskContextMenuTask {
@@ -13,6 +14,7 @@ export interface TaskContextMenuTask {
   completed: boolean;
   bookmarked: boolean;
   deadline?: string;
+  archivedAt?: string | null;
 }
 
 interface TaskContextMenuProps {
@@ -30,6 +32,8 @@ interface TaskContextMenuProps {
   onScheduleTask: (id: string) => void;
   onAddToList: (id: string) => void;
   onDeleteTask: (id: string) => void;
+  /** Archiver ou désarchiver ; absent sur une tâche reçue. */
+  onArchive?: () => void;
 }
 
 const MENU_WIDTH = 272;
@@ -46,6 +50,11 @@ interface MenuItem {
   /** Filet épais AVANT la rangée : sépare les groupes, comme iOS. */
   groupStart?: boolean;
 }
+
+const archiveItems = (task: TaskContextMenuTask, press: (() => void) | undefined, t: ReturnType<typeof useT<'tasks'>>['t']): MenuItem[] => {
+  const { icon, labelKey } = archiveAction(task);
+  return press ? [{ key: 'archive', label: t(labelKey), icon, run: press }] : [];
+};
 
 /**
  * Menu contextuel d'une tâche, ouvert par appui long (point 13 du design
@@ -74,6 +83,7 @@ const TaskContextMenu: React.FC<TaskContextMenuProps> = ({
   onScheduleTask,
   onAddToList,
   onDeleteTask,
+  onArchive,
 }) => {
   const { t } = useT('tasks');
   const reduce = useReducedMotion();
@@ -111,6 +121,7 @@ const TaskContextMenu: React.FC<TaskContextMenuProps> = ({
       : []),
     { key: 'list', label: t('card.addToList'), icon: ListPlus, run: run(onAddToList), groupStart: task.completed },
     { key: 'collab', label: t('card.addCollaborator'), icon: UserPlus, run: run(onOpenCollaborator) },
+    ...archiveItems(task, onArchive && run(onArchive), t),
     { key: 'delete', label: t('card.delete'), icon: Trash2, run: run(onDeleteTask), destructive: true, groupStart: true },
   ];
 

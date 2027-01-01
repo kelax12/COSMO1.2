@@ -22,6 +22,7 @@ import { useModalA11y } from '@/hooks/use-modal-a11y';
 import { useT } from '@/i18n/useT';
 import { DatePopup } from '@/components/ui/date-picker';
 import { addDaysToKey, getTimezonePref, todayKeyInTz } from '@/lib/timezone';
+import ArchiveSheetRow from './ArchiveSheetRow';
 import { formatDate } from './helpers';
 
 export interface TaskActionsSheetTask {
@@ -30,6 +31,7 @@ export interface TaskActionsSheetTask {
   completed: boolean;
   bookmarked: boolean;
   deadline?: string;
+  archivedAt?: string | null;
 }
 
 interface TaskActionsSheetProps {
@@ -46,6 +48,8 @@ interface TaskActionsSheetProps {
   onDeleteTask: (id: string) => void;
   /** Présent sur une tâche en retard : la reporter sans ouvrir la fiche. */
   onSnooze?: (id: string, deadline: string) => void;
+  /** Archiver ou désarchiver ; absent sur une tâche reçue. */
+  onArchive?: () => void;
 }
 
 const ROW_ICON = { size: 20, strokeWidth: 1.75 } as const;
@@ -63,6 +67,7 @@ const TaskActionsSheet: React.FC<TaskActionsSheetProps> = ({
   onAddToList,
   onDeleteTask,
   onSnooze,
+  onArchive,
 }) => {
   const { t } = useT('tasks');
   const sheetMotion = useSheetMotion();
@@ -222,6 +227,8 @@ const TaskActionsSheet: React.FC<TaskActionsSheetProps> = ({
                   {t('card.addToList')}
                 </span>
               </button>
+
+              <ArchiveSheetRow task={task} onPress={onArchive && (() => { onArchive(); onClose(); })} />
             </div>
 
             {/* Supprimer — groupe séparé, rouge (même traitement que ListActionsSheet) */}

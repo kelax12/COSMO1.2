@@ -8,7 +8,7 @@
 import React, { useRef, useState } from "react";
 import { useScrollVirtualizer } from "@/lib/hooks/use-scroll-virtualizer";
 import { motion, AnimatePresence } from "framer-motion";
-import { Bookmark, Calendar, MoreHorizontal, UserPlus, Copy, Trash2, Pencil, ListPlus, ListChecks, Hourglass } from "lucide-react";
+import { Bookmark, Calendar, MoreHorizontal, UserPlus, Trash2, Pencil, ListPlus, ListChecks, Hourglass } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -33,6 +33,7 @@ import { isTaskOverdue, formatDeadlineSmart } from "./helpers";
 import { useRowOpen } from '@/hooks/use-row-open';
 import { useT } from '@/i18n/useT';
 import TaskStateBadges from './TaskStateBadges';
+import DuplicateArchiveItems from './DuplicateArchiveItems';
 import TaskHealthCell from './TaskHealthCell';
 import { PersoNameCell, PersoCategoryCell, PersoPriorityCell, PersoDeadlineCell, PersoDurationCell } from './PersoInlineCells';
 import type { TeamProject, TeamTask } from "@/modules/team-projects";
@@ -75,6 +76,7 @@ interface VirtualizedTaskListProps {
   onDeleteTask: (id: string) => void;
   onScheduleTask: (task: Task) => void;
   onSnooze: (id: string, deadline: string) => void;
+  onArchive?: (task: Task) => void;
   collaboratorsByTask: Map<string, string[]>;
   pendingCollaboratorTaskIds: Set<string>;
   friends: Friend[];
@@ -104,6 +106,7 @@ export const VirtualizedTaskList: React.FC<VirtualizedTaskListProps> = (props) =
     onDeleteTask: props.onDeleteTask,
     onScheduleTask: props.onScheduleTask,
     onSnooze: props.onSnooze,
+    onArchive: props.onArchive,
     collaboratorsByTask: props.collaboratorsByTask,
     pendingCollaboratorTaskIds: props.pendingCollaboratorTaskIds,
     friends: props.friends,
@@ -178,7 +181,7 @@ interface TaskRowProps {
   /** Cf. `VirtualizedTaskListProps` : deux modes, un rendu, deux noms (C-55). */
   selectionKind?: 'list' | 'select';
   selectedForListIds: string[];
-  activeQuickFilter: 'none' | 'bookmarked' | 'completed' | 'overdue' | 'collaboration';
+  activeQuickFilter: 'none' | 'bookmarked' | 'completed' | 'overdue' | 'collaboration' | 'archived';
   showCompleted: boolean;
   onSelectTask: (id: string) => void;
   onToggleTaskForList?: (id: string) => void;
@@ -190,6 +193,7 @@ interface TaskRowProps {
   onDuplicate: (id: string) => void;
   onDeleteTask: (id: string) => void;
   onSnooze: (id: string, deadline: string) => void;
+  onArchive?: (task: Task) => void;
   collaboratorsByTask: Map<string, string[]>;
   pendingCollaboratorTaskIds: Set<string>;
   friends: Friend[];
@@ -227,6 +231,7 @@ export const TaskRow = React.memo(({
   onDuplicate,
   onDeleteTask,
   onSnooze,
+  onArchive,
   collaboratorsByTask,
   pendingCollaboratorTaskIds,
   friends,
@@ -508,9 +513,7 @@ export const TaskRow = React.memo(({
             <DropdownMenuItem onClick={() => onOpenCollaborator(task.id)}>
               <UserPlus aria-hidden="true" /> {t('rowMenu.collaborator')}
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => onDuplicate(task.id)}>
-              <Copy aria-hidden="true" /> {t('rowMenu.duplicate')}
-            </DropdownMenuItem>
+            <DuplicateArchiveItems task={task} onDuplicate={onDuplicate} onArchive={onArchive} />
             <DropdownMenuSeparator />
             <DropdownMenuItem
               variant="destructive"

@@ -7,6 +7,7 @@ import { openWithHero } from "@/lib/view-nav";
 import { Bookmark, MoreHorizontal, ListChecks, Hourglass, CheckCircle2 } from "lucide-react";
 import { CheckDot, TouchTarget } from "@/components/mobile";
 import TaskActionsSheet from "./TaskActionsSheet";
+import { archiveHandler } from "./archive-action";
 import CollaboratorAvatars from "@/components/CollaboratorAvatars";
 import { useCategoryLookup } from "@/modules/categories";
 import { Task } from "@/modules/tasks";
@@ -33,6 +34,7 @@ interface TaskCardProps {
   onDeleteTask: (id: string) => void;
   onScheduleTask: (task: Task) => void;
   onSnooze: (id: string, deadline: string) => void;
+  onArchive?: (task: Task) => void;
   collaboratorsByTask: Map<string, string[]>;
   pendingCollaboratorTaskIds: Set<string>;
   friends: Friend[];
@@ -65,6 +67,7 @@ const TaskCardInner = React.forwardRef<HTMLDivElement, TaskCardProps>(({
   onDeleteTask,
   onScheduleTask,
   onSnooze,
+  onArchive,
   collaboratorsByTask,
   pendingCollaboratorTaskIds,
   friends,
@@ -81,6 +84,7 @@ const TaskCardInner = React.forwardRef<HTMLDivElement, TaskCardProps>(({
   const categoryColor = category?.color || NO_CATEGORY_COLOR;
 
   const { t } = useT('tasks');
+  const archive = archiveHandler(task, onArchive);
   const [actionsVisible, setActionsVisible] = useState(false);
   // Point 13 : l'appui long ouvre le menu contextuel iOS, ancré sur la ligne.
   const [contextAnchor, setContextAnchor] = useState<DOMRect | null>(null);
@@ -229,6 +233,7 @@ const TaskCardInner = React.forwardRef<HTMLDivElement, TaskCardProps>(({
         onScheduleTask={() => onScheduleTask(task)}
         onAddToList={onAddToList}
         onDeleteTask={onDeleteTask}
+        onArchive={archive}
       />
     )}
 
@@ -247,6 +252,7 @@ const TaskCardInner = React.forwardRef<HTMLDivElement, TaskCardProps>(({
       onAddToList={onAddToList}
       onDeleteTask={onDeleteTask}
       onSnooze={isOverdue ? onSnooze : undefined}
+      onArchive={archive}
     />
   </motion.div>
   );

@@ -336,6 +336,21 @@ describe('TaskTable · actions de ligne', () => {
     expect(copy.deadline).toBe(stored('a')!.deadline);
   });
 
+  it('archive : la tâche quitte la liste, le raccourci « Archive » apparaît, « Annuler » la ramène', async () => {
+    renderApp(<ControlledTable />);
+    await waitFor(() => expect(rowNames()).toHaveLength(5));
+    expect(screen.queryByRole('button', { name: 'Archive' })).toBeNull();
+    const menu = await openMenu('Alpha');
+    fireEvent.click(within(menu).getByRole('menuitem', { name: 'Archiver la tâche' }));
+    await waitFor(() => expect(stored('a')!.archivedAt).toBeTruthy());
+    await waitFor(() => expect(rowNames()).not.toContain('Alpha'));
+    expect(await screen.findByRole('button', { name: 'Archive' })).toBeTruthy();
+    await waitFor(() => expect(undoToast).toHaveBeenCalledWith('Tâche archivée', expect.any(Function)));
+    act(() => { (undoToast.mock.calls[undoToast.mock.calls.length - 1]![1] as () => void)(); });
+    await waitFor(() => expect(rowNames()).toContain('Alpha'));
+    expect(stored('a')!.archivedAt).toBeNull();
+  });
+
   it('supprime une tâche perso sans confirmation et propose « Annuler »', async () => {
     renderApp(<ControlledTable />);
     await waitFor(() => expect(rowNames()).toHaveLength(5));

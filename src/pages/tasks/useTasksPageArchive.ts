@@ -32,12 +32,14 @@ export function useTasksPageArchive(params: TaskPageFilterParams & { showComplet
   const { searchTerm, selectedCategories, priorityRange, selectedListId, selectingTasksForListId, lists, categories, showCompleted } = params;
   const hasActiveFilter = !!selectedListId || selectedCategories.length > 0 || searchTerm.trim() !== '';
   const { activeQuickFilter } = useQuickFilter();
-  const wanted = showCompleted || activeQuickFilter === 'completed';
+  const archived = activeQuickFilter === 'archived';
+  const wanted = showCompleted || archived || activeQuickFilter === 'completed';
 
-  const archiveQuery = useMemo(
-    () => archiveQueryForPage({ searchTerm, selectedCategories, priorityRange, selectedListId, selectingTasksForListId, lists, categories }),
+  const [completedQuery, archivedQuery] = useMemo(
+    () => [false, true].map((only) => archiveQueryForPage({ searchTerm, selectedCategories, priorityRange, selectedListId, selectingTasksForListId, lists, categories }, only)),
     [searchTerm, selectedCategories, priorityRange, selectedListId, selectingTasksForListId, lists, categories],
   );
+  const archiveQuery = archived ? archivedQuery : completedQuery;
   const pages = useTaskArchive(archiveQuery ?? NOTHING, { enabled: wanted && archiveQuery !== null });
   const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = pages;
 
@@ -60,7 +62,7 @@ export function useTasksPageArchive(params: TaskPageFilterParams & { showComplet
   }, [archiveQuery, data, isLoading, hasNextPage, isFetchingNextPage, loadMore]);
 
   return useMemo(
-    () => ({ archive: archiveFeed, completedQuery: archiveQuery, hasActiveFilter }),
-    [archiveFeed, archiveQuery, hasActiveFilter],
+    () => ({ archive: archiveFeed, completedQuery, hasActiveFilter }),
+    [archiveFeed, completedQuery, hasActiveFilter],
   );
 }

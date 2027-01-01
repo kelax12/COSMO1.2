@@ -258,6 +258,7 @@ export class LocalStorageTasksRepository implements ITasksRepository {
         // colonnes n'a ni `status` ni `health`, l'occurrence naît `todo`.
         status: 'todo',
         health: undefined,
+        archivedAt: undefined,
         // Le partage ne se propage pas à l'occurrence suivante.
         isCollaborative: undefined,
         pendingInvites: undefined,

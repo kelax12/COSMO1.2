@@ -2,6 +2,7 @@
 -- 311 · Archiver une tâche
 -- ═══════════════════════════════════════════════════════════════════
 --
+-- Appliquée en production le 2027-01-01, relue au catalogue.
 -- Preuve : `supabase/proofs/311.proof.sql`.
 --
 -- Une colonne et un trigger. `get_my_tasks` et `get_pending_shared_tasks` sont

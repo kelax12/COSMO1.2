@@ -38,7 +38,7 @@ export function useArchiveView(params: {
   fallbackLoading: boolean;
 }): ArchiveView {
   const { archive, showCompleted, quickFilter, fallbackTasks, fallbackLoading } = params;
-  const wantsArchive = showCompleted || quickFilter === 'completed';
+  const wantsArchive = showCompleted || quickFilter === 'completed' || quickFilter === 'archived';
   if (archive && wantsArchive) {
     return { active: true, feed: archive, tasks: archive.tasks, isLoading: archive.isLoading };
   }
