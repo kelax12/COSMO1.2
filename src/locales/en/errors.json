@@ -78,6 +78,7 @@
     "already_friends": "You're already friends.",
     "rate_limited": "Too many requests today. Try again tomorrow.",
     "admin_required": "Only Cosmo administrators can do this.",
+    "archive_owner_only": "Only the owner of this task can archive it.",
     "visibility_owner_only": "Only the owner of this task can change its visibility."
   },
   "validation": {

@@ -39,6 +39,7 @@ export const createTaskSchema = z.object({
   userId: z.string().optional(),
   // Visibilité sur le profil (mig. 270) : null = comme la catégorie. Sans cette
   // ligne, zod retirerait le champ et le réglage ne partirait jamais en base.
+  archivedAt: z.string().nullable().optional(), // mig. 311
   visibility: z.enum(['private', 'friends', 'public']).nullable().optional(),
 });
 

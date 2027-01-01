@@ -138,7 +138,7 @@ export function exportTasksCSV(tasks: Task[]): void {
   const headers = cols(
     'id', 'name', 'description', 'category', 'priority', 'deadline',
     'durationMin', 'recurrence', 'subtasks', 'linkedKr',
-    'completed', 'completedAt', 'status', 'health', 'bookmarked', 'createdAt', 'visibility',
+    'completed', 'completedAt', 'status', 'health', 'bookmarked', 'createdAt', 'visibility', 'archivedAt',
   );
   const rows = tasks.map(t => [
     t.id,
@@ -162,6 +162,7 @@ export function exportTasksCSV(tasks: Task[]): void {
     t.createdAt,
     // Visibilité sur le profil (mig. 270), choisie par la personne ; vide = comme la catégorie.
     t.visibility ?? '',
+    t.archivedAt ?? '', // mig. 311
   ]);
   download(fileName('tasks'), rowsToCSV(headers, rows));
 }

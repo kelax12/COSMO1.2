@@ -64,7 +64,7 @@ const EXPORTS = {
       health: 'health',
       bookmarked: 'bookmarked',
       created_at: 'createdAt',
-      visibility: 'visibility',
+      visibility: 'visibility', archived_at: 'archivedAt',
     },
     exclu: {
       user_id: "Identifiant interne du compte, pas une donnée fournie. Le fichier `profil` porte l'identité.",

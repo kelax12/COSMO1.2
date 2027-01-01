@@ -78,6 +78,7 @@
     "already_friends": "Već ste prijatelji.",
     "rate_limited": "Previše zahtjeva danas. Pokušaj ponovno sutra.",
     "admin_required": "Ovo mogu učiniti samo administratori Cosma.",
+    "archive_owner_only": "Samo vlasnik ovog zadatka može ga arhivirati.",
     "visibility_owner_only": "Samo vlasnik ovog zadatka može promijeniti njegovu vidljivost."
   },
   "validation": {

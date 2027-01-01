@@ -78,6 +78,7 @@
     "already_friends": "Vous êtes déjà amis.",
     "rate_limited": "Trop de demandes aujourd'hui. Réessaie demain.",
     "admin_required": "Cette action est réservée à l'administration de Cosmo.",
+    "archive_owner_only": "Seul le propriétaire de cette tâche peut l'archiver.",
     "visibility_owner_only": "Seul le propriétaire de cette tâche peut changer sa visibilité."
   },
   "validation": {

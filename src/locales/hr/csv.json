@@ -35,6 +35,7 @@
     "bookmarked": "Favorit",
     "createdAt": "Izrađeno dana",
     "scheduledDays": "Planirani dani (0 = nedjelja)",
+    "archivedAt": "Arhivirano",
     "scheduleHistory": "Povijest planiranih dana",
     "frequency": "Učestalost",
     "color": "Boja",

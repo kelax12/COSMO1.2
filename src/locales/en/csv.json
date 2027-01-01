@@ -35,6 +35,7 @@
     "bookmarked": "Bookmarked",
     "createdAt": "Created on",
     "scheduledDays": "Scheduled days (0 = Sunday)",
+    "archivedAt": "Archived on",
     "scheduleHistory": "Scheduled days history",
     "frequency": "Frequency",
     "color": "Color",

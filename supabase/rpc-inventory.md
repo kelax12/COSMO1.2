@@ -16,10 +16,10 @@ Regenerer : npm run contrat:generer (Docker, supabase start, node scripts/apply-
 
 | Mesure | Nombre |
 |---|---|
-| Fonctions | 319 |
+| Fonctions | 320 |
 | Executables par `anon` | 8 |
 | Executables par `authenticated` | 154 |
-| Executables par `service_role` | 312 |
+| Executables par `service_role` | 313 |
 | Droit accorde a `PUBLIC` | 3 |
 | SECURITY DEFINER | 190 |
 | SECURITY DEFINER sans `search_path` fige | 0 |
@@ -324,6 +324,7 @@ Aucune.
 | `sync_profile_email()` (trigger) | DEFINER | `""` | - | - | oui | - |
 | `sync_task_status()` (trigger) | INVOKER | `""` | - | - | oui | ~`src/modules/tasks/status-sync.ts`<br>~`src/modules/tasks/types.ts` |
 | `sync_team_task_status()` (trigger) | INVOKER | `""` | - | - | oui | ~`src/modules/team-projects/local.repository.ts` |
+| `task_archive_owner_only()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `task_dependency_would_cycle(p_task_id uuid, p_depends_on_id uuid)` | DEFINER | `""` | - | oui | oui | - |
 | `task_visibility_owner_only()` (trigger) | INVOKER | `""` | - | - | oui | - |
 | `team_automation_before_write()` (trigger) | INVOKER | `""` | - | - | oui | - |

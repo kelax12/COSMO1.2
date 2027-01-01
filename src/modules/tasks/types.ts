@@ -60,6 +60,12 @@ export interface Task {
   status?: TaskStatus;
   /** État déclaré (mig. 214), même vocabulaire que les tâches d'équipe. `null` = aucun. */
   health?: TaskHealth | null;
+  /**
+   * Instant d'archivage (mig. 311), `null` ou absent = dans les listes. Archivée
+   * et non terminée, une tâche n'est plus à faire : le jeu de travail l'écarte.
+   * Réservé au propriétaire (trigger `archive_owner_only`).
+   */
+  archivedAt?: string | null;
 }
 
 /**

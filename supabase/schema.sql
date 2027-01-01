@@ -5439,6 +5439,7 @@ CREATE TABLE public.tasks (
     due_date date,
     visibility text,
     recurrence_day smallint,
+    archived_at timestamp with time zone,
     CONSTRAINT tasks_health_check CHECK (((health IS NULL) OR (health = ANY (ARRAY['on_track'::text, 'at_risk'::text, 'off_track'::text])))),
     CONSTRAINT tasks_priority_check CHECK (((priority >= 0) AND (priority <= 5))),
     CONSTRAINT tasks_recurrence_check CHECK ((recurrence = ANY (ARRAY['none'::text, 'daily'::text, 'weekly'::text, 'monthly'::text]))),
@@ -5523,6 +5524,13 @@ COMMENT ON COLUMN public.tasks.due_date IS 'Échéance FACULTATIVE, un jour (mig
 --
 
 COMMENT ON COLUMN public.tasks.recurrence_day IS 'Jour du mois visé par une tâche mensuelle (31, même quand l''occurrence tombe le 28 février). NULL : le jour de due_date.';
+
+
+--
+-- Name: COLUMN tasks.archived_at; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.tasks.archived_at IS 'Instant d''archivage. NULL : la tâche est dans les listes. Une tâche archivée non terminée n''est plus à faire.';
 
 
 --
@@ -10934,6 +10942,25 @@ $$;
 
 
 --
+-- Name: task_archive_owner_only(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.task_archive_owner_only() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO ''
+    AS $$
+BEGIN
+  IF current_user IN ('authenticated', 'anon')
+     AND NEW.archived_at IS DISTINCT FROM OLD.archived_at
+     AND OLD.user_id IS DISTINCT FROM auth.uid() THEN
+    RAISE EXCEPTION 'archive_owner_only' USING ERRCODE = 'P0001';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+
+--
 -- Name: task_dependency_would_cycle(uuid, uuid); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -16286,6 +16313,13 @@ CREATE INDEX idx_tasks_due_date ON public.tasks USING btree (due_date);
 
 
 --
+-- Name: idx_tasks_user_archived; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_tasks_user_archived ON public.tasks USING btree (user_id) WHERE (archived_at IS NOT NULL);
+
+
+--
 -- Name: idx_tasks_user_created; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -17130,6 +17164,13 @@ CREATE TRIGGER profiles_display_name_auto BEFORE INSERT OR UPDATE OF display_nam
 --
 
 CREATE TRIGGER profiles_username_rules BEFORE INSERT OR UPDATE OF username ON public.profiles FOR EACH ROW EXECUTE FUNCTION public.enforce_username_rules();
+
+
+--
+-- Name: tasks tasks_archive_owner_only; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER tasks_archive_owner_only BEFORE UPDATE OF archived_at ON public.tasks FOR EACH ROW EXECUTE FUNCTION public.task_archive_owner_only();
 
 
 --
@@ -24462,6 +24503,14 @@ GRANT ALL ON FUNCTION public.sync_task_status() TO service_role;
 
 REVOKE ALL ON FUNCTION public.sync_team_task_status() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.sync_team_task_status() TO service_role;
+
+
+--
+-- Name: FUNCTION task_archive_owner_only(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.task_archive_owner_only() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.task_archive_owner_only() TO service_role;
 
 
 --

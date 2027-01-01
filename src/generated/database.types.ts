@@ -1302,14 +1302,14 @@ isOneToOne: false
                   ]
                 },"tasks": {
                   Row: {
-                    "bookmarked": boolean,"category": string | null,"collaborator_validations": Json | null,"completed": boolean,"completed_at": string | null,"created_at": string | null,"description": string | null,"due_date": string | null,"estimated_time": number,"health": string | null,"id": string,"is_collaborative": boolean,"kr_id": string | null,"name": string,"pending_invites": (string)[] | null,"priority": number,"recurrence": string,"recurrence_day": number | null,"recurrence_parent_id": string | null,"status": string,"subtasks": NonNullable<Json>,"updated_at": string,"user_id": string,"visibility": string | null
+                    "archived_at": string | null,"bookmarked": boolean,"category": string | null,"collaborator_validations": Json | null,"completed": boolean,"completed_at": string | null,"created_at": string | null,"description": string | null,"due_date": string | null,"estimated_time": number,"health": string | null,"id": string,"is_collaborative": boolean,"kr_id": string | null,"name": string,"pending_invites": (string)[] | null,"priority": number,"recurrence": string,"recurrence_day": number | null,"recurrence_parent_id": string | null,"status": string,"subtasks": NonNullable<Json>,"updated_at": string,"user_id": string,"visibility": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "bookmarked"?: boolean,"category"?: string | null,"collaborator_validations"?: Json | null,"completed"?: boolean,"completed_at"?: string | null,"created_at"?: string | null,"description"?: string | null,"due_date"?: string | null,"estimated_time"?: number,"health"?: string | null,"id"?: string,"is_collaborative"?: boolean,"kr_id"?: string | null,"name": string,"pending_invites"?: (string)[] | null,"priority"?: number,"recurrence"?: string,"recurrence_day"?: number | null,"recurrence_parent_id"?: string | null,"status"?: string,"subtasks"?: NonNullable<Json>,"updated_at"?: string,"user_id": string,"visibility"?: string | null
+                    "archived_at"?: string | null,"bookmarked"?: boolean,"category"?: string | null,"collaborator_validations"?: Json | null,"completed"?: boolean,"completed_at"?: string | null,"created_at"?: string | null,"description"?: string | null,"due_date"?: string | null,"estimated_time"?: number,"health"?: string | null,"id"?: string,"is_collaborative"?: boolean,"kr_id"?: string | null,"name": string,"pending_invites"?: (string)[] | null,"priority"?: number,"recurrence"?: string,"recurrence_day"?: number | null,"recurrence_parent_id"?: string | null,"status"?: string,"subtasks"?: NonNullable<Json>,"updated_at"?: string,"user_id": string,"visibility"?: string | null
                   }
                   Update: {
-                    "bookmarked"?: boolean,"category"?: string | null,"collaborator_validations"?: Json | null,"completed"?: boolean,"completed_at"?: string | null,"created_at"?: string | null,"description"?: string | null,"due_date"?: string | null,"estimated_time"?: number,"health"?: string | null,"id"?: string,"is_collaborative"?: boolean,"kr_id"?: string | null,"name"?: string,"pending_invites"?: (string)[] | null,"priority"?: number,"recurrence"?: string,"recurrence_day"?: number | null,"recurrence_parent_id"?: string | null,"status"?: string,"subtasks"?: NonNullable<Json>,"updated_at"?: string,"user_id"?: string,"visibility"?: string | null
+                    "archived_at"?: string | null,"bookmarked"?: boolean,"category"?: string | null,"collaborator_validations"?: Json | null,"completed"?: boolean,"completed_at"?: string | null,"created_at"?: string | null,"description"?: string | null,"due_date"?: string | null,"estimated_time"?: number,"health"?: string | null,"id"?: string,"is_collaborative"?: boolean,"kr_id"?: string | null,"name"?: string,"pending_invites"?: (string)[] | null,"priority"?: number,"recurrence"?: string,"recurrence_day"?: number | null,"recurrence_parent_id"?: string | null,"status"?: string,"subtasks"?: NonNullable<Json>,"updated_at"?: string,"user_id"?: string,"visibility"?: string | null
                   }
                   Relationships: [
                     {
@@ -2541,7 +2541,8 @@ isOneToOne: false
                            },
 "get_my_tasks":
 { Args: Record<PropertyKey, never>; Returns: {
-              "bookmarked": boolean,
+              "archived_at": string | null,
+"bookmarked": boolean,
 "category": string | null,
 "collaborator_validations": Json | null,
 "completed": boolean,
@@ -2702,7 +2703,8 @@ isOneToOne: false
                            },
 "get_pending_shared_tasks":
 { Args: Record<PropertyKey, never>; Returns: {
-              "bookmarked": boolean,
+              "archived_at": string | null,
+"bookmarked": boolean,
 "category": string | null,
 "collaborator_validations": Json | null,
 "completed": boolean,
@@ -3181,7 +3183,8 @@ isOneToOne: false
                            },
 "toggle_task_bookmark":
 { Args: { "p_task_id": string }; Returns: {
-              "bookmarked": boolean,
+              "archived_at": string | null,
+"bookmarked": boolean,
 "category": string | null,
 "collaborator_validations": Json | null,
 "completed": boolean,
@@ -3214,7 +3217,8 @@ isOneToOne: false
       } },
 "toggle_task_complete":
 { Args: { "p_task_id": string }; Returns: {
-              "bookmarked": boolean,
+              "archived_at": string | null,
+"bookmarked": boolean,
 "category": string | null,
 "collaborator_validations": Json | null,
 "completed": boolean,

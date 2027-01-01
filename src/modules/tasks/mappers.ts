@@ -41,6 +41,8 @@ export interface TaskRow {
   health?: string | null;
   /** Mig. 270 : absente d'une ligne servie avant la migration. */
   visibility?: string | null;
+  /** Mig. 311. */
+  archived_at?: string | null;
 }
 
 /**
@@ -87,6 +89,7 @@ export function mapTaskFromDb(row: TaskRow): Task {
     health: (row.health as TaskHealth | null | undefined) ?? undefined,
     // Mig. 270 : `undefined` avant la migration, jamais émis en retour.
     visibility: asInheritableVisibility(row.visibility),
+    archivedAt: row.archived_at ?? undefined,
   };
 }
 
@@ -113,6 +116,8 @@ function mapTaskStateToDb(input: Partial<Task>, result: TaskDbInput): void {
   // Mig. 270. Réécrire la même valeur est sans effet : le trigger
   // `tasks_visibility_owner_only` ne refuse qu'un CHANGEMENT par un non-propriétaire.
   if (input.visibility !== undefined) result.visibility = input.visibility;
+  // Mig. 311 : `null` désarchive.
+  if (input.archivedAt !== undefined) result.archived_at = input.archivedAt;
 }
 
 export function mapTaskToDb(input: Partial<Task>): TaskDbInput {
