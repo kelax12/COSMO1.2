@@ -31,6 +31,7 @@ Le marqueur en tête date la dernière remesure en production (`SQL_COMPTEURS` d
 
 - ❌ Une source hors whitelist est rejetée en silence (`?ref=TikTok`, `?ref=tik tok` ne sont pas stockés) : écrire les liens en minuscules.
 - 🔴 Avant toute campagne, jouer le test de bout en bout DEUX fois, par email ET par Google : ouvrir `https://thecosmo.app/?ref=test_manuel`, créer un compte jetable, vérifier `profiles.acquisition_source = 'test_manuel'`.
+- ✅ Lien court par publication Instagram : `/r<numéro>` (1 à 3 chiffres) redirige vers l'accueil avec `utm_source=instagram&utm_medium=legende&utm_campaign=r<numéro>` (`vercel.json`, redirection temporaire). Une règle pour tous les numéros : rien à déployer par publication. Visites : `traffic_hits.utm_campaign` ; inscriptions : `profiles.acquisition_campaign`.
 
 ## Pièges de lecture
 

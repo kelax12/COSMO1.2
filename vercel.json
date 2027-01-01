@@ -3,6 +3,7 @@
   "git": { "deploymentEnabled": { "noyau/**": false, "dependabot/**": false } },
   "redirects": [
     { "source": "/welcome", "destination": "/", "permanent": true },
+    { "source": "/r:numero(\\d{1,3})", "destination": "/?utm_source=instagram&utm_medium=legende&utm_campaign=r:numero", "permanent": false },
     { "source": "/custom-habit-tracker", "destination": "/habit-tracker-personnalise", "permanent": true },
     { "source": "/habit-tracker-personalizado", "destination": "/habit-tracker-personnalise", "permanent": true },
     { "source": "/prilagodeni-pratitelj-navika", "destination": "/habit-tracker-personnalise", "permanent": true },
