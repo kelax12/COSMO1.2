@@ -247,8 +247,8 @@
       "max-lines-per-function": [413]
     },
     "src/components/task-modal/TaskModalMobileBody.tsx": {
-      "complexity": [32],
-      "max-lines-per-function": [352]
+      "complexity": [29],
+      "max-lines-per-function": [347]
     },
     "src/components/task-modal/useTaskModal.ts": {
       "complexity": [45],
