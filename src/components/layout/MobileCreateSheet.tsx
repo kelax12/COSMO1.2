@@ -71,7 +71,7 @@ const MobileCreateSheet: React.FC<Props> = ({ open, onClose }) => {
                 className="m-tile flex min-h-[124px] w-full flex-col items-start justify-between rounded-[24px] p-4 text-left transition-transform active:scale-[0.97]"
               >
                 <Icon size={30} strokeWidth={2.1} aria-hidden="true" />
-                <span className="font-hero text-title font-bold tracking-[-0.03em]">{t(row.labelKey)}</span>
+                <span className="text-title font-bold tracking-[-0.03em]">{t(row.labelKey)}</span>
               </button>
             </li>
           ))}

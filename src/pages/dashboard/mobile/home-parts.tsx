@@ -17,7 +17,7 @@ interface HomeBlockProps {
 export const HomeBlock: React.FC<HomeBlockProps> = ({ tone, title, count, onOpen, children, ...rest }) => (
   <section data-tone={tone} className="m-on-tone m-block" {...rest}>
     <h2>
-      <button type="button" onClick={onOpen} className="flex min-h-touch w-full items-center gap-3 text-left font-hero text-display font-bold tracking-[-0.035em]">
+      <button type="button" onClick={onOpen} className="flex min-h-touch w-full items-center gap-3 text-left text-display font-bold tracking-[-0.035em]">
         <span className="min-w-0 flex-1 truncate">{title}</span>
         {count
           ? <span className="shrink-0 text-title tabular-nums">{count}</span>

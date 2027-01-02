@@ -40,7 +40,7 @@ const Selected = () => <Check size={20} strokeWidth={3} aria-hidden="true" class
 const CHIP = 'flex min-h-touch max-w-full items-center gap-1.5 rounded-full px-4 text-body font-medium';
 const CHIP_ON = 'bg-[rgb(var(--color-text-primary))] text-[rgb(var(--sheet,var(--color-background)))]';
 const CHIP_OFF = 'bg-[rgb(var(--sheet,var(--color-background)))] text-[rgb(var(--color-text-primary))]';
-const NAME_INPUT = 'no-input-chrome w-full bg-transparent font-hero text-title font-bold tracking-[-0.03em] text-inherit placeholder:text-inherit placeholder:opacity-80 focus:outline-none';
+const NAME_INPUT = 'no-input-chrome w-full bg-transparent text-title font-bold tracking-[-0.03em] text-inherit placeholder:text-inherit placeholder:opacity-80 focus:outline-none';
 const SAVE = `min-h-[48px] flex-1 rounded-full text-body font-semibold disabled:opacity-60 ${CHIP_ON}`;
 
 /** Sous-catégorie, saisie dans le bloc de sa racine : elle prend la couleur de son parent, comme dans « Gérer les catégories ». */
@@ -160,7 +160,7 @@ const CategoryBlock: React.FC<{ node: CategoryNode; selectedId: string; onPick: 
         {...rootPress}
         className="flex min-h-[60px] w-full items-center justify-between gap-2 rounded-[24px] px-4 text-left"
       >
-        <span className="min-w-0 font-hero text-title font-bold leading-tight tracking-[-0.03em] line-clamp-2 [overflow-wrap:anywhere]">{root.label}</span>
+        <span className="min-w-0 text-title font-bold leading-tight tracking-[-0.03em] line-clamp-2 [overflow-wrap:anywhere]">{root.label}</span>
         {root.id === selectedId && <Selected />}
       </button>
       {within ? (

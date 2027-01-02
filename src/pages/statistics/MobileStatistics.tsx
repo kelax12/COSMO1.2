@@ -81,7 +81,7 @@ export const MobileOverview: React.FC<OverviewProps> = ({ period, periods, onPer
                 >
                   <span className="truncate text-label font-medium">{part.label}</span>
                   <span>
-                    <span className={`block whitespace-nowrap font-hero font-bold leading-none tracking-[-0.04em] tabular-nums ${line === 0 ? 'text-display' : 'text-title'}`}>
+                    <span className={`block whitespace-nowrap font-bold leading-none tracking-[-0.04em] tabular-nums ${line === 0 ? 'text-display' : 'text-title'}`}>
                       {formatDurationMinutes(part.time)}
                     </span>
                     <span className="mt-1 block text-label tabular-nums">{percent(part.time, total)} %</span>

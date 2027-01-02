@@ -81,7 +81,7 @@ const ObjectiveSlab: React.FC<{ objective: Objective; onPick: () => void }> = ({
           <span className="block text-body font-medium leading-snug line-clamp-2">{objective.title}</span>
           <span className="block text-label">{t('card.endsOn', { date: formatDate(new Date(objective.endDate), { day: 'numeric', month: 'short' }) })}</span>
         </span>
-        <span className="relative shrink-0 font-hero text-title font-bold tabular-nums">{progress} %</span>
+        <span className="relative shrink-0 text-title font-bold tabular-nums">{progress} %</span>
       </button>
     </li>
   );

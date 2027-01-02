@@ -22,7 +22,7 @@ const CreateTaskShareField = (p: DesktopCollaboratorsStepProps) => {
   return (
     <section aria-label={t('collaborators.heading')}>
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold text-[rgb(var(--color-text-primary))]">{t('collaborators.heading')}</h3>
+        <h3 className="text-sm font-semibold text-[rgb(var(--color-text-primary))]">{t('collaborators.headingCount', { count: p.collaborators.length })}</h3>
         {p.isTaskOwner && <button type="button" onClick={() => setOpen(true)} className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2.5 text-label font-semibold text-[rgb(var(--color-accent))] hover:bg-[rgb(var(--color-hover))] md:min-h-9">
           <Plus size={14} aria-hidden="true" /> {tCommon('actions.add')}
         </button>}

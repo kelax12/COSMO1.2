@@ -8,11 +8,13 @@ import { X } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { useT } from '@/i18n/useT';
 
+const WIDTH = { list: 'sm:max-w-[26rem]', fit: 'sm:max-w-[30.8rem]', wide: 'sm:max-w-[42rem]' } as const;
+
 interface TaskPopupProps {
   title: string;
   onClose: () => void;
-  /** `fit` : la largeur du calendrier (celle de `DatePopup`) ; `list` : celle d'une liste. */
-  size?: 'fit' | 'list';
+  /** `fit` : la largeur du calendrier (celle de `DatePopup`) ; `list` : celle d'une liste ; `wide` : deux colonnes. */
+  size?: keyof typeof WIDTH;
   children: ReactNode;
 }
 
@@ -25,7 +27,7 @@ const TaskPopup = ({ title, onClose, size = 'list', children }: TaskPopupProps) 
         showCloseButton={false}
         aria-describedby={undefined}
         overlayClassName="z-[10000] bg-black/40 backdrop-blur-none !animate-none"
-        className={`z-[10000] flex max-h-[80dvh] w-[calc(100vw-2rem)] max-w-none flex-col gap-0 overflow-hidden rounded-2xl border-0 bg-[rgb(var(--color-surface))] p-0 shadow-2xl !animate-none ${size === 'list' ? 'sm:max-w-[26rem]' : 'sm:max-w-[30.8rem]'}`}
+        className={`z-[10000] flex max-h-[80dvh] w-[calc(100vw-2rem)] max-w-none flex-col gap-0 overflow-hidden rounded-2xl border-0 bg-[rgb(var(--color-surface))] p-0 shadow-2xl !animate-none ${WIDTH[size]}`}
         // Un portail remonte ses évènements React : sans arrêt, la fiche les recevrait.
         onClick={(e) => e.stopPropagation()}
         // Comme `DatePopup` : le jour choisi, où les flèches agissent, pas la croix.

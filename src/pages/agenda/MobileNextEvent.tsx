@@ -37,7 +37,7 @@ const MobileNextEvent: React.FC = () => {
 
   return (
     // Dépend de l'heure du run : masqué par la garde visuelle comme le résumé de l'accueil.
-    <p className="m-on-tone -mt-1 truncate px-gutter pb-3.5 font-hero text-headline font-bold tracking-[-0.02em]" data-testid="dashboard-summary">
+    <p className="m-on-tone -mt-1 truncate px-gutter pb-3.5 text-headline font-bold tracking-[-0.02em]" data-testid="dashboard-summary">
       {t('nextEvent', {
         when: untilText(Math.max(1, Math.ceil((new Date(next.start).getTime() - now.getTime()) / MINUTE))),
         title: next.title || t('quickCreate.slot'),

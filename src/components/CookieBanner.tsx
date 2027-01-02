@@ -4,6 +4,7 @@ import { Cookie, X, ShieldCheck } from 'lucide-react';
 import { Link, useLocation } from 'react-router';
 import { useT } from '@/i18n/useT';
 import { useSlideUpEntrance } from '@/lib/motion-safe';
+import { OVER_DIALOG_CLASS, overDialogProps } from '@/lib/over-dialog';
 import {
   readConsent,
   setConsent as persistConsent,
@@ -132,8 +133,9 @@ const CookieBanner: React.FC = () => {
         <motion.aside
           aria-label={t('cookies.banner')}
           {...entrance}
+          {...overDialogProps}
           transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-          className={`fixed ${pick('bottom-[calc(env(safe-area-inset-bottom)+16px)]', 'bottom-[calc(64px+env(safe-area-inset-bottom)+16px)]')} left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 sm:max-w-sm z-[200]`}
+          className={`${OVER_DIALOG_CLASS} fixed ${pick('bottom-[calc(env(safe-area-inset-bottom)+16px)]', 'bottom-[calc(64px+env(safe-area-inset-bottom)+16px)]')} left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 sm:max-w-sm z-[200]`}
         >
           {/* Card */}
           <div className={`rounded-2xl shadow-xl overflow-hidden border ${pick(

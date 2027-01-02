@@ -73,7 +73,6 @@
   }
   /* Compacté, l'en-tête est opaque : le texte de la feuille transparaissait. */
   [data-tone] header.m-on-tone.backdrop-blur-xl { background-color: rgb(var(--tone)); }
-  [data-tone] .m-on-tone h1 { font-family: 'Albert Sans', Inter, system-ui, sans-serif; }
 
   /* La feuille, et tout papier posé sur l'aplat (`.m-paper`). */
   [data-tone] :is(.m-sheet, .m-paper) {
@@ -113,11 +112,9 @@
     padding: 0.75rem var(--gutter) 1.5rem;
     border-radius: 1.75rem 1.75rem 0 0;
   }
-  [data-tone] .m-sheet :is(h2, h3).text-title { font-family: 'Albert Sans', Inter, system-ui, sans-serif; }
 
   /* Les grands corps du bloc de tête. `vw` : le chiffre tient à 320 px. */
   .m-headline, .m-headline-sm, .m-figure, .m-figure-lg {
-    font-family: 'Albert Sans', Inter, system-ui, sans-serif;
     font-weight: 700;
     letter-spacing: -0.04em;
     line-height: 1.05;
@@ -198,14 +195,12 @@
      actions prennent donc la couleur de l'écran ; titres et arrondis suivent ici. */
   [data-tone] { --r-sheet: 1.75rem; }
   [data-tone] :is([role="dialog"], [role="alertdialog"]) :is(h1, h2, h3, .text-title) {
-    font-family: 'Albert Sans', Inter, system-ui, sans-serif;
     letter-spacing: -0.025em;
   }
 
   /* Titre d'une fiche commune aux deux largeurs (`sheet-fields`, tâche d'équipe) :
      en grand dès qu'il est posé sur la couleur. */
   [data-tone] .m-on-tone .m-sheet-title {
-    font-family: 'Albert Sans', Inter, system-ui, sans-serif;
     font-size: min(1.95rem, 8.4vw) !important;
     line-height: 1.1;
     letter-spacing: -0.04em;

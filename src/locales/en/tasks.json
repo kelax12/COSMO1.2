@@ -92,6 +92,7 @@
     "sharedTitle": "Task shared with other members"
   },
   "table": {
+    "backToActive": "Back to active tasks",
     "quickFilter": {
       "bookmarked": "Bookmarked",
       "completed": "Done",
@@ -415,6 +416,8 @@
     "addBlocker": "Add a blocking task",
     "addBlocked": "Add a blocked task",
     "noBlocked": "No task waits on this one.",
+    "view": "View",
+    "titleCount": "Dependencies: {{count}}",
     "title": "Dependencies",
     "blockedBy": "Blocked by",
     "blocks": "Blocks",
@@ -483,6 +486,7 @@
     "delete": "Delete"
   },
   "collaborators": {
+    "headingCount": "Collaborators: {{count}}",
     "heading": "Collaborators",
     "sharedWithYou": "This task was shared with you. Only its owner can manage collaborators.",
     "removeNamed": "Remove {{name}}",
@@ -579,8 +583,7 @@
   "focus": {
     "title": "Do this first",
     "finish": "Finish",
-    "finishAria": "Finish {{name}}",
-    "reopen": "Done, reopen it"
+    "finishAria": "Finish {{name}}"
   },
   "categorySheet": {
     "create": "New category",

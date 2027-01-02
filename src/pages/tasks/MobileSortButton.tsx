@@ -49,9 +49,22 @@ const MobileSortButton: React.FC<Props> = ({ field, direction, onFieldChange, on
       {createPortal(
       <BottomSheet open={open} onClose={() => setOpen(false)} ariaLabel={t('sort.label')}>
         <div className="px-gutter pb-4">
-          <h2 className="text-title font-bold py-3 text-[rgb(var(--color-text-primary))]">
-            {t('sort.label')}
-          </h2>
+          {/* ⚠️ Ni le critère ni le sens ne referment la feuille : trier est un
+              choix EN DEUX TEMPS, et changer de critère remet le sens en
+              croissant (`handleFilterChange`). */}
+          <div className="flex items-center justify-between gap-3 py-2">
+            <h2 className="text-title font-bold text-[rgb(var(--color-text-primary))]">{t('sort.label')}</h2>
+            <button
+              type="button"
+              onClick={onToggleDirection}
+              className="flex min-h-touch shrink-0 items-center gap-1.5 rounded-full bg-[rgb(var(--color-chip-bg))] px-4 text-label font-medium text-[rgb(var(--color-text-primary))] active:bg-[rgb(var(--color-hover))]"
+            >
+              {direction === 'asc'
+                ? <ArrowUp size={16} aria-hidden="true" className="text-[rgb(var(--color-accent))]" />
+                : <ArrowDown size={16} aria-hidden="true" className="text-[rgb(var(--color-accent))]" />}
+              {direction === 'asc' ? t('sort.ascTitle') : t('sort.descTitle')}
+            </button>
+          </div>
 
           <ul>
             {FIELDS.map((f, index) => (
@@ -78,23 +91,6 @@ const MobileSortButton: React.FC<Props> = ({ field, direction, onFieldChange, on
               </li>
             ))}
           </ul>
-
-          {/* ⚠️ Ni le critère ni le sens ne referment la feuille : trier est un
-              choix EN DEUX TEMPS, et changer de critère remet le sens en
-              croissant (`handleFilterChange`). Refermer au premier appui
-              obligerait à rouvrir pour la moitié du réglage. */}
-          <button
-            type="button"
-            onClick={onToggleDirection}
-            className="mt-4 flex w-full items-center gap-3 min-h-touch px-4 rounded-xl bg-[rgb(var(--color-chip-bg))] text-[rgb(var(--color-text-primary))] active:bg-[rgb(var(--color-hover))]"
-          >
-            {direction === 'asc'
-              ? <ArrowUp size={18} aria-hidden="true" className="shrink-0 text-[rgb(var(--color-accent))]" />
-              : <ArrowDown size={18} aria-hidden="true" className="shrink-0 text-[rgb(var(--color-accent))]" />}
-            <span className="flex-1 text-left text-body">
-              {direction === 'asc' ? t('sort.ascTitle') : t('sort.descTitle')}
-            </span>
-          </button>
         </div>
       </BottomSheet>,
       document.body,

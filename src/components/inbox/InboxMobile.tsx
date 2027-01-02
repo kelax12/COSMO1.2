@@ -51,7 +51,7 @@ const InboxFocus: React.FC<{ item: InboxFeedItem; onRespond: (accept: boolean) =
       </div>
       <h2 className="m-headline-sm mt-3">{item.actor} {item.verb}</h2>
       {item.object && (
-        <p data-module="tasks" className="m-tile mt-3 rounded-[20px] px-4 py-3 font-hero text-title font-bold leading-tight tracking-[-0.03em] line-clamp-3">{item.object}</p>
+        <p data-module="tasks" className="m-tile mt-3 rounded-[20px] px-4 py-3 text-title font-bold leading-tight tracking-[-0.03em] line-clamp-3">{item.object}</p>
       )}
       {item.badge && <p data-testid="inbox-mention-space" className="mt-2 text-body font-semibold">{item.badge}</p>}
       {facts && <p className="mt-2.5 text-body [overflow-wrap:anywhere]">{facts}</p>}
@@ -93,7 +93,7 @@ const InboxLine: React.FC<{ item: InboxFeedItem; fresh: boolean; onPick: () => v
           )}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block font-hero text-headline font-semibold leading-snug tracking-[-0.015em] line-clamp-2">{item.object ?? item.actor}</span>
+          <span className="block text-headline font-semibold leading-snug tracking-[-0.015em] line-clamp-2">{item.object ?? item.actor}</span>
           <span className="block text-label text-[rgb(var(--color-text-secondary))] line-clamp-2">{item.object ? `${item.actor} ${item.verb}` : item.verb}</span>
         </span>
       </button>

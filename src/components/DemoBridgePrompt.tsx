@@ -5,6 +5,7 @@ import { useDemoBridge } from '@/lib/hooks/use-demo-bridge';
 import { recordFallbackSource } from '@/lib/attribution';
 import { useT } from '@/i18n/useT';
 import { useSlideUpEntrance } from '@/lib/motion-safe';
+import { OVER_DIALOG_CLASS, overDialogProps } from '@/lib/over-dialog';
 
 /**
  * Pont démo → compte : propose la création de compte à un visiteur démo
@@ -44,7 +45,8 @@ const DemoBridgePrompt: React.FC = () => {
           // + safe-area) sur mobile, carte en bas à droite sur desktop. z-[190]
           // pour rester SOUS la bannière cookies (z-[200]) — un consentement
           // légal passe avant une sollicitation commerciale.
-          className="fixed bottom-[calc(64px+env(safe-area-inset-bottom)+16px)] left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 sm:max-w-sm z-[190]"
+          {...overDialogProps}
+          className={`${OVER_DIALOG_CLASS} fixed bottom-[calc(64px+env(safe-area-inset-bottom)+16px)] left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 sm:max-w-sm z-[190]`}
         >
           {/* Maquette 304 : sur mobile, une ligne. La carte recouvrait la moitié
               du formulaire en cours de saisie. */}

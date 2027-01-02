@@ -95,6 +95,7 @@
     "sharedTitle": "Tâche partagée avec d'autres membres"
   },
   "table": {
+    "backToActive": "Revenir aux tâches en cours",
     "quickFilter": {
       "bookmarked": "Favoris",
       "completed": "Terminées",
@@ -436,6 +437,8 @@
     "addBlocker": "Ajouter une tâche bloquante",
     "addBlocked": "Ajouter une tâche bloquée",
     "noBlocked": "Aucune tâche n'attend celle-ci.",
+    "view": "Voir",
+    "titleCount": "Dépendances : {{count}}",
     "title": "Dépendances",
     "blockedBy": "Bloquée par",
     "blocks": "Bloque",
@@ -507,6 +510,7 @@
     "delete": "Supprimer"
   },
   "collaborators": {
+    "headingCount": "Collaborateurs : {{count}}",
     "heading": "Collaborateurs",
     "sharedWithYou": "Cette tâche t'a été partagée. Seul le propriétaire peut gérer les collaborateurs.",
     "removeNamed": "Retirer {{name}}",
@@ -606,8 +610,7 @@
   "focus": {
     "title": "À faire d'abord",
     "finish": "Terminer",
-    "finishAria": "Terminer {{name}}",
-    "reopen": "Terminée, la rouvrir"
+    "finishAria": "Terminer {{name}}"
   },
   "categorySheet": {
     "create": "Nouvelle catégorie",

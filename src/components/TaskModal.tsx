@@ -122,6 +122,8 @@ const TaskModal: React.FC<TaskModalProps> = (props) => {
             categories={categories}
             lists={lists}
             selectedListIds={selectedListIds}
+            setSelectedListIds={setSelectedListIds}
+            createListMutation={createListMutation}
             collaborators={collaborators}
             pendingInvitesLocal={pendingInvitesLocal}
             emailInput={emailInput}

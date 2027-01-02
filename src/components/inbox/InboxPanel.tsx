@@ -116,7 +116,7 @@ export function InboxFriendsList({ friends, loading, removing, onRemove }: Frien
         <div key={friend.id} className="flex items-center gap-3 px-4 py-2.5 max-md:px-0 max-md:py-3">
           <span className="md:hidden" aria-hidden="true"><MemberAvatar avatar={friend.avatar} name={friend.name} size={44} /></span>
           <div className="flex-1 min-w-0">
-            <p className="text-label sm:text-sm font-medium max-md:font-hero max-md:text-headline max-md:font-semibold text-[rgb(var(--color-text-primary))] truncate">{friend.name}</p>
+            <p className="text-label sm:text-sm font-medium max-md:text-headline max-md:font-semibold text-[rgb(var(--color-text-primary))] truncate">{friend.name}</p>
             <p className="text-caption sm:text-xs max-md:text-label text-[rgb(var(--color-text-muted))] truncate">{friend.email}</p>
           </div>
           <button

@@ -13,7 +13,7 @@ import { deadlineLocalDate } from '@/lib/deadline';
 import { useT } from '@/i18n/useT';
 import CategoryProperty from '@/components/category/CategoryProperty';
 import ColorSettingsModal from '@/components/ColorSettingsModal';
-import { DraftBlockedBy, DraftLists, DraftSubtasks } from './CreateTaskDraftFields';
+import { DraftDependencies, DraftLists, DraftSubtasks } from './CreateTaskDraftFields';
 import CreateTaskShareField from './CreateTaskShareField';
 import CreateTaskStateRows from './CreateTaskStateRows';
 import { DurationField } from './DesktopDetailsFields';
@@ -145,8 +145,8 @@ function TaskSheetMore(p: TaskSheetProps) {
             onChange={(ids) => { p.setSelectedListIds(ids); p.setHasChanges(true); }}
             createListMutation={p.createListMutation}
           />
-          {task ? <TaskDependenciesSection taskId={task.id} lines /> : (
-            <DraftBlockedBy value={p.formData.blockedByIds ?? []} onChange={(blockedByIds) => { p.setFormData((prev) => ({ ...prev, blockedByIds })); p.setHasChanges(true); }} />
+          {task ? <TaskDependenciesSection taskId={task.id} /> : (
+            <DraftDependencies blockedBy={p.formData.blockedByIds ?? []} blocks={p.formData.blocksIds ?? []} onChange={(links) => { p.setFormData((prev) => ({ ...prev, ...links })); p.setHasChanges(true); }} />
           )}
           {task && <TaskVisibilityField taskId={task.id} />}
           <CreateTaskShareField {...p} />

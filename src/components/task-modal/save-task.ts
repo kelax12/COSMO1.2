@@ -37,6 +37,8 @@ export interface TaskSaveFormData {
   health?: TaskHealth | null;
   /** Tâches qui bloquent celle-ci, reliées juste après la création (mig. 132). */
   blockedByIds?: string[];
+  /** Tâches que celle-ci bloque, reliées au même moment. */
+  blocksIds?: string[];
 }
 
 /** Fiche de création vierge. Les sous-tâches n'y vivent qu'en création (#12) : en édition, `SubtaskChecklist` écrit aussitôt. */
@@ -182,6 +184,9 @@ export async function createTaskWithShares(deps: CreateTaskWithSharesDeps): Prom
   if (newTask) {
     formData.blockedByIds?.forEach((dependsOnId) => {
       addDependencyMutation?.mutate({ taskId: newTask.id, dependsOnId });
+    });
+    formData.blocksIds?.forEach((taskId) => {
+      addDependencyMutation?.mutate({ taskId, dependsOnId: newTask.id });
     });
     collaborators.forEach((userId) => {
       if (pendingInvitesLocal.includes(userId)) return;

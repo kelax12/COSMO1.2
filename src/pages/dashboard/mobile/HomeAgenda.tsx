@@ -32,7 +32,7 @@ const HomeAgenda: React.FC<{ events: CalendarEvent[]; isLoading: boolean }> = ({
             <li key={event.id} className={index > 0 ? ROW_LINE : ''}>
               {/* Passé : l'heure s'allège et la ligne recule, sans passer sous 4,5:1. ❌ La barrer : elle se lirait annulée. */}
               <button type="button" onClick={() => navigate('/agenda')} className={`flex min-h-[54px] w-full items-center gap-3 text-left ${past ? 'opacity-85' : ''}`}>
-                <span className={`w-[3.6rem] shrink-0 tabular-nums ${past ? 'text-body' : 'font-hero text-title font-bold tracking-[-0.03em]'}`}>
+                <span className={`w-[3.6rem] shrink-0 tabular-nums ${past ? 'text-body' : 'text-title font-bold tracking-[-0.03em]'}`}>
                   {formatTime(new Date(event.start), { hour: '2-digit', minute: '2-digit' })}
                 </span>
                 <span className={`min-w-0 flex-1 truncate text-body ${past ? '' : 'font-semibold'}`}>{event.title}</span>

@@ -10,15 +10,14 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { format } from 'date-fns';
 import { getDateLocale } from '@/i18n/format';
-import { Bookmark, Check, UserPlus } from 'lucide-react';
-import { haptic } from '@/components/mobile';
+import { Bookmark, UserPlus } from 'lucide-react';
 import ToneSheetHead from '@/components/mobile/ToneSheetHead';
-import { useTasks, useToggleTaskComplete } from '@/modules/tasks';
 import { Calendar } from '@/components/ui/calendar';
 import { useBottomSheet } from '@/hooks/use-bottom-sheet';
 import { useInvalidShake } from '@/hooks/use-invalid-shake';
 import type { Category } from '@/modules/categories';
-import AddToListModal from '@/components/AddToListModal';
+import type { useCreateList } from '@/modules/lists';
+import MobileListsSheet from './MobileListsSheet';
 import { SectionCard, CellSeparator, Cell } from './primitives';
 import { MobileChoiceSheet } from './MobileActionSheet';
 import CategorySheet from '@/components/category/CategorySheet';
@@ -56,6 +55,8 @@ export interface MobileBodyProps {
   categories: Category[];
   lists: Array<{ id: string; name: string; color: string; taskIds: string[]; type?: string; smartRule?: string; isDefault?: boolean; position?: number }>;
   selectedListIds: string[];
+  setSelectedListIds: (ids: string[]) => void;
+  createListMutation: ReturnType<typeof useCreateList>;
   collaborators: string[];
   pendingInvitesLocal: string[];
   emailInput: string;
@@ -108,37 +109,15 @@ const valueClass = 'text-[rgb(var(--color-text-secondary))]';
 /** Cartes Statut / État et Visibilité de la fiche mobile, sorties du corps pour sa longueur. */
 const TaskStateCards: React.FC<{ taskId: string }> = ({ taskId }) => (
   <>
-    <SectionCard className="mt-4"><TaskStateMenus taskId={taskId} /></SectionCard>
+    <SectionCard><TaskStateMenus taskId={taskId} /></SectionCard>
     <TaskVisibilityField taskId={taskId} card />
   </>
 );
 
-/** Terminer (ou rouvrir) la tâche sans quitter la fiche des yeux ; terminer la referme. */
-const FinishTaskBar: React.FC<{ taskId: string; onDone: () => void }> = ({ taskId, onDone }) => {
-  const { t } = useT('tasks');
-  const { data: tasks = [] } = useTasks();
-  const toggle = useToggleTaskComplete();
-  const task = tasks.find((item) => item.id === taskId);
-  if (!task) return null;
-  return (
-    <div className="m-paper shrink-0 px-gutter pt-2.5 pb-[max(env(safe-area-inset-bottom),16px)]">
-      <button
-        type="button"
-        disabled={toggle.isPending}
-        onClick={() => { haptic(12); toggle.mutate(taskId); if (!task.completed) onDone(); }}
-        className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-full bg-[rgb(var(--color-accent-solid))] text-body font-semibold text-[rgb(var(--color-accent-solid-foreground))]"
-      >
-        <Check size={20} strokeWidth={2.6} aria-hidden="true" />
-        {t(task.completed ? 'focus.reopen' : 'focus.finish')}
-      </button>
-    </div>
-  );
-};
-
 const TaskModalMobileBody: React.FC<MobileBodyProps> = ({
   formData, handleInputChange, onSubtasksChange,
   showDescription, setShowDescription,
-  categories, lists, selectedListIds,
+  categories, lists, selectedListIds, setSelectedListIds, createListMutation,
   collaborators, pendingInvitesLocal: _pendingInvitesLocal, emailInput, setEmailInput, inputError,
   friends: _friends, filteredFriends, sentRequests: _sentRequests, collabIdOf, displayInfo,
   handleAddEmail, handleRemoveCollaborator, toggleCollaborator,
@@ -229,7 +208,7 @@ const TaskModalMobileBody: React.FC<MobileBodyProps> = ({
 
           {/* Maquette 156 : plus d'intitulés en capitales (DÉTAILS,
               DESCRIPTION, ORGANISATION, SOUS-TÂCHES, COLLABORATION). Trois
-              groupes séparés par l'espace : planifier, ranger, associer. */}
+              groupes à la suite, même rythme de ligne : planifier, ranger, associer. */}
           <div className="h-4" />
 
           {/* ── Planifier ── */}
@@ -325,8 +304,6 @@ const TaskModalMobileBody: React.FC<MobileBodyProps> = ({
             />
           </SectionCard>
 
-          <div className="h-4" />
-
           {/* ── Ranger ── */}
           <div ref={register('details')} className={`rounded-2xl transition-[box-shadow] ${isInvalid('details') ? 'ring-2 ring-red-500' : ''}`}>
           <SectionCard>
@@ -359,13 +336,12 @@ const TaskModalMobileBody: React.FC<MobileBodyProps> = ({
             <Cell
               label={t('form.lists')}
               value={(() => {
-                const inLists = taskId ? lists.filter(l => l.taskIds.includes(taskId)) : lists.filter(l => selectedListIds.includes(l.id));
+                const inLists = lists.filter(l => selectedListIds.includes(l.id));
                 if (inLists.length === 0) return <span className="text-[rgb(var(--color-text-muted))]">{t('common.none')}</span>;
                 if (inLists.length === 1) return <span className={valueClass}>{inLists[0].name}</span>;
                 return <span className={valueClass}>{tp('form.listsCount', inLists.length)}</span>;
               })()}
               onTap={() => setShowListsModal(true)}
-              showChevron={!!taskId}
             />
             {/* Sélecteur « Résultat clé » retiré à la demande utilisateur —
                 lien tâche↔KR géré via l'auto-liaison depuis la page OKR. */}
@@ -415,8 +391,6 @@ const TaskModalMobileBody: React.FC<MobileBodyProps> = ({
           {/* Statut et État (mig. 214) — édition : enregistrés à chaque choix. */}
           {/* Statut et état, puis visibilité sur le profil (maquette 407, mig. 270, propriétaire seul). */}
           {!isCreating && taskId && <TaskStateCards taskId={taskId} />}
-          <div className="h-4" />
-
           {/* ── Associer ── sous-tâches (maquette 159 : une ligne, plus un
               carré bleu plein) et personnes (maquette 160). */}
           <SectionCard>
@@ -476,9 +450,6 @@ const TaskModalMobileBody: React.FC<MobileBodyProps> = ({
         </div>
       </div>
 
-      {/* ── Terminer ── l'action de la fiche, sous le pouce (maquette 398). */}
-      {!isCreating && taskId && <FinishTaskBar taskId={taskId} onDone={handleClose} />}
-
       {/* ── Action sheet : Répéter ── */}
       <MobileChoiceSheet
         open={showRecurrenceSheet}
@@ -504,14 +475,14 @@ const TaskModalMobileBody: React.FC<MobileBodyProps> = ({
         }}
       />
 
-      {/* ── Modal Listes (composant existant) ── */}
-      {taskId && (
-        <AddToListModal
-          isOpen={showListsModal}
-          onClose={() => setShowListsModal(false)}
-          taskId={taskId}
-        />
-      )}
+      <MobileListsSheet
+        open={showListsModal}
+        onClose={() => setShowListsModal(false)}
+        lists={lists}
+        value={selectedListIds}
+        onChange={setSelectedListIds}
+        createListMutation={createListMutation}
+      />
 
       {/* ── Action sheet : Collaborateurs ── */}
       <MobileCollaboratorsSheet

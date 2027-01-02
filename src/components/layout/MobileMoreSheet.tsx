@@ -108,7 +108,7 @@ const ModuleTile = React.forwardRef<HTMLButtonElement, React.ComponentProps<'but
         className="m-tile relative flex min-h-[96px] min-w-0 flex-col items-start justify-end rounded-[24px] p-4 text-left transition-transform active:scale-[0.97]"
         {...props}
       >
-        <span className="max-w-full font-hero text-title font-bold leading-tight tracking-[-0.03em] [overflow-wrap:anywhere]">{label}</span>
+        <span className="max-w-full text-title font-bold leading-tight tracking-[-0.03em] [overflow-wrap:anywhere]">{label}</span>
         {count > 0 && (
           <span className="absolute right-3 top-3 flex h-6 min-w-6 items-center justify-center rounded-full bg-red-600 px-1.5 text-label font-semibold tabular-nums text-white">
             <span aria-hidden="true">{count > 99 ? '99+' : count}</span>

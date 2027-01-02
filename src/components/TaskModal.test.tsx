@@ -108,9 +108,10 @@ describe('TaskModal · création', () => {
     await openCreation();
     expect(screen.getByRole('button', { name: /^Priorité/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: /^Échéance/ })).toBeTruthy();
-    expect(screen.queryByText('Bloquée par')).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Dépendances' })).toBeNull();
     openMore();
-    expect(screen.getByText('Bloquée par')).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Dépendances' })).toBeTruthy();
+    expect(screen.getByText('Collaborateurs : 0')).toBeTruthy();
   });
 
   it('crée la tâche, garde la fiche ouverte et la remet à zéro pour la suivante', async () => {
@@ -202,8 +203,11 @@ describe('TaskModal · création', () => {
   it('propose les dépendances dès la création', async () => {
     await openCreation();
     openMore();
-    fireEvent.click(within(screen.getByRole('region', { name: 'Bloquée par' })).getByRole('button', { name: 'Ajouter' }));
+    fireEvent.click(within(screen.getByRole('region', { name: 'Dépendances' })).getByRole('button', { name: 'Ajouter' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ajouter une tâche bloquée' }));
     expect(screen.getByRole('searchbox')).toBeTruthy();
+    fireEvent.click(await screen.findByRole('button', { name: 'Écrire le rapport' }));
+    expect(screen.getByText('Dépendances : 1')).toBeTruthy();
   });
 });
 
@@ -268,7 +272,7 @@ describe('TaskModal · modification', () => {
     await openEdition();
     expect(screen.queryByRole('tab')).toBeNull();
     expect(screen.getByRole('button', { name: /Plus de détails/ }).getAttribute('aria-expanded')).toBe('true');
-    for (const name of ['Bloquée par', 'Bloque', 'Collaborateurs']) expect(screen.getByRole('region', { name })).toBeTruthy();
+    for (const name of ['Dépendances', 'Collaborateurs']) expect(screen.getByRole('region', { name })).toBeTruthy();
   });
 
   it('le statut ne se choisit plus dans la fiche', async () => {

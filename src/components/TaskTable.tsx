@@ -579,7 +579,7 @@ const TaskTable: React.FC<TaskTableProps> = ({
         addToListMode={addToListMode}
         archiveView={archiveView}
         showCompleted={showCompleted}
-        onShowCompleted={hasActiveFilter && onShowCompletedChange ? () => onShowCompletedChange(true) : undefined}
+        onShowCompleted={hasActiveFilter || showCompleted ? onShowCompletedChange : undefined}
         completedQuery={completedQuery}
         hiddenCompletedCount={hiddenCompletedCount}
         reversed={localSortField === 'deadline' && sortDirection === 'desc'}

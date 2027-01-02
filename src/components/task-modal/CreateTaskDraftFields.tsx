@@ -2,13 +2,15 @@
 // fiche d'équipe : le titre de section et son action, puis les lignes.
 import { useState } from 'react';
 import { ArrowUpRight, Check, Plus, Search, Trash2, X } from 'lucide-react';
-import TaskDetailRow from '@/components/organization/TaskDetailRow';
+import TaskPopup from '@/components/organization/TaskPopup';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { InlineForm } from '@/components/add-to-list/shared';
-import { useTasks, type Subtask } from '@/modules/tasks';
+import { dependencyCandidates, dependencyEdge, type DependencyDirection } from '@/lib/dependency-graph';
+import { useTaskDependencies, useTasks, type Subtask, type Task } from '@/modules/tasks';
 import type { useCreateList } from '@/modules/lists';
 import { resolveListColor } from '@/pages/tasks/list-colors';
 import { useT } from '@/i18n/useT';
+import TaskDependenciesField from './TaskDependenciesField';
 
 const MAX_SUBTASKS = 50;
 const ADD = 'inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2.5 text-label font-semibold text-[rgb(var(--color-accent))] hover:bg-[rgb(var(--color-hover))] md:min-h-9';
@@ -98,85 +100,100 @@ export const DraftSubtasks = ({ value, onChange, checkable = false, onPromote }:
   );
 };
 
-export const DraftBlockedBy = ({ value, onChange }: { value: string[]; onChange: (next: string[]) => void }) => {
+/** Id provisoire de la tâche en cours d'écriture dans le graphe. */
+const DRAFT_ID = 'draft';
+
+interface DraftDependenciesProps {
+  blockedBy: string[];
+  blocks: string[];
+  onChange: (next: { blockedByIds: string[]; blocksIds: string[] }) => void;
+}
+
+/** Choix des tâches liées à une tâche pas encore créée. Ce qui fermerait une boucle est grisé. */
+const DraftDependencyPicker = ({ direction, blockedBy, blocks, onChange, onClose, own }: DraftDependenciesProps & {
+  direction: DependencyDirection;
+  onClose: () => void;
+  own: Task[];
+}) => {
   const { t } = useT('tasks');
-  const { t: tCommon } = useT('common');
-  const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const { data: dependencies = [] } = useTaskDependencies();
+  const value = direction === 'blockedBy' ? blockedBy : blocks;
+  const edges = [
+    ...dependencies,
+    ...blockedBy.map((id) => dependencyEdge(DRAFT_ID, id, 'blockedBy')),
+    ...blocks.map((id) => dependencyEdge(DRAFT_ID, id, 'blocks')),
+  ];
+  const shown = dependencyCandidates({
+    tasks: own.filter((x) => !x.completed || value.includes(x.id)),
+    dependencies: edges,
+    task: { id: DRAFT_ID, name: '', completed: false, priority: 0 } as Task,
+    direction,
+    query,
+  }).slice(0, 50);
+  const toggle = (id: string) => {
+    const next = value.includes(id) ? value.filter((x) => x !== id) : [...value, id];
+    onChange(direction === 'blockedBy' ? { blockedByIds: next, blocksIds: blocks } : { blockedByIds: blockedBy, blocksIds: next });
+  };
+  return (
+    <TaskPopup title={t(direction === 'blockedBy' ? 'dependencies.addBlocker' : 'dependencies.addBlocked')} onClose={onClose}>
+      <label className="relative mb-2 block shrink-0">
+        <span className="sr-only">{t('dependencies.searchPlaceholder')}</span>
+        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[rgb(var(--color-text-muted))]" aria-hidden="true" />
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}
+          placeholder={t('dependencies.searchPlaceholder')}
+          className="h-10 w-full rounded-xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] pl-9 pr-3 text-sm text-[rgb(var(--color-text-primary))]"
+        />
+      </label>
+      {shown.length === 0 ? (
+        <p className="py-4 text-center text-sm text-[rgb(var(--color-text-muted))]">{own.length === 0 ? t('dependencies.noCandidate') : t('dependencies.noMatch')}</p>
+      ) : (
+        <ul className="min-h-0 overflow-y-auto">
+          {shown.map(({ task: x, selectable, alreadyLinked }) => {
+            const on = value.includes(x.id);
+            return (
+              <li key={x.id}>
+                <button
+                  type="button"
+                  aria-pressed={on}
+                  disabled={!on && !selectable}
+                  onClick={() => toggle(x.id)}
+                  className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left hover:bg-[rgb(var(--color-hover))] disabled:opacity-55"
+                >
+                  <span className="min-w-0 flex-1 truncate text-sm text-[rgb(var(--color-text-primary))]">{x.name}</span>
+                  {!on && !selectable && <span className="shrink-0 text-xs text-[rgb(var(--color-text-muted))]">{t(alreadyLinked ? 'dependencies.alreadyLinked' : 'dependencies.wouldCycle')}</span>}
+                  <span aria-hidden="true" className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border ${on ? 'border-[rgb(var(--color-accent-solid))] bg-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-accent-solid-foreground))]' : 'border-[rgb(var(--color-border))]'}`}>
+                    {on && <Check size={13} />}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </TaskPopup>
+  );
+};
+
+/** Dépendances d'une tâche en création : un brouillon, relié juste après « Créer ». */
+export const DraftDependencies = (p: DraftDependenciesProps) => {
+  const [picking, setPicking] = useState<DependencyDirection | null>(null);
   const { data: allTasks = [] } = useTasks();
   // Mes tâches seulement : une arête entre deux comptes est refusée (mig. 137).
   const own = allTasks.filter((x) => !x.sharedBy);
-  const selected = own.filter((x) => value.includes(x.id));
-  const q = query.trim().toLowerCase();
-  const shown = own
-    .filter((x) => (!x.completed || value.includes(x.id)) && (!q || x.name.toLowerCase().includes(q)))
-    .slice(0, 50);
-
   return (
-    <section aria-label={t('dependencies.blockedBy')}>
-      <TaskDetailRow label={t('dependencies.blockedBy')}>
-        {selected.map((x) => (
-          <span key={x.id} className="inline-flex min-w-0 max-w-full items-center">
-            <span className="truncate text-sm font-medium text-[rgb(var(--color-text-primary))]">{x.name}</span>
-            <button
-              type="button"
-              onClick={() => onChange(value.filter((id) => id !== x.id))}
-              aria-label={`${t('dependencies.remove')} : ${x.name}`}
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-[rgb(var(--color-text-muted))] hover:text-red-500 md:h-7 md:w-7"
-            >
-              <X size={14} aria-hidden="true" />
-            </button>
-          </span>
-        ))}
-        <button type="button" onClick={() => { setOpen(true); setQuery(''); }} className="inline-flex min-h-11 items-center gap-1 text-label font-semibold text-[rgb(var(--color-accent))] hover:underline md:min-h-9">
-          <Plus size={14} aria-hidden="true" /> {tCommon('actions.add')}
-        </button>
-      </TaskDetailRow>
-
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent overlayClassName="backdrop-blur-none" className="flex max-h-[80dvh] flex-col gap-2 overflow-hidden sm:max-w-[26rem]">
-          <DialogHeader>
-            <DialogTitle className="text-sm font-semibold">{t('dependencies.blockedBy')}</DialogTitle>
-          </DialogHeader>
-          <label className="relative block shrink-0">
-            <span className="sr-only">{t('dependencies.searchPlaceholder')}</span>
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[rgb(var(--color-text-muted))]" aria-hidden="true" />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}
-              placeholder={t('dependencies.searchPlaceholder')}
-              className="h-10 w-full rounded-xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] pl-9 pr-3 text-sm text-[rgb(var(--color-text-primary))]"
-            />
-          </label>
-          {shown.length === 0 ? (
-            <p className="py-4 text-center text-xs text-[rgb(var(--color-text-muted))]">{own.length === 0 ? t('dependencies.noCandidate') : t('dependencies.noMatch')}</p>
-          ) : (
-            <ul className="min-h-0 overflow-y-auto">
-              {shown.map((x) => {
-                const on = value.includes(x.id);
-                return (
-                  <li key={x.id}>
-                    <button
-                      type="button"
-                      aria-pressed={on}
-                      onClick={() => onChange(on ? value.filter((id) => id !== x.id) : [...value, x.id])}
-                      className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left hover:bg-[rgb(var(--color-hover))]"
-                    >
-                      <span className="min-w-0 flex-1 truncate text-sm text-[rgb(var(--color-text-primary))]">{x.name}</span>
-                      <span aria-hidden="true" className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border ${on ? 'border-[rgb(var(--color-accent-solid))] bg-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-accent-solid-foreground))]' : 'border-[rgb(var(--color-border))]'}`}>
-                        {on && <Check size={13} />}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </DialogContent>
-      </Dialog>
-    </section>
+    <TaskDependenciesField
+      blockedBy={own.filter((x) => p.blockedBy.includes(x.id))}
+      blocks={own.filter((x) => p.blocks.includes(x.id))}
+      onAdd={setPicking}
+      onRemove={({ id }) => p.onChange({ blockedByIds: p.blockedBy.filter((x) => x !== id), blocksIds: p.blocks.filter((x) => x !== id) })}
+    >
+      {picking && <DraftDependencyPicker {...p} own={own} direction={picking} onClose={() => setPicking(null)} />}
+    </TaskDependenciesField>
   );
 };
 

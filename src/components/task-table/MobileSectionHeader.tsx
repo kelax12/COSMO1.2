@@ -23,7 +23,7 @@ export const MobileSectionHeader = React.forwardRef<HTMLDivElement, Props>(({ ro
     // `padding` et non `margin` : le virtualiseur mesure la boîte.
     <div ref={ref} className="pt-2.5">
       <div {...dayBlock(row.section)} data-first="" className="m-day flex min-h-[60px] items-center justify-between gap-3 px-gutter pt-1.5">
-        <h2 className="min-w-0 font-hero text-display font-bold leading-tight tracking-[-0.035em] text-[var(--day-ink)]">{title}</h2>
+        <h2 className="min-w-0 text-display font-bold leading-tight tracking-[-0.035em] text-[var(--day-ink)]">{title}</h2>
         {dated && (
           <span className="shrink-0 text-body font-semibold text-[var(--day-ink)]">
             {formatDate(new Date(row.deadline!), { day: 'numeric', month: 'short' })}

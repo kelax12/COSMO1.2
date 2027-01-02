@@ -404,7 +404,7 @@ const TasksPage: React.FC = () => {
                   Terminées (cf. `activeFilters` passé à TaskTable), pas ici. */}
               {!showAddTaskForm && (
                 <>
-                <div className={hiddenWhileSearching}><ActiveQuickFilterChip /></div>
+                <div className={hiddenWhileSearching}><ActiveQuickFilterChip showCompleted={showCompleted} onHideCompleted={() => setShowCompleted(false)} /></div>
                 <ActiveFiltersRow
                   {...activeFiltersProps}
                   listInBar={!showCompleted}

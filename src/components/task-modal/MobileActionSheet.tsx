@@ -74,7 +74,7 @@ export const MobileActionSheet = ({ open, title, onClose, scrollable = false, ma
             <div className={`flex justify-center pt-3 pb-2${scrollable ? ' shrink-0' : ''}`}>
               <div className="w-9 h-1 rounded-full bg-[rgb(var(--color-border-strong))]" />
             </div>
-            <p className={`font-hero text-title font-bold tracking-[-0.03em] text-[rgb(var(--color-text-primary))] px-gutter pb-2 pt-1${scrollable ? ' shrink-0' : ''}`}>
+            <p className={`text-title font-bold tracking-[-0.03em] text-[rgb(var(--color-text-primary))] px-gutter pb-2 pt-1${scrollable ? ' shrink-0' : ''}`}>
               {title}
             </p>
             {scrollable ? <div className="flex-1 overflow-y-auto">{children}</div> : children}

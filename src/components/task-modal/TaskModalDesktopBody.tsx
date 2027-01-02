@@ -29,6 +29,7 @@ type TaskFormState = {
   status?: import('@/modules/tasks').TaskStatus;
   health?: import('@/modules/tasks').TaskHealth | null;
   blockedByIds?: string[];
+  blocksIds?: string[];
 };
 
 export interface DesktopBodyProps {

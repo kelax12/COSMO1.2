@@ -18,11 +18,12 @@ import { endOfListVisible, type useArchiveView } from './useArchiveView';
 function EndOfList({ count, showCompleted, onShowCompleted, completedQuery, hiddenCompletedCount }: {
   count: number;
   showCompleted: boolean;
-  onShowCompleted?: () => void;
+  /** Ouvre (`true`) ou quitte (`false`) les terminées. */
+  onShowCompleted?: (show: boolean) => void;
   completedQuery?: TaskQuery | null;
   hiddenCompletedCount: number;
 }) {
-  const { tp } = useT('tasks');
+  const { t, tp } = useT('tasks');
   return (
     <div className="pt-6 pb-2 text-center">
       <p className="text-label text-[rgb(var(--color-text-muted))]">
@@ -30,7 +31,11 @@ function EndOfList({ count, showCompleted, onShowCompleted, completedQuery, hidd
           ? tp('table.endOfListCompleted', count)
           : tp('table.endOfList', count)}
       </p>
-      {onShowCompleted && <SeeCompletedButton query={completedQuery} fallbackCount={hiddenCompletedCount} onShow={onShowCompleted} />}
+      {onShowCompleted && (showCompleted ? (
+        <button type="button" onClick={() => onShowCompleted(false)} className="mt-1 min-h-touch px-3 text-label font-semibold text-[rgb(var(--color-accent))]">
+          {t('table.backToActive')}
+        </button>
+      ) : <SeeCompletedButton query={completedQuery} fallbackCount={hiddenCompletedCount} onShow={() => onShowCompleted(true)} />)}
     </div>
   );
 }
@@ -41,7 +46,8 @@ interface Props {
   addToListMode: boolean;
   archiveView: ReturnType<typeof useArchiveView>;
   showCompleted: boolean;
-  onShowCompleted?: () => void;
+  /** Ouvre (`true`) ou quitte (`false`) les terminées. */
+  onShowCompleted?: (show: boolean) => void;
   completedQuery?: TaskQuery | null;
   hiddenCompletedCount: number;
   /** Tri par échéance décroissante : les sections datées s'inversent. */

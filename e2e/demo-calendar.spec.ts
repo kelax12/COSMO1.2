@@ -182,7 +182,8 @@ test.describe('C-27 — le calendrier COSMO, surface par surface (démo)', () =>
 
     const taskDialog = page.getByRole('dialog', { name: /modifier la tâche/i });
     await expect(taskDialog).toBeVisible({ timeout: 10_000 });
-    await taskDialog.getByRole('button', { name: /ajouter une tâche bloquante/i }).click();
+    await taskDialog.getByRole('region', { name: /^dépendances$/i }).getByRole('button', { name: /^ajouter$/i }).click();
+    await page.getByRole('dialog', { name: /^dépendances$/i }).getByRole('button', { name: /ajouter une tâche bloquante/i }).click();
 
     const picker = page.getByRole('dialog', { name: /ajouter une dépendance/i });
     await expect(picker).toBeVisible({ timeout: 10_000 });
@@ -272,7 +273,8 @@ test.describe('C-27 — le calendrier COSMO, surface par surface (démo)', () =>
     await page.getByRole('menuitem', { name: /^modifier$/i }).click();
     const taskDialog = page.getByRole('dialog', { name: /modifier la tâche/i });
     await expect(taskDialog).toBeVisible({ timeout: 10_000 });
-    await taskDialog.getByRole('button', { name: /ajouter une tâche bloquante/i }).click();
+    await taskDialog.getByRole('region', { name: /^dépendances$/i }).getByRole('button', { name: /^ajouter$/i }).click();
+    await page.getByRole('dialog', { name: /^dépendances$/i }).getByRole('button', { name: /ajouter une tâche bloquante/i }).click();
     const picker = page.getByRole('dialog', { name: /ajouter une dépendance/i });
     await expect(picker).toBeVisible({ timeout: 10_000 });
     await picker.getByRole('button', { name: /^créer une tâche$/i }).click();

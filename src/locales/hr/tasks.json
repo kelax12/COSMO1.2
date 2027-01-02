@@ -95,6 +95,7 @@
     "sharedTitle": "Zadatak podijeljen s drugim članovima"
   },
   "table": {
+    "backToActive": "Natrag na aktivne zadatke",
     "quickFilter": {
       "bookmarked": "Označeno",
       "completed": "Obavljeno",
@@ -433,6 +434,8 @@
     "listNamePlaceholder": "Naziv popisa..."
   },
   "dependencies": {
+    "view": "Prikaži",
+    "titleCount": "Ovisnosti: {{count}}",
     "title": "Ovisnosti",
     "blockedBy": "Blokira ga",
     "blocks": "Blokira",
@@ -507,6 +510,7 @@
     "delete": "Izbriši"
   },
   "collaborators": {
+    "headingCount": "Suradnici: {{count}}",
     "heading": "Suradnici",
     "sharedWithYou": "Ovaj je zadatak podijeljen s vama. Samo njegov vlasnik može upravljati suradnicima.",
     "removeNamed": "Ukloni {{name}}",
@@ -606,8 +610,7 @@
   "focus": {
     "title": "Prvo ovo",
     "finish": "Završi",
-    "finishAria": "Završi {{name}}",
-    "reopen": "Završeno, ponovno otvori"
+    "finishAria": "Završi {{name}}"
   },
   "categorySheet": {
     "create": "Nova kategorija",

@@ -36,7 +36,12 @@ const CreateTaskStateRows = ({ status, health, blocked = false, onStatus, onHeal
           />
         )}
       </TaskProperty>}
-      <TaskProperty {...row('health')} label={t('board.health.label')} value={health ? t(`board.health.${health}`) : t('board.health.none')}>
+      <TaskProperty {...row('health')} label={t('board.health.label')} value={health ? (
+        <span className="inline-flex items-center gap-2">
+          <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${HEALTH_DOT[health]}`} />
+          {t(`board.health.${health}`)}
+        </span>
+      ) : t('board.health.none')}>
         {(close) => (
           <TaskChoices
             label={t('board.health.label')}

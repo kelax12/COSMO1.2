@@ -42,7 +42,7 @@ const HomeObjectives: React.FC = () => {
               >
                 <span className="flex items-center gap-3 text-body text-[rgb(var(--color-text-primary))]">
                   <span className="min-w-0 flex-1 truncate font-medium">{okr.title}</span>
-                  <span className="shrink-0 font-hero text-title font-bold tabular-nums">{progress} %</span>
+                  <span className="shrink-0 text-title font-bold tabular-nums">{progress} %</span>
                 </span>
                 <ProgressTrack value={progress} className="h-2" />
               </button>

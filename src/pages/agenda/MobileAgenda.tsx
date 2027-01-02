@@ -141,7 +141,7 @@ const MobileDayStripBase: React.FC<MobileDayStripProps> = ({ selectedDate, onSel
               <span
                 aria-hidden="true"
                 // Aujourd'hui, quand on regarde un autre jour : souligné.
-                className={`font-hero text-title font-bold leading-tight tabular-nums ${isToday(day) && !selected ? 'underline decoration-2 underline-offset-4' : ''}`}
+                className={`text-title font-bold leading-tight tabular-nums ${isToday(day) && !selected ? 'underline decoration-2 underline-offset-4' : ''}`}
               >
                 {day.getDate()}
               </span>

@@ -81,7 +81,7 @@ const TodayButton: React.FC<CheckProps> = ({ name, day, done, scheduled, onToggl
       disabled={blocked}
       onClick={() => { haptic(12); onToggle(); }}
       aria-label={t(blocked ? 'schedule.notScheduled' : 'table.dayCell', { name, date: day.label })}
-      className={`flex size-16 shrink-0 items-center justify-center self-center rounded-[22px] font-hero text-title font-bold tabular-nums transition-colors duration-200 ${
+      className={`flex size-16 shrink-0 items-center justify-center self-center rounded-[22px] text-title font-bold tabular-nums transition-colors duration-200 ${
         done
           ? 'bg-[rgb(var(--color-accent-solid))] text-[rgb(var(--color-accent-solid-foreground))]'
           : `text-[rgb(var(--color-text-primary))] ${blocked ? 'bg-[rgb(var(--color-chip-page))] opacity-50' : 'shadow-[inset_0_0_0_2px_rgb(var(--color-text-primary))]'}`
